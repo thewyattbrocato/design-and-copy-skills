@@ -182,31 +182,9 @@ call a real model. `scripts/validate_evals.py` checks the shape of both files an
 records; `python3 scripts/activation_summary.py --check` fails when a skill has no `activation.json`, when a request is
 used by two skills, or when the summary is out of date. File formats are in [SCHEMA.md](SCHEMA.md#activation-files).
 
-## Headless CLI usage (verified)
+## Headless CLI usage
 
-- Generation: `claude -p <prompt> --model <m> --output-format stream-json --verbose --setting-sources project
-  --strict-mcp-config --no-session-persistence --tools Skill,Read`, run with stdin closed and from the temporary
-  project directory. `--tools Skill,Read` gives both arms the same tools; the stream shows whether the model
-  actually invoked the skill (recorded as `with_skill_invoked`). Add `--effort low` for quick runs.
-- `--strict-mcp-config` is required. Without it, account-level connectors load into every call and a trivial
-  prompt costs hundreds of thousands of tokens.
-- `--tools ""` hides all skills, so it is only used in injected mode. `--safe-mode` breaks JSON output; do not use it.
-- Built-in bundled skills of the CLI are present in both arms; the probe checks the two arms differ only by the skill under test.
-- Judge, claude: `claude -p <prompt> --model <m> --tools Read --setting-sources project --strict-mcp-config
-  --no-session-persistence` from a scratch folder holding `a.png`/`b.png`. It reads images through the Read tool.
-- Judge, grok: `grok -p <prompt> --output-format plain --cwd <scratch> -m <model>`. It also reads images given by file name
-  and is noticeably slower.
-
-## Tests
-
-`python3 -m unittest discover -s tests` never calls a live model and needs nothing beyond Python 3.
-`EVAL_GENERATOR_CMD`, `EVAL_JUDGE_CMD` and `EVAL_RENDER_CMD` select stub executables (see
-`tests/mock_eval_cmd.py`) that take one JSON object on stdin and print the answer; the tests cover blind
-assignment and de-blinding, the swap tie rule, sampling and majority verdicts, loaded-only gating, regeneration of
-samples that did not load, the inconclusive case, the schema rules and the gate, resumable caching and the output
-schema. `scripts/ci_local.py` runs the CI workflow's steps locally; a test fails when the workflow and the script
-drift apart. The one test
-that drives real Chrome is skipped when Chrome is not installed.
+The exact `claude` and `grok` command lines are built in `scripts/evalkit.py` (`CLAUDE_BASE`, `claude_generate`, the judge call); the comments there say why `--strict-mcp-config` is required and why both arms get the same tools. `--safe-mode` breaks JSON output and is never used. Tests never call a live model: see `tests/mock_eval_cmd.py`.
 
 ## Honest limits
 
