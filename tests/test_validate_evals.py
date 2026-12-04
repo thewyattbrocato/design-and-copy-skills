@@ -228,5 +228,70 @@ class HeldoutSuiteTest(unittest.TestCase):
         self.assertIn("suite is 'dev' but the file is in the heldout suite", run_main(mod, self.t.root)[1])
 
 
+
+class SkillHashTest(unittest.TestCase):
+    """Held-out results that record skill_hash fail once the skill's files change without a rerun."""
+
+    def run_heldout(self, recorded, edit=False):
+        with TempRoot() as t:
+            t.write("skills/demo/SKILL.md", "---\nname: demo\ndescription: Demo. Not for x.\n---\n\n## When not to use\n\nNo.\n")
+            t.write("skills/demo/references/a.md", "Depth.\n")
+            t.write("evals/demo/heldout/tasks.json", json.dumps(tasks()))
+            for i in range(8):
+                t.write(f"evals/demo/heldout/runs/t{i}/with.md", "a")
+                t.write(f"evals/demo/heldout/runs/t{i}/without.md", "b")
+            digest = mod.skill_hash(t.root / "skills" / "demo") if recorded == "current" else recorded
+            extra = {"judge": "claude:opus", "model_id": "claude-sonnet-5-5", "suite": "heldout"}
+            if digest:
+                extra["skill_hash"] = digest
+            t.write("evals/demo/heldout/results.json", json.dumps(results(**extra)))
+            if edit:
+                t.write("skills/demo/references/a.md", "Depth, edited after the run.\n")
+            return run_main(mod, t.root)
+
+    def test_unchanged_skill_passes(self):
+        code, out = self.run_heldout("current")
+        self.assertEqual(code, 0, out)
+
+    def test_changed_skill_fails_and_names_the_rerun(self):
+        code, out = self.run_heldout("current", edit=True)
+        self.assertEqual(code, 1, out)
+        self.assertIn("skill_hash differs", out)
+        self.assertIn("python3 scripts/run_eval.py demo", out)
+
+    def test_results_without_skill_hash_are_not_checked(self):
+        code, out = self.run_heldout(None, edit=True)
+        self.assertEqual(code, 0, out)
+
+
+class SuiteHashTest(unittest.TestCase):
+    """Rewriting held-out tasks after their results were recorded fails; a dev suite only warns."""
+
+    def run_suite(self, suite):
+        with TempRoot() as t:
+            folder = "evals/demo/heldout" if suite == "heldout" else "evals/demo"
+            data = tasks()
+            for i in range(8):
+                t.write(f"{folder}/runs/t{i}/with.md", "a")
+                t.write(f"{folder}/runs/t{i}/without.md", "b")
+            extra = {"suite": suite, "suite_hash": mod.suite_hash(data)}
+            if suite == "heldout":
+                extra.update(judge="claude:opus", model_id="claude-sonnet-5-5")
+            t.write(f"{folder}/results.json", json.dumps(results(**extra)))
+            data[0]["prompt"] = "Prompt 0, reworded after the results came in"
+            t.write(f"{folder}/tasks.json", json.dumps(data))
+            return run_main(mod, t.root)
+
+    def test_heldout_rewrite_fails(self):
+        code, out = self.run_suite("heldout")
+        self.assertEqual(code, 1, out)
+        self.assertIn("suite_hash differs", out)
+
+    def test_dev_rewrite_warns(self):
+        code, out = self.run_suite("dev")
+        self.assertEqual(code, 0, out)
+        self.assertIn("suite_hash differs", out)
+
+
 if __name__ == "__main__":
     unittest.main()
