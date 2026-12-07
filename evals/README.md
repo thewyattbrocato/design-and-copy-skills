@@ -68,7 +68,8 @@ records it under `secondary` in the same results file. It is reported (its own R
 a rerun without the flag drops it from `results.json` (the answers stay in `runs/<task>/secondary/`).
 
 **Fresh held-out sets.** Results record `suite_hash`, a hash of `tasks.json`. If the tasks change without a new
-results run, `scripts/validate_evals.py` warns. A held-out set whose tasks or rubrics were revised after its results
+results run, `scripts/validate_evals.py` fails a held-out suite (and warns for a dev suite). Held-out results also
+record `skill_hash`, a hash of the skill folder, and the validator fails when the skill's files have changed since. A held-out set whose tasks or rubrics were revised after its results
 were seen is no longer held out: a revision made after seeing held-out results requires a fresh held-out set, not an
 edited one.
 
@@ -204,7 +205,7 @@ The exact `claude` and `grok` command lines are built in `scripts/evalkit.py` (`
   can still move a close result. The seed fixes the A/B assignment only, not the model. Protocol 1 files have one
   sample per task per arm and are noisier still.
 - A held-out set revised after its results were seen is not held out. Revising it requires a fresh held-out set;
-  the validator warns when `tasks.json` no longer matches the recorded `suite_hash`.
+  the validator fails a held-out suite when `tasks.json` no longer matches the recorded `suite_hash`.
 - In installed mode a skill only helps if the model chooses to invoke it. Protocol 2 gates on the samples where it
   did and reports how many that was; a skill the model rarely loads can still come out `inconclusive`. Protocol 1
   recorded `with_skill_invoked` per task but counted every pair.

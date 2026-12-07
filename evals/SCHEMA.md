@@ -102,7 +102,7 @@ Results written by `scripts/run_eval.py` since protocol 2 carry `summary.protoco
 above changes for it. Protocol 2 adds:
 
 - `summary.samples`: answers per arm per task. `summary.suite_hash`: a hash of `tasks.json`'s content (whitespace
-  does not matter). `summary.with_wins`, `without_wins` and `ties` are task counts, each task decided by the
+  does not matter). Held-out results also carry `summary.skill_hash`, a hash of every file in the skill folder. `summary.with_wins`, `without_wins` and `ties` are task counts, each task decided by the
   majority of its samples (more than half; a tie when no arm has that).
 - Per verdict: `samples`, one record per sample with `sample` (0-based), `winner`, `rubric_scores`, `rubric_items`,
   `position_consistent`, `judge_notes`, `loaded` and `not_loaded` (opposites; the WITH sample used the skill or not),
