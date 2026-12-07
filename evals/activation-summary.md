@@ -4,13 +4,20 @@
 
 This is a routing check from descriptions only. A model is shown the name and description of every skill (what an agent sees before it loads anything) and one request, and says which single skill, if any, it would load. It does not show that a skill is good, and it is not the loaded rate of the held-out runs, which stays the evidence for whether the model uses a skill in a real task. No description was changed because of it. Requests are in `evals/<skill>/activation.json` and per-request picks in `evals/<skill>/activation-results.json`; regenerate with `python3 scripts/activation_summary.py`.
 
-**Overall:** recall 209 of 228 (92%); false-pick rate 0 of 152 (0%) across 38 skills. Model: haiku (claude-haiku-5-5); run 2026-10-15 to 2026-11-01.
+**Overall:** recall 195 of 228 (86%); false-pick rate 2 of 152 (1%) across 38 skills. Model: haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-07.
 
 ## Flagged
 
 Skills picked on fewer than 4 of their 6 should_load requests, or with any false pick. Information for after the first release; the descriptions are unchanged.
 
-No skill is flagged.
+| Skill | Recall | False picks | Why | Missed requests went to |
+|---|---|---|---|---|
+| landing-page-copy | 2 of 6 | 0 of 4 | recall 2 of 6 | website-copy-audit 2, positioning-and-messaging 1, showing-work 1 |
+| offers-and-value-propositions | 2 of 6 | 0 of 4 | recall 2 of 6 | pricing-and-packaging 2, honest-claims 1, landing-page-copy 1 |
+| design-critique | 3 of 6 | 0 of 4 | recall 3 of 6 | form-design 1, none 1, visual-hierarchy 1 |
+| teaching-interfaces | 3 of 6 | 0 of 4 | recall 3 of 6 | interface-behavior 2, ui-polish-pass 1 |
+| user-research-basics | 5 of 6 | 1 of 4 | 1 false pick | none 1 |
+| chart-design | 6 of 6 | 1 of 4 | 1 false pick | - |
 
 ## All skills
 
@@ -18,39 +25,39 @@ No skill is flagged.
 |---|---|---|---|---|
 | agent-interface-design | 6 of 6 | 0 of 4 | - | editing-and-cutting 1, interface-behavior 1, user-research-basics 1, ux-microcopy 1 |
 | brand-identity | 6 of 6 | 0 of 4 | - | none 2, color-palette 1, design-system-builder 1 |
-| chart-design | 6 of 6 | 0 of 4 | - | color-palette 1, data-tables 1, layout-structure 1, none 1 |
-| color-palette | 6 of 6 | 0 of 4 | - | brand-identity 1, chart-design 1, design-system-builder 1, none 1 |
+| chart-design | 6 of 6 | 1 of 4 | - | color-palette 1, data-tables 1, itself 1, none 1 |
+| color-palette | 5 of 6 | 0 of 4 | responsive-layout 1 | brand-identity 1, chart-design 1, design-system-builder 1, none 1 |
 | data-tables | 5 of 6 | 0 of 4 | responsive-layout 1 | none 2, chart-design 1, layout-structure 1 |
-| design-critique | 4 of 6 | 0 of 4 | form-design 1, layout-structure 1 | none 2, brand-identity 1, spacing-and-grouping 1 |
+| design-critique | 3 of 6 | 0 of 4 | form-design 1, none 1, visual-hierarchy 1 | none 2, brand-identity 1, spacing-and-grouping 1 |
 | design-system-builder | 6 of 6 | 0 of 4 | - | brand-identity 1, color-palette 1, design-critique 1, none 1 |
-| form-design | 5 of 6 | 0 of 4 | interface-behavior 1 | data-tables 1, interface-behavior 1, none 1, ux-microcopy 1 |
+| form-design | 4 of 6 | 0 of 4 | interface-behavior 2 | data-tables 1, interface-behavior 1, none 1, ux-microcopy 1 |
 | generated-ui-restyle | 6 of 6 | 0 of 4 | - | color-palette 1, editing-and-cutting 1, none 1, ui-polish-pass 1 |
-| interface-behavior | 5 of 6 | 0 of 4 | none 1 | layout-structure 1, none 1, ui-motion 1, ux-microcopy 1 |
-| journey-and-service-mapping | 5 of 6 | 0 of 4 | none 1 | chart-design 1, interface-behavior 1, none 1, user-research-basics 1 |
+| interface-behavior | 6 of 6 | 0 of 4 | - | layout-structure 1, none 1, ui-motion 1, ux-microcopy 1 |
+| journey-and-service-mapping | 5 of 6 | 0 of 4 | user-research-basics 1 | chart-design 1, interface-behavior 1, none 1, user-research-basics 1 |
 | layout-structure | 6 of 6 | 0 of 4 | - | none 1, responsive-layout 1, spacing-and-grouping 1, visual-hierarchy 1 |
 | practice-and-assessment | 6 of 6 | 0 of 4 | - | none 2, design-critique 1, teaching-interfaces 1 |
 | presentation-design | 6 of 6 | 0 of 4 | - | chart-design 1, editing-and-cutting 1, user-research-basics 1, ux-microcopy 1 |
-| pricing-and-packaging | 6 of 6 | 0 of 4 | - | chart-design 1, none 1, user-research-basics 1, ux-microcopy 1 |
+| pricing-and-packaging | 5 of 6 | 0 of 4 | none 1 | chart-design 1, none 1, user-research-basics 1, ux-microcopy 1 |
 | responsive-layout | 6 of 6 | 0 of 4 | - | layout-structure 1, none 1, spacing-and-grouping 1, typesetting 1 |
-| sales-conversations | 4 of 6 | 0 of 4 | presentation-design 1, pricing-and-packaging 1 | chart-design 1, editing-and-cutting 1, email-and-sequences 1, user-research-basics 1 |
+| sales-conversations | 5 of 6 | 0 of 4 | pricing-and-packaging 1 | chart-design 1, editing-and-cutting 1, email-and-sequences 1, user-research-basics 1 |
 | showing-work | 5 of 6 | 0 of 4 | none 1 | chart-design 1, landing-page-copy 1, layout-structure 1, presentation-design 1 |
 | spacing-and-grouping | 6 of 6 | 0 of 4 | - | design-system-builder 1, layout-structure 1, none 1, visual-hierarchy 1 |
-| teaching-interfaces | 5 of 6 | 0 of 4 | ux-microcopy 1 | none 1, practice-and-assessment 1, ui-motion 1, ux-microcopy 1 |
-| typeface-selection | 5 of 6 | 0 of 4 | brand-identity 1 | brand-identity 1, design-system-builder 1, none 1, typesetting 1 |
-| typesetting | 5 of 6 | 0 of 4 | data-tables 1 | data-tables 1, none 1, typeface-selection 1, visual-hierarchy 1 |
-| ui-motion | 6 of 6 | 0 of 4 | - | none 3, form-design 1 |
-| ui-polish-pass | 5 of 6 | 0 of 4 | none 1 | design-critique 1, none 1, responsive-layout 1, typeface-selection 1 |
-| user-research-basics | 5 of 6 | 0 of 4 | none 1 | design-critique 1, form-design 1, landing-page-copy 1, none 1 |
+| teaching-interfaces | 3 of 6 | 0 of 4 | interface-behavior 2, ui-polish-pass 1 | none 1, practice-and-assessment 1, ui-motion 1, ux-microcopy 1 |
+| typeface-selection | 5 of 6 | 0 of 4 | ux-microcopy 1 | brand-identity 1, design-system-builder 1, none 1, typesetting 1 |
+| typesetting | 4 of 6 | 0 of 4 | color-palette 1, data-tables 1 | none 1, pricing-and-packaging 1, typeface-selection 1, visual-hierarchy 1 |
+| ui-motion | 6 of 6 | 0 of 4 | - | none 2, brand-identity 1, form-design 1 |
+| ui-polish-pass | 4 of 6 | 0 of 4 | generated-ui-restyle 1, none 1 | design-critique 1, none 1, responsive-layout 1, typeface-selection 1 |
+| user-research-basics | 5 of 6 | 1 of 4 | none 1 | design-critique 1, itself 1, landing-page-copy 1, none 1 |
 | visual-hierarchy | 6 of 6 | 0 of 4 | - | color-palette 1, none 1, spacing-and-grouping 1, typesetting 1 |
-| campaign-ideas | 5 of 6 | 0 of 4 | offers-and-value-propositions 1 | email-and-sequences 1, headlines-and-leads 1, none 1, positioning-and-messaging 1 |
-| content-strategy | 5 of 6 | 0 of 4 | none 1 | headlines-and-leads 1, none 1, teaching-interfaces 1, website-copy-audit 1 |
+| campaign-ideas | 6 of 6 | 0 of 4 | - | email-and-sequences 1, headlines-and-leads 1, none 1, positioning-and-messaging 1 |
+| content-strategy | 5 of 6 | 0 of 4 | website-copy-audit 1 | headlines-and-leads 1, none 1, teaching-interfaces 1, website-copy-audit 1 |
 | editing-and-cutting | 6 of 6 | 0 of 4 | - | headlines-and-leads 1, honest-claims 1, landing-page-copy 1, none 1 |
-| email-and-sequences | 6 of 6 | 0 of 4 | - | honest-claims 1, landing-page-copy 1, none 1, ux-microcopy 1 |
+| email-and-sequences | 5 of 6 | 0 of 4 | sales-conversations 1 | honest-claims 1, landing-page-copy 1, none 1, ux-microcopy 1 |
 | fair-persuasion | 6 of 6 | 0 of 4 | - | form-design 1, honest-claims 1, none 1, ux-microcopy 1 |
 | headlines-and-leads | 6 of 6 | 0 of 4 | - | email-and-sequences 1, landing-page-copy 1, none 1, ux-microcopy 1 |
 | honest-claims | 6 of 6 | 0 of 4 | - | none 2, editing-and-cutting 1, fair-persuasion 1 |
-| landing-page-copy | 5 of 6 | 0 of 4 | website-copy-audit 1 | headlines-and-leads 1, layout-structure 1, none 1, website-copy-audit 1 |
-| offers-and-value-propositions | 5 of 6 | 0 of 4 | landing-page-copy 1 | data-tables 1, form-design 1, none 1, positioning-and-messaging 1 |
-| positioning-and-messaging | 6 of 6 | 0 of 4 | - | brand-identity 1, landing-page-copy 1, none 1, offers-and-value-propositions 1 |
-| ux-microcopy | 6 of 6 | 0 of 4 | - | email-and-sequences 1, form-design 1, none 1, teaching-interfaces 1 |
+| landing-page-copy | 2 of 6 | 0 of 4 | website-copy-audit 2, positioning-and-messaging 1, showing-work 1 | headlines-and-leads 1, layout-structure 1, none 1, website-copy-audit 1 |
+| offers-and-value-propositions | 2 of 6 | 0 of 4 | pricing-and-packaging 2, honest-claims 1, landing-page-copy 1 | data-tables 1, form-design 1, none 1, positioning-and-messaging 1 |
+| positioning-and-messaging | 5 of 6 | 0 of 4 | brand-identity 1 | brand-identity 1, landing-page-copy 1, none 1, pricing-and-packaging 1 |
+| ux-microcopy | 5 of 6 | 0 of 4 | none 1 | email-and-sequences 1, form-design 1, none 1, teaching-interfaces 1 |
 | website-copy-audit | 5 of 6 | 0 of 4 | ux-microcopy 1 | design-critique 1, editing-and-cutting 1, landing-page-copy 1, none 1 |

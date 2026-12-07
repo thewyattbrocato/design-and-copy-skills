@@ -233,6 +233,8 @@ def run(args):
     summary = {"protocol": ek.PROTOCOL, **lane_summary(args, tasks, runs, args.model, None, verdicts),
                "date": datetime.date.today().isoformat(), "judge": args.judge, "same_model_judge": same_model,
                "suite": suite, "mode": args.mode, "seed": args.seed, "suite_hash": validate_evals.suite_hash(all_tasks)}
+    if suite == "heldout":
+        summary["skill_hash"] = validate_evals.skill_hash(skill_dir)
     summary["gate"] = ek.ship_gate_v2(summary["loaded"], args.tolerance)
     secondary = None
     if args.secondary_model:

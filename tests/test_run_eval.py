@@ -415,6 +415,16 @@ class ExtractHtmlTest(unittest.TestCase):
         answer, meta = ek.parse_stream("\n".join(lines))
         self.assertEqual((answer, meta["skills_invoked"], meta["model_id"]), ("done", ["demo"], "claude-x"))
 
+    def test_parse_stream_lists_skill_files_read(self):
+        read = lambda p: {"type": "tool_use", "name": "Read", "input": {"file_path": p}}  # noqa: E731
+        lines = [json.dumps({"type": "assistant", "message": {"content": [
+                    read("/tmp/eval-gen-x/.claude/skills/demo/SKILL.md"),
+                    read("/tmp/eval-gen-x/.claude/skills/demo/references/a.md"),
+                    read("/tmp/eval-gen-x/.claude/skills/demo/references/a.md"),
+                    read("/tmp/eval-gen-x/notes.txt")]}}),
+                 json.dumps({"type": "result", "result": "done"})]
+        self.assertEqual(ek.parse_stream("\n".join(lines))[1]["files_read"], ["SKILL.md", "references/a.md"])
+
 
 class JudgeSeparationTest(unittest.TestCase):
     def test_same_model_normalisation(self):

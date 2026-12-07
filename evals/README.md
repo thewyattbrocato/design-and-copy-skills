@@ -68,7 +68,8 @@ records it under `secondary` in the same results file. It is reported (its own R
 a rerun without the flag drops it from `results.json` (the answers stay in `runs/<task>/secondary/`).
 
 **Fresh held-out sets.** Results record `suite_hash`, a hash of `tasks.json`. If the tasks change without a new
-results run, `scripts/validate_evals.py` warns. A held-out set whose tasks or rubrics were revised after its results
+results run, `scripts/validate_evals.py` fails a held-out suite (and warns for a dev suite). Held-out results also
+record `skill_hash`, a hash of the skill folder, and the validator fails when the skill's files have changed since. A held-out set whose tasks or rubrics were revised after its results
 were seen is no longer held out: a revision made after seeing held-out results requires a fresh held-out set, not an
 edited one.
 
@@ -182,31 +183,9 @@ call a real model. `scripts/validate_evals.py` checks the shape of both files an
 records; `python3 scripts/activation_summary.py --check` fails when a skill has no `activation.json`, when a request is
 used by two skills, or when the summary is out of date. File formats are in [SCHEMA.md](SCHEMA.md#activation-files).
 
-## Headless CLI usage (verified)
+## Headless CLI usage
 
-- Generation: `claude -p <prompt> --model <m> --output-format stream-json --verbose --setting-sources project
-  --strict-mcp-config --no-session-persistence --tools Skill,Read`, run with stdin closed and from the temporary
-  project directory. `--tools Skill,Read` gives both arms the same tools; the stream shows whether the model
-  actually invoked the skill (recorded as `with_skill_invoked`). Add `--effort low` for quick runs.
-- `--strict-mcp-config` is required. Without it, account-level connectors load into every call and a trivial
-  prompt costs hundreds of thousands of tokens.
-- `--tools ""` hides all skills, so it is only used in injected mode. `--safe-mode` breaks JSON output; do not use it.
-- Built-in bundled skills of the CLI are present in both arms; the probe checks the two arms differ only by the skill under test.
-- Judge, claude: `claude -p <prompt> --model <m> --tools Read --setting-sources project --strict-mcp-config
-  --no-session-persistence` from a scratch folder holding `a.png`/`b.png`. It reads images through the Read tool.
-- Judge, grok: `grok -p <prompt> --output-format plain --cwd <scratch> -m <model>`. It also reads images given by file name
-  and is noticeably slower.
-
-## Tests
-
-`python3 -m unittest discover -s tests` never calls a live model and needs nothing beyond Python 3.
-`EVAL_GENERATOR_CMD`, `EVAL_JUDGE_CMD` and `EVAL_RENDER_CMD` select stub executables (see
-`tests/mock_eval_cmd.py`) that take one JSON object on stdin and print the answer; the tests cover blind
-assignment and de-blinding, the swap tie rule, sampling and majority verdicts, loaded-only gating, regeneration of
-samples that did not load, the inconclusive case, the schema rules and the gate, resumable caching and the output
-schema. `scripts/ci_local.py` runs the CI workflow's steps locally; a test fails when the workflow and the script
-drift apart. The one test
-that drives real Chrome is skipped when Chrome is not installed.
+The exact `claude` and `grok` command lines are built in `scripts/evalkit.py` (`CLAUDE_BASE`, `claude_generate`, the judge call); the comments there say why `--strict-mcp-config` is required and why both arms get the same tools. `--safe-mode` breaks JSON output and is never used. Tests never call a live model: see `tests/mock_eval_cmd.py`.
 
 ## Honest limits
 
@@ -226,7 +205,7 @@ that drives real Chrome is skipped when Chrome is not installed.
   can still move a close result. The seed fixes the A/B assignment only, not the model. Protocol 1 files have one
   sample per task per arm and are noisier still.
 - A held-out set revised after its results were seen is not held out. Revising it requires a fresh held-out set;
-  the validator warns when `tasks.json` no longer matches the recorded `suite_hash`.
+  the validator fails a held-out suite when `tasks.json` no longer matches the recorded `suite_hash`.
 - In installed mode a skill only helps if the model chooses to invoke it. Protocol 2 gates on the samples where it
   did and reports how many that was; a skill the model rarely loads can still come out `inconclusive`. Protocol 1
   recorded `with_skill_invoked` per task but counted every pair.

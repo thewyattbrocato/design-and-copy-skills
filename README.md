@@ -96,7 +96,7 @@ Five requests to paste into an agent with the skill installed, each shown with t
 | “Everything on my pricing page competes for attention.” | [visual-hierarchy](skills/visual-hierarchy/SKILL.md) |
 | “My line graph makes our 3% dip look like a collapse. What's wrong with the axis?” | [chart-design](skills/chart-design/SKILL.md) |
 | “Our signup form has 11 fields and half the people quit at step two. What should we cut?” | [form-design](skills/form-design/SKILL.md) |
-| “A prospect went quiet after the demo. How do I follow up without nagging?” | [email-and-sequences](copy-skills/email-and-sequences/SKILL.md) |
+| “Nobody opens our newsletter.” | [email-and-sequences](copy-skills/email-and-sequences/SKILL.md) |
 | “Can I call us the number one rated CRM?” | [honest-claims](copy-skills/honest-claims/SKILL.md) |
 <!-- results-table:tryit:end -->
 
@@ -191,7 +191,7 @@ Choose what you need rather than installing everything. Several skills (typesett
 
 **Other tools.** The skills use the [Agent Skills](https://agentskills.io/) format: a `SKILL.md` with `name` and `description` frontmatter plus, for most skills, a `references/` folder. Many compatible tools scan `.agents/skills/` in the project and `~/.agents/skills/` for the user, and some also read the `.claude/skills/` locations above. Use the same copy commands with the directory your tool documents.
 
-The `skills` installer (`npx skills add <path> --list`) finds the 26 design skills when pointed at the repository root and the 12 copywriting skills when pointed at `copy-skills/`. The clone is large (about 130 MB) because of the evidence folders, while the skills themselves are about 1.4 MB, so copying only the folders you want, or using the installer, is the lighter way in.
+The `skills` installer (`npx skills add <path> --list`) finds the 26 design skills when pointed at the repository root and the 12 copywriting skills when pointed at `copy-skills/`. The clone is large because of the evidence folders, while the skills themselves are small, so copying only the folders you want, or using the installer, is the lighter way in.
 
 Once installed, the agent loads a skill when a request matches its description. In Claude Code you can also invoke one by name, for example `/form-design`. The description of each skill ends with what it is not for, so neighboring skills do not fight over a task.
 
@@ -301,26 +301,9 @@ Every skill also has a routing check. A model is shown only the name and one-lin
 
 *How each skill is tested: blind tasks, three answers per side, a different model judging both orders, loaded runs only.*
 
-The promise is that a skill never makes the model worse. Every skill has a held-out task suite, and six older ones (chart-design, data-tables, form-design, layout-structure, spacing-and-grouping, visual-hierarchy) also have a development suite. Each suite has 8 to 10 realistic tasks and a rubric of observable criteria:
+The promise is that a skill never makes the model worse. Each skill has a held-out task suite written by someone who never read the skill. The same model answers every task with and without the skill, a different model judges each pair blind in both orders, and only runs where the model loaded the skill count. Six older skills also have a development suite the skill writers worked from; it is not clean evidence. The gate, the commands and the file formats are in [evals/README.md](evals/README.md) and [evals/SCHEMA.md](evals/SCHEMA.md), and `scripts/validate_evals.py` recomputes every committed result.
 
-- the **held-out set**, `evals/<skill>/heldout/tasks.json`, written by someone who never reads the skill, and the only set that counts as clean evidence;
-- the **development set**, `evals/<skill>/tasks.json`, which the skill writers saw while they wrote and refined the skill. Not clean evidence.
-
-`scripts/run_eval.py --suite dev|heldout` (held-out is the default when it exists) then:
-
-- has the same model answer every task three times per arm (`--samples`) with the identical prompt, with the skill installed and without;
-- renders build tasks to screenshots and sends each pair of samples to a judge model, blind, with the sides labeled A and B by a seeded coin flip, and asks for a verdict and a 1 to 5 score per rubric item;
-- refuses to run when the judge is the same model as the generator, unless `--allow-same-model-judge` is passed; the run then records `same_model_judge` and a held-out results file with that flag does not validate;
-- judges every pair a second time with the sides swapped. A win counts only when both passes pick the same side; any disagreement is recorded as a tie, and a task's verdict is the majority over its samples;
-- records whether the model loaded the skill in each with-skill sample, regenerates a sample that did not load (up to twice), and reports two tallies: all samples and loaded-only;
-- applies the protocol 2 gate to the loaded-only tally: at least 6 tasks must have a loaded sample (otherwise the result is `inconclusive`, which is not a pass), the with-skill side must win more often than it loses (or tie on wins with a mean rubric advantage of at least 0.15), and its mean rubric score must not fall more than 0.1 below the baseline. A tie is not a pass for a skill that should clearly help;
-- can run the same suite with a weaker generator (`--secondary-model`), shown as its own column and never part of the gate.
-
-Results written before protocol 2 are marked `protocol: 1`: one answer per arm per task and a gate that a tie passed. They are kept as they are and shown in the same tables.
-
-`scripts/check_skill_fixtures.py` keeps the two apart: it fails when a name, number or quoted string from a held-out task prompt or rubric appears anywhere in a skill folder (`skills/`, `copy-skills/`, or a skill folder under `withdrawn/`), so a skill cannot be shown the answer to the task that tests it. Hits from the development tasks are warnings.
-
-The method, commands and the headless CLI setup are in [evals/README.md](evals/README.md); the file formats are in [evals/SCHEMA.md](evals/SCHEMA.md). `results.json` records both judge passes, the per-item scores, the judge's notes, the judge and the gate numbers, so a verdict can be re-read and the gate recomputed with `scripts/validate_evals.py`.
+`results.json` records both judge passes, the per-item scores, the judge's notes, the judge and the gate numbers, so a verdict can be re-read.
 
 ### Development set
 
@@ -847,7 +830,7 @@ Three cards in the same style as the banner, drawn by `scripts/make_share_images
 
 ## Contributing
 
-Adding or changing a skill means passing the structure checks and re-running its eval. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules, the eval requirements and the pull request checklist.
+Adding or changing a skill means passing the structure checks and re-running its eval. [CONTRIBUTING.md](CONTRIBUTING.md) lists the rules the checks do not enforce.
 
 ## License
 

@@ -48,6 +48,14 @@ def suite_hash(data):
     return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()[:16]
 
 
+def skill_hash(skill_dir):
+    """Hash of every file in a skill folder (relative path and bytes), recorded by held-out results that carry it."""
+    h = hashlib.sha256()
+    for p in sorted(q for q in Path(skill_dir).rglob("*") if q.is_file()):
+        h.update(p.relative_to(skill_dir).as_posix().encode("utf-8") + b"\0" + p.read_bytes() + b"\0")
+    return h.hexdigest()[:16]
+
+
 def validate_tasks(data, protocol=1, copy_heldout=False):
     """Errors and ids for a tasks.json. `protocol` 2 makes `fact_sheet` required on write tasks; `copy_heldout`
     adds the held-out count rules for a copy skill (only meaningful with protocol 2)."""
@@ -415,11 +423,17 @@ def validate_suite(d, suite):
                 errors.append(f"results.json summary: suite is '{summary['suite']}' but the file is in the {suite} suite")
             if suite == "heldout":
                 errors += judge_problems(summary)
+                found = find_skill(d.parent.parent, d.name)
+                if found and is_text(summary.get("skill_hash")) and summary["skill_hash"] != skill_hash(found[1]):
+                    errors.append("the skill's files have changed since these held-out results were recorded (skill_hash "
+                                  f"differs); rerun `python3 scripts/run_eval.py {d.name}` under the same judge and "
+                                  "commit the new results")
                 if summary.get("superseded"):
                     errors.append("results.json summary: a held-out results file cannot be superseded")
             if is_text(summary.get("suite_hash")) and summary["suite_hash"] != suite_hash(data):
-                warnings.append("tasks.json has changed since this results file was written (suite_hash differs). A "
-                                "revision made after seeing results needs a fresh held-out set and a new run")
+                (errors if suite == "heldout" else warnings).append(
+                    "tasks.json has changed since this results file was written (suite_hash differs). A revision made "
+                    "after seeing results needs a fresh held-out set and a new run")
     superseded = bool(suite == "dev" and isinstance(results, dict) and isinstance(results.get("summary"), dict)
                       and results["summary"].get("superseded") is True)
     run_problems = validate_runs(path, ids, results, strict=suite == "heldout")

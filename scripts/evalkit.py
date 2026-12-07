@@ -147,8 +147,11 @@ def primary_model(usage):
 
 
 def parse_stream(stdout):
-    """Pull the final answer, cost, resolved model and invoked skills out of stream-json output."""
-    answer, cost, model_id, skills = "", None, None, []
+    """Pull the final answer, cost, resolved model, invoked skills and the skill files read out of stream-json output.
+
+    files_read lists the paths the model opened inside an installed skill folder, relative to that folder (for example
+    references/ramps-and-roles.md), so a suite can show which reference files are ever loaded."""
+    answer, cost, model_id, skills, files_read = "", None, None, [], []
     for line in stdout.splitlines():
         try:
             ev = json.loads(line)
@@ -158,13 +161,18 @@ def parse_stream(stdout):
             for block in ev.get("message", {}).get("content", []):
                 if block.get("type") == "tool_use" and block.get("name") == "Skill":
                     skills.append(str(block.get("input", {}).get("skill", "")))
+                elif block.get("type") == "tool_use" and block.get("name") == "Read":
+                    path = str(block.get("input", {}).get("file_path", "")).replace("\\", "/")
+                    _, sep, rest = path.partition("/.claude/skills/")
+                    if sep and "/" in rest and rest.split("/", 1)[1] not in files_read:
+                        files_read.append(rest.split("/", 1)[1])
         elif ev.get("type") == "result":
             if ev.get("is_error"):
                 raise EvalError(f"claude reported an error: {str(ev.get('result'))[:300]}")
             answer = ev.get("result") or ""
             cost = ev.get("total_cost_usd")
             model_id = primary_model(ev.get("modelUsage"))
-    return answer, {"cost_usd": cost, "model_id": model_id, "skills_invoked": skills}
+    return answer, {"cost_usd": cost, "model_id": model_id, "skills_invoked": skills, "files_read": files_read}
 
 
 def claude_generate(prompt, skill, skill_dir, mode, model, effort, timeout):
