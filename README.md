@@ -96,7 +96,7 @@ Five requests to paste into an agent with the skill installed, each shown with t
 | “Everything on my pricing page competes for attention.” | [visual-hierarchy](skills/visual-hierarchy/SKILL.md) |
 | “My line graph makes our 3% dip look like a collapse. What's wrong with the axis?” | [chart-design](skills/chart-design/SKILL.md) |
 | “Our signup form has 11 fields and half the people quit at step two. What should we cut?” | [form-design](skills/form-design/SKILL.md) |
-| “A prospect went quiet after the demo. How do I follow up without nagging?” | [email-and-sequences](copy-skills/email-and-sequences/SKILL.md) |
+| “Nobody opens our newsletter.” | [email-and-sequences](copy-skills/email-and-sequences/SKILL.md) |
 | “Can I call us the number one rated CRM?” | [honest-claims](copy-skills/honest-claims/SKILL.md) |
 <!-- results-table:tryit:end -->
 

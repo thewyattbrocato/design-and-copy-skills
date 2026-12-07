@@ -39,7 +39,7 @@ from roots import LIVE_ROOTS, find_skill  # noqa: E402
 BLOCKS = ("headline", "tryit", "skills", "copy", "heldout", "marginal", "dev", "withdrawn")
 NONE_YET = "none yet"
 # One example request per skill for the README "Try it" list: (skill, index into should_load of its activation.json).
-TRY_IT = (("visual-hierarchy", 0), ("chart-design", 1), ("form-design", 0), ("email-and-sequences", 2),
+TRY_IT = (("visual-hierarchy", 0), ("chart-design", 1), ("form-design", 0), ("email-and-sequences", 1),
           ("honest-claims", 2))
 PENDING = "pending clean rerun"
 
