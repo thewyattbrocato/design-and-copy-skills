@@ -303,7 +303,7 @@ Every skill also has a routing check. A model is shown only the name and one-lin
 
 The promise is that a skill never makes the model worse. Each skill has a held-out task suite written by someone who never read the skill. The same model answers every task with and without the skill, a different model judges each pair blind in both orders, and only runs where the model loaded the skill count. Six older skills also have a development suite the skill writers worked from; it is not clean evidence. The gate, the commands and the file formats are in [evals/README.md](evals/README.md) and [evals/SCHEMA.md](evals/SCHEMA.md), and `scripts/validate_evals.py` recomputes every committed result.
 
-The method, commands and the headless CLI setup are in [evals/README.md](evals/README.md); the file formats are in [evals/SCHEMA.md](evals/SCHEMA.md). `results.json` records both judge passes, the per-item scores, the judge's notes, the judge and the gate numbers, so a verdict can be re-read and the gate recomputed with `scripts/validate_evals.py`.
+`results.json` records both judge passes, the per-item scores, the judge's notes, the judge and the gate numbers, so a verdict can be re-read.
 
 ### Development set
 
@@ -830,7 +830,7 @@ Three cards in the same style as the banner, drawn by `scripts/make_share_images
 
 ## Contributing
 
-Adding or changing a skill means passing the structure checks and re-running its eval. [CONTRIBUTING.md](CONTRIBUTING.md) has the rules, the eval requirements and the pull request checklist.
+Adding or changing a skill means passing the structure checks and re-running its eval. [CONTRIBUTING.md](CONTRIBUTING.md) lists the rules the checks do not enforce.
 
 ## License
 
