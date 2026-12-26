@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HarborCheck · Auto-Renewal Watch</title>
+<style>
+:root{--bg:#f4f6f7;--card:#fff;--ink:#17232b;--mute:#586a75;--line:#dde4e8;--accent:#0b6477;--ok:#1d7a4f;--okbg:#e8f5ee;--warn:#8a5300;--warnbg:#fff3d9;--soft:#eef3f5}
+@media (prefers-color-scheme:dark){:root{--bg:#0f171c;--card:#172229;--ink:#e6eef2;--mute:#9db0bb;--line:#2a3a43;--accent:#6cc4d6;--ok:#6fd3a1;--okbg:#14301f;--warn:#f2c46d;--warnbg:#382a0d;--soft:#1f2d35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:780px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:28px 0 8px}h3{font-size:19px;margin:0}
+.crumb,.mute{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.pad{padding:18px}
+button,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button.link{border:0;background:none;color:var(--accent);padding:4px 0;text-decoration:underline}
+button.big{padding:10px 18px;font-weight:600}
+.status{display:flex;gap:14px;align-items:flex-start}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--ok);margin-top:7px;flex:none;animation:breathe 3.5s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 0 8px var(--okbg)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.paused .dot,.off .dot{background:var(--warn);animation:none;border-radius:3px}
+.hero.paused,.hero.off{background:var(--warnbg);border:2px solid var(--warn)}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.times b{display:block}
+ul{list-style:none;margin:0;padding:0}
+.item{padding:14px 18px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.tag{font-size:12px;border-radius:99px;padding:1px 9px;background:var(--soft);white-space:nowrap}
+.tag.changed{background:var(--warnbg);color:var(--warn)}
+.panel{margin-top:12px;background:var(--soft);border-radius:10px;padding:14px}
+fieldset{border:0;margin:0 0 10px;padding:0}legend{font-weight:600;padding:0;margin-bottom:4px}
+label{display:block;margin:3px 0}
+textarea,input[type=text],input[type=date]{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+textarea,input[type=text]{width:100%}
+.note{margin:8px 0 0;font-size:14px}
+.preview{border-left:3px solid var(--accent);padding-left:10px;margin:8px 0}
+dl{display:grid;grid-template-columns:minmax(120px,32%) 1fr;gap:8px 14px;margin:0}
+dt{color:var(--mute)}dd{margin:0}
+footer{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:520px){.times,dl{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="crumb">HarborCheck · sample data</div><h1>Auto-Renewal Watch</h1></div>
+  <div id="top"></div>
+</header>
+<div id="app"></div>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+</main>
+<script>
+const DAY=864e5, now=new Date();
+const at=(offset,h)=>{const d=new Date(now);d.setDate(d.getDate()+offset);d.setHours(h,0,0,0);return d};
+const lastRun=at(now.getHours()>=6?0:-1,6);
+const nextAt=h=>at(now.getHours()>=h?1:0,h);
+const day=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const when=d=>{const diff=Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/DAY);
+  const n=diff===0?'Today':diff===1?'Tomorrow':diff===-1?'Yesterday':day(d);
+  return n+', '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const RULES={
+ permit:{text:'Don’t email tenants about health permits automatically. Draft the reminder and ask me.',
+   catches:'The 30-day permit reminder to Bluebird Café would wait for your approval.',
+   barely:'A food-service permit for a pop-up tenant also waits.',
+   misses:'An insurance certificate reminder to Bluebird Café still sends automatically.'},
+ status:{text:'Don’t mark a lease compliant from a new certificate until I confirm it.',
+   catches:'Northline Dental’s renewed certificate would wait as “Needs your confirmation”.',
+   barely:'A certificate that only extends the end date also waits.',
+   misses:'A renewed health permit still updates status automatically.'},
+ flag:{text:'Ask me before flagging an insurance policy as lapsed.',
+   catches:'Ortiz Print Co.’s expired certificate would be held for you, not flagged.',
+   barely:'A policy that expired yesterday is also held.',
+   misses:'A policy expiring tomorrow still gets its normal tracking.'},
+ skip:{text:'Send the reminder even if an unverified renewal is already uploaded.',
+   catches:'Kestrel Bikes would receive a reminder despite the upload.',
+   barely:'A blurry phone photo of a certificate would not stop a reminder.',
+   misses:'A verified renewal still stops the reminder.'},
+ insure:{text:'Don’t email tenants about insurance certificates automatically. Draft the reminder and ask me.',
+   catches:'The reminder to Marlow Florist would wait for your approval.',
+   barely:'A reminder about a certificate expiring in exactly 30 days also waits.',
+   misses:'A health permit reminder still sends automatically.'}
+};
+
+const items=[
+ {id:'queued',sec:'up',kind:'queued',rule:'insure',who:'Marlow Florist · Suite 104',title:'Reminder email queued',detail:'Insurance certificate expires '+day(at(30,0))+'.',time:nextAt(9)},
+ {id:'mail',sec:'log',kind:'email',rule:'permit',who:'Bluebird Café · Suite 102',title:'Sent a renewal reminder',detail:'Health permit expires '+day(at(27,0))+'. Emailed the tenant contact on file.',time:at(-3,9)},
+ {id:'status',sec:'log',kind:'status',rule:'status',who:'Northline Dental · Suite 210',title:'Marked lease compliant',detail:'New insurance certificate received. Status changed from “Expiring soon” to “Compliant”.',time:at(-4,6),before:'Expiring soon',after:'Compliant'},
+ {id:'flag',sec:'log',kind:'flag',rule:'flag',who:'Ortiz Print Co. · Suite 115',title:'Flagged a lapsed policy',detail:'Flag cleared '+day(at(-6,0))+' when a renewed certificate arrived. Nothing left to do.',time:at(-9,6),before:'Compliant, no lapse on record',after:'Lapse recorded, since resolved'},
+ {id:'skip',sec:'left',kind:'skip',rule:'skip',who:'Kestrel Bikes · Suite 118',title:'Held back a reminder (less certain)',detail:'A renewal file is uploaded but not yet verified, so no email was sent. The current certificate expires '+day(at(21,0))+'.',time:at(0,6)>now?at(-1,6):at(0,6)}
+];
+const S={mode:'on',resume:null,open:null,pauseOpen:false,offOpen:false,help:false,rules:[],form:{}};
+
+const btn=(a,label,id='',cls='')=>`<button class="${cls}" data-a="${a}" data-id="${id}" data-f="${a}-${id}">${label}</button>`;
+const radio=(name,val,cur,label)=>`<label><input type="radio" name="${name}" data-m="${name}" data-f="${name}-${val}" value="${val}" ${cur===val?'checked':''}> ${label}</label>`;
+
+function panel(i){
+ const f=S.form;
+ if(S.open.type==='correct') return `<div class="panel"><label for="msg"><b>Correction email to ${esc(i.who.split(' ·')[0])}</b></label>
+  <div class="mute">The original can’t be unsent. Nothing goes out until you press Send.</div>
+  <textarea id="msg" rows="4" data-m="msg" data-f="msg">${esc(f.msg)}</textarea>
+  <div class="acts">${btn('send','Send correction',i.id,'primary')}${btn('close','Don’t send',i.id)}</div></div>`;
+ const r=RULES[i.rule];
+ const reversible=!i.state&&['status','flag','queued'].includes(i.kind);
+ return `<div class="panel">
+  <fieldset><legend>What was wrong?</legend>
+  ${['Wrong tenant or contact','Wrong document or date','Shouldn’t have done this','Something else'].map((t,n)=>radio('why','w'+n,f.why,t)).join('')}
+  <label for="note" class="mute">Details (optional)</label><input type="text" id="note" data-m="note" data-f="note" value="${esc(f.note||'')}"></fieldset>
+  <fieldset><legend>Apply to</legend>
+  ${radio('scope','one',f.scope,'Just this one')}${radio('scope','kind',f.scope,'Always, for this kind of action (adds a rule)')}</fieldset>
+  ${f.scope==='kind'?`<div class="preview"><b>New rule:</b> ${r.text}<div class="note"><b>Would catch:</b> ${r.catches}<br><b>Barely qualifies:</b> ${r.barely}<br><b>Not affected:</b> ${r.misses}</div></div>`:''}
+  ${reversible?`<label><input type="checkbox" data-m="rev" data-f="rev" ${f.rev?'checked':''}> Also ${i.kind==='queued'?'cancel this email':'undo this change'}</label>`:''}
+  ${i.kind==='email'?'<p class="mute">Reporting does not unsend the email. Use “Send correction” to follow up.</p>':''}
+  <div class="acts">${btn('submit',f.scope==='kind'?'Save report and add rule':'Save report',i.id,'primary')}${btn('close','Cancel',i.id)}</div></div>`;
+}
+
+function item(i){
+ const st=i.state, held=S.mode!=='on'&&i.kind==='queued'&&!st;
+ let tag='',note='',a='';
+ if(st==='undone'){tag='Undone by you';note=`Restored to: ${i.before}.`;a=btn('redo','Redo',i.id)}
+ else if(st==='cancelled'){tag='Cancelled';note='This email will not be sent.';a=S.mode==='off'?'':btn('redo','Put back in queue',i.id)}
+ else if(st==='corrected'){tag='Correction sent';note='The tenant has both the original and your correction.'}
+ else{
+  if(i.kind==='queued'){tag=held?'Held while paused':'Sends '+when(i.time);a=btn('undo','Cancel email',i.id)}
+  if(i.kind==='email'){tag='Sent, can’t be unsent';a=btn('correct','Send correction…',i.id)}
+  if(i.kind==='status'||i.kind==='flag')a=btn('undo',i.kind==='flag'?'Remove lapse record':'Undo status change',i.id);
+  if(i.kind==='skip')a=btn('anyway','Send it anyway',i.id);
+ }
+ if(i.queuedByYou&&!st){tag=S.mode==='on'?'Queued by you, sends '+when(nextAt(9)):'Held while paused';a=btn('unqueue','Cancel email',i.id)}
+ if(i.report){note+=` <br>You reported: ${esc(i.report)}.`;a+=btn('unreport','Withdraw report',i.id)}
+ else a+=btn('report','This was wrong',i.id,'link');
+ return `<li class="item"><div class="row"><div><b>${i.title}</b><div>${i.who}</div></div><div class="mute">${i.sec==='up'?'Found '+when(lastRun):when(i.time)}</div></div>
+ <div class="mute">${i.detail}</div>${tag?`<span class="tag ${st||held?'changed':''}">${tag}</span>`:''}${note?`<p class="note">${note}</p>`:''}
+ <div class="acts">${a}</div>${S.open&&S.open.id===i.id?panel(i):''}</li>`;
+}
+
+function countdown(){const m=Math.max(0,Math.round((nextAt(6)-new Date())/6e4));return `in ${Math.floor(m/60)}h ${m%60}m`}
+
+function hero(){
+ const on=S.mode==='on', off=S.mode==='off';
+ const title=on?'All quiet. Nothing needs you.':off?'Turned off. Nothing is being watched.':'Paused. You’re covering renewals for now.';
+ const sub=on?'Watching insurance certificates and health permits.':off?'No checks, emails or status updates until you turn it back on.':
+  (S.resume?`Resumes ${day(S.resume)} at 6:00 AM.`:'Stays paused until you resume.')+' No checks, emails or status updates until then.';
+ return `<section class="card pad hero ${S.mode}" aria-label="Status"><div class="status"><span class="dot" aria-hidden="true"></span><div><h3>${title}</h3><div>${sub}</div></div></div>
+ <div class="times"><div><span class="mute">Last ran</span><b>${when(lastRun)}</b><span class="mute">Completed</span></div>
+ <div><span class="mute">Next check</span><b>${on?when(nextAt(6)):off?'None':S.resume?day(S.resume)+', 6:00 AM':'Not scheduled'}</b><span class="mute" id="count">${on?countdown():''}</span></div></div>
+ ${on?'':`<div class="panel"><b>Keep an eye on these yourself</b><div>Marlow Florist insurance, expires ${day(at(30,0))}<br>Bluebird Café health permit, expires ${day(at(27,0))}<br>Kestrel Bikes insurance, expires ${day(at(21,0))}</div>
+ <div class="acts">${btn('resume',off?'Turn back on':'Resume now','','primary big')}</div></div>`}</section>`;
+}
+
+function render(){
+ const f=document.activeElement?.dataset?.f;
+ const list=s=>`<ul class="card">${items.filter(i=>i.sec===s).map(item).join('')}</ul>`;
+ top_.innerHTML=S.mode==='on'?btn('pause','❚❚ Pause','','big'):btn('resume',S.mode==='off'?'Turn back on':'▶ Resume','','primary big');
+ app.innerHTML=(S.pauseOpen?`<div class="card pad" style="margin-bottom:12px"><b>Paused.</b> Want it to restart by itself?
+  <div class="acts"><label for="until">Resume on</label><input type="date" id="until" data-m="until" data-f="until" min="${iso(at(1,0))}" value="${S.form.until||''}">${btn('until','Set date','','primary')}${btn('keep','Stay paused until I resume')}</div></div>`:'')
+ +hero()
+ +`<h2>Waiting to go out</h2>${list('up')}
+ <h2>Recent activity</h2>${list('log')}<p class="mute">Status changes and flags can be undone for 30 days.</p>
+ <h2>Left alone</h2>${list('left')}
+ <h2>Its limits</h2><div class="card pad"><dl>
+ <dt>It will</dt><dd>Check once a day at 6:00 AM, email reminders 30 days before expiry, flag lapses and update lease compliance status.</dd>
+ <dt>Email cap</dt><dd>1 reminder per document per renewal; at most 10 emails a day. Tenant contact on file only.</dd>
+ <dt>Chance to stop</dt><dd>Reminders wait until 9:00 AM before sending.</dd>
+ <dt>It will never</dt><dd>Change lease terms, send default or legal notices, charge fees, or delete documents.</dd>
+ <dt>Your added rules</dt><dd>${S.rules.length?S.rules.map((r,n)=>`<div>${RULES[r.key].text} ${btn('unrule','Remove',n,'link')}</div>`).join(''):'None yet'}</dd></dl></div>
+ <footer><div class="acts">${S.mode==='off'?'':btn('offask','Turn off Auto-Renewal Watch','','link')}${btn('help','Talk to a person','','link')}</div>
+ ${S.help?'<p class="note">HarborCheck support: [add support phone and email]</p>':''}
+ ${S.offOpen?`<div class="panel"><b>Turn off Auto-Renewal Watch?</b><p class="note">Checks stop and queued emails are cancelled. Past activity and lease statuses stay as they are. Sent emails can’t be recalled.</p><div class="acts">${btn('off','Turn off','','primary')}${btn('offno','Keep it on')}</div></div>`:''}</footer>`;
+ if(f){const el=document.querySelector(`[data-f="${f}"]`);if(el)el.focus({preventScroll:true})}
+}
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const top_=document.getElementById('top'),app=document.getElementById('app'),live=document.getElementById('live');
+const say=t=>live.textContent=t;
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ const a=b.dataset.a,i=items.find(x=>x.id===b.dataset.id);
+ if(a==='pause'){S.mode='paused';S.resume=null;S.pauseOpen=true;say('Paused')}
+ if(a==='resume'){S.mode='on';S.resume=null;S.pauseOpen=false;say('Running again')}
+ if(a==='keep')S.pauseOpen=false;
+ if(a==='until'){if(!S.form.until){document.getElementById('until').focus();say('Choose a date first');return}
+  S.resume=new Date(S.form.until+'T06:00');S.pauseOpen=false;say('Resume date set')}
+ if(a==='undo'){i.state=i.kind==='queued'?'cancelled':'undone';S.open=null;say(i.kind==='queued'?'Email cancelled':'Change undone')}
+ if(a==='redo'){delete i.state;say('Restored')}
+ if(a==='anyway'){i.queuedByYou=true;say('Reminder queued')}
+ if(a==='unqueue'){delete i.queuedByYou;say('Email cancelled')}
+ if(a==='correct'){S.open={id:i.id,type:'correct'};S.form={msg:'Hello, please disregard our earlier reminder about your health permit. We will follow up if anything is needed. Thank you.'}}
+ if(a==='send'){if(!(S.form.msg||'').trim()){say('Message is empty');return}i.state='corrected';S.open=null;say('Correction sent')}
+ if(a==='report'){S.open={id:i.id,type:'report'};S.form={why:'w2',scope:'one',note:'',rev:false}}
+ if(a==='close')S.open=null;
+ if(a==='submit'){const labels=['wrong tenant or contact','wrong document or date','shouldn’t have done this','something else'];
+  i.report=labels[+S.form.why.slice(1)]+(S.form.note?` (${S.form.note})`:'');
+  if(S.form.scope==='kind'&&!S.rules.some(r=>r.key===i.rule))S.rules.push({key:i.rule,from:i.id});
+  if(S.form.rev&&!i.state&&['status','flag','queued'].includes(i.kind))i.state=i.kind==='queued'?'cancelled':'undone';
+  S.open=null;say('Report saved')}
+ if(a==='unreport'){delete i.report;S.rules=S.rules.filter(r=>r.from!==i.id);say('Report withdrawn and its rule removed')}
+ if(a==='unrule'){S.rules.splice(+b.dataset.id,1);say('Rule removed')}
+ if(a==='help')S.help=!S.help;
+ if(a==='offask')S.offOpen=true;
+ if(a==='offno')S.offOpen=false;
+ if(a==='off'){S.mode='off';S.offOpen=S.pauseOpen=false;items.forEach(x=>{if(x.kind==='queued'&&!x.state)x.state='cancelled';delete x.queuedByYou});say('Turned off')}
+ render();
+ if(a==='pause'||a==='off')scrollTo({top:0});
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.m;if(!k)return;
+ S.form[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;
+ if(k==='scope')render()});
+setInterval(()=>{const c=document.getElementById('count');if(c&&S.mode==='on')c.textContent=countdown()},30000);
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HarborCheck · Auto-Renewal Watch</title>
+<style>
+:root{--bg:#f4f6f6;--card:#fff;--ink:#17262b;--mute:#5b6b70;--line:#dfe6e7;--accent:#0f6b6e;--ok:#23805a;--warn:#94600a;--warnbg:#fdf3df;--bad:#a93a32;--badbg:#fbecea;--soft:#eef3f3}
+@media (prefers-color-scheme:dark){:root{--bg:#10181a;--card:#172225;--ink:#e6eeef;--mute:#9bafb4;--line:#2a3a3e;--accent:#63c3c3;--ok:#62c99a;--warn:#e8b75c;--warnbg:#33280f;--bad:#f0938b;--badbg:#3a1f1d;--soft:#1e2c30}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0}
+.brand,.mute{color:var(--mute)}.small{font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+.hero{padding:22px}
+.hero.paused{background:var(--warnbg);border-color:var(--warn)}
+.top{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pulse{width:14px;height:14px;border-radius:50%;background:var(--ok);position:relative;flex:none}
+.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);animation:p 3s ease-out infinite}
+@keyframes p{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(2.6);opacity:0}}
+.paused .pulse{background:var(--warn);border-radius:3px}.paused .pulse::after{display:none}
+.attention .pulse{background:var(--bad)}.attention .pulse::after{border-color:var(--bad)}
+@media (prefers-reduced-motion:reduce){.pulse::after{animation:none;opacity:0}}
+.headline{flex:1;min-width:220px}.headline strong{display:block;font-size:22px;line-height:1.3}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
+.times dt{color:var(--mute);font-size:13px}.times dd{margin:2px 0 0;font-weight:600;font-variant-numeric:tabular-nums}
+button{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--card)}
+button.link{border:0;background:none;color:var(--mute);font-weight:500;text-decoration:underline;padding:6px 4px}
+#toggle{font-size:15px;padding:10px 18px;min-width:170px}
+details{padding:14px 22px}summary{cursor:pointer;font-weight:600}
+summary span{font-weight:400;color:var(--mute);margin-left:6px;font-size:13px}
+.limits{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px}
+.limits ul{margin:4px 0 0;padding-left:18px}
+.listhead{padding:16px 22px 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ol{list-style:none;margin:0;padding:0}
+li.item{border-top:1px solid var(--line);padding:16px 22px}
+.row{display:flex;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.body{flex:1;min-width:240px}
+.title{font-weight:600}.undone .title{text-decoration:line-through;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:1px 9px;background:var(--soft);margin-right:6px}
+.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.actions{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.panel{margin-top:12px;padding:14px;background:var(--soft);border-radius:10px}
+.panel p{margin:0 0 10px}
+fieldset{border:0;padding:0;margin:0 0 10px}legend{font-weight:600;margin-bottom:4px;padding:0}
+label{display:block;padding:2px 0}
+textarea{width:100%;min-height:64px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 8px}
+.err{color:var(--bad);font-weight:600}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;width:max-content;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (max-width:600px){.times,.limits{grid-template-columns:1fr}#toggle{width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Auto-Renewal Watch</h1>
+    <span class="brand small">HarborCheck · sample data</span>
+  </header>
+
+  <section class="card hero" id="hero" aria-label="Assistant status">
+    <div class="top">
+      <span class="pulse" aria-hidden="true"></span>
+      <div class="headline" role="status">
+        <strong id="head"></strong>
+        <span class="mute" id="sub"></span>
+      </div>
+      <button id="toggle" type="button"></button>
+    </div>
+    <dl class="times">
+      <div><dt>Last check</dt><dd id="last"></dd></div>
+      <div><dt>Next check</dt><dd id="next"></dd></div>
+      <div><dt>Watching</dt><dd>64 certificates · 23 permits</dd></div>
+    </dl>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Active limits <span>Reminds 30 days out · max 20 emails a day · never changes lease terms</span></summary>
+      <div class="limits">
+        <div><h2>It can</h2><ul>
+          <li>Check certificates and permits every 4 hours</li>
+          <li>Email a tenant once, 30 days before expiry</li>
+          <li>Send up to 20 emails a day</li>
+          <li>Flag lapsed policies and update compliance status</li>
+        </ul></div>
+        <div><h2>It never</h2><ul>
+          <li>Changes rent, lease terms or fees</li>
+          <li>Sends default or termination notices</li>
+          <li>Contacts insurers or health departments</li>
+          <li>Deletes documents</li>
+        </ul></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="act">
+    <div class="listhead">
+      <h2 id="act">Recent activity</h2>
+      <span class="mute small">Sent emails can't be unsent, but you can send a correction.</span>
+    </div>
+    <ol id="list"></ol>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const H=36e5,D=24*H,EVERY=4*H,$=id=>document.getElementById(id);
+let now=Date.now(),lastRun=now-1.8*H,nextRun=lastRun+EVERY,paused=false,pausedAt=0;
+const date=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const clock=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const when=t=>(new Date(t).toDateString()===new Date().toDateString()?'Today':date(t))+', '+clock(t);
+const dur=ms=>{const m=Math.max(1,Math.round(ms/6e4));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+
+const items=[
+ {id:'q',type:'queued',at:lastRun,title:'Reminder email queued for Blue Fern Café',detail:`Suite 110 · Health permit expires ${date(now+30*D)}. Sends at the next check.`},
+ {id:'s',type:'sent',at:now-1.1*D,title:'Reminder email sent to Northline Dental',detail:`Suite 204 · Liability certificate expires ${date(now+29*D)}. Sent to the tenant contact on file.`},
+ {id:'c',type:'status',at:now-3*D,title:'Marked Kettle & Rye compliant',detail:`Suite 102 · Renewed certificate received, valid to ${date(now+362*D)}. Lapse flag cleared.`},
+ {id:'f',type:'flag',at:now-6*D,title:'Flagged lapsed policy: Kettle & Rye',detail:`Suite 102 · Certificate expired ${date(now-6*D)}. Lease status set to Non-compliant.`}
+];
+items.forEach(i=>Object.assign(i,{done:false,panel:null,report:null,draft:{reason:'',note:'',pause:false},log:[]}));
+const get=id=>items.find(i=>i.id===id);
+const flagOpen=()=>get('c').done&&!get('f').done;
+
+function tag(i){
+  if(i.type==='queued')return i.done?['Cancelled','']:i.sent?['Sent','']:(paused||i.report)?['Held','warn']:['Queued',''];
+  if(i.type==='sent')return i.done?['Correction sent','warn']:['Sent',''];
+  if(i.type==='status')return i.done?['Reverted','warn']:['Status updated',''];
+  return i.done?['Flag removed','']:flagOpen()?['Open lapse','bad']:['Resolved',''];
+}
+function action(i){
+  if(i.type==='queued')return i.sent?(i.corrected?'':'Send correction'):i.done?'Restore email':'Cancel send';
+  if(i.type==='sent')return i.done?'':'Send correction';
+  if(i.type==='status')return i.done?'Reapply status':'Revert status';
+  return i.done?'Restore flag':flagOpen()?'Remove flag':'';
+}
+
+function panel(i){
+  if(i.panel==='confirm')return `<div class="panel"><p><b>Send a correction email?</b> The tenant will receive: “Please disregard our earlier renewal reminder. No action is needed until we follow up.” The original stays in their inbox.</p>
+    <button class="primary" data-a="correct" data-k="${i.id}-ok">Send correction</button> <button data-a="close" data-k="${i.id}-no">Keep as is</button></div>`;
+  if(i.panel!=='report')return '';
+  const reasons=['Wrong tenant or suite','Wrong expiry date or document','We already had the renewal','Should not have acted on this','Something else'];
+  return `<form class="panel" data-id="${i.id}" novalidate>
+    <fieldset><legend>What was wrong?</legend>${reasons.map((r,n)=>`<label><input type="radio" name="reason" value="${r}" data-k="${i.id}-r${n}" ${i.draft.reason===r?'checked':''}> ${r}</label>`).join('')}</fieldset>
+    <label>Details (optional)<textarea name="note" data-k="${i.id}-note"></textarea></label>
+    <label><input type="checkbox" name="pause" data-k="${i.id}-p" ${paused?'checked disabled':i.draft.pause?'checked':''}> ${paused?'Automation is already paused':'Also pause all automation'}</label>
+    <p class="small mute">${i.type==='queued'&&!i.sent&&!i.done?'This email will be held while your report is open.':'Reporting does not reverse the action. Use the reverse button for that.'}</p>
+    <p class="err" hidden role="alert">Choose what was wrong.</p>
+    <button class="primary" data-k="${i.id}-save">Save report</button> <button type="button" data-a="close" data-k="${i.id}-x">Cancel</button>
+  </form>`;
+}
+
+function render(){
+  const focus=document.activeElement&&document.activeElement.dataset.k;
+  $('list').innerHTML=items.map(i=>{
+    const[t,c]=tag(i),a=action(i);
+    return `<li class="item ${i.done&&i.type!=='sent'?'undone':''}"><div class="row">
+      <div class="body"><span class="tag ${c}">${t}</span><span class="small mute">${when(i.at)}</span>
+        <div class="title">${i.title}</div><div class="small mute">${i.detail}</div>
+        ${i.log.map(l=>`<div class="small">↳ ${l}</div>`).join('')}
+        ${i.report?`<div class="small"><span class="tag warn">Reported</span>${i.report.reason}<span class="rn"></span> <button class="link" data-a="withdraw" data-id="${i.id}" data-k="${i.id}-w">Withdraw report</button></div>`:''}
+      </div>
+      <div class="actions">
+        ${a?`<button data-a="act" data-id="${i.id}" data-k="${i.id}-a">${a}</button>`:''}
+        ${i.report?'':`<button class="link" data-a="report" data-id="${i.id}" data-k="${i.id}-rep" aria-expanded="${i.panel==='report'}">This was wrong</button>`}
+      </div></div>${panel(i)}</li>`;
+  }).join('');
+  items.forEach((i,n)=>{
+    const li=$('list').children[n];
+    li.querySelectorAll('.panel [data-a]').forEach(b=>b.dataset.id=i.id);
+    const ta=li.querySelector('textarea');if(ta)ta.value=i.draft.note;
+    if(i.report&&i.report.note)li.querySelector('.rn').textContent=': “'+i.report.note+'”';
+  });
+  status();
+  if(focus){
+    const el=document.querySelector(`[data-k="${focus}"]`)||document.querySelector(`[data-k^="${focus.split('-')[0]}-"]`);
+    if(el)el.focus({preventScroll:true});
+  }
+}
+
+function status(){
+  const open=flagOpen(),reports=items.filter(i=>i.report).length,q=get('q');
+  $('hero').className='card hero'+(paused?' paused':open?' attention':'');
+  $('head').textContent=paused?'Paused. Nothing will be sent or changed.':open?'Kettle & Rye has an open lapse flag':'All quiet. Nothing needs you.';
+  $('sub').textContent=paused?`Paused ${when(pausedAt)}. It stays paused until you resume.`+(open?' One lapse flag is still open.':''):
+    open?'Automation is running. Review the flag below.':
+    'Watching in the background.'+(reports?` ${reports} report${reports>1?'s':''} saved below.`:'')+(!q.sent&&!q.done&&!q.report?' One reminder is queued.':'');
+  const b=$('toggle');b.textContent=paused?'▶ Resume automation':'❚❚ Pause automation';b.className=paused?'primary':'';
+  times();
+}
+function times(){
+  $('last').textContent=`${when(lastRun)} (${dur(Date.now()-lastRun)} ago)`;
+  $('next').textContent=paused?'None while paused':`${when(nextRun)} (in ${dur(nextRun-Date.now())})`;
+}
+
+let tt;
+function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function setPaused(p){
+  paused=p;
+  if(p)pausedAt=Date.now();else if(nextRun<=Date.now())nextRun=Date.now()+6e4;
+  toast(p?'Automation paused':'Automation resumed');
+}
+const note=(i,m)=>i.log.push(`${m} by you, ${clock(Date.now())}`);
+
+$('toggle').onclick=()=>{setPaused(!paused);render()};
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const i=get(b.dataset.id),a=b.dataset.a;
+  if(a==='report'){i.panel=i.panel==='report'?null:'report'}
+  else if(a==='close'){i.panel=null}
+  else if(a==='withdraw'){i.report=null;note(i,'Report withdrawn');toast('Report withdrawn')}
+  else if(a==='correct'){i.panel=null;if(i.type==='queued')i.corrected=true;else i.done=true;note(i,'Correction email sent');toast('Correction email sent')}
+  else if(i.type==='sent'||(i.type==='queued'&&i.sent)){i.panel='confirm'}
+  else{
+    const label=action(i);i.done=!i.done;i.panel=null;
+    const m={'Cancel send':'Email cancelled','Restore email':'Email restored to queue','Revert status':'Status reverted to Non-compliant','Reapply status':'Status set back to Compliant','Remove flag':'Lapse flag removed','Restore flag':'Lapse flag restored'}[label];
+    note(i,m);toast(m);
+  }
+  render();
+  if(a==='report'&&i.panel)document.querySelector(`[data-k="${i.id}-r0"]`).focus();
+  if(b.textContent==='Send correction'&&i.panel==='confirm')document.querySelector(`[data-k="${i.id}-ok"]`).focus();
+});
+$('list').addEventListener('input',e=>{
+  const f=e.target.closest('form');if(!f)return;
+  const d=get(f.dataset.id).draft,t=e.target;
+  d[t.name]=t.type==='checkbox'?t.checked:t.value;
+});
+$('list').addEventListener('submit',e=>{
+  e.preventDefault();
+  const i=get(e.target.dataset.id),d=i.draft;
+  if(!d.reason){e.target.querySelector('.err').hidden=false;return}
+  i.report={reason:d.reason,note:d.note.trim()};i.panel=null;
+  const also=d.pause&&!paused;
+  i.draft={reason:'',note:'',pause:false};
+  toast('Report saved');
+  if(also)setPaused(true);
+  render();
+  document.querySelector(`[data-k="${i.id}-w"]`).focus();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const li=e.target.closest('li.item');if(!li)return;
+  const i=items[[...$('list').children].indexOf(li)];
+  if(i.panel){i.panel=null;render()}
+});
+
+setInterval(()=>{
+  if(!paused&&Date.now()>=nextRun){
+    lastRun=Date.now();nextRun=lastRun+EVERY;
+    const q=get('q');
+    if(!q.sent&&!q.done&&!q.report){q.sent=true;q.detail=q.detail.replace('Sends at the next check.','Sent to the tenant contact on file.');q.title=q.title.replace('queued for','sent to');q.panel=null}
+    render();
+  }else times();
+},1000);
+render();
+</script>
+</body>
+</html>

@@ -1,15 +1,25 @@
-I moved the repeated inline styles into the stylesheet and left the content and prices as they were. Here's the cleaned-up version:
+Here's a cleaner version. The repeated inline styles are now in one stylesheet, the columns are right-aligned by class, and the caption has a clear title. Items, prices and minimums are unchanged.
 
 ```html
+<style>
+  table { border-collapse: collapse; font: 15px/1.4 system-ui, sans-serif; }
+  caption { text-align: left; padding-bottom: 12px; color: #444; }
+  caption strong { display: block; font-size: 18px; color: #111; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #ddd; }
+  th:first-child, td:first-child { padding-left: 0; }
+  th:last-child, td:last-child { padding-right: 0; }
+  thead th { border-bottom: 2px solid #999; }
+  tbody th { font-weight: 400; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+
 <table>
-  <caption>Autumn wholesale prices, effective Oct 1. Prices per unit, excluding delivery.</caption>
+  <caption>
+    <strong>Autumn wholesale price list</strong>
+    Effective October 1. Prices are per unit and exclude delivery.
+  </caption>
   <thead>
-    <tr>
-      <th scope="col">Item</th>
-      <th scope="col">Unit</th>
-      <th scope="col" class="num">Price (USD)</th>
-      <th scope="col" class="num">Min. order</th>
-    </tr>
+    <tr><th scope="col">Item</th><th scope="col">Unit</th><th scope="col" class="num">Price (USD)</th><th scope="col" class="num">Minimum order</th></tr>
   </thead>
   <tbody>
     <tr><th scope="row">Sourdough loaf</th><td>800 g</td><td class="num">4.20</td><td class="num">6</td></tr>
@@ -19,20 +29,9 @@ I moved the repeated inline styles into the stylesheet and left the content and 
     <tr><th scope="row">Pumpkin loaf</th><td>600 g</td><td class="num">6.75</td><td class="num">4</td></tr>
   </tbody>
 </table>
-<style>
-table{border-collapse:collapse;font:15px/1.4 system-ui,sans-serif}
-caption{text-align:left;padding-bottom:8px;color:#444}
-th,td{padding:8px 16px 8px 0;border-bottom:1px solid #ddd;text-align:left}
-thead th{border-bottom:2px solid #999}
-tbody th{font-weight:400}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-</style>
 ```
 
-What changed:
-- **Inline styles:** each cell's `style="..."` is now a single `.num` class, and left-alignment and the row-header weight are set once in the CSS. The rendering is identical.
-- **Accessibility:** the `scope` attributes and the caption are unchanged.
-
 Before you send it:
-- **Effective date:** the caption says "effective Oct 1", but today is Oct 14. If these prices are current now, you may want to reword it, for example "effective Oct 1 through the autumn season", or update the date.
-- **Email clients:** many, including Outlook and some webmail, strip or ignore `<style>` blocks. If this is going into the body of an email, tell me and I'll inline the styles again. If it's an attachment or a web page, this version is fine.
+
+- **Date:** it's now late December, so check that the autumn list and its October 1 date are still what you want the café owners to get.
+- **Email:** some email programs strip `<style>` blocks. If you're pasting this into an email body, I can put the styles back inline. As an attachment or web page, it's fine as it is.

@@ -1,1 +1,1 @@
-Sort the rows by score, highest first, so the table reads as a ranking. Break ties alphabetically by title, and put the title column first, then student, grade and score.
+Sort the rows by score, highest first, so readers can see the results at a glance, and list tied scores alphabetically by student name. If grades are judged separately, group by grade first, then sort by score within each group.

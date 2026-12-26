@@ -1,0 +1,5 @@
+- Which tickets and refunds may it handle alone, and which need a person's approval?
+- What must it never touch unattended (e.g., fraud flags, chargebacks, legal threats, safety complaints)?
+- What are the maximum refund per order, per customer and per day, and the refund count limit?
+- Where should uncertain or escalated tickets go, who owns them, how quickly, and who covers absences?
+- Who gets alerted when something goes wrong, and who can pause it immediately?

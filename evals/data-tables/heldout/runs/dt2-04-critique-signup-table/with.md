@@ -1,44 +1,42 @@
-Here's what's wrong with it, roughly from most to least damaging for your ops people.
+The main problem is that the numbers and dates can't be compared at a glance. In order of impact:
 
-**1. Everything is centered.**
-Centered numbers are the biggest problem. $340, $12,050.5 and $95.00 have different lengths, so the digits don't stack. Nobody can compare magnitudes by eye. Text is also harder to scan when centered, because the left edge is ragged.
-- Name, Plan and Signed up should be left-aligned.
-- Revenue, Churn and Seats should be right-aligned. Their headers should be right-aligned to match.
-- Add `font-variant-numeric: tabular-nums` so digits line up by place value.
+1. **Revenue is written three ways** (`$1.2k`, `$12,050.5`, `$95.00`). Because it's also centered, digits don't line up by place value, so a much bigger account doesn't stand out. Right-align it, use one precision, and put the unit in the header.
+2. **Dates come in three formats** (`3/9/24`, `2024-03-14`, `March 21`), and one has no year. Use one format.
+3. **Everything is centered.** Text should be left-aligned and numbers right-aligned, with headers matching their columns.
+4. **The borders, stripes and dark header compete with the data.** A thin line under each row is enough.
+5. **Churn is hard to read and ambiguous.** `0.11` reads better as `11%`, but the header should say whether it's a rate or a risk score, and over what period. Explain `n/a` too.
+6. **ID takes the most prominent spot.** Name is what identifies a row, so lead with it.
 
-**2. Revenue is formatted three different ways.**
-`$1.2k`, `$340`, `$12,050.5` and `$95.00` appear in one column. They differ in compact versus full form and in decimal count, so you can't compare rows. Pick one format for the whole column. For an admin screen, whole dollars with separators works (1,200 / 340 / 12,051 / 95). Keep cents only if people reconcile against invoices. Put the unit in the header, "Revenue ($)", and drop the `$` from the cells. Also say what period it covers. "Revenue" alone could mean monthly, lifetime or MRR.
+Keep the short column labels, the one-row-per-account layout, and the explicit `n/a` (not a blank or zero).
 
-**3. Signed up has four date formats.**
-`3/9/24`, `2024-03-14`, `March 21` and `3/22/24` all appear. `March 21` has no year. `3/9/24` is ambiguous between March 9 and 9 March. Use one unambiguous format throughout, ideally ISO (`2024-03-09`) or `9 Mar 2024`. Left-align the column.
+```html
+<style>
+  .accounts { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums lining-nums; }
+  .accounts caption { text-align:left; padding:0 12px 8px; color:#555; }
+  .accounts th, .accounts td { padding:11px 12px; text-align:left; border-bottom:1px solid #ddd; white-space:nowrap; }
+  .accounts thead th { border-bottom:2px solid #555; }
+  .accounts tbody th { font-weight:500; white-space:normal; }
+  .accounts .num { text-align:right; }
+</style>
+<table class="accounts">
+  <caption>Accounts, sorted by ID. n/a: churn not available.</caption>
+  <thead>
+    <tr><th scope="col">Name</th><th scope="col">Plan</th><th scope="col" class="num">Seats</th><th scope="col" class="num">Revenue (USD)</th><th scope="col" class="num">Churn</th><th scope="col">Signed up</th><th scope="col" class="num">ID</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Alder &amp; Pine Dental</th><td>Team</td><td class="num">12</td><td class="num">1,200</td><td class="num">4%</td><td>Mar 9, 2024</td><td class="num">8841</td></tr>
+    <tr><th scope="row">Beacon Yoga</th><td>Solo</td><td class="num">1</td><td class="num">340</td><td class="num">11%</td><td>Mar 14, 2024</td><td class="num">8842</td></tr>
+    <tr><th scope="row">Corvid Print Works</th><td>Studio</td><td class="num">48</td><td class="num">12,051</td><td class="num">2%</td><td>Mar 21, 2024</td><td class="num">8843</td></tr>
+    <tr><th scope="row">Dune Roofing</th><td>Team</td><td class="num">9</td><td class="num">890</td><td class="num">n/a</td><td>Mar 22, 2024</td><td class="num">8844</td></tr>
+    <tr><th scope="row">Elm Street Bakery</th><td>Solo</td><td class="num">2</td><td class="num">95</td><td class="num">19%</td><td>Mar 30, 2024</td><td class="num">8845</td></tr>
+  </tbody>
+</table>
+```
 
-**4. Churn is an unlabeled decimal.**
-`0.04` reads as nothing in particular. Show it as a percentage (4%) with the same decimals in every row. Say in the header what it measures and over what window, for example "Monthly churn (%)". The `n/a` is reasonable for a missing value, but explain it in a caption or footnote. Does it mean "too new to measure" or "not tracked"? It matters to the reader.
+Check these before shipping:
 
-**5. Too much furniture.**
-You have 1px black borders on every cell, a dark header and zebra stripes. That's three devices doing one job. Black gridlines are the heaviest option and make the data harder to read than the table's content does. Use one device instead:
-- Hairline light-gray rules under each row, with a slightly heavier rule under the header.
-- Drop the stripes, or keep the stripes and drop the borders. Don't use both.
-- A light header with bold text usually reads better than white on #333.
+- **Alder & Pine revenue:** `1,200` is expanded from `$1.2k`, so the real figure may differ. Format it from the raw value.
+- **Corvid:** I assumed 2024 for "March 21", and rounded `12,050.5` to whole dollars. If ops reconcile against invoices, show cents on every row instead.
+- **Revenue period:** the header should say whether this is monthly, annual or lifetime.
 
-**6. Smaller issues.**
-- **ID column:** it's first, but ops people probably identify accounts by name. Put Name first. Keep the ID only if people look accounts up by it, and then make it a muted secondary column.
-- **Column order:** group related values. Plan, Seats and Revenue are about the account's size, and Churn is about risk. Signed up could go last, or first if you want a chronological reading.
-- **Sorting:** it's sorted by ID, which is essentially sorting by sign-up date and so isn't useful. Ops will likely want to sort by Revenue or Churn. Add sort buttons on those headers, with `aria-sort` on the active one. Don't put arrows on every column.
-- **Padding and text size:** with 1px borders the cells are probably tight. Aim for 14px or larger text and about 40px rows.
-- **Markup:** add a `<caption>` (including the as-of date and revenue period) and `scope="col"` on the `<th>` elements. Without these, screen readers get no context.
-- **Narrow screens:** `width:100%` with seven columns will squeeze numbers onto two lines on a phone. Wrap the table in a horizontal scroll container and keep the Name column frozen.
-
-**Cleaned-up version of the data**
-
-| Name | Plan | Seats | Revenue ($/mo) | Churn (%) | Signed up |
-|---|---|---:|---:|---:|---|
-| Alder & Pine Dental | Team | 12 | 1,200 | 4 | 2024-03-09 |
-| Beacon Yoga | Solo | 1 | 340 | 11 | 2024-03-14 |
-| Corvid Print Works | Studio | 48 | 12,051 | 2 | 2024-03-21 |
-| Dune Roofing | Team | 9 | 890 | n/a | 2024-03-22 |
-| Elm Street Bakery | Solo | 2 | 95 | 19 | 2024-03-30 |
-
-I assumed the revenue is monthly and the churn is a monthly percentage. Please confirm both, since I can't tell from the table. I also assumed `March 21` means 2024, because the neighboring rows do. Check that against the source data before you rely on it.
-
-If you want, I can write the HTML and CSS for this version, including the scroll wrapper and the sortable headers.
+It's also worth asking ops what they open this screen to do. If it's to spot accounts at risk, sorting by churn would serve them better than ID; if it's to find the biggest accounts, sort by revenue.

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarborCheck · Auto-Renewal Watch</title>
+<style>
+:root{
+  --bg:#f3f5f4;--card:#fff;--ink:#17272d;--mute:#5b6b70;--line:#dde4e3;
+  --accent:#176b66;--soft:#e3f1ee;--warn:#8a5700;--warnsoft:#fbf0da;--bad:#a23b32;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f181b;--card:#162226;--ink:#e5eeed;--mute:#97aaae;--line:#29393e;
+  --accent:#62c4b8;--soft:#17332f;--warn:#e9b755;--warnsoft:#33290f;--bad:#f08d82;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;color:var(--mute);font-size:13px}
+header b{color:var(--ink);font-size:15px}
+h1{font-size:26px;line-height:1.25;margin:2px 0 4px;letter-spacing:-.01em}
+h2{font-size:15px;margin:0}
+p{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.hero{padding:22px 24px;transition:border-color .3s}
+.paused .hero{border-color:var(--warn);background:linear-gradient(var(--warnsoft),var(--card) 70%)}
+.herotop{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.herotext{flex:1;min-width:240px}
+.beacon{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;position:relative;flex:none}
+.beacon i{width:14px;height:14px;border-radius:50%;background:var(--accent)}
+.beacon::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--accent);animation:ring 4s ease-out infinite}
+.checking .beacon::after{animation-duration:.9s}
+.paused .beacon{background:var(--warnsoft)}
+.paused .beacon i{background:var(--warn);width:14px;border-radius:2px}
+.paused .beacon::after{display:none}
+@keyframes ring{0%{transform:scale(.45);opacity:.8}60%,100%{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.beacon::after{display:none}}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.times span{display:block;color:var(--mute);font-size:12px}
+.times strong{font-size:17px;font-variant-numeric:tabular-nums;font-weight:600}
+.times small{display:block;color:var(--mute);font-size:12px}
+.beats{display:flex;gap:3px;margin-top:16px;align-items:flex-end;height:18px}
+.beats i{flex:1;height:12px;border-radius:2px;background:var(--accent);opacity:.35}
+.beats i:last-child{opacity:1;height:18px}
+.beats i.skip{background:var(--warn);height:4px;opacity:1}
+.cap{font-size:12px;color:var(--mute);margin-top:6px}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;font-size:13px}
+button:hover{border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.big{font-size:15px;font-weight:600;padding:11px 20px;min-width:170px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button.link{border:0;background:none;color:var(--mute);text-decoration:underline;padding:5px 4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;margin-top:18px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:1fr}.times{grid-template-columns:1fr}}
+.head{padding:16px 20px;border-bottom:1px solid var(--line)}
+ul{list-style:none;margin:0;padding:0}
+.item{padding:15px 20px;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.row{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.main{flex:1;min-width:220px}
+.title{font-weight:600}
+.meta{color:var(--mute);font-size:13px}
+.off .title{text-decoration:line-through;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin:6px 6px 0 0;background:var(--soft);color:var(--accent)}
+.tag.w{background:var(--warnsoft);color:var(--warn)}
+.actions{display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+.panel{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.mail{margin:8px 0 12px;padding:10px 12px;border-left:3px solid var(--line);background:var(--card);font-size:13px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+label{display:flex;gap:8px;align-items:baseline;font-size:14px;margin:3px 0}
+textarea{width:100%;font:inherit;font-size:14px;margin:8px 0;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.err{color:var(--bad);font-size:13px;margin:4px 0}
+aside .card{padding:16px 20px;margin-bottom:18px}
+aside li{padding:9px 0;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+aside li b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+aside h2{margin-bottom:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <header>
+    <div><b>HarborCheck</b> &nbsp;/&nbsp; Auto-Renewal Watch</div>
+    <div>Pier Row portfolio · 6 properties · sample data</div>
+  </header>
+
+  <section class="card hero" aria-label="Assistant status">
+    <div class="herotop">
+      <div class="beacon" aria-hidden="true"><i></i></div>
+      <div class="herotext">
+        <h1 id="headline"></h1>
+        <p class="meta" id="subline"></p>
+      </div>
+      <button class="big" id="toggle"></button>
+    </div>
+    <div class="times">
+      <div><span>Last check</span><strong id="last"></strong><small id="lastSub"></small></div>
+      <div><span>Next check</span><strong id="next"></strong><small id="nextSub"></small></div>
+      <div><span>Watching</span><strong>142 documents</strong><small>87 insurance certificates · 55 health permits</small></div>
+    </div>
+    <div class="beats" id="beats" aria-hidden="true"></div>
+    <p class="cap" id="beatcap"></p>
+  </section>
+
+  <div class="cols">
+    <section class="card" aria-labelledby="actH">
+      <div class="head">
+        <h2 id="actH">Recent activity</h2>
+        <p class="meta">The past 7 days, plus what's queued next</p>
+      </div>
+      <ul id="list"></ul>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>Active limits</h2>
+        <ul>
+          <li><b>Reminds 30 days before expiry</b>One email per document. Follow-ups are yours to send.</li>
+          <li><b>Emails tenant contacts only</b>Never owners, insurers or health departments.</li>
+          <li><b>Flags lapses, doesn't enforce them</b>No legal notices, fees or penalties.</li>
+          <li><b>Updates compliance status only</b>Lease terms and documents are never edited.</li>
+          <li><b>Checks every 6 hours</b>Emails go out 8 AM to 6 PM. Outside those hours they wait.</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+  <div class="sr" role="status" id="live"></div>
+</div>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const HOUR=36e5, DAY=864e5, EVERY=6*HOUR, now=Date.now();
+const date=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+const time=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const day=t=>{const a=new Date(t).toDateString();
+  return a===new Date().toDateString()?'Today':a===new Date(Date.now()-DAY).toDateString()?'Yesterday':a===new Date(Date.now()+DAY).toDateString()?'Tomorrow':date(t)};
+const when=t=>day(t)+', '+time(t);
+const at=(offset,h)=>{const d=new Date(now+offset*DAY);d.setHours(h,12,0,0);return d.getTime()};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let paused=false, pausedAt=0, checking=false, lastRun=now-2*HOUR-14*6e4, nextRun=lastRun+EVERY;
+
+const items=[
+ {id:'q',kind:'queued',t:at(1,9),title:'Reminder to Blue Fin Oyster Bar',meta:'Health permit expires '+date(now+31*DAY)+' · Unit 4, Wharf Building'},
+ {id:'e',kind:'email',t:at(-1,9),title:'Reminder sent to Cedar & Salt Bakery',meta:'Liability certificate expires '+date(now+29*DAY)+' · Suite 110, Gull Street',
+  doc:'liability insurance certificate',tenant:'Cedar & Salt Bakery'},
+ {id:'s',kind:'status',t:at(-3,14),title:'Marked Northside Dental compliant',meta:'New certificate received, valid to '+date(now+362*DAY)+' · Status: Expiring → Compliant',before:'Expiring',after:'Compliant'},
+ {id:'f',kind:'flag',t:at(-5,8),title:'Flagged lapsed permit: Juniper Juice Co.',meta:'Health permit expired '+date(now-6*DAY)+' · Kiosk 2, Market Hall · Status set to Non-compliant'}
+];
+items.forEach(i=>Object.assign(i,{off:false,report:null,panel:null,draft:{reason:'',note:'',fix:i.kind!=='email'},error:''}));
+
+const KIND={
+ queued:{undo:'Cancel reminder',redo:'Restore reminder',done:'Reminder canceled. It will not be sent.',fix:'Also cancel this reminder',
+   reasons:['Tenant already renewed','Wrong tenant or contact','Wrong expiry date']},
+ email:{undo:'Send correction…',done:'Correction email sent',fix:'Also send the correction email shown below',
+   reasons:['Tenant had already renewed','Wrong tenant or contact','Wrong expiry date']},
+ status:{undo:'Revert status',redo:'Reapply status',done:'Status reverted to Expiring.',fix:'Also revert the status to Expiring',
+   reasons:['Certificate is not valid','Belongs to another tenant','Coverage does not meet the lease']},
+ flag:{undo:'Remove flag',redo:'Restore flag',done:'Flag removed and previous status restored.',fix:'Also remove the flag',
+   reasons:['Permit was renewed on time','Permit is not required','Wrong expiry date']}
+};
+
+const mail=i=>`<div class="mail"><b>To:</b> ${i.tenant} contact<br><b>Subject:</b> Please disregard our renewal reminder<br>Our earlier reminder about your ${i.doc} was sent in error. No action is needed in response to it. We will be in touch if anything is required.</div>`;
+const btn=(a,i,label,cls='')=>`<button class="${cls}" data-a="${a}" data-id="${i.id}" id="${a}-${i.id}">${label}</button>`;
+
+function itemHTML(i){
+  const k=KIND[i.kind];
+  let tags='';
+  if(i.kind==='queued'&&!i.off) tags+=i.report?'<span class="tag w">Held: report open</span>':paused?'<span class="tag w">Held while paused</span>':`<span class="tag">Sends ${when(i.t)}</span>`;
+  if(i.off) tags+=`<span class="tag w">${k.done}</span>`;
+  if(i.report) tags+=`<span class="tag w">Reported: ${i.report.reason}</span>`;
+  let acts='';
+  if(!i.off) acts+=btn('undo',i,k.undo); else if(k.redo) acts+=btn('redo',i,k.redo);
+  acts+=i.report?btn('withdraw',i,'Withdraw report','link'):btn('report',i,'This was wrong','link');
+
+  let panel='';
+  if(i.panel==='confirm') panel=`<div class="panel"><b>A sent email can't be unsent.</b> You can send this follow-up instead:${mail(i)}
+    <div class="actions">${btn('send',i,'Send correction','primary')}${btn('close',i,'Don’t send')}</div></div>`;
+  if(i.panel==='report') panel=`<form class="panel" data-id="${i.id}" novalidate><fieldset><legend>What was wrong?</legend>
+    ${[...k.reasons,'Something else'].map((r,n)=>`<label><input type="radio" name="reason" id="r-${i.id}-${n}" value="${r}" ${i.draft.reason===r?'checked':''}>${r}</label>`).join('')}</fieldset>
+    <label class="sr" for="note-${i.id}">Details (optional)</label>
+    <textarea id="note-${i.id}" name="note" rows="2" placeholder="Details (optional)">${esc(i.draft.note)}</textarea>
+    ${i.off?'':`<label><input type="checkbox" name="fix" id="fix-${i.id}" ${i.draft.fix?'checked':''}>${k.fix}</label>${i.kind==='email'?mail(i):''}`}
+    <p class="meta">Reporting stops the assistant repeating this action for this tenant until you withdraw the report.</p>
+    ${i.error?`<p class="err" role="alert">${i.error}</p>`:''}
+    <div class="actions"><button type="submit" class="primary" id="submit-${i.id}">Submit report</button>${btn('close',i,'Cancel')}</div></form>`;
+
+  const stamp=i.kind==='queued'?'Queued':when(i.t);
+  return `<li class="item ${i.off&&i.kind!=='email'?'off':''}" id="item-${i.id}" tabindex="-1">
+    <div class="row"><div class="main"><p class="meta">${stamp}</p><p class="title">${i.title}</p><p class="meta">${i.meta}</p>
+    ${i.report&&i.report.note?`<p class="meta">Your note: ${esc(i.report.note)}</p>`:''}${tags}</div>
+    <div class="actions">${acts}</div></div>${panel}</li>`;
+}
+
+function renderStatus(){
+  const open=items.filter(i=>i.report).length;
+  $('app').className='wrap'+(paused?' paused':'')+(checking?' checking':'');
+  $('headline').textContent=paused?'Paused. Nothing will run or send.':checking?'Checking your documents…':'All quiet. Nothing needs you.';
+  $('subline').textContent=(paused?`Paused ${when(pausedAt)}. It stays paused until you resume, and new lapses won't be flagged.`:'The assistant is on watch and running on schedule.')
+    +(open?` ${open} report${open>1?'s':''} of yours on record below.`:'');
+  $('toggle').textContent=paused?'▶ Resume watch':'❚❚ Pause watch';
+  $('toggle').className='big'+(paused?' primary':'');
+  $('beats').innerHTML=Array.from({length:28},(_,n)=>`<i class="${paused&&n===27?'skip':''}"></i>`).join('');
+  $('beatcap').textContent=paused?'Last 7 days of checks. The next one is on hold.':'Last 7 days: every scheduled check completed.';
+  tick();
+}
+function render(focus){
+  renderStatus();
+  $('list').innerHTML=items.map(itemHTML).join('');
+  if(focus){const el=$(focus)||$('item-'+focus.split('-').pop());if(el)el.focus()}
+}
+const say=m=>$('live').textContent=m;
+const dur=ms=>{const m=Math.max(1,Math.ceil(ms/6e4)),h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`};
+
+function tick(){
+  $('last').textContent=when(lastRun);
+  $('lastSub').textContent=dur(Date.now()-lastRun)+' ago · completed';
+  $('next').textContent=paused?'Not scheduled':checking?'Running now':when(nextRun);
+  $('nextSub').textContent=paused?'Resume to schedule':checking?'A few seconds':'in '+dur(nextRun-Date.now());
+}
+function runCheck(){
+  checking=true;renderStatus();
+  setTimeout(()=>{
+    checking=false;
+    if(!paused){lastRun=Date.now();nextRun=lastRun+EVERY;say('Check complete.')}
+    renderStatus();
+  },2500);
+}
+setInterval(()=>{if(!paused&&!checking&&Date.now()>=nextRun)runCheck();else tick()},1000);
+
+$('toggle').onclick=()=>{
+  paused=!paused;
+  if(paused){pausedAt=Date.now();say('Watch paused. Nothing will run or send.')}
+  else{say('Watch resumed.');if(Date.now()>=nextRun)nextRun=Date.now()}
+  render();
+};
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const i=items.find(x=>x.id===b.dataset.id),a=b.dataset.a;
+  let focus=b.id;
+  if(a==='undo'){
+    if(i.kind==='email'){i.panel='confirm';focus='send-'+i.id}
+    else{i.off=true;i.panel=null;focus='redo-'+i.id;say(KIND[i.kind].done)}
+  }
+  if(a==='redo'){i.off=false;focus='undo-'+i.id;say('Restored.')}
+  if(a==='send'){i.off=true;i.panel=null;focus='item-'+i.id;say('Correction email sent.')}
+  if(a==='report'){items.forEach(x=>x.panel=null);i.panel='report';focus='r-'+i.id+'-0'}
+  if(a==='close'){i.panel=null;i.error='';focus='report-'+i.id}
+  if(a==='withdraw'){i.report=null;focus='report-'+i.id;say('Report withdrawn. Any reversal you made stays in place.')}
+  render(focus);
+});
+function saveDraft(e){
+  const f=e.target.closest('form');if(!f)return;
+  const d=items.find(x=>x.id===f.dataset.id).draft,t=e.target;
+  if(t.name==='fix')d.fix=t.checked;else if(t.name)d[t.name]=t.value;
+}
+$('list').addEventListener('input',saveDraft);
+$('list').addEventListener('change',saveDraft);
+$('list').addEventListener('submit',e=>{
+  e.preventDefault();
+  const i=items.find(x=>x.id===e.target.dataset.id),d=i.draft;
+  if(!d.reason){i.error='Choose what was wrong first.';render('r-'+i.id+'-0');return}
+  i.report={reason:d.reason,note:d.note.trim()};
+  if(d.fix&&!i.off)i.off=true;
+  i.panel=null;i.error='';
+  say('Report submitted.');
+  render('item-'+i.id);
+});
+render();
+})();
+</script>
+</body>
+</html>

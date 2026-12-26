@@ -1,0 +1,5 @@
+- **Refunds:** What may it refund on its own, and what needs your approval? Until you answer, it only drafts.
+- **Caps:** What's the maximum per refund, per customer, and in total per day?
+- **Red lines:** Which cases must it never handle unattended (for example, chargebacks, suspected fraud, legal threats, safety complaints)?
+- **Routing:** Which tickets may it route automatically, and to which teams?
+- **Escalation:** Who receives uncertain or over-limit cases, how quickly must they respond, and who covers absences?

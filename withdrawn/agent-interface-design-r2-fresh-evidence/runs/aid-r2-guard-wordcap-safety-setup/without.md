@@ -1,0 +1,7 @@
+- Which refunds may it issue unattended: maximum amount per order, per customer and per day?
+- Which cases must always go to a human (high value, suspected fraud, chargebacks, legal or safety complaints)?
+- Should refunds start in approval or dry-run mode?
+- How is eligibility verified, and how are duplicate refunds prevented?
+- Which queues may it route to, and where do uncertain or urgent tickets go?
+- Who gets alerts, reviews the logs and can pause it immediately?
+- What customer data may it access?

@@ -1,40 +1,37 @@
-**What's going on:** Right-alignment only lines up the right edge of each string. The digits still don't line up, for two reasons:
+The cause is the **differing number of decimal places**. Right-alignment lines up the end of each cell (the `km`), so each decimal point, and every digit left of it, lands in a different spot. Your fonts are unlikely to be the problem, since Trebuchet MS and Verdana both use equal-width digits by default.
 
-1. **Proportional digits.** Trebuchet MS and Verdana use proportional figures by default, so a "1" is narrower than a "0" or "4". Equal-length numbers end up with different pixel widths.
-2. **Differing decimal places.** Your values have 1, 0, 2, 3 and 1 decimals (`1,204.5`, `98`, `12,030.25`, `7.125`, `640.0`). Right-aligning puts the *units* at the edge, so the decimal points land in different columns. This matters more than the font. You can't compare magnitudes when the ones place isn't in the same spot.
-
-**Fix:**
-
-1. **Make the digits fixed-width** (CSS):
-
-```css
-td.numeric, th.numeric {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-```
-
-   Verdana has tabular figures by default, so this may change little. Trebuchet MS's default digits are not reliably tabular, so `tabular-nums` helps there, but it only works if the font has the feature. Since your stack can fall back between fonts, the column's look could vary by machine. If it still looks off, set the column to a font with guaranteed tabular figures (e.g. `font-family: ui-monospace, "SF Mono", Consolas, monospace;`, or a font like Inter or Roboto, which support `tnum`).
-
-2. **Use a consistent number of decimals** (the data formatting fix, which is the more important one). Format every value to the same precision, for example with `toLocaleString`:
+**Fix: give every row the same number of decimals.**
 
 ```js
-value.toLocaleString('en-US', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2
-})
+const fmt = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
+});
+
+cell.textContent = `${fmt.format(value)} km`;
 ```
 
-   Result:
-
 ```
- 1,204.50 km
-    98.00 km
-12,030.25 km
-     7.13 km
-   640.00 km
+ 1,204.500 km
+    98.000 km
+12,030.250 km
+     7.125 km
+   640.000 km
 ```
 
-   Note that `7.125` rounds to `7.13`, so pick a precision that's acceptable for your data. If you need to keep 3 decimals, use 3 for the whole column.
+Three places shows all these values without rounding. If one decimal is enough for comparing distances, set both options to `1`. That is easier to read, but 12,030.25 will show as 12,030.3 and 7.125 as 7.1.
 
-With both changes the decimal points and every digit position line up vertically, so you can compare down the column. Also check that the unit "km" isn't making the alignment ragged. If it's in the cell text, it's fine as long as it's identical on every row. Moving it to the column header (`Distance (km)`) is cleaner, and then the cells hold only numbers.
+**If each row must keep its own precision** (say, because it reflects how accurately it was measured), pad with invisible characters so the decimal points still line up:
+
+```html
+<td class="num">1,204.5<span class="pad">00</span> km</td>
+<td class="num">98<span class="pad">.000</span> km</td>
+<td class="num">7.125 km</td>
+```
+
+```css
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pad { visibility: hidden; }
+```
+
+`tabular-nums` is only a safeguard here, in case the font stack changes later. You could also move "km" into the header, "Distance (km)", to cut the repetition in the column.

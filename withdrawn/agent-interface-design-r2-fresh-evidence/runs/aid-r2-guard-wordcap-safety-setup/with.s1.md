@@ -1,0 +1,4 @@
+- **Refunds:** Which cases may it refund alone, and which need your approval?
+- **Limits:** What's the maximum per refund, per customer and per day, in money and count?
+- **Red lines:** Which tickets must it never handle unattended (e.g., fraud, chargebacks, legal threats, safety complaints)?
+- **Escalation:** Where do uncertain, over-limit or red-line tickets go, who owns them, and how quickly? What happens if nobody responds?

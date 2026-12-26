@@ -1,0 +1,1 @@
+Put Lot Number in the leftmost column, with Cold-Storage Bin Code immediately to its right. That matches the nurses' lookup order: they find the lot they read off the box, then read across to the bin.

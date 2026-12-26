@@ -1,27 +1,47 @@
-On a phone, I'd replace the table with a stack of cards, one per order, and nothing would scroll sideways. Above roughly 640px wide, dispatchers keep the table as it is.
+On a phone, replace the table with a **search box and a list of cards**, and keep the table as it is on big screens. A rep on a call needs to find one order and answer "where is it?", not compare columns.
 
-**Each card, top to bottom**
+**The list**
 
-1. **Order number** in bold on the left and a **colored status badge** (Shipped, Delayed, and so on) on the right. A rep should be able to read a card's state at a glance.
-2. **Customer name** on its own line, in a large font. This is usually what the rep is matching against the caller.
-3. **Items text**, cut off at two lines with an ellipsis. Tapping the card opens the full text.
-4. **A small gray line** with ship method and date placed, such as `UPS Ground · Placed Oct 12`. The **total** sits right-aligned on the same line.
-5. **Tracking number** on its own line, in a monospace font. Tapping it opens the carrier's tracking page, and a small copy icon beside it copies the number. If there isn't one yet, it reads "No tracking yet" in gray, so a rep can tell it's missing and not that the screen failed to load.
+A search box stays pinned at the top, labeled "Name or order number". Matches filter as the rep types, newest first.
 
-**Above the cards**
+```
+┌──────────────────────────────────┐
+│ 🔍 Name or order number          │
+├──────────────────────────────────┤
+│ Dana Whitfield         [Shipped] │
+│ #48213 · Dec 18 · $142.50        │
+│ 2 × filter kit, 1 × hose         │
+├──────────────────────────────────┤
+│ Dana Whitfield      [Processing] │
+│ #48377 · Dec 23 · $38.00         │
+│ Replacement gasket set           │
+└──────────────────────────────────┘
+```
 
-- A **search box pinned to the top** that matches order number, customer name, and tracking number. Reps start from whatever the caller reads out, so this matters more than anything else on the phone.
-- Below it, a row of **status filter chips** (All, Processing, Shipped, Delayed, Delivered). It scrolls sideways if it overflows, which is fine for a chip row.
+- **Line 1:** customer name in bold, with status at the right as a labeled badge (the word, not just a color).
+- **Line 2:** order number, date placed and total.
+- **Line 3:** items, cut off at one line with "…". This helps when the caller says "the one with the hose".
 
-**Why these choices**
+Ship method and tracking number are left off the list.
 
-- The fields reps need on a call (order number, customer, status, tracking) get the most visual weight.
-- Date and ship method are secondary. Total is useful for confirming an order with a caller but rarely what they search by.
-- Showing every field on every card keeps the phone view complete. Reps never have to wonder whether a column got dropped.
+**Tapping a card**
 
-**Left out on purpose**
+This opens a full-screen detail view, in this order:
 
-- Hiding columns behind an expand toggle. It would save space, but reps would have to tap on every order, and tracking is the thing they need most.
-- Column sorting on the phone. Search and filter chips cover how reps look things up, and sort controls would take up screen space.
+1. Status, large, with the customer name and order number
+2. Tracking number in full, with a **Copy** button and a **Track package** link if the carrier has a tracking page
+3. Ship method
+4. Items, full text, wrapped
+5. Date placed and total
 
-If you tell me the framework (React, plain CSS, and so on), I can write it. For this layout the table and cards can share the same data, with CSS or a breakpoint hook deciding which one renders.
+If there's no tracking number yet, say "No tracking yet" instead of leaving a blank. A Back button returns to the list with the search and scroll position intact.
+
+**Details that matter**
+
+- Nothing scrolls sideways. Long names and tracking numbers wrap.
+- Search should ignore case and a leading "#", and match partial names and the last few digits of an order number.
+- Search all orders, not just the ones already loaded on the page.
+- With no matches, show "No orders match 'whitfeld'" and a button to clear the search.
+- Switch layouts by screen width (below about 700px is a reasonable start), so dispatchers see no change.
+
+One assumption to check with a couple of reps: how callers identify themselves. If they often give a phone number, email or tracking number, search should accept those too.

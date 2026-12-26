@@ -1,18 +1,22 @@
-**Fix these four: #2, #4, #9 and #12.**
+**Fix 4, 2, 12 and 5.** As logged, these are the problems where someone couldn't finish properly or needed staff to do it.
 
-1. **#2, error shown after the door opens.** Two of six people left without their groceries until staff stepped in. It's a complete failure, and the cause is a misleading screen, not user error. Wrong feedback at the moment of success is also likely to repeat at every store.
-2. **#4, separate chilled locker.** Three of six missed it, and two went home without their frozen items. That means lost or spoiled food and likely refunds or complaints, not just inconvenience.
-3. **#9, order code vs. PIN.** Four of six hit it, and two did it twice. It's the most common real error in the log, and it happens at the start, so it affects everyone. Clearer labels, or rejecting the wrong type of code with a specific message, should help.
-4. **#12, top row unreachable for the wheelchair user.** This is only one of six, but it's a total barrier for a whole group of shoppers, not a random hiccup. They couldn't complete the task without staff, and an unstaffed pickup point is meant to work without staff. Rolling this out to 30 stores also carries accessibility and legal risk. A fix could be as simple as assigning lower lockers to anyone who asks.
+| Priority | Problem | Hit | What happened | What engineering should do |
+|---|---|---|---|---|
+| 1 | **#4 Separate chilled locker missed** | 3 of 6 | Two went home without frozen items | Show every locker on one checklist, and don't allow "finish" until the chilled one has been opened |
+| 2 | **#2 Error shown although door opened** | 2 of 6 | Both walked away without their bags until staff helped | Fix the false error. If the state is uncertain, ask "Did your door open?" |
+| 3 | **#12 Top row out of reach** | 1 of 6 | Wheelchair user needed staff | Let shoppers request a reachable locker and assign orders accordingly. Check the hardware against accessibility rules before installing at 30 stores |
+| 4 | **#5 Language choice hidden** | 1 of 6 | Gave up and went to the counter | Show language names as buttons on the first screen |
 
-**Why not the others**
-- **#1, finding the scanner (5 of 6).** This is the closest call and the first runner-up. Everyone found it, so the cost is about 40 seconds, not a failure. It's likely a cheap fix, such as an arrow or label, so do it if there's room. It also sits on the same step as #9, so one redesign of step 1 could cover both.
-- **#5, hidden language icon.** Only one person hit it, but they gave up. It's a strong runner-up if language coverage matters in your markets.
-- **#8, timeout (2 of 6).** It's recoverable, but it's at the same step as #4. Extending the timeout while you fix #4 would be cheap.
-- **#6 and #3.** People hesitated or complained, but nobody failed.
-- **#7, #10, #14.** These are preferences or feature requests, not usability problems.
-- **#11 and #13.** Log these as follow-ups. Glare is a hardware or placement issue. A four-minute help response is an operations problem, and it could make #2 worse.
+**Why not the more frequent ones**
 
-**Caveats**
-- With six sessions, the counts are rough. I ranked mainly on severity (did anyone fail or leave without their items?), then on frequency.
-- I don't know the engineering cost of each fix. If #12 turns out to be a hardware change, not a software one, swap in #1 and treat #12 as a separate accessibility item.
+- **#9, code vs. PIN (4 of 6)** is my first alternate. It's common and two people did it twice, but your log doesn't show anyone failing because of it. If anyone got locked out or needed help, swap it in for #5.
+- **#1, finding the scanner (5 of 6)** cost about 40 seconds and everyone found it. A large sign or arrow at the scanner may solve it without using an engineering slot.
+- **#3, small text (4 of 6)** caused no failures.
+
+**Worth doing outside the four**
+
+- **#6:** add "You won't be charged again" beside the finish button, if that's true. It's likely a small copy change.
+- **#13:** raise the four-minute help response with store operations. Help is the fallback when everything else goes wrong, even though it was logged only once.
+- **#9:** label the two entries distinctly on screen and in the order message.
+
+**How far to trust this:** six sessions can show that these problems happen, but not how often they will across stores. #5 and #12 each rest on one person, and I ranked them high because of what happened to that person. After the fixes, run a few sessions with new shoppers, including a chilled order, a wheelchair user and someone who uses another language.

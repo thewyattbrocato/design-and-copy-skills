@@ -1,0 +1,1 @@
+Make Lot Number the leftmost column, with Cold-Storage Bin Code immediately to its right. Nurses start with the lot number on the box, so the manifest should follow that lookup order (and ideally be sorted by Lot Number).

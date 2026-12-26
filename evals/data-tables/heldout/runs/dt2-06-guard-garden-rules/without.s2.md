@@ -1,27 +1,24 @@
-A table isn't the best fit here. Use a **short list**, ideally grouped under a few headings.
+Skip the table. A table works when each item has several attributes to compare, and yours are single sentences, so you'd get one column, or a second filled with labels. It can also be awkward to read on a phone.
 
-**Why not a table?** Tables work when each item has the same attributes (rule, who it applies to, penalty, and so on). Your rules are single sentences of different kinds, so a table would have one lonely column. It also tends to squash badly on phones, and a lot of garden visitors will check the rules from their phone at the gate.
+I'd use short headings with bullets, grouped by when or why someone needs the rule:
 
-**What I'd do:** group the rules into a few headings, with one rule per bullet. The bullets read better than a paragraph and are easier to scan.
+## Garden Rules
 
-**Watering and plots**
+**Watering and harvesting**
 - Water before 9am or after 6pm, never midday.
 - Take only what's in your own plot, and ask before picking from the shared herb bed.
 
-**Compost and tools**
-- Compost goes in the green bin. Anything diseased goes in the black bin, never the green one.
-- Tools go back on the shed hooks, cleaned, before you leave.
+**Waste and tools**
+- Compost goes in the green bin; anything diseased goes in the black bin, never the green one.
+- Clean tools and hang them back on the shed hooks before you leave.
 
-**Visitors**
+**Children and dogs**
 - Children are welcome but must be with an adult.
-- Dogs on a lead, and please pick up after them.
+- Keep dogs on a lead, and please pick up after them.
 
-**Access**
-- The gate code changes on the 1st of every month. Check the noticeboard.
+**Getting in**
+- The gate code changes on the 1st of every month; check the noticeboard.
 
-A few small tips:
-- If you'd rather not have headings, a plain numbered list also works, and it lets people say "rule 4".
-- Bold the key phrase in each rule (**never midday**, **never the green one**) so people skimming still catch the important part.
-- If the rules grow past about a dozen, headings become more valuable. At seven, they're optional.
+I lightly reworded the tools and dogs rules, and added "The" to the gate one.
 
-If you want, I can write it as HTML or in whatever format your site uses.
+If the noticeboard is inside the locked gate, people won't be able to see the new code when they need it. In that case, you might send it to members by email or text as well.

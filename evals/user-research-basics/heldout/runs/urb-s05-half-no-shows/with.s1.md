@@ -1,27 +1,31 @@
-With 15 bookings I can't tell you which cause matters most. These are likely causes, ranked by how much I'd bet on each. You can check the first three against your own booking data.
+**7 of your 15 bookings were no-shows.** You don't know why yet, but your process has several likely causes. These are hypotheses, in the order I'd suspect them:
 
-## What's probably going wrong
+1. **Nothing happens between booking and the session.** Someone books two to three weeks out, gets one email, and forgets.
+2. **Weekday mornings at 9 or 10 clash with work and school.** People may pick the least bad slot and then drop it when something comes up.
+3. **Cancelling may be harder than not showing.** You didn't mention a cancel or reschedule link.
+4. **The commitment feels weak.** It's an automated email, with no named person expecting them, and a reward that arrives later.
 
-1. **The lead time is too long.** Booking two to three weeks out is the biggest suspect. Plans change, and a form filled in on impulse from a newsletter is forgotten by then. The only contact in between is one confirmation email.
-2. **The slots don't match when members are free.** Climbers tend to climb after work and on weekends. Weekday 9 or 10am slots probably mean taking time off work, so people book hopefully and then can't make it.
-3. **Nothing reminds people or makes rescheduling easy.** After the confirmation there are no reminders, and no easy way to move or cancel. Someone who can't make it has no simple option, and not showing up is the easiest thing to do.
-4. **The commitment is low and the reward comes late.** A newsletter click plus a form takes 30 seconds. The $20 arrives only after the session, and it may not be worth a weekday morning.
-5. **Newsletter recruiting draws casual clickers.** People who click through are not the same as people who have decided to talk to you.
+The last two weeks also run up to Christmas, which may have made things worse than usual.
 
-## What to change
+**Change now**
 
-- **Shrink the gap.** Show only slots within the next 2 to 7 days. Rolling weekly availability works better than a calendar weeks out.
-- **Add evenings and weekends.** Add slots at the times members are actually at or near the gym, and offer a video call so nobody has to travel.
-- **Send reminders.** Send them 24 hours and 1 to 2 hours before. SMS usually works better than email. Put a one-click reschedule or cancel link in each reminder.
-- **Make it feel personal.** Send the confirmation from a named person, saying what the session is and that you're counting on them. Ask them to reply "yes" to confirm. If there's no reply, release the slot and offer it to someone else.
-- **Recruit in more places.** Add an in-app prompt, and ask people at the gym front desk. People who agree face to face rarely flake.
-- **Rethink the incentive.** If you can, pay for the time at a rate that fits the slot. Consider splitting it, with part promised up front and the rest after the session. Never charge people for no-shows.
-- **Over-book.** Until the rate drops, book about 30 to 40% more sessions than you need. Keep a short backup list for the slots people drop.
+- **Times:** add lunchtime, evening and a weekend slot. Offer phone or video, or meet at the gym around when they already climb.
+- **Lead time:** only offer slots in the next 2–7 days. Open new slots weekly, and send the link when you have slots to fill rather than relying on the monthly newsletter.
+- **Reminders:** send one the day before and one a couple of hours before. Use text if they've agreed to it at booking.
+- **Rescheduling:** put a one-click link in every message.
+- **Personal contact:** send from a real person. For example: "Hi, it's [name]. I've set aside [time] to talk with you. If it no longer works, move it here: [link]. No problem at all."
+- **Gift card:** state it in the invite, confirmation and reminders, and send it the same day as the session.
 
-## Check first (about an hour)
+**Ask the 7**
 
-For the 7 no-shows, compare each person's booking lead time, slot time and source with the 8 who showed up. If the no-shows are mostly the longest lead times, that points to cause 1. If they cluster in the 9am slots, it points to cause 2. You could also send the 7 a short, non-judgmental note asking what got in the way. Reply patterns will beat my guesses.
+Send a short, blame-free note: "Sorry we missed you. What was going on for you around the time of the session? A line is plenty. You're also welcome to rebook: [link]." Not all will reply, but it can tell you which of the causes above is real.
 
-After you make the changes, track the no-show rate for a few weeks. With so few sessions per batch, judge it by "n of N", not percentages.
+**Check who you're hearing from**
 
-Assumption: the 15 bookings are the whole sample, and you have no data yet on lead times or who the no-shows were.
+This matters as much as the no-shows. Weekday-morning slots and a newsletter link favor members who are free then and who read the newsletter. Evening and weekend climbers, newer members and people drifting away could be missing. Add one or two booking questions about when they usually climb and how recently they came, then invite to fill the gaps.
+
+**How to tell if it worked**
+
+Track booked, attended, rescheduled and no-show for the next 15 or so bookings, ideally outside the holidays. Compare with today's 8 of 15 attending. With numbers this small, only a big jump means much, and if you change everything at once you won't know which fix did it. I think that's fine here.
+
+Until it improves, book a couple more people than you need, spread across slots.

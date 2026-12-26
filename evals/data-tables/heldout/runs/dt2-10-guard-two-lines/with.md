@@ -1,1 +1,1 @@
-Sort the rows by score, highest first, since a results sheet is a ranking. Add a rank number in the first column and break ties alphabetically by student name. Alphabetical order is only better if people will mainly look up their own project.
+Order the rows by score, highest first, with a rank column and tied scores sharing a rank (listed alphabetically by student). If the printout is mainly for looking up names rather than showing who placed where, sort by student name instead.

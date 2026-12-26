@@ -1,1 +1,1 @@
-Sort by score, highest first, so the winners lead the page. Break ties by grade and then student name, and keep all four columns (title, student, grade, score) so the ranking is easy to read.
+Sort the rows by grade, then by score from highest to lowest within each grade, so winners are easy to spot and students compete against their peers. If awards are school-wide rather than per grade, sort by score alone, highest first.

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarborCheck · Auto-Renewal Watch</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#17252a;--mute:#5b6b70;--line:#e1e7e6;--accent:#1d6b66;--ok:#2e8b62;--ok-bg:#e8f4ee;--warn:#95610c;--warn-bg:#fdf3df;--bad:#a93a2e;--bad-bg:#fbeae7}
+@media (prefers-color-scheme:dark){:root{--bg:#101718;--card:#172123;--ink:#e6eeed;--mute:#98aaac;--line:#2a393b;--accent:#6cc3ba;--ok:#63c796;--ok-bg:#163026;--warn:#e6b35a;--warn-bg:#33290f;--bad:#f09085;--bad-bg:#391d1a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:24px 18px 60px}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;color:var(--mute);font-size:13px}
+header b{color:var(--ink)}
+h1{font-size:25px;line-height:1.25;margin:0;letter-spacing:-.01em}
+h2{font-size:16px;margin:0}
+p{margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:16px}
+.hero{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.hero .text{flex:1;min-width:230px}
+.beacon{width:46px;height:46px;border-radius:50%;background:var(--ok-bg);display:grid;place-items:center;flex:none}
+.beacon i{width:14px;height:14px;border-radius:50%;background:var(--ok);position:relative}
+.beacon i::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);animation:ping 3.2s ease-out infinite}
+@keyframes ping{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(2.8);opacity:0}}
+.paused .beacon{background:var(--warn-bg)}
+.paused .beacon i{background:var(--warn);border-radius:2px}
+.paused .beacon i::after{display:none}
+.hero.paused{border-color:var(--warn)}
+.sub{color:var(--mute);margin-top:4px}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);width:100%}
+.times dt{color:var(--mute);font-size:12px}
+.times dd{margin:2px 0 0;font-weight:600}
+.times small{display:block;color:var(--mute);font-weight:400}
+button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button.big{font-size:14px;padding:10px 18px}
+button.link{border:0;background:none;color:var(--accent);padding:2px 0;text-decoration:underline}
+summary{cursor:pointer;font-weight:600}
+.limits ul{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}
+.limits li{font-size:14px}
+.limits li span{display:block;color:var(--mute);font-size:13px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.head p{color:var(--mute);font-size:13px}
+ol{list-style:none;margin:8px 0 0;padding:0}
+.item{border-top:1px solid var(--line);padding:16px 0}
+.item:last-child{padding-bottom:0}
+.row{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.what{flex:1;min-width:240px}
+.what strong{display:block}
+.meta{color:var(--mute);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:1px 9px;margin:6px 6px 0 0;background:var(--ok-bg);color:var(--ok)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.bad{background:var(--bad-bg);color:var(--bad)}
+.panel{margin-top:12px;background:var(--bg);border-radius:10px;padding:14px;font-size:14px}
+.panel .actions{margin-top:10px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+label{display:block;margin:4px 0}
+textarea{display:block;width:100%;min-height:64px;margin-top:4px;font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink)}
+.error{color:var(--bad);margin-top:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:620px){.times,.limits ul{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.beacon i::after{animation:none;opacity:0}}
+</style>
+</head>
+<body>
+<main>
+<header><span><b>HarborCheck</b> · Auto-Renewal Watch</span><span id="today"></span></header>
+<section class="card hero" id="hero" aria-label="Assistant status"></section>
+<details class="card limits" open>
+<summary>What it’s allowed to do</summary>
+<ul>
+<li>Checks once a day at 6:00 AM<span>Insurance certificates and health permits only</span></li>
+<li>Emails tenants 30 days before expiry<span>One reminder per document, to the tenant contact on file</span></li>
+<li>Flags lapsed policies for you<span>No penalties, fees or legal notices</span></li>
+<li>Updates lease compliance status<span>Never edits lease terms, rent or documents</span></li>
+</ul>
+</details>
+<section class="card" aria-labelledby="actTitle">
+<div class="head"><h2 id="actTitle">Recent activity</h2><p>Last 14 days · every action can be reversed or reported</p></div>
+<ol id="list"></ol>
+</section>
+<div class="sr" role="status" id="live"></div>
+</main>
+<script>
+const DAY=864e5, now=new Date();
+const at=(offset,h,m=0)=>{const d=new Date(now);d.setDate(d.getDate()+offset);d.setHours(h,m,0,0);return d};
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const clock=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const rel=d=>{const n=Math.round((new Date(d).setHours(0,0,0,0)-new Date(now).setHours(0,0,0,0))/DAY);return n===0?'Today':n===-1?'Yesterday':n===1?'Tomorrow':fmt(d)};
+const ran=now>=at(0,6)?0:-1;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const emailUndo=(who,doc)=>({
+  button:'Retract reminder',confirm:'Send retraction',
+  explain:`The email can’t be unsent. This sends ${who} a short note asking them to disregard the ${doc} reminder, and stops the assistant from reminding them about it again.`,
+  done:'Retraction sent · no further reminders',restore:'Allow reminders again',
+  restored:'Reminders allowed again. The retraction email has already gone out.'
+});
+const items=[
+ {id:'a',day:-2,title:'Sent renewal reminder to Harbor Roasters',detail:`Unit 104, Wharf Building · insurance certificate expires ${fmt(at(28,12))}`,
+  undo:emailUndo('Harbor Roasters','insurance'),reasons:['Wrong expiry date','Wrong recipient','Already renewed','Something else']},
+ {id:'b',day:-5,title:'Marked Bayside Dental compliant',detail:'Suite 210, Gull Point · new insurance certificate received from tenant',
+  undo:{button:'Revert status',confirm:'Revert to lapsed',explain:'The lease goes back to “Lapsed” and will show as needing your attention. The certificate stays on file.',done:'Reverted · lease shows Lapsed',restore:'Mark compliant again',restored:'Lease marked compliant again.'},
+  reasons:['Certificate is not valid','Coverage is below lease requirement','Wrong tenant or unit','Something else']},
+ {id:'c',day:-8,title:'Sent renewal reminder to Pier 9 Noodle House',detail:`Unit 3, Market Hall · health permit expires ${fmt(at(22,12))}`,
+  undo:emailUndo('Pier 9 Noodle House','health permit'),reasons:['Wrong expiry date','Wrong recipient','Already renewed','Something else']},
+ {id:'d',day:-9,title:'Flagged a lapsed policy for Bayside Dental',detail:`Suite 210, Gull Point · certificate expired ${fmt(at(-10,12))}`,
+  undo:{button:'Remove flag',confirm:'Remove flag',explain:'Removes this lapse flag from the lease record. No email is sent.',done:'Flag removed',restore:'Put flag back',restored:'Flag restored to the lease record.'},
+  reasons:['Policy had not lapsed','We already had the renewal','Wrong tenant or unit','Something else']}
+];
+const state={paused:null,open:null,items:{}};
+items.forEach(i=>state.items[i.id]={undone:false,report:null,draft:{reason:'',note:''},msg:'',error:false});
+
+const $=s=>document.querySelector(s);
+const say=t=>$('#live').textContent=t;
+
+function hero(){
+  const p=state.paused, lapsed=state.items.b.undone, reports=items.filter(i=>state.items[i.id].report).length;
+  const el=$('#hero');el.classList.toggle('paused',!!p);
+  const title=p?'Watch is paused':lapsed?'1 lease needs your attention':'All quiet. Nothing needs you.';
+  const sub=p?`Paused by you at ${clock(p)}. No checks, emails or status changes until you resume.${lapsed?' Bayside Dental is still marked Lapsed.':''}`
+    :lapsed?'Bayside Dental (Suite 210) is marked Lapsed because you reverted its status.'
+    :'The assistant is running and no leases are flagged as lapsed.';
+  el.innerHTML=`<div class="beacon" aria-hidden="true"><i></i></div>
+  <div class="text"><h1>${title}</h1><p class="sub">${sub}</p>${reports?`<span class="tag warn">${reports} mistake report${reports>1?'s':''} open</span>`:''}</div>
+  <button class="big ${p?'primary':''}" data-act="pause" data-f="pause">${p?'▶ Resume watch':'❚❚ Pause watch'}</button>
+  <dl class="times">
+   <div><dt>Last check</dt><dd>${rel(at(ran,6))}, 6:00 AM<small>47 documents reviewed</small></dd></div>
+   <div><dt>Next check</dt><dd id="next"></dd></div>
+   <div><dt>Next reminder due</dt><dd>${p?'On hold':rel(at(4,6))}<small>Anchor Fitness · insurance${p?`, due ${fmt(at(4,6))}`:''}</small></dd></div>
+  </dl>`;
+  tick();
+}
+function tick(){
+  const el=$('#next');if(!el)return;
+  const t=new Date();let n=new Date(t);n.setHours(6,0,0,0);if(n<=t)n.setDate(n.getDate()+1);
+  if(state.paused){el.innerHTML='Not scheduled<small>Resume to restart daily checks</small>';return}
+  const m=Math.ceil((n-t)/6e4);
+  el.innerHTML=`${n.getDate()===t.getDate()?'Today':'Tomorrow'}, 6:00 AM<small>in ${Math.floor(m/60)}h ${m%60}m</small>`;
+}
+function item(i){
+  const s=state.items[i.id],o=state.open&&state.open.id===i.id?state.open.kind:null,u=i.undo;
+  let tags='';
+  if(s.undone)tags+=`<span class="tag bad">${u.done}</span>`;
+  else if(i.id==='d')tags+=state.items.b.undone?'<span class="tag bad">Open · lease is lapsed</span>':'<span class="tag">Resolved by new certificate</span>';
+  if(s.report)tags+='<span class="tag warn">Reported as wrong</span>';
+  let panel='';
+  if(o==='undo')panel=`<div class="panel"><p>${u.explain}</p>${state.paused&&u.confirm==='Send retraction'?'<p class="meta">The watch is paused, but this email is sent by you and will go out now.</p>':''}
+    <div class="actions"><button class="primary" data-act="confirm" data-id="${i.id}" data-f="confirm">${u.confirm}</button><button data-act="close" data-id="${i.id}">Cancel</button></div></div>`;
+  if(o==='report')panel=`<form class="panel" data-id="${i.id}" novalidate><fieldset><legend>What was wrong?</legend>
+    ${i.reasons.map((r,k)=>`<label><input type="radio" name="reason" value="${r}" data-f="r${k}" ${s.draft.reason===r?'checked':''}> ${r}</label>`).join('')}</fieldset>
+    <label>Details (optional)<textarea name="note">${esc(s.draft.note)}</textarea></label>
+    <p class="meta">Reporting doesn’t reverse the action. Use “${u.button}” for that. The assistant will leave this item alone while the report is open.</p>
+    ${s.error?'<p class="error" role="alert">Choose what was wrong first.</p>':''}
+    <div class="actions"><button class="primary" type="submit">Save report</button><button type="button" data-act="close" data-id="${i.id}">Cancel</button></div></form>`;
+  if(!o&&s.report)panel=`<div class="panel"><strong>Your report: ${s.report.reason}</strong>${s.report.note?`<p>${esc(s.report.note)}</p>`:''}<button class="link" data-act="withdraw" data-id="${i.id}" data-f="withdraw-${i.id}">Withdraw report</button></div>`;
+  return `<li class="item"><div class="row"><div class="what"><span class="meta">${rel(at(i.day,6))} · ${clock(at(i.day,6,2))}</span><strong>${i.title}</strong><span class="meta">${i.detail}</span><div>${tags}</div>${s.msg?`<p class="meta">${s.msg}</p>`:''}</div>
+   <div class="actions">
+    <button data-act="${s.undone?'restore':'undo'}" data-id="${i.id}" data-f="undo-${i.id}" aria-label="${s.undone?u.restore:u.button}: ${i.title}">${s.undone?u.restore:'↶ '+u.button}</button>
+    ${s.report?'':`<button data-act="report" data-id="${i.id}" data-f="report-${i.id}" aria-expanded="${o==='report'}" aria-label="This was wrong: ${i.title}">This was wrong</button>`}
+   </div></div>${panel}</li>`;
+}
+function render(focus){
+  hero();$('#list').innerHTML=items.map(item).join('');
+  if(focus){const el=document.querySelector(`[data-f="${focus}"]`);if(el)el.focus()}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const {act,id}=b.dataset,s=state.items[id],i=items.find(x=>x.id===id);
+  let focus;
+  if(act==='pause'){state.paused=state.paused?null:new Date();focus='pause';say(state.paused?'Watch paused':'Watch resumed')}
+  if(act==='undo'){state.open={id,kind:'undo'};focus='confirm'}
+  if(act==='report'){state.open={id,kind:'report'};s.error=false;focus='r0'}
+  if(act==='close'){focus=(state.open.kind==='undo'?'undo-':'report-')+id;state.open=null}
+  if(act==='confirm'){s.undone=true;s.msg='';state.open=null;focus='undo-'+id;say(i.undo.done)}
+  if(act==='restore'){s.undone=false;s.msg=i.undo.restored;state.open=null;focus='undo-'+id;say(s.msg)}
+  if(act==='withdraw'){s.report=null;s.draft={reason:'',note:''};focus='report-'+id;say('Report withdrawn')}
+  render(focus);
+});
+document.addEventListener('input',e=>{
+  const f=e.target.closest('form');if(f)state.items[f.dataset.id].draft[e.target.name]=e.target.value;
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const id=e.target.dataset.id,s=state.items[id];
+  if(!s.draft.reason){s.error=true;render('r0');return}
+  s.report={...s.draft};s.error=false;state.open=null;say('Report saved');render('withdraw-'+id);
+});
+$('#today').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+render();
+setInterval(tick,30000);
+</script>
+</body>
+</html>

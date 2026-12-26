@@ -1,25 +1,25 @@
-Most of this is probably a mismatch between the slots you offer and your members' schedules, made worse by a long, unreminded gap before the session. With 15 bookings I can't prove which factor matters most, but the pattern is typical.
+**7 of 15 is a 47% no-show rate, and your process gives people every chance to forget or drop out quietly.** These are the likely causes, though you haven't yet heard from the people who missed:
 
-## What's likely going wrong
+- **The gap is long.** People book two to three weeks out, when the slot feels free and abstract, and then plans change.
+- **Nothing happens after the confirmation.** There's no reminder, and no obvious way to cancel or move the slot.
+- **The times are awkward.** Weekday mornings clash with work and school. Someone may grab a slot hoping to make it work, then can't.
+- **The commitment is thin.** It's a form filled in from a newsletter, with no personal contact. Skipping costs nothing and may not feel like letting anyone down.
 
-1. **The 2-3 week lead time is probably the biggest factor.** Someone who clicks a newsletter link is acting on a passing impulse. Three weeks later they've forgotten, or their plans changed.
-2. **Weekday 9 and 10am slots don't fit climbers.** Gym members mostly climb evenings and weekends, and many have day jobs. Those slots may only attract people who booked optimistically and then couldn't make it.
-3. **You send one confirmation email and no reminders.** Nothing refreshes the commitment between booking and the session.
-4. **It's easy to ghost.** There's no calendar invite, no obvious reschedule or cancel link, and no person they'd feel rude letting down.
-5. **The incentive may not be visible at booking time.** You pay after the session, so if the form doesn't make the $20 prominent, it isn't motivating the booking.
+The times also bias your research: you're mostly hearing from members who are free on weekday mornings, who may use the gym and app quite differently from everyone else.
 
-## What I'd change, in priority order
+**What to change, in order**
 
-1. **Shorten the lead time.** Only offer slots 2-5 days out. If the newsletter goes out monthly, open slots for a week or so after each send, or use a rolling scheduler.
-2. **Add evening and weekend slots.** For example, 6-8pm weekdays and Saturday mornings. Better still, let people choose among many times.
-3. **Add reminders.** Send a calendar invite (.ics) at booking, a reminder 24 hours before, and one 1-2 hours before. SMS is far more effective than email if you can collect phone numbers.
-4. **Make rescheduling one click.** Put a reschedule/cancel link in every email. A rescheduled session is much better than a no-show.
-5. **Make it feel personal.** Send the confirmation from a real person, with a short note on what the session is and how long it takes. Keep sessions short (20-30 minutes) and offer video if they aren't already remote.
-6. **Put the $20 in the newsletter blurb and the confirmation email.** Say "$20 gift card for a 30-minute chat" up front.
-7. **Overbook.** Even after these fixes, expect 15-25% no-shows. Booking 20-25% more people than you need is cheaper than losing sessions.
+1. **Offer times people can make.** Add lunchtime, early evening and perhaps a weekend block.
+2. **Shorten the booking window** to 2–5 days. Open slots weekly instead of weeks ahead.
+3. **Send reminders** the day before and an hour or two before, by text if you have consent. For example:
+   > Hi Sam, it's Alex from [gym]. Looking forward to talking tomorrow at 6pm. Here's the link: [link]. Can't make it? No problem, just reply and we'll find another time.
+4. **Make it personal.** Send a short note from the interviewer after booking, with a calendar invite that includes the call link or location.
+5. **State the reward clearly up front.** "$20 gift card, sent the same day" on the form and in reminders. I wouldn't raise the amount until you've tried the fixes above. A gym credit might also appeal, but test that rather than assume it.
 
-## How to check
+**While you're fixing it**
 
-Look at your 7 no-shows against the 8 who came. Compare lead time, slot time, and whether they were recent app users. If the no-shows cluster at 3 weeks out or at 9am, that confirms the diagnosis. Even with a small sample, a stark split is informative.
+- **Ask the 7 what happened**, in one friendly, no-blame line with an offer to rebook. Their answers could reorder this list.
+- **Overbook modestly** if you need a set number of interviews soon, such as 8 bookings to get 6. Have a plan for when everyone shows, and ease off as attendance improves.
+- **Recruit beyond the newsletter**, with an in-app prompt or a QR code at the front desk. You could catch people for a short interview while they're already at the gym.
 
-If you can only change two things, shorten the lead time and add reminders. Those are the cheapest fixes, and they usually cut no-shows the most.
+**How to tell if it worked:** track booked, cancelled, rescheduled and no-show for each session, along with lead time and time of day. A cancellation with notice is much better than a silent miss. With samples this small, don't read much into one or two sessions; look again after about 20–30 bookings.

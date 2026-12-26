@@ -1,30 +1,25 @@
-Seven of 15 no-shows is a lot, but your process is probably the cause rather than your members. I can't tell from this data which cause matters most, so the causes below are hypotheses. You can check them cheaply.
+**7 of 15 didn't show. We don't know why yet, but your setup has several likely causes:**
 
-## What's likely going wrong
+| Likely problem | Change |
+|---|---|
+| Slots are only weekdays at 9 or 10, when many people are at work or school | Add lunchtime, evening and a weekend option, and offer phone or video |
+| Booking is 2–3 weeks out, so plans change and people forget | Only open slots 2–7 days ahead |
+| One confirmation email, then silence | Send a calendar invite, a reminder the day before (by text if they opt in) and another an hour or two before |
+| No obvious way to back out | Put a one-click reschedule or cancel link in every message |
+| The $20 may feel small or easy to miss, and arrives later | State it in the invite and reminders, and send it right after the session. If no-shows persist, try raising it |
 
-1. **The booking is too far ahead.** People book two to three weeks out. Plans change in that time, and the confirmation email is the only thing they get. Nothing reminds them.
-2. **There's no reminder.** One automatic email, then silence, is the most common reason people miss appointments. It's also the easiest to fix.
-3. **The slots don't suit climbers.** Weekday 9 or 10am is work time for most people. Gym members tend to climb evenings and weekends. Many may have booked on impulse from the newsletter and then found they couldn't get away. This also biases who you can reach. The people who show up skew toward those with flexible days.
-4. **Booking costs nothing and the person is anonymous.** A newsletter click to a form is a low-commitment action. Nobody knows who the interviewer is, and no human has contacted them.
-5. **The incentive comes after the session.** A $20 card is modest for an hour of a weekday morning. Because it arrives later, it does little to bring people in. The slot also asks a lot of them compared with the reward.
-6. **Cancelling is probably hard.** I'm assuming the confirmation email has no easy reschedule or cancel link. If it doesn't, people who can't make it just don't come.
+I'd do the first four now. They're cheap, and you don't need to prove the cause first.
 
-## What to change
+**Reminder to copy:**
+> Hi [name], we're talking tomorrow at [time], [place/link]. It takes about [length], and you'll get a $20 gift card. Can't make it? Pick another time here: [link]. No problem at all.
 
-**Do these first (cheap, this week):**
-- Send reminders 3 days, 1 day and 2 hours before. Use SMS or in-app push for the last one if you have a phone number or the app can send it.
-- Put a one-click reschedule/cancel link in the confirmation and every reminder. A cancellation lets you refill the slot, and a no-show wastes it.
-- Make the confirmation personal. It should come from a named person, say what the session is, and say how long it is and whether it's remote. A short "reply to confirm" step helps. Treat a booking with no reply as unconfirmed, and offer the slot to someone else.
+**Ask the 7 why**, once and without blame:
+> Hi [name], we missed you on [day], and that's completely fine. So we can make this easier, what was going on around that time? A one-line reply is plenty.
 
-**Then change the offer:**
-- Offer evening and weekend slots, and book within about 3 to 7 days. Keep a few weekday slots.
-- Raise the incentive, or pay part of it up front. Any change here is a test, so track whether no-shows move.
-- Overbook slightly. Some no-shows will remain. Book one or two extra people per batch of sessions rather than aiming for zero.
+Offer them a new slot in a separate line if they reply.
 
-**Check your own data before changing everything:**
-- Your 15 bookings should show whether the 7 no-shows are the ones who booked furthest out, took the 9am slot, or never opened the confirmation. Seven of 15 is too few to read as a statistic, but it can point to the lead worth fixing first.
-- Email the no-shows and ask what happened. Keep it short and non-judgmental, and offer a new slot. This tells you more than guessing, and it may recover a few sessions.
+**Also check**
+- **Holidays:** if your two weeks were the ones just before today, December travel and schedule changes may have inflated the number.
+- **Who you're hearing from:** morning slots and a newsletter link probably favor newsletter readers with flexible days. People who climb after work, or have stopped using the app, may be missing from your 8 completed interviews too. An in-app invite would reach some people the newsletter doesn't.
 
-## Limits
-
-I can't see your booking data or emails, so I assumed there's no reminder and no cancel link beyond what you described. A person on your team has to make the changes in your booking tool and send the follow-ups. After one round of changes, compare the new no-show count with 7 of 15. Count it as "n of N", not a percentage, until you have a lot more sessions.
+**How to tell if it worked:** for the next round, record for each booking the slot time, days booked ahead and whether they showed, cancelled or vanished. Compare the count with 7 of 15, but treat it cautiously: at this size a difference of one or two is noise, and changing several things at once won't tell you which one helped. While you learn, book a couple of extra people if you need a set number of interviews.

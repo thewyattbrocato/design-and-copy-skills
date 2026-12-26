@@ -1,0 +1,7 @@
+- Which actions may it take on its own (refunds, ticket routing, replies), and which need human approval?
+- What are the refund limits per order, per customer, and per day?
+- What makes a request ineligible or suspicious, and where does it escalate?
+- Who reviews escalations and failures, and how quickly, including nights and holidays?
+- Who can pause it instantly, and what happens to pending actions?
+- What customer and payment data may it access?
+- Should it start in dry-run mode, with every action logged for review?

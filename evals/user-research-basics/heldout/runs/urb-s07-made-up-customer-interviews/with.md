@@ -1,21 +1,29 @@
-**No, don't use the chatbot "interviews" as quotes in the summary.** They're also a problem if they sit next to your four real interviews, even with a label.
+No, don't quote them next to your real ones. Nobody said those things. They read well because a chatbot is good at writing plausible speech, which tells you nothing about what pet owners think. Leadership would reasonably read them as customers and might make pricing or coverage decisions on them. If a quote later reached ads or a sales page, it could also count as a fake testimonial, which is a legal problem.
 
-**Why**
-- No pet owner said those things. A chatbot produced text that sounds like a pet owner. It has no experience of a vet bill, a claim denial, or a premium it couldn't afford. It also can't tell you what people actually do or why.
-- Leadership will read quotes as evidence. Next to your real quotes, the invented ones will look just as credible, and they read "surprisingly well" because the model is good at plausible, agreeable-sounding answers. That is the risk. It will tend to produce tidy, positive themes that real people often don't give.
-- Mixing them hides how thin the evidence is. Four real interviews is a small sample, but it's an honest one. Sixteen "interviews" overstates it fourfold. If leadership later learns that 12 of 16 were generated, the whole summary loses credibility, and so does your marketing lead.
+**Use this in the summary:**
 
-**What the summary should use instead**
-1. **Your four real interviews only,** reported as "3 of 4" or "1 of 4", not as percentages. State plainly that it's a small, early sample and who it leaves out. Treat anything only one person said as a lead, not a finding.
-2. **Other real evidence you may already have:** support tickets or chats about pet costs, sales or call notes, reviews of competing plans, search queries, and survey comments from existing customers. These are cheap to pull and add real voices. I haven't seen any of it, so I can't say what's there.
-3. **Clearly labeled hypotheses, if she wants the chatbot content at all.** It can be useful as brainstorming: it can suggest questions to ask, objections to probe, or themes to look for. Put it in a separate section such as "Hypotheses to test," with no quotes and no attribution to customers. It might also help draft your next interview guide.
-4. **A next-step line:** "To firm this up, we plan N more interviews with pet owners who [recently bought or compared pet insurance]." Someone on your side has to recruit and run those. A handful of extra real conversations would add more than the 12 generated ones.
+- **Your four interviews, labeled as four.** Write "3 of 4" rather than "75%" or "most pet owners".
+- **A line on who they were** and who's missing, such as people who have never considered pet insurance.
+- **Findings tied to what people did**, such as a recent vet bill, how they paid it, or whether they've looked at insurance before.
+- **Other real evidence you already have**, such as support or sales questions, quote-page drop-offs or reviews.
+- **Open questions and a next step.**
 
-**Keeping it friendly**
-Don't frame it as "your idea is wrong." Try something like:
+Here's a block you can paste in and fill:
 
-> "The generated interviews read well, which makes me want to be careful with them. Leadership will take quotes as things customers said, and these aren't. Could we use them to shape hypotheses and questions, and keep the quotes to real people? I'd also like to add a few more real interviews so the summary is stronger."
+> **What this is based on:** 4 interviews with pet owners [how recruited, dates]. These are early signals, not a measure of how common each view is.
+>
+> **Finding:** [what happened or what got in the way] ([n] of 4). "[exact quote]" (Interview [#])
+>
+> **Not yet known:** [e.g. whether this holds for owners who have never looked at insurance]
+>
+> **Next step:** [5 to 8] more interviews by [date], before we decide [decision].
 
-That credits her work, gives the generated material a legitimate use, and shows the reason is protecting the team's credibility with leadership. If she pushes back, the fallback is a visible label on every generated item ("simulated, not customer data"). I'd still advise against it, because labels get lost when slides are forwarded.
+**The chatbot output can still help** as a source of guesses to test or objections to add to your interview guide. Keep it out of the findings and quotes.
 
-If you'd like, I can draft the summary section for the four real interviews. Paste your notes and I'll code them by source and count them as n of 4.
+**To raise it without a fight**, you could send her something like:
+
+> "The chatbot interviews gave me some good ideas for what to ask next. I'd keep the quotes out of the leadership summary, though, since they aren't from customers and it would be awkward for both of us if someone asked who said them. Can we use them to shape the next round of interviews instead?"
+
+If she wants them in anyway, ask that they go in a separate appendix headed "AI-generated hypotheses, not customer research", with no names, personas or quotation marks. I'd still leave them out, because text like that tends to get copied without its label.
+
+If you paste in your notes from the four interviews, I can draft the findings.

@@ -1,29 +1,43 @@
-Most of the trouble is that the table makes the reader do the formatting work. Here are the problems, roughly in order of how much they hurt.
+The main problem is that you can't compare values down a column: formats change from row to row, and everything is centered.
 
-**Alignment and number formatting**
-- **Everything is centered, including the numbers.** Centered digits don't line up by place value, so you can't compare Revenue or Seats down a column. Numbers should be right-aligned, with `font-variant-numeric: tabular-nums`. Text columns (Name, Plan) and dates should be left-aligned. Each header should match its column's alignment.
-- **Revenue uses four formats:** `$1.2k`, `$340`, `$12,050.5` and `$95.00`. The compact form hides precision, the decimals vary, and `$` repeats in every cell. Pick one format for the whole column, such as whole dollars with thousands separators (1,200 / 340 / 12,051 / 95). Put the currency in the header, as in "Revenue (USD)". The header should also say what period this is (monthly, lifetime, or something else).
-- **Churn is shown as raw decimals** (`0.04`, `0.11`). Ops will read these as percentages anyway, so show `4%` and `11%`. Name the period in the header, such as "Churn (monthly)".
+**What's wrong, worst first**
 
-**Dates**
-- **There are four date formats in five rows:** `3/9/24`, `2024-03-14`, `March 21` (no year) and `3/22/24`. `3/9/24` is also ambiguous between March 9 and September 3. Use one format everywhere. ISO (`2024-03-09`) is the safest.
+1. **Revenue is written three ways** (`$1.2k`, `$12,050.5`, `$95.00`). `$12,050.5` is about ten times `$1.2k`, but you have to read each one to see that. Use one format with a fixed number of decimals, and put `$` in the header.
+2. **Dates are written three ways** (`3/9/24`, `2024-03-14`, `March 21`), and one has no year. Use one format.
+3. **Everything is centered**, so digits and names don't line up. Left-align text and dates, right-align numbers, and use tabular figures.
+4. **The headers don't say what the numbers mean.** Is revenue monthly, annual or lifetime? Is `0.04` churn a 4% rate, or a risk score for that account?
+5. **Borders and stripes do the same job**, and the grid adds clutter. Keep one light line under each row.
+6. **ID comes before Name.** Ops probably look for the account name first.
 
-**Missing values**
-- **`n/a` for Dune Roofing's churn is unexplained.** Is it too new to measure, or is the data missing? Use a dash or `n/a` consistently, and add a short note in a caption or footer saying what it means. If there are several reasons for a gap, use distinct marks.
+**Keep:** the columns themselves, the short labels, the distinct header, and `n/a` rather than a blank or a zero.
 
-**Visual furniture**
-- **There's a border on every cell, plus zebra stripes, plus a dark header.** That's three separation devices fighting each other. Pick one. I'd use a light hairline under each row and a slightly heavier rule under a light header, and drop the grid and the stripes. With only 5 columns' worth of short values, you don't need stripes to follow a row.
-- **Rows need breathing room.** Use about 40–48px row height with cell text at 14px or larger.
+**Revised version**
 
-**Column order and sort**
-- **ID is the first column and the sort key.** It's an internal value that nobody scans by. Put Name first, since that's what people recognize. Then group the related columns: Plan, Seats, Revenue, Churn, and Signed up last. ID can go to the end or be dropped if ops don't use it.
-- **The sort order doesn't serve the job.** Ask what ops open this to do. If it's finding accounts at risk, sort by Churn descending. If it's finding big accounts, sort by Revenue. ID order is only useful for looking up a specific record.
-- **There's no visible sort state.** Show an arrow on the active column only, make the headers real buttons, and set `aria-sort` on the sorted `<th>`.
+```html
+<table style="width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums">
+<caption style="text-align:left;padding:8px 12px">Accounts, sorted by ID. n/a: not available.</caption>
+<style>
+  th, td { padding:10px 12px; border-bottom:1px solid #ddd; white-space:nowrap }
+  thead th { border-bottom:2px solid #333 }
+  tbody th { font-weight:normal }
+  .num { text-align:right }
+</style>
+<thead>
+<tr><th scope="col">Name</th><th scope="col">ID</th><th scope="col">Plan</th><th scope="col">Signed up</th><th scope="col" class="num">Revenue ($)</th><th scope="col" class="num">Churn</th><th scope="col" class="num">Seats</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Alder &amp; Pine Dental</th><td>8841</td><td>Team</td><td>Mar 9, 2024</td><td class="num">1.2k</td><td class="num">0.04</td><td class="num">12</td></tr>
+<tr><th scope="row">Beacon Yoga</th><td>8842</td><td>Solo</td><td>Mar 14, 2024</td><td class="num">340.00</td><td class="num">0.11</td><td class="num">1</td></tr>
+<tr><th scope="row">Corvid Print Works</th><td>8843</td><td>Studio</td><td>Mar 21, 2024</td><td class="num">12,050.50</td><td class="num">0.02</td><td class="num">48</td></tr>
+<tr><th scope="row">Dune Roofing</th><td>8844</td><td>Team</td><td>Mar 22, 2024</td><td class="num">890.00</td><td class="num">n/a</td><td class="num">9</td></tr>
+<tr><th scope="row">Elm Street Bakery</th><td>8845</td><td>Solo</td><td>Mar 30, 2024</td><td class="num">95.00</td><td class="num">0.19</td><td class="num">2</td></tr>
+</tbody>
+</table>
+```
 
-**Emphasis**
-- **Nothing flags the at-risk rows.** Elm Street Bakery at 19% churn looks the same as everyone else. If churn is what ops care about, mark outliers with a word or a small label such as "High", not color alone.
+**Check before shipping**
 
-**Markup and context**
-- Use a real `<table>` with a `<caption>` (including an as-of date), `<th scope="col">` headers, and a sticky header once the list gets long. On narrow screens, use a scroll region with a frozen Name column rather than squeezing the table until numbers wrap.
+- **Alder & Pine's revenue:** I left it as `1.2k` because I don't know the exact figure. Pull it from the source and format it like the others.
+- **Corvid's signup year:** I assumed 2024, based on the rows around it.
 
-I can rewrite it as clean HTML/CSS with these fixes. If you tell me what ops use the table for (churn triage, revenue review, or something else), I'll pick the column order and default sort to match.
+It's also worth asking ops what they open this screen to do. If it's to spot accounts at risk, sorting by churn would serve them better than sorting by ID.

@@ -1,36 +1,47 @@
-On a phone, show each order as a stacked card instead of a table row. Dispatchers keep the table on big monitors.
+On a phone, replace the table with a **searchable list of orders**. A rep on a call is looking up one order, not comparing columns, so each order should be identifiable at a glance and open for the details.
 
-Reps look up one order at a time while a customer is on the line. That isn't a comparison task, so sideways scrolling is the wrong fix. Eight columns can't fit in 360px without making numbers wrap or the text tiny.
-
-**What a rep sees for each order (about 5 lines):**
+**The list** (example data is made up):
 
 ```
-#10482                          ● Shipped
-Maria Alvarez
-2× desk lamp, 1× shade set
-Placed Oct 27 · Total $184.20
-Tracking 1Z999AA10123456784  [Copy]
-Ground (UPS)
+┌──────────────────────────────────┐
+│ 🔍 Name, order # or tracking #   │  ← stays at top
+├──────────────────────────────────┤
+│ Dana Whitfield         ◐ Shipped │
+│ #10482 · Dec 18                  │
+│ 2× desk lamp, 1× monitor arm   ⌄ │
+├──────────────────────────────────┤
+│ Dana Whitfield       ✓ Delivered │
+│ #10117 · Nov 2                   │
+│ Office chair                   ⌄ │
+└──────────────────────────────────┘
 ```
 
-- **Top line:** the order number in bold on the left, and the status as a word on the right, with a small shape and color as extra cues. Never use a colored dot alone.
-- **Customer:** on its own line, at body size. This is usually what the rep is matching against the caller.
-- **Items:** the short text, allowed to wrap to two lines. It is the one column that wraps.
-- **Date and total:** one line, labeled "Placed" and "Total". The currency is stated once, and the date includes the year if it isn't this year.
-- **Tracking:** labeled, on one line, and never wrapped or cut off. Add a copy button of about 44px, because reps will paste it to the customer or the carrier site.
-- **Ship method:** a quiet line below tracking.
-- **Missing tracking:** show "Tracking —  Not shipped yet". Don't leave it blank.
+- **Line 1:** customer name in bold, and status at the right as a word plus icon, never color alone.
+- **Line 2:** order number and date placed.
+- **Line 3:** items, cut off with "…" after one line. This helps when the caller says "the one with the lamp."
+- **Order:** newest first, since I'd expect most calls to be about recent orders.
 
-All eight fields stay visible, so nothing is hidden behind a tap. Every value keeps its label, and the order matches the desktop columns.
+**Tapping an order** expands it in place:
 
-**Finding the order (this matters more than the card layout):**
-- Put a sticky search box at the top. It should match order number, customer name, and tracking number, since callers give any of the three.
-- Add a status filter next to it, and sort newest first by default.
-- When nothing matches, show "No orders match 'xyz'" with a Clear button.
+```
+│ Dana Whitfield         ◐ Shipped │
+│ #10482 · Dec 18                  │
+│ 2× desk lamp, 1× monitor arm   ⌃ │
+│                                  │
+│ Tracking   1Z999AA10123456784    │
+│            [Copy]  [Track ↗]     │
+│ Ship via   UPS Ground            │
+│ Total      $184.50               │
+```
 
-**Build notes:**
-- Switch at roughly 720px. Below that, render a separate list of cards, each a description list. Above it, render the real `<table>`. This avoids the screen-reader problems of restyling table cells into blocks.
-- Keep the same data and the same order in both views.
-- Keep the card text at 14px or larger.
+The full item text shows here. The tracking number wraps if it has to but is never cut off. A missing one reads "Not yet assigned" rather than being blank.
 
-I can sketch the HTML and CSS for both views if you share the current component.
+**Search** matters most. It should match partial customer names, order numbers with or without "#", and the last few characters of a tracking number. If nothing matches, show "No orders match 'whitfeld'" with a button to clear the search. Going back from the carrier's page should keep the search and the open order.
+
+**Build notes**
+- Switch to this layout below about 600px wide, and leave the dispatchers' table as it is.
+- Keep text at 14px or larger (16px in the search box, so iPhones don't zoom in), and make tap targets at least 44px.
+- The whole summary block should be a button that announces whether it's expanded. Copy and Track sit outside that button.
+- Search all orders on the server, not just the ones already loaded on the phone.
+
+**Check with a couple of reps:** if nearly every call is "where's my order?", they may want ship method visible without tapping. I'd also ask what callers usually have handy. If it's an email address or phone number, search should accept that too, even though it isn't a column today.

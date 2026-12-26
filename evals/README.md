@@ -175,8 +175,8 @@ What it shows and what it does not. It checks routing from descriptions only: wh
 pick the skill for a request and leave it alone for another. It does not show that a skill is good, and it is not the
 loaded rate of the held-out runs, where the model chooses a skill in a real task; that stays the evidence for whether a
 skill gets used. One model, one call per request and a small set of requests give a rough signal, and the same request
-can come out differently on another run. No description was changed because of this check, and none will be changed to
-fit it without a fresh held-out run, since a description edit is a change to the skill.
+can come out differently on another run. No description is changed to fit this check alone; any description edit
+requires a fresh held-out run, since a description edit is a change to the skill.
 
 The model call goes through the same stub mechanism as the generator (`EVAL_GENERATOR_CMD`), so tests and CI never
 call a real model. `scripts/validate_evals.py` checks the shape of both files and recomputes the counts from the
