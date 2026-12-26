@@ -4,7 +4,7 @@
 
 This is a routing check from descriptions only. A model is shown the name and description of every skill (what an agent sees before it loads anything) and one request, and says which single skill, if any, it would load. It does not show that a skill is good, and it is not the loaded rate of the held-out runs, which stays the evidence for whether the model uses a skill in a real task. No description was changed because of it. Requests are in `evals/<skill>/activation.json` and per-request picks in `evals/<skill>/activation-results.json`; regenerate with `python3 scripts/activation_summary.py`.
 
-**Overall:** recall 195 of 228 (86%); false-pick rate 2 of 152 (1%) across 38 skills. Model: haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-07.
+**Overall:** recall 206 of 240 (86%); false-pick rate 2 of 160 (1%) across 40 skills. Model: haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-25.
 
 ## Flagged
 
@@ -24,6 +24,7 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | Skill | Recall | False picks | Missed requests went to | Should-not requests went to |
 |---|---|---|---|---|
 | agent-interface-design | 6 of 6 | 0 of 4 | - | editing-and-cutting 1, interface-behavior 1, user-research-basics 1, ux-microcopy 1 |
+| ai-interaction-design | 6 of 6 | 0 of 4 | - | agent-interface-design 1, honest-claims 1, none 1, ux-microcopy 1 |
 | brand-identity | 6 of 6 | 0 of 4 | - | none 2, color-palette 1, design-system-builder 1 |
 | chart-design | 6 of 6 | 1 of 4 | - | color-palette 1, data-tables 1, itself 1, none 1 |
 | color-palette | 5 of 6 | 0 of 4 | responsive-layout 1 | brand-identity 1, chart-design 1, design-system-builder 1, none 1 |
@@ -40,6 +41,7 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | pricing-and-packaging | 5 of 6 | 0 of 4 | none 1 | chart-design 1, none 1, user-research-basics 1, ux-microcopy 1 |
 | responsive-layout | 6 of 6 | 0 of 4 | - | layout-structure 1, none 1, spacing-and-grouping 1, typesetting 1 |
 | sales-conversations | 5 of 6 | 0 of 4 | pricing-and-packaging 1 | chart-design 1, editing-and-cutting 1, email-and-sequences 1, user-research-basics 1 |
+| search-and-discovery | 5 of 6 | 0 of 4 | responsive-layout 1 | none 2, data-tables 1, form-design 1 |
 | showing-work | 5 of 6 | 0 of 4 | none 1 | chart-design 1, landing-page-copy 1, layout-structure 1, presentation-design 1 |
 | spacing-and-grouping | 6 of 6 | 0 of 4 | - | design-system-builder 1, layout-structure 1, none 1, visual-hierarchy 1 |
 | teaching-interfaces | 3 of 6 | 0 of 4 | interface-behavior 2, ui-polish-pass 1 | none 1, practice-and-assessment 1, ui-motion 1, ux-microcopy 1 |

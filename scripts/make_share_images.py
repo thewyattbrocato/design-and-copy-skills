@@ -273,7 +273,8 @@ def test_gate(f):
 
 
 def family_map(f):
-    fams, marginal = f["families"], f["totals"]["marginal"]
+    fams, marginal, tested = f["families"], f["totals"]["marginal"], set(f["totals"]["skills"])
+    has_pending = any(s not in tested for fam in fams for s in fam["skills"])
     n = sum(len(x["skills"]) for x in fams)
     d, c = len(f["design"]), len(f["copy"])
     body = [f'<text class="w" x="80" y="104" font-size="52" letter-spacing="-2">{WORD}</text>',
@@ -287,20 +288,34 @@ def family_map(f):
         body.append(f'<text class="m" x="{x}" y="{y + 30}" font-size="19">{kind} · {len(fam["skills"])} skills</text>')
         for j, s in enumerate(fam["skills"]):
             yy = y + 68 + j * 30
-            mark = (f'<rect x="{x + 1.5}" y="{yy - 14.5}" width="13" height="13" fill="none" stroke="{AMBER}" '
-                    'stroke-width="3"/>' if s in marginal else f'<rect x="{x}" y="{yy - 16}" width="16" height="16" class="a"/>')
+            if s not in tested:
+                mark = (f'<rect x="{x + 1.5}" y="{yy - 14.5}" width="13" height="13" fill="none" stroke="{MUTED}" '
+                        'stroke-width="2" stroke-dasharray="3 2"/>')
+            elif s in marginal:
+                mark = (f'<rect x="{x + 1.5}" y="{yy - 14.5}" width="13" height="13" fill="none" stroke="{AMBER}" '
+                        'stroke-width="3"/>')
+            else:
+                mark = f'<rect x="{x}" y="{yy - 16}" width="16" height="16" class="a"/>'
             body.append(f'<g aria-hidden="true">{mark}</g><text class="f" x="{x + 28}" y="{yy}" font-size="21">{esc(s)}</text>')
-    body.append(f'<g aria-hidden="true"><rect x="80" y="842" width="16" height="16" class="a"/>'
-                f'<rect x="441.5" y="843.5" width="13" height="13" fill="none" stroke="{AMBER}" stroke-width="3"/></g>'
-                f'<text class="m" x="108" y="857" font-size="22">plain pass on held-out tasks</text>'
-                f'<text class="m" x="468" y="857" font-size="22">marginal pass, labelled in Results</text>')
+    legend_marks = (f'<rect x="80" y="842" width="16" height="16" class="a"/>'
+                    f'<rect x="441.5" y="843.5" width="13" height="13" fill="none" stroke="{AMBER}" stroke-width="3"/>')
+    legend_text = ('<text class="m" x="108" y="857" font-size="22">plain pass on held-out tasks</text>'
+                   '<text class="m" x="468" y="857" font-size="22">marginal pass, labelled in Results</text>')
+    if has_pending:
+        legend_marks += (f'<rect x="1161.5" y="843.5" width="13" height="13" fill="none" stroke="{MUTED}" '
+                         'stroke-width="2" stroke-dasharray="3 2"/>')
+        legend_text += '<text class="m" x="1188" y="857" font-size="22">held-out run pending</text>'
+    body.append(f'<g aria-hidden="true">{legend_marks}</g>{legend_text}')
     parts = []
     for fam in fams:
-        names = ", ".join(s + (" (marginal)" if s in marginal else "") for s in fam["skills"])
+        names = ", ".join(s + (" (pending)" if s not in tested else " (marginal)" if s in marginal else "")
+                          for s in fam["skills"])
         kind = "copywriting" if fam["kind"] == "copy" else "design"
         parts.append(f"{fam['name']} ({kind}, {len(fam['skills'])}): {names}.")
+    mark_words = ("a plain pass, a marginal pass, or pending held-out run" if has_pending
+                  else "a plain or a marginal pass")
     desc = (f"Map of the library: {n} skills in {len(fams)} families, {d} design and {c} copywriting, each skill "
-            "marked as a plain or a marginal pass. " + " ".join(parts))
+            f"marked as {mark_words}. " + " ".join(parts))
     title = f"{n} skills in {len(fams)} families"
     return svg(1600, 900, title, desc, body), desc
 
@@ -383,11 +398,14 @@ def md_alt(text):
 
 
 def families_block(f):
-    fams = f["families"]
+    fams, tested = f["families"], set(f["totals"]["skills"])
+    has_pending = any(s not in tested for fam in fams for s in fam["skills"])
+    legend_prose = ("A solid mark is a plain pass, an outlined amber mark a marginal one, and a dashed grey mark a "
+                    "skill whose held-out run is pending." if has_pending
+                    else "A solid mark is a plain pass and an outlined mark a marginal one.")
     lines = [f"![{md_alt(f['map_desc'])}](docs/launch/skill-families.svg)", "",
              f"The map groups the {len(f['design']) + len(f['copy'])} skills by what they change in the answer; on "
-             "disk they sit in two folders, `skills/` and `copy-skills/`. A solid mark is a plain pass and an outlined "
-             "mark a marginal one. Each card below shows one real example from the family, taken from "
+             f"disk they sit in two folders, `skills/` and `copy-skills/`. {legend_prose} Each card below shows one real example from the family, taken from "
              "[More before and after examples](#more-before-and-after-examples): stored screenshots for a page the "
              "model built, or a few lines quoted word for word for a written answer. Each example is the skill's task "
              "with the largest judged difference, so the cards show the clearest cases, not typical ones. The family "
