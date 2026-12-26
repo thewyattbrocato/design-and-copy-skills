@@ -6,6 +6,8 @@ This is a routing check from descriptions only. A model is shown the name and de
 
 **Overall:** recall 201 of 234 (86%); false-pick rate 1 of 156 (1%) across 39 skills. Model: haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-25.
 
+**Catalog note:** 39 of 39 files predate the current 39-skill catalog (spanning 3 catalogs: 36 on 1818804d (38 skills), 2 on f2f54734 (38 skills), 1 on a9ea3d04 (40 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
+
 ## Flagged
 
 Skills picked on fewer than 4 of their 6 should_load requests, or with any false pick. Information for follow-up; any description edit requires a fresh held-out run.

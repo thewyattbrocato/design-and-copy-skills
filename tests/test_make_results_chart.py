@@ -198,6 +198,24 @@ class ResultsChartTest(unittest.TestCase):
         main("--root", str(self.t.root), "--check")
         self.assertFalse((self.t.root / SVG).exists())
 
+    def test_mixed_generator_model_ids_are_disclosed_in_footnote_and_alt_text(self):
+        def with_model_id(raw, mid):
+            d = json.loads(raw)
+            d["summary"]["model_id"] = mid
+            return json.dumps(d)
+        self.t.write("evals/alpha/heldout/results.json", with_model_id(protocol2(6, 1, 1, 4.8, 4.2), "claude-sonnet-5-5"))
+        self.t.write("evals/beta/heldout/results.json", with_model_id(protocol2(4, 3, 1, 4.3, 4.2), "claude-sonnet-5-5"))
+        self.t.write("evals/gamma/heldout/results.json", with_model_id(protocol2(5, 1, 2, 4.6, 4.2), "claude-sonnet-5-6"))
+        rows, pending = self.stats()
+        svg = mod.draw(rows, pending)
+        self.assertIn("Generator versions: claude-sonnet-5-5 (2 skills); claude-sonnet-5-6 (1: gamma).", svg)
+        self.assertIn("Generator versions: claude-sonnet-5-5 (2 skills); claude-sonnet-5-6 (1: gamma).",
+                      mod.alt_text(rows, pending))
+        # When every row uses the same model_id, no extra mixed-version note is emitted.
+        self.t.write("evals/gamma/heldout/results.json", with_model_id(protocol2(5, 1, 2, 4.6, 4.2), "claude-sonnet-5-5"))
+        rows_same, pending_same = self.stats()
+        self.assertNotIn("Generator versions:", mod.draw(rows_same, pending_same))
+
 
 if __name__ == "__main__":
     unittest.main()

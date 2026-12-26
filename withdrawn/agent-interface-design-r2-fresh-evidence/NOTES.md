@@ -1,6 +1,6 @@
 # agent-interface-design guard tightening: failed fresh-set evidence (change pulled)
 
-Tasks written by an independent blind writer who had not read the skill or existing evals, committed before the skill text was edited (`ca721b3f`). Run once on a candidate guard-tightening edit to `skills/agent-interface-design/` (generator `claude-sonnet-5-6`, judge `claude:opus`, installed mode, 3 samples, seed 0): **FAIL** — loaded-only `1` win / `2` losses / `5` ties over `8` of `9` tasks (`23` of `27` samples), mean rubric `4.469` against `4.504` (`-0.035`).
+Tasks written by an independent blind writer who had not read the skill or existing evals, committed before the skill text was edited (squash-merged in [PR #3](https://github.com/thewyattbrocato/design-and-copy-skills/pull/3), `4e2d52ac`). Run once on a candidate guard-tightening edit to `skills/agent-interface-design/` (generator `claude-sonnet-5-6`, judge `claude:opus`, installed mode, 3 samples, seed 0): **FAIL** — loaded-only `1` win / `2` losses / `5` ties over `8` of `9` tasks (`23` of `27` samples), mean rubric `4.469` against `4.504` (`-0.035`).
 
 What happened:
 - `claude-sonnet-5-6` baseline scored `4.504` overall (`4.59` mean across the 6 core tasks), producing `1/0/5` on core tasks (`aid-r2-outbound-followup-critique` `+0.33`).

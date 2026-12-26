@@ -66,6 +66,21 @@ def render(root):
     lines += [f"**Overall:** recall {hit} of {total} ({pct(hit, total)}); false-pick rate {wrong} of {not_total} "
               f"({pct(wrong, not_total)}) across {len(done)} skills. Model: {', '.join(models)}; run "
               f"{dates[0] if len(dates) == 1 else dates[0] + ' to ' + dates[-1]}.", ""]
+    catalog = act.catalog(root)
+    current_hash = act.catalog_hash(catalog)
+    stale_count = sum(1 for _, r in done if r.get("catalog_hash") != current_hash)
+    if stale_count:
+        distinct = Counter((r.get("catalog_hash"), r.get("catalog_size")) for _, r in done)
+        if len(distinct) > 1:
+            breakdown = ", ".join(
+                f"{n} on {(h or 'unknown')[:8]} ({size} skills)"
+                for (h, size), n in sorted(distinct.items(), key=lambda kv: (-kv[1], kv[0][1] or 0, kv[0][0] or ""))
+            )
+            lines += [f"**Catalog note:** {stale_count} of {len(done)} files predate the current {len(catalog)}-skill catalog "
+                      f"(spanning {len(distinct)} catalogs: {breakdown}); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.", ""]
+        else:
+            lines += [f"**Catalog note:** {stale_count} of {len(done)} files were run before the current {len(catalog)}-skill catalog; "
+                      "rerun `python3 scripts/run_activation.py` to refresh them.", ""]
     flagged = sorted(((s, r, act.flagged(r)) for s, r in done if act.flagged(r)),
                      key=lambda x: (x[1]["should_load"]["picked"], -x[1]["should_not_load"]["false_picks"], x[0]))
     lines += ["## Flagged", "",

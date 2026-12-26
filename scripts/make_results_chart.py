@@ -82,7 +82,7 @@ def stats(root):
                      "tasks": tally["tasks_with_loaded_sample"], "suite": len(results.get("verdicts", [])),
                      "marginal": bool(rt.marginal_reasons(results)),
                      "all_pairs": summary.get("protocol", 1) != 2, "judge": summary.get("judge"),
-                     "model": summary.get("model")})
+                     "model": summary.get("model"), "model_id": summary.get("model_id")})
     rows.sort(key=lambda r: (-r["diff"], r["name"]))
     return rows, pending
 
@@ -91,6 +91,30 @@ def model_label(value):
     """`claude:opus` -> `Opus`, `sonnet` -> `Sonnet`; several different values -> joined with `/`."""
     names = sorted({str(v).split(":")[-1].capitalize() for v in value if v})
     return "/".join(names) or "unrecorded"
+
+
+def generator_versions_note(rows):
+    """When rows mix generator model_ids, return a note spelling out the split; None otherwise."""
+    groups = {}
+    for r in rows:
+        mid = r.get("model_id")
+        if mid:
+            groups.setdefault(mid, []).append(r["name"])
+    if len(groups) <= 1:
+        return None
+    ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    parts = []
+    for mid, names in ordered:
+        names = sorted(names)
+        if len(names) <= 5 and len(names) < len(ordered[0][1]):
+            parts.append(f"{mid} ({len(names)}: {', '.join(names)})")
+        else:
+            parts.append(f"{mid} ({len(names)} {'skill' if len(names) == 1 else 'skills'})")
+    note = "Generator versions: " + "; ".join(parts) + "."
+    if len(note) > 132:
+        plain_parts = [f"{mid} ({len(names)} {'skill' if len(names) == 1 else 'skills'})" for mid, names in ordered]
+        note = "Generator versions: " + "; ".join(plain_parts) + "."
+    return note
 
 
 def suite_label(rows):
@@ -129,6 +153,9 @@ def alt_text(rows, pending):
     won = ("every skill won more tasks than it lost" if more_wins == n
            else f"{more_wins} of the {n} skills won more tasks than they lost")
     parts.append(f"{scored}; {won}. The {n_marginal} marginal passes are drawn as hollow bars tagged \"marginal\".")
+    gen_note = generator_versions_note(rows)
+    if gen_note:
+        parts.append(gen_note)
     if pending:
         parts.append(f"No held-out result yet: {', '.join(pending)}.")
     return " ".join(parts)
@@ -170,6 +197,9 @@ def draw(rows, pending):
     ]
     if any(r["all_pairs"] for r in rows):
         notes.append("† One answer per side; the rubric mean covers every pair, the wins / losses / ties are loaded-only.")
+    gen_note = generator_versions_note(rows)
+    if gen_note:
+        notes.append(gen_note)
     if pending:
         notes.append("No held-out result yet: " + ", ".join(pending) + ".")
     height = bottom + 28 + 22 * len(notes) + 12

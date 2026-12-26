@@ -295,6 +295,17 @@ class SummaryTest(Base):
         self.run_all()
         self.assertEqual(activation_summary.render(self.t.root), activation_summary.render(self.t.root))
 
+    def test_summary_notes_stale_and_mixed_catalogs(self):
+        self.run_all()
+        self.assertNotIn("**Catalog note:**", "\n".join(activation_summary.render(self.t.root)))
+        for skill, h, size in (("alpha", "0000000000000001", 38), ("beta", "0000000000000002", 40)):
+            p = self.t.root / "evals" / skill / "activation-results.json"
+            d = json.loads(p.read_text())
+            d["catalog_hash"], d["catalog_size"] = h, size
+            p.write_text(json.dumps(d))
+        text = "\n".join(activation_summary.render(self.t.root))
+        self.assertIn("**Catalog note:** 2 of 2 files predate the current 2-skill catalog (spanning 2 catalogs:", text)
+
 
 if __name__ == "__main__":
     unittest.main()

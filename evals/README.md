@@ -191,7 +191,7 @@ The exact `claude` and `grok` command lines are built in `scripts/evalkit.py` (`
 
 - One judge model per run; judges have their own taste and can favor longer or more polished-looking answers.
   Run a second judge (`--judge grok:...`) before trusting a close result. Early dev results were judged by
-  `grok:grok-4.7`; the three refinements by `claude:sonnet`, which is the generator's own model. The runner now
+  `grok:grok-4.7`; the two remaining dev refinements (`visual-hierarchy` and `form-design`) by `claude:sonnet`, which is the generator's own model. The runner now
   prevents that for new runs.
 - The dev suite was seen by the skill writers, and some skill references mirrored its tasks. Treat dev results as
   superseded; the held-out suite is the evidence.
