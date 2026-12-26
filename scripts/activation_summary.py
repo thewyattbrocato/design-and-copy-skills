@@ -4,7 +4,7 @@
 The file lists, per skill, recall on the should_load requests (how many the skill was picked for) and the false-pick
 rate on the should_not_load requests (how many the skill was wrongly picked for), which skills the missed and
 should-not requests went to, and a flagged list: skills picked on fewer than 4 of their 6 should_load requests or with
-any false pick. The list is information only; the check never changes a description. With --check nothing is written;
+any false pick. The list is information only; this script never edits a description. With --check nothing is written;
 the exit code is 1 when the file does not match the results (CI uses this).
 """
 import argparse
@@ -22,7 +22,8 @@ INTRO = (
     "This is a routing check from descriptions only. A model is shown the name and description of every skill (what an "
     "agent sees before it loads anything) and one request, and says which single skill, if any, it would load. It does "
     "not show that a skill is good, and it is not the loaded rate of the held-out runs, which stays the evidence for "
-    "whether the model uses a skill in a real task. No description was changed because of it. Requests are in "
+    "whether the model uses a skill in a real task. Descriptions are only changed when backed by a fresh held-out run "
+    "(for example, clarifying `user-research-basics`'s not-for scope). Requests are in "
     "`evals/<skill>/activation.json` and per-request picks in `evals/<skill>/activation-results.json`; "
     "regenerate with `python3 scripts/activation_summary.py`."
 )
@@ -69,7 +70,7 @@ def render(root):
                      key=lambda x: (x[1]["should_load"]["picked"], -x[1]["should_not_load"]["false_picks"], x[0]))
     lines += ["## Flagged", "",
               f"Skills picked on fewer than {act.LOW_RECALL} of their {act.SHOULD_LOAD} should_load requests, or with any "
-              "false pick. Information for after the first release; the descriptions are unchanged.", ""]
+              "false pick. Information for follow-up; any description edit requires a fresh held-out run.", ""]
     if flagged:
         lines += ["| Skill | Recall | False picks | Why | Missed requests went to |", "|---|---|---|---|---|"]
         for s, r, why in flagged:

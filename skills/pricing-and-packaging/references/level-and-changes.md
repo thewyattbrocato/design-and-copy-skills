@@ -48,7 +48,7 @@ Take at least three non-price actions first (fix onboarding, show proof in the b
 - **Steps.** Prefer a modest step with a visible improvement, repeated if signals stay healthy, over one large jump.
 - **Existing customers.** Decide on purpose and say so. Default: keep them at their price for a stated period or until renewal, then move them with notice of at least one billing cycle, longer for annual customers. Change to moving everyone at once when the old price loses money or contract terms allow. Never leave them to find out on the invoice.
 - **Watch** conversion, cancellations, downgrades and support tickets over a window set in advance, and name what would reverse the change.
-- Tell a cost-driven rise story only when rising costs are a verified fact in the brief—never invent or repeat an unverified cost excuse to soften a rise, even if requested. Wording goes to offers-and-value-propositions and fair-persuasion.
+- A cost-driven rise needs the cost story told; wording goes to offers-and-value-propositions and fair-persuasion.
 
 ## Reviewing a price page
 
@@ -57,9 +57,8 @@ Check in this order and quote the line at fault:
 2. Does each plan map to a group, with a fence from the plan below?
 3. Does the cheapest plan give away what the top group pays for?
 4. Is any plan one nobody would sensibly buy, or differing only by quantity?
-5. Is there a steep unserved jump in price or limits between adjacent tiers that strands growing buyers?
-6. Does the annual price make sense against how long monthly buyers stay?
-7. Do discounts have a reason, and is any "was" price a price once charged?
-8. Would a buyer who saw another buyer's price think the gap fair (region, format, channel)?
-9. Does the price signal match what is delivered?
+5. Does the annual price make sense against how long monthly buyers stay?
+6. Do discounts have a reason, and is any "was" price a price once charged?
+7. Would a buyer who saw another buyer's price think the gap fair (region, format, channel)?
+8. Does the price signal match what is delivered?
 If it all holds, say so and stop.

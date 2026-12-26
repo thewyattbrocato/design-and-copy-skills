@@ -39,7 +39,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 - 1:14 39 skills, 322 held-out tasks where the skill loaded
 - 1:17 13 of the 39 passes are marginal
 - 1:20 Latest round: 12 updates tried and shelved, not merged
-- 1:22 Two merged updates show weaker evidence
+- 1:22 user-research-basics later graduated to a plain pass
 - 1:25 Saved output from the repo's test runs. Source: scripts/make_film.py
 
 ## What each move shows
@@ -59,7 +59,7 @@ Across 39 skills, counting only the held-out tasks where the skill loaded (322 i
 
 In the latest round of updates, 12 proposed updates were tried and shelved because they missed the bar. They are not in the library.
 
-Two merged updates show weaker evidence: the usability references added to user-research-basics, and the fresh second held-out set for that skill, which shows no measurable gain on the new set.
+user-research-basics previously showed weaker evidence on its second held-out set; a follow-up revision graduated it to a plain pass (3 wins, 0 losses and 6 ties, mean rubric 4.617 against 4.337 on its committed held-out set; 6 wins, 0 losses and 3 ties, 4.644 against 4.148 on a fresh blind set).
 
 ## Rebuild
 

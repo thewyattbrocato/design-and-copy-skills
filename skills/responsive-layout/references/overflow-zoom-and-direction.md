@@ -6,17 +6,17 @@ Flex and grid children default to a minimum size of their content, so one long u
 
 ```css
 .row > * { min-inline-size: 0; }
-.text, .card, .long-value { overflow-wrap: anywhere; }
+.text, td, .card { overflow-wrap: anywhere; }
 ```
 
 - `min-inline-size: 0` (or `min-width: 0`) on the child that holds the long content. In grid, `minmax(0, 1fr)` does the same for a track.
-- `overflow-wrap: anywhere` breaks at any point and, unlike `break-word`, lets the break count toward the element's minimum size, which is what a flex or grid child needs. Restrict it to long-string containers (URLs, file paths, user-supplied text); do not apply it globally to `th` or `td`, or short table headers, times and fares will break mid-word.
+- `overflow-wrap: anywhere` breaks at any point and, unlike `break-word`, lets the break count toward the element's minimum size, which is what a flex or grid child needs.
 - `hyphens: auto` needs a correct `lang` attribute; use it for prose, not for URLs, code or names.
 - For one line that must stay on one line, use `text-overflow: ellipsis` with `overflow: hidden; white-space: nowrap;` and expose the full text another way (a title or an expanded view). Do not truncate content the user must read.
 
 ## Wide tables and code
 
-Wrap the wide element in a labeled scroll region (`role="region"`, `aria-label`, `tabindex="0"`) with `overflow-x: auto`. Keep short header labels, times, codes and numeric or price cells on one line (`white-space: nowrap`) inside the scroll wrapper instead of forcing mid-word breaks. For tables that are mainly readable on a phone, a stacked arrangement may be better; see data-tables if installed.
+Wrap the wide element in a labeled scroll region (`role="region"`, `aria-label`, `tabindex="0"`) with `overflow-x: auto`. Keep header cells readable. For tables that are mainly readable on a phone, a stacked arrangement may be better; see data-tables if installed.
 
 ## One scroll owner per region
 

@@ -34,7 +34,7 @@ Updates merged since the last release, with the date each one merged. The eviden
 - 2026-12-25: [ai-interaction-design](skills/ai-interaction-design/SKILL.md), a new skill for interactive AI surfaces (copilots, RAG citations, streaming, diffs and structured widgets); passed its blind held-out gate (`2 / 1 / 7` loaded-only, `+0.11`, marginal).
 - 2026-12-25: `email-design` was built and tested on a blind held-out set, failed the gate (`3 / 4 / 3`, `-0.013`), and was archived under `withdrawn/email-design-pulled-evidence/` instead of shipping.
 
-Not everything tried made it in: twelve updates were tried and shelved because they missed the bar, and two merged updates (the user-research-basics testing references and its fresh second held-out set) show weaker evidence.
+Not everything tried made it in: twelve updates were tried and shelved in that round because they missed the bar. A follow-up pass later brought `user-research-basics` and `data-tables` to plain passes (while a candidate edit to `agent-interface-design` missed the bar and was reverted).
 
 <!-- The count of twelve shelved updates is a maintainer-supplied figure. It cannot be derived from withdrawn/ and must be updated by hand when the next round changes it. -->
 
@@ -67,7 +67,7 @@ How that number is counted is under [How the evals work](#how-the-evals-work); t
 
 An 88-second silent film with captions, [Skills at work](docs/launch/skills-at-work.mp4), shows eight moves: a request arriving, a skill loading, then a form, a chart, a table, a deck, a pricing page and an accessibility pass. Every example is a saved screenshot or answer from the stored test runs (only the title and the skill-list drawing in move 2 are drawn, and its caption says so), and its counts are read from this repository's results files. Each of the six examples was picked to show the move, so they are favorable examples. A [still-image version](docs/launch/skills-at-work-still.png) for anyone who prefers no motion and a [text transcript](docs/launch/skills-at-work.md) sit beside the film. Rebuild it with `python3 scripts/make_film.py` (needs Chrome and ffmpeg).
 
-The film says two more things plainly, and so does this page. In the latest round of updates, twelve proposed updates were tried and shelved because they missed the held-out bar; they are not in the library. And two merged updates show weaker evidence: the usability references added to user-research-basics, and the fresh second held-out set for that skill, which shows no measurable gain on the new set (4 wins, 2 losses and 2 ties on loaded tasks; mean rubric 4.29 with the skill, 4.30 without).
+The film says two more things plainly, and so does this page. In the earlier round of updates, twelve proposed updates were tried and shelved because they missed the held-out bar; they are not in the library. And where `user-research-basics` previously showed weaker evidence on its second held-out set, a follow-up revision passed both a fresh blind set (6 wins, 0 losses and 3 ties on loaded tasks; mean rubric 4.644 with the skill, 4.148 without) and its committed held-out set (3 wins, 0 losses and 6 ties; mean rubric 4.617 with the skill, 4.337 without) as a plain pass.
 
 ## What each family changes
 
@@ -290,7 +290,7 @@ Two skills were added after the earlier share cards were drawn: `generated-ui-re
 - `content-strategy` gained a documentation-upkeep reference.
 - `user-research-basics` gained a reference for running sessions and, separately, one for testing designs and prototypes, and its held-out set was then replaced by a fresh blind second set.
 
-Two of these merged updates rest on weaker evidence than the rest. The `user-research-basics` usability references (testing designs and prototypes) passed with the skill loading on only 6 of 10 tasks, the fewest the gate accepts; that run is kept as `user-research-basics-v1b-evidence` in [Archived evidence](#archived-evidence). The fresh second held-out set that then became its set of record shows no measurable gain: 4 wins, 2 losses and 2 ties where the skill loaded, with a mean rubric score 0.01 below the baseline, which is why its row is marked marginal.
+In that round, two merged updates rested on weaker evidence: the `user-research-basics` usability references passed with the skill loading on only 6 of 10 tasks (`user-research-basics-v1b-evidence` in [Archived evidence](#archived-evidence)), and its fresh second held-out set initially showed no measurable gain (4 wins, 2 losses and 2 ties, marginal). A follow-up revision of `user-research-basics` later cleared both bars as a plain pass: 6 wins, 0 losses and 3 ties on a fresh blind set (`user-research-basics-r2-fresh-evidence`, mean rubric 4.644 against 4.148) and 3 wins, 0 losses and 6 ties on its committed held-out set unchanged (mean rubric 4.617 against 4.337). In the same follow-up pass, `data-tables` also graduated to a plain pass (5 wins, 1 loss and 2 ties, mean rubric 4.617 against 4.065; fresh blind set `data-tables-r2-fresh-evidence`, 6 / 1 / 2, 4.783 against 4.290), while a candidate edit to `agent-interface-design` failed its fresh blind set (`agent-interface-design-r2-fresh-evidence`, 1 / 2 / 5) and was reverted.
 
 In the same round, twelve other updates were tried and tested the same way, missed the bar and were shelved. None of them is in the skills.
 

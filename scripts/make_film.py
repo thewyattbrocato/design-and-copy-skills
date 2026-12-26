@@ -236,7 +236,7 @@ def build_scenes(data):
     scenes.append({"id": "record", "dur": 11.0, "rec": rec, "captions": [
         (0.0, f"{rec['skills']} skills, {rec['tasks']} held-out tasks where the skill loaded"),
         (3.6, f"{rec['marginal']} of the {rec['skills']} passes are marginal"),
-        (6.4, shelved), (8.8, "Two merged updates show weaker evidence")]})
+        (6.4, shelved), (8.8, "user-research-basics later graduated to a plain pass")]})
     scenes.append({"id": "end", "dur": 3.0, "captions": [(0.0, "Saved output from the repo's test runs. Source: scripts/make_film.py")]})
     return scenes
 
@@ -478,8 +478,8 @@ def record_frame(scene, t, fade, data):
     if t >= 6.4:
         blocks.append(f"<div class='big' style='font-size:34px;margin-bottom:22px'>Latest round: {SHELVED_LATEST_ROUND} proposed updates were tried and shelved for missing the bar.</div>")
     if t >= 8.8:
-        blocks.append("<div style='font-size:28px;line-height:1.35' class='muted'>Two merged updates show weaker evidence: the user-research-basics usability "
-                      "references, and the fresh second held-out set for that skill, which shows no measurable gain.</div>")
+        blocks.append("<div style='font-size:28px;line-height:1.35' class='muted'>user-research-basics later graduated to a plain pass: "
+                      "3 wins, 0 losses and 6 ties on its committed held-out set (6 / 0 / 3 on a fresh blind set).</div>")
     body = (f"<div class='stage' style='opacity:{fade:.2f}'><div style='position:absolute;left:80px;top:50px;right:80px'>"
             f"<div class='lab' style='font-size:18px'>{r['skills']} skills · {r['tasks']} held-out tasks where the skill loaded</div>{''.join(blocks)}</div>"
             f"<div class='cap'>{esc(caption_at(scene, t))}</div></div>")
@@ -563,7 +563,7 @@ def still_html(data):
             f"<div style='display:grid;grid-template-columns:580px 580px;gap:18px'>{''.join(cards)}</div>"
             f"<div style='font-size:24px;line-height:1.4;margin-top:20px'><b>The record:</b> {r['skills']} skills, {r['tasks']} held-out tasks where the skill loaded: "
             f"{r['wins']} wins, {r['losses']} losses, {r['ties']} ties against the same model without it; {r['marginal']} of the {r['skills']} passes are marginal. "
-            f"In the latest round {SHELVED_LATEST_ROUND} proposed updates were tried and shelved for missing the bar. Two merged updates show weaker evidence: the user-research-basics usability references, and the fresh second held-out set for that skill, which shows no measurable gain.</div></div>")
+            f"In the latest round {SHELVED_LATEST_ROUND} proposed updates were tried and shelved for missing the bar. user-research-basics later graduated to a plain pass (3 wins, 0 losses, 6 ties on its committed held-out set; 6 / 0 / 3 on a fresh blind set).</div></div>")
     return page(body, "html,body{width:1300px;height:2110px;overflow:visible}.media{position:relative;left:0;top:0}")
 
 
@@ -606,8 +606,8 @@ def transcript(data, scenes):
         "",
         f"In the latest round of updates, {SHELVED_LATEST_ROUND} proposed updates were tried and shelved because they missed the bar. They are not in the library.",
         "",
-        "Two merged updates show weaker evidence: the usability references added to user-research-basics, and the fresh second held-out set for that skill, "
-        "which shows no measurable gain on the new set.",
+        "user-research-basics previously showed weaker evidence on its second held-out set; a follow-up revision graduated it to a plain pass "
+        "(3 wins, 0 losses and 6 ties, mean rubric 4.617 against 4.337 on its committed held-out set; 6 wins, 0 losses and 3 ties, 4.644 against 4.148 on a fresh blind set).",
         "",
         "## Rebuild",
         "",
