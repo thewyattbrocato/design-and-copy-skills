@@ -31,11 +31,11 @@ Updates merged since the last release, with the date each one merged. The eviden
 - 2026-11-05: refreshed images: the banner and counts, the [library map and skill-family cards](#what-each-family-changes) and the [before and after gallery](#more-before-and-after-examples).
 - 2026-11-05: the [Skills at work film](docs/launch/skills-at-work.mp4), 88 seconds and silent, with a [text transcript](docs/launch/skills-at-work.md).
 - 2026-11-05: the older 82-second demo video and its preview GIF are retired: they ended on the record from when the library had fewer skills, and nothing rebuilt them. The [Skills at work film](#watch-it-work) replaces them, and the results chart's PNG copy is rebuilt from the current chart.
-- 2026-12-25: [ai-interaction-design](skills/ai-interaction-design/SKILL.md), a new skill for interactive AI surfaces (copilots, RAG citations, streaming, diffs and structured widgets); passed its blind held-out gate (`2 / 1 / 7` loaded-only, `+0.11`, marginal).
-- 2026-12-25: `email-design` was built and tested on a blind held-out set, failed the gate (`3 / 4 / 3`, `-0.013`), and was archived under `withdrawn/email-design-pulled-evidence/` instead of shipping.
-- 2026-12-25: [data-tables](skills/data-tables/SKILL.md) refined for raw mixed-precision measurements and working-table restraint; graduated to a plain pass (`5 / 1 / 2` loaded-only, `+0.55`; `6 / 1 / 2`, `+0.49` on a fresh blind set).
-- 2026-12-25: [user-research-basics](skills/user-research-basics/SKILL.md) refined to keep formal study apparatus out of quick checks and single-question edits; graduated to a plain pass (`3 / 0 / 6` loaded-only, `+0.28`; `6 / 0 / 3`, `+0.50` on a fresh blind set).
-- 2026-12-25: a candidate guard-tightening edit to `agent-interface-design` failed its fresh blind held-out set (`1 / 2 / 5`, `-0.035`), was reverted, and is archived under `withdrawn/agent-interface-design-r2-fresh-evidence/`.
+- 2026-12-26: [ai-interaction-design](skills/ai-interaction-design/SKILL.md), a new skill for interactive AI surfaces (copilots, RAG citations, streaming, diffs and structured widgets); passed its blind held-out gate (`2 / 1 / 7` loaded-only, `+0.11`, marginal).
+- 2026-12-26: `email-design` was built and tested on a blind held-out set, failed the gate (`3 / 4 / 3`, `-0.013`), and was archived under `withdrawn/email-design-pulled-evidence/` instead of shipping.
+- 2026-12-26: [data-tables](skills/data-tables/SKILL.md) refined for raw mixed-precision measurements and working-table restraint; graduated to a plain pass (`5 / 1 / 2` loaded-only, `+0.55`; `6 / 1 / 2`, `+0.49` on a fresh blind set).
+- 2026-12-26: [user-research-basics](skills/user-research-basics/SKILL.md) refined to keep formal study apparatus out of quick checks and single-question edits; graduated to a plain pass (`3 / 0 / 6` loaded-only, `+0.28`; `6 / 0 / 3`, `+0.50` on a fresh blind set).
+- 2026-12-26: a candidate guard-tightening edit to `agent-interface-design` failed its fresh blind held-out set (`1 / 2 / 5`, `-0.035`), was reverted, and is archived under `withdrawn/agent-interface-design-r2-fresh-evidence/`.
 
 Not everything tried made it in: in the November 2026 round, twelve updates were tried and shelved because they missed the bar; in the December 2026 round, `email-design` and the candidate edit to `agent-interface-design` missed the bar and were archived instead of shipping.
 
@@ -511,7 +511,7 @@ Judged difference on this task: +1.55 rubric points. Overall for this skill: 6 w
 
 Both answers are web pages; the screenshots are the stored renders of sample 1 of each side, and the text is a plain description of each screenshot. [Full run files](evals/brand-identity/heldout/runs/brand-h01/)
 
-Judged difference on this task: +1.17 rubric points. Overall for this skill: 6 wins / 3 losses / 1 ties (loaded-only) over 10 tasks.
+Judged difference on this task: +1.17 rubric points. Overall for this skill: 6 wins / 3 losses / 1 tie (loaded-only) over 10 tasks.
 
 </details>
 
@@ -539,7 +539,7 @@ Judged difference on this task: +1.17 rubric points. Overall for this skill: 6 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/chart-design/heldout/runs/cd3-h05-guard-already-good-line/)
 
-Judged difference on this task: +0.47 rubric points. Overall for this skill: 9 wins / 1 losses / 0 ties (loaded-only) over 10 tasks.
+Judged difference on this task: +0.47 rubric points. Overall for this skill: 9 wins / 1 loss / 0 ties (loaded-only) over 10 tasks.
 
 </details>
 
@@ -554,7 +554,7 @@ Judged difference on this task: +0.47 rubric points. Overall for this skill: 9 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/color-palette/heldout/runs/cp2-03-credit-union-layout/)
 
-Judged difference on this task: +0.89 rubric points. Overall for this skill: 7 wins / 1 losses / 0 ties (loaded-only) over 8 tasks.
+Judged difference on this task: +0.89 rubric points. Overall for this skill: 7 wins / 1 loss / 0 ties (loaded-only) over 8 tasks.
 
 </details>
 
@@ -595,7 +595,7 @@ Judged difference on this task: +0.89 rubric points. Overall for this skill: 7 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/design-critique/heldout/runs/dcx-09/)
 
-Judged difference on this task: +1.06 rubric points. Overall for this skill: 7 wins / 1 losses / 1 ties (loaded-only) over 9 tasks.
+Judged difference on this task: +1.06 rubric points. Overall for this skill: 7 wins / 1 loss / 1 tie (loaded-only) over 9 tasks.
 
 </details>
 
@@ -623,7 +623,7 @@ Judged difference on this task: +1.06 rubric points. Overall for this skill: 7 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/design-system-builder/heldout/runs/dsb-h02-critique-drift/)
 
-Judged difference on this task: +0.58 rubric points. Overall for this skill: 5 wins / 1 losses / 3 ties (loaded-only) over 9 tasks.
+Judged difference on this task: +0.58 rubric points. Overall for this skill: 5 wins / 1 loss / 3 ties (loaded-only) over 9 tasks.
 
 </details>
 
@@ -664,7 +664,7 @@ Judged difference on this task: +0.80 rubric points. Overall for this skill: 4 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/practice-and-assessment/heldout/runs/pa-h02-forklift-questions/)
 
-Judged difference on this task: +1.67 rubric points. Overall for this skill: 6 wins / 1 losses / 1 ties (loaded-only) over 8 tasks.
+Judged difference on this task: +1.67 rubric points. Overall for this skill: 6 wins / 1 loss / 1 tie (loaded-only) over 8 tasks.
 
 </details>
 
@@ -688,7 +688,7 @@ Judged difference on this task: +1.67 rubric points. Overall for this skill: 6 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/sales-conversations/heldout/runs/sc-h07-guard-good-notes/)
 
-Judged difference on this task: +1.90 rubric points. Overall for this skill: 7 wins / 1 losses / 1 ties (loaded-only) over 9 tasks.
+Judged difference on this task: +1.90 rubric points. Overall for this skill: 7 wins / 1 loss / 1 tie (loaded-only) over 9 tasks.
 
 </details>
 
@@ -719,7 +719,7 @@ Judged difference on this task: +0.80 rubric points. Overall for this skill: 7 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/teaching-interfaces/heldout/runs/ti-h04/)
 
-Judged difference on this task: +0.87 rubric points. Overall for this skill: 6 wins / 2 losses / 1 ties (loaded-only) over 9 tasks.
+Judged difference on this task: +0.87 rubric points. Overall for this skill: 6 wins / 2 losses / 1 tie (loaded-only) over 9 tasks.
 
 </details>
 
@@ -735,7 +735,7 @@ Judged difference on this task: +0.87 rubric points. Overall for this skill: 6 w
 
 Both answers are web pages; the screenshots are the stored renders of sample 1 of each side, and the text is a plain description of each screenshot. [Full run files](evals/ui-polish-pass/heldout/runs/polish2-build-kiln-booking/)
 
-Judged difference on this task: +0.93 rubric points. Overall for this skill: 8 wins / 0 losses / 1 ties (loaded-only) over 9 tasks.
+Judged difference on this task: +0.93 rubric points. Overall for this skill: 8 wins / 0 losses / 1 tie (loaded-only) over 9 tasks.
 
 </details>
 
@@ -750,7 +750,7 @@ Judged difference on this task: +0.93 rubric points. Overall for this skill: 8 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/visual-hierarchy/heldout/runs/vh-h07-template-look/)
 
-Judged difference on this task: +1.10 rubric points. Overall for this skill: 8 wins / 0 losses / 1 ties (loaded-only) over 9 tasks.
+Judged difference on this task: +1.10 rubric points. Overall for this skill: 8 wins / 0 losses / 1 tie (loaded-only) over 9 tasks.
 
 </details>
 
@@ -796,7 +796,7 @@ Judged difference on this task: +2.73 rubric points. Overall for this skill: 8 w
 
 The excerpts are from sample 2 of each side. [Full run files](evals/ux-microcopy/heldout/runs/umc-h02/)
 
-Judged difference on this task: +1.45 rubric points. Overall for this skill: 6 wins / 1 losses / 2 ties (loaded-only) over 9 tasks.
+Judged difference on this task: +1.45 rubric points. Overall for this skill: 6 wins / 1 loss / 2 ties (loaded-only) over 9 tasks.
 
 </details>
 
@@ -826,7 +826,7 @@ Judged difference on this task: +1.45 rubric points. Overall for this skill: 6 w
 
 The excerpts are from sample 1 of each side. [Full run files](evals/website-copy-audit/heldout/runs/wca-h09/)
 
-Judged difference on this task: +1.37 rubric points. Overall for this skill: 5 wins / 0 losses / 1 ties (loaded-only) over 6 tasks.
+Judged difference on this task: +1.37 rubric points. Overall for this skill: 5 wins / 0 losses / 1 tie (loaded-only) over 6 tasks.
 
 </details>
 <!-- before-after:end -->

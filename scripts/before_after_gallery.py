@@ -227,6 +227,12 @@ def sample_note(entry):
     return f"The excerpts are from sample {n} of each side."
 
 
+def tally_text(wins, losses, ties):
+    def n(k, one, many):
+        return f"{k} {one if k == 1 else many}"
+    return f"{n(wins, 'win', 'wins')} / {n(losses, 'loss', 'losses')} / {n(ties, 'tie', 'ties')}"
+
+
 def panel(entry):
     wins, losses, ties = entry.tally
     marginal = " &middot; marginal" if entry.marginal else ""
@@ -248,7 +254,7 @@ def panel(entry):
         f"{sample_note(entry)} [Full run files]({entry.run.as_posix()}/)",
         "",
         f"Judged difference on this task: {entry.gap:+.2f} rubric points. Overall for this skill: "
-        f"{wins} wins / {losses} losses / {ties} ties (loaded-only) over {wins + losses + ties} tasks.",
+        f"{tally_text(wins, losses, ties)} (loaded-only) over {wins + losses + ties} tasks.",
         "",
         "</details>",
     ]
