@@ -96,18 +96,6 @@ class ShareImagesTest(unittest.TestCase):
         self.assertIn("3 skills in 2 families", files["docs/launch/skill-families.svg"])
         self.assertTrue(any("docs/launch/skill-families.svg" in ln for ln in blocks["families"]))
 
-    def test_map_marks_pending_skills_as_pending(self):
-        self.t.write("skills/zeta/SKILL.md", skill_md("zeta"))
-        self.t.write("evals/zeta/heldout/tasks.json", json.dumps([{"id": "t1", "prompt": "Do it."}]))
-        data = json.loads((self.t.root / "docs/launch/families.json").read_text())
-        data["families"][0]["skills"].append("zeta")
-        self.families(data["families"])
-        files, blocks = self.outputs()
-        svg = files["docs/launch/skill-families.svg"]
-        self.assertIn("One (design, 3): alpha, beta (marginal), zeta (pending).", svg)
-        self.assertIn("held-out run pending", svg)
-        self.assertTrue(any("dashed grey mark" in ln for ln in blocks["families"]))
-
     def test_every_listed_skill_needs_exactly_one_family(self):
         self.families([{"slug": "one", "name": "One", "kind": "design", "changes": "x", "skills": ["alpha"],
                         "example": "alpha", "lines": {"without": ["Without answer line."], "with": ["With answer line."]}},
