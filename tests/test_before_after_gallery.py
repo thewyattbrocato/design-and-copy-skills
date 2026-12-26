@@ -83,6 +83,12 @@ class GalleryTest(unittest.TestCase):
         self.assertIn("The excerpts are from sample 1 of each side. [Full run files](evals/alpha/heldout/runs/t1/)", text)
         self.assertIn("the largest judged difference", text)
 
+    def test_footer_singularizes_tally_units(self):
+        self.add("beta", "copy", res=results([verdict("t1", 0.5), verdict("t2", 0.2)], wins=1, losses=1, ties=1,
+                                              mean_with=4.1, mean_without=4.05, tasks=3))
+        self.assertIn("Overall for this skill: 1 win / 1 loss / 1 tie (loaded-only) over 3 tasks.", self.text())
+        self.assertEqual(mod.tally_text(0, 1, 2), "0 wins / 1 loss / 2 ties")
+
     def test_excerpts_render_as_plain_text_in_one_table_row(self):
         row = next(ln for ln in self.text().splitlines() if "pipe" in ln)
         self.assertEqual(row, "| Plain \\`code\\` &#124; pipe<br><br>- item<br>\\[...\\] | "

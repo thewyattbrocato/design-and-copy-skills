@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check relative markdown links and images in top-level *.md, docs/, evals/*.md, and every skill folder (skills/, copy-skills/, withdrawn/ skills; evidence-only folders are skipped)."""
+"""Check relative markdown links, #fragment anchors and images in top-level *.md, docs/, evals/*.md, every skill folder (skills/, copy-skills/, withdrawn/ skills), and withdrawn/*/NOTES.md (archived answers in evidence-only folders are skipped)."""
 import argparse
 import sys
 from pathlib import Path
@@ -17,9 +17,11 @@ def markdown_files(root):
     for sub in ("docs", *SKILL_ROOTS):
         if (root / sub).is_dir():
             for f in sorted((root / sub).rglob("*.md")):
-                # Evidence-only folders in withdrawn/ (no SKILL.md) are archived answers, kept as written.
-                if sub == "withdrawn" and not (root / sub / f.relative_to(root / sub).parts[0] / "SKILL.md").is_file():
-                    continue
+                # Evidence-only folders in withdrawn/ (no SKILL.md): check hand-authored NOTES.md, skip archived answers.
+                if sub == "withdrawn":
+                    rel = f.relative_to(root / sub)
+                    if not (root / sub / rel.parts[0] / "SKILL.md").is_file() and not (len(rel.parts) == 2 and rel.name == "NOTES.md"):
+                        continue
                 yield f
 
 
