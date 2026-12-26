@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>Trailhead Stay · Trip planner</title>
+<style>
+:root{--ink:#17302b;--mute:#5d6f6a;--line:#dde3dc;--bg:#f4f2ec;--card:#fff;--pine:#1f5c4a;--sea:#e5f0ee;--sun:#b4551d;--bad:#b3261e;--add:#e6f4e8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);height:100vh;min-height:760px;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px}
+button:hover{border-color:var(--pine)}
+:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+.app{display:flex;flex-direction:column;height:100%}
+header{height:46px;flex:none;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--ink);color:#fff}
+header b{font-size:15px}
+header span{color:#b9ccc6}
+header .r{margin-left:auto;font-size:12px}
+main{flex:1;overflow-y:auto;padding:8px 20px 6px;min-height:0}
+.user{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin-bottom:6px}
+.bubble{background:var(--pine);color:#fff;padding:6px 13px;border-radius:14px 14px 3px 14px}
+.user input{width:720px;padding:5px 10px;border:2px solid var(--pine);border-radius:9px}
+.mini{font-size:12px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.head{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line)}
+.head .r{margin-left:auto;display:flex;gap:6px;align-items:center}
+.tag{font-size:11px;border-radius:20px;padding:1px 8px;background:var(--sea);color:var(--pine);font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr 290px}
+.day{padding:5px 10px 6px;border-right:1px solid var(--line)}
+h3{font-size:12px;display:flex;justify-content:space-between;margin-bottom:2px}
+.item{display:grid;grid-template-columns:18px 42px 1fr 40px 54px;gap:6px;align-items:center;height:42px;border-top:1px solid #eef1ec}
+.item input{accent-color:var(--pine);width:14px;height:14px}
+.item time{color:var(--mute);font-size:11px}
+.item strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.item small{display:block;color:var(--mute);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .p{text-align:right;font-weight:600}
+.item.off strong,.item.off .p{text-decoration:line-through;color:#8a9894}
+.icon{width:25px;height:24px;padding:0}
+.gone{grid-column:3/6;color:var(--mute);font-size:12px}
+.budget{padding:7px 12px;background:#fafbf8;border-radius:0 0 12px 0}
+.total{font-size:24px;font-weight:700;line-height:1.15}
+.bar{height:7px;background:#e3e8e2;border-radius:6px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--pine)}
+.line{display:flex;justify-content:space-between;font-size:12px;padding:1px 0}
+.over{color:var(--bad)}
+.bar i.over{background:var(--bad)}
+.actions{display:flex;gap:6px;align-items:center;margin:5px 0 8px}
+.change{display:grid;grid-template-columns:86px 1fr 70px;gap:8px;align-items:center;padding:4px 9px;border-radius:7px;background:var(--add);margin-bottom:4px}
+.change s{color:var(--mute)}
+.change .p{text-align:right;font-weight:600}
+.body{padding:7px 12px}
+#stream{min-height:36px}
+.caret{display:inline-block;width:7px;height:13px;background:var(--pine);vertical-align:-2px;animation:blink 1s steps(2) infinite}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sun);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+@media(prefers-reduced-motion:reduce){.caret,.dot{animation:none}}
+footer{flex:none;padding:7px 20px 8px;background:#fff;border-top:1px solid var(--line)}
+.chips{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.chip{display:flex;align-items:center;gap:5px;background:var(--sea);border:1px solid #bcd5ce;border-radius:20px;padding:2px 10px}
+.chip input,.chip select{border:0;background:#fff;border-radius:5px;padding:1px 4px;font-weight:600}
+.compose{display:flex;gap:8px}
+.compose input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+#go{min-width:112px;font-weight:700;background:var(--pine);color:#fff;border-color:var(--pine)}
+#go.stop{background:var(--bad);border-color:var(--bad)}
+#toast{position:fixed;right:20px;top:54px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:9px;display:none;gap:10px;align-items:center;z-index:5}
+#toast button{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+<header><b>▲ Trailhead Stay</b><span>Trip planner · Bramwell Bay weekend</span><span class="r">AI plans from sample Trailhead listings · prices are estimates · nothing is booked</span></header>
+<main>
+  <div class="user" id="u1"></div>
+  <section class="card" aria-label="Itinerary">
+    <div class="head"><b>Your 2-day Bramwell Bay plan</b><span class="tag" id="status">Draft · not booked</span><span class="r mini">Tick to include · ⇄ swap · × remove</span></div>
+    <div class="cols"><div class="day" id="d0"></div><div class="day" id="d1"></div><div class="budget" id="budget" aria-live="polite"></div></div>
+  </section>
+  <div class="actions"><button onclick="editTurn()">✎ Edit request</button><button onclick="retry()">↻ Retry plan</button><span class="mini">Check trail conditions, hours and tides before you go.</span></div>
+  <div class="user" id="u2"></div>
+  <section class="card">
+    <div class="head" id="h2"></div>
+    <div class="body"><div id="changes"></div><p id="stream"></p></div>
+  </section>
+</main>
+<footer>
+  <div class="chips">
+    <span class="mini">Trip constraints:</span>
+    <label class="chip">📍 Location <input id="loc" value="Bramwell Bay" size="13"></label>
+    <label class="chip">👥 Party <select id="party"><option>1</option><option selected>2</option><option>3</option><option>4</option></select> adults</label>
+    <label class="chip">💵 Budget cap $<input id="cap" type="number" value="350" min="50" step="10" style="width:62px"></label>
+    <span class="mini" id="note">Edits update the budget right away.</span>
+  </div>
+  <form class="compose" onsubmit="send(event)">
+    <input id="prompt" aria-label="Message the planner" placeholder="Ask for a change, e.g. “make Saturday dinner cheaper”">
+    <button id="go"></button>
+  </form>
+</footer>
+</div>
+<div id="toast" role="status"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const O=(name,meta,cost,per=true)=>({name,meta,cost,per});
+const slot=(time,cat,opts)=>({time,cat,opts,i:0,on:true,gone:false});
+const coast=O('Otter Cove Shore Path','Easy · 2.1 mi coastal · ~1 hr',0,false);
+let plan=[
+ [slot('9:00','Trails',[O('Gull Head Ridge Loop','Moderate · 4.6 mi · $10 parking',10,false),O('Alder Creek Falls','Moderate · 3.8 mi · $6 parking',6,false)]),
+  slot('12:30','Meals',[O('Pier 9 Chowder Shack','Lunch for two, dockside',34),O('Harbor Deli picnic','Sandwiches to go',24)]),
+  slot('3:00','Activities',[O('Low-tide pool walk','Free · check tide table',0,false),O('Lighthouse tour','45 min · tickets',16)]),
+  slot('6:30','Dinner',[O('The Salt Lantern','Good dinner · seafood, reserve ahead',96),O('Fern & Ember','Wood-fired dinner',82),O('Captain’s Table','Tasting menu',140)])],
+ [slot('9:00','Meals',[O('Cabin breakfast basket','Eggs, bread, fruit',18),O('Tide Street Bakery','Pastries',22)]),
+  slot('10:00','Trails',[O('Cedar Bluff Traverse','Moderate · 5.2 mi · $8 permit',8,false),O('Heron Marsh Loop','Moderate · 3.5 mi · free',0,false)]),
+  slot('1:00','Meals',[O('Market Hall lunch','Before heading home',24),O('Taco window on Front St','Casual lunch',20)])]
+];
+let cabin=true,n=0,state='streaming',timer,undoFn,applied=false,prior;
+const price=(o,p=+$('party').value)=>o.per?Math.round(o.cost*p/2):o.cost;
+const copy=x=>JSON.parse(JSON.stringify(x));
+function totals(pl){
+ const c={Stay:cabin?139:0,Trails:0,Meals:0,Dinner:0,Activities:0,Coffee:0};
+ pl.flat().forEach(s=>{if(s.on&&!s.gone)c[s.cat]+=price(s.opts[s.i])});
+ return {c,t:Object.values(c).reduce((a,b)=>a+b,0)};
+}
+function proposed(){
+ const p=copy(plan),h=p[1].find(s=>s.cat==='Trails');
+ h.opts.push(coast);h.i=h.opts.length-1;h.on=true;h.gone=false;
+ p[1].unshift(slot('8:15','Coffee',[O('Driftwood Coffee Cart','Two lattes by the harbor',13),O('Buoy Roasters','Two drip coffees',9)]));
+ p[1][1].time='8:45';
+ return p;
+}
+const room=t=>{const d=+$('cap').value-t;return d>0?`$${d} under`:d<0?`$${-d} over`:'exactly at'};
+function renderPlan(){
+ plan.forEach((day,d)=>{
+  const sum=day.reduce((a,s)=>a+(s.on&&!s.gone?price(s.opts[s.i]):0),0);
+  $('d'+d).innerHTML=`<h3><span>${d?'Sunday':'Saturday'}</span><span class="mini">$${sum}</span></h3>`+day.map((s,k)=>{
+   const o=s.opts[s.i];
+   if(s.gone)return `<div class="item"><span></span><time>${s.time}</time><span class="gone">Removed ${esc(o.name)} · <button onclick="act(${d},${k},'back')">Undo</button></span></div>`;
+   return `<div class="item ${s.on?'':'off'}"><input type="checkbox" aria-label="Include ${esc(o.name)}" ${s.on?'checked':''} onchange="act(${d},${k},'on')"><time>${s.time}</time><div><strong>${esc(o.name)}</strong><small>${esc(o.meta)}</small></div><span class="p">$${price(o)}</span><span><button class="icon" title="Swap for another option" onclick="act(${d},${k},'swap')">⇄</button> <button class="icon" title="Remove" onclick="act(${d},${k},'gone')">×</button></span></div>`;
+  }).join('');
+ });
+ const {c,t}=totals(plan),cap=+$('cap').value,over=t>cap;
+ $('budget').innerHTML=`<h3><span>Budget tracker</span><span class="mini">${$('party').value} adults</span></h3><div class="total ${over?'over':''}">$${t} <span class="mini">of $${cap}</span></div><div class="bar"><i class="${over?'over':''}" style="width:${Math.min(100,t/(cap||1)*100)}%"></i></div><div class="line ${over?'over':''}" style="font-weight:700"><span>${over?'⚠ Over cap':'✓ Within cap'}</span><span>${room(t)}</span></div><label class="line"><span><input type="checkbox" ${cabin?'checked':''} onchange="cabin=this.checked;render()"> Cabin, 1 night</span><span>$${c.Stay}</span></label>`+Object.entries(c).filter(([k,v])=>k!=='Stay'&&(k!=='Coffee'||applied)).map(([k,v])=>`<div class="line"><span>${k==='Trails'?'Trail fees':k}</span><span>$${v}</span></div>`).join('');
+}
+function text(){
+ const t=totals(applied?plan:proposed()).t;
+ return `I picked Otter Cove Shore Path because it follows the water and is 3.1 miles shorter than Cedar Bluff. It is rated easy, not moderate. Driftwood Coffee Cart fits before breakfast. With both changes the trip comes to $${t}, ${room(t)} your $${+$('cap').value} cap.`;
+}
+function renderTurn(){
+ const w=text().split(' '),busy=state==='streaming';
+ const head=busy?'<span class="dot"></span><b>Updating Sunday…</b><span class="mini">writing explanation</span>':state==='stopped'?'<b>Stopped</b><span class="mini">partial reply kept</span>':state==='done'?`<b>${applied?'Applied to your plan':'Proposed changes ready'}</b>`:'<b>Changes discarded</b>';
+ let btn='';
+ if(busy)btn='<button onclick="stop()">■ Stop</button>';
+ else if(state==='stopped')btn='<button onclick="resume()">Continue</button><button onclick="restart()">↻ Retry</button>';
+ else if(state==='discarded')btn='<button onclick="restart()">↻ Retry</button>';
+ else if(applied)btn='<button onclick="revert()">Undo changes</button>';
+ else btn='<button onclick="apply()"><b>✓ Apply to plan</b></button><button onclick="discard()">Discard</button><button onclick="restart()">↻ Retry</button>';
+ $('h2').innerHTML=head+`<span class="tag">${applied?'Applied':'Preview · plan above unchanged'}</span><span class="r">${btn}</span>`;
+ $('changes').innerHTML=state==='discarded'?'':`<div class="change"><b>⇄ Sun hike</b><span><s>Cedar Bluff Traverse, 5.2 mi</s> → <b>Otter Cove Shore Path</b>, 2.1 mi coastal, easy</span><span class="p">$8 → $0</span></div><div class="change"><b>＋ Sun 8:15</b><span><b>Driftwood Coffee Cart</b> · two coffees by the harbor, before breakfast</span><span class="p">+$${price(O('','',13))}</span></div>`;
+ $('stream').innerHTML=state==='discarded'?'Your plan is unchanged.':esc(w.slice(0,state==='done'?w.length:n).join(' '))+(busy?' <span class="caret"></span>':'');
+ const g=$('go');g.textContent=busy?'■ Stop':'Send ↑';g.type=busy?'button':'submit';g.className=busy?'stop':'';g.onclick=busy?e=>{e.preventDefault();stop()}:null;
+}
+function render(){renderPlan();renderTurn()}
+function run(){clearInterval(timer);state='streaming';renderTurn();timer=setInterval(()=>{if(++n>=text().split(' ').length){clearInterval(timer);state='done'}renderTurn()},650)}
+function stop(){clearInterval(timer);state='stopped';renderTurn()}
+function resume(){run()}
+function restart(){n=0;run()}
+function discard(){state='discarded';renderTurn()}
+function apply(){prior=copy(plan);plan=proposed();applied=true;render()}
+function revert(){plan=prior;applied=false;render()}
+function toast(msg,undo){const t=$('toast');undoFn=undo;t.innerHTML=esc(msg)+(undo?' <button onclick="undoFn();this.parentNode.style.display=\'none\'">Undo</button>':'');t.style.display='flex';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',6000)}
+function act(d,k,a){
+ const s=plan[d][k];
+ if(a==='swap')s.i=(s.i+1)%s.opts.length;
+ if(a==='on')s.on=!s.on;
+ if(a==='gone')s.gone=true;
+ if(a==='back')s.gone=false;
+ render();
+}
+function retry(){
+ const old=copy(plan);
+ plan.flat().forEach(s=>{if(s.cat!=='Dinner'&&s.cat!=='Coffee')s.i=(s.i+1)%s.opts.length;s.gone=false;s.on=true});
+ render();toast('Showing alternate picks (sample data).',()=>{plan=old;render()});
+}
+let q1='Plan a Saturday–Sunday in Bramwell Bay for 2 adults: moderate hikes, one good dinner spot, total budget under $350.';
+function showQ(){
+ $('u1').innerHTML=`<div class="bubble">${esc(q1)}</div>`;
+ $('u2').innerHTML='<div class="bubble">Swap Sunday’s hike for a shorter coastal trail and add a morning coffee stop</div>';
+}
+function editTurn(){
+ $('u1').innerHTML=`<input id="eq" aria-label="Edit request" value="${esc(q1)}"><button onclick="saveQ()">Save &amp; resend</button><button onclick="showQ()">Cancel</button>`;
+ $('eq').focus();
+}
+function saveQ(){q1=$('eq').value.trim()||q1;showQ();toast('Request updated. This prototype does not generate a new plan.')}
+function send(e){
+ e.preventDefault();
+ if(!$('prompt').value.trim())return;
+ toast('This prototype only includes the sample replies, so your text is kept in the box.');
+}
+function constraints(){
+ const moved=$('loc').value.trim()!=='Bramwell Bay';
+ $('note').textContent=moved?'New location applies to the next plan. Items shown are still Bramwell Bay.':'Edits update the budget right away.';
+ render();
+}
+['loc','party','cap'].forEach(id=>$(id).addEventListener('input',constraints));
+showQ();n=21;renderPlan();run();
+</script>
+</body>
+</html>

@@ -6,7 +6,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 
 ## Captions, in order
 
-- 0:00 38 skills for AI coding agents, shown at work in eight moves
+- 0:00 39 skills for AI coding agents, shown at work in eight moves
 - 0:03 Move 1: a request arrives
 - 0:05 Word for word from the repo's activation check
 - 0:08 Move 2: the agent matches it to a skill
@@ -36,8 +36,8 @@ Everything shown is saved material from this repository's test runs: screenshots
 - 1:06 Without the skill: buttons named just “Edit” and “Delete”
 - 1:09 With the skill: each button names its order; focus moves
 - 1:12 ui-polish-pass: 8 wins, 0 losses, 1 tie.
-- 1:14 38 skills, 312 held-out tasks where the skill loaded
-- 1:17 12 of the 38 passes are marginal
+- 1:14 39 skills, 322 held-out tasks where the skill loaded
+- 1:17 13 of the 39 passes are marginal
 - 1:20 Latest round: 12 updates tried and shelved, not merged
 - 1:22 Two merged updates show weaker evidence
 - 1:25 Saved output from the repo's test runs. Source: scripts/make_film.py
@@ -45,7 +45,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 ## What each move shows
 
 1. **A request arrives.** The request typed is word for word from `evals/visual-hierarchy/activation.json`; the repo's activation check routed it to that skill.
-2. **The skill loads.** An illustrative drawing of the 38 skill names, the one chosen, and its own description text and reference file names.
+2. **The skill loads.** An illustrative drawing of the 39 skill names, the one chosen, and its own description text and reference file names.
 3. **A form.** Skill `form-design`, task `fd-h08` ([run files](../../evals/form-design/heldout/runs/fd-h08/)). Request, shortened: “Our contact form for Kestrel Bike Repair is live and working fine, but my business partner says we should 'make it more professional'. Can you polish it? Here it is:” On its tasks where it loaded, form-design has 5 wins, 1 loss, 3 ties. On this task the judge scored 4.80 with the skill and 2.90 without, on a 5-point rubric, and the answer with the skill won 3 of 3 samples. Picked as its biggest gap in this skill's set.
 4. **A chart.** Skill `chart-design`, task `cd3-h08-donations-toward-goal` ([run files](../../evals/chart-design/heldout/runs/cd3-h08-donations-toward-goal/)). Request, shortened: “Larder Lane Food Bank is trying to raise $300k this year and it's the end of September. Donations by month in $ thousands, as individuals / businesses / events: Jan 14/8/0 […]” On its tasks where it loaded, chart-design has 9 wins, 1 loss, 0 ties. On this task the judge scored 3.92 with the skill and 3.64 without, on a 5-point rubric, and the answer with the skill won 2 of 3 samples, without won 1. Picked as its biggest gap among the tasks that produced a page.
 5. **A table.** Skill `data-tables`, task `dt2-01-invoice-list` ([run files](../../evals/data-tables/heldout/runs/dt2-01-invoice-list/)). Request, shortened: “The front desk at Tallow Lane Cycles keeps asking me which invoices are still unpaid. Can you make a page that lists these so they can see it at a glance? One self-contained […]” On its tasks where it loaded, data-tables has 5 wins, 4 losses, 0 ties (a marginal pass). On this task the judge scored 4.97 with the skill and 4.57 without, on a 5-point rubric, and the answer with the skill won 3 of 3 samples. Picked as its biggest gap among the tasks that produced a page.
@@ -55,7 +55,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 
 ## The record
 
-Across 38 skills, counting only the held-out tasks where the skill loaded (312 in all): 218 wins, 46 losses and 48 ties against the same model without it. 12 of the 38 passes are marginal.
+Across 39 skills, counting only the held-out tasks where the skill loaded (322 in all): 220 wins, 47 losses and 55 ties against the same model without it. 13 of the 39 passes are marginal.
 
 In the latest round of updates, 12 proposed updates were tried and shelved because they missed the bar. They are not in the library.
 
