@@ -38,8 +38,8 @@ Everything shown is saved material from this repository's test runs: screenshots
 - 1:12 ui-polish-pass: 8 wins, 0 losses, 1 tie.
 - 1:14 39 skills, 322 held-out tasks where the skill loaded
 - 1:17 11 of the 39 passes are marginal
-- 1:20 Latest round: 12 updates tried and shelved, not merged
-- 1:22 user-research-basics later graduated to a plain pass
+- 1:20 Earlier round: 12 shelved; later: email-design & 1 edit pulled
+- 1:22 user-research-basics & data-tables later passed plainly
 - 1:25 Saved output from the repo's test runs. Source: scripts/make_film.py
 
 ## What each move shows
@@ -57,9 +57,9 @@ Everything shown is saved material from this repository's test runs: screenshots
 
 Across 39 skills, counting only the held-out tasks where the skill loaded (322 in all): 219 wins, 42 losses and 61 ties against the same model without it. 11 of the 39 passes are marginal.
 
-In the latest round of updates, 12 proposed updates were tried and shelved because they missed the bar. They are not in the library.
+In an earlier round of updates, 12 proposed updates were tried and shelved because they missed the bar. In the December 2026 round, `email-design` failed its blind held-out gate (3 wins, 4 losses, 3 ties) and a candidate edit to `agent-interface-design` failed its fresh blind set (1 win, 2 losses, 5 ties) and was reverted. None of them is in the library.
 
-user-research-basics previously showed weaker evidence on its second held-out set; a follow-up revision graduated it to a plain pass (3 wins, 0 losses and 6 ties, mean rubric 4.617 against 4.337 on its committed held-out set; 6 wins, 0 losses and 3 ties, 4.644 against 4.148 on a fresh blind set).
+In that same follow-up pass, `user-research-basics` graduated to a plain pass (3 wins, 0 losses and 6 ties, mean rubric 4.617 against 4.337 on its committed held-out set; 6 wins, 0 losses and 3 ties, 4.644 against 4.148 on a fresh blind set) and `data-tables` graduated to a plain pass (5 wins, 1 loss and 2 ties, mean rubric 4.617 against 4.065 on its committed held-out set; 6 wins, 1 loss and 2 ties, 4.783 against 4.290 on a fresh blind set).
 
 ## Rebuild
 

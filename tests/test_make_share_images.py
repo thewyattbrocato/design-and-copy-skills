@@ -173,6 +173,33 @@ class ShareImagesTest(unittest.TestCase):
         self.t.write("README.md", "# Demo\n")
         self.assertEqual(mod.main(["--root", str(self.t.root), "--check"]), 2)
 
+    def test_test_gate_keeps_numbers_separated_when_losses_segment_is_narrow(self):
+        import re
+        f = {"totals": {"wins": 219, "losses": 42, "ties": 61, "tasks": 322, "skills": ["a", "b"], "marginal": set()},
+             "pulled": []}
+        svg = mod.test_gate(f)
+        xs = [int(m) for m in re.findall(r'<text class="w" x="(\d+)" y="366" font-size="150"', svg)]
+        self.assertEqual(len(xs), 3)
+        self.assertGreaterEqual(xs[2] - xs[1], 250)
+        self.assertLessEqual(xs[2] + 180, 1520)
+        # Tiny ties segment should still keep ties inside the right edge without colliding with losses.
+        f_tiny_ties = {"totals": {"wins": 280, "losses": 38, "ties": 4, "tasks": 322, "skills": ["a"], "marginal": set()},
+                       "pulled": []}
+        svg2 = mod.test_gate(f_tiny_ties)
+        xs2 = [int(m) for m in re.findall(r'<text class="w" x="(\d+)" y="366" font-size="150"', svg2)]
+        self.assertGreaterEqual(xs2[2] - xs2[1], 250)
+        self.assertLessEqual(xs2[2] + 90, 1520)
+
+    def test_family_map_leaves_clearance_above_legend_for_eight_skill_column(self):
+        import re
+        fams = [{"name": f"Fam {i}", "kind": "design" if i < 4 else "copy",
+                 "skills": [f"s{i}-{j}" for j in range(8 if i == 6 else 4)]} for i in range(8)]
+        f = {"families": fams, "design": [s for x in fams[:4] for s in x["skills"]],
+             "copy": [s for x in fams[4:] for s in x["skills"]], "totals": {"marginal": set()}}
+        svg, _ = mod.family_map(f)
+        ys = [int(m) for m in re.findall(r'<text class="f" x="\d+" y="(\d+)" font-size="21">', svg)]
+        self.assertLessEqual(max(ys), 800)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -7,7 +7,7 @@
 Coding agents can write UI and copy that works, but what comes back usually looks and reads generic, or breaks quietly: a layout that overflows on a phone, a chart that makes a 3% dip look like a collapse, a claim nobody can back up. These skills are short instruction sets aimed at that gap, and an agent loads one only when a request calls for it. Each skill was tested against the same agent without it, and the results, including the losses, are on this page.
 
 ```sh
-git clone --depth 1 https://github.com/thewyattbrocato/design-and-copy-skills.git && mkdir -p .claude/skills && cp -R design-and-copy-skills/skills/visual-hierarchy .claude/skills/
+tmp=$(mktemp -d) && git clone --depth 1 https://github.com/thewyattbrocato/design-and-copy-skills.git "$tmp" && mkdir -p .claude/skills && cp -R "$tmp/skills/visual-hierarchy" .claude/skills/ && rm -rf "$tmp"
 ```
 
 That installs one skill into the current project. Then ask your agent: "Everything on my pricing page competes for attention." It should load `visual-hierarchy`. Other skills and other tools are covered under [Install](#install).
@@ -33,8 +33,11 @@ Updates merged since the last release, with the date each one merged. The eviden
 - 2026-11-05: the older 82-second demo video and its preview GIF are retired: they ended on the record from when the library had fewer skills, and nothing rebuilt them. The [Skills at work film](#watch-it-work) replaces them, and the results chart's PNG copy is rebuilt from the current chart.
 - 2026-12-25: [ai-interaction-design](skills/ai-interaction-design/SKILL.md), a new skill for interactive AI surfaces (copilots, RAG citations, streaming, diffs and structured widgets); passed its blind held-out gate (`2 / 1 / 7` loaded-only, `+0.11`, marginal).
 - 2026-12-25: `email-design` was built and tested on a blind held-out set, failed the gate (`3 / 4 / 3`, `-0.013`), and was archived under `withdrawn/email-design-pulled-evidence/` instead of shipping.
+- 2026-12-25: [data-tables](skills/data-tables/SKILL.md) refined for raw mixed-precision measurements and working-table restraint; graduated to a plain pass (`5 / 1 / 2` loaded-only, `+0.55`; `6 / 1 / 2`, `+0.49` on a fresh blind set).
+- 2026-12-25: [user-research-basics](skills/user-research-basics/SKILL.md) refined to keep formal study apparatus out of quick checks and single-question edits; graduated to a plain pass (`3 / 0 / 6` loaded-only, `+0.28`; `6 / 0 / 3`, `+0.50` on a fresh blind set).
+- 2026-12-25: a candidate guard-tightening edit to `agent-interface-design` failed its fresh blind held-out set (`1 / 2 / 5`, `-0.035`), was reverted, and is archived under `withdrawn/agent-interface-design-r2-fresh-evidence/`.
 
-Not everything tried made it in: twelve updates were tried and shelved in that round because they missed the bar. A follow-up pass later brought `user-research-basics` and `data-tables` to plain passes (while a candidate edit to `agent-interface-design` missed the bar and was reverted).
+Not everything tried made it in: in the November 2026 round, twelve updates were tried and shelved because they missed the bar; in the December 2026 round, `email-design` and the candidate edit to `agent-interface-design` missed the bar and were archived instead of shipping.
 
 <!-- The count of twelve shelved updates is a maintainer-supplied figure. It cannot be derived from withdrawn/ and must be updated by hand when the next round changes it. -->
 
@@ -67,7 +70,7 @@ How that number is counted is under [How the evals work](#how-the-evals-work); t
 
 An 88-second silent film with captions, [Skills at work](docs/launch/skills-at-work.mp4), shows eight moves: a request arriving, a skill loading, then a form, a chart, a table, a deck, a pricing page and an accessibility pass. Every example is a saved screenshot or answer from the stored test runs (only the title and the skill-list drawing in move 2 are drawn, and its caption says so), and its counts are read from this repository's results files. Each of the six examples was picked to show the move, so they are favorable examples. A [still-image version](docs/launch/skills-at-work-still.png) for anyone who prefers no motion and a [text transcript](docs/launch/skills-at-work.md) sit beside the film. Rebuild it with `python3 scripts/make_film.py` (needs Chrome and ffmpeg).
 
-The film says two more things plainly, and so does this page. In the earlier round of updates, twelve proposed updates were tried and shelved because they missed the held-out bar; they are not in the library. And where `user-research-basics` previously showed weaker evidence on its second held-out set, a follow-up revision passed both a fresh blind set (6 wins, 0 losses and 3 ties on loaded tasks; mean rubric 4.644 with the skill, 4.148 without) and its committed held-out set (3 wins, 0 losses and 6 ties; mean rubric 4.617 with the skill, 4.337 without) as a plain pass.
+The film says two more things plainly, and so does this page. In the earlier November 2026 round of updates, twelve proposed updates were tried and shelved because they missed the held-out bar; in December 2026, `email-design` failed its held-out gate (`3 / 4 / 3`) and a candidate edit to `agent-interface-design` failed its fresh blind set (`1 / 2 / 5`) and was reverted — none of them is in the library. In that same follow-up pass, `user-research-basics` graduated to a plain pass on both a fresh blind set (6 wins, 0 losses and 3 ties on loaded tasks; mean rubric 4.644 with the skill, 4.148 without) and its committed held-out set (3 wins, 0 losses and 6 ties; mean rubric 4.617 with the skill, 4.337 without), and `data-tables` graduated to a plain pass (5 wins, 1 loss and 2 ties; mean rubric 4.617 against 4.065; fresh blind set 6 / 1 / 2, 4.783 against 4.290).
 
 ## What each family changes
 
@@ -90,7 +93,7 @@ The map groups the 39 skills by what they change in the answer; on disk they sit
 
 ## Try it
 
-Five requests to paste into an agent with the skill installed, each shown with the skill it should load. They are taken word for word from the activation check (see [Activation check](#activation-check)), and in the latest run of that check each one was routed to the right skill. Routing is the first step only; whether the skill then helps is what the held-out results show.
+Five requests to paste into an agent with the skill installed, each shown with the skill it should load. They are taken word for word from the activation check (see [Activation check](#activation-check)), and in each skill's recorded run of that check it was routed to the right skill. Routing is the first step only; whether the skill then helps is what the held-out results show.
 
 <!-- results-table:tryit:start -->
 | Type this | The agent should load |
@@ -172,36 +175,39 @@ A skill is a folder with a `SKILL.md`, and most also have a `references/` direct
 **Claude Code.** Project skills live in `.claude/skills/` inside the repository you are working on and are shared with everyone who clones it. Personal skills live in `~/.claude/skills/` and apply to every project on your machine.
 
 ```sh
-git clone --depth 1 https://github.com/thewyattbrocato/design-and-copy-skills.git
+tmp=$(mktemp -d) && git clone --depth 1 https://github.com/thewyattbrocato/design-and-copy-skills.git "$tmp"
 
 # one skill, for the current project
-mkdir -p .claude/skills && cp -R design-and-copy-skills/skills/visual-hierarchy .claude/skills/
+mkdir -p .claude/skills && cp -R "$tmp/skills/visual-hierarchy" .claude/skills/
 
 # one skill, for every project on this machine
-mkdir -p ~/.claude/skills && cp -R design-and-copy-skills/skills/form-design ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R "$tmp/skills/form-design" ~/.claude/skills/
 
 # one copywriting skill, same destination
-cp -R design-and-copy-skills/copy-skills/ux-microcopy .claude/skills/
+mkdir -p .claude/skills && cp -R "$tmp/copy-skills/ux-microcopy" .claude/skills/
 
 # every design skill at once
-cp -R design-and-copy-skills/skills/* .claude/skills/
+mkdir -p .claude/skills && cp -R "$tmp/skills/"* .claude/skills/
 
 # every copywriting skill at once (copy-skills/ also holds a README, so copy folders only)
-for d in design-and-copy-skills/copy-skills/*; do [ -d "$d" ] && cp -R "$d" .claude/skills/; done
+mkdir -p .claude/skills && for d in "$tmp/copy-skills/"*; do [ -d "$d" ] && cp -R "$d" .claude/skills/; done
+
+# remove the temporary clone when you are done copying
+rm -rf "$tmp"
 ```
 
 Choose what you need rather than installing everything. Several skills (typesetting, visual-hierarchy, spacing-and-grouping, color-palette, responsive-layout) describe themselves as applying to any page or build, so with all of them installed a single build can load several at once.
 
 **Other tools.** The skills use the [Agent Skills](https://agentskills.io/) format: a `SKILL.md` with `name` and `description` frontmatter plus, for most skills, a `references/` folder. Many compatible tools scan `.agents/skills/` in the project and `~/.agents/skills/` for the user, and some also read the `.claude/skills/` locations above. Use the same copy commands with the directory your tool documents.
 
-The `skills` installer (`npx skills add <path> --list`) finds the 27 design skills when pointed at the repository root and the 12 copywriting skills when pointed at `copy-skills/`. The clone is large because of the evidence folders, while the skills themselves are small, so copying only the folders you want, or using the installer, is the lighter way in.
+The `skills` installer finds the 27 design skills from the repository root (`npx skills add thewyattbrocato/design-and-copy-skills --list`) and the 12 copywriting skills from `copy-skills/` (`npx skills add https://github.com/thewyattbrocato/design-and-copy-skills/tree/main/copy-skills --list`), without keeping a local clone. The clone is large because of the evidence folders, while the skills themselves are small, so copying only the folders you want, or using the installer, is the lighter way in.
 
 Once installed, the agent loads a skill when a request matches its description. In Claude Code you can also invoke one by name, for example `/form-design`. The description of each skill ends with what it is not for, so neighboring skills do not fight over a task.
 
 ## Results
 
 <!-- results-chart:alt:start -->
-![Horizontal bar chart of the held-out results for every listed skill, loaded runs only. Each bar shows the mean rubric score with the skill minus without it, starting at zero and ordered from the largest gain to the smallest. Beside each bar are the skill's wins, losses and ties and its number of loaded tasks. All 39 skills scored higher with the skill than without; every skill won more tasks than it lost. The 11 marginal passes are drawn as hollow bars tagged "marginal".](docs/img/results.svg)
+![Horizontal bar chart of the held-out results for every listed skill, loaded runs only. Each bar shows the mean rubric score with the skill minus without it, starting at zero and ordered from the largest gain to the smallest. Beside each bar are the skill's wins, losses and ties and its number of loaded tasks. All 39 skills scored higher with the skill than without; every skill won more tasks than it lost. The 11 marginal passes are drawn as hollow bars tagged "marginal". Generator versions: claude-sonnet-5-5 (36 skills); claude-sonnet-5-6 (3: ai-interaction-design, data-tables, user-research-basics).](docs/img/results.svg)
 <!-- results-chart:alt:end -->
 
 This chart is generated from the stored held-out results files by `scripts/make_results_chart.py`, and it counts only the runs where the model loaded the skill.
@@ -276,7 +282,15 @@ A passing skill is marked marginal when any of these holds: its mean rubric edge
 
 ### Latest round of updates
 
-Two skills were added after the earlier share cards were drawn: `generated-ui-restyle`, for screens that look machine-generated or like an untouched starter template, and `showing-work`, for pages and posts that present a piece of design work. Then came a round of twelve merged changes to existing skills. Each was merged only after its skill's held-out suite was run again, and most were also tested on a fresh task set written blind for the change:
+In December 2026, two new skills and three targeted refinements were tested on `claude-sonnet-5-6` against blind held-out sets:
+
+- `ai-interaction-design` was added for interactive AI surfaces (copilots, RAG citations, streaming, diffs and structured widgets), passing its blind held-out gate (`2 / 1 / 7` loaded-only, mean rubric `4.713` against `4.603`, `+0.110`, marginal).
+- `email-design` was built and tested on a blind held-out set, failed the gate (`3 / 4 / 3` loaded-only, mean rubric `4.540` against `4.553`, `-0.013`), and was archived under `withdrawn/email-design-pulled-evidence/` instead of shipping.
+- `user-research-basics` graduated from a marginal pass to a plain pass: `6` wins, `0` losses and `3` ties on a fresh blind set (`user-research-basics-r2-fresh-evidence`, mean rubric `4.644` against `4.148`) and `3` wins, `0` losses and `6` ties on its committed held-out set unchanged (`4.617` against `4.337`).
+- `data-tables` graduated from a marginal pass to a plain pass: `5` wins, `1` loss and `2` ties on its committed held-out set (`4.617` against `4.065`) and `6 / 1 / 2` on a fresh blind set (`data-tables-r2-fresh-evidence`, `4.783` against `4.290`).
+- A candidate guard-tightening edit to `agent-interface-design` failed its fresh blind set (`agent-interface-design-r2-fresh-evidence`, `1 / 2 / 5`, `4.469` against `4.504`) and was reverted.
+
+In the earlier November 2026 round, two skills were added (`generated-ui-restyle`, for screens that look machine-generated or like an untouched starter template, and `showing-work`, for pages and posts that present a piece of design work), followed by twelve merged changes to existing skills. Each was merged only after its skill's held-out suite was run again, and most were also tested on a fresh task set written blind for the change:
 
 - `agent-interface-design` now covers long-running jobs, many agents working at once, how eager an agent should be, and permission scopes.
 - `design-critique` gained an accessibility-review reference and a pass for AI features.
@@ -286,11 +300,9 @@ Two skills were added after the earlier share cards were drawn: `generated-ui-re
 - `ui-polish-pass` gained a page-and-focus access reference.
 - `ux-microcopy` gained an apology-and-repair reference.
 - `content-strategy` gained a documentation-upkeep reference.
-- `user-research-basics` gained a reference for running sessions and, separately, one for testing designs and prototypes, and its held-out set was then replaced by a fresh blind second set.
+- `user-research-basics` gained a reference for running sessions and, separately, one for testing designs and prototypes, and its held-out set was then replaced by a fresh blind second set (initially marginal before the December 2026 follow-up above; earlier evidence is in `user-research-basics-v1b-evidence` under [Archived evidence](#archived-evidence)).
 
-In that round, two merged updates rested on weaker evidence: the `user-research-basics` usability references passed with the skill loading on only 6 of 10 tasks (`user-research-basics-v1b-evidence` in [Archived evidence](#archived-evidence)), and its fresh second held-out set initially showed no measurable gain (4 wins, 2 losses and 2 ties, marginal). A follow-up revision of `user-research-basics` later cleared both bars as a plain pass: 6 wins, 0 losses and 3 ties on a fresh blind set (`user-research-basics-r2-fresh-evidence`, mean rubric 4.644 against 4.148) and 3 wins, 0 losses and 6 ties on its committed held-out set unchanged (mean rubric 4.617 against 4.337). In the same follow-up pass, `data-tables` also graduated to a plain pass (5 wins, 1 loss and 2 ties, mean rubric 4.617 against 4.065; fresh blind set `data-tables-r2-fresh-evidence`, 6 / 1 / 2, 4.783 against 4.290), while a candidate edit to `agent-interface-design` failed its fresh blind set (`agent-interface-design-r2-fresh-evidence`, 1 / 2 / 5) and was reverted.
-
-In the same round, twelve other updates were tried and tested the same way, missed the bar and were shelved. None of them is in the skills.
+In that earlier November 2026 round, twelve other updates were tried and tested the same way, missed the bar and were shelved. None of them is in the skills.
 
 <!-- The count of twelve shelved updates is a maintainer-supplied figure. It cannot be derived from withdrawn/ and must be updated by hand when the next round changes it. -->
 
@@ -313,7 +325,7 @@ The promise is that a skill never makes the model worse. Each skill has a held-o
 **Development set, seen by the skill writers; not clean evidence.** These runs were made on 2026-10-04 on the tasks the skill writers worked from, and some skill reference files contained worked answers that mirror those tasks, so a win here can be recall of a supplied answer. The judge differs by row and the rows are not comparable with each other:
 
 - The first four skills (chart-design, data-tables, layout-structure, spacing-and-grouping) were judged by `grok:grok-4.7`, a different model from the generator.
-- The three refined skills (visual-hierarchy, typesetting, form-design) were re-run after the Grok judge reached a usage limit and were judged by Claude Sonnet (`claude:sonnet`). That is the same model as the generator, `claude-sonnet-5-5`, so the generator scored its own answers in both arms. Self-preference should affect both arms alike, but it is not a separate judge, and those rows cannot be read against the Grok rows.
+- The two refined skills with development runs still committed (visual-hierarchy, form-design) were re-run after the Grok judge reached a usage limit and were judged by Claude Sonnet (`claude:sonnet`). That is the same model as the generator, `claude-sonnet-5-5`, so the generator scored its own answers in both arms. Self-preference should affect both arms alike, but it is not a separate judge, and those rows cannot be read against the Grok rows.
 - The held-out runs use a judge that is a different model from the generator (`claude:opus` by default) and record it in `results.json`.
 
 <!-- results-table:dev:start -->
@@ -364,10 +376,10 @@ What these numbers can and cannot say:
 
 - Noise floor: ten tasks cannot detect a small effect. If a skill has no effect, each decisive task goes either way like a coin flip, so with 9 decisive tasks it wins 2 to 7 of them in 95% of runs; a few more wins than losses is inside that range and is not evidence. Every run prints the range for its own count. A pass means no evidence of harm on these tasks, not proof of benefit everywhere.
 - The model decides whether to load an installed skill. The "skill loaded" column shows how often it did; under protocol 1 the with-skill answer on the other tasks was produced without the skill, so the comparison there is model noise, and the protocol 1 gate counted those pairs anyway. Protocol 2 gates on loaded samples only.
-- A held-out set that was revised after its results were seen is no longer held out. A revision made after seeing held-out results requires a fresh held-out set. Each protocol 2 results file records a hash of its `tasks.json`, and the validator warns when the tasks no longer match it.
+- A held-out set that was revised after its results were seen is no longer held out. A revision made after seeing held-out results requires a fresh held-out set. Each protocol 2 results file records a `suite_hash` of its `tasks.json`, and `scripts/validate_evals.py` fails a held-out suite (and warns on a development suite) when the tasks no longer match it. Newer held-out runs also record `skill_hash` for the skill folder, and the validator fails when the skill's files change without a new run.
 - The chart-design baseline was not a bare model. The CLI's bundled `dataviz` skill fired in the baseline arm in 21 of 30 samples (on 7 of 10 tasks) of the held-out run, so the comparison there is against the model with a chart skill available, and a tie would mean the skill added little beyond it. See [evals/README.md](evals/README.md).
-- One baseline was regenerated: during the typesetting refinement the runner regenerated the `ts-guard-wordmark` baseline answer, so for that task the baseline is not the original. The other baseline answers were reused.
-- Twelve answer files behind development-set verdicts (both arms of five chart-design tasks, one arm of each of two typesetting tasks) were never committed, so those verdicts cannot be re-read. The validator now requires every run folder to hold both answers; the development results are marked superseded for that reason.
+- One baseline was regenerated: during the earlier typesetting development refinement (now archived under `withdrawn/typesetting-v1-evidence/`), the runner regenerated the `ts-guard-wordmark` baseline answer, so for that task the baseline is not the original. The other baseline answers were reused.
+- Ten answer files behind development-set verdicts (both arms of five chart-design tasks) were never committed, so those verdicts cannot be re-read. The validator now requires every run folder to hold both answers; the development results are marked superseded for that reason.
 - Judges have taste and can favor longer or more polished-looking answers; a second judge on a close result would be stronger evidence.
 - Rubrics were written alongside the skill and some criteria echo its rules, so the eval partly measures adoption of the skill's rules. The guard tasks, where a rule applied blindly would be wrong, are the check on that.
 - Protocol 1 results have one answer per task per arm, so rerunning with fresh answers can move a close result; protocol 2 takes three samples and a majority, which reduces that without removing it. The seed fixes the blind order, not the model.
@@ -451,10 +463,10 @@ Three skills were built and run against held-out tasks, did not meet the bar, an
 | Skill | Held-out result, wins / losses / ties where the skill loaded |
 |---|---|
 | accessible-components | 2 / 5 / 3 |
-| dashboard-design | 1 / 2 / 6 |
+| dashboard-design | 1 / 2 / 6 (first set); 2 / 4 / 3 (second set) |
 | email-design | 3 / 4 / 3 |
 
-For `accessible-components` and `dashboard-design`, only their held-out task files are kept under `withdrawn/<name>-pulled-evidence/heldout/`; for `email-design`, the full held-out tasks, answers, results and notes are kept under `withdrawn/email-design-pulled-evidence/`.
+For `accessible-components` and the first `dashboard-design` run, only the held-out task files are kept under `withdrawn/<name>-pulled-evidence/heldout/`; the second `dashboard-design` run's full tasks, answers, results and notes are kept under `withdrawn/dashboard-design-v2-failed-evidence/`, and `email-design`'s are kept under `withdrawn/email-design-pulled-evidence/`.
 
 `ui-polish-pass` failed two earlier tests and was shipped only after a rewritten description and a fresh blind test; the earlier evidence is under [`withdrawn/ui-polish-pass-pulled-evidence/`](withdrawn/ui-polish-pass-pulled-evidence/) and [`withdrawn/ui-polish-pass-v2-inconclusive-evidence/`](withdrawn/ui-polish-pass-v2-inconclusive-evidence/).
 

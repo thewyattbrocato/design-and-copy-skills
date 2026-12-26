@@ -231,9 +231,19 @@ def test_gate(f):
     seg.append(width - sum(seg))
     xs = [x0, x0 + seg[0] + gap, x0 + seg[0] + seg[1] + 2 * gap]
     nums = [("wins", "wins with the skill", AMBER, "f"), ("losses", "losses", PAPER, "f"), ("ties", "ties", MUTED, "m")]
+    # Keep the bar strictly proportional, but enforce a minimum gap between the large numbers when a segment is narrow.
+    col_w = [max(len(str(t[key])) * 90, len(label) * 21) for key, label, _, _ in nums]
+    min_gap = 72
+    tx = list(xs)
+    tx[1] = max(tx[1], tx[0] + col_w[0] + min_gap)
+    tx[2] = max(tx[2], tx[1] + col_w[1] + min_gap)
+    max_x2 = x1 - col_w[2]
+    if tx[2] > max_x2:
+        tx[2] = max_x2
+        tx[1] = max(tx[0] + col_w[0] + min_gap, min(tx[1], tx[2] - col_w[1] - min_gap))
     body = [f'<text class="w" x="80" y="100" font-size="46" letter-spacing="-1.5">{WORD}</text>',
             '<text class="n" x="80" y="166" font-size="40">Each skill against the same agent without it, on held-out tasks</text>']
-    for (key, label, colour, cls), x in zip(nums, xs):
+    for (key, label, colour, cls), x in zip(nums, tx):
         body.append(f'<text class="w" x="{x}" y="366" font-size="150" letter-spacing="-6" style="fill:{colour}">{t[key]}</text>')
         body.append(f'<text class="{cls}" x="{x}" y="426" font-size="40">{label}</text>')
     fills = (AMBER, PAPER, BAR_TIE)
@@ -279,14 +289,14 @@ def family_map(f):
     body = [f'<text class="w" x="80" y="104" font-size="52" letter-spacing="-2">{WORD}</text>',
             f'<text class="n" x="80" y="166" font-size="38">{n} skills in {len(fams)} families: '
             f'{d} design and {c} copywriting.</text>']
-    col_w, x0, y_rows = 360, 80, (232, 556)
+    col_w, x0, y_rows = 360, 80, (222, 520)
     for i, fam in enumerate(fams):
         x, y = x0 + (i % 4) * col_w, y_rows[i // 4]
         kind = "copywriting" if fam["kind"] == "copy" else "design"
         body.append(f'<text class="w" x="{x}" y="{y}" font-size="27" letter-spacing="-.5">{esc(fam["name"])}</text>')
-        body.append(f'<text class="m" x="{x}" y="{y + 30}" font-size="19">{kind} · {len(fam["skills"])} skills</text>')
+        body.append(f'<text class="m" x="{x}" y="{y + 28}" font-size="19">{kind} · {len(fam["skills"])} skills</text>')
         for j, s in enumerate(fam["skills"]):
-            yy = y + 68 + j * 30
+            yy = y + 62 + j * 28
             mark = (f'<rect x="{x + 1.5}" y="{yy - 14.5}" width="13" height="13" fill="none" stroke="{AMBER}" '
                     'stroke-width="3"/>' if s in marginal else f'<rect x="{x}" y="{yy - 16}" width="16" height="16" class="a"/>')
             body.append(f'<g aria-hidden="true">{mark}</g><text class="f" x="{x + 28}" y="{yy}" font-size="21">{esc(s)}</text>')
