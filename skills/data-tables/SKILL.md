@@ -50,7 +50,7 @@ Work through these in order and skip what the task does not touch.
 
 **Figure style.** Default to tabular lining figures in every numeric column (`font-variant-numeric: tabular-nums`) so digits stack by place value. Change when the face has no tabular figures: set the column in a face that does, rather than leaving it ragged.
 
-**Precision.** Default to the fewest digits that still support the decision, the same in every row of a column (one fixed number of decimals for a single measure); only values truly measured to different precisions keep their own and gain no padding zeros. Add thousands separators. Use compact forms (1.2M) only when scanning for magnitude matters more than exact values. Change when the table is a ledger or an invoice that must reconcile: keep the full cents.
+**Precision.** Split by kind of number. For **currency, accounting and computed ratios**, use the fewest digits that still support the decision, fixed to the same decimal count down the column (keep full cents on money, ledgers and invoices). For **raw physical or recorded measurements with mixed precision**, keep each value's recorded digits untouched—never invent trailing zeros and never round away recorded precision—and align on the decimal point with figure-space padding (U+2007) or split integer and fraction spans. Add thousands separators. Use compact forms (1.2M) only when scanning for magnitude matters more than exact values.
 
 **Units and currency.** Default to putting the unit or currency once, in the column header, and leaving cells bare. On a mixed-currency column, keep the code in each cell. In a financial table with a single currency, the first row and the totals can carry the symbol. Change when units differ by row: put them in the cell and align on the number.
 
@@ -85,7 +85,8 @@ See [references/structure-and-separation.md](references/structure-and-separation
 - Numbers centered or left-aligned in proportional figures → right or decimal alignment with tabular figures.
 - A border on every cell, plus stripes, plus a hover shadow → one device, usually hairlines or space.
 - "$" or "kg" repeated in every cell → unit once in the header.
-- 1234567.891 → 1,234,567.89 or 1.23M, the same in the whole column.
+- 1234567.891 → 1,234,567.89 or 1.23M, consistent down a currency or computed column; never pad raw mixed-precision measurements with invented trailing zeros.
+- Unrequested calculated columns, extra summaries or visual chrome added to a supplied dataset → show the supplied data cleanly unless derived columns were asked for.
 - Blank cells for unknown values, or 0 for unknown → a dash with a stated meaning.
 - Green, amber and red dots with no words → a text label plus color.
 - Row actions that only appear on hover → visible, or revealed on focus too.
@@ -96,10 +97,17 @@ See [references/structure-and-separation.md](references/structure-and-separation
 - A profile page or a three-step list built as a table → a list or a definition list.
 - Removing the grid from an editable spreadsheet-style grid → keep cell borders where cells are edited.
 
+## Working tables and output discipline
+
+- **Already-clean table:** If an existing table already aligns numbers, states units, separates rows lightly and uses semantic markup, say clearly why it works and suggest at most one or two small, labeled tweaks (or ship it as-is). Do not rename headers, reorder rows, inflate padding or add wrappers and styling chrome that were not asked for.
+- **Tight length or direct questions:** Honor any stated sentence or word cap strictly—count before finishing. Answer only the asked question with zero unrequested advice about alignment, borders, typography or accessibility.
+- **Critiques:** Rank findings from highest impact to lowest, tie each fix to the supplied markup or rows, and explicitly name what already works and should be kept.
+- **Built pages:** Keep built tables readable within a standard 1280px desktop viewport without horizontal clipping or cramped wrapping, and keep supplied columns faithful without inventing unrequested derived columns.
+
 ## Quick checks
 
 - Is a table the right form for this content?
-- Are numbers right-aligned, in tabular figures, with one fixed number of decimals per column (cents for money), except values truly measured to different precisions, which are not zero-padded?
+- Are numbers right-aligned in tabular figures, with one fixed decimal count for currency and computed columns, while raw mixed-precision measurements keep their exact recorded digits with no invented trailing zeros?
 - Do units and currency appear once, in the header, and negatives show by sign or parentheses?
 - Is every missing value a dash or "n/a" rather than a blank or a false zero?
 - Is there one row-separation device, with a heavier rule only under the header and above totals?

@@ -1,47 +1,47 @@
-**Recommendation: on a phone, show each order as a stacked card. Don't scroll the table sideways, and don't try to shrink it.**
+On a phone, stop showing it as a table. A rep on a call is looking up one order, not comparing columns, so show **a search box and a list of compact order rows that expand on tap**. Dispatchers keep the table as it is.
 
-Reps look up one customer's order at a time. They don't compare orders side by side. Eight columns can't fit in about 360px without scrolling, and scrolling is what's losing them the order now. A stacked list fits that job better than a scroll region or a squeezed table.
-
-## What a rep sees on a phone
-
-Each order is one block, about 4 lines tall, in this order:
+**What the rep sees** (made-up data):
 
 ```
-#10482                    Shipped
-Maria Alvarez
-
-3 × Oak shelf, 1 × brackets…
-Ground · Placed Oct 24, 2026
-
-Total  $412.50
-Tracking  1Z999AA10123456784  [Copy]
+┌──────────────────────────────────┐
+│ 🔍 Name, order # or tracking #   │  ← stays pinned at top
+├──────────────────────────────────┤
+│ Dana Whitfield        ● Shipped  │
+│ #10482 · Dec 22          $148.50 │
+│ 2 desk lamps, 1 power strip    ⌄ │
+├──────────────────────────────────┤
+│ Marcus Oyelaran       ▲ On hold  │
+│ #10479 · Dec 21           $62.00 │
+│ Replacement filter, 3-pack     ⌄ │
+└──────────────────────────────────┘
 ```
 
-- **Top line:** the order number on the left, in bold, and the status on the right as a word, such as "Shipped" or "Delayed". Color can back the word up, but the word carries the meaning.
-- **Second line:** the customer name. A rep usually has the name or the order number from the caller, so these two come first. They are the two things they search by.
-- **Items:** one line of the short text, cut off with an ellipsis if it's long. Tapping the card opens the full text.
-- **Ship method and date placed:** one quiet line. They matter, but rarely.
-- **Total:** labeled, and right-aligned with the same decimals on every card.
-- **Tracking number:** labeled, on one line, never wrapped, with a Copy button. Reps will want to read it to the customer or paste it into a carrier site. The button should be about 44px tall so it's easy to hit.
-- **Missing values:** if there's no tracking number yet, show "— Not yet shipped" rather than a blank. That way the rep can tell "not shipped" from "the page didn't load."
+**Tapping a row** opens it in place:
 
-Every value keeps its label, and the cards appear in the same order as the table rows.
+```
+┌──────────────────────────────────┐
+│ Dana Whitfield        ● Shipped  │
+│ #10482 · Dec 22          $148.50 │
+│ 2 desk lamps, 1 power strip    ⌃ │
+│                                  │
+│ Ship method    Ground            │
+│ Tracking       1Z999AA101234     │
+│                84        [Copy]  │
+└──────────────────────────────────┘
+```
 
-## Add search above the list
+**The details**
 
-Scrolling a list of cards isn't a good way to find one order. Put a sticky search box above the list that matches order number, customer name, and tracking number. Under it, add a few filter chips for status, such as Delayed and Shipped. This will help the rep more than any layout choice.
+- **Line 1:** customer and status, the two things needed first: "am I looking at the right person, and where's their order?" Status is always a word, with shape and color as extra cues.
+- **Line 2:** order number, date and total, to tell apart several orders from the same customer.
+- **Line 3:** items, cut to one line. The expanded row shows the full text. Callers often describe what they bought rather than quote a number.
+- **Expanded:** ship method and the full tracking number, wrapped rather than cut off, with a Copy button. If you know the carrier, make the number a link to its tracking page.
+- **No tracking yet:** show "Not yet assigned", not a blank.
+- **Search:** matches partial customer names, order numbers with or without "#", and the last few characters of a tracking number. It should search all orders, not only those already loaded.
+- **Order:** newest first. A name search then puts the latest order at the top.
+- **No matches:** "No orders match 'Whitfeld'", with a button to clear the search.
+- **No sideways scrolling:** long names wrap, and body text stays around 16px.
 
-## Why not the other options
+**Building it:** switch to this layout below roughly 700px, then adjust to where your table actually starts to overflow. Use a list with a real button for each row's expand control, so screen readers get the same structure the eye does.
 
-- **Sideways scroll with a frozen first column:** this suits comparison tables. Here it hides tracking number and status, the two fields reps need most, off-screen to the right.
-- **Priority columns only:** this would work as a fallback. With 8 columns and nearly all of them useful on a call, though, you'd be hiding too much.
-- **Shrinking the table:** the numbers and tracking IDs would wrap or become unreadable.
-
-## Implementation notes
-
-- **Keep the real `<table>` for wide screens.** Render a separate list for narrow screens, with each order as an item that has a label/value `<dl>`. Switch between them at about 640px. This avoids the screen-reader problems you get when you restyle table cells into blocks.
-- **Show only one at a time.** Hide the other with `display: none` so the same data isn't read twice.
-- **Keep text at 14px or larger.** Use 16px for the order number and total.
-- **Dispatchers' view doesn't change.**
-
-I can sketch the HTML and CSS for the card layout if you'd like. If you point me at your order screen's code, I can build it directly.
+I've assumed reps mostly start from a name or order number. If they need to scan for something else, such as every held order, add status filter buttons under the search box. If you share the table's code, I can build this into it.

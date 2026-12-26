@@ -1,16 +1,5 @@
-Here are a few non-leading options, depending on what you want to learn:
+"How do you currently keep track of the warranties on your household appliances, if at all?"
 
-**Most direct replacement (spending behavior):**
-"How do you currently keep track of warranties for the things in your home, and what, if anything, do you spend on that?"
+The original assumes the person wants such an app and would pay monthly for it. This version asks what they actually do, and "if at all" makes "I don't" an easy answer.
 
-**If you want to probe willingness to pay without anchoring:**
-"Tell me about the last time you needed warranty information for an appliance. What did you do, and what did it cost you in time or money?"
-
-Follow up later, if needed: "What would a solution to that have been worth to you?"
-
-**Why the original leads:**
-- "An app that tracks…" presumes the solution and that they'd want it.
-- "How much would you pay" presumes they'd pay something, and hypothetical pricing answers tend to be unreliable.
-- "All your household appliances" assumes the problem is broad and shared.
-
-If you only want one line to drop in, I'd use the first. It's open, asks about real current behavior, and still surfaces whether money or effort is already going toward the problem.
+If you still need to learn about willingness to pay, you could follow up with: "Have you ever paid for anything to help with this? Tell me about it."

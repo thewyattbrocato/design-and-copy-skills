@@ -60,6 +60,7 @@ A free plan is a cost that must be earned back. Work it through:
 - Cost per free user per month, including support, hosting and any usage that costs you money.
 - Plausible conversion to paid. It is usually low; use the user's own estimate or label yours assumed.
 - Paid revenue from those converts against the free users' cost, per month.
+- Abuse and non-converter drag: a renewable monthly allowance attracts throwaway-email farming, rotated keys and permanent hobbyist load that compounds every month across cohorts. Where variable usage costs real money, bounded one-time expiring credits or a time-boxed trial cap exposure cleanly while still letting real buyers test the product.
 If the converts do not cover it, the free tier is a marketing budget; decide that on purpose, with a limit.
 
 Limits should stop the free plan covering what paid buyers value (volume, number of projects, team size) and should not remove the one thing that makes the product worth trying. A free plan that makes the entry paid plan pointless drains it. Free also fits when network effects dominate, since a thin network has no value, and when a pilot is the only way to prove the product.

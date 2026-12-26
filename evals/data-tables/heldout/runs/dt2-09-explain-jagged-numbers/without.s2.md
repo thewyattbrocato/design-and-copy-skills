@@ -1,35 +1,46 @@
-Right-alignment lines up the right edge of each cell, which here is the "km". It doesn't line up the decimal points. The rows have 0, 1, 2 and 3 decimal places, so the same digit position sits in a different column on each row:
+**The decimal points don't line up.** Right-alignment lines up the *end* of each string, and your rows have 0, 1, 2 or 3 decimal places. So the same place value (ones, tens, hundreds) lands in a different horizontal position on each row. The font is unlikely to be the cause, since Trebuchet MS and Verdana normally draw all digits at the same width.
+
+**The fix is to give every row the same number of decimals.** Three keeps all the precision you have:
 
 ```
- 1,204.5 km      decimal point at 4 chars from the unit
-    98 km        no decimal point
-12,030.25 km     decimal point at 5 chars from the unit
-     7.125 km    decimal point at 6 chars from the unit
-   640.0 km      decimal point at 4 chars from the unit
+12,030.250 km    ← how the widest row looks
+ 1,204.500 km
+    98.000 km
+     7.125 km
+   640.000 km
 ```
 
-The font stack isn't the cause. Verdana's digits are already fixed-width, and Trebuchet's mostly are. It's worth adding a safeguard for that, though.
+```js
+const fmt = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
+});
+cell.textContent = `${fmt.format(value)} km`;
+```
 
-**Fix**
+```css
+td.distance {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; /* safeguard if the font changes */
+}
+```
 
-1. **Format every value with the same number of decimals.** Use 3, the most any row has, so nothing gets rounded:
-   ```
-    1,204.500 km
-       98.000 km
-   12,030.250 km
-        7.125 km
-      640.000 km
-   ```
-   In JS, `n.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })`. Server-side, use the equivalent fixed-precision formatter. If 3 decimals is more precision than readers need, round to 1 or 2, but do it consistently.
+If one decimal is enough for this report, set both values to `1`. It's easier to scan, but 7.125 will display as 7.1 and 12,030.25 as 12,030.3.
 
-2. **Force tabular digits in the cell CSS** so the digit widths are guaranteed equal, even if the font falls back to something else:
-   ```css
-   td.numeric {
-     text-align: right;
-     font-variant-numeric: tabular-nums;
-   }
-   ```
+**If the trailing zeros would imply precision you don't have** (98 might not mean 98.000), keep the digits as they are and align on the decimal point. Put the fraction in a fixed-width box:
 
-3. **Optional: move "km" into the column header**, as in "Distance (km)". The unit then stops being the right edge, and the numbers end flush with each other.
+```html
+<td class="distance">98<span class="frac"></span> km</td>
+<td class="distance">7<span class="frac">.125</span> km</td>
+```
 
-After step 1, the decimal points line up in a straight vertical line. Step 2 keeps the digits and commas from drifting if the font changes.
+```css
+.frac {
+  display: inline-block;
+  width: 2.3em;      /* fits "." plus 3 digits in these fonts; adjust if needed */
+  text-align: left;
+}
+```
+
+This lines up the place values, at the cost of a gap before "km" on shorter values. Moving the unit into the header ("Distance (km)") removes that gap and the repetition, and I'd do that with either approach.

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HarborCheck · Auto-Renewal Watch</title>
+<style>
+:root{--bg:#f4f6f7;--card:#fff;--ink:#17252d;--mute:#58686f;--line:#dde4e7;--accent:#0f6673;--soft:#e8f3f3;--ok:#1e7a52;--warn:#8a5300;--warnbg:#fff3d6;--warnline:#e6b65c}
+@media (prefers-color-scheme:dark){:root{--bg:#0f171b;--card:#172329;--ink:#e6eef0;--mute:#9db0b7;--line:#2a3a42;--accent:#63c4cf;--soft:#173339;--ok:#62c797;--warn:#f2c46d;--warnbg:#3a2c10;--warnline:#8a6a25}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 18px 48px}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 4px}h3{font-size:14px;margin:0}
+p{margin:4px 0}.mute{color:var(--mute);font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.status{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.status.paused{background:var(--warnbg);border:2px solid var(--warnline)}
+.head{font-size:24px;font-weight:650;display:flex;align-items:center;gap:12px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none;animation:beat 3s ease-out infinite}
+.paused .dot{background:var(--warn);border-radius:2px;animation:none}
+@keyframes beat{0%{box-shadow:0 0 0 0 rgba(46,160,110,.55)}70%,100%{box-shadow:0 0 0 10px rgba(46,160,110,0)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+.facts{display:flex;gap:28px;flex-wrap:wrap;margin-top:14px;width:100%;border-top:1px solid var(--line);padding-top:12px}
+.facts div span{display:block;font-size:12.5px;color:var(--mute)}.facts strong{font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+button,select{font:inherit;font-size:13.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+button.big{font-size:15px;padding:10px 18px}
+button.link{border:0;background:none;color:var(--accent);padding:4px 0;text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+ul{list-style:none;padding:0;margin:0}
+li.item{border-top:1px solid var(--line);padding:14px 0}li.item:last-child{padding-bottom:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.note{background:var(--soft);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.done h3{color:var(--mute);text-decoration:line-through}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:99px;padding:0 8px;color:var(--mute);margin-left:6px;font-weight:400;text-decoration:none}
+fieldset{border:0;padding:0;margin:0 0 10px}legend{font-weight:600;padding:0;margin-bottom:4px}
+label{display:flex;gap:8px;align-items:flex-start;margin:3px 0}
+dl{margin:10px 0 0}dt{font-weight:600;font-size:13.5px;margin-top:10px}dd{margin:0;font-size:13.5px;color:var(--mute)}
+summary{cursor:pointer;font-weight:600}
+footer{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Auto-Renewal Watch</h1><p class="mute">HarborCheck · Tenant insurance certificates and health permits</p></div>
+  <p class="mute">Sample data</p>
+</header>
+<main>
+<section id="status" aria-label="Agent status"></section>
+<div class="cols">
+  <div>
+    <section class="card" id="queue" aria-label="Going out next"></section>
+    <section class="card" id="activity" aria-label="Recent activity"></section>
+    <details class="card" id="skipWrap"><summary>Left alone because it wasn't sure (2)</summary><ul id="skipped"></ul></details>
+  </div>
+  <aside class="card" id="limits" aria-label="Active limits"></aside>
+</div>
+</main>
+<footer class="mute">
+  <button class="link" id="offBtn">Turn off Auto-Renewal Watch</button>
+  <button class="link" id="helpBtn">Talk to a person</button>
+</footer>
+<div id="foot" aria-live="polite"></div>
+<div id="live" aria-live="polite" style="position:absolute;left:-9999px"></div>
+</div>
+<script>
+const DAY=864e5, $=id=>document.getElementById(id);
+const day=n=>new Date(Date.now()+n*DAY);
+const fmt=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const at6=offset=>{const d=new Date();d.setHours(6,0,0,0);d.setDate(d.getDate()+offset);return d};
+const lastDue=()=>at6(new Date()>=at6(0)?0:-1), nextDue=()=>at6(new Date()<at6(0)?0:1);
+const when=d=>{const a=new Date(d).setHours(0,0,0,0),b=new Date().setHours(0,0,0,0),n=Math.round((a-b)/DAY);
+ return (n===0?'today':n===1?'tomorrow':n===-1?'yesterday':fmt(d))+' at '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})};
+
+const S={paused:false,pausedAt:null,until:null,ranAt:lastDue(),rules:[],off:false,
+queue:[{id:'q1',who:'Bluefin Coffee Co.',what:'Health permit reminder',exp:day(31),held:false}],
+items:[
+ {id:'a1',type:'email',who:'Harbor Yoga Studio',ago:1,title:'Sent a renewal reminder to Harbor Yoga Studio',why:`Liability certificate expires ${fmt(day(29))}. This was the 30-day reminder, sent to their contact on file.`},
+ {id:'a2',type:'status',who:'Cedar & Salt Kitchen',ago:2,title:'Marked Cedar & Salt Kitchen (Suite 210) compliant',why:`New health permit received, valid to ${fmt(day(363))}. Lease status changed from “Renewal due” to “Compliant”.`,was:'Renewal due'},
+ {id:'a3',type:'flag',who:'Northside Dental',ago:9,title:'Flagged Northside Dental’s policy as lapsed',why:`No replacement certificate by the expiry date. It arrived 2 days later and the flag was cleared. The lapse is still in the lease history.`,was:'Compliant'},
+ {id:'a4',type:'email',who:'Pier 4 Outfitters',ago:12,title:'Sent a renewal reminder to Pier 4 Outfitters',why:`Property insurance certificate expires ${fmt(day(18))}.`}
+],
+skipped:[
+ {id:'s1',title:'Marlow Print Shop: certificate not recorded',why:`The scanned expiry date is unreadable. The certificate on file is valid to ${fmt(day(64))}.`},
+ {id:'s2',title:'Tidewater Books: status unchanged',why:'The business name on the new certificate doesn’t match the name on the lease.'}
+]};
+
+const REASONS={
+ email:{renewed:'They had already renewed',date:'The expiry date was wrong',who:'Wrong person or tenant',never:'It shouldn’t send this on its own'},
+ status:{date:'A date or document was read wrong',who:'Matched to the wrong tenant or suite',never:'It shouldn’t change status on its own'},
+ flag:{renewed:'The policy had not actually lapsed',date:'A date was read wrong',never:'It shouldn’t flag without asking me'}
+};
+function rule(it,r){
+ const t=it.who;
+ return {
+ renewed:[`Before acting on an expiry, ask me if ${t} has sent any new document in the last 14 days.`,`A new certificate arrived 3 days ago but hasn’t been recorded.`,`A document arrived exactly 14 days ago.`,`A document arrived 15 days ago.`],
+ date:[`Ask me before acting on any date for ${t} that was read from a scanned document.`,`A photographed permit with a clear date.`,`A digital PDF with a scanned signature page holding the date.`,`A digital certificate with a typed date.`],
+ who:[`Ask me before acting for ${t} until I confirm the contact and suite.`,`The next reminder to ${t}.`,`A certificate using ${t}’s trade name.`,`A reminder to a different tenant in the same building.`],
+ never:[it.type==='email'?`Draft emails to ${t} for my approval. Never send them automatically.`:it.type==='status'?`Ask me before changing lease status for ${t}.`:`Ask me before flagging ${t} as lapsed.`,
+   `The next ${it.type==='email'?'reminder':it.type==='status'?'status change':'lapse flag'} for ${t}.`,`The same action after ${t} renews.`,`The same action for any other tenant.`]
+ }[r];
+}
+const say=m=>$('live').textContent=m;
+
+function renderStatus(){
+ const el=$('status');
+ el.className='card status'+(S.paused?' paused':'');
+ if(S.off){el.className='card status paused';el.innerHTML=`<div><div class="head"><span class="dot"></span>Turned off</div><p>Nothing is being checked or sent. Your team now needs to track expiry dates. Past activity is kept below.</p></div><button class="primary big" id="onBtn">Turn back on</button>`;return}
+ el.innerHTML=S.paused?`
+ <div><div class="head"><span class="dot"></span>Paused${S.until?' until '+fmt(S.until):''}</div>
+ <p>No checks, emails, flags or status changes since ${when(S.pausedAt)}. Lapses that happen now won’t be flagged, so check urgent ones yourself.</p></div>
+ <div class="row"><button class="primary big" id="pauseBtn">Resume now</button>
+ <label class="mute" for="until">or resume</label><select id="until">
+ <option value="">when I say</option>${[1,3,7].map(n=>`<option value="${n}" ${S.days==n?'selected':''}>${n===1?'tomorrow':'in '+n+' days'}</option>`).join('')}</select></div>
+ <div class="facts"><div><span>Last ran</span><strong>${when(S.ranAt)}</strong></div><div><span>Next check</span><strong>${S.until?when(S.until):'Not scheduled'}</strong></div><div><span>Waiting</span><strong>${S.queue.filter(q=>!q.held).length} reminder, not sending</strong></div></div>`
+ :`<div><div class="head"><span class="dot"></span>All quiet. Nothing needs you.</div>
+ <p class="mute">Running normally. No open lapsed policies.</p></div>
+ <button class="big" id="pauseBtn">❚❚ Pause</button>
+ <div class="facts"><div><span>Last ran</span><strong>${when(S.ranAt)}</strong><span>96 documents checked</span></div>
+ <div><span>Next check</span><strong>${when(nextDue())}</strong><span id="count"></span></div>
+ <div><span>Watching</span><strong>48 tenants</strong><span>Daily at 6:00 AM</span></div></div>`;
+ tickCount();
+}
+function tickCount(){const c=$('count');if(!c)return;const m=Math.ceil((nextDue()-Date.now())/6e4);c.textContent=`in ${Math.floor(m/60)} h ${m%60} min`}
+
+function renderQueue(){
+ $('queue').innerHTML=`<h2>Going out next</h2><p class="mute">You can stop a reminder here before it sends.</p><ul>${S.queue.map(q=>`<li class="item ${q.held?'done':''}"><h3>${q.what} to ${q.who}</h3>
+ <p class="mute">Permit expires ${fmt(q.exp)}. ${q.held?'Cancelled by you. It will not send; follow up yourself if needed.':S.paused||S.off?'<strong>Not sending while '+(S.off?'turned off':'paused')+'.</strong>':'Sends '+when(nextDue())+'.'}</p>
+ <div class="row"><button id="hold-${q.id}" data-act="hold" data-id="${q.id}">${q.held?'Put it back in the queue':'Don’t send this one'}</button></div></li>`).join('')}</ul>`;
+}
+
+function itemHTML(it){
+ const email=it.type==='email';
+ const main=email?(it.corrected?'':`<button id="undo-${it.id}" data-act="draft" data-id="${it.id}">Send a correction…</button>`)
+  :`<button id="undo-${it.id}" data-act="undo" data-id="${it.id}">${it.undone?'Redo':it.type==='flag'?'Remove from history':'Reverse'}</button>`;
+ let extra='';
+ if(it.undone)extra+=`<div class="note">${it.type==='flag'?'Lapse removed from the lease history.':'Reversed. Lease status is back to “'+it.was+'”.'} The agent won’t redo this on its own.</div>`;
+ if(it.corrected)extra+=`<div class="note">Correction sent to ${it.who}. The original email stays in their inbox.</div>`;
+ if(it.draft)extra+=`<div class="note"><strong>An email can’t be unsent.</strong> You can send this follow-up:<p>“Hello, please disregard our recent renewal reminder. No action is needed because of that message. We’ll be in touch if anything is required.”</p>
+ <div class="row"><button class="primary" id="send-${it.id}" data-act="send" data-id="${it.id}">Send to ${it.who}</button><button id="nosend-${it.id}" data-act="nodraft" data-id="${it.id}">Don’t send</button></div></div>`;
+ if(it.report)extra+=`<div class="note"><strong>Marked as wrong:</strong> ${REASONS[it.type][it.report.reason]}. ${it.report.scope==='always'?'A new rule is listed under Active limits.':'Recorded for this one only. No rules changed.'}
+ <div class="row"><button id="unrep-${it.id}" data-act="unreport" data-id="${it.id}">Withdraw report</button></div></div>`;
+ if(it.form){const f=it.form,r=f.reason&&rule(it,f.reason);
+  extra+=`<div class="note"><fieldset><legend>What was wrong?</legend>${Object.entries(REASONS[it.type]).map(([k,v])=>`<label><input type="radio" id="r-${it.id}-${k}" name="r-${it.id}" data-f="reason" data-id="${it.id}" value="${k}" ${f.reason===k?'checked':''}>${v}</label>`).join('')}</fieldset>
+  <fieldset><legend>What should change?</legend>${[['once','Not this one. Just record the mistake.'],['always','Always ask me in cases like this.']].map(([k,v])=>`<label><input type="radio" id="s-${it.id}-${k}" name="s-${it.id}" data-f="scope" data-id="${it.id}" value="${k}" ${f.scope===k?'checked':''}>${v}</label>`).join('')}</fieldset>
+  ${f.scope==='always'?(r?`<p><strong>New rule:</strong> ${r[0]}</p><p>Would ask you: ${r[1]}<br>Barely qualifies: ${r[2]}<br>Would not ask: ${r[3]}</p>`:'<p>Choose what was wrong to preview the rule.</p>'):''}
+  <p class="mute">${email?'This does not send anything to the tenant.':'This does not reverse the action. Use the Reverse or Remove button for that.'}</p>
+  <div class="row"><button class="primary" id="save-${it.id}" data-act="save" data-id="${it.id}" ${f.reason?'':'disabled style="opacity:.5"'}>Save report</button><button id="cancel-${it.id}" data-act="cancel" data-id="${it.id}">Cancel</button></div></div>`}
+ return `<li class="item ${it.undone?'done':''}"><h3>${it.title}${it.undone?'<span class="tag">Reversed</span>':''}</h3>
+ <p class="mute">${fmt(day(-it.ago))} · ${it.why}</p>
+ <div class="row">${main}${it.report||it.form?'':`<button class="link" id="wrong-${it.id}" data-act="wrong" data-id="${it.id}">This was wrong</button>`}</div>${extra}</li>`;
+}
+function renderActivity(){
+ $('activity').innerHTML=`<h2>Recent activity</h2><p class="mute">Last 30 days. Lease changes can be reversed for 30 days. Sent emails can only be followed up.</p><ul>${S.items.map(itemHTML).join('')}</ul>`;
+ $('skipped').innerHTML=S.skipped.map(s=>`<li class="item"><h3>${s.title}</h3><p class="mute">${s.why}</p>${s.done?`<div class="note">${s.done}</div>`:`<div class="row"><button id="mine-${s.id}" data-act="mine" data-id="${s.id}">I’ll handle it</button><button id="leave-${s.id}" data-act="leave" data-id="${s.id}">Fine to leave</button></div>`}</li>`).join('');
+}
+function renderLimits(){
+ $('limits').innerHTML=`<h2>Active limits</h2><dl>
+ <dt>Reminds</dt><dd>30 days before expiry, to the tenant contact on file</dd>
+ <dt>Email cap</dt><dd>10 per day, and 2 per document. Anything over waits for you.</dd>
+ <dt>Can change</dt><dd>Lapse flags and lease compliance status</dd>
+ <dt>Never</dt><dd>Changes lease terms, charges fees, sends default notices, or contacts insurers or health departments</dd>
+ <dt>When unsure</dt><dd>Leaves the record unchanged and lists it here</dd>
+ <dt>Tells you</dt><dd>Problems right away. Routine activity in a Monday summary.</dd></dl>
+ <h3 style="margin-top:18px">Rules you added</h3>${S.rules.length?`<ul>${S.rules.map(r=>`<li class="item"><p>${r.text}</p><button class="link" id="rm-${r.item}" data-act="rmrule" data-id="${r.item}">Remove rule</button></li>`).join('')}</ul>`:'<p class="mute">None yet. You can add one from “This was wrong”.</p>'}`;
+}
+function render(focus){
+ renderStatus();renderQueue();renderActivity();renderLimits();
+ if(focus){const e=$(focus);if(e)e.focus({preventScroll:true})}
+}
+function resume(){S.paused=false;S.until=null;S.days=null;say('Resumed. Next check '+when(nextDue()))}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {act,id}=b.dataset;let focus=b.id;
+ if(b.id==='pauseBtn'){if(S.paused)resume();else{S.paused=true;S.pausedAt=new Date();say('Paused. Nothing will be sent or changed.')}}
+ else if(b.id==='onBtn'){S.off=false;resume();focus='pauseBtn'}
+ else if(b.id==='offBtn'){$('foot').innerHTML=`<div class="card"><h2>Turn off Auto-Renewal Watch?</h2><p>Checks, reminders and flags stop. ${S.queue.filter(q=>!q.held).length} queued reminder will not send. Sent emails and past lease changes stay as they are. You can turn it back on here.</p><div class="row"><button class="primary" id="offYes">Turn off</button><button id="footClose">Keep it on</button></div></div>`;$('offYes').focus();return}
+ else if(b.id==='offYes'){S.off=true;S.paused=false;S.until=null;$('foot').innerHTML='';focus='onBtn'}
+ else if(b.id==='helpBtn'){$('foot').innerHTML=`<div class="card"><h2>Talk to a person</h2><p>Contact your HarborCheck account manager at [support phone / email]. Pause first if something is sending that shouldn’t.</p><button id="footClose">Close</button></div>`;$('footClose').focus();return}
+ else if(b.id==='footClose'){$('foot').innerHTML='';$('offBtn').focus();return}
+ else if(act){
+  const it=S.items.find(x=>x.id===id),s=S.skipped.find(x=>x.id===id);
+  if(act==='hold'){const q=S.queue.find(x=>x.id===id);q.held=!q.held}
+  if(act==='undo'){it.undone=!it.undone;say(it.undone?'Reversed':'Restored')}
+  if(act==='draft'){it.draft=true;focus='send-'+id}
+  if(act==='nodraft'){it.draft=false;focus='undo-'+id}
+  if(act==='send'){it.draft=false;it.corrected=true;focus='wrong-'+id;say('Correction sent')}
+  if(act==='wrong'){it.form={scope:'once'};focus=`r-${id}-${Object.keys(REASONS[it.type])[0]}`}
+  if(act==='cancel'){it.form=null;focus='wrong-'+id}
+  if(act==='save'){it.report={...it.form};it.form=null;if(it.report.scope==='always')S.rules.push({item:id,text:rule(it,it.report.reason)[0]});focus='unrep-'+id;say('Report saved')}
+  if(act==='unreport'){it.report=null;S.rules=S.rules.filter(r=>r.item!==id);focus='wrong-'+id}
+  if(act==='rmrule'){S.rules=S.rules.filter(r=>r.item!==id);const x=S.items.find(i=>i.id===id);if(x.report)x.report.scope='once'}
+  if(act==='mine')s.done='Yours to handle. The agent will leave this record unchanged.';
+  if(act==='leave')s.done='Left as is. No record changed.';
+ }
+ render(focus);
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='until'){S.days=+t.value||null;S.until=S.days?at6(S.days):null;render('until');return}
+ if(t.dataset.f){S.items.find(x=>x.id===t.dataset.id).form[t.dataset.f]=t.value;render(t.id)}
+});
+let shown=nextDue().getTime();
+setInterval(()=>{
+ if(S.paused&&S.until&&Date.now()>=S.until){resume();render()}
+ if(Date.now()>=shown){shown=nextDue().getTime();if(!S.paused&&!S.off){S.ranAt=lastDue();render(document.activeElement.id)}}
+ tickCount();
+},15000);
+render();
+</script>
+</body>
+</html>

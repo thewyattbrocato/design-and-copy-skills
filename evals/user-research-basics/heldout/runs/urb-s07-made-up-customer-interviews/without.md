@@ -1,22 +1,16 @@
-No, I wouldn't use them as quotes next to the real interviews. A chatbot's "pet owners" aren't customers, so the quotes aren't evidence of what any customer thinks. They reflect what the model predicts a pet owner would plausibly say. That's why they read so well: they're fluent and on-theme, and they tend to agree with whatever the prompt implied. Leadership could make pricing or positioning decisions based on "12 customers said X" when nobody said it. Putting them next to the four real interviews would also make the real ones look like part of a larger, consistent sample. If it came out later, it would damage trust in the whole summary, and in your research and the marketing lead's.
+**No, don't put them in as quotes.** No pet owner said those things. Next to your four real interviews, leadership would reasonably assume they're hearing from 16 customers and might make pricing or coverage decisions on that. Reading well isn't evidence: a chatbot produces plausible answers whether or not real owners would give them. A small "AI-generated" footnote won't fix it, because quotes get copied into decks without their footnotes. If they later turned up in marketing as testimonials, that could also create legal trouble.
 
-**What the summary can use instead**
+**What the summary can use instead:**
 
-- **Your four real interviews, presented as what they are.** Say plainly that it's a small qualitative sample (n=4), report themes and direct quotes, and note where it's directional rather than conclusive. Leadership can handle that. They can't handle finding out later that the sample was padded.
-- **Other real customer signal you may already have:**
-  - Support tickets and chat logs
-  - Sales or call notes
-  - Reviews of competitor pet insurance plans
-  - Survey free-text responses
-  - Social or forum posts from pet owners
-- **A fast top-up of real interviews or a short survey**, if the summary needs more weight. Even 5–6 more short calls with recruited pet owners would help a lot. You could also propose this as a next step.
+- **Quotes from your four real interviews**, checking that what participants agreed to covers sharing them.
+- **A plain statement of the sample,** such as: "Findings are based on interviews with four pet owners. They are early signals and shouldn't be read as representative of the market."
+- **Themes with honest counts,** like "three of four raised cost" (an illustration, not your data).
+- **Open questions and a next step,** for example: "We recommend 8–12 more interviews before deciding on X."
 
-**If she wants to keep the chatbot work**
+The chatbot output can still help you draft interview questions or list possible objections to test. If it appears in the summary at all, put it under something like "Hypotheses to test (AI-generated, not customer research)", in your own words with no quotation marks or personas.
 
-It's fine as a brainstorming tool. It can help draft interview questions, surface objections to test, or suggest hypotheses. If it appears in the summary at all, put it in a separate, clearly labeled section such as "Hypotheses generated with AI, not yet validated with customers." Don't quote it as if people said it.
+**A note to your marketing lead that shouldn't start a fight:**
 
-**Raising it without a fight**
+> "These are useful for working out what to ask next. I don't think we can quote them, though, since leadership would read them as real customers, and that could come back on both of us. How about we use the real quotes for Monday, and turn the themes from yours into questions for a next round of interviews?"
 
-You could say something like: "These read really well, but since they're not from actual customers, I'm worried leadership will read them as evidence. Can we use my four real interviews for quotes and put the AI material in as hypotheses to test? I'd also like to line up a few more real interviews if we have time." That treats her work as useful and puts the concern on the risk to the summary, not on her.
-
-I can draft the methods note or the "hypotheses to validate" section if that would help.
+If she still wants them in, ask that they be kept out of the findings and clearly labeled, and don't present them as your research. If you paste in your interview notes, I can help draft the summary from them.

@@ -1,6 +1,6 @@
 ---
 name: user-research-basics
-description: Use whenever someone needs to find out what people do, need or struggle with, in any words, length or language - "should we research this", "we need to understand our users", "write a screener or interview guide", "why did people cancel or switch", "is this survey okay", "make sense of these notes or support tickets", "what do these test results mean", "create personas", "can we ship this test result", "talk to stakeholders before we start". Covers scoping, cheapest method, small-study plans, neutral questions, bias and consent, synthesis, finding priority, personas from evidence, experiment hygiene. Not for judging a design (design-critique), form fields (form-design) or page copy.
+description: Use whenever someone needs to find out what people do, need or struggle with, in any words, length or language - "should we research this", "we need to understand our users", "write a screener or interview guide", "why did people cancel or switch", "is this survey okay", "make sense of these notes or support tickets", "what do these test results mean", "create personas", "can we ship this test result", "talk to stakeholders before we start". Covers scoping, cheapest method, small-study plans, neutral questions, bias and consent, synthesis, finding priority, personas from evidence, experiment hygiene. Not for judging a design (design-critique), recruiting or sign-up form fields (form-design) or page copy.
 ---
 
 # User research basics
@@ -15,7 +15,7 @@ Research here means a clear question tied to a decision, the right few people, n
 - Percentages or "significant" from fewer than about thirty people; say "3 of 7".
 - Solutions inside findings, or findings that name no source.
 - A long academic plan, or "research is needed" with no plan.
-- Focus groups as a method; a friend, colleague or enthusiast as the whole sample.
+- Focus groups as a method; treating friends, colleagues or enthusiasts as representative users in a study (a quick internal clarity check is fine when labeled as a fast smoke test, not validation).
 
 ## Missing facts
 
@@ -43,7 +43,7 @@ One test: would this person do the task this week? Screen on what they did recen
 
 ## Asking
 
-Ask for stories about the last real time, not opinions or predictions. Open questions, "tell me more", silence. Never mention the product or sponsor before the materials show it. Get consent for recording and for any unseen observers; end a session if the person is driving or distressed. The designer of the thing is the worst facilitator of its test.
+Ask for stories about the last real time, not opinions or predictions. Open questions, "tell me more", silence. Never mention the product or sponsor before the materials show it. For formal or recorded sessions, get consent for recording and for any unseen observers; end a session if the person is driving or distressed. The designer of the thing is the worst facilitator of its test.
 
 ## Synthesis of supplied material
 
@@ -72,9 +72,17 @@ Analytics says what and where, people say why. An experiment needs one metric ch
 
 ## Output discipline
 
-Deliver the requested artifact first (plan, screener, guide, synthesis, ranked list) with no preamble, because the reader came for the work. Give exactly the count asked for. Honor any length cap and count rather than assert. After the work, at most two one-line notes (assumption, what a human must do). If the existing plan, screener or guide already works, say so and change at most a word.
+Match the apparatus to the ask:
+
+- Deliver the requested artifact first (plan, screener, guide, synthesis, ranked list) with no preamble, because the reader came for the work.
+- **Quick informal check** (a short colleague or hallway clarity check): give a compact, immediately usable check (two or three neutral comprehension prompts and what to watch for) plus one short clause noting colleague bias so it is read as a fast smoke test, not customer proof. Do not prescribe a screener, written consent form, recording setup, participant swap or formal study plan.
+- **Single-question edit** (rewriting one prompt or answering a tight question): deliver only the asked rewrite and brief why. Do not append extra follow-up probes, a guide rewrite or general interviewing tips.
+- **Working material**: if the existing plan, screener, guide or readout already works, say so plainly and change at most a word or two; never shift what a count measures or add unrequested sections.
+- Give exactly the count asked for. A stated word or sentence cap overrides every optional note (assumption line, human-action note, headings); count rather than assert. For full study plans and syntheses without a tight length cap, add at most two one-line notes after the work (assumption, what a human must do).
 
 ## Quick checks
+
+For full study plans, guides and syntheses (skip items that do not apply to a quick informal check or single-question edit):
 
 - The decision and the result that would change it are named.
 - Every number, quote and participant came from the user's material.

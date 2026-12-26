@@ -1,24 +1,49 @@
-On a narrow screen (roughly under 640px), I'd turn each table row into a stacked card. There'd be no sideways scrolling and no column headers. Big monitors keep the current table.
+On a narrow screen, replace the table with a **searchable list of cards, one per order**, with no sideways scrolling. A rep on a call needs to find the order, then answer "where is it?"
 
-**Top of the screen**
-- A sticky search box that matches order number, customer name, and tracking number. This is how a rep finds an order mid-call.
-- Under it, a row of status chips (All, Processing, Shipped, Delivered, and so on) that can scroll sideways, since a short chip row is a normal swipe pattern.
-- Newest orders come first.
+**Top of screen (stays put while scrolling)**
 
-**Each card, top to bottom**
-1. **Order number** in bold on the left, and the **status** as a colored badge on the right. These are the two things a rep scans for first.
-2. **Customer name** on its own line, in slightly larger text, because it's what they're matching against the caller.
-3. **Items text**, clamped to two lines with an ellipsis.
-4. A single muted line with the secondary facts: `Oct 12 · $84.20 · Ground`. That covers date placed, total, and ship method.
-5. **Tracking number** at the bottom in a monospace font, with a copy button. Tapping the number opens the carrier's tracking page. Reps often need to read it out or paste it into a message. If the order hasn't shipped, it shows "Not shipped yet" in gray rather than a blank.
+A search box labeled "Customer, order # or tracking #", matching partial entries. Newest orders come first.
 
-**Details**
-- Every field from the table is on the card, so nothing is lost. You may not need a detail view, but if you add one, tapping a card could open the full item list.
-- Cards are separated by spacing or a divider, with at least 44px touch targets for the badge, copy button, and tracking link.
-- Long lists use "Load more" or infinite scroll, not tiny pagination controls.
+**Each card, collapsed**
 
-**Implementation**
-- Switch at a breakpoint of about 640px with a CSS media query.
-- You can restyle the existing rows with `display: block` or grid and put each cell's label in a `data-label` attribute. Or render a separate card component on mobile. The second approach is cleaner if the card order differs from the column order, which it does here.
+```
+┌─────────────────────────────────────┐
+│ Acme Hardware             [Shipped] │
+│ #10482 · Dec 22                     │
+│ 3 × hinge set, 1 × door closer…     │
+└─────────────────────────────────────┘
+```
 
-If you tell me the stack (React, plain HTML, and so on), I can write it.
+- **Customer** is the largest text, because it's usually what the caller gives first. It wraps rather than truncating.
+- **Status** sits top right as a word in a colored badge, so color isn't the only cue.
+- **Order number and date placed** tell apart several orders from the same customer.
+- **Items** get one line, cut off with "…". This helps with "the one with the door closers".
+
+**Tap a card and it expands in place**
+
+```
+┌─────────────────────────────────────┐
+│ Acme Hardware             [Shipped] │
+│ #10482 · Dec 22                     │
+│ 3 × hinge set, 1 × door closer,     │
+│ 2 × strike plate                    │
+│                                     │
+│ Ship method   Ground                │
+│ Tracking      1Z999AA1…    [Copy]   │
+│ Total         $214.50               │
+└─────────────────────────────────────┘
+```
+
+- The full items text shows.
+- Tracking number appears in full (shortened only in my sketch), with a Copy button. If you know the carrier, link it to their tracking page.
+- If there's no tracking yet, say "No tracking number yet" instead of leaving a blank, so the rep knows it isn't a loading problem.
+
+**Behavior that matters on a call**
+
+- Going to another app and back keeps the search and the open card.
+- No match shows "No orders match 'acmee'" with a button to clear the search.
+- Search covers all orders, not just the ones already loaded on the phone.
+
+**Wide screens** keep the current table, so dispatchers see no change. Switch to cards at the width where the table would start scrolling sideways, rather than by device type.
+
+I've assumed reps mostly look up by customer name or order number. If they usually start from something else, such as "everything that hasn't shipped", add status filter buttons under the search box. Watching a rep take a couple of calls would settle that.

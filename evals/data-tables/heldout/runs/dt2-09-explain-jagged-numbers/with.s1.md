@@ -1,27 +1,41 @@
-**Cause:** right-alignment only lines up the right edge of each string. Your rows have 1, 0, 2, 3 and 1 decimal places, and the " km" is attached to each one. So the decimal points land in different places and the digits don't stack by place value. The values are correct, but the eye can't compare them.
+**Right-alignment lines up the last character of each number, but your rows have different numbers of decimal places** (0, 0, 2, 3 and 1). The decimal points, and so the ones, tens and hundreds, land in different positions. You need to align on the decimal point instead.
 
-**Fix:** three changes.
+Give the fractional part of every cell the same fixed width, including cells that have no fraction:
 
-1. **Use the same number of decimals in every row of the column.** This is the main fix. Once every value has the same decimals, right-aligning also aligns the decimal points.
-2. **Move the unit into the header**, "Distance (km)", and leave the cells as bare numbers. Otherwise " km" sits after the number and is part of what you're trying to align.
-3. **Turn on tabular figures** so every digit has the same width:
+```html
+<th scope="col" class="num">Distance (km)</th>
+
+<td class="num">1,204<span class="frac">.5</span></td>
+<td class="num">98<span class="frac"></span></td>
+<td class="num">12,030<span class="frac">.25</span></td>
+<td class="num">7<span class="frac">.125</span></td>
+<td class="num">640<span class="frac">.0</span></td>
+```
 
 ```css
-td.num, th.num {
+.num {
   text-align: right;
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.frac {
+  display: inline-block;
+  width: 4ch;          /* room for the point and 3 digits */
+  text-align: left;
 }
 ```
 
-Put the `num` class on the header cell too, so the header lines up with its data.
+The column will then read like this:
 
-Don't blame the font stack. Trebuchet MS and Verdana normally have fixed-width digits already. The `tabular-nums` rule is cheap insurance, and it guarantees the behavior if the stack falls through to `sans-serif`.
+```
+ 1,204.5  
+    98    
+12,030.25 
+     7.125
+   640.0  
+```
 
-**Choosing the decimals:**
-
-| Option | When to use | Result |
-|---|---|---|
-| 1 decimal | Distance only needs to be comparable. | 1,204.5 / 98.0 / 12,030.3 / 7.1 / 640.0 |
-| 3 decimals | You must keep every value exact. | 1,204.500 / 98.000 / 12,030.250 / 7.125 / 640.000 |
-
-The 1-decimal option rounds 12,030.25 and 7.125, so it changes what's displayed. If anyone needs to reconcile these against source data, use 3 decimals. Format with `toFixed(n)`, or with `Intl.NumberFormat` and `minimumFractionDigits` set equal to `maximumFractionDigits`. That keeps the thousands separators and forces the same decimals in every row.
+- **Precision:** this keeps each value exactly as recorded. If the differences in decimals are only a formatting accident, and one decimal place is enough for your readers, rounding every value to it is simpler: `1,204.5`, `98.0`, `12,030.3`, `7.1`, `640.0`. Don't pad everything to three places, since that claims precision you may not have.
+- **Unit:** I moved "km" into the header so it isn't repeated in every row. The header stays right-aligned with the numbers.
+- **Font:** I don't think your font stack is the cause, as Trebuchet MS and Verdana digits are normally equal-width already. `tabular-nums` only has an effect if the font that actually renders supports it.
+- **Longer fractions:** if a value can have more than three decimals, increase the `4ch`.

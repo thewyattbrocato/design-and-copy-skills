@@ -1,19 +1,20 @@
-**Rebooking after a cancelled physio appointment: what we heard**
-8 interviews with front-desk staff at 8 independent clinics, October
+**Rebooking after cancelled physio appointments**
+8 interviews, front-desk staff at 8 independent clinics, Oct
 
-**What matters most**
-1. **Rebooking is manual.** 7 of 8 rebook cancelled patients by phone, from memory or a sticky note. Only 1 clinic uses our app's waitlist.
-2. **Staff don't trust the app's open slots.** 6 of 8 said therapists block time on paper, which the app can't see. "If I offer a slot and it's gone, I look like an idiot."
-3. **Same-day cancellations cost the most, and no one can fill them quickly.** 5 of 8.
+**Suggested next steps**
+1. Fix slot accuracy (finding 2) before building auto-fill for late cancellations, or staff won't use it.
+2. Ask 2–3 clinics to try a simple same-day text offer by hand for two weeks, and count slots filled.
 
-**What we're less sure about**
-- Two clinics said patients would happily get a text offering a slot. We didn't ask the other six.
-- All 8 clinics have 3 or fewer therapists. Larger clinics may work differently.
+**What we heard**
+1. **Rebooking is by phone, from memory or a sticky note** (7 of 8). Our app's waitlist is used at 1 of 8.
+2. **Staff don't trust the app's open slots:** therapists block time on paper and the app doesn't know (6 of 8). *"If I offer a slot and it's gone, I look like an idiot."*
+3. **Same-day cancellations are the costly ones,** and nobody has a quick way to fill them (5 of 8).
 
-**What I suggest**
-- Fix slot accuracy (finding 2) before building auto-fill for late cancellations, or staff won't use it.
-- Ask 2–3 clinics to send a same-day text offer by hand for two weeks, and count how many slots get filled.
+**Less sure**
+- Two clinics said patients would happily get a text offering a slot; we didn't ask the others.
+- All 8 clinics have 3 or fewer therapists; larger ones may work differently.
 
-Quotes and notes for each interview are in the shared folder.
+Quotes and notes per interview are in the shared folder.
 
-**What I changed:** I shortened the title and moved the counts into short bolded lead-ins so they can be scanned. I tightened a few phrases, and the whole page is slightly shorter. I didn't change any findings, numbers or recommendations.
+---
+I moved the next steps to the top so they're seen even by someone who stops early. Counts and the quote are unchanged.

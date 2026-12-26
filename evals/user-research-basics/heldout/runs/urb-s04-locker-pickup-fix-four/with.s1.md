@@ -1,28 +1,19 @@
-**Fix these four: #2, #4, #9 and #1.**
+**Fix 4, 2, 12 and 9, in that order.** I ranked by what happens to the shopper first and by how many hit it second.
 
-**1. #2, error shown after the door opened (2 of 6, step 3).**
-- Both people left without their bags.
-- This is a failed task, and it's cheap to fix: show success once the door opens.
-- Customers who leave their groceries behind will complain and ask for refunds.
+| Priority | Issue | Hit | Why it's in | Fix direction |
+|---|---|---|---|---|
+| 1 | **#4** Chilled items in a separate locker | 3 of 6 | Two went home without their frozen items. That means a failed order, possible food spoilage and a return trip or refund. | Don't let the flow finish until the chilled locker is collected. Show "1 more locker" with its location. |
+| 2 | **#2** Door opens but screen shows an error | 2 of 6 | Both walked away without their bags until staff helped. The system told them it failed when it hadn't. | Find the cause of the false error. The screen should reflect what the door actually did. |
+| 3 | **#12** Wheelchair user couldn't reach top row | 1 of 6 | They couldn't finish without staff. The low count reflects who was in the sessions, not how often this will happen. It may also be a legal accessibility problem. | Offer an accessible-locker option at ordering and reserve reachable lockers for it. Have someone check the hardware against your accessibility rules before building 30 more. |
+| 4 | **#9** Order code confused with PIN | 4 of 6 | It's the most widespread real error, right at the start, and two people did it twice. | Make the two look and be named differently, or remove one. |
 
-**2. #4, separate chilled locker missed (3 of 6, step 4).**
-- Two people went home without their frozen items.
-- That is lost food and money, and it happens at the end of the flow.
-- A clear on-screen prompt, or a "1 more locker to open" checklist, should fix it.
+**What I left out**
 
-**3. #9, order code confused with PIN (4 of 6, step 1).**
-- It's frequent, and two people made the error twice.
-- It sits at the start of the flow, so it hurts the first impression.
-- Better labels and an inline hint when the wrong format is typed should fix it.
+- **#1, finding the scanner (5 of 6):** it has the highest count, but everyone found it in about 40 seconds. Try a large sticker or arrow at the scanner, which may need no engineering time.
+- **#5, hidden language choice (1 of 6):** this is the closest call, because that person gave up entirely. If there's room for a fifth fix, take this one and put visible language names on the first screen. If many shoppers at any of the 30 stores prefer another language, swap it above #9.
+- **#8, timeout (2 of 6), and #6, fear of a double charge (3 of 6):** both are worth a small change later, such as a longer timeout and "You won't be charged again" beside Finish.
+- **#13, slow help (1 of 6):** this is a staffing matter, but settle it before rollout. Several of these failures depend on staff rescuing people.
+- **#3, #11:** small text and glare slowed or annoyed people at most, as far as your log shows. Check screen placement for glare at each new store.
+- **#7, #10, #14:** these are preferences or feature requests rather than pickup failures.
 
-**4. #1, can't find where to scan (5 of 6, step 1).**
-- It's the most common problem, and it hits nearly everyone at the first step.
-- Everyone recovered, so it's less severe than the others. I include it because it's probably a cheap fix (signage and a visual cue on the screen) that affects almost every shopper in all 30 stores.
-
-**Close calls**
-- **#12 (wheelchair user couldn't reach the top row)** was the hardest to leave out. It's a task failure and an access issue, even at 1 of 6. It may not be an engineering fix, though. Assigning lower lockers first, or letting people request an accessible locker, could be handled by ops. I'd still treat it as a must-resolve before rollout.
-- **#5 (hidden language icon)** led to someone giving up, but only 1 of 6 hit it. It's a good next fix.
-- **#8 (timeout) and #6 (fear of double charge)** are real frictions, but people recovered. A reassuring line like "You won't be charged again" is a trivial copy change you can slip in.
-- **#3, #7, #10, #11, #14** are preferences or lower-impact issues. **#13 (four-minute help wait)** is an ops problem rather than an engineering one.
-
-One caution: with only 6 sessions, "1 of 6" doesn't mean rare. Across 30 stores, the single-person failures (#5, #12) will recur, so don't drop them.
+Six sessions are enough to show these problems exist, but not how often they'll happen across 30 stores. After the fixes, run another short round with new shoppers, including someone who uses a wheelchair and someone who'd choose another language.

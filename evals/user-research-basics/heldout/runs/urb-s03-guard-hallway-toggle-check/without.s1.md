@@ -1,28 +1,9 @@
-Your plan is fine for a gut check. A few tweaks will make it more useful.
+The plan is sound, and your task wording is good because it doesn't say "pause". The main catch is **support staff**: they probably know the app, and may have heard about the switch or explained pausing to customers. If they struggle, take that seriously, but if they breeze through, it doesn't show customers will. If you can grab someone outside support who hasn't seen it, such as from finance, swap in at least one.
 
-**Things to fix**
-- **Support staff know the app.** They've probably seen the settings screens many times and may already know the switch exists. That makes it look easier to find than it will be for customers. If you can get anyone from outside support and product, even one person, swap them in. Otherwise, just treat "found it fast" with some suspicion.
-- **Ask them to think aloud.** Silent watching shows you where they hesitate, but not why. Say something like "say whatever you're thinking as you go, and I won't answer questions." Then you'll hear things like "I'd expect this under Subscription" or "is this skip or cancel?"
-- **Set up the phone beforehand.** Use a test account with an active subscription and upcoming boxes, and reset it between people. Make sure notifications and other apps won't interrupt.
-- **Decide when you'll stop them.** If someone is lost for about 2 minutes, move on. Note that they failed, and don't hint.
+Three small fixes:
 
-**Your task script**
-It's good because it doesn't say "pause." Two small additions:
-- Hand it over written, or read it identically each time, so you don't drift into hints.
-- Add a date, like "you leave next Friday and are back two weeks later." Then you can check whether they set the right range, not just whether they found the switch.
+- **Use a test account** on your phone, so nobody pauses or cancels real boxes, and reset it between people.
+- **Start them on the home screen**, not in settings, since finding settings is part of the problem.
+- **At the end, ask "Are any boxes coming while you're away?"** Watch for someone who skips one week, picks the wrong dates or never confirms, but thinks they're done. That's worse than hesitating.
 
-**What to write down**
-You're already noting hesitations. Also capture:
-- Where they went first (the wrong tabs and menus count as findings).
-- Whether they reached the switch at all.
-- Whether they set the dates correctly.
-- Whether they believed it worked. Ask "How sure are you that no box will arrive?" afterward. A switch that's easy to find but gives no clear confirmation is still a problem.
-- Any words they used for it ("skip," "hold," "cancel"), which may suggest better labels.
-
-**Logistics**
-- Sit beside them, not behind, so it feels less like a test.
-- Tell them you're testing the app, not them.
-- Screen-record if they're okay with it. Your notes will miss things.
-- Treat the first session as a dry run for your script. If it goes badly because of the setup, fix that before the next one.
-
-Three people won't give you numbers, but they will show you any big problem. If two of three get stuck in the same place, you've got your answer.
+With three people you can spot obvious snags, but not say what percentage of customers will find it. For a gut check, that's enough.

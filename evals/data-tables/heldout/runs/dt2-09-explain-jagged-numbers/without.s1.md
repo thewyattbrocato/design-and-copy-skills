@@ -1,47 +1,41 @@
-Right-aligning lines up the right edge of each string, which is the "km". The decimal points sit in different places because the values have different numbers of decimal places (0, 1, 2 and 3). The digits then sit at different offsets from the right, so the place values don't stack.
+Right alignment only lines up the last character of each cell, so two things here are throwing off the columns:
 
-There are two fixes, and you'll probably want both.
+1. **Varying decimal places.** `98`, `640.0`, `12,030.25` and `7.125` have 0, 1, 2 and 3 decimals, so the decimal points land in different places. This is probably most of the jaggedness.
+2. **Possibly proportional digits.** If the font gives digits different widths (a `1` narrower than an `8`), places won't stack even with matching decimals. I haven't checked how Trebuchet MS or Verdana draw them on your users' systems. Verdana's digits are, as far as I know, already equal-width.
 
-**1. Use the same number of decimals in every row.**
+**Fix the decimals in the formatting code.** Pick one precision for the whole column:
 
 ```js
-const fmt = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+const km = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 3,
+  maximumFractionDigits: 3,
 });
-fmt.format(7.125); // "7.13"
+
+cell.textContent = `${km.format(value)} km`;
 ```
 
-Pick the precision deliberately. Your data goes to 3 decimals (7.125), so 2 would round it. If that matters, use 3 for every row.
+This gives:
 
-**2. Force tabular (fixed-width) digits.**
+```
+ 1,204.500 km
+    98.000 km
+12,030.250 km
+     7.125 km
+   640.000 km
+```
+
+I used 3 so that no value gets rounded. If 1 or 2 decimals is enough for your readers, use that, keeping in mind that `7.125` will then display rounded. Padding with zeros can also suggest more measurement precision than you have (`98.000`). If that matters, the alternative is aligning on the decimal point while leaving the digits as they are, which takes more markup.
+
+**Ask for equal-width digits in CSS:**
 
 ```css
 td.distance {
   text-align: right;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 ```
 
-Many fonts use proportional digits, where "1" is narrower than "0". Even with matching decimals, the columns then drift slightly. `tabular-nums` makes every digit the same width. It only works if the font has tabular figures. Verdana's digits are already fixed-width, but I'm not certain about Trebuchet MS. Since the stack can fall through to `sans-serif`, which could be any system font, keep the property so the result doesn't depend on which font loads.
+`tabular-nums` only works if the font includes tabular figures; it can't create them. If digits still don't stack after fixing the decimals, set this column in a font that has them, for example `font-family: Arial, sans-serif`.
 
-**Optional: move the unit into the header.** Put "Distance (km)" in the header and drop " km" from each cell. If you want to keep the unit in the cell, give it its own fixed-width span so it can't shift the numbers:
-
-```html
-<td class="distance">1,204.50<span class="unit">km</span></td>
-```
-```css
-.unit { display: inline-block; width: 2.5em; text-align: left; margin-left: .25em; }
-```
-
-After the changes, the column would look like this:
-
-```
- 1,204.500
-    98.000
-12,030.250
-     7.125
-   640.000
-```
-
-Every decimal point and every place value now lines up.
+Since every row is in km, you could also move the unit into the header (`Distance (km)`) to reduce clutter.

@@ -1,0 +1,1 @@
+Make Lot Number the leftmost column, since it's what nurses read off the box first and use to find the row. Cold-Storage Bin Code should sit immediately to its right so their eyes move straight from the match to the answer.

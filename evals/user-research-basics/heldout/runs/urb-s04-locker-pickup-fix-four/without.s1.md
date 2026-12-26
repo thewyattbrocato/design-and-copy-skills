@@ -1,17 +1,16 @@
-**Fix these four: #2, #4, #9 and #1.**
+**Fix 4, 2, 12 and 5.** I ranked by whether the shopper could finish the pickup, ahead of how many people hit the problem.
 
-1. **#2, the error shown after the door opened.** Both people who hit it left without their groceries until staff stepped in. The locker worked, but the screen told them it hadn't. At 30 stores, this would mean staff intervention and abandoned orders every time it happens. The fix is likely to be small: don't show an error after a successful open, or make the message say "your door is open".
+1. **Separate chilled locker (#4).** Two of 6 went home without their frozen items, so they didn't get what they paid for and food may spoil. Show "You have 2 lockers" from the start, and don't show a finished state until both have been opened.
+2. **Error when the door opens (#2).** Both people who hit it walked away without their bags. The screen is telling them the opposite of what happened. Find the cause of the error, not just its wording.
+3. **Top-row lockers (#12).** It was only one person, but a wheelchair user can't complete the task alone, and 30 more stores would copy the problem. Let shoppers request a reachable locker when ordering, and have the system assign one. Check accessibility requirements before rollout, especially if the wall layout itself has to change.
+4. **Hidden language choice (#5).** One person gave up entirely. Showing the language names as buttons on the first screen is likely a small change.
 
-2. **#4, the separate chilled locker.** Two of the 6 went home without their frozen items. That's lost product, a refund or redelivery, and a food-safety problem. Show a clear prompt at the step where they collect their bags, and don't let them finish while chilled items are uncollected.
+**The closest call is #9, code vs. PIN** (4 of 6, two of them twice). It's much more common than #5, but as logged it cost retries rather than the pickup. If wrong entries can lock someone out or sent anyone to staff, swap it in for #5.
 
-3. **#9, confusing the order code with the PIN.** It hit 4 of 6, and two people got it wrong twice. It's a real error rate on the main path, and it will cost time and staff help at scale. Better labels, separate screens, or a clear example of each code should fix it.
+**Worth doing outside the four engineering slots:**
+- **Scanner location (#1):** put a large sticker and arrow at the scanner.
+- **Code vs. PIN (#9):** name and format the two differently in the order email, if that can be changed separately.
+- **Slow help (#13):** set a staff response target before rollout. It happened once, but help is the fallback when everything else fails.
+- **Glare (#11):** check screen placement at each new store before installing.
 
-4. **#1, finding where to scan the order code.** It hit 5 of 6 on the first step, and each person lost about 40 seconds. Everyone got through it, so it's less severe than the three above. But nearly every shopper sees it, and it sets the tone for the whole visit. #1 and #9 are both on step 1, so one redesign of that screen can cover both.
-
-**What I left out**
-- **#12, the wheelchair user who couldn't reach the top row.** It only hit 1 of 6, but it's a serious accessibility problem, and the user needed staff. If the fix is cheap, I'd do it anyway. For example, assign lower-row lockers to anyone who needs them. It may also be a physical problem rather than software, so it's worth checking with ops.
-- **#5, the hidden language choice.** One person gave up and went to the counter. It's worth doing next, especially if the stores serve multilingual communities.
-- **#8, the timeout, and #6, the double-charge worry.** Both are annoyances. Nobody failed because of either. A text fix on the finish button ("You won't be charged again") is cheap.
-- **#3, #7, #10, #11, #13 and #14.** These are low severity, preferences, or feature requests. The exception is #13, the help button that took four minutes. That's an operations problem, and it makes #2 worse, since staff are the fallback.
-
-With only 6 sessions, the counts are rough. I ranked mainly by what happened to people, meaning who failed or left without their items, and used frequency to break ties.
+Six sessions are enough to show that these problems happen, but not how often they will across 31 stores. After the fixes, retest chilled pickup and the door-opening step, and track uncollected bags in live use.

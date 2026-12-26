@@ -1,1 +1,1 @@
-Sort by score, highest to lowest, so the winners are at the top. Break any ties by grade or title so the order is consistent.
+Sort the rows by score, highest first, so readers can see the results at a glance, and list tied scores alphabetically by student name. If awards are given per grade level, group by grade first and then sort by score within each group.

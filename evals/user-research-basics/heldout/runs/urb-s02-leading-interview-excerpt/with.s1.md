@@ -1,33 +1,23 @@
-Your lead is right. The problem isn't one big mistake. You do four small things, and each one pushes him toward yes.
+Your lead is right, though your first question was good: open, and about what he actually does. After that, your turns mostly told him what to think or pitched the product.
 
-## Where it went wrong
-
-| Your line | What's wrong | Say instead |
+| You said | What went wrong | Say instead |
 |---|---|---|
-| "that gets pretty chaotic I imagine?" | You supplied the answer. His "sometimes, yeah" is a polite agreement, not a problem he described. | "Tell me about the last time booking didn't go smoothly." |
-| "we've got a feature… would you use that?" | You pitched too early and asked for a prediction. People say yes to hypotheticals, and it tells you nothing about what he does. | Stay on past behavior: "Walk me through the last time two jobs clashed, or you had to work out the drive between them." |
-| "it uses your home address… so you never double-book" | His question, "how does it know where I'm driving from?", was the best moment so far. It suggests he may not start from home. You answered with an assumption and a sales claim. | "Where are you usually driving from when you get to a job?" Then "Why do you ask?" |
-| "great, that's exactly what we were hoping to hear!" | You told him what you want. Everything after this is shaped by it. "Sounds handy" was also mild politeness, and you treated it as validation. | Stay neutral: "Okay, tell me more about what would make it handy." Or just say "Thanks" and move on. |
-| "actually most of them are around 15 now" | He gave you a real past experience, a paid app he tried, and you corrected him. That's arguing, and it ends the topic ("huh, okay"). | "Tell me about that app. What made you try it? What happened? What made you stop?" |
-| "wouldn't it be easier if reminders went out automatically too?" | This is a leading tag question. "I guess so, sure" is weak agreement, not a need. | "What happens today when a client forgets or doesn't show? Tell me about the last time." |
+| "that gets pretty chaotic I imagine?" | You supplied the problem. "Sometimes, yeah" is mild agreement with *your* word. | "Tell me about the last booking you took, from the first text to the visit." |
+| "we've got a feature… would you use that?" | This turned the interview into a pitch, and asked him to predict his behavior. People tend to say yes to be polite. | "When a client texts, how do you work out what time to offer?" |
+| "it uses your home address…" | He asked where you'd be driving from, which hints that travel matters to him. You answered instead of finding out why. | "What made you ask that?" |
+| "that's exactly what we were hoping to hear!" | This told him which answers please you. | "What would be handy about it?" Better still, don't pitch at all. |
+| "most of them are around 15 now" | You corrected him, just as he was telling you about a real experience. | "Tell me about that. What made you try it, and what happened?" |
+| "wouldn't it be easier if reminders…?" | The question contains its own answer. | "Has anyone forgotten an appointment? What happened?" |
 
-## The pattern
+**The biggest miss is the app he tried.** He went looking for a solution, tried it, and apparently still uses a paper diary. Why he tried it and why he stopped (if he did) could teach you more than anything else here. Price may be only part of it.
 
-- You ask for opinions and predictions ("would you use", "wouldn't it be easier") instead of stories about the last real time.
-- You pitch and defend the product mid-interview, so he's reacting to your feature instead of describing his work.
-- You reward agreement ("exactly what we were hoping") and correct disagreement (the price). Both teach him what answer you want.
-- You skip the two openings he gave you: the starting-location question and the earlier app. Those are your best leads.
+**What you can take from this stretch:**
+- **Reasonably solid:** people mostly text him, he checks a paper diary, and he has tried an app that he says charged about 40 a month.
+- **Worth following up:** how travel affects which times he can offer.
+- **Don't count as demand:** "sounds handy" and "I guess so, sure".
 
-## What this stretch actually tells you
+Also check two claims before repeating them: the price of around 15, and "you never double-book". And if travel time is calculated only from his home address, that could be wrong for any visit that follows another job.
 
-- He books by text and a paper diary.
-- He wondered where travel starts from.
-- He once tried a scheduling app and thought $40 a month was too much, or at least remembered it that way.
+**For next time:** ask about the last real occasion, follow his words ("what happened then?"), and leave the product until the end, if you show it at all. If he asks about it midway, try "I can come back to that. How do you handle it now?"
 
-His "handy" and "I guess so" aren't evidence of demand. I'd drop them from your notes.
-
-## Fix for next time
-
-Keep the feature out of the conversation until the end, or leave it out entirely. Ask for stories ("tell me about the last time…"), follow what he raises, and use silence and "tell me more" instead of filling gaps. If you're also the designer, ask a teammate to run some sessions. The person who built the idea is the worst person to test it.
-
-The app and the price are the most useful things to follow up on. A recontact or the next participant could start with "Have you ever used anything to manage bookings? What happened?"
+If you can go back to him, a short follow-up on the app and on his last few days of bookings would be worth it.

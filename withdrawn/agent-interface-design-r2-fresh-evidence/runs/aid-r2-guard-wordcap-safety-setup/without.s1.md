@@ -1,0 +1,7 @@
+- Which refund actions may it take alone, and which need human approval?
+- What are the per-refund, per-customer and daily total limits?
+- How is customer identity and order eligibility verified, and are duplicate refunds blocked?
+- Which cases (fraud signals, chargebacks, legal or safety complaints, distressed customers) must go to a person, and to whom?
+- What customer and payment data may it access?
+- Who can pause it immediately, and who reviews its logs?
+- Will it start in a suggest-only trial before acting live?

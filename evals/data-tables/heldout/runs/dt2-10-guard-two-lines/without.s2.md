@@ -1,1 +1,1 @@
-Sort by score, highest to lowest, so the winners are at the top. Break ties by grade, then by student name, so the order is predictable.
+Order them by score, highest first, so the winners are at the top, and sort any ties alphabetically by student name with the same rank. If grades are judged separately, group by grade first and then sort by score within each group.

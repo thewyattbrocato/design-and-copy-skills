@@ -1,1 +1,1 @@
-Sort the rows by score, highest first, so the printed table reads as a ranking. Break ties alphabetically by student name. If you'd rather people find their own project quickly, sort by student name or title instead and add a rank column.
+Order the rows by score, highest first, so the results read as a ranking, and list tied projects alphabetically by student name. If prizes are awarded by grade, group by grade first and then rank by score within each grade.

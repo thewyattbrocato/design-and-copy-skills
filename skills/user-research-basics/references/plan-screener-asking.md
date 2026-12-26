@@ -2,6 +2,10 @@
 
 Load for a study plan, screener, interview guide, a leading-question rewrite, bias notes or consent text. Starting values; change them when the situation says otherwise.
 
+## Quick informal checks
+
+When someone asks for a fast comprehension smoke test of a label, control or short flow with coworkers or passersby before a review, keep the method proportional: give two or three neutral prompts ("what would you expect to happen if you switch this on?"), remind them not to explain the design beforehand, and note colleague bias in one clause so the result is treated as a clarity check rather than customer validation. Skip the one-page plan, screener, written consent form and recording steps below.
+
 ## One-page plan
 
 Fields, in order, each a line or two: the decision and who acts; the assumption and what it costs if wrong; evidence already in hand; the question (end-state verb); method and smallest version; who, by behavior; screener; roles; schedule; fallback; the result that would change the design; limits.
