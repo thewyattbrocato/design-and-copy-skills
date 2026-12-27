@@ -34,7 +34,7 @@ from roots import SKILL_ROOTS  # noqa: E402
 
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".html", ".css", ".js", ".yml", ".yaml", ".py", ".svg"}
 
-COMMON_COUNTS = set(range(0, 13)) | {16, 20, 24, 32, 48, 50, 64, 100}
+COMMON_COUNTS = set(range(0, 13)) | {16, 20, 24, 30, 32, 48, 50, 64, 100}
 COMMON_WIDTHS = {320, 360, 375, 390, 414, 480, 600, 640, 720, 768, 800, 900, 960, 1024, 1080, 1100, 1200, 1280,
                  1366, 1440, 1536, 1600, 1920, 2560}
 COUNT_NOUNS = ("rows|row|columns|weeks|days|months|years|hours|minutes|people|users|customers|orders|items|fields|"

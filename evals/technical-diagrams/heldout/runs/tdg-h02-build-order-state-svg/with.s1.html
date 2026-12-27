@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Parcel Return Workflow — State Diagram</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f4f4f5;
+      color: #18181b;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 1232px;
+      background: #ffffff;
+      border: 1px solid #d4d4d8;
+      border-radius: 12px;
+      padding: 26px 28px 20px;
+      box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 16px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e4e4e7;
+    }
+
+    .eyebrow {
+      margin: 0 0 4px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #52525b;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #111827;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: #52525b;
+    }
+
+    .meta {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 500;
+      color: #52525b;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid #e4e4e7;
+      background: #fafafa;
+      padding: 6px 11px;
+      border-radius: 6px;
+    }
+
+    .canvas {
+      width: 100%;
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      fill: #52525b;
+    }
+
+    .state-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      fill: #111827;
+      letter-spacing: -0.01em;
+    }
+
+    .state-title-inverted {
+      font-size: 15.5px;
+      font-weight: 600;
+      fill: #ffffff;
+      letter-spacing: -0.01em;
+    }
+
+    .terminal-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      fill: #3f3f46;
+    }
+
+    .terminal-tag-inverted {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      fill: #d4d4d8;
+    }
+
+    .edge-label {
+      font-size: 12px;
+      font-weight: 500;
+      fill: #18181b;
+    }
+
+    .edge-label-secondary {
+      font-size: 12px;
+      font-weight: 500;
+      fill: #27272a;
+    }
+
+    .start-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      fill: #3f3f46;
+    }
+
+    .legend-heading {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      fill: #52525b;
+    }
+
+    .legend-text {
+      font-size: 11.5px;
+      font-weight: 500;
+      fill: #27272a;
+    }
+
+    @media (max-width: 780px) {
+      body {
+        padding: 12px;
+        align-items: flex-start;
+      }
+
+      .sheet {
+        padding: 18px 16px 14px;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff;
+        padding: 0;
+        min-height: auto;
+      }
+
+      .sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="header">
+      <div>
+        <p class="eyebrow">State Diagram &middot; Parcel Returns</p>
+        <h1>Parcel return workflow</h1>
+        <p class="subtitle">Allowed states, transition triggers, and terminal outcomes (Refunded, Rejected, Expired).</p>
+      </div>
+      <p class="meta">7 states &middot; 8 transitions &middot; 3 terminal</p>
+    </header>
+
+    <div class="canvas">
+      <svg
+        viewBox="0 0 1200 518"
+        width="1200"
+        height="518"
+        role="img"
+        aria-labelledby="diagram-title diagram-desc"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <title id="diagram-title">Parcel return workflow state diagram</title>
+        <desc id="diagram-desc">
+          State diagram showing allowed parcel return transitions. Start moves to Requested.
+          Requested transitions to Approved (within policy), Rejected (outside policy), or Expired (no label scan in 14 days).
+          Approved transitions to In Transit (carrier scan).
+          In Transit transitions to Received (warehouse check-in).
+          Received transitions to Refunded (inspection passed) or Rejected (damaged beyond policy).
+          Terminal states are Refunded, Rejected, and Expired.
+        </desc>
+
+        <defs>
+          <pattern id="hatch-rejected" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="#f4f4f5" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#dcdce0" stroke-width="1.2" />
+          </pattern>
+
+          <marker id="arrow-primary" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 1 1.2 L 9 5 L 1 8.8 Z" fill="#18181b" />
+          </marker>
+
+          <marker id="arrow-reject" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 1 1.2 L 9 5 L 1 8.8 Z" fill="#ffffff" stroke="#3f3f46" stroke-width="1.5" stroke-linejoin="round" />
+          </marker>
+
+          <marker id="arrow-expire" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 1.5 1.5 L 8.8 5 L 1.5 8.5" fill="none" stroke="#52525b" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+          </marker>
+        </defs>
+
+        <!-- Primary horizontal flow band label -->
+        <text class="section-label" x="31" y="48">Primary path &middot; Start to Refunded</text>
+        <line x1="31" y1="58" x2="1176" y2="58" stroke="#ececef" stroke-width="1" />
+
+        <!-- ===================== EDGES ===================== -->
+
+        <!-- 1. Start -> Requested -->
+        <line x1="53" y1="132" x2="96" y2="132" stroke="#18181b" stroke-width="2.2" marker-end="url(#arrow-primary)" />
+
+        <!-- 2. Requested -> Approved (within policy) -->
+        <line x1="238" y1="132" x2="340" y2="132" stroke="#18181b" stroke-width="2.2" marker-end="url(#arrow-primary)" />
+        <text class="edge-label" x="290" y="118" text-anchor="middle">within policy</text>
+
+        <!-- 3. Approved -> In Transit (carrier scan) -->
+        <line x1="470" y1="132" x2="570" y2="132" stroke="#18181b" stroke-width="2.2" marker-end="url(#arrow-primary)" />
+        <text class="edge-label" x="521" y="118" text-anchor="middle">carrier scan</text>
+
+        <!-- 4. In Transit -> Received (warehouse check-in) -->
+        <line x1="700" y1="132" x2="806" y2="132" stroke="#18181b" stroke-width="2.2" marker-end="url(#arrow-primary)" />
+        <text class="edge-label" x="754" y="102" text-anchor="middle">warehouse</text>
+        <text class="edge-label" x="754" y="118" text-anchor="middle">check-in</text>
+
+        <!-- 5. Received -> Refunded (inspection passed) -->
+        <line x1="936" y1="132" x2="1028" y2="132" stroke="#18181b" stroke-width="2.2" marker-end="url(#arrow-primary)" />
+        <text class="edge-label" x="983" y="102" text-anchor="middle">inspection</text>
+        <text class="edge-label" x="983" y="118" text-anchor="middle">passed</text>
+
+        <!-- 6. Requested -> Rejected (outside policy) -->
+        <path
+          d="M 218 168 L 218 236 Q 218 248 230 248 L 828 248 Q 840 248 840 260 L 840 350"
+          fill="none"
+          stroke="#3f3f46"
+          stroke-width="1.8"
+          stroke-dasharray="7 4.5"
+          marker-end="url(#arrow-reject)"
+        />
+        <rect x="478" y="236" width="102" height="24" rx="12" fill="#ffffff" />
+        <text class="edge-label-secondary" x="529" y="252" text-anchor="middle">outside policy</text>
+
+        <!-- 7. Requested -> Expired (no label scan in 14 days) -->
+        <line
+          x1="168"
+          y1="171"
+          x2="168"
+          y2="349"
+          stroke="#52525b"
+          stroke-width="1.9"
+          stroke-dasharray="2 4.5"
+          stroke-linecap="round"
+          marker-end="url(#arrow-expire)"
+        />
+        <rect x="114" y="278" width="108" height="44" rx="6" fill="#ffffff" />
+        <text class="edge-label-secondary" x="168" y="295.5" text-anchor="middle">no label scan</text>
+        <text class="edge-label-secondary" x="168" y="310.5" text-anchor="middle">in 14 days</text>
+
+        <!-- 8. Received -> Rejected (damaged beyond policy) -->
+        <line
+          x1="904"
+          y1="168"
+          x2="904"
+          y2="350"
+          stroke="#3f3f46"
+          stroke-width="1.8"
+          stroke-dasharray="7 4.5"
+          marker-end="url(#arrow-reject)"
+        />
+        <text class="edge-label-secondary" x="920" y="295.5" text-anchor="start">damaged</text>
+        <text class="edge-label-secondary" x="920" y="310.5" text-anchor="start">beyond policy</text>
+
+        <!-- ===================== NODES ===================== -->
+
+        <!-- Start pseudostate -->
+        <circle cx="42" cy="132" r="10.5" fill="#18181b" />
+        <text class="start-label" x="42" y="164" text-anchor="middle">Start</text>
+
+        <!-- Active: Requested -->
+        <rect x="98" y="96" width="140" height="72" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+        <text class="state-title" x="168" y="137" text-anchor="middle">Requested</text>
+
+        <!-- Active: Approved -->
+        <rect x="342" y="96" width="128" height="72" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+        <text class="state-title" x="406" y="137" text-anchor="middle">Approved</text>
+
+        <!-- Active: In Transit -->
+        <rect x="572" y="96" width="128" height="72" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+        <text class="state-title" x="636" y="137" text-anchor="middle">In Transit</text>
+
+        <!-- Active: Received -->
+        <rect x="808" y="96" width="128" height="72" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="1.8" />
+        <text class="state-title" x="872" y="137" text-anchor="middle">Received</text>
+
+        <!-- Terminal: Refunded (solid inverted fill + double border + check icon) -->
+        <rect x="1030" y="96" width="146" height="72" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="2" />
+        <rect x="1035" y="101" width="136" height="62" rx="6" fill="#18181b" />
+        <circle cx="1063.5" cy="123" r="8" fill="none" stroke="#ffffff" stroke-width="1.5" />
+        <path d="M 1060 123 L 1062.6 125.6 L 1067.2 120.4" fill="none" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+        <text class="state-title-inverted" x="1078.5" y="128.5" text-anchor="start">Refunded</text>
+        <text class="terminal-tag-inverted" x="1103" y="149" text-anchor="middle">Terminal</text>
+
+        <!-- Terminal: Expired (dashed double border + clock icon) -->
+        <rect x="92" y="352" width="152" height="76" rx="10" fill="#ffffff" stroke="#3f3f46" stroke-width="1.8" stroke-dasharray="7 4" />
+        <rect x="97" y="357" width="142" height="66" rx="6" fill="#fafafa" stroke="#52525b" stroke-width="1.15" stroke-dasharray="5 3" />
+        <circle cx="135.5" cy="381" r="8" fill="none" stroke="#3f3f46" stroke-width="1.5" />
+        <path d="M 135.5 376.5 L 135.5 381 L 138.9 383" fill="none" stroke="#3f3f46" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        <text class="state-title" x="150.5" y="386.5" text-anchor="start">Expired</text>
+        <text class="terminal-tag" x="168" y="408" text-anchor="middle">Terminal</text>
+
+        <!-- Terminal: Rejected (solid double border + diagonal hatch + cross icon) -->
+        <rect x="794" y="352" width="156" height="76" rx="10" fill="#ffffff" stroke="#18181b" stroke-width="2" />
+        <rect x="799" y="357" width="146" height="66" rx="6" fill="url(#hatch-rejected)" stroke="#27272a" stroke-width="1.2" />
+        <rect x="815" y="366" width="114" height="48" rx="4" fill="#f4f4f5" />
+        <circle cx="835.5" cy="381" r="8" fill="none" stroke="#18181b" stroke-width="1.5" />
+        <path d="M 832.5 378 L 838.5 384 M 838.5 378 L 832.5 384" fill="none" stroke="#18181b" stroke-width="1.6" stroke-linecap="round" />
+        <text class="state-title" x="850.5" y="386.5" text-anchor="start">Rejected</text>
+        <text class="terminal-tag" x="872" y="408" text-anchor="middle">Terminal</text>
+
+        <!-- ===================== LEGEND ===================== -->
+        <line x1="31" y1="458" x2="1176" y2="458" stroke="#e4e4e7" stroke-width="1" />
+
+        <text class="legend-heading" x="31" y="492">States</text>
+
+        <!-- Legend: Active -->
+        <rect x="92" y="479" width="22" height="17" rx="3" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+        <text class="legend-text" x="122" y="492">Active state</text>
+
+        <!-- Legend: Terminal Refunded -->
+        <rect x="216" y="478" width="24" height="19" rx="3" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+        <rect x="219" y="481" width="18" height="13" rx="1.5" fill="#18181b" />
+        <text class="legend-text" x="248" y="492">Terminal: Refunded</text>
+
+        <!-- Legend: Terminal Rejected -->
+        <rect x="380" y="478" width="24" height="19" rx="3" fill="#ffffff" stroke="#18181b" stroke-width="1.5" />
+        <rect x="383" y="481" width="18" height="13" rx="1.5" fill="url(#hatch-rejected)" stroke="#27272a" stroke-width="0.9" />
+        <text class="legend-text" x="412" y="492">Terminal: Rejected</text>
+
+        <!-- Legend: Terminal Expired -->
+        <rect x="542" y="478" width="24" height="19" rx="3" fill="#ffffff" stroke="#3f3f46" stroke-width="1.4" stroke-dasharray="4 2.5" />
+        <rect x="545" y="481" width="18" height="13" rx="1.5" fill="#fafafa" stroke="#52525b" stroke-width="0.9" stroke-dasharray="3 2" />
+        <text class="legend-text" x="574" y="492">Terminal: Expired</text>
+
+        <!-- Legend separator -->
+        <line x1="714" y1="474" x2="714" y2="500" stroke="#d4d4d8" stroke-width="1" />
+
+        <text class="legend-heading" x="742" y="492">Transitions</text>
+
+        <!-- Legend: Primary -->
+        <line x1="854" y1="487.5" x2="888" y2="487.5" stroke="#18181b" stroke-width="2" marker-end="url(#arrow-primary)" />
+        <text class="legend-text" x="898" y="492">Primary</text>
+
+        <!-- Legend: Rejection -->
+        <line x1="970" y1="487.5" x2="1004" y2="487.5" stroke="#3f3f46" stroke-width="1.7" stroke-dasharray="6 3.5" marker-end="url(#arrow-reject)" />
+        <text class="legend-text" x="1014" y="492">Rejection</text>
+
+        <!-- Legend: Expiry -->
+        <line x1="1096" y1="487.5" x2="1130" y2="487.5" stroke="#52525b" stroke-width="1.8" stroke-dasharray="2 4.5" stroke-linecap="round" marker-end="url(#arrow-expire)" />
+        <text class="legend-text" x="1140" y="492">Expiry</text>
+      </svg>
+    </div>
+  </main>
+</body>
+</html>

@@ -19,7 +19,7 @@ class ExtractTest(unittest.TestCase):
 
     def test_generic_words_and_common_design_values_are_not_extracted(self):
         text = ("Design a settings page. Use 14px body text, 16px inputs, line height 1.5, 12 columns, 50% width, "
-                "1280px wide, in 2024 we saw 1,240 hits and a 2% change, a Cancel and a Save button, and a Profile section. Show the Profile and profile.")
+                "1280px wide, 30 days notice, in 2024 we saw 1,240 hits and a 2% change, a Cancel and a Save button, and a Profile section. Show the Profile and profile.")
         self.assertEqual(mod.extract(text), [])
 
     def test_sentence_starts_are_not_names(self):

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Internal Policy Q&amp;A — System Architecture</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg-page: #EEF1F5;
+    --bg-frame: #FFFFFF;
+    --border-frame: #D9E0E9;
+    --ink-primary: #142030;
+    --ink-secondary: #4D5E74;
+
+    --live-accent: #1B4F8A;
+    --live-zone-bg: #F3F7FC;
+    --live-zone-border: #C7D9EC;
+
+    --offline-accent: #A86414;
+    --offline-zone-bg: #FCF7EE;
+    --offline-zone-border: #E6CEAA;
+
+    --planned-accent: #685EA3;
+    --planned-zone-bg: #F8F7FC;
+    --planned-zone-border: #B5AED8;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-page);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 28px;
+  }
+
+  .board {
+    width: 100%;
+    max-width: 1224px;
+    height: 100%;
+    max-height: 760px;
+    background: var(--bg-frame);
+    border: 1px solid var(--border-frame);
+    border-radius: 16px;
+    box-shadow:
+      0 1px 2px rgba(20, 32, 48, 0.04),
+      0 12px 32px rgba(20, 32, 48, 0.06);
+    padding: 22px 32px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #E6EBF1;
+    flex-shrink: 0;
+  }
+
+  .title-block .eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--live-accent);
+    margin-bottom: 5px;
+  }
+
+  .title-block h1 {
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink-primary);
+    margin-bottom: 4px;
+  }
+
+  .title-block .subtitle {
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-secondary);
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    padding-bottom: 2px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .legend-item.live {
+    background: var(--live-zone-bg);
+    border: 1px solid var(--live-zone-border);
+    color: var(--live-accent);
+  }
+
+  .legend-item.offline {
+    background: var(--offline-zone-bg);
+    border: 1px solid var(--offline-zone-border);
+    color: var(--offline-accent);
+  }
+
+  .legend-item.planned {
+    background: var(--planned-zone-bg);
+    border: 1.5px dashed var(--planned-zone-border);
+    color: var(--planned-accent);
+  }
+
+  .legend-swatch {
+    width: 22px;
+    height: 10px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0 8px;
+  }
+
+  .diagram-svg {
+    width: 100%;
+    height: 100%;
+    max-width: 1160px;
+    max-height: 510px;
+    display: block;
+  }
+
+  .footer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    padding-top: 13px;
+    border-top: 1px solid #E6EBF1;
+    flex-shrink: 0;
+  }
+
+  .note-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    background: #F8FAFC;
+    border: 1px solid #E7ECF2;
+  }
+
+  .note-card.planned-note {
+    background: #FAF9FE;
+    border: 1px dashed #CBC5E4;
+  }
+
+  .note-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .note-dot.live { background: var(--live-accent); }
+  .note-dot.offline { background: var(--offline-accent); }
+  .note-dot.planned {
+    background: transparent;
+    border: 2px solid var(--planned-accent);
+  }
+
+  .note-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 2px;
+  }
+
+  .note-body {
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: var(--ink-secondary);
+  }
+</style>
+</head>
+<body>
+  <main class="board">
+    <header class="header">
+      <div class="title-block">
+        <div class="eyebrow">Internal Policy Q&amp;A &middot; Onboarding Walkthrough</div>
+        <h1>System Architecture</h1>
+        <p class="subtitle">Confirmed live request path, nightly batch indexing pipeline, and planned feedback store.</p>
+      </div>
+      <div class="legend" aria-label="Diagram legend">
+        <div class="legend-item live">
+          <svg class="legend-swatch" viewBox="0 0 22 10" aria-hidden="true">
+            <line x1="1" y1="5" x2="17" y2="5" stroke="#1B4F8A" stroke-width="2.2" stroke-linecap="round"/>
+            <polygon points="15,1.5 21,5 15,8.5" fill="#1B4F8A"/>
+          </svg>
+          Live component
+        </div>
+        <div class="legend-item offline">
+          <svg class="legend-swatch" viewBox="0 0 22 10" aria-hidden="true">
+            <line x1="1" y1="5" x2="17" y2="5" stroke="#A86414" stroke-width="2.2" stroke-linecap="round"/>
+            <polygon points="15,1.5 21,5 15,8.5" fill="#A86414"/>
+          </svg>
+          Offline indexing
+        </div>
+        <div class="legend-item planned">
+          <svg class="legend-swatch" viewBox="0 0 22 10" aria-hidden="true">
+            <line x1="1" y1="5" x2="16" y2="5" stroke="#685EA3" stroke-width="2" stroke-dasharray="3.5 3" stroke-linecap="round"/>
+            <polygon points="15,1.5 21,5 15,8.5" fill="#685EA3"/>
+          </svg>
+          Planned (not built)
+        </div>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="System architecture diagram">
+      <svg class="diagram-svg" viewBox="0 0 1160 510" role="img" aria-labelledby="svg-title svg-desc">
+        <title id="svg-title">Internal Policy Q&amp;A Service Architecture</title>
+        <desc id="svg-desc">Live path: Staff Browser connects via HTTPS to Auth Proxy, then Query API. Query API queries Vector Index for top matching chunks and forwards context to Hosted LLM for inference. Offline nightly batch path: Document Bucket feeds Chunker Worker, which updates Vector Index. Planned: Feedback Store, where Query API will eventually log thumbs-up or thumbs-down ratings.</desc>
+
+        <defs>
+          <pattern id="dot-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="0.85" fill="#DCE2EA"/>
+          </pattern>
+
+          <filter id="card-shadow" x="-12%" y="-14%" width="124%" height="136%">
+            <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#142030" flood-opacity="0.065"/>
+            <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#142030" flood-opacity="0.04"/>
+          </filter>
+
+          <marker id="arrow-live" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M 0.8 1.2 L 9.2 5 L 0.8 8.8 L 2.6 5 Z" fill="#1B4F8A"/>
+          </marker>
+
+          <marker id="arrow-offline" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0.8 1.2 L 9.2 5 L 0.8 8.8 L 2.6 5 Z" fill="#A86414"/>
+          </marker>
+
+          <marker id="arrow-planned" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0.8 1.2 L 9.2 5 L 0.8 8.8 L 2.6 5 Z" fill="#685EA3"/>
+          </marker>
+        </defs>
+
+        <!-- Drafting grid backdrop -->
+        <rect x="0" y="0" width="1160" height="510" rx="12" fill="url(#dot-grid)"/>
+
+        <!-- ================= ZONES ================= -->
+
+        <!-- Live Request Path Zone -->
+        <rect x="6" y="16" width="1148" height="178" rx="16" fill="#F3F7FC" stroke="#C7D9EC" stroke-width="1.25"/>
+        <circle cx="29" cy="40" r="4" fill="#1B4F8A"/>
+        <text x="41" y="44" font-size="10.5" font-weight="700" letter-spacing="0.09em" fill="#1B4F8A">LIVE REQUEST PATH</text>
+        <text x="1132" y="44" text-anchor="end" font-size="10.5" font-weight="500" fill="#5A728F">Current live &middot; on-demand queries</text>
+
+        <!-- Offline Indexing Path Zone -->
+        <rect x="6" y="308" width="522" height="184" rx="16" fill="#FCF7EE" stroke="#E6CEAA" stroke-width="1.25"/>
+        <circle cx="29" cy="332" r="4" fill="#A86414"/>
+        <text x="41" y="336" font-size="10.5" font-weight="700" letter-spacing="0.09em" fill="#A86414">OFFLINE INDEXING PATH</text>
+        <text x="506" y="336" text-anchor="end" font-size="10.5" font-weight="500" fill="#9A6C32">Nightly batch</text>
+
+        <!-- Shared Live Store Zone (Vector Index) -->
+        <rect x="606" y="308" width="240" height="184" rx="16" fill="#F3F7FC" stroke="#C7D9EC" stroke-width="1.25"/>
+        <circle cx="622" cy="332" r="4" fill="#1B4F8A"/>
+        <text x="633" y="336" font-size="10.5" font-weight="700" letter-spacing="0.09em" fill="#1B4F8A">LIVE STORE</text>
+
+        <!-- Planned Zone (Feedback Store) -->
+        <rect x="914" y="308" width="240" height="184" rx="16" fill="#F8F7FC" stroke="#B5AED8" stroke-width="1.5" stroke-dasharray="6 5"/>
+        <circle cx="930" cy="332" r="4" fill="none" stroke="#685EA3" stroke-width="1.75"/>
+        <text x="941" y="336" font-size="10.5" font-weight="700" letter-spacing="0.09em" fill="#685EA3">PLANNED</text>
+        <text x="1132" y="336" text-anchor="end" font-size="10.5" font-weight="500" fill="#7870A6">Not built</text>
+
+        <!-- ================= CONNECTORS ================= -->
+
+        <!-- 1. Staff Browser -> Auth Proxy (HTTPS) -->
+        <line x1="225" y1="118" x2="310" y2="118" stroke="#1B4F8A" stroke-width="2.1" marker-end="url(#arrow-live)"/>
+        <rect x="240" y="88" width="56" height="20" rx="10" fill="#FFFFFF" stroke="#C1D4E9" stroke-width="1.1"/>
+        <text x="268" y="101.5" text-anchor="middle" font-size="10" font-weight="700" letter-spacing="0.04em" fill="#1B4F8A">HTTPS</text>
+
+        <!-- 2. Auth Proxy -> Query API -->
+        <line x1="509" y1="118" x2="625.5" y2="118" stroke="#1B4F8A" stroke-width="2.1" marker-end="url(#arrow-live)"/>
+
+        <!-- 3. Query API -> Hosted LLM (forwards context / inference) -->
+        <line x1="825" y1="118" x2="934" y2="118" stroke="#1B4F8A" stroke-width="2.1" marker-end="url(#arrow-live)"/>
+        <rect x="829" y="76" width="102" height="32" rx="8" fill="#FFFFFF" stroke="#C1D4E9" stroke-width="1.1"/>
+        <text x="880" y="90" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1B4F8A">Forwards context</text>
+        <text x="880" y="102" text-anchor="middle" font-size="9.5" font-weight="500" fill="#526B88">inference</text>
+
+        <!-- 4. Query API <-> Vector Index (queries top matching chunks) -->
+        <line x1="726" y1="172" x2="726" y2="358" stroke="#1B4F8A" stroke-width="2.1" marker-start="url(#arrow-live)" marker-end="url(#arrow-live)"/>
+        <rect x="659" y="250" width="134" height="34" rx="8" fill="#FFFFFF" stroke="#C1D4E9" stroke-width="1.15"/>
+        <text x="726" y="264.5" text-anchor="middle" font-size="10" font-weight="700" fill="#1B4F8A">Queries</text>
+        <text x="726" y="277" text-anchor="middle" font-size="9.5" font-weight="500" fill="#526B88">top matching chunks</text>
+
+        <!-- 5. Query API --> Feedback Store (planned: log thumbs-up/down ratings) -->
+        <path d="M 806 171 V 214 Q 806 226 818 226 H 1022 Q 1034 226 1034 238 V 358"
+              fill="none" stroke="#685EA3" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow-planned)"/>
+        <rect x="842" y="209" width="156" height="34" rx="8" fill="#FFFFFF" stroke="#C8C1E3" stroke-width="1.15" stroke-dasharray="4 3"/>
+        <text x="920" y="223.5" text-anchor="middle" font-size="9.5" font-weight="700" fill="#685EA3">Will eventually log</text>
+        <text x="920" y="236" text-anchor="middle" font-size="9.5" font-weight="500" fill="#6C6790">thumbs-up / down ratings</text>
+
+        <!-- 6. Document Bucket -> Chunker Worker -->
+        <line x1="225" y1="412" x2="310" y2="412" stroke="#A86414" stroke-width="2.1" marker-end="url(#arrow-offline)"/>
+
+        <!-- 7. Chunker Worker -> Vector Index (nightly batch indexing) -->
+        <line x1="509" y1="412" x2="625.5" y2="412" stroke="#A86414" stroke-width="2.1" marker-end="url(#arrow-offline)"/>
+        <rect x="520" y="366" width="96" height="34" rx="8" fill="#FFFFFF" stroke="#E4C89E" stroke-width="1.15"/>
+        <text x="568" y="380.5" text-anchor="middle" font-size="10" font-weight="700" fill="#A86414">Nightly batch</text>
+        <text x="568" y="393" text-anchor="middle" font-size="9.5" font-weight="500" fill="#8C6231">indexing</text>
+
+        <!-- ================= ROW 1: LIVE REQUEST NODES (y=66..170) ================= -->
+
+        <!-- Node 1: Staff Browser -->
+        <g filter="url(#card-shadow)">
+          <rect x="28" y="66" width="196" height="104" rx="12" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="1.75"/>
+          <rect x="44" y="81" width="30" height="30" rx="8" fill="#EAF2FB"/>
+          <rect x="50.5" y="88.5" width="17" height="15" rx="2.5" fill="none" stroke="#1B4F8A" stroke-width="1.6"/>
+          <line x1="50.5" y1="93.5" x2="67.5" y2="93.5" stroke="#1B4F8A" stroke-width="1.4"/>
+          <circle cx="53.7" cy="91" r="0.9" fill="#1B4F8A"/>
+          <circle cx="56.7" cy="91" r="0.9" fill="#1B4F8A"/>
+          <rect x="166" y="83" width="42" height="18" rx="9" fill="#EAF2FB"/>
+          <text x="187" y="95" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#1B4F8A">LIVE</text>
+          <text x="44" y="135" font-size="15" font-weight="700" fill="#142030">Staff Browser</text>
+          <text x="44" y="153" font-size="11.5" fill="#5A6C82">Internal Q&amp;A client</text>
+        </g>
+
+        <!-- Node 2: Auth Proxy -->
+        <g filter="url(#card-shadow)">
+          <rect x="312" y="66" width="196" height="104" rx="12" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="1.75"/>
+          <rect x="328" y="81" width="30" height="30" rx="8" fill="#EAF2FB"/>
+          <path d="M 343 87.5 L 350.5 90.3 V 95.8 C 350.5 100.4 347.3 103.8 343 105.2 C 338.7 103.8 335.5 100.4 335.5 95.8 V 90.3 Z"
+                fill="none" stroke="#1B4F8A" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M 339.8 96.2 L 342 98.4 L 346.5 93.8" fill="none" stroke="#1B4F8A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="450" y="83" width="42" height="18" rx="9" fill="#EAF2FB"/>
+          <text x="471" y="95" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#1B4F8A">LIVE</text>
+          <text x="328" y="135" font-size="15" font-weight="700" fill="#142030">Auth Proxy</text>
+          <text x="328" y="153" font-size="11.5" fill="#5A6C82">Authenticates traffic</text>
+        </g>
+
+        <!-- Node 3: Query API -->
+        <g filter="url(#card-shadow)">
+          <rect x="628" y="66" width="196" height="104" rx="12" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="2"/>
+          <rect x="644" y="81" width="30" height="30" rx="8" fill="#1B4F8A"/>
+          <circle cx="659" cy="96" r="2.6" fill="#FFFFFF"/>
+          <circle cx="652.5" cy="90.5" r="1.8" fill="#FFFFFF"/>
+          <circle cx="665.5" cy="90.5" r="1.8" fill="#FFFFFF"/>
+          <circle cx="659" cy="103" r="1.8" fill="#FFFFFF"/>
+          <line x1="659" y1="96" x2="652.5" y2="90.5" stroke="#FFFFFF" stroke-width="1.2"/>
+          <line x1="659" y1="96" x2="665.5" y2="90.5" stroke="#FFFFFF" stroke-width="1.2"/>
+          <line x1="659" y1="96" x2="659" y2="103" stroke="#FFFFFF" stroke-width="1.2"/>
+          <rect x="766" y="83" width="42" height="18" rx="9" fill="#EAF2FB"/>
+          <text x="787" y="95" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#1B4F8A">LIVE</text>
+          <text x="644" y="135" font-size="15" font-weight="700" fill="#142030">Query API</text>
+          <text x="644" y="153" font-size="11.5" fill="#5A6C82">Queries index &amp; LLM</text>
+        </g>
+
+        <!-- Node 4: Hosted LLM -->
+        <g filter="url(#card-shadow)">
+          <rect x="936" y="66" width="196" height="104" rx="12" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="1.75"/>
+          <rect x="952" y="81" width="30" height="30" rx="8" fill="#EAF2FB"/>
+          <path d="M 967 87.5 L 969.2 93.8 L 975.5 96 L 969.2 98.2 L 967 104.5 L 964.8 98.2 L 958.5 96 L 964.8 93.8 Z"
+                fill="none" stroke="#1B4F8A" stroke-width="1.6" stroke-linejoin="round"/>
+          <rect x="1074" y="83" width="42" height="18" rx="9" fill="#EAF2FB"/>
+          <text x="1095" y="95" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#1B4F8A">LIVE</text>
+          <text x="952" y="135" font-size="15" font-weight="700" fill="#142030">Hosted LLM</text>
+          <text x="952" y="153" font-size="11.5" fill="#5A6C82">Answer inference</text>
+        </g>
+
+        <!-- ================= ROW 2: OFFLINE / SHARED LIVE / PLANNED (y=360..464) ================= -->
+
+        <!-- Node 5: Document Bucket -->
+        <g filter="url(#card-shadow)">
+          <rect x="28" y="360" width="196" height="104" rx="12" fill="#FFFDF8" stroke="#A86414" stroke-width="1.75"/>
+          <rect x="44" y="375" width="30" height="30" rx="8" fill="#FBF0DC"/>
+          <path d="M 51 383 H 56.5 L 58.6 385.5 H 67 V 395 A 2 2 0 0 1 65 397 H 53 A 2 2 0 0 1 51 395 Z"
+                fill="none" stroke="#A86414" stroke-width="1.6" stroke-linejoin="round"/>
+          <line x1="54.5" y1="390" x2="63.5" y2="390" stroke="#A86414" stroke-width="1.3" stroke-linecap="round"/>
+          <line x1="54.5" y1="393.3" x2="60.5" y2="393.3" stroke="#A86414" stroke-width="1.3" stroke-linecap="round"/>
+          <rect x="148" y="377" width="60" height="18" rx="9" fill="#FBF0DC"/>
+          <text x="178" y="389" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#A86414">NIGHTLY</text>
+          <text x="44" y="429" font-size="15" font-weight="700" fill="#142030">Document Bucket</text>
+          <text x="44" y="447" font-size="11.5" fill="#6F5B42">Source policy documents</text>
+        </g>
+
+        <!-- Node 6: Chunker Worker -->
+        <g filter="url(#card-shadow)">
+          <rect x="312" y="360" width="196" height="104" rx="12" fill="#FFFDF8" stroke="#A86414" stroke-width="1.75"/>
+          <rect x="328" y="375" width="30" height="30" rx="8" fill="#FBF0DC"/>
+          <rect x="334.5" y="382" width="17" height="5" rx="1.4" fill="none" stroke="#A86414" stroke-width="1.5"/>
+          <rect x="334.5" y="390" width="7.2" height="7" rx="1.4" fill="none" stroke="#A86414" stroke-width="1.5"/>
+          <rect x="344.3" y="390" width="7.2" height="7" rx="1.4" fill="none" stroke="#A86414" stroke-width="1.5"/>
+          <rect x="432" y="377" width="60" height="18" rx="9" fill="#FBF0DC"/>
+          <text x="462" y="389" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#A86414">NIGHTLY</text>
+          <text x="328" y="429" font-size="15" font-weight="700" fill="#142030">Chunker Worker</text>
+          <text x="328" y="447" font-size="11.5" fill="#6F5B42">Batch document indexing</text>
+        </g>
+
+        <!-- Node 7: Vector Index (Live shared store) -->
+        <g filter="url(#card-shadow)">
+          <rect x="628" y="360" width="196" height="104" rx="12" fill="#FFFFFF" stroke="#1B4F8A" stroke-width="2"/>
+          <rect x="634" y="374" width="3.5" height="76" rx="1.75" fill="#D98B2B"/>
+          <rect x="648" y="375" width="30" height="30" rx="8" fill="#EAF2FB"/>
+          <ellipse cx="663" cy="385" rx="7.5" ry="2.8" fill="none" stroke="#1B4F8A" stroke-width="1.5"/>
+          <path d="M 655.5 385 V 395 C 655.5 396.6 658.9 397.8 663 397.8 C 667.1 397.8 670.5 396.6 670.5 395 V 385"
+                fill="none" stroke="#1B4F8A" stroke-width="1.5"/>
+          <path d="M 655.5 390 C 655.5 391.6 658.9 392.8 663 392.8 C 667.1 392.8 670.5 391.6 670.5 390"
+                fill="none" stroke="#1B4F8A" stroke-width="1.3"/>
+          <rect x="766" y="377" width="42" height="18" rx="9" fill="#EAF2FB"/>
+          <text x="787" y="389" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#1B4F8A">LIVE</text>
+          <text x="648" y="429" font-size="15" font-weight="700" fill="#142030">Vector Index</text>
+          <text x="648" y="447" font-size="11.5" fill="#5A6C82">Live &middot; updated nightly</text>
+        </g>
+
+        <!-- Node 8: Feedback Store (Planned, not built) -->
+        <g>
+          <rect x="936" y="360" width="196" height="104" rx="12" fill="#FFFFFF" fill-opacity="0.85" stroke="#685EA3" stroke-width="1.75" stroke-dasharray="6 4"/>
+          <rect x="952" y="375" width="30" height="30" rx="8" fill="#EFEDF9"/>
+          <path d="M 960.5 390.1 H 963 V 396.1 H 960.5 Z M 963 390.3 L 966.2 384.6 C 966.9 383.4 968.6 383.9 968.4 385.3 L 967.8 388.6 H 972.3 C 973.5 388.6 974.3 389.7 973.9 390.9 L 972.6 394.9 C 972.3 395.7 971.6 396.1 970.8 396.1 H 963"
+                fill="none" stroke="#685EA3" stroke-width="1.45" stroke-linejoin="round"/>
+          <rect x="1056" y="377" width="60" height="18" rx="9" fill="#EFEDF9"/>
+          <text x="1086" y="389" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#685EA3">PLANNED</text>
+          <text x="952" y="429" font-size="15" font-weight="700" fill="#3D3862">Feedback Store</text>
+          <text x="952" y="447" font-size="11.5" fill="#706B94">Not yet built</text>
+        </g>
+      </svg>
+    </section>
+
+    <footer class="footer" aria-label="Architecture summary">
+      <div class="note-card">
+        <span class="note-dot live" aria-hidden="true"></span>
+        <div>
+          <div class="note-title">Live Request Path</div>
+          <div class="note-body">Staff Browser connects via HTTPS &rarr; Auth Proxy &rarr; Query API, reading Vector Index and calling Hosted LLM.</div>
+        </div>
+      </div>
+      <div class="note-card">
+        <span class="note-dot offline" aria-hidden="true"></span>
+        <div>
+          <div class="note-title">Offline Nightly Indexing</div>
+          <div class="note-body">Chunker Worker reads Document Bucket and updates the live Vector Index each night.</div>
+        </div>
+      </div>
+      <div class="note-card planned-note">
+        <span class="note-dot planned" aria-hidden="true"></span>
+        <div>
+          <div class="note-title">Planned Work (Not Yet Built)</div>
+          <div class="note-body">Feedback Store is not built yet; Query API will eventually log thumbs-up/down ratings.</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
