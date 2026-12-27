@@ -226,6 +226,8 @@ class ResultsChartTest(unittest.TestCase):
         self.assertIn("Antigravity-tested (alpha; generator agy:gemini-flash-next, judge agy:gpt-6.3-astra-medium)", svg)
         self.assertIn("Antigravity-tested (alpha; generator agy:gemini-flash-next, judge agy:gpt-6.3-astra-medium)",
                       mod.alt_text(rows, pending))
+        note_lines = re.findall(r'<text class="note"[^>]*>([^<]+)</text>', svg)
+        self.assertTrue(all(len(ln) <= 128 for ln in note_lines), note_lines)
 
 
 if __name__ == "__main__":

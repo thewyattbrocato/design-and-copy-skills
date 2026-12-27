@@ -193,6 +193,22 @@ def replace_block(text, lines, where):
     return text[:i + len(start)] + "\n" + "\n".join(lines) + "\n" + text[j:]
 
 
+def wrap_note(text, limit=128):
+    """Split a long footnote at word boundaries so no line clips past the right edge of the 960px SVG."""
+    if len(text) <= limit:
+        return [text]
+    lines, cur = [], ""
+    for word in text.split(" "):
+        if cur and len(cur) + 1 + len(word) > limit:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f"{cur} {word}" if cur else word
+    if cur:
+        lines.append(cur)
+    return lines
+
+
 def draw(rows, pending):
     n = len(rows)
     diffs = [r["diff"] for r in rows] or [0.0]
@@ -221,7 +237,8 @@ def draw(rows, pending):
         notes.append(agy_note)
     if pending:
         notes.append("No held-out result yet: " + ", ".join(pending) + ".")
-    height = bottom + 28 + 22 * len(notes) + 12
+    note_lines = [ln for note in notes for ln in wrap_note(note)]
+    height = bottom + 28 + 22 * len(note_lines) + 12
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" '
            'role="img" aria-labelledby="t d">',
            "<title id=\"t\">Held-out results for every listed skill, loaded runs only</title>",
@@ -260,7 +277,7 @@ def draw(rows, pending):
         out.append(f'<text x="{WLT_X}" y="{fmt(mid + 4.5)}" text-anchor="end">{r["wins"]} / {r["losses"]} / {r["ties"]}</text>')
         out.append(f'<text x="{TASKS_X}" y="{fmt(mid + 4.5)}" text-anchor="end">{r["tasks"]}</text>')
     out.append(f'<line class="zero" x1="{fmt(zero)}" y1="{TOP - 8}" x2="{fmt(zero)}" y2="{bottom}"/>')
-    for i, text in enumerate(notes):
+    for i, text in enumerate(note_lines):
         out.append(f'<text class="note" x="{MARGIN}" y="{bottom + 28 + 22 * i}">{escape(text)}</text>')
     out.append("</svg>")
     return "\n".join(out) + "\n"
