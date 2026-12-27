@@ -42,6 +42,15 @@ NONE_YET = "none yet"
 TRY_IT = (("visual-hierarchy", 0), ("chart-design", 1), ("form-design", 0), ("email-and-sequences", 1),
           ("honest-claims", 2))
 PENDING = "pending clean rerun"
+PRE_UPGRADE_FILE = Path("evals") / "pre-upgrade-heldout.json"
+
+
+def pre_upgrade_skills(root):
+    """Set of skill names whose committed held-out results were measured on a pre-upgrade version."""
+    data = load_json(Path(root) / PRE_UPGRADE_FILE)
+    if not isinstance(data, dict) or not isinstance(data.get("skills"), list):
+        return set()
+    return {name for name in data["skills"] if isinstance(name, str) and name}
 
 
 def marker(block, edge):
@@ -272,11 +281,13 @@ def table_head(*extra):
 
 
 def heldout_table(root):
+    pre_upgrade = pre_upgrade_skills(root)
     lines = table_head()
     for name, _, _ in live_rows(root):
         results = load_json(Path(root) / "evals" / name / "heldout" / "results.json")
         if isinstance(results, dict) and isinstance(results.get("summary"), dict):
-            lines.append(f"| {name} | " + " | ".join(result_cells(results, mark_marginal=True)) + " |")
+            label = f"{name} *(pre-upgrade)*" if name in pre_upgrade else name
+            lines.append(f"| {label} | " + " | ".join(result_cells(results, mark_marginal=True)) + " |")
         else:
             lines.append(pending_row(name))
     return lines
@@ -344,8 +355,9 @@ def heldout_results(root):
 
 def headline_lines(root):
     """One line: the loaded-only wins, losses and ties summed over the listed skills, and how many passes are marginal."""
-    wins = losses = ties = skills = marginal = 0
-    for _, results in heldout_results(root):
+    pre_upgrade = pre_upgrade_skills(root)
+    wins = losses = ties = skills = marginal = pre_count = 0
+    for name, results in heldout_results(root):
         outcome = loaded_outcome(results)
         if outcome is None:
             continue
@@ -353,11 +365,14 @@ def headline_lines(root):
         skills += 1
         wins, losses, ties = wins + tally["with_wins"], losses + tally["without_wins"], ties + tally["ties"]
         marginal += bool(marginal_reasons(results))
+        pre_count += name in pre_upgrade
     if not skills:
         return [NONE_YET]
+    pre_note = (f" {pre_count} upgraded {'skill still shows' if pre_count == 1 else 'skills still show'} "
+                "pre-upgrade Claude held-out results (not rerun)." if pre_count else "")
     return [f"**Across {skills} skills, counting only the held-out tasks where the skill loaded ({wins + losses + ties} in all): "
             f"{wins} wins, {losses} losses and {ties} ties against the same model without it. {marginal} of the {skills} "
-            "passes are marginal.**"]
+            f"passes are marginal.{pre_note}**"]
 
 
 def marginal_lines(root):

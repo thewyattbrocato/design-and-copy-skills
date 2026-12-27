@@ -1,0 +1,42 @@
+# Antigravity skill-upgrade A/B summary (2026-12-27)
+
+Summary of the blind A/B upgrade gate run on 2026-12-27 against the existing design and copywriting skills on `main`.
+
+- **Setup:** upgraded candidate vs. current `main` version in `installed` mode on each skill's held-out suite; 1 sample per arm per task; 2-pass position-swap-controlled blind judging; Protocol 2 gate.
+- **Models:** generator `agy:gemini-flash-next`, judge `agy:gemini-4-neon-medium`; 0 Claude calls.
+- **Disclosure and limits:** All 2026-12-27 upgrade A/B results — and `user-research-basics`'s Protocol 2 with-vs-without held-out rerun — are **Antigravity-only and unconfirmed on Claude**. The other 13 upgraded skills did **not** have their original Claude held-out suites (`evals/<name>/heldout/results.json`) rerun under their original judge (`claude:opus`) because no Claude calls are allowed; those 13 rows are marked `pre-upgrade` in the README results table and results chart. Raw A/B run artifacts are not committed.
+
+## Passed and shipped (14 skills)
+
+| Skill | Folder | Wins / losses / ties | Loaded | Mean rubric (upgraded vs. main) | Delta | Notes |
+|---|---|---|---|---|---|---|
+| `agent-interface-design` | `skills/` | 6 / 3 / 1 | 10/10 | 4.830 vs 4.695 | +0.135 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `chart-design` | `skills/` | 3 / 2 / 4 | 9/9 | 4.667 vs 4.611 | +0.056 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `generated-ui-restyle` | `skills/` | 5 / 2 / 3 | 10/10 | 4.840 vs 4.728 | +0.112 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `headlines-and-leads` | `copy-skills/` | 6 / 1 / 2 | 9/9 | 4.935 vs 4.769 | +0.166 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `landing-page-copy` | `copy-skills/` | 6 / 1 / 3 | 10/10 | 4.840 vs 4.580 | +0.260 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `offers-and-value-propositions` | `copy-skills/` | 3 / 2 / 4 | 9/9 | 4.870 vs 4.870 | +0.000 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `pricing-and-packaging` | `skills/` | 3 / 2 / 4 | 9/9 | 4.704 vs 4.667 | +0.037 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `responsive-layout` | `skills/` | 3 / 1 / 6 | 10/10 | 4.854 vs 4.708 | +0.146 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `ui-motion` | `skills/` | 5 / 1 / 4 | 10/10 | 4.875 vs 4.724 | +0.151 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `ui-polish-pass` | `skills/` | 5 / 4 / 1 | 10/10 | 4.787 vs 4.779 | +0.008 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `user-research-basics` | `skills/` | 5 / 1 / 3 | 9/9 | 5.000 vs 4.704 | +0.296 | Also passed committed Protocol 2 with-vs-without held-out gate on Antigravity (3 samples/arm: 5/2/2, +0.307, 27/27 loaded; Antigravity-only, unconfirmed on Claude; prior Claude evidence archived under `withdrawn/user-research-basics-claude-v2-evidence/`) |
+| `ux-microcopy` | `copy-skills/` | 4 / 2 / 4 | 10/10 | 4.710 vs 4.707 | +0.003 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `visual-hierarchy` | `skills/` | 2 / 1 / 6 | 9/9 | 4.944 vs 4.963 | -0.019 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+| `website-copy-audit` | `copy-skills/` | 5 / 0 / 4 | 9/9 | 4.889 vs 4.722 | +0.167 | Committed held-out `results.json` is pre-upgrade (Claude, not rerun) |
+
+## Held back and left unchanged (11 skills)
+
+| Skill | Folder | Wins / losses / ties | Loaded | Mean rubric (candidate vs. main) | Delta | Notes |
+|---|---|---|---|---|---|---|
+| `ai-interaction-design` | `skills/` | 6 / 2 / 2 | - | - | +0.151 | Passed A/B, but failed committed Protocol 2 with-vs-without gate on Antigravity (2/5/3, +0.020, 30/30 loaded) |
+| `color-palette` | `skills/` | 2 / 3 / 5 | 10/10 | 4.785 vs 4.910 | -0.125 | Left unchanged |
+| `design-critique` | `skills/` | 2 / 3 / 5 | 10/10 | 4.588 vs 4.625 | -0.037 | Left unchanged |
+| `design-system-builder` | `skills/` | 1 / 5 / 4 | 10/10 | 4.710 vs 4.888 | -0.178 | Left unchanged |
+| `editing-and-cutting` | `copy-skills/` | 2 / 2 / 6 | 10/10 | 4.885 vs 4.883 | +0.002 | Left unchanged |
+| `email-and-sequences` | `copy-skills/` | 1 / 4 / 4 | 9/9 | 4.843 vs 4.907 | -0.064 | Left unchanged |
+| `fair-persuasion` | `copy-skills/` | 1 / 3 / 5 | 9/9 | 4.917 vs 4.963 | -0.046 | Left unchanged |
+| `interface-behavior` | `skills/` | 2 / 4 / 3 | 9/9 | 4.667 vs 4.574 | +0.093 | Left unchanged |
+| `journey-and-service-mapping` | `skills/` | 2 / 6 / 2 | 10/10 | 4.658 vs 4.840 | -0.182 | Left unchanged |
+| `teaching-interfaces` | `skills/` | 1 / 2 / 7 | 10/10 | 4.748 vs 4.810 | -0.062 | Left unchanged |
+| `typesetting` | `skills/` | 2 / 3 / 5 | 10/10 | 4.855 vs 4.798 | +0.057 | Left unchanged |

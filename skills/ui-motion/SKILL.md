@@ -110,8 +110,8 @@ Scale to the task. A single hover state needs steps 1, 3, 4 and 9. A fix to one 
 ## References
 
 - [purpose-and-budget.md](references/purpose-and-budget.md): load before adding motion; the jobs list, the frequency rule and motion to cut.
-- [timing-and-easing.md](references/timing-and-easing.md): load when choosing values; duration ranges, starting curves, springs, exits and stagger arithmetic.
-- [transitions-and-continuity.md](references/transitions-and-continuity.md): load for state, overlay and page transitions; directions, shared elements, interruption.
-- [audit-and-priorities.md](references/audit-and-priorities.md): load when asked what motion to add first or what to skip in an existing product; ranking and skip list.
+- [timing-and-easing.md](references/timing-and-easing.md): load when choosing values; duration ranges, starting curves, springs, two-phase gesture physics, exits and stagger arithmetic.
+- [transitions-and-continuity.md](references/transitions-and-continuity.md): load for state, overlay and page transitions; CSS-first `<dialog>`/`popover` (`@starting-style`), height disclosures, view transitions, container resize and interruption.
+- [audit-and-priorities.md](references/audit-and-priorities.md): load when asked what motion to add, cut or leave out in an existing product; zero-motion list, removal triage, ranking and skip list.
 - [feedback-and-loading.md](references/feedback-and-loading.md): load for waits and confirmations; loading order, off-focus changes, optimistic updates, errors, toasts, sound and vibration.
 - [reduced-motion-and-safety.md](references/reduced-motion-and-safety.md): load whenever motion ships; what to remove and keep, pause controls, flashing, performance, handoff specs.

@@ -1,96 +1,139 @@
-# Usability session script (30 minutes)
+Here is a word-for-word script paced for 30 minutes. It’s written to sound casual and human so you can read it straight off a second screen without sounding stiff.
 
-Plain text is what you say. *Italics are what you do.* Fill in the [brackets] beforehand.
+*Tip: Anything in **quotes** is what you say out loud. Anything in **[brackets]** is just a note for you—don't read those aloud.*
 
-## Before each call
-- *Open the prototype and run all three tasks yourself. Check that the photo step and the status check actually work.*
-- *Have the link ready to paste, and reload it fresh for each person if you're testing it on your end.*
-- *Ask your PM to stay muted and send you questions privately, for the end only.*
+---
 
-## 1. Welcome and consent (4 min)
+## Before you join (2-minute checklist)
+- Fill in the bracketed spots: `[Your name]`, `[PM's name]`, `[fake address, e.g. 420 Oak Street]`, and how long you'll keep the recording.
+- Copy the prototype link so it's ready to paste into chat. Open it once in a private/incognito window first to make sure it loads cleanly without a login.
+- Remind `[PM's name]` to join with camera and mic off, and to note the time if a resident tries to tap the map first.
+- Print or pull the **"If you feel like you're freezing" card** at the bottom so it's right next to you during the whole call.
 
-> Hi [name], thanks so much for joining. I'm [your name], and I work on the city's website. Also on the call is [PM name], our product manager. Their camera and mic are off, and they're just here to watch and listen.
->
-> We're trying out a new form for reporting potholes. We're testing the form, not you. You can't do anything wrong, and if something is confusing, that's exactly what we need to know.
->
-> This is a practice version, so nothing you enter gets sent to a road crew. If there's a real pothole you want fixed, please report it through [current reporting method].
->
-> You can skip anything or stop at any time, and you'll still get the 25 dollar grocery voucher.
->
-> I'd like to record the call, including your screen, so I don't have to write everything down. It will be seen by [who] and deleted by [date]. It's completely fine to say no. Are you OK with being recorded?
+---
 
-*If yes, start recording, then say:*
+## 1. Welcome, observer, and recording consent (0:00–0:04)
 
-> I've started recording. Just to have it on the recording, are you OK with that?
+*[Make sure recording is OFF when the resident joins.]*
 
-*If no:*
+> "Hi `[Name]`! Thanks so much for taking the time to talk with me today. I'm `[Your name]`. Can you hear and see me okay?"
 
-> No problem at all. I'll just take notes.
+*[Wait for them to answer.]*
 
-## 2. Warm-up (3 min)
+> "Awesome. Just a quick heads-up on who else is here: you might see `[PM's name]` on the call. They're the product manager for this part of the city website. They're keeping their camera and mic off just to listen in and take notes, so I don't miss anything while we're talking."
 
-> Have you ever reported a problem to the city, like a pothole or a broken streetlight? How did that go?
->
-> What would you normally do if you saw a pothole on your street?
+> "Before we jump in, I'd love to record our call—just so I don't have to scribble notes the whole time and miss what you're saying. Only the small team working on this website would see it; it won't be posted anywhere public `[and we'll delete it once we finish our notes / after X days]`. It's completely optional—you still get the $25 grocery voucher either way. Is it okay with you if I record?"
 
-## 3. Setup (3 min)
+- **If they say YES:**
+  *[Hit Record. Wait for the call indicator to show it's recording.]*
+  > "Great, thank you. I just started the recording—could you give me a quick 'yes' again just so we have it on there?"
+- **If they say NO:**
+  *[Leave recording OFF. Don't make it awkward.]*
+  > "No problem at all—I won't record. We'll just stick to written notes."
 
-> I'm pasting a link into the chat. Please open it, then share your screen. You might want to close anything private first.
->
-> As you go, please think out loud: what you're looking at, what you expect to happen, anything that puzzles you. It feels a bit odd, but it really helps.
->
-> I may stay quiet or answer a question with a question. I'm not being unhelpful; I want to see what you'd do on your own.
+> "And just so you know, there's no way to do anything wrong here. We're testing a rough draft of a new form on the city's website—we're definitely not testing you. If something feels confusing, slow, or weird, please tell me honestly. That's actually the most helpful thing you can give us."
 
-## 4. Tasks (15 min)
+> "Also, as a thank-you, we'll email your $25 grocery voucher later today. You'll get it even if we skip something or stop early. And we'll stay right around 30 minutes—any questions before we start?"
 
-*Read each one, then stop talking. Count to ten silently before stepping in.*
+---
 
-**Task 1**
-> Imagine you've noticed a pothole on your street and you want the city to know about it. Show me what you'd do. You can use a nearby or made-up address if you prefer.
+## 2. Quick warm-up + open the prototype (0:04–0:07)
 
-**Task 2**
-> Now imagine you took a picture of that pothole and want the city to see it. Show me what you'd do.
+> "Real quick before I pull it up—have you ever reported a pothole or anything else to the city before?"
 
-**Task 3**
-> It's now two weeks later. You want to know whether it's been fixed. Show me what you'd do.
+*[Listen briefly. Keep it conversational—30 seconds to a minute is plenty.]*
 
-*After each task:*
-> How was that? Was anything different from what you expected?
+> "Got it, thanks. Okay, I'm going to paste a link into the chat right now. It's a clickable mock-up of a new report-a-pothole form, so it's not the live website—nothing you submit goes anywhere."
 
-### If they tap the map first and it breaks
-> That's a glitch in our practice version, not something you did. Please open the link again, and this time type the address before touching the map.
+*[Paste the prototype link into the video call chat.]*
 
-*Note that they went to the map first. That's a useful finding.*
+> "Do you see that link? Go ahead and click it, and then share your screen with me when you can—just close anything private you don't want shown, like email or messages. I can walk you through the share button if you need a hand."
 
-## 5. Wrap-up (5 min)
+*[Wait until you can see their screen showing the prototype.]*
 
-> What was the easiest part? What was the most frustrating or confusing?
->
-> If you could change one thing, what would it be?
+> "Perfect, I can see your screen. One last thing that really helps: as you look around, try to talk out loud about what you're thinking—what catches your eye, what you expect to happen, or anything that feels annoying. Ready for the first thing to try?"
 
-*Check your private messages for PM questions.*
+---
 
-> Is there anything I didn't ask that you'd like to tell me?
->
-> Thank you, this was really helpful. I'll email your voucher today. What's the best address for it?
+## 3. Task 1: Report a pothole (0:07–0:13)
 
-*Stop the recording before taking the email address. Send the voucher the same day.*
+*[Notice: Don't warn them about the map bug ahead of time—seeing if they try the map first is genuinely useful. Only use the recovery box below if they hit it.]*
 
-## Freeze card (keep this visible)
+> "Okay. Imagine you walked or drove past a pretty big pothole on your street this morning and decided to let the city know. You don't have to put in your real home address if you'd rather not—you can use `[e.g. 420 Oak Street]` or a cross-street near you. Go ahead and show me how you'd report it."
 
-| They say | You say |
+*[Now stop talking and let them try. Count slowly to 5 before jumping in if they pause.]*
+
+> **If they tap the map first and the prototype breaks:**
+> *[Jot down that they tried the map first—great feedback for your PM. Then read this calmly:]*
+> "Oh, you just ran into a glitch we already know about in this rough draft—nothing you did! Because we haven't had time to fix it yet, it freezes if you tap the map before typing an address. Let's get you a fresh page—can you refresh that tab *(or click the link in the chat again)*? … Awesome. This time, try starting with the address box first, and then keep going from there."
+
+*[Check your prototype ahead of time: if Tasks 1 and 2 happen on the same form before Submit, jump straight into Task 2 before they hit Submit!]*
+
+---
+
+## 4. Task 2: Add a photo (0:13–0:16)
+
+> "And imagine while you were out there, you snapped a quick picture of the pothole on your phone and wanted to include it with your report. Show me how you'd do that here."
+
+*[Note: if the prototype isn't wired to a real photo file, reassure them if they hesitate:]*
+> "You don't need a real photo—just click the way you normally would and we'll see what this mock-up does."
+
+*[When they finish submitting or reach the end of the form:]*
+> "Great, thanks for walking me through that. Before we move on, how did that feel? Anything surprise you?"
+
+---
+
+## 5. Task 3: Check whether it's been fixed (0:16–0:22)
+
+> "Okay, one last scenario. Fast-forward about a week. You're wondering whether the city has actually fixed that pothole yet. Starting from here, show me how you'd check on it."
+
+*[Stop talking and watch. If they try to go back to a home page or look for an email/confirmation number, let them talk it through—that's gold.]*
+
+*[Once they finish (or after a couple minutes if there's a dead end):]*
+> "Got it—thank you for trying that. Was that what you expected to see?"
+
+---
+
+## 6. Wrap-up questions (0:22–0:27)
+
+> "That's everything I wanted you to try—you made it! I just have two or three quick questions while it's fresh."
+
+1. > "Overall, what was the most confusing or annoying part of that?"
+2. > "Was there anything that actually worked better or easier than you expected?"
+3. > "If you were doing this for real, what would you expect to happen right after you hit submit?"
+
+*[Optional, if you still have a minute:]*
+> "Is there anything else we didn't ask about that you think we should know?"
+
+---
+
+## 7. Thank you, stop recording, and voucher (0:27–0:30)
+
+> "That was super helpful—seriously, thank you. Let me go ahead and stop the recording now."
+
+*[Stop the recording FIRST, before confirming their email address, so it isn't saved on video.]*
+
+> "Recording's off. Just to make sure your $25 grocery voucher gets to the right place today—is the email address we used to invite you still the best one to send it to?"
+
+*[Confirm it matches.]*
+
+> "Perfect. You'll see it in your inbox later today. Feel free to close that tab, and if you ever want to ask anything about the project—or if you had any questions about how the city handles potholes in real life—I'm happy to answer them now. Otherwise, thanks again for your time, `[Name]`! Have a great rest of your day."
+
+*[Wait for them to leave, then stay a moment with your PM to compare quick notes while it's fresh.]*
+
+---
+
+## Emergency Card: When You're Afraid You'll Freeze
+
+Keep this visible the whole time. **A 2-second pause feels huge to you and completely normal to them.** When in doubt, bounce the question kindly back to them.
+
+| What they say or do | Exactly what to say |
 |---|---|
-| "Is this right?" | "What would you expect if this were the real thing?" |
-| "What does this button do?" | "What do you think it does?" |
-| "What should I do now?" | "What would you do if I weren't here?" |
-| "Did I mess up?" | "Not at all. This is exactly what we need to see." |
-| "Do you like it?" (or "Did you design this?") | "I want your honest take. You won't hurt anyone's feelings." |
-| *Silence* | "What are you thinking?" |
-| *Stuck for about a minute* | "Let's leave that there and move on." |
-| **Your mind goes blank** | "Tell me more about that." |
-
-If they ask the same thing twice, say: "I'll answer that at the end." Then do.
-
-**One thing to check this week:** ask whoever handles privacy or records at the city whether there's a required consent form, and how long recordings must or may be kept. That will fill in your [who] and [date].
-
-You don't need to sound polished. Reading from a script is normal, and pausing to find your place is fine.
+| **"Is this right?" / "Did I do that right?"** | *"Good question—I want to hear what you think. Does it feel like you're in the right place?"* |
+| **"What does this button do?"** | *"Before you click it, what would you guess it does?"* *(Then: "Go ahead and try it whenever you're ready.")* |
+| **"Where do I click?" / "Should I hit Submit?"** | *"What would you do if you were just doing this on your own at home?"* |
+| **Long silence (10+ seconds)** | *"Just checking in—what are you looking at right now?"* or *"What's going through your head?"* |
+| **"Sorry, I'm bad with computers" / "I broke it"** | *"Not at all—you didn't do anything wrong. If it's hard to figure out, that's on us, not you."* |
+| **Another button/link does nothing** | *"Oh, that part isn't wired up in this rough draft yet—thanks for trying it. What were you expecting to happen there?"* |
+| **Actually stuck for 60–90 seconds** | *"That's really helpful to see—thank you for sticking with it. Since this is a rough draft, let me point you toward [plain hint] so we can keep moving."* |
+| **Asks how the real city process works** | *"Great question—let me jot that down and answer it at the end so I don't throw off what we're looking at right now."* |

@@ -53,7 +53,8 @@ If the user asked for a chart anyway, build it, then keep it honest and minimal.
 
 - Histograms: choose bin width so the shape is visible, keep bins equal width, and label the unit. Changing bin width can change the story, so look at one or two widths before settling.
 - With only a handful of observations, a dot strip shows every value and needs no binning.
-- Scatter: label notable points directly; use transparency or small multiples when points overlap heavily. Do not imply cause from a fitted line.
+- Scatter: label notable points directly; do not imply cause from a fitted line. Keep small scatter plots (under about 50 points) as raw labeled dots so exact items stay readable. When hundreds or thousands of overlapping points saturate transparency, step up the overplotting ladder: (1) 2D binning (hexbin or square density grid with an explicit count scale), (2) contour/summary bands plus plotted extreme outliers, or (3) marginal distributions beside a reduced view—matched to whether dense clusters or rare extremes answer the question.
+- Separable vs. integral channels: never encode two independent values onto rectangle width and height, because readers judge perceived area rather than separating width from height. Pair separable channels (such as aligned bar pairs, position + hue, or small multiples) when each metric must be read independently.
 
 ## Maps
 

@@ -22,7 +22,7 @@ Interface words are read in a hurry, mid-task, often under stress. Each string s
 
 This skill covers every string outside a form, plus short transactional messages. Hand off:
 
-- Field labels, hints, placeholders, validation messages and submit buttons: form-design if installed. This skill follows the same rules (one sentence, what is wrong and how to fix it, no blame).
+- Field labels, hints, placeholders, validation messages and submit buttons: form-design if installed. This skill follows the same rules (one sentence, what is wrong and how to fix it, no blame); when asked about mixed interface wording without form-design, keep labels visible and use placeholders for short format examples only.
 - Roles, ARIA and focus are outside this skill. Deciding which states a screen needs is design work; once they are known, this skill writes their words. Whether a flow steers people unfairly: fair-persuasion.
 - Marketing pages and message sequences: landing-page-copy and email-and-sequences. First-run flows, tours and help articles: teaching-interfaces.
 
@@ -41,17 +41,19 @@ If a neighbor is not installed, use ordinary judgment. A platform's native dialo
    - **Notification**: one point, front-loaded, one action; urgent only for a real deadline. Anything the system starts (reminder, digest, alert) says why the person got it and how to stop it.
    - **Cancel, downgrade, pause**: a plain heading, what happens to data and billing and when, the cancel action; at most one alternative, offered once.
    - **Bad news** (price change, removed feature): the fact with date and amount, then the reason, then the options. No euphemism; the company is the subject of its own act ("We charged you twice", not "A duplicate charge occurred").
-3. **Choose the words.** The user's terms, not internal ones, one per concept. A button starts with a verb, says what happens, and matches the title of the screen it opens; label the consequence on anything that costs money ("Pay $24", not "Continue"). A link says where it goes. Sentence case, common words, exact numbers. A label states its value or unit ("Storage used: 4 of 10 GB", not "Storage"). Relative time ("5 minutes ago") for recent activity; absolute date and time zone for deadlines, receipts and anything read later. Status text claims only the stage reached ("Order received", "Sending", not "Confirmed", "Sent").
+3. **Choose the words.** The user's terms, not internal ones, one per concept. A button starts with a verb, says what happens, and matches the title of the screen it opens; label the consequence on anything that costs money ("Pay $24", not "Continue"). A link says where it goes. Sentence case, common words, exact numbers. Label settings toggles for what happens when the switch is on, with no double negatives, and keep one capitalization policy across the interface. A label states its value or unit ("Storage used: 4 of 10 GB", not "Storage"). Relative time ("5 minutes ago") for recent activity; absolute date and time zone for deadlines, receipts and anything read later. Status text claims only the stage reached ("Order received", "Sending", not "Confirmed", "Sent").
 4. **Set tone by stakes.** The voice stays constant and the tone shifts: calm and direct for failures, money, security, access, identity, family and anything irreversible, with no joke or cheer even in a playful brand; light only in low-stakes moments and only if the brand voice has it. When the user is likely distressed (loss, illness, money trouble), plain and kind. One plain apology when a failure cost the user something; none for normal states; no "sorry for any inconvenience". "Please" only where the user must do something that costs effort or an apology is due, never as padding.
-5. **Check.** Read it aloud. Each button and link still makes sense out of context, since screen readers list them. Meaning never rests on color or an icon alone. No idiom or pun that will not translate, and leave room for longer translations. The decision-critical condition sits before the button, in plain text, not in a tooltip or fine print.
+5. **Check.** Read it aloud. Each button and link still makes sense out of context, since screen readers list them. Meaning never rests on color or an icon alone. For software that will be translated or read across regions, avoid idioms or puns that will not translate, avoid ambiguous numeric dates, write complete parameterized templates instead of concatenated fragments, leave room for longer translations, and attach translator context notes where a short label is ambiguous; see [localization-and-global-copy.md](references/localization-and-global-copy.md). The decision-critical condition sits before the button, in plain text, not in a tooltip or fine print.
 
 Required legal text stays complete: put a one-sentence plain summary before it instead of cutting it. Starting lengths, to test against the real component: a functional button one to three words, a tooltip one or two sentences, a push notification front-loaded so the first words survive truncation. A stated limit always wins; count characters instead of guessing.
 
 ## Judgment calls
 
 - **Subject**: "we" for what the product did or failed to do; "you" for everything else, never as the doer of a fault. Passive only when naming an actor would blame the user.
+- **Optional hints vs mandatory steps**: frame optional suggestions openly ("You could...") to reduce pushback; keep mandatory errors, billing, and security instructions direct and imperative. In support and status strings, name the exact concrete object from the user's context rather than generic nouns ("your item").
 - **Length**: as short as complete, and complete includes the next step. Anything longer than two tooltip sentences belongs in help content.
 - **Personality**: plain by default; playful only when the brand voice is playful and the stakes are low. A flat "no jokes" and "be funny" are both wrong; the situation decides.
+- **Global English versus local voice**: default to plain, translatable wording with no regional idioms when software ships in more than one language or region, or when scope is unstated. Change when the user explicitly says the product is single-language for a local audience and wants regional phrasing: keep that voice as long as the facts stay clear.
 - **Urgency**: none by default; with a real deadline, give the date and the consequence plainly.
 - **Conversion button versus functional button**: a button that sells may name the value and run longer; a functional one stays short and standard.
 - **Generated or templated text** (suggested replies, auto-drafts): never congratulate or cheer in a context that might be bad news; label a draft as a draft.
@@ -63,6 +65,7 @@ Required legal text stays complete: put a one-sentence plain summary before it i
 - Every button says what happens; destructive confirmations name the object and the consequence.
 - Declines are neutral and equal in weight.
 - One term per thing; every string fits its limit.
+- Strings meant for translation are complete parameterized templates with named placeholders and no untranslatable idioms or ambiguous slash dates.
 
 ## Missing facts
 
@@ -82,3 +85,4 @@ Deliver the strings first, labeled by where they appear, nothing before them. Wh
 - [hard-moments-and-naming.md](references/hard-moments-and-naming.md): load for an incident notice, goodbye or unsubscribe page, canned replies, a policy or legal-adjacent notice, tone by reader state, or a term audit across many strings.
 - [sensitive-moments-and-automated-messages.md](references/sensitive-moments-and-automated-messages.md): load for strings near money, access, identity, family or loss, a line saying what a control will change, resurfaced or pre-written personal content, flag or decline notices, or messages from software that acts on its own (what it did and why, limits, fallbacks).
 - [apology-and-repair.md](references/apology-and-repair.md): load when the company must own a mistake or harm: what an apology names, apology versus sympathy versus a limit, repair, timing, a breach or money notice, an apology that was rejected.
+- [localization-and-global-copy.md](references/localization-and-global-copy.md): load when writing or refactoring strings for translation or multiple regions, splitting homonym labels, checking expansion headroom and RTL notes, or unifying settings toggles, capitalization and placeholder examples.

@@ -12,7 +12,7 @@ Load when the copy tells one customer's change: a case-study page, a homepage ca
 
 1. Open on the customer's situation, not the product or a scene set for effect.
 2. Context in one or two sentences: only what places them (kind of business, size, what they used).
-3. The middle: what they decided and did, in order, and what got in the way.
+3. Causal middle (action and reaction): trace the sequence as concrete beats—the snag or pressure they hit, their dilemma or reaction, the specific decision/turning point they took, and any early setback or adjustment—using strictly supplied interview facts rather than a flat problem-solution-outcome summary. If a turning point is missing from the notes, mark `[add: what pushed them to act]`.
 4. The result with the words that scope it ("by her own count", "over the first quarter") and what it took in time, money or someone's habits. A figure with no basis gets `[how counted]`.
 5. End when the reader knows what changed: the customer's approved words, or one ask for readers in the same position ("If your schedule still lives on a whiteboard, start with one crew"). Not a recap of benefits.
 

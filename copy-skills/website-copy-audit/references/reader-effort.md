@@ -29,9 +29,14 @@ Default to reading the hero and first section as a stranger and asking, after ea
 
 ## Long sentences and noun strings
 
-- Quote a sentence when the reader must hold a long opening clause in mind before reaching the verb. Say which part they hold and where to move it. A word count is a flag, not a rule; the ear decides.
+- Quote a sentence when the reader must hold a long opening clause in mind before reaching the verb, or when stacked prepositions and nominalized verbs ("the facilitation of", "conduct an evaluation of") bury the actor and action. Say which part they hold and rewrite with the actor and plain verb up front. A word count is a flag, not a rule; the ear decides.
 - Noun strings ("customer engagement optimization capabilities") name no action. Ask what the reader does or gets and use that. If the page never says, it is a message problem, not a wording one.
 - A page of uniformly short fragments is also a finding when it reads as choppy. Do not recommend short sentences as the cure for everything.
+
+## Competing asks and formatting clutter
+
+- Flag operational pages or messages that stack several unrelated links or requests in one paragraph, burying the primary action; recommend leading with the primary ask and separating or cutting secondary links.
+- Flag over-bolding (bolding whole sentences or every item in a list), which flattens emphasis and defeats skimming; keep bolding only on decision-critical phrases. Do not impose bulleted brief formatting onto intentional narrative prose or stories that already read cleanly.
 
 ## Certainty and hedges
 

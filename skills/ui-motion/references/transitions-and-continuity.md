@@ -29,10 +29,16 @@ Load this for state changes, overlays and page transitions. The transition is th
 - Exiting elements stay in the document until their exit finishes; make sure they stop receiving focus and clicks once they start leaving.
 - Build the start and end styles in the same layer. Do not hide the end state in the base stylesheet and rely on script to reveal it; if the animation never runs, the content is missing.
 
+## Modern CSS entry, exit and disclosure primitives
+
+- **Native `<dialog>` and `popover` enter/exit:** animate directly in CSS without a JS animation library by pairing `@starting-style` (the opening start values) with `transition-behavior: allow-discrete` and explicitly listing `display` and `overlay` in `transition` / `transition-property` so exit transitions run before the element leaves the top layer. Always keep the steady-state styles in the base layer so browsers without `@starting-style` still open and close cleanly.
+- **Disclosures and accordions:** avoid huge arbitrary `max-height` hacks (whose timing lags on short content and clips long content). Animate a wrapper with `display: grid; grid-template-rows: 0fr -> 1fr` (with `overflow: hidden` on the inner child and any vertical padding inside a nested inner box so `0fr` collapses flush), or `interpolate-size: allow-keywords` where target browsers support it (for native `<details>`, also transition `content-visibility` on `::details-content` with `allow-discrete` so close transitions play), kept short (around 180 to 250 ms).
+- **Dynamic container resize:** when animating a container whose height or width adapts to changing content, separate the measured inner element from the animated outer wrapper using `ResizeObserver` on the inner box so layout measurement never fights the transition in flight.
+
 ## Page and view transitions
 
 - Prefer a short crossfade of the changed region with a shared element carried across. Keep persistent chrome (header, navigation) still.
-- Use the browser's view-transition support where it exists and fall back to an instant change where it does not.
+- Progressively enhance with the browser's view-transition API where supported; under `prefers-reduced-motion: reduce`, swap spatial morphs for a quick crossfade or instant update, and fall back to an instant change where unsupported.
 - Back navigation reverses the forward motion.
 - If a page is heavy, show the new page quickly and let nothing wait on the transition.
 - A transition that makes the person wait before they can read has failed, however good it looks.

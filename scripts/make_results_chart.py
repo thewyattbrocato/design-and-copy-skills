@@ -68,6 +68,7 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,san
 
 def stats(root):
     """[dict] for every listed skill with a held-out result, plus the names of those without one."""
+    pre_upgrade = rt.pre_upgrade_skills(root)
     rows, pending = [], []
     for name, _, _ in rt.live_rows(root):
         results = rt.load_json(Path(root) / "evals" / name / "heldout" / "results.json")
@@ -82,6 +83,7 @@ def stats(root):
                      "tasks": tally["tasks_with_loaded_sample"], "suite": len(results.get("verdicts", [])),
                      "marginal": bool(rt.marginal_reasons(results)),
                      "antigravity": rt.is_antigravity_tested(results),
+                     "pre_upgrade": name in pre_upgrade,
                      "all_pairs": summary.get("protocol", 1) != 2, "judge": summary.get("judge"),
                      "model": summary.get("model"), "model_id": summary.get("model_id")})
     rows.sort(key=lambda r: (-r["diff"], r["name"]))
@@ -137,6 +139,16 @@ def antigravity_note(rows):
             "Different runners and judges; scores are not directly compared across judges.")
 
 
+def pre_upgrade_note(rows):
+    """Disclose skills whose committed held-out results were measured on the pre-upgrade version."""
+    pre = sorted(r["name"] for r in rows if r.get("pre_upgrade"))
+    if not pre:
+        return None
+    return (f"Pre-upgrade ({len(pre)} {'skill' if len(pre) == 1 else 'skills'}: {', '.join(pre)}): "
+            "held-out results are from the pre-upgrade Claude version (not rerun); "
+            "2026-12-27 upgrades were gated by Antigravity-only A/B testing and are unconfirmed on Claude.")
+
+
 def suite_label(rows):
     sizes = {r["suite"] for r in rows}
     if len(sizes) != 1:
@@ -179,6 +191,9 @@ def alt_text(rows, pending):
     agy_note = antigravity_note(rows)
     if agy_note:
         parts.append(agy_note)
+    pre_note = pre_upgrade_note(rows)
+    if pre_note:
+        parts.append(pre_note)
     if pending:
         parts.append(f"No held-out result yet: {', '.join(pending)}.")
     return " ".join(parts)
@@ -242,6 +257,9 @@ def draw(rows, pending):
     agy_note = antigravity_note(rows)
     if agy_note:
         notes.append(agy_note)
+    pre_note = pre_upgrade_note(rows)
+    if pre_note:
+        notes.append(pre_note)
     if pending:
         notes.append("No held-out result yet: " + ", ".join(pending) + ".")
     note_lines = [ln for note in notes for ln in wrap_note(note)]
@@ -277,7 +295,8 @@ def draw(rows, pending):
         left, width = (zero, max(end - zero, 2)) if gain else (min(end, zero - 2), max(zero - end, 2))
         style = ("hollow-" if r["marginal"] else "bar-") + ("gain" if gain else "loss")
         out.append(f'<rect class="{style}" x="{fmt(left)}" y="{fmt(mid - BAR_H / 2)}" width="{fmt(width)}" height="{BAR_H}" rx="2"/>')
-        tags = [t for t, on in (("marginal", r["marginal"]), ("Antigravity-tested", r.get("antigravity"))) if on]
+        tags = [t for t, on in (("marginal", r["marginal"]), ("Antigravity-tested", r.get("antigravity")),
+                                ("pre-upgrade", r.get("pre_upgrade"))) if on]
         tag = f'<tspan class="tag" dx="6">{", ".join(tags)}</tspan>' if tags else ""
         mark = "†" if r["all_pairs"] else ""
         out.append(f'<text class="val" x="{fmt(max(end, zero) + 6)}" y="{fmt(mid + 4.5)}">{signed(r["diff"])}{mark}{tag}</text>')

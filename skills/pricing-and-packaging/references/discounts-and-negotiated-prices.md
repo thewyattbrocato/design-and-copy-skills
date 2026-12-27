@@ -38,7 +38,7 @@ List every standing discount with its reason and date. Remove or re-trade those 
 
 ## Checking whether discounts are justified
 
-Default: compare what each account actually pays after every discount, rebate, free extra and payment term with what similar accounts pay for the same thing. Name the data needed (invoice lines and contract terms), the grouping of similar accounts, and the accounts furthest below their peers as the first to look at. Watch for discounts bunched on round steps and for small accounts with deeper discounts than large ones. To move from case-by-case to rules, start with the worst outliers, bring them up in steps over the contract term, and accept losing buyers who only buy on price.
+Default: compare the net realized ("pocket") price each account actually pays—after every off-invoice concession, volume rebate, delayed payment term/float, waived onboarding or implementation fee, free sandbox/extra, and partner commission—against what similar accounts pay for the same scope. Name the data needed (invoice lines, credit memos, contract terms, and delivery/onboarding waivers), group comparable accounts, and inspect the lowest realized-margin outliers first. Watch for discounts bunched on round steps and for small accounts with deeper leakage than large ones. To move from case-by-case to rules, start with the worst outliers, bring them up in steps over the contract term, and accept losing buyers who only buy on price.
 
 ## Tenders and formal bids
 

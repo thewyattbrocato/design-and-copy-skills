@@ -40,9 +40,11 @@ The browser's default `ease` is acceptable for small color changes and not a des
 
 Duration and easing are separate choices. The same 200 ms feels different with a linear, a soft ease-out and a springy curve; change the curve before you change the duration.
 
-## Springs
+## Springs and two-phase gesture physics
 
-- Use for drag release, sheets, and anything that tracks a finger; velocity carries over, so interruption is smooth.
+- Use springs for drag release, sheets, and anything that tracks a finger; velocity carries over, so interruption is smooth.
+- Separate **track phase** from **release phase**. While the pointer is down, follow it one-to-one with zero CSS transition lag (disable transitions while dragging) and apply gentle rubber-band resistance only past the edge. On release, project the exit using release velocity into a critically damped spring or momentum settle, always interruptible if the person grabs it again mid-flight.
+- Keep press-and-hold feedback asymmetric: a crisp, fast press-in (around 80 to 120 ms) and a slightly gentler ease-out release settle (around 120 to 180 ms) with no sluggish lag.
 - Product-grade defaults: near critical damping, tiny or no overshoot. A spring with visible bounce is a brand choice and rarely belongs on frequent controls.
 - Specify springs as stiffness, damping and mass (or the library's bounce and duration), and cap the settle time so it matches the duration bands above.
 

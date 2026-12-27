@@ -30,8 +30,9 @@ Put value before price, since a price means little until the buyer has said what
 ## Reading the answers
 
 - Look at the spread. Nine answers that cluster near 12 and near 40 average 24, a price almost nobody gave. Two clusters mean two offers, or build for the higher group.
+- Avoid 1-to-5 importance ratings in packaging surveys, where respondents rate nearly every item high without cost trade-offs. Use forced-tradeoff picks (single most and least valuable feature from each set, or allocating a fixed 100 points across items) instead.
 - Sort answers by who gave them (job, size of need), not by how friendly they were.
-- A feature almost nobody pays for, and some dislike, is a candidate to cut or sell apart. The one the team loves is often not the one buyers rank first.
+- As a starting threshold, any feature valued by a small minority (under about 20%) and actively disliked or ignored by a substantial share (over about 20%) is a package-killing candidate: cut it or sell it strictly apart as an add-on rather than forcing it into the base price. The feature the team loves is often not the one buyers rank first.
 - Sample size is the limit. With under about fifty buyers, treat results as ranges and reasons, not percentages; never quote a survey statistic from a handful of calls.
 
 ## Write the walk-away rule first

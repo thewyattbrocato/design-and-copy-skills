@@ -1,18 +1,37 @@
-**Fix 4, 2, 12 and 9.** I ranked by what happens to the shopper when it goes wrong, ahead of how many hit it.
+Fix **#2, #4, #5, and #12** before rolling out to 30 more stores.
 
-| Order | Issue | Why | Likely fix |
-|---|---|---|---|
-| 1 | **#4: Chilled locker missed** (3/6) | Two people went home without frozen items. That means spoilage risk, refunds and a return trip, and they may not know until they're home. | List every locker up front, and don't allow "finish" until each one has been opened. |
-| 2 | **#2: Error shown when door opens** (2/6) | Both left their bags behind and needed staff. The system told them something false. | Fix the error, and show "Door 12 is open, take your bags." |
-| 3 | **#12: Top row out of reach** (1/6) | The count is low, but if this was your only wheelchair user, it failed for 1 of 1. They couldn't finish without help, and it may breach accessibility law where you operate. | Let shoppers request a reachable locker, or assign by height. Check that this covers the legal requirement, because hardware changes get much costlier after 30 more stores. |
-| 4 | **#9: Order code confused with PIN** (4/6) | It's the most common actual error, and two people made it twice. | Label and format the two differently, and say which one is wanted, with a picture. |
+They are the **only four findings that caused an actual failure** — leaving without groceries, abandoning the locker, or needing staff to finish. Sorting by raw frequency instead (`#1, #3, #9, #4/6/10`) would burn your engineering budget on annoyances people already worked around while shipping broken pickup flows to 30 stores.
 
-**Why not #1, the most frequent?** All five found the scanner after about 40 seconds. It's friction, not failure. You're already changing that screen for #9, so ask engineering whether an arrow or animation pointing to the scanner can go in with it.
+---
 
-**Next in line**
-- **#5, hidden language choice:** this is the closest call. One person gave up entirely, and showing language names on the first screen is probably cheap. If #12 can be solved without engineering, put #5 in its slot.
-- **#8, screen timeout:** a longer timeout may be just a settings change.
+### The four engineering fixes
 
-**Outside the four, but don't drop it:** #13, the four-minute wait for help, is probably a staffing or alerting problem. Sort it out before rollout, since it's the backstop for everything you don't fix.
+1. **#2 — Door opened, screen showed an error (2 of 6, step 3)**
+   - **Why first:** Outright bug and total failure. Both shoppers walked away assuming pickup failed — and without test observers or nearby staff, that means abandoned orders, open lockers, spoiled food, and lost trust at 30x scale.
+   - **Fix:** Resolve the state mismatch between the door-latch signal and the UI. Never display a generic error if the latch actually opened; confirm *"Locker #X opened — take your bags"* and log any glitch silently. (This will also take load off the help button in #13.)
 
-With six sessions, treat the counts as evidence that a problem exists, not as how often it will happen. After the fixes, I'd run a few more sessions focused on chilled pickup and the door-open step, including more than one person with a mobility impairment.
+2. **#4 — Missed chilled/frozen items in a separate locker (3 of 6, step 4; 2 went home without them)**
+   - **Why second:** The most expensive failure in the study because it's **silent**. Unlike #2, shoppers think they succeeded, leave, and discover missing frozen food at home — driving refunds, spoilage, redelivery/comp costs, and support tickets across 30 stores.
+   - **Fix:** Don't show a final *"Finish"* state until every assigned locker is accounted for. Sequence the pickup explicitly (*"Locker 1 of 2 — ambient. Next: Locker 2 of 2 — frozen/chilled"*), display the chilled locker number prominently, and confirm both before closing out.
+
+3. **#5 — Language choice hidden behind a tiny globe icon (1 of 6, step 0)**
+   - **Why third:** 100% abandonment before the flow even begins. Don't let `1 of 6` fool you — in a 6-person test, that likely means *the only shopper who needed another language* failed. Across 30 stores, that blocks an entire customer segment and pushes them to the staffed counter.
+   - **Fix:** Very cheap UI fix — place visible language buttons written in each language's own name (*English / Español / …*) directly on the welcome screen, and verify the downstream error/chilled-locker prompts are actually translated.
+
+4. **#12 — Wheelchair user couldn't reach the top row (1 of 6, step 3)**
+   - **Why fourth:** Same `n = 6` trap as #5: you likely tested one wheelchair user, and they were **100% blocked**. It's an accessibility/compliance barrier (and also helps shorter, older, or injured shoppers) that can be prevented in software without rebuilding the locker walls.
+   - **Fix:** Add an *"accessible / lower locker"* option during online checkout and default staging assignment to bottom/middle rows first, saving top rows for overflow. *(If ops can enforce a strict "always stage low/mid first" rule as a stopgap and locker-assignment software isn't in this sprint, swap **#9** into this slot.)*
+
+---
+
+### Where the other 10 go (without spending these four slots)
+
+| Bucket | Items | Why / Action |
+|---|---|---|
+| **Fix right after launch** *(#5 runner-up)* | **#9** order code vs. PIN (4/6; 2 failed twice) | Highest-frequency *software* error that causes real retries. Clear labels, a visual "where to find this" cue, and specific error text (or auto-detecting which code was entered). Top swap candidate if #12 is temporarily solved by staging ops. |
+| **Quick config/copy pass** *(if essentially free alongside the 4)* | **#8** unpacking timeout (2/6)<br>**#6** worried "Finish" re-charges (3/6)<br>**#3** small text (4/6) | All recoverable / zero failures. Note one interaction to check: if **#8** times out mid-unpack, it can worsen **#4** — extend the timer or pause it while a door is open. For **#6**, change copy to *"Finish — already paid (no charge)."* Queue **#3** typography polish next (especially helpful with #11 glare). |
+| **Non-engineering tracks** *(run in parallel before rollout)* | **#1** can't find scanner (5/6, ~40s)<br>**#11** afternoon glare (2/6)<br>**#13** 4-min help wait (1/6) | Don't spend engineering slots on physical/ops fixes. **#1** is the classic frequency trap: everyone succeeded in ~40s, and a bright arrow/sticker or bezel solves it cheaply. **#11** needs matte anti-glare film, a hood, or better screen placement at the 30 new stores. **#13** is a staffing/alert-routing SLA issue. |
+| **Defer to roadmap** | **#10** printed receipt (3/6)<br>**#14** loyalty app (2/6) | Feature/hardware requests, not bugs. Adding receipt printers to 30 stores is costly — offer an email/SMS/app receipt confirmation instead. |
+| **Drop** | **#7** didn't like green (2/6) | Pure aesthetic preference with zero behavioral impact. |
+
+**Bottom line:** Two traps to avoid when presenting this back to stakeholders: **(1)** ranking by raw hit count instead of task failure, and **(2)** treating `1 of 6` as "rare" when `n = 6` only reflects who happened to be in the room. Fix the four blockers in software (#2, #4, #5, #12), handle #1 and #11 physically during rollout, and put #9 at the top of the fast-follow sprint.

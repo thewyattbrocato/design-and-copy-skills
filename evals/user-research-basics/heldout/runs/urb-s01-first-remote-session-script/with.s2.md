@@ -1,86 +1,140 @@
-# Your moderator script
+# Moderator Script: Report-a-Pothole Prototype (30 min)
 
-**Keep this card visible.** If you freeze, take a breath and say: **"What would you try?"** You don't have to answer questions during a task, and pausing is fine.
+> Read the quoted lines as written. Text in *[italics]* is for your eyes only. Fill in the `[bracketed]` spots before the call.
 
-| They say | You say |
+---
+
+## 0:00–0:04 · Welcome, observer, and consent
+
+"Hi `[participant's name]`, thanks for making time today. I'm `[your name]`. We're testing an early draft of the city's form for reporting potholes, and you'll try three quick things on it. It should take about 30 minutes."
+
+"One important thing: we're testing the form, not you. You can't do anything wrong here. If something is confusing or awkward, that's exactly what we want to see—that's on the design, not on you. *[If you helped design or build the form, add: 'I helped work on this draft, and you won't hurt my feelings at all—honest reactions help us fix it.']*"
+
+"You can skip any part or stop whenever you want, and you'll still get the $25 grocery voucher we're emailing you today."
+
+"Two quick checks before we start. First, my colleague `[PM's name]`, who manages this project, is on the call with camera and mic off just to watch and take notes. Are you okay with `[PM's name]` listening in?"
+
+*[Wait for a clear yes. If they say no: "No problem at all—I'll ask them to step off before we begin." Message your PM to leave.]*
+
+"Second, we'd like to record `[video, audio, and your shared screen]` so our `[project team]` can review what happened later. We'll keep the recording for `[length of time]`, and you can ask us to stop recording at any point. Is it okay if I record this call?"
+
+- **If yes:** "Great—I'm hitting record now." *[Start recording, wait for the indicator, then say:]* "Okay, recording is on."
+- **If no:** "Totally fine—I won't record. I'll just take written notes instead, and everything else stays the same." *[Do not record.]*
+
+*[If they seem distracted or mention driving, pause and offer to reschedule.]*
+
+"Any questions before we jump in?"
+
+---
+
+## 0:04–0:06 · Quick think-aloud warm-up
+
+"While you try things, it helps me a lot if you think out loud—just say what you're looking at, what you're trying to do, or what you expect to happen. Let's do a 20-second practice with something unrelated. Pick up anything near you, like a mug or a pen, and tell me what you notice as you look at it."
+
+*[Let them talk for ~20 seconds without interrupting.]*
+
+"That's perfect—just like that."
+
+---
+
+## 0:06–0:08 · Open the prototype and share screen
+
+"I'm pasting a link into the chat now. Go ahead and open it."
+
+*[Paste `[prototype link]` into the video-call chat.]*
+
+"This is a rough, clickable draft—not the live website. Nothing you enter actually gets sent to the city, and a few parts might not work yet. Could you share just that browser window or tab so I can follow along?"
+
+*[Wait until you see their screen.]*
+
+"Great, I can see it. Whenever an address comes up, feel free to use a nearby street or a made-up house number if you'd rather not share your own on the call."
+
+---
+
+## 0:08–0:15 · Task 1: Report a pothole
+
+*[Paste into chat, then read aloud:]*
+> Imagine you saw a big pothole on your street this morning. Using this page, go ahead and let the city know about it.
+
+"In your own words, what are you trying to do?"
+
+*[If they restate it wrong, clarify the scenario—not the screen—and check again. Then stop talking.]*
+
+*[Watch silently. Write down what they click, where they pause, and every question they ask. If they ask anything, read straight from the Answer-Back Card below.]*
+
+*[Known bug: Do NOT warn them about the map before they try. Only if they tap the map first and it breaks, use the "Known map bug" line on the Answer-Back Card.]*
+
+---
+
+## 0:15–0:19 · Task 2: Include a picture
+
+*[If they already included a picture during Task 1, skip reading this task. Otherwise, paste into chat and read aloud—if the form already ended, paste `[prototype link]` to start fresh first.]*
+
+> You also snapped a quick picture of that pothole on your phone earlier. Go ahead and include it with what you're sending the city.
+
+"In your own words, what are you trying to do?"
+
+*[Stop talking and watch silently. If they ask a question, use the Answer-Back Card.]*
+
+---
+
+## 0:19–0:24 · Task 3: Check whether it's been fixed
+
+*[If checking later starts on a separate link or screen, paste it into chat now.]*
+
+*[Paste into chat, then read aloud:]*
+> Fast-forward a week. You pass that spot again and you're curious whether the city has dealt with it yet. Using what's here, try to find out.
+
+"In your own words, what are you trying to do?"
+
+*[Stop talking and watch silently. If they ask a question, use the Answer-Back Card.]*
+
+---
+
+## 0:24–0:28 · Follow-up questions (and answering theirs)
+
+"That's all three tasks—thank you for working through those."
+
+*[Ask about the spots you jotted down:]*
+- "Earlier, when you paused at `[screen/spot]`, what were you expecting to happen?"
+- "When you asked me `[question they asked]`, what were you looking for there?"
+
+*[Then ask these brief wrap-up questions:]*
+- "Thinking back to the last time you noticed a pothole or street issue, what did you actually do?"
+- "After sending something like this in, what would you expect to happen next?"
+- "What, if anything, would stop you from finishing this on your own?"
+- "Anything else you think we should know?"
+
+"Now that the tasks are done, let me answer anything you asked earlier—`[briefly explain anything they asked about, including confirming the map bug if they hit it]`."
+
+---
+
+## 0:28–0:30 · Close and voucher
+
+*[If recording:]* "I'm going to turn the recording off now." *[Stop recording.]*
+
+"Thank you again—this really helps. We'll email your $25 grocery voucher today to `[email address they signed up with]`. Is that still the best address?"
+
+"I'm dropping my email, `[contact email]`, in the chat in case you have any questions or want us to delete the recording later."
+
+"Thanks so much, `[participant's name]`. Have a great rest of your day."
+
+---
+
+## Answer-Back Card (keep this open beside the script)
+
+| If they say or hit… | Read this out loud |
 |---|---|
-| "Is this right?" | "There's no right or wrong here. What would you do if I weren't around?" |
-| "What does this button do?" | "What would you expect it to do?" |
-| "Where do I click?" | "Where would you look first?" |
-| "Did I do something wrong?" | "Not at all. We're testing the form, not you." |
-| "Can you just show me?" | "I'd like to see how you'd go about it. We can talk it through at the end." |
-| *(silence, about 10 seconds)* | "What's going through your mind?" |
+| *"Is this right?"* / *"Am I doing this right?"* | "There's no right or wrong here—we're testing the form, not you. Go with whatever you'd try next, and we'll talk about it after." |
+| *"What does this button/link do?"* | "What would you expect it to do?" *(Wait.)* "Go ahead and try whatever you'd normally do." |
+| *"Should I click this?"* / *"Where do I go?"* | "What would you try if I weren't on the call?" |
+| *"Did that work?"* / *"Did it go through?"* | "What are you seeing on screen that makes you think it did or didn't?" |
+| **Known map bug** *(tapped map before typing address and it breaks)* | "Good catch—that's a bug in this unfinished draft, not anything you did. I'm pasting the link again to reset. This time, if you type an address first, the rest should work." |
+| Any other dead or unclickable prototype link | "That part isn't wired up in this rough draft. What did you expect to happen when you clicked there?" *(Note it.)* "Thanks—let's keep going from here." |
+| Silence for 10–15 seconds | "Just a quick reminder to say out loud what you're looking at, if you can." |
+| *"I'm stuck"* / *"Can we skip this?"* | "That's totally fine—let's stop here and move on. Nothing is lost, and you still get the voucher." |
 
-## 1. Welcome and consent (4 min)
+---
 
-> "Hi [Name], thanks for joining. I'm [your name], and I'm working on the city's website. We're trying out a new form for reporting potholes. It's an early version, so some things won't work.
->
-> We're testing the form, not you. You can't get anything wrong, and if something is confusing, that's exactly what we need to know. You can skip anything or stop at any time, and you'll still get your $25 grocery voucher.
->
-> My colleague [PM's name], the product manager, is also on the call, listening with camera and microphone off.
->
-> I'd like to record the call, including your screen, so I don't have to rely on my notes. Only [who] will see it, and we'll delete it by [date]. It's completely fine to say no, and it won't affect your voucher. Are you OK with me recording?"
-
-**If yes,** start recording, then say: "I've started recording. Just to have it on there, are you OK with being recorded?"
-
-**If no:** "No problem. I'll take notes instead."
-
-> "Any questions before we start?"
-
-## 2. Setup and warm-up (3 min)
-
-> "I'm pasting a link into the chat. Please open it, then share your screen. You may want to close anything private first.
->
-> As you go, please think out loud: what you're looking at, what you expect, anything that puzzles you. I'll mostly stay quiet, and I may not answer questions until the end.
->
-> To practise, tell me what you did to join this call today, as if you were talking to yourself."
-
-## 3. Three tasks (16 min)
-
-Paste each task into the chat when you reach it and ask them to read it aloud. Then stop talking.
-
-**Task 1 (about 7 min)**
-> "Think of a pothole you've seen on your street. Let the city know about it, the way you would if you were doing this on your own. If you'd rather not use your real address, a nearby corner is fine."
-
-**Task 2 (about 4 min)**
-> "You want the city to see what the pothole looks like. What would you do?"
-
-If the prototype needs a real file, have a sample pothole photo ready to send. If they already added one during task 1, say "I saw you added a photo already," and move on.
-
-**Task 3 (about 5 min)**
-> "Imagine it's two weeks later. You want to know whether anything has been done about that pothole. Show me what you'd do."
-
-**If they tap the map first and it breaks:**
-> "That's a fault in our early version, not something you did. Please open the link again."
-
-If it happens again, say: "This version needs the address typed in before the map is used." Write down that they went to the map first. That's useful evidence even though you already know about the bug.
-
-**If they're stuck for about 2 minutes:**
-> "That's really helpful to see. Let's leave that one there and go to the next."
-
-If the next task depends on the stuck step, get them to the right screen and note that you helped.
-
-## 4. Wrap-up (5 min)
-
-> "That's all the tasks. Thank you.
-> - What, if anything, was harder than you expected?
-> - Was there a point where you weren't sure what was happening?
-> - Think of the last time you told the city, or anyone, about a problem like this. What happened?
-> - Is there anything you wanted to ask me while you were doing it?
-> - Anything else I should know?"
-
-Now you can answer their questions. Then check for questions from your PM, sent to you privately: "Let me check I haven't missed anything."
-
-## 5. Close (2 min)
-
-> "This was really useful. Your $25 voucher will be emailed today. Can I check the best address for it? *(wait)* Thanks again, [Name]. Bye."
-
-Stop the recording.
-
-## Before next week
-- **Check the city's rules on recordings.** A government recording may count as a public record, which could affect what you can promise about who sees it and when it's deleted. Fill in those two blanks only once you know.
-- **Do one practice run** with a colleague, including screen sharing on a phone if residents might use one.
-- **Ask your PM to stay silent** and send questions only to you.
-- **Leave 15 minutes between sessions** to send the voucher and write down what happened: where they got stuck and what they asked.
-
-If you designed the form yourself, add "I may stay neutral even when you ask what I think" to the welcome, and stick closely to the script. It's very tempting to explain your own design.
+- **Assumptions & fill-ins:** Written for a solo first-time moderator running residents over a screen-shared video call; replace the `[bracketed]` details and confirm before call 1 whether Task 2 uses a fake click-to-attach image or needs a real file (keep a sample image ready if so) and whether Task 3 needs a separate link.
+- **What you must do:** Test the link and recording button before resident 1, get clear consent before recording, write raw notes right after each call coded `P1`–`P3` (separate from interpretation, with every participant question listed by task), store files together, and email the $25 vouchers the same day.

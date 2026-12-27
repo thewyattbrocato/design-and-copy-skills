@@ -6,7 +6,7 @@ This is a routing check from descriptions only. A model is shown the name and de
 
 **Overall:** recall 243 of 276 (88%); false-pick rate 1 of 184 (1%) across 46 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-27.
 
-**Catalog note:** 44 of 46 files predate the current 46-skill catalog (spanning 8 catalogs: 36 on 1818804d (38 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 1 on 1c2f46dd (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on f2c39fd4 (40 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
+**Catalog note:** 46 of 46 files predate the current 46-skill catalog (spanning 8 catalogs: 36 on 1818804d (38 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 1 on 1c2f46dd (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on f2c39fd4 (40 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
 
 ## Flagged
 

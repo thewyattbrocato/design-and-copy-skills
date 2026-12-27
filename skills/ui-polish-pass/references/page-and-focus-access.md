@@ -20,9 +20,26 @@ Default: source order, visual order and tab order agree. CSS that reorders inter
 
 Default: no positive `tabindex`. Use `0` only on a custom element that must take focus, and `-1` only on a target that script focuses (a view heading, a dialog, an error summary).
 
-Default: nothing fixed to the bottom of the viewport (consent bar, chat tab, sticky action bar, toast stack) covers the focused element. Reserve space or scroll margin, dock the bar, or let it scroll away. Sticky headers are handled in responsive-layout and data-tables.
+Default: nothing fixed to the bottom or top of the viewport (consent bar, chat tab, sticky action bar, sticky header, toast stack) covers the focused element (WCAG 2.2 Focus Not Obscured, 2.4.11). Reserve space or `scroll-margin-block`, dock the bar, or let it scroll away. Sticky headers are handled in responsive-layout and data-tables.
 
 Test: tab through the main task with the bars in place; the focus ring is never behind one.
+
+## Native HTML and custom widgets
+
+Apply this section only when the code in front of you already implements a custom interactive widget. Never layer ARIA roles or attributes onto plain native controls that already work.
+
+- **Native first.** Default: replace a clickable `<div>`, fake disclosure or hand-rolled modal with `<button>`, `<details>` or `<dialog>` before patching it with ARIA. Change only when a custom composite widget (tabs, menu button, listbox, combobox) has no native equivalent or an existing component library requires it.
+- **Composite keyboard movement.** Default: custom tabs, menus, listboxes and comboboxes keep one tab stop for the widget and move inside it with arrow keys, using either roving `tabindex` (`0` on the active option, `-1` on peers) or `aria-activedescendant` while focus stays on the container or input. Every item is reachable by keyboard and Escape dismisses popups cleanly.
+- **Mounted live regions.** Default: render an empty `aria-live="polite"` (or `role="status"`) container on initial page load and inject the message text into it when status changes. Mounting the live container at the same moment as its text is frequently skipped by screen readers.
+- **Descriptions versus names.** Default: attach field hints, character counts and error text with `aria-describedby` so they supplement the label; reserve `aria-label` for icon-only controls or disambiguating repeated labels, and never use it to replace visible button text with different words.
+
+## Pointers, targets and authentication (WCAG 2.2)
+
+- **Single-pointer alternative for dragging (2.5.7).** Default: any interaction that uses dragging (reordering rows, range sliders, map panning, kanban moves) also works with single clicks or taps (move-up/down buttons, click on track, step controls). Change only when dragging is inherently freehand (drawing, signature).
+- **Target size and spacing (2.5.8).** Default: interactive targets are at least about 24 by 24 CSS pixels (near 44 on touch), or a 24-CSS-pixel-diameter circle centered on each undersized target intersects neither another target nor the 24-pixel circle of another undersized target. Inline text links inside a sentence and native browser controls are exempt.
+- **Consistent help (3.2.6).** Default: when a site offers help (support link, chat trigger, phone number, FAQ link) across multiple pages, keep it in the same relative order on every page.
+- **No redundant entry (3.3.7).** Default: pre-fill or let the person select data they already typed earlier in the same flow instead of asking for it twice. Change when re-entry is required for security (confirming a new password) or the earlier value has expired.
+- **Accessible authentication (3.3.8).** Default: allow clipboard paste and password-manager autofill on every login and verification field, and never make a cognitive puzzle or memory test the only way to sign in. Remove `onpaste="return false"` or copy-blocking scripts on credential inputs.
 
 ## Names and hiding
 

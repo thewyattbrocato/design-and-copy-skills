@@ -47,3 +47,7 @@ The reader asks "can I trust these people with this?". Say what you do and for w
 ## Case study
 
 One customer, told as a story with their words. Order: who they are and what they needed, what they tried before, what changed, the result with how it was measured, what it took to get there, an ask aimed at readers in the same position. Use only details and quotes the user supplied; otherwise leave placeholders. Hero, setback, shorter versions and thin notes: customer-stories.md.
+
+## Comparison and alternative
+
+For a buyer weighing you against a named rival, exploring alternatives to a rival, or planning a switch. Disclose right away that your company wrote the page, put an honest fit split near the top ("who should pick Rival / who should pick Us"), compare on shared dated facts without hiding rival strengths, show real migration effort, and close on one ask. Full rules and page shapes: [comparison-pages.md](comparison-pages.md).

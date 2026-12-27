@@ -248,6 +248,18 @@ class ResultsTableTest(unittest.TestCase):
             mod.judge_text({"judge": "claude:opus", "model": "agy:opus-5.6-high"}),
             "`claude:opus`, same model as the generator (Antigravity-tested)")
 
+    def test_pre_upgrade_skills_are_marked_in_heldout_table_and_headline(self):
+        self.t.write("evals/pre-upgrade-heldout.json", json.dumps({"skills": ["beta", "alpha"]}))
+        blocks = self.blocks()
+        beta = next(r for r in blocks["heldout"] if r.startswith("| beta"))
+        alpha = next(r for r in blocks["heldout"] if r.startswith("| alpha"))
+        self.assertTrue(beta.startswith("| beta *(pre-upgrade)* |"))
+        self.assertTrue(alpha.startswith("| alpha | pending clean rerun |"))
+        self.assertEqual(blocks["headline"], [
+            "**Across 1 skills, counting only the held-out tasks where the skill loaded (2 in all): 0 wins, 0 losses and "
+            "2 ties against the same model without it. 1 of the 1 passes are marginal. 1 upgraded skill still shows "
+            "pre-upgrade Claude held-out results (not rerun).**"])
+
     def test_missing_markers_is_an_error(self):
         self.t.write("README.md", "# No markers\n")
         self.assertEqual(mod.main(["--root", str(self.t.root)]), 2)

@@ -1,25 +1,45 @@
-**Most likely, people book a time that doesn't really suit them, weeks ahead, and then nothing brings it back to mind.** 7 of 15 is 47%. These are my inferences from your process, not something the numbers prove yet.
+A 47% no-show rate (7 of 15) is a setup problem, not bad luck—almost every step in your current flow makes it easy to forget or deprioritize the session.
 
-**What's probably going wrong**
-- **Only weekday mornings.** Many members will be at work or school at 9 or 10. People may accept a slot hoping it'll work out.
-- **Booking 2–3 weeks out.** Plans change and enthusiasm fades.
-- **No reminders.** One confirmation email is easy to lose.
-- **No obvious way out.** If cancelling or rescheduling takes effort, people just don't come.
+### What's going wrong (roughly biggest impact first)
 
-**What to change, in order**
-1. **Offer times people can make.** Add early evenings, lunchtimes and a weekend block, ideally around when they already climb. Offer a video or phone option.
-2. **Shorten the lead time** to about 2–7 days. Release slots a week at a time.
-3. **Send reminders** the day before and 1–2 hours before, by text if you have consent. For example:
-   > "Hi Sam, we're on for tomorrow at 6pm at the front desk, 30 minutes. Still good? Reply YES, or pick another time here: [link]. No problem if plans changed."
-4. **Make it feel like a person is expecting them.** Send a calendar invite and a short note from the interviewer, saying what you want to learn from them.
-5. **Put the reward up front** in the invitation and reminders: "$20 gift card, sent the same day." I wouldn't raise the amount until you've tried the fixes above.
-6. **Book a spare while you fix this.** If you need 8 interviews, book about 12 at your current show rate, and be ready to honor everyone who turns up.
+1. **Booking 2–3 weeks out.** That is usually the #1 killer. People say yes while reading the newsletter, then work meetings, travel, and shifting gym plans overwrite the slot—and the initial goodwill wears off long before the day arrives.
+2. **One automatic confirmation email, nothing else.** Confirmation emails get buried and feel easy to ghost ("just a scheduling bot, nobody's actually waiting on me"). Without a calendar invite, reminders, or a one-click reschedule link, people who double-book silently disappear instead of moving their time.
+3. **Weekday 9–10 AM only.** That hits peak standups, commutes, school drop-offs, and morning meetings. Even people who thought they could step away drop a research call first when work gets busy. It also skews your sample toward students, freelancers, and very flexible remote workers instead of your core evening/weekend climbers.
+4. **Newsletter link straight to the calendar.** A monthly blast creates a single wave of bookings pushed far into the future, and zero friction means impulsive clicks from people with low commitment (or anyone clicking mostly for the $20).
+5. **Incentive mismatch (not timing).** Emailing the gift card *after* the session is right—don't pay upfront for unscreened newsletter clicks. What can hurt is whether $20 competes with a real calendar conflict: fine for a 20–30 minute chat, weak for 45–60 minutes, and less motivating to actual climbers than something gym-specific.
 
-**Check before reading too much into it**
-- These two weeks run into the holidays, which may have inflated no-shows. 15 bookings is also a small sample.
-- Send the 7 a friendly, no-blame note asking what got in the way, with a link to rebook.
-- Compare who showed and who didn't by days booked in advance and slot time.
+### What to change
 
-**Who you're hearing from:** newsletter readers who are free on weekday mornings probably aren't typical members. Even with perfect attendance, you could be missing people with day jobs, and lapsing members who don't open the newsletter. A sign-up QR code at the front desk or in-person invitations at busy hours would help reach them.
+**Fix immediately (highest lift, least effort):**
+- **Shrink the booking window to 2–7 days out** (rolling availability, never 3 weeks). If you still recruit from the monthly newsletter, either send it in smaller weekly batches or route the link to a short interest form and only send the booking link when slots in the next few days open.
+- **Send a real calendar invite immediately** (not just a confirmation email), including the video link, duration, who they're meeting, and a one-click reschedule/cancel link.
+- **Add two short reminders from a real person's name** (not `noreply@`):
+  - **24 hours before:** Quick human note restating what you're chatting about, the link, an easy reschedule link, and a tiny reply nudge (*"Still good for tomorrow at 10?"*). Unconfirmed replies warn you who's likely to flake.
+  - **15–60 minutes before:** Short nudge with the direct join link. If you can add an optional phone field for an **SMS reminder**, it tends to beat email for morning slots.
+- **Open times outside 9–10 AM:** Add **lunch (12–1 PM)**, **early evening (5–7 PM)**, and a couple of **early morning or Saturday** slots. (Or do short in-person intercepts at the gym itself if you have access.)
+- **Follow up on no-shows 10 minutes in:** A brief, zero-guilt *"Sorry we missed you—happy to rebook if something came up"* with the scheduling link recovers a surprising number of honest forgets.
 
-For your next round, I'd do the new times, shorter lead time and reminders all at once. You won't know which one did the work, but cutting no-shows matters more right now.
+**Tighten recruiting and the incentive:**
+- **Add 1–2 quick questions before booking** (e.g., how often they climb/use the app, plus one open line like *"What's one thing in the app you wish worked better?"*). Tiny intentionality raises show rate *and* improves interview quality.
+- **Match the ask to $20 (or make it climber-specific):** Keep post-session delivery, cap sessions at **20–30 minutes** if staying at $20, or raise/swap to something higher-perceived-value for members (gym/pro-shop credit, free day/guest pass, or climbing gear card). Mention in the reminder when it lands (*"I'll send the $20 card right after we wrap"*).
+- **Recruit closer to the moment of use:** In-app prompts or emails right after a check-in or workout tend to convert better and stay fresher than a once-a-month newsletter.
+
+**Quick sanity checks before the next batch:**
+- Confirm your automated email isn't landing in Gmail Promotions/Spam, and that the booking form handles **time zones** properly.
+- Make sure the call link works smoothly **on a phone** with no mandatory app install or account wall.
+- To protect interviewer time while rebuilding show rate, schedule a few **extra slots across the week** (or keep a short waitlist) rather than double-booking the same slot—standing up a real gym member who *does* show up burns community trust.
+
+### Example 24-hour reminder
+
+> Subject: Still good for tomorrow? ([First name] — [App Name] chat)
+>
+> Looking forward to chatting tomorrow at 10:00 AM about how you use [App Name] (should take ~25 minutes—I'll email your $20 card right after we wrap).
+>
+> Join link: [link]
+> Need to move it? [reschedule link] — no problem at all.
+>
+> Mind replying "all set" if you're still good to make it?
+>
+> — [Real Name]
+
+At 15 bookings you don't need to A/B test one change at a time—ship the shorter window, better slots, calendar invite, and reminders together. Track **silent no-shows** separately from **reschedules/cancels** over your next batch so you can see immediately whether people are actually forgetting or just hitting work conflicts.

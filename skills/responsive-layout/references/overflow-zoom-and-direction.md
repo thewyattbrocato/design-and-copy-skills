@@ -26,19 +26,21 @@ Pages with side panels, drawers and overlays often end up with nested scrollers.
 
 - Content remains usable at 320 CSS pixels wide with no scrolling in two directions; that is what 400% zoom does to a 1280-pixel window. Exceptions are real two-dimensional content: maps, data tables, diagrams, code.
 - Text can be resized to 200% without loss. Use rem for type, and avoid fixed heights on text containers.
-- Do not block zoom. Never set `user-scalable=no` or `maximum-scale=1` in the viewport meta tag.
+- Set `<meta name="viewport" content="width=device-width, initial-scale=1">` on responsive web pages so mobile browsers report CSS device width instead of rendering a tiny zoomed-out desktop viewport. Do not block zoom: never set `user-scalable=no` or `maximum-scale=1` in the viewport meta tag.
 - Text-spacing overrides (line height 1.5 times the font size, paragraph spacing twice the font size, letter spacing 0.12 em, word spacing 0.16 em) should not clip or overlap. That fails for fixed-height boxes and `overflow: hidden` on text.
 - Keep fixed or sticky headers from eating the screen at high zoom: let them scroll away or shrink at small viewport heights.
 - External standards change; check the version in force.
 
-## Direction and writing mode
+## Direction, translation expansion and writing mode
 
 Use logical properties so the same layout reads correctly right to left and in vertical writing modes:
 
 - `margin-inline`, `padding-block`, `inset-inline-start`, `border-inline-end`, `inline-size`, `block-size`, `text-align: start`.
 - Flex and grid follow direction automatically when the markup has `dir`; avoid hard-coding `row-reverse` just to place things.
-- Physical properties are fine for things that do not flip: a square icon's width and height, a shadow offset (decide per case), a flipped arrow icon (mirror icons that show direction, such as back and forward, not the ones that are objects).
-- Set `lang` and `dir` on the document or the element holding mixed content; use `dir="auto"` for user-generated text.
+- **Translation expansion:** short English labels in buttons, tabs, badges and nav pills routinely grow by about 30 to 50 percent (and short labels can double) in German, French or Finnish. Avoid fixed inline widths on buttons, tabs and navigation pills; let controls size to content with comfortable inline padding, wrap cleanly or switch to a vertical stack when a row runs out of room.
+- **Bidirectional isolation:** when known left-to-right tokens (phone numbers, signed amounts, SKUs, URLs, emails or brand names) sit inside right-to-left prose, wrap them in `<bdi dir="ltr">` or `<span dir="ltr">` (or pair `direction: ltr; unicode-bidi: isolate;` in CSS) so leading signs (`+`, `-`) and punctuation do not flip to the wrong side; use plain `<bdi>` (which defaults to `dir="auto"`) when the embedded text's direction is unknown. Set `lang` and `dir` on the document or mixed-content element, and use `dir="auto"` for user-generated text.
+- **Selective icon mirroring:** flip icons that carry reading direction (back and forward arrows, chevrons, list indentation, progress direction) in RTL, and leave non-directional physical objects and conventions unmirrored (clocks, checkmarks, search magnifying glasses, media play buttons, icons held by a right hand).
+- **CJK and non-spaced scripts:** allow clean wrapping in Chinese, Japanese and Korean without forcing mid-word breaks in embedded Latin strings (`overflow-wrap: break-word` or `anywhere` rather than blanket `word-break: break-all` on mixed prose).
 
 ## Safe areas and viewport edges
 

@@ -32,9 +32,21 @@ Place each item by value (effort it saves a person) against cost (build effort, 
 
 Frequent paths come first in value: a drawer opened all day outranks a first-run welcome.
 
+## Zero-motion interactions and removal triage
+
+When auditing an existing stylesheet or motion-heavy app, remove harmful motion before tuning easing curves:
+
+1. **Delete blocking and janky motion first:** anything that locks input until an animation finishes, animates layout properties (`width`, `height`, `top`, `left`) across large surfaces, or leaves permanent `will-change` declarations on dozens of idle elements (bloat GPU memory; apply `will-change` only right before a measured bottleneck and remove it after).
+2. **Delete high-frequency entrance motion:** keep these interactions instant on arrival:
+   - Right-click and action context menus (an instant pop beats a slide on a menu opened all day).
+   - Keyboard arrow stepping through lists, menus, comboboxes or data grids.
+   - Live command-palette filtering and rapid search-result updates.
+   - High-frequency form tabbing and table-cell focus jumps.
+3. **Then retune survivors:** trim durations into the starting ranges, shorten exits below entrances, and verify reduced-motion behavior.
+
 ## Output shape
 
-A ranked list sized to the capacity given (people, sprints), not a catalogue. Each item: the moment, the question it answers, the one-sentence purpose, rough effort, and the spec in a line (duration, easing). Then a **Not animating** list with a reason each. Typical entries: table row hover lifts, scroll reveals, parallax, page-load fades on content already in view, count-ups on numbers people read, anything on a constant-use control beyond a press state. Polish nobody sees is dropped, not parked.
+A ranked list sized to the capacity given (people, sprints), not a catalogue. Each item: the moment, the question it answers, the one-sentence purpose, rough effort, and the spec in a line (duration, easing). Then a **Not animating** list with a reason each. Typical entries: context menus, keyboard arrow stepping, command-palette filtering, table row hover lifts, scroll reveals, parallax, page-load fades on content already in view, count-ups on numbers people read, anything on a constant-use control beyond a press state. Polish nobody sees is dropped, not parked.
 
 Do not give eight to fifteen items of equal weight in screen order. Three to six ranked items plus a skip list is the usual right size; a short budget means fewer, not smaller.
 

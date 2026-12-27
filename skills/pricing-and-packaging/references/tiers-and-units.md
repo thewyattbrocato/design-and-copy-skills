@@ -54,6 +54,11 @@ Tests for a candidate unit; ask all five:
 
 Default to the unit customers already expect in the category unless a different one is clearly better and you can explain it in a sentence. A podcast host charging per episode while its customers' value follows monthly listeners could move to listener bands with a soft limit, and show a typical bill.
 
+## Behavioral payment framing
+
+- **Avoid running-meter anxiety.** Live per-minute, per-click, or per-query counters make buyers hesitate every time they use the product. When usage fluctuates, prefer predictable prepaid bands or monthly allowances with plain overage rules over raw continuous metering.
+- **Mind the jump off zero.** Moving from `$0` to `$1` creates a far steeper psychological drop-off than moving from `$1` to `$2`; do not assume a token `$1` plan behaves like a free tier or that a small paid bump behaves like a `$0` launch.
+
 ## Free tiers
 
 A free plan is a cost that must be earned back. Work it through:

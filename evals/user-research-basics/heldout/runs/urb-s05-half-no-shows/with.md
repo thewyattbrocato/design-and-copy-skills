@@ -1,21 +1,25 @@
-**The likeliest problem is that booking is easy to forget and awkward to keep:** a slot weeks away, at a time many people can't reliably make, with no reminder. I can't tell from 7 of 15 which part matters most, so treat these as hypotheses:
+### What's going wrong
 
-| Likely cause | Change |
-|---|---|
-| Plans shift or people forget over 2–3 weeks | Offer slots 2–7 days out |
-| No reminder after the confirmation | Send a calendar invite, a reminder the day before asking them to reply "yes" or move it, and a text an hour or two before (if they agreed to texts) |
-| Weekday 9 and 10 clash with work or school | Add lunch, evening and weekend slots, by phone or video, or in person at the gym around when they climb |
-| Cancelling takes effort, so people just don't show | Put a one-click reschedule link in every message |
-| The reward feels distant or vague | State the $20 on the form and in reminders, and send it right after the session |
+7 of 15 booked sessions missing isn't usually one bug—your current flow stacks five friction points that all push toward forgetting, work conflicts, and weak commitment:
 
-**A second problem:** this setup probably skews who you hear from. You get newsletter readers who can do a weekday morning, and likely miss many people with 9-to-5 jobs, students, and members who ignore the newsletter or are drifting away. Also invite people at the front desk or by direct message to a mix of recent, regular and lapsing members.
+1. **Booking 2–3 weeks out.** Intent fades fast and calendars fill up. A morning slot that looked free three weeks ago gets overwritten by work, travel, or life before it arrives.
+2. **Weekday 9–10 AM only.** For most working adults and students, mid-morning on a weekday is peak meetings, class, or commute time. Even well-intentioned people get pulled away last minute. Just as important: this quietly skews the 8 of 15 who *did* show up toward people with flexible schedules, leaving out 9-to-5 evening and weekend climbers.
+3. **One automatic email and silence after.** Without a real calendar invite, reminders, or a friction-free way to reschedule, the session doesn't live on their calendar. When a conflict hits at 8:55 AM, ghosting is easier than digging up an automated confirmation email.
+4. **Cold, unscreened link in a monthly newsletter.** People click a newsletter link on impulse with zero personal connection to a real researcher, no quick confirmation that they fit the study, and no stake in protecting the time. It also restricts your pool to newsletter openers—missing casual users, lapsed members, and people who ignore email.
+5. **Unclear incentive fit and trust.** Paying a guaranteed reward after the session is the right baseline (better than a raffle, and avoids upfront fraud), so don't pay before they attend. The gap is whether $20 matches the time you're asking for (fine for a quick 20-minute chat, light for a 45–60-minute call competing with morning work) and whether the email spells out *when* and *how* the card arrives and who is running the call.
 
-**Reminder you can paste:**
-> Hi [name], we're on for [day, time] at [place or link]. It takes [length], and you'll get a $20 gift card. Reply YES to confirm, or pick another time here: [link]. No problem if plans changed.
+### What to change (in priority order)
 
-**Ask the 7 this week:**
-> Sorry we missed you, no hard feelings. What was going on for you around the time of the session? And would you like another slot?
+1. **Shrink the booking window to 2–7 days out.** Open slots only for the current and following week, and send invites on a rolling weekly trickle (enough to fill 3–5 sessions at a time) instead of one monthly newsletter dump.
+2. **Add calendar invites, two reminders, and one-click rescheduling.**
+   - Send a real calendar invite immediately with the call link, duration, what the session covers, whether it's recorded/who's listening, and your name.
+   - Send a 24-hour reminder with one-click reschedule/cancel links—make moving the slot easier than skipping it.
+   - Send a brief 1-hour reminder from a named person (not a no-reply address) with the call link.
+3. **Open non-work-hour slots.** Add early morning, lunch, early evening, and at least one weekend block—matching when climbing gym members are actually off the clock. Track attendance by time block so you see which windows hold up.
+4. **Replace the bare newsletter link with a named invite and quick screener.** Send from a real team member saying who you are, why you're asking, how long it takes, and how to reach you. Add a 2–3 question behavioral screener (based on recent climbing/app activity, buried among decoy activities) before showing the calendar: it screens out poor fits, catches opportunistic clickers, and creates a small step of commitment. If you can reach the gym floor or trigger in-app prompts right after a logged climb or check-in, recruiting there—or keeping a standing opt-in volunteer list—beats waiting on the monthly newsletter.
+5. **Tighten the incentive framing without switching to a raffle.** Keep payment guaranteed and post-session. Confirm $20 fits the session length (adjust if it's a long call), consider offering a choice (universal card vs. gym/pro-shop credit if members prefer it), and state the exact delivery time up front (for example, sent within an hour of finishing—and paid in full even if the session ends early or turns out not to fit).
+6. **Follow up with the 7 no-shows once.** Send a short, non-guilty note with a rebook link for evening/weekend slots and one neutral question: *"No worries about missing [day]—did something come up with that time, or would another slot work better?"* Their replies will tell you whether you mainly have a timing problem, a reminder problem, or a newsletter-click problem.
+7. **Stop over-relying on one batch.** Book rolling small batches (3–5 sessions) and keep 1–2 waitlist volunteers handy—don't double-book two people into the same slot unless you're prepared to run or pay both. Log attendance as raw counts (`n of N`) by invite source, lead time, and time of day so you can tell which change actually reduced misses. Before scheduling more calls, verify existing signals (support messages, app usage, cancellations) aren't already answering the question.
 
-Their answers are your cheapest evidence and may reorder the table. If your two weeks ran into the holidays, that could also have inflated the no-shows.
-
-**What to do first:** make all the changes at once, since you want attendance more than proof of which fix worked. For each booking, record days booked ahead, time slot, whether they confirmed and whether they showed. Review after another 15 or so. Until the rate improves, book a couple more people than you need, spread across slots.
+*Assumptions:* assuming standard working/student member schedules, remote 30–60-minute sessions (length wasn't stated), and no existing volunteer panel or active gym-floor recruiting.
+*What a human must do:* reconfigure the scheduler/calendar/reminders, add the short screener and off-hour slots, send named outreach and the follow-up to the 7 no-shows, handle consent/recording notices, run the sessions, and send payouts and attendance logs.
