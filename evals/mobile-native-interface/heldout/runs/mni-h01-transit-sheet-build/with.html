@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kestrel Transit — Mobile Commuter UI</title>
+  <style>
+    :root {
+      --canvas-bg: #e9eef4;
+      --surface-bg: #f5f7fa;
+      --card-bg: #ffffff;
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #64748b;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --brand-navy: #0b3b5c;
+      --brand-navy-deep: #072a42;
+      --brand-teal: #0d9488;
+      --brand-teal-soft: #ccfbf1;
+      --brand-teal-ink: #115e59;
+      --rail-indigo: #3730a3;
+      --rail-indigo-soft: #e0e7ff;
+      --status-live: #059669;
+      --status-live-soft: #d1fae5;
+      --status-delay: #b45309;
+      --status-delay-soft: #fef3c7;
+      --focus-ring: #0284c7;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background: radial-gradient(circle at 20% 0%, #f1f5f9 0%, var(--canvas-bg) 70%);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .canvas-stage {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 32px calc(16px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phones-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 64px;
+      flex-wrap: nowrap;
+    }
+
+    .phone-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .screen-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--ink-secondary);
+    }
+
+    .screen-label-pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-navy);
+      background: #dbeafe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    /* 390px phone viewport framed cleanly for 1280x800 presentation */
+    .phone-bezel {
+      width: 406px;
+      padding: 8px;
+      border-radius: 46px;
+      background: linear-gradient(160deg, #273244 0%, #111827 100%);
+      box-shadow:
+        0 24px 48px -12px rgba(15, 23, 42, 0.28),
+        0 8px 18px -6px rgba(15, 23, 42, 0.16),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    .phone-screen {
+      width: 390px;
+      height: 708px;
+      border-radius: 38px;
+      background: var(--surface-bg);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      isolation: isolate;
+    }
+
+    /* Status bar */
+    .status-bar {
+      min-height: 36px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 24px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-bg);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .status-time {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+    }
+
+    .status-island {
+      width: 96px;
+      height: 22px;
+      border-radius: 999px;
+      background: #0f172a;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-primary);
+    }
+
+    /* App header */
+    .app-header {
+      background: var(--card-bg);
+      padding: 4px 16px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--brand-teal-ink);
+      margin-bottom: 2px;
+    }
+
+    .screen-title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.15;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--status-live-soft);
+      color: var(--status-live);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status-live);
+    }
+
+    .station-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .station-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-bg);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      flex: 1;
+      text-align: left;
+      transition: background-color 120ms ease, transform 100ms ease;
+    }
+
+    .station-btn-sub {
+      color: var(--ink-muted);
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .station-chevron {
+      margin-left: auto;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* Filter chips strip — horizontal touch hygiene */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      touch-action: pan-x pan-y;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 16px;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+
+    .filter-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-bg);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      scroll-snap-align: start;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 120ms ease, border-color 120ms ease, transform 100ms ease;
+    }
+
+    .chip.is-active {
+      background: var(--brand-navy);
+      border-color: var(--brand-navy);
+      color: #ffffff;
+    }
+
+    /* Departures list */
+    .departures-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      padding: 0 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 0 2px;
+    }
+
+    .departure-card {
+      width: 100%;
+      min-height: 76px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border-subtle);
+      background: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      font-family: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 120ms ease, background-color 120ms ease, transform 100ms ease;
+    }
+
+    .departure-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .route-badge {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 6px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .route-badge.ferry {
+      background: var(--brand-teal-soft);
+      color: var(--brand-teal-ink);
+    }
+
+    .route-badge.rail {
+      background: var(--rail-indigo-soft);
+      color: var(--rail-indigo);
+    }
+
+    .departure-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .departure-dest {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.25;
+    }
+
+    .departure-sub {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .status-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .status-tag.boarding {
+      background: var(--status-live-soft);
+      color: var(--status-live);
+    }
+
+    .status-tag.ontime {
+      background: #f1f5f9;
+      color: var(--ink-secondary);
+    }
+
+    .status-tag.delayed {
+      background: var(--status-delay-soft);
+      color: var(--status-delay);
+    }
+
+    .departure-eta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eta-num {
+      font-size: 19px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--ink-primary);
+    }
+
+    .eta-num.is-soon {
+      color: var(--brand-teal-ink);
+    }
+
+    .eta-unit {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Thumb-zone primary action dock above tab bar */
+    .thumb-cta-dock {
+      padding: 10px 16px 10px;
+      background: linear-gradient(180deg, rgba(245, 247, 250, 0) 0%, var(--surface-bg) 24%);
+      flex-shrink: 0;
+    }
+
+    .primary-cta {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--brand-navy);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 6px 16px -4px rgba(11, 59, 92, 0.36);
+      transition: background-color 120ms ease, transform 100ms ease;
+    }
+
+    .primary-cta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .primary-cta-price {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Bottom tab bar with 4 peer tabs + safe-area clearance */
+    .tab-bar {
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border-subtle);
+      padding: 6px 8px calc(16px + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .tab-item {
+      min-height: 48px;
+      min-width: 44px;
+      padding: 5px 4px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      position: relative;
+      transition: color 120ms ease, background-color 120ms ease, transform 100ms ease;
+    }
+
+    .tab-item.is-active {
+      color: var(--brand-navy);
+      font-weight: 700;
+    }
+
+    .tab-badge {
+      position: absolute;
+      top: 5px;
+      right: calc(50% - 14px);
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #dc2626;
+      border: 2px solid #ffffff;
+    }
+
+    /* Home indicator bar representing bottom safe-area inset */
+    .home-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      width: 128px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.24);
+      pointer-events: none;
+    }
+
+    /* Right phone: Detented bottom sheet overlay */
+    .sheet-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.46);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .bottom-sheet {
+      background: var(--card-bg);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.22);
+      max-height: 75%;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sheet-grabber-wrap {
+      padding: 10px 0 4px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .sheet-grabber {
+      width: 38px;
+      height: 5px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    .sheet-header {
+      padding: 2px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .sheet-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .sheet-subtitle {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .sheet-close-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-bg);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      flex-shrink: 0;
+      transition: background-color 120ms ease, transform 100ms ease;
+    }
+
+    .sheet-body {
+      padding: 12px 16px 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .zone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .zone-option {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-subtle);
+      background: var(--card-bg);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color 120ms ease, background-color 120ms ease, transform 100ms ease;
+    }
+
+    .zone-option.is-selected {
+      border-color: var(--brand-navy);
+      background: #f0f7fc;
+    }
+
+    .zone-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .zone-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .zone-option.is-selected .zone-radio {
+      border-color: var(--brand-navy);
+      background: var(--brand-navy);
+    }
+
+    .zone-radio-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0;
+    }
+
+    .zone-option.is-selected .zone-radio-dot {
+      opacity: 1;
+    }
+
+    .zone-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.2;
+    }
+
+    .zone-desc {
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.25;
+    }
+
+    .zone-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    /* Email input — >=16px font-size prevents iOS Safari auto-zoom */
+    .receipt-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1.3;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .receipt-input:focus {
+      outline: none;
+      border-color: var(--brand-navy);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.2);
+    }
+
+    .sheet-footer {
+      padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border-subtle);
+      background: var(--card-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .pay-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 14px;
+      background: var(--brand-navy);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      font-variant-numeric: tabular-nums;
+      transition: background-color 120ms ease, transform 100ms ease;
+    }
+
+    .pay-meta {
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Explicit pressed states for touch feedback */
+    .station-btn:active,
+    .chip:active,
+    .departure-card:active,
+    .tab-item:active,
+    .sheet-close-btn:active,
+    .zone-option:active {
+      transform: scale(0.98);
+    }
+
+    .station-btn:active,
+    .sheet-close-btn:active {
+      background: #e2e8f0;
+    }
+
+    .chip:active {
+      background: #e2e8f0;
+    }
+
+    .chip.is-active:active {
+      background: var(--brand-navy-deep);
+    }
+
+    .departure-card:active {
+      background: #f8fafc;
+      border-color: var(--border-strong);
+    }
+
+    .primary-cta:active,
+    .pay-btn:active {
+      background: var(--brand-navy-deep);
+      transform: scale(0.985);
+    }
+
+    /* Keyboard focus indicators */
+    .station-btn:focus-visible,
+    .chip:focus-visible,
+    .departure-card:focus-visible,
+    .primary-cta:focus-visible,
+    .tab-item:focus-visible,
+    .sheet-close-btn:focus-visible,
+    .zone-option:focus-visible,
+    .pay-btn:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* Gate hover styles strictly to fine-pointer hover devices */
+    @media (hover: hover) and (pointer: fine) {
+      .station-btn:hover {
+        background: #eef2f6;
+      }
+
+      .chip:hover {
+        background: #f1f5f9;
+        border-color: var(--border-strong);
+      }
+
+      .chip.is-active:hover {
+        background: #0e4a73;
+        border-color: #0e4a73;
+      }
+
+      .departure-card:hover {
+        border-color: var(--border-strong);
+        background: #fbfdff;
+      }
+
+      .primary-cta:hover,
+      .pay-btn:hover {
+        background: #0e4a73;
+      }
+
+      .tab-item:hover {
+        background: #f1f5f9;
+        color: var(--ink-primary);
+      }
+
+      .sheet-close-btn:hover {
+        background: #e2e8f0;
+        color: var(--ink-primary);
+      }
+
+      .zone-option:hover {
+        border-color: var(--border-strong);
+        background: #f8fafc;
+      }
+
+      .zone-option.is-selected:hover {
+        border-color: var(--brand-navy);
+        background: #e8f3fb;
+      }
+    }
+
+    /* Responsive fallback if viewed on narrow screens */
+    @media (max-width: 920px) {
+      .phones-row {
+        flex-wrap: wrap;
+        gap: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas-stage" aria-label="Kestrel Transit mobile interface states">
+    <div class="phones-row">
+
+      <!-- LEFT PHONE: ACTIVE DEPARTURES SCREEN -->
+      <section class="phone-unit" aria-label="Departures screen">
+        <div class="screen-label">
+          <span class="screen-label-pill">Screen 1</span>
+          <span>Departures · Thumb-Zone CTA &amp; Bottom Tabs</span>
+        </div>
+
+        <div class="phone-bezel">
+          <div class="phone-screen" id="left-screen">
+            <!-- Status Bar -->
+            <div class="status-bar" aria-hidden="true">
+              <span class="status-time">8:14</span>
+              <div class="status-island"></div>
+              <div class="status-icons">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+                  <rect x="0" y="7" width="3" height="5" rx="1"/>
+                  <rect x="4.5" y="5" width="3" height="7" rx="1"/>
+                  <rect x="9" y="2.5" width="3" height="9.5" rx="1"/>
+                  <rect x="13.5" y="0" width="2.5" height="12" rx="1"/>
+                </svg>
+                <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M1.5 4.2a9.8 9.8 0 0 1 13 0"/>
+                  <path d="M4.2 7.1a6 6 0 0 1 7.6 0"/>
+                  <circle cx="8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg width="22" height="12" viewBox="0 0 24 12" fill="none">
+                  <rect x="0.75" y="1" width="19.5" height="10" rx="2.5" stroke="currentColor" stroke-width="1.3"/>
+                  <rect x="2.5" y="2.8" width="15" height="6.4" rx="1.2" fill="currentColor"/>
+                  <path d="M21.8 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- App Header -->
+            <header class="app-header">
+              <div class="header-top">
+                <div>
+                  <div class="brand-eyebrow">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 16c4-1 7-4 10-10 2 5 5 8 10 10-5 0-8 1-10 4-2-3-5-4-10-4z"/>
+                    </svg>
+                    Kestrel Transit
+                  </div>
+                  <h1 class="screen-title">Departures</h1>
+                </div>
+                <span class="live-pill">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  Live
+                </span>
+              </div>
+
+              <div class="station-row">
+                <button type="button" class="station-btn" aria-label="Change terminal, currently Harbor Terminal Pier 4">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.2"/>
+                  </svg>
+                  <span>Harbor Terminal <span class="station-btn-sub">· Pier 4</span></span>
+                  <svg class="station-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6"/>
+                  </svg>
+                </button>
+              </div>
+            </header>
+
+            <!-- Horizontal Filter Strip -->
+            <div class="filter-strip" role="tablist" aria-label="Filter transit mode">
+              <button type="button" class="chip is-active" data-filter="all" role="tab" aria-selected="true">All</button>
+              <button type="button" class="chip" data-filter="ferry" role="tab" aria-selected="false">Ferry</button>
+              <button type="button" class="chip" data-filter="rail" role="tab" aria-selected="false">Rail</button>
+              <button type="button" class="chip" data-filter="express" role="tab" aria-selected="false">Express</button>
+            </div>
+
+            <!-- Upcoming Live Departures -->
+            <div class="departures-scroll" id="left-departures">
+              <div class="section-meta">
+                <span>Next 45 minutes</span>
+                <span>Updated 8:14 AM</span>
+              </div>
+
+              <button type="button" class="departure-card" data-mode="ferry">
+                <div class="departure-left">
+                  <div class="route-badge ferry" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 17l2-7h14l2 7"/>
+                      <path d="M7 10V6h10v4"/>
+                      <path d="M2 20c2 1.2 4 1.2 6 0s4-1.2 6 0 4 1.2 6 0"/>
+                    </svg>
+                    F1
+                  </div>
+                  <div class="departure-info">
+                    <span class="departure-dest">Bainbridge Island</span>
+                    <span class="departure-sub">
+                      <span>Slip 2</span>
+                      <span class="status-tag boarding">Boarding</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="departure-eta">
+                  <span class="eta-num is-soon">4</span>
+                  <span class="eta-unit">min</span>
+                </div>
+              </button>
+
+              <button type="button" class="departure-card" data-mode="rail">
+                <div class="departure-left">
+                  <div class="route-badge rail" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="5" y="3" width="14" height="14" rx="3"/>
+                      <path d="M5 11h14"/>
+                      <path d="M8 21l2-4"/>
+                      <path d="M16 21l-2-4"/>
+                    </svg>
+                    R2
+                  </div>
+                  <div class="departure-info">
+                    <span class="departure-dest">Northline Commuter</span>
+                    <span class="departure-sub">
+                      <span>Track 4</span>
+                      <span class="status-tag ontime">On time</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="departure-eta">
+                  <span class="eta-num">11</span>
+                  <span class="eta-unit">min</span>
+                </div>
+              </button>
+
+              <button type="button" class="departure-card" data-mode="ferry express">
+                <div class="departure-left">
+                  <div class="route-badge ferry" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 17l2-7h14l2 7"/>
+                      <path d="M7 10V6h10v4"/>
+                      <path d="M2 20c2 1.2 4 1.2 6 0s4-1.2 6 0 4 1.2 6 0"/>
+                    </svg>
+                    F3
+                  </div>
+                  <div class="departure-info">
+                    <span class="departure-dest">Vashon Fast Ferry</span>
+                    <span class="departure-sub">
+                      <span>Slip 1 · Express</span>
+                      <span class="status-tag ontime">On time</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="departure-eta">
+                  <span class="eta-num">19</span>
+                  <span class="eta-unit">min</span>
+                </div>
+              </button>
+
+              <button type="button" class="departure-card" data-mode="rail express">
+                <div class="departure-left">
+                  <div class="route-badge rail" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="5" y="3" width="14" height="14" rx="3"/>
+                      <path d="M5 11h14"/>
+                      <path d="M8 21l2-4"/>
+                      <path d="M16 21l-2-4"/>
+                    </svg>
+                    R1
+                  </div>
+                  <div class="departure-info">
+                    <span class="departure-dest">South Sound Express</span>
+                    <span class="departure-sub">
+                      <span>Track 2</span>
+                      <span class="status-tag delayed">Delayed 4m</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="departure-eta">
+                  <span class="eta-num">28</span>
+                  <span class="eta-unit">min</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Primary CTA anchored in lower thumb zone -->
+            <div class="thumb-cta-dock">
+              <button type="button" class="primary-cta" id="left-buy-cta">
+                <span class="primary-cta-left">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4V9z"/>
+                    <path d="M13 7v10"/>
+                  </svg>
+                  Buy single ride
+                </span>
+                <span class="primary-cta-price">From $3.75</span>
+              </button>
+            </div>
+
+            <!-- 4-Tab Bottom Navigation Bar -->
+            <nav class="tab-bar" aria-label="Primary navigation">
+              <button type="button" class="tab-item is-active" aria-current="page">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v5l3 2"/>
+                </svg>
+                <span>Departures</span>
+              </button>
+              <button type="button" class="tab-item">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="6" width="18" height="12" rx="2.5"/>
+                  <path d="M3 10h18"/>
+                  <path d="M7 14h4"/>
+                </svg>
+                <span>Passes</span>
+              </button>
+              <button type="button" class="tab-item">
+                <span class="tab-badge" aria-hidden="true"></span>
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/>
+                  <path d="M10.3 20a2 2 0 0 0 3.4 0"/>
+                </svg>
+                <span>Alerts</span>
+              </button>
+              <button type="button" class="tab-item">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="4"/>
+                  <path d="M4.5 20a7.5 7.5 0 0 1 15 0"/>
+                </svg>
+                <span>Account</span>
+              </button>
+              <div class="home-indicator" aria-hidden="true"></div>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PHONE: DETENTED BOTTOM SHEET OVER DEPARTURES -->
+      <section class="phone-unit" aria-label="Buy single ride detented bottom sheet">
+        <div class="screen-label">
+          <span class="screen-label-pill">Screen 2</span>
+          <span>Detented Sheet · Fare Zone, 16px Email &amp; Safe Area</span>
+        </div>
+
+        <div class="phone-bezel">
+          <div class="phone-screen" id="right-screen">
+            <!-- Parent Departures screen kept visible behind dimmed scrim -->
+            <div class="status-bar" aria-hidden="true">
+              <span class="status-time">8:14</span>
+              <div class="status-island"></div>
+              <div class="status-icons">
+                <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor">
+                  <rect x="0" y="7" width="3" height="5" rx="1"/>
+                  <rect x="4.5" y="5" width="3" height="7" rx="1"/>
+                  <rect x="9" y="2.5" width="3" height="9.5" rx="1"/>
+                  <rect x="13.5" y="0" width="2.5" height="12" rx="1"/>
+                </svg>
+                <svg width="15" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M1.5 4.2a9.8 9.8 0 0 1 13 0"/>
+                  <path d="M4.2 7.1a6 6 0 0 1 7.6 0"/>
+                  <circle cx="8" cy="10.2" r="1.2" fill="currentColor" stroke="none"/>
+                </svg>
+                <svg width="22" height="12" viewBox="0 0 24 12" fill="none">
+                  <rect x="0.75" y="1" width="19.5" height="10" rx="2.5" stroke="currentColor" stroke-width="1.3"/>
+                  <rect x="2.5" y="2.8" width="15" height="6.4" rx="1.2" fill="currentColor"/>
+                  <path d="M21.8 4.2v3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <header class="app-header" aria-hidden="true">
+              <div class="header-top">
+                <div>
+                  <div class="brand-eyebrow">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 16c4-1 7-4 10-10 2 5 5 8 10 10-5 0-8 1-10 4-2-3-5-4-10-4z"/>
+                    </svg>
+                    Kestrel Transit
+                  </div>
+                  <div class="screen-title">Departures</div>
+                </div>
+                <span class="live-pill">
+                  <span class="live-dot"></span>
+                  Live
+                </span>
+              </div>
+
+              <div class="station-row">
+                <div class="station-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
+                    <circle cx="12" cy="11" r="2.2"/>
+                  </svg>
+                  <span>Harbor Terminal <span class="station-btn-sub">· Pier 4</span></span>
+                </div>
+              </div>
+            </header>
+
+            <div class="filter-strip" aria-hidden="true">
+              <span class="chip is-active">All</span>
+              <span class="chip">Ferry</span>
+              <span class="chip">Rail</span>
+              <span class="chip">Express</span>
+            </div>
+
+            <div class="departures-scroll" aria-hidden="true">
+              <div class="departure-card">
+                <div class="departure-left">
+                  <div class="route-badge ferry">F1</div>
+                  <div class="departure-info">
+                    <span class="departure-dest">Bainbridge Island</span>
+                    <span class="departure-sub">
+                      <span>Slip 2</span>
+                      <span class="status-tag boarding">Boarding</span>
+                    </span>
+                  </div>
+                </div>
+                <div class="departure-eta">
+                  <span class="eta-num is-soon">4</span>
+                  <span class="eta-unit">min</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scrim + Detented Bottom Sheet -->
+            <div class="sheet-scrim" role="dialog" aria-modal="true" aria-labelledby="sheet-heading">
+              <div class="bottom-sheet">
+                <div class="sheet-grabber-wrap" aria-hidden="true">
+                  <div class="sheet-grabber"></div>
+                </div>
+
+                <div class="sheet-header">
+                  <div class="sheet-title-group">
+                    <h2 class="sheet-title" id="sheet-heading">Buy single ride</h2>
+                    <span class="sheet-subtitle">Valid 2 hours · Ferry &amp; Rail</span>
+                  </div>
+                  <button type="button" class="sheet-close-btn" id="sheet-close" aria-label="Dismiss fare sheet">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                      <path d="M6 6l12 12M18 6L6 18"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="sheet-body">
+                  <div>
+                    <span class="field-label" id="zone-label">Fare zone</span>
+                    <div class="zone-list" role="radiogroup" aria-labelledby="zone-label">
+                      <button type="button" class="zone-option" role="radio" aria-checked="false" data-price="$3.75" data-zone="Zone 1">
+                        <span class="zone-left">
+                          <span class="zone-radio" aria-hidden="true"><span class="zone-radio-dot"></span></span>
+                          <span>
+                            <span class="zone-name">Zone 1 · Harbor &amp; Downtown</span><br>
+                            <span class="zone-desc">Local rail &amp; inner piers</span>
+                          </span>
+                        </span>
+                        <span class="zone-price">$3.75</span>
+                      </button>
+
+                      <button type="button" class="zone-option is-selected" role="radio" aria-checked="true" data-price="$6.50" data-zone="Zone 2">
+                        <span class="zone-left">
+                          <span class="zone-radio" aria-hidden="true"><span class="zone-radio-dot"></span></span>
+                          <span>
+                            <span class="zone-name">Zone 2 · Cross-Sound Ferry</span><br>
+                            <span class="zone-desc">Bainbridge, Vashon &amp; Northline</span>
+                          </span>
+                        </span>
+                        <span class="zone-price">$6.50</span>
+                      </button>
+
+                      <button type="button" class="zone-option" role="radio" aria-checked="false" data-price="$9.25" data-zone="Zone 3">
+                        <span class="zone-left">
+                          <span class="zone-radio" aria-hidden="true"><span class="zone-radio-dot"></span></span>
+                          <span>
+                            <span class="zone-name">Zone 3 · Regional Express</span><br>
+                            <span class="zone-desc">All rail zones &amp; fast ferry</span>
+                          </span>
+                        </span>
+                        <span class="zone-price">$9.25</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="field-label" for="receipt-email">Receipt email</label>
+                    <input
+                      id="receipt-email"
+                      class="receipt-input"
+                      type="email"
+                      inputmode="email"
+                      autocomplete="email"
+                      autocapitalize="none"
+                      spellcheck="false"
+                      value="alex.chen@kestrelmail.org"
+                      placeholder="name@example.com"
+                    >
+                  </div>
+                </div>
+
+                <div class="sheet-footer">
+                  <button type="button" class="pay-btn" id="pay-button">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+                      <path d="M3 10h18"/>
+                    </svg>
+                    <span id="pay-label">Pay $6.50 · Zone 2</span>
+                  </button>
+                  <span class="pay-meta">Instant mobile barcode · Apple Pay or card</span>
+                  <div class="home-indicator" aria-hidden="true"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    // Interactive filter chips on left Departures screen
+    document.querySelectorAll('#left-screen .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#left-screen .chip').forEach((c) => {
+          c.classList.remove('is-active');
+          c.setAttribute('aria-selected', 'false');
+        });
+        chip.classList.add('is-active');
+        chip.setAttribute('aria-selected', 'true');
+
+        const filter = chip.dataset.filter;
+        document.querySelectorAll('#left-departures .departure-card').forEach((card) => {
+          const modes = (card.dataset.mode || '').split(' ');
+          card.style.display = (filter === 'all' || modes.includes(filter)) ? 'flex' : 'none';
+        });
+      });
+    });
+
+    // Interactive fare zone selection on right detented bottom sheet
+    const payLabel = document.getElementById('pay-label');
+    document.querySelectorAll('.zone-option').forEach((option) => {
+      option.addEventListener('click', () => {
+        document.querySelectorAll('.zone-option').forEach((o) => {
+          o.classList.remove('is-selected');
+          o.setAttribute('aria-checked', 'false');
+        });
+        option.classList.add('is-selected');
+        option.setAttribute('aria-checked', 'true');
+        payLabel.textContent = `Pay ${option.dataset.price} · ${option.dataset.zone}`;
+      });
+    });
+  </script>
+</body>
+</html>

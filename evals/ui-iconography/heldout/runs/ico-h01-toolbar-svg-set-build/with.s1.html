@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bramble Notes — 8-Icon Inline-SVG System</title>
+<style>
+  :root {
+    --bg: #f6f7f5;
+    --surface: #ffffff;
+    --surface-subtle: #f0f2ee;
+    --border: #dfe3dc;
+    --border-strong: #cbd2c7;
+    --ink: #18211b;
+    --ink-muted: #56635b;
+    --ink-faint: #7b8880;
+    --accent: #2f6b4f;
+    --accent-bg: #e7f1ec;
+    --danger: #b43c32;
+    --danger-bg: #fbece9;
+    --warn: #945d12;
+    --warn-bg: #fbf3e4;
+    --grid-line: rgba(24, 33, 27, 0.06);
+  }
+
+  [data-theme="dark"] {
+    --bg: #121714;
+    --surface: #1a211d;
+    --surface-subtle: #212a25;
+    --border: #2c3731;
+    --border-strong: #3b4a42;
+    --ink: #edf2ee;
+    --ink-muted: #a2b0a7;
+    --ink-faint: #77877d;
+    --accent: #6bc497;
+    --accent-bg: rgba(107, 196, 151, 0.14);
+    --danger: #f08278;
+    --danger-bg: rgba(240, 130, 120, 0.14);
+    --warn: #ebb85e;
+    --warn-bg: rgba(235, 184, 94, 0.14);
+    --grid-line: rgba(237, 242, 238, 0.06);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .sheet {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 20px 28px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .brand h1 {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .brand .subtitle {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .specs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .spec-pill {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .theme-btn {
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    margin-left: 4px;
+  }
+
+  .theme-btn:hover {
+    background: var(--surface-subtle);
+  }
+
+  /* Context Toolbar */
+  .toolbar-section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .section-note {
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  .sample-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  }
+
+  .tb-left, .tb-actions, .tb-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tb-crumb {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    padding-right: 12px;
+    border-right: 1px solid var(--border);
+  }
+
+  .tb-crumb span.sep {
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+
+  .tb-btn:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .tb-btn--primary {
+    background: var(--accent-bg);
+    border-color: transparent;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .tb-btn--primary:hover {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+
+  .tb-btn--danger:hover {
+    background: var(--danger-bg);
+    border-color: transparent;
+    color: var(--danger);
+  }
+
+  .tb-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  /* Icon Grid */
+  .group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-name {
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .card-tag {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--surface-subtle);
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .wells {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .well {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 6px 8px;
+    border-radius: 9px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background-color: var(--surface);
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 6px 6px;
+    border: 1px solid var(--border);
+    color: var(--ink);
+  }
+
+  .frame--24 {
+    width: 44px;
+    height: 44px;
+  }
+
+  .frame--16 {
+    width: 34px;
+    height: 34px;
+    margin: 5px 0;
+  }
+
+  .size-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .list-sample {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: var(--surface-subtle);
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .list-sample svg {
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+
+  .list-sample .accent {
+    color: var(--accent);
+  }
+
+  .list-sample .danger {
+    color: var(--danger);
+  }
+
+  .list-sample .warn {
+    color: var(--warn);
+  }
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    padding-top: 2px;
+  }
+
+  svg.icon {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="header">
+      <div class="brand">
+        <h1>Bramble Notes</h1>
+        <span class="subtitle">8-Icon Functional Inline-SVG Set</span>
+      </div>
+      <div class="specs">
+        <span class="spec-pill">viewBox="0 0 24 24"</span>
+        <span class="spec-pill">2px @ 24px · 1.5px opt @ 16px</span>
+        <span class="spec-pill">round cap &amp; join</span>
+        <span class="spec-pill">currentColor</span>
+        <button class="theme-btn" id="themeToggle" type="button" aria-pressed="false">Dark surface</button>
+      </div>
+    </header>
+
+    <!-- Sample Toolbar in Context -->
+    <section class="toolbar-section" aria-label="Sample toolbar preview">
+      <div class="section-head">
+        <h2 class="section-title">Toolbar Context Preview</h2>
+        <span class="section-note">4 icons in live UI controls — visible labels on domain/destructive actions, currentColor inheritance on states</span>
+      </div>
+      <div class="sample-toolbar" role="toolbar" aria-label="Bramble Notes workspace toolbar">
+        <div class="tb-left">
+          <div class="tb-crumb">
+            <svg class="icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+              <path d="M2.5 6.5a2 2 0 0 1 2-2h4.7l2 2.5h8.3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/>
+            </svg>
+            <span>Field Notes</span>
+            <span class="sep">/</span>
+            <span>Q4 Drafts</span>
+          </div>
+          <div class="tb-actions">
+            <button class="tb-btn tb-btn--primary" type="button">
+              <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="M12.5 19.5h-8a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h4.7l2 2.5h8.3a2 2 0 0 1 2 2v3.5"/>
+                <path d="M18.5 15.5v6M15.5 18.5h6"/>
+              </svg>
+              <span>Add Folder</span>
+            </button>
+            <button class="tb-btn tb-btn--danger" type="button">
+              <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="M12.5 21.5h-6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2H14l5.5 5.5v6"/>
+                <path d="M14 2.5V8h5.5"/>
+                <path d="M8.5 12h7M8.5 15.5h4"/>
+                <path d="M15.5 18.5h6"/>
+              </svg>
+              <span>Remove Document</span>
+            </button>
+            <button class="tb-btn" type="button">
+              <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                <path d="M11.8 19.3L3 10.5v-6A1.5 1.5 0 0 1 4.5 3h6l7.7 7.7"/>
+                <circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>
+                <rect x="15" y="16.5" width="7" height="5" rx="1.2"/>
+                <path d="M16.75 16.5v-1.75a1.75 1.75 0 0 1 3.5 0v1.75"/>
+              </svg>
+              <span>Locked Tags</span>
+            </button>
+          </div>
+        </div>
+        <div class="tb-right">
+          <div class="tb-status" role="status">
+            <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+              <path d="M15.2 18.5H6.5a4 4 0 0 1 0-8"/>
+              <path d="M9.8 6a5.5 5.5 0 0 1 7.7 5.1 3.7 3.7 0 0 1 3.2 5.6"/>
+              <path d="M3 3l18 18"/>
+            </svg>
+            <span>Cloud Offline</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 1: Base Objects -->
+    <section class="group" aria-label="Base object icons">
+      <div class="section-head">
+        <h2 class="section-title">1. Base Object Icons</h2>
+        <span class="section-note">Distinct outer silhouettes: wide stepped, tall dog-ear, 45° diagonal, organic dome</span>
+      </div>
+      <div class="grid">
+        <!-- Folder -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-name">Folder</span>
+            <span class="card-tag">Wide horizontal</span>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="frame frame--24">
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                  <path d="M2.5 6.5a2 2 0 0 1 2-2h4.7l2 2.5h8.3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/>
+                </svg>
+              </div>
+              <span class="size-label">24px toolbar</span>
+            </div>
+            <div class="well">
+              <div class="frame frame--16">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+                  <path d="M2.5 6.5a2 2 0 0 1 2-2h4.7l2 2.5h8.3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/>
+                </svg>
+              </div>
+              <span class="size-label">16px list</span>
+            </div>
+          </div>
+          <div class="list-sample">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+              <path d="M2.5 6.5a2 2 0 0 1 2-2h4.7l2 2.5h8.3a2 2 0 0 1 2 2v8.5a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2z"/>
+            </svg>
+            <span>Research Notes</span>
+          </div>
+        </article>
+
+        <!-- Document -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-name">Document</span>
+            <span class="card-tag">Tall vertical</span>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="frame frame--24">
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                  <path d="M4.5 4.5a2 2 0 0 1 2-2H14l5.5 5.5v11.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/>
+                  <path d="M14 2.5V8h5.5"/>
+                  <path d="M8.5 12h7M8.5 15.5h7M8.5 19h4"/>
+                </svg>
+              </div>
+              <span class="size-label">24px toolbar</span>
+            </div>
+            <div class="well">
+              <div class="frame frame--16">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+                  <path d="M4.5 4.5a2 2 0 0 1 2-2H14l5.5 5.5v11.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/>
+                  <path d="M14 2.5V8h5.5"/>
+                  <path d="M8.5 12.5h7M8.5 16.5h4.5"/>
+                </svg>
+              </div>
+              <span class="size-label">16px list</span>
+            </div>
+          </div>
+          <div class="list-sample">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+              <path d="M4.5 4.5a2 2 0 0 1 2-2H14l5.5 5.5v11.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/>
+              <path d="M14 2.5V8h5.5"/>
+              <path d="M8.5 12.5h7M8.5 16.5h4.5"/>
+            </svg>
+            <span>Meeting Agenda.md</span>
+          </div>
+        </article>
+
+        <!-- Tag -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-name">Tag</span>
+            <span class="card-tag">45° diagonal</span>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="frame frame--24">
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                  <path d="M3 10.5v-6A1.5 1.5 0 0 1 4.5 3h6l9.1 9.1q1.4 1.4 0 2.8l-4.7 4.7q-1.4 1.4-2.8 0z"/>
+                  <circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>
+                </svg>
+              </div>
+              <span class="size-label">24px toolbar</span>
+            </div>
+            <div class="well">
+              <div class="frame frame--16">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+                  <path d="M3 10.5v-6A1.5 1.5 0 0 1 4.5 3h6l9.1 9.1q1.4 1.4 0 2.8l-4.7 4.7q-1.4 1.4-2.8 0z"/>
+                  <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>
+                </svg>
+              </div>
+              <span class="size-label">16px list</span>
+            </div>
+          </div>
+          <div class="list-sample">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+              <path d="M3 10.5v-6A1.5 1.5 0 0 1 4.5 3h6l9.1 9.1q1.4 1.4 0 2.8l-4.7 4.7q-1.4 1.4-2.8 0z"/>
+              <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>#design-system</span>
+          </div>
+        </article>
+
+        <!-- Cloud -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-name">Cloud</span>
+            <span class="card-tag">Organic dome</span>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="frame frame--24">
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                  <path d="M6.5 18.5a4 4 0 0 1 0-8 5.5 5.5 0 0 1 11 .6 3.7 3.7 0 0 1 0 7.4z"/>
+                </svg>
+              </div>
+              <span class="size-label">24px toolbar</span>
+            </div>
+            <div class="well">
+              <div class="frame frame--16">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+                  <path d="M6.5 18.5a4 4 0 0 1 0-8 5.5 5.5 0 0 1 11 .6 3.7 3.7 0 0 1 0 7.4z"/>
+                </svg>
+              </div>
+              <span class="size-label">16px list</span>
+            </div>
+          </div>
+          <div class="list-sample">
+            <svg class="icon accent" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+              <path d="M6.5 18.5a4 4 0 0 1 0-8 5.5 5.5 0 0 1 11 .6 3.7 3.7 0 0 1 0 7.4z"/>
+            </svg>
+            <span>Synced 1m ago</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Row 2: Modified Variants -->
+    <section class="group" aria-label="Modified variant icons">
+      <div class="section-head">
+        <h2 class="section-title">2. Modified Variants</h2>
+        <span class="section-note">Consistent compositional grammar: bottom-right badge slot (+, −, padlock) &amp; diagonal slash with path-gap knockouts</span>
+      </div>
+      <div class="grid">
+        <!-- Add Folder -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-name">Add Folder</span>
+            <span class="card-tag">Slot: +</span>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="frame frame--24">
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                  <path d="M12.5 19.5h-8a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h4.7l2 2.5h8.3a2 2 0 0 1 2 2v3.5"/>
+                  <path d="M18.5 15.5v6M15.5 18.5h6"/>
+                </svg>
+              </div>
+              <span class="size-label">24px toolbar</span>
+            </div>
+            <div class="well">
+              <div class="frame frame--16">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+                  <path d="M11.5 19.5h-7a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h4.7l2 2.5h8.3a2 2 0 0 1 2 2v2.5"/>
+                  <path d="M18.5 15v7M15 18.5h7"/>
+                </svg>
+              </div>
+              <span class="size-label">16px list</span>
+            </div>
+          </div>
+          <div class="list-sample">
+            <svg class="icon accent" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+              <path d="M11.5 19.5h-7a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2h4.7l2 2.5h8.3a2 2 0 0 1 2 2v2.5"/>
+              <path d="M18.5 15v7M15 18.5h7"/>
+            </svg>
+            <span>New subfolder…</span>
+          </div>
+        </article>
+
+        <!-- Remove Document -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-name">Remove Document</span>
+            <span class="card-tag">Slot: −</span>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="frame frame--24">
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                  <path d="M12.5 21.5h-6a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2H14l5.5 5.5v6"/>
+                  <path d="M14 2.5V8h5.5"/>
+                  <path d="M8.5 12h7M8.5 15.5h4"/>
+                  <path d="M15.5 18.5h6"/>
+                </svg>
+              </div>
+              <span class="size-label">24px toolbar</span>
+            </div>
+            <div class="well">
+              <div class="frame frame--16">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+                  <path d="M11.5 21.5h-5a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2H14l5.5 5.5v5.5"/>
+                  <path d="M14 2.5V8h5.5"/>
+                  <path d="M8.5 12.5h6"/>
+                  <path d="M15 18.5h7"/>
+                </svg>
+              </div>
+              <span class="size-label">16px list</span>
+            </div>
+          </div>
+          <div class="list-sample">
+            <svg class="icon danger" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+              <path d="M11.5 21.5h-5a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2H14l5.5 5.5v5.5"/>
+              <path d="M14 2.5V8h5.5"/>
+              <path d="M8.5 12.5h6"/>
+              <path d="M15 18.5h7"/>
+            </svg>
+            <span>Remove draft</span>
+          </div>
+        </article>
+
+        <!-- Locked Tag -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-name">Locked Tag</span>
+            <span class="card-tag">Slot: padlock</span>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="frame frame--24">
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                  <path d="M11.8 19.3L3 10.5v-6A1.5 1.5 0 0 1 4.5 3h6l7.7 7.7"/>
+                  <circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>
+                  <rect x="15" y="16.5" width="7" height="5" rx="1.2"/>
+                  <path d="M16.75 16.5v-1.75a1.75 1.75 0 0 1 3.5 0v1.75"/>
+                </svg>
+              </div>
+              <span class="size-label">24px toolbar</span>
+            </div>
+            <div class="well">
+              <div class="frame frame--16">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+                  <path d="M11.2 18.7L3 10.5v-6A1.5 1.5 0 0 1 4.5 3h6l6.7 6.7"/>
+                  <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>
+                  <rect x="14.5" y="16.5" width="7.5" height="5.5" rx="1.2"/>
+                  <path d="M16.5 16.5v-2a1.75 1.75 0 0 1 3.5 0v2"/>
+                </svg>
+              </div>
+              <span class="size-label">16px list</span>
+            </div>
+          </div>
+          <div class="list-sample">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+              <path d="M11.2 18.7L3 10.5v-6A1.5 1.5 0 0 1 4.5 3h6l6.7 6.7"/>
+              <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>
+              <rect x="14.5" y="16.5" width="7.5" height="5.5" rx="1.2"/>
+              <path d="M16.5 16.5v-2a1.75 1.75 0 0 1 3.5 0v2"/>
+            </svg>
+            <span>#private (read-only)</span>
+          </div>
+        </article>
+
+        <!-- Cloud Offline -->
+        <article class="card">
+          <div class="card-head">
+            <span class="card-name">Cloud Offline</span>
+            <span class="card-tag">Slash knockout</span>
+          </div>
+          <div class="wells">
+            <div class="well">
+              <div class="frame frame--24">
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true" focusable="false">
+                  <path d="M15.2 18.5H6.5a4 4 0 0 1 0-8"/>
+                  <path d="M9.8 6a5.5 5.5 0 0 1 7.7 5.1 3.7 3.7 0 0 1 3.2 5.6"/>
+                  <path d="M3 3l18 18"/>
+                </svg>
+              </div>
+              <span class="size-label">24px toolbar</span>
+            </div>
+            <div class="well">
+              <div class="frame frame--16">
+                <svg class="icon" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+                  <path d="M14.5 18.5H6.5a4 4 0 0 1 0-8"/>
+                  <path d="M10.4 5.7a5.5 5.5 0 0 1 7.1 5.4 3.7 3.7 0 0 1 3.5 4.8"/>
+                  <path d="M3 3l18 18"/>
+                </svg>
+              </div>
+              <span class="size-label">16px list</span>
+            </div>
+          </div>
+          <div class="list-sample">
+            <svg class="icon warn" width="16" height="16" viewBox="0 0 24 24" stroke-width="2.25" aria-hidden="true" focusable="false">
+              <path d="M14.5 18.5H6.5a4 4 0 0 1 0-8"/>
+              <path d="M10.4 5.7a5.5 5.5 0 0 1 7.1 5.4 3.7 3.7 0 0 1 3.5 4.8"/>
+              <path d="M3 3l18 18"/>
+            </svg>
+            <span>Local changes queued</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>20×20 live area inside 24×24 viewBox (2px safe padding) · true path-gap knockouts (no hardcoded fill masks)</span>
+      <span>16px variants simplify interior strokes &amp; widen gaps for crisp sub-pixel rendering</span>
+    </footer>
+  </main>
+
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.addEventListener('click', () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      btn.setAttribute('aria-pressed', String(!dark));
+      btn.textContent = dark ? 'Dark surface' : 'Light surface';
+    });
+  </script>
+</body>
+</html>
