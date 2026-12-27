@@ -100,7 +100,7 @@ def generator_versions_note(rows):
     for r in rows:
         mid = r.get("model_id")
         if mid:
-            groups.setdefault(mid, []).append(r["name"])
+            groups.setdefault(str(mid).split(":")[-1], []).append(r["name"])
     if len(groups) <= 1:
         return None
     ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))

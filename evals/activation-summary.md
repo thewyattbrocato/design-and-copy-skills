@@ -4,7 +4,7 @@
 
 This is a routing check from descriptions only. A model is shown the name and description of every skill (what an agent sees before it loads anything) and one request, and says which single skill, if any, it would load. It does not show that a skill is good, and it is not the loaded rate of the held-out runs, which stays the evidence for whether the model uses a skill in a real task. Descriptions are only changed when backed by a fresh held-out run (for example, clarifying `user-research-basics`'s not-for scope). Requests are in `evals/<skill>/activation.json` and per-request picks in `evals/<skill>/activation-results.json`; regenerate with `python3 scripts/activation_summary.py`.
 
-**Overall:** recall 231 of 264 (88%); false-pick rate 1 of 176 (1%) across 44 skills. Model: agy:gemini-3.5-flash-lite (agy:gemini-3.5-flash-lite), agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-26.
+**Overall:** recall 231 of 264 (88%); false-pick rate 1 of 176 (1%) across 44 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-26.
 
 **Catalog note:** 44 of 44 files predate the current 44-skill catalog (spanning 7 catalogs: 36 on 1818804d (38 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 1 on 1c2f46dd (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on f2c39fd4 (40 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
 

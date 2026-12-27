@@ -246,6 +246,21 @@ class ResultsChartTest(unittest.TestCase):
             self.assertIn("beta (generator gemini-4-neon-medium, judge agy:gpt-6.2-sol-medium)", text)
             self.assertIn("not directly compared across judges", text)
 
+    def test_generator_versions_note_strips_runner_prefix(self):
+        d1 = json.loads(protocol2(6, 1, 1, 4.9, 3.9))
+        d1["summary"].update(model="agy:gemini-flash-next", model_id="agy:gemini-flash-next", judge="agy:gpt-6.3-astra-medium")
+        d2 = json.loads(protocol2(6, 1, 1, 4.7, 4.2))
+        d2["summary"].update(model="agy:gemini-flash-next", model_id="gemini-flash-next", judge="agy:gpt-6.3-astra-medium")
+        d3 = json.loads(protocol2(6, 1, 1, 4.6, 4.1))
+        d3["summary"].update(model="sonnet", model_id="claude-sonnet-5-5", judge="claude:opus")
+        self.t.write("evals/alpha/heldout/results.json", json.dumps(d1))
+        self.t.write("evals/beta/heldout/results.json", json.dumps(d2))
+        self.t.write("evals/gamma/heldout/results.json", json.dumps(d3))
+        rows, pending = self.stats()
+        note = mod.generator_versions_note(rows)
+        self.assertIn("gemini-flash-next (2 skills)", note)
+        self.assertNotIn("agy:gemini-flash-next", note)
+
 
 if __name__ == "__main__":
     unittest.main()
