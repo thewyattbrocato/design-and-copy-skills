@@ -94,9 +94,10 @@ python3 scripts/run_eval.py <skill-name> [--suite dev|heldout] [--model sonnet] 
   restricts headless permissions to reading inside the temporary workspace). Model names are whatever the CLI accepts.
   The default is `claude:opus` (`claude:sonnet` when the generator is an opus model, or a different `agy:` model when
   the generator is `agy:<model>`). The runner refuses to start,
-  exit code 2 and before any model call, when the judge is the generator's own model; `sonnet` and
-  `claude-sonnet-5-5` count as the same model, and effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`, `-max`) on
-  an `agy:` model count as the same model. `--allow-same-model-judge` overrides that for experiments. The
+  exit code 2 and before any model call, when the judge is the generator's own model: provider prefixes (`claude:`,
+  `agy:`, `grok:`) and trailing effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`, `-max`) are stripped on both
+  sides, so `sonnet` and `claude-sonnet-5-5` count as the same model, as do cross-provider specs for the same
+  underlying model (`claude:opus` and `agy:opus-5.6-high`). `--allow-same-model-judge` overrides that for experiments. The
   result records `judge` and `same_model_judge`, and the validator rejects a held-out results file whose judge is
   the generator. Skills tested with `agy:` are labeled as Antigravity-tested in the README tables and results chart.
 - `--samples N`: answers per arm per task. Raising it on a finished run adds only the new samples. A WITH sample that

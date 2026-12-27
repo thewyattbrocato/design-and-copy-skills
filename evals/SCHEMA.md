@@ -92,8 +92,9 @@ the validator recomputes it. A rubric score is the mean of the 1-5 item scores o
 ## Held-out results
 
 A `heldout/results.json` must record `summary.judge`, must not have `same_model_judge: true`, must not name a judge
-that is the same model as `model_id` (`claude:sonnet` against `claude-sonnet-5-5` counts), and cannot be marked
-`superseded`.
+that is the same model as `model_id` or `model` (compared across providers and ignoring effort suffixes, so
+`claude:sonnet` against `claude-sonnet-5-5` and `claude:opus` against `agy:opus-5.6-high` both count), and cannot
+be marked `superseded`.
 
 ## Protocol 2
 
