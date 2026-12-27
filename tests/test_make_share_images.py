@@ -213,6 +213,41 @@ class ShareImagesTest(unittest.TestCase):
         row0_bottom = max(y for y in ys if y < headers[4])
         self.assertLessEqual(row0_bottom + 36, headers[4])
 
+    def test_family_map_grows_canvas_when_columns_exceed_900px(self):
+        import xml.etree.ElementTree as ET
+        fams = [{"name": f"Fam {i}", "kind": "design" if i < 4 else "copy",
+                 "skills": [f"s{i}-{j}" for j in range(20 if i == 0 else (16 if i == 6 else 6))]} for i in range(8)]
+        f = {"families": fams, "design": [s for x in fams[:4] for s in x["skills"]],
+             "copy": [s for x in fams[4:] for s in x["skills"]], "totals": {"marginal": set()}}
+        svg, _ = mod.family_map(f)
+        root = ET.fromstring(svg)
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        height = int(root.get("height"))
+        self.assertEqual(root.get("viewBox"), f"0 0 1600 {height}")
+        self.assertGreater(height, 900)
+        skill_ys = [int(e.get("y")) for e in root.iterfind(".//s:text[@class='f']", ns)]
+        legend_ys = [int(e.get("y")) for e in root.iterfind(".//s:text[@class='m']", ns) if "pass" in (e.text or "")]
+        headers = [int(e.get("y")) for e in root.iterfind(".//s:text[@class='w']", ns) if e.get("font-size") == "27"]
+        self.assertEqual(len(skill_ys), 72)
+        self.assertLessEqual(max(skill_ys) + 40, min(legend_ys))
+        self.assertLessEqual(max(legend_ys) + 30, height)
+        row0_bottom = max(y for y in skill_ys if y < headers[4])
+        self.assertLessEqual(row0_bottom + 36, headers[4])
+        col0_ys = sorted(int(e.get("y")) for e in root.iterfind(".//s:text[@class='f']", ns) if int(e.get("x")) < 400 and int(e.get("y")) < headers[4])
+        self.assertGreaterEqual(min(b - a for a, b in zip(col0_ys, col0_ys[1:])), 20)
+
+    def test_test_gate_keeps_marginal_legend_inside_right_margin(self):
+        import xml.etree.ElementTree as ET
+        f = {"totals": {"wins": 481, "losses": 94, "ties": 124, "tasks": 699,
+                        "skills": [f"s{i}" for i in range(77)], "marginal": {f"s{i}" for i in range(15)}},
+             "pulled": []}
+        svg = mod.test_gate(f)
+        root = ET.fromstring(svg)
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        marg = next(e for e in root.iterfind(".//s:text[@class='m']", ns) if "marginal" in (e.text or ""))
+        self.assertEqual(marg.get("text-anchor"), "end")
+        self.assertLessEqual(int(float(marg.get("x"))), 1520)
+
 
 if __name__ == "__main__":
     unittest.main()

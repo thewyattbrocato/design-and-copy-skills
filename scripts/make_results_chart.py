@@ -91,9 +91,9 @@ def stats(root):
 
 
 def model_label(value):
-    """`claude:opus` -> `Opus`, `sonnet` -> `Sonnet`; several different values -> joined with `/`."""
+    """`claude:opus` -> `Opus`, `sonnet` -> `Sonnet`; several different values -> joined with `, `."""
     names = sorted({str(v).split(":")[-1].capitalize() for v in value if v})
-    return "/".join(names) or "unrecorded"
+    return ", ".join(names) or "unrecorded"
 
 
 def generator_versions_note(rows):
@@ -215,13 +215,34 @@ def replace_block(text, lines, where):
     return text[:i + len(start)] + "\n" + "\n".join(lines) + "\n" + text[j:]
 
 
+def _split_long_token(token, limit):
+    parts = []
+    while len(token) > limit:
+        cut = max(token.rfind("/", 0, limit + 1), token.rfind(",", 0, limit + 1))
+        if cut <= 0:
+            cut = token.rfind("-", 0, limit + 1)
+        cut = cut + 1 if cut > 0 else limit
+        parts.append(token[:cut])
+        token = token[cut:]
+    if token:
+        parts.append(token)
+    return parts
+
+
 def wrap_note(text, limit=128):
-    """Split a long footnote at word boundaries so no line clips past the right edge of the 960px SVG."""
+    """Split a long footnote so no line exceeds `limit` characters or clips past the right edge of the 960px SVG."""
     if len(text) <= limit:
         return [text]
     lines, cur = [], ""
     for word in text.split(" "):
-        if cur and len(cur) + 1 + len(word) > limit:
+        if len(word) > limit:
+            if cur:
+                lines.append(cur)
+                cur = ""
+            pieces = _split_long_token(word, limit)
+            lines.extend(pieces[:-1])
+            cur = pieces[-1]
+        elif cur and len(cur) + 1 + len(word) > limit:
             lines.append(cur)
             cur = word
         else:

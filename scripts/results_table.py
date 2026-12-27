@@ -77,6 +77,20 @@ def split_description(desc):
     return (desc[:m.start()], desc[m.end():]) if m else (desc, "")
 
 
+def split_top_level_clause(text):
+    """Text before the first `: ` or ` - ` outside parentheses."""
+    depth = 0
+    for m in re.finditer(r"[()]|: | - ", text):
+        tok = m.group(0)
+        if tok == "(":
+            depth += 1
+        elif tok == ")":
+            depth = max(0, depth - 1)
+        elif depth == 0:
+            return text[:m.start()]
+    return text
+
+
 def skill_rows(root, folder="skills"):
     """[(name, applies_when, not_for)] for every skill folder under `folder`, sorted by name."""
     rows = []
@@ -88,7 +102,7 @@ def skill_rows(root, folder="skills"):
         desc = validate_skills.unquote((fields or {}).get("description", "")).strip()
         main, rest = split_description(desc)
         first = re.split(r"(?<=[.!?])\s", main, maxsplit=1)[0]
-        clause = re.split(r": | - ", first, maxsplit=1)[0].strip().rstrip(".;:, ")
+        clause = split_top_level_clause(first).strip().rstrip(".;:, ")
         clause = re.sub(r"^Use (?:when|whenever)\s+", "", clause)
         rows.append((d.name, clause, rest.strip().rstrip(".")))
     return rows
