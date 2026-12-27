@@ -1,56 +1,31 @@
-Assuming a standard **`24×24` viewBox** (`2px` safe padding, `20×20` live area) using one locked stroke weight (`1.5px`–`2px`), uniform caps/joins, and `currentColor`, the fix is to keep **at most one** boxy silhouette in the bar and give the other four unmistakably different outer contours drawn from their characteristic viewpoints.
+*Assumptions: Primary navigation bar rendered at `24×24` (`2px` safe padding, `20×20` live area) for a home-cooking audience across mobile/web.*
+
+The current set fails **fast group scanning** because all five icons share the same outer contour—a vertical rounded rectangle—forcing users to decode tiny interior lines at `24px`. Replacing those five boxes with five distinct outer silhouettes fixes peripheral recognition immediately.
 
 ---
 
 ### 1. Five Distinct Metaphors & Characteristic Viewpoints
 
-#### **Recipes — Open Cookbook (front spread view)**
-- **Outer silhouette & keyline:** Wide horizontal spread (`20×16` keyline) with two gently arched top edges meeting at a V-notch in the center spine.
-- **Interior detail (1–3 primitives):** Just the center spine fold and, at most, one short horizontal mark on one page—skip tiny multi-line text stacks.
-- **How it differs from the others:** It is the only **wide, twin-arched, center-notched** contour. Even blurred into a solid black blob at `24px`, the dip in the middle separates it instantly from the flat-sided calendar and the rounded timer.
+Each icon below is limited to 1–3 simple geometric primitives and holds up as a solid filled silhouette at `24px`:
 
-#### **Meal Calendar — Ring-Bound Wall Calendar (straight-on front view)**
-- **Outer silhouette & keyline:** Compact square (`18×18` keyline) with **two short vertical binding rings** protruding above the top edge.
-- **Interior detail (1–3 primitives):** One horizontal header divider and 1–2 bold day dots/squares (not a 4×5 grid of micro-lines).
-- **How it differs from the others:** It is the **only square/rectangular silhouette** left in the set, anchored by two protruding top tabs. Because the other four tabs are no longer rectangles, the calendar becomes unmistakable instead of blending in.
+| Nav Item | Metaphor & Characteristic Viewpoint | Outer Silhouette & Optical Keyline (`24×24`) | How It Separates from the Other Four |
+| :--- | :--- | :--- | :--- |
+| **Recipes** | **Open cookbook** — front-angled spread showing two facing pages | **Wide horizontal winged shape** (`20×16` horizontal keyline) with a clear V-notch at the top and bottom center spine | The only **wide horizontal** silhouette with a split/notched center; immediately distinct from the square calendar, tall jar, and round timer. |
+| **Meal Calendar** | **Ring-bound calendar** — front elevation with two protruding top binding rings, one header bar, and 2–3 bold date dots (not tiny lines) | **Compact square** (`18×18` square keyline) with **two small top tabs** breaking the upper edge | The **only straight-sided square** in the bar. Keeping straight edges exclusive to Calendar stops it from colliding with Pantry or Groceries. |
+| **Grocery List** | **Handheld shopping basket** — side profile with tapered sides and a raised carry handle | **Inverted trapezoid + open top arch** (`20×18`, wide top tapering to a narrow base) | Angled diagonal sides and a large open semicircular handle arch separate it cleanly from the square calendar, wide book, and narrow jar. |
+| **Pantry Inventory** | **Mason / storage jar** — front elevation showing a flat overhanging lid, pinched neck, and rounded shoulders | **Tall, narrow stepped-neck silhouette** (`14×20` vertical keyline) with a single optional fill-line or label band | The only **tall, narrow** silhouette, and its stepped lid-and-neck profile reads as a container rather than a generic vertical card. |
+| **Cooking Timer** | **Analog kitchen timer / stopwatch** — front dial face with a single top plunger button and one bold time wedge or hand | **Full circle + single top crown** (`20×20` circular keyline, `1px` wider than the square so visual mass matches) | The only **purely circular** silhouette; unmistakable beside the horizontal book, angled basket, square calendar, and narrow jar. |
 
-#### **Grocery List — Handheld Shopping Basket (side profile)**
-- **Outer silhouette & keyline:** Wide **inverted trapezoid** (`20×16` keyline)—broad at the rim, tapering narrower at the base—with two angled handles rising above the rim to form an open crown of negative space.
-- **Interior detail (1–3 primitives):** Two simple vertical basket ribs (or none at all if the tapered body + handles already read cleanly).
-- **How it differs from the others:** Its **slanted, inward-tapering sides** and open handle arch break completely from the vertical sides of the calendar, the stepped top of the jar, and the smooth curve of the timer.
-
-#### **Pantry Inventory — Mason Jar / Storage Canister (side profile)**
-- **Outer silhouette & keyline:** Tall **shouldered, narrow-necked silhouette** (`16×20` keyline): a wider rounded body that steps sharply inward at the top quarter to a narrow neck and flat lid.
-- **Interior detail (1–3 primitives):** One horizontal lid/neck seam and one small front label rectangle or fill line.
-- **How it differs from the others:** It is the **only tall, pinched-neck contour**—narrow at the top and wider below, which is the exact inverse of the wide-topped shopping basket and clearly distinct from the flat-edged calendar.
-
-#### **Cooking Timer — Analog Stopwatch (straight-on dial view)**
-- **Outer silhouette & keyline:** True **circle** (`20×20` optical keyline—extending `1px` wider than the `18×18` calendar square so perceived visual mass matches) with a single centered top crown button.
-- **Interior detail (1–3 primitives):** One angled hand from center (or a single quarter-turn sweep arc), omitting minute ticks.
-- **How it differs from the others:** It is the **only circular silhouette** in the navigation bar, giving peripheral vision an instant anchor on the end of the strip.
+**Cohesion check:** Even though the outer silhouettes differ sharply, keep them feeling like one family by locking a single `24×24` grid, one stroke weight (`1.5px`–`2px` optically matched to the nav label weight), uniform `stroke-linecap` and `stroke-linejoin`, and `stroke="currentColor"` with no hardcoded hex fills. If any of these icons also appear at `16px` in compact lists or chips, draw simplified `16×16` variants rather than CSS-scaling the `24px` SVGs.
 
 ---
 
-### 2. At-a-Glance Silhouette Separation
+### 2. Should Text Labels Stay Alongside Them?
 
-| Tab | Metaphor & Viewpoint | Outer Contour | Keyline (`24×24`) | Top-Edge Profile |
-| :--- | :--- | :--- | :--- | :--- |
-| **Recipes** | Open cookbook (front spread) | Wide horizontal spread | `20×16` | Twin arches with center V-notch |
-| **Meal Calendar** | Ring calendar (front view) | Square (only box in set) | `18×18` | Flat bar with two protruding pegs |
-| **Grocery List** | Shopping basket (side profile) | Inverted trapezoid | `20×16` | Open angled/arched handles |
-| **Pantry Inventory** | Mason jar (side profile) | Narrow-necked vessel | `16×20` | Stepped shoulders + flat cap |
-| **Cooking Timer** | Stopwatch (straight-on face) | Circle | `20×20` | Round curve + single center crown |
+**Yes—keep visible text labels on all five.**
 
-**Quick silhouette test:** Fill all five drafts solid black at `24×24px` in a single row. If you can point to each destination without seeing a single interior stroke, the silhouettes are doing their job.
-
----
-
-### 3. Should Text Labels Stay Alongside Them?
-
-**Yes—keep visible text labels on all five navigation items** (shortened cleanly if needed, e.g., *Recipes*, *Meals*, *Groceries*, *Pantry*, *Timer*).
-
-- **Why they don't qualify for bare icons:** Bare icons should be reserved for near-universal conventions (Search, Close, Back, Home, Settings, Play/Pause). These five destinations are **domain-specific, semantically adjacent concepts**—without labels, a first-time user can easily swap a basket between *Groceries* and *Pantry*, or wonder whether an open book means *Recipes* or *Meal Plan*.
-- **How icons + labels work together:** The visible text handles **first-time decoding**, while the five distinct silhouettes handle **fast repeat scanning** so returning users can tap accurately from peripheral vision.
-- **Implementation & testing notes:**
-  - Because visible labels are present, add `aria-hidden="true"` and `focusable="false"` to each `<svg>` so screen readers announce the button label once rather than duplicating it.
-  - If you ever consider dropping labels in a compact layout, run a quick **5-person comprehension check** first: show each icon alone at `24px` (free-naming), then show the 5-icon strip beside the 5 destination names (matching). Keep the labels unless recognition is near-unanimous without hints.
+- **Why:** Bare icons only work for near-universal utility controls (Search, Close, Back, Settings, Play/Pause). These five destinations are **domain-specific, semantically adjacent peer tabs**. Without labels, users still face a memory test on custom kitchen metaphors (for example, whether a jar means *Pantry* or *Saved Recipes*, or whether a basket means *Grocery List* or *In-App Shop*).
+- **Labeling & accessibility hygiene:**
+  - Keep labels short and scannable under or beside each icon (e.g., `Recipes`, `Calendar`, `Groceries`, `Pantry`, `Timer`).
+  - Mark each accompanying `<svg>` with `aria-hidden="true"` and `focusable="false"` so screen readers announce the text label once without duplicating the icon.
+- **Validation before ever removing labels:** Run a quick **5-person comprehension check** with target users who haven't seen the drafts—first showing each `24px` icon alone for free-naming, then showing the 5-icon strip beside the 5 task names to catch any hesitation or neighbor swaps. Keep the visible labels unless recognition is near-unanimous without hints.

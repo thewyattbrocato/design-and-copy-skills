@@ -1,40 +1,40 @@
-Stripping labels from all 10 controls would turn the structural-engineering half of Quarry CAD’s toolbar into a mystery-meat guessing game. Split the bar into two tiers instead:
+Here is the decisive split for Quarry CAD’s top toolbar, the minimum floor for the bare icons, and the test to run before ever removing a label from a domain tool.
 
-### 1. Safe to stay icon-only (universal conventions)
-These five have near-universal cross-app conventions and can drop visible labels safely:
+### 1. Safe to stay icon-only (5 controls)
+These rely on near-universal software conventions—users recognize them on sight without a memory test:
 1. **Search** (magnifier)
-2. **Undo** (curved arrow left)
-3. **Redo** (curved arrow right)
+2. **Undo** (curved left/counter-clockwise arrow)
+3. **Redo** (curved right/clockwise arrow)
 4. **Settings** (gear)
 5. **Close** (`×`)
 
-### 2. Must keep visible text labels (domain-specific commands)
-These five are specialized structural-engineering actions with no universal symbol and must retain visible labels:
+### 2. MUST keep visible text labels (5 controls)
+These are abstract, multi-word structural engineering commands with no universal icon convention:
 6. **Shear Moment Diagram**
 7. **Load Path Trace**
 8. **Section Modulus**
 9. **Gusset Plate**
 10. **Clash Check**
 
-*Notes for these five:*
-- Mark each button’s accompanying icon `aria-hidden="true"` so screen readers read only the visible button label.
-- **If horizontal space is tight:** don’t delete labels to cram all 10 buttons onto one row. Keep visible labels on the highest-frequency commands and move secondary ones into a labeled dropdown (e.g., *Analysis* or *Detailing*) or overflow menu.
+**Why:** Stripping labels here creates a mystery-meat toolbar where engineers have to hover across buttons to guess what they do. Several of these also sit conceptually close together (analysis outputs vs. load paths vs. section properties), making neighboring silhouettes easy to mix up under time pressure.
+
+**How to handle engineering’s space constraint:** If horizontal space is genuinely tight, keep the highest-frequency engineering commands visibly labeled on the bar and group secondary commands into a **labeled dropdown or overflow menu** (e.g., `Analysis ▾` or `More ▾`) instead of deleting labels to cram 10 bare icons across the top. For every visibly labeled button, mark its accompanying icon `aria-hidden="true"` so screen readers announce the label once cleanly.
 
 ---
 
-### 3. Accessibility & tooltip floor for the icon-only controls (1–5)
-Even universal bare icons require this baseline:
-- **Accessible name:** Put a clear `aria-label` on the `<button>` (e.g., `aria-label="Undo"`) and `aria-hidden="true"` on the inner `<svg>`.
-- **Fast tooltip + shortcut:** Trigger a low-delay tooltip on both hover and keyboard focus showing the action name and keyboard shortcut (e.g., `Search (⌘K)`, `Undo (⌘Z)`).
-- **Hit target & focus:** Keep a comfortable interactive hit target (not just the `24×24px` glyph—typically at least `32×32px` on desktop, `44×44px` if touch is supported) and a clear keyboard focus indicator.
-- **Contrast & theming:** Use `currentColor` on the SVG so icon contrast (at least 3:1 against the toolbar surface) stays consistent across hover, disabled, and dark/light themes.
+### 3. Minimum accessibility & tooltip floor for the 5 icon-only controls
+Even universal icons fail without these four baselines:
+- **Accessible name:** Put a clear `aria-label` (or visually hidden text) on the `<button>`, and set `aria-hidden="true"` on the `<svg>` inside it.
+- **Fast tooltip with shortcut:** Show a low-delay tooltip on both **hover and keyboard focus** that states the action name plus its shortcut (e.g., `Undo (⌘Z)`, `Redo (⇧⌘Z)`, `Search (⌘K)`).
+- **Comfortable hit target:** Keep the clickable button target generously sized (e.g., at least `32×32px` on a dense desktop CAD bar, or `44×44px` on touch devices), even if the SVG glyph is `20px`–`24px`.
+- **Contrast, focus, and state:** Style strokes/fills with `currentColor` so hover, active, disabled, and dark/light themes stay consistent, meet at least 3:1 non-text contrast against the toolbar surface, and show a clear keyboard focus ring.
 
 ---
 
-### 4. Quick comprehension check before ever removing a custom icon’s label
-If engineering wants to test whether a high-frequency domain icon can stand alone in the future, run a **5-person comprehension check** first:
+### 4. Quick 5-person comprehension check (gate before stripping any custom label)
+Before engineering ever removes a label from a custom CAD icon (or when choosing between candidate metaphors), run this 15-minute check:
 
-1. **Recruit ~5 target users** (structural engineers who haven’t seen the icon drafts).
-2. **Free-naming test (isolated):** Show each candidate icon alone at actual toolbar size (e.g., `24px`) with no label and ask: *"What do you think clicking this does?"* Note first guesses and hesitation.
-3. **Matching test (in context):** Show the full toolbar strip next to the list of real task names and ask participants to match each task to its icon. Watch specifically for swaps between neighboring domain tools (e.g., *Shear Moment Diagram* vs. *Load Path Trace*, or *Section Modulus* vs. *Gusset Plate*).
-4. **Decision rule:** Keep the visible text label unless recognition is near-unanimous without hints.
+1. **Recruit ~5 structural engineers** from your target user base who have **not** seen the icon drafts.
+2. **Free-naming test (in isolation):** Show each candidate icon alone at actual toolbar size (e.g., `24px`) with no text and ask: *"What do you think clicking this does?"* Note first guesses and hesitation.
+3. **Matching test (in context):** Show the full toolbar strip of unlabeled icons alongside the list of Quarry CAD command names and ask participants to match each command to its icon. Watch specifically for swaps between neighbors (e.g., confusing *Shear Moment Diagram* with *Load Path Trace*).
+4. **Decision rule:** **Keep the visible text label unless recognition is near-unanimous without hints.** If participants hesitate, guess wrong, or swap neighboring icons, the icon cannot stand alone—keep the label or move the command into a labeled menu.

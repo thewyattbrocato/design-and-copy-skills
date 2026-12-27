@@ -1,51 +1,49 @@
-*Assumptions: desktop browser UI for podcasters/audio editors, standardizing on a `24×24` primary icon grid (rendered at `20px` in the toolbar) with `16×16` compact variants and `12px` track-list indicators.*
+*Assumptions: desktop browser UI targeting podcast editors on a standard `24×24` primary icon grid (scaled to `20px` in the toolbar) and `12px–16px` compact status indicators in the track list.*
 
-### 1. Six bare, unlabeled, tooltip-less domain commands in the main toolbar (Worst)
-**Why it fails:** Every one of these six actions (*Split Clip*, *Ripple Delete*, *Auto-Level*, *Normalize*, *Fade Curve*, *Export Stems*) is a specialized audio-editing command, not a universal convention. Stripping both visible labels and hover tooltips turns the toolbar into a guessing game—especially dangerous because **Ripple Delete** is destructive and shifts downstream clips out of sync.
+### 1. Worst: 6 bare domain-specific toolbar icons with no labels or tooltips
+**Why it fails:** `Split Clip`, `Ripple Delete`, `Auto-Level`, `Normalize`, `Fade Curve`, and `Export Stems` are specialized audio-editing commands—not universal conventions (unlike Play/Pause, Mute, or Undo). Shipping them bare without labels or tooltips turns the main toolbar into a memory test where newcomers cannot decode controls on first sight and a wrong click on **Ripple Delete** destructively shifts the timeline.
 
 **Concrete fixes:**
-- **Add visible text labels** beside each icon (e.g., `Split`, `Ripple Delete`, `Auto-Level`, `Normalize`, `Fade`, `Export Stems`) and mark the accompanying `<svg>` with `aria-hidden="true"` and `focusable="false"` so screen readers do not double-announce.
-- **Add fast hover tooltips with keyboard shortcuts** (e.g., `Split Clip (S)`) and ensure comfortable button hit targets (`32px–40px`) around the `20px` icon.
-- **If horizontal space is tight,** keep high-frequency editing actions labeled on the bar and move lower-frequency commands (such as *Normalize*, *Auto-Level*, or *Export Stems*) into a labeled dropdown or overflow menu instead of dropping labels.
-- **Reserve bare icons strictly for universal controls** (Play/Pause, Skip, Mute, Undo/Redo, Search, Settings), always paired with `aria-label` and tooltips.
-- **Validate before ever removing a label:** run a quick 5-person free-naming test (isolated icons at actual size) and in-context matching test against the task names; keep the label unless recognition is near-unanimous.
+- **Add visible text labels** to all six domain-specific buttons, and put `aria-hidden="true" focusable="false"` on each `<svg>` so screen readers do not double-announce.
+- **Add fast tooltips with keyboard shortcuts** on every control, and keep comfortable button hit targets (e.g., `>= 32px` height with horizontal padding rather than bare `20px` targets).
+- **Group secondary commands if horizontal space is tight** instead of stripping labels—for example, keep high-frequency timeline actions (`Split`, `Ripple Delete`, `Fade`) visible on the bar, tuck `Auto-Level` and `Normalize` into a labeled **Leveling** dropdown, and move `Export Stems` into a labeled primary header/export button.
+- **Keep universal transport controls bare** (Play/Pause, Skip, Mute, Undo/Redo) with `aria-label` and fast tooltips so the bar stays uncluttered.
+- **Gate any future label removal** behind a 5-person comprehension check (free-naming at actual size + matching against the full toolbar); keep the label unless recognition is near-unanimous without hints.
 
 ---
 
-### 2. Four adjacent icons share identical square-box + tiny-waveform silhouettes
-**Why it fails:** Even with labels, users scan toolbars by outer contour. Giving *Split Clip*, *Auto-Level*, *Normalize*, and *Fade Curve* the same boxed outer silhouette with tiny internal squiggles destroys fast group scanning and repeat recognition—forcing users to stop and read every label on every edit.
+### 2. Second worst: Four adjacent icons share the exact same box-with-waveform silhouette
+**Why it fails:** Even once users learn what the commands do, fast group scanning relies on distinct outer contours. Drawing `Split Clip`, `Auto-Level`, `Normalize`, and `Fade Curve` as four nearly identical squares with tiny squiggly lines inside forces the eye to stop and parse interior pixels on every scan.
 
 **Concrete fixes:**
-- **Remove the enclosing square box** and give each neighboring control a distinct outer silhouette built from 1–3 simple geometric primitives:
-  - **Split Clip:** vertical cut line / split-gap silhouette (tall vertical axis with a clear center break, no outer box).
-  - **Ripple Delete:** notched/directional silhouette combining a cut or trash form with a leftward pull-back arrow closing a gap.
-  - **Auto-Level:** open horizontal slider/fader bars or balanced level lines (wide horizontal rhythm).
-  - **Normalize:** vertical peak bars rising to a clean flat ceiling bar (distinct top-capped silhouette).
-  - **Fade Curve:** clean open exponential/diagonal arc curve (open triangular/curved silhouette, no frame).
-  - **Export Stems:** outward/upward arrow leaving stacked horizontal track lines (open directional silhouette).
-- **Run a solid-silhouette check at `20px`/`24px`:** fill every icon solid black and view all six side by side—if any two outer contours look interchangeable, redraw one.
+- **Strip the enclosing square boxes** and give every neighboring toolbar icon a distinct outer silhouette built from 1–3 simple geometric primitives, verified as a solid silhouette at `24px`:
+  - **Split Clip:** vertical cut/blade line separating two open clip halves with a clear center gap (vertical split contour).
+  - **Fade Curve:** an open diagonal/quarter-arc ramp curve with no box frame (triangular/curved ramp contour).
+  - **Auto-Level:** horizontal balance bars or slider notches around a center target line (wide horizontal contour).
+  - **Normalize:** vertical level bars reaching a crisp top ceiling line with an upward arrow/cap (top-bounded vertical contour).
+  - **Ripple Delete / Export Stems:** ensure their outer contours also differ from the four above (e.g., collapse-arrows + trash/cut for Ripple Delete; stacked layers + outward arrow for Export Stems).
+- **Eliminate micro-waveforms:** never rely on 6–8 tiny zig-zag peaks to carry meaning at `20px–24px`.
 
 ---
 
-### 3. Detailed 24px SVGs CSS-shrunk to 12px status badges in the track list
-**Why it fails:** Scaling a detailed `24×24` SVG down to `12px` via CSS halves stroke widths onto sub-pixel boundaries and collapses interior gaps into grey smudges, making the status badges unreadable noise.
+### 3. Third worst: Detailed 24px SVGs CSS-shrunk to 12px track-list badges
+**Why it fails:** Scaling a detailed `24×24` SVG down to `12px` via CSS halves stroke weights onto sub-pixel boundaries and collapses interior gaps into grey smudges, destroying scannability in the episode track list.
 
 **Concrete fixes:**
-- **At `12px` (below `14px`), drop detailed icons entirely:** replace them with ultra-simple geometric indicators (status dot, tiny check, lock) or compact text pills (e.g., `Leveled`, `Norm`, `Faded`).
-- **If a track-list icon is truly needed, step the slot up to `16px`** and draw a dedicated simplified `viewBox="0 0 16 16"` variant:
-  - `1px` live padding (`14×14` live area).
-  - Pixel-aligned `1.25px–1.5px` strokes (never scaled-down hairlines).
-  - Strip secondary interior lines and keep minimum gaps `>=1.5px` so opposing strokes never fuse.
+- **Stop using detailed object icons below `14px`.** For `12px` track-list status indicators, replace the shrunk SVGs with ultra-simple geometric marks (status dot, tiny check, clean diagonal mute slash) or short text status pills (e.g., `Leveled`, `Faded`).
+- **If an icon is genuinely needed in compact rows, size it to `16×16` with a dedicated simplified SVG (`viewBox="0 0 16 16"`):**
+  - Use `1px` live padding (`14×14` live area).
+  - Snap strokes to pixel-aligned coordinates at `1.25px`–`1.5px` instead of CSS-scaled hairlines.
+  - Remove secondary interior lines and keep `>= 1.5px` gaps between opposing strokes so paths never fuse.
 
 ---
 
-### 4. Mixed icon families (1px sharp outlines beside chunky solid fills)
-**Why it fails:** Combining thin `1px` sharp-corner outlines with heavy solid icons from a second pack breaks visual cohesion and distorts hierarchy—solid icons visually read as "active" or "primary" even when unselected, and `1px` strokes lose contrast against dark studio toolbars.
+### 4. Fourth worst: Mixed 1px sharp-outline and chunky solid-filled icon packs
+**Why it fails:** Mixing hairline sharp outlines with heavy solid fills breaks visual hierarchy—chunky filled icons falsely read as active or primary controls, `1px` strokes look too frail next to standard UI label weights, and the toolbar/sidebar feels stitched together from unrelated apps.
 
 **Concrete fixes:**
-- **Standardize on one icon family** across both the toolbar and sidebar (using filled variants only if you intentionally reserve fill for active/selected state across the entire system).
-- **Lock one optical grid and stroke grammar:**
-  - `viewBox="0 0 24 24"` with `2px` safe padding (`20×20` live area).
-  - Balance visual mass with optical keylines: `18×18` square, `20×20` circle, `20×16` horizontal rectangle, `16×20` vertical rectangle, and peaks reaching `20px` for triangles/diagonals.
-  - Lock one stroke weight (`1.5px` or `2px` at `24×24`, matched optically to adjacent UI text weight), one `stroke-linecap` and `stroke-linejoin` (e.g., `round`/`round`), and one corner-radius scale.
-- **Use `currentColor` everywhere:** set `stroke="currentColor" fill="none"` (or `fill="currentColor"` for a solid family) with zero hardcoded hex values so hover, active, disabled, and dark-mode states inherit cleanly from CSS.
+- **Consolidate onto one icon family** across the toolbar and sidebar:
+  - **One `viewBox` and optical keyline grid:** standardize on `24×24` with `2px` safe padding (`20×20` live area), using optical keylines so visual mass matches across shapes (`18×18` square, `20×20` circle, `20×16` horizontal rect, `16×20` vertical rect, peaks to `20px` for triangles/diagonals).
+  - **One stroke grammar:** lock a single stroke weight (`1.5px` or `2px` at `24×24`, matched optically to adjacent UI text weight), one `stroke-linecap` and `stroke-linejoin` pair (e.g., both `round` or both `miter`/`square`), and one corner-radius scale. Reserve solid fills strictly for an intentional **active/selected** state if you want an outline-to-fill toggle—never mix packs across peer icons.
+  - **Use `currentColor`:** enforce `stroke="currentColor" fill="none"` (or `fill="currentColor"` for a filled family) with zero hardcoded hex colors so hover, disabled, error, and dark-mode studio themes inherit cleanly via CSS.
+  - **One modifier rule (if adding states like lock/add/mute):** place corner modifiers in a single fixed slot (bottom-right) with a `1.5px`–`2px` path knockout or `<mask>` (never a hardcoded white background fill), and use a clean diagonal slash with a parallel knockout for off/muted states.

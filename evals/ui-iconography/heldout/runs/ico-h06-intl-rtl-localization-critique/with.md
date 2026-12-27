@@ -1,70 +1,66 @@
-Your current localization plan has several critical issues that will break usability in Arabic (RTL) and cause confusion or offense in both Arabic-speaking regions and Japan. Below is a breakdown of every failure, ranked by impact, with concrete rules and replacements.
+Here is a breakdown of what will break or confuse Arabic (RTL) and Japanese users in your current plan, along with concrete rules and replacements.
 
 ---
 
 ### 1. Blanket `transform: scaleX(-1)` in RTL
 
-**The issue:** Applying `scaleX(-1)` globally to every SVG under `dir="rtl"` breaks universal conventions, reverses time, and flips asymmetric real-world objects and characters.
+**What breaks:** Flipping every SVG under `dir="rtl"` corrupts universal asymmetric conventions, clockwise time, and media transport controls.
 
-**Concrete rule:** Make RTL mirroring **strictly opt-in** via a dedicated class or data attribute applied only to directional icons:
+**Concrete rule:** Remove the global rule and make RTL mirroring **explicitly opt-in** using a class or data attribute applied only to directional icons:
 
 ```css
 /* Only flip icons that encode reading order, navigation flow, or text alignment */
-[dir="rtl"] .icon-mirror-rtl {
-  transform: scaleX(-1);
-}
-
-/* Scope Arabic-specific question mark mirroring to Arabic, not all RTL scripts */
-:lang(ar) .icon-mirror-ar {
+[dir="rtl"] .icon-mirror-rtl,
+[dir="rtl"] svg[data-dir-mirror="true"] {
   transform: scaleX(-1);
 }
 ```
 
-#### Icon-by-icon mirroring audit
+#### Icon-by-icon classification
 
-| Icon | Mirror in Arabic RTL? | Why / Concrete Rule |
+| Icon | Action in Arabic RTL | Why |
 | :--- | :--- | :--- |
-| **Back arrow** | **Yes** | Encodes navigation/reading order (points right in RTL). |
-| **Forward arrow** | **Yes** | Encodes navigation/reading order (points left in RTL). |
-| **Reply** | **Yes** | Encodes directional flow relative to reading order. |
-| **Indent / Outdent** | **Yes** | Encodes text layout relative to the start edge (right in RTL). |
-| **Bulleted list** | **Yes** | Bullets align to the reading start edge (right) with lines extending left. |
-| **Help (`?`)** | **Arabic only** (or replace) | Arabic uses a mirrored question mark (`؟`), so flipping `?` works in Arabic—**but breaks in Hebrew** (which keeps `?` unflipped). Either scope mirroring to `:lang(ar)` or replace bare `?` with a script-neutral icon (e.g., lifebuoy or help book with tooltip/label). |
-| **Checkmark (`✓`)** | **No** | Universal asymmetric convention; flipping it looks broken. |
-| **Clock / Schedule** | **No** | Analog clocks run clockwise worldwide; reversing hands breaks time perception. |
-| **Media Play (`▶`)** | **No** | Media transport controls (Play, Fast-Forward, Rewind, Next/Prev) follow physical left-to-right transport convention globally. |
-| **Search magnifier** | **No** | Asymmetric physical object read neutrally; flipping is unnecessary and jarring. |
+| **Back arrow** | **Mirror** | Encodes navigation/reading direction (`→` means back in RTL). |
+| **Forward arrow** | **Mirror** | Encodes navigation/reading direction (`←` means forward in RTL). |
+| **Reply** | **Mirror** | Encodes directional return flow along the reading axis. |
+| **Indent / Outdent** | **Mirror** | Encodes text start-edge alignment (right side in RTL). |
+| **Bulleted list** | **Mirror** | Bullets sit on the right (start edge) with lines extending left. |
+| **Help (`?`)** | **Arabic-only flip or replace** | Arabic uses a mirrored question mark (`؟`), so `?` flips in Arabic (`:lang(ar)`), **not** in all RTL scripts (Hebrew does not flip `?`). Best fix: replace `?` with a script-neutral symbol (lifebuoy or help-book icon) so you never need script-specific forks. |
+| **Checkmark (`✓`)** | **Do NOT mirror** | Universal asymmetric convention; flipping it looks broken. |
+| **Clock / Schedule** | **Do NOT mirror** | Analog clocks run clockwise worldwide; never reverse clock hands or clockwise dials. |
+| **Media Play (`▶`)** | **Do NOT mirror** | Media transport controls follow physical left-to-right playback convention globally. |
+| **Search magnifier** | **Do NOT mirror** | Asymmetric physical object held neutrally, not a directional flow indicator. |
 
 ---
 
-### 2. Cultural, Regional, and Currency Metaphor Traps
+### 2. Culturally Bound Metaphors
 
-All four core metaphors rely on US/Western idioms that fail or carry negative meanings in Arabic and Japanese:
+All four metaphors rely on US/Western cultural idioms that misread or offend in Arabic-speaking and Japanese markets:
 
-| Concept | Current Icon | Why It Fails | Concrete Replacement |
-| :--- | :--- | :--- | :--- |
-| **Inbox** | US rural rounded mailbox with raised red flag | Region-specific US postal hardware. Users in Japan and Arabic-speaking regions do not share the "raised red flag = new mail" mental model. | **Open inbox tray** (with optional downward arrow) or a **plain envelope**. |
-| **Approved** | "OK" thumb-and-index-finger gesture | Hand gestures rarely travel well. In **Japan**, this gesture means **money/coins**; in several **Arabic-speaking regions**, it is an **insult or vulgar gesture**. | **Plain checkmark (`✓`)** or **checkmark inside a circle/badge** (unmirrored in RTL), paired with a localized status label. |
-| **Smart Route** | Owl | Animal idioms are culturally bound. In **Arabic-speaking cultures**, owls are traditionally associated with **bad luck or omens**, not intelligence. Even in Japan, an owl does not decode as "route optimization." | **Two-point route/path icon** (optionally with a small sparkle/bolt modifier), **always paired with a visible localized text label** (domain-specific actions should not be bare icons). |
-| **Cost** | US dollar bill (`$`) | Hardcodes US currency for users working in **JPY (¥)**, **SAR/AED**, or multi-currency logistics, and embeds a `$` character that breaks if mirrored. | **Currency-neutral symbol**: a **receipt/invoice**, **price tag**, or **blank stacked coins** (no `$` glyph). Only show a currency symbol if it dynamically matches the active billing currency—and never mirror it in RTL. |
+| Current Icon & Label | Why It Fails | Concrete Replacement |
+| :--- | :--- | :--- |
+| **US rural mailbox with raised red flag** ("Inbox") | Region-specific American roadside infrastructure; unfamiliar in Japan and Arabic-speaking regions. | **Open inbox tray** (with an optional downward arrow into the tray) or a **plain envelope**. |
+| **"OK" thumb-and-index hand gesture** ("Approved") | Hand gestures do not travel across cultures: in **Japan**, this gesture specifically means **money/coins** (which collides with billing/cost in a logistics app); in several **Arabic-speaking and Middle Eastern regions**, it is **offensive/rude**. | **Plain checkmark (`✓`)** or a **checkmark inside a circular badge/seal** (never mirrored in RTL). |
+| **Owl** ("Smart Route") | Animal idioms are culture-bound: in many **Arabic-speaking/Middle Eastern cultures**, owls signify **bad luck or bad omens**—poor optics for dispatch routing. In **Japan**, owls evoke folk good luck rather than route optimization, failing first-time decoding. | A functional **route/path symbol** (two waypoints connected by a clean path) paired with a **visible localized text label** ("Smart Route" is domain-specific and should not be bare-icon only). |
+| **US dollar bill (`$`)** ("Cost") | Hardcodes USD in markets using JPY (`¥`), SAR, AED, etc.; embedded currency characters also break if mirrored. | **Currency-neutral receipt/invoice**, **price tag**, or **plain stacked coins without a letter** (or swap the currency symbol dynamically per active billing currency, unmirrored). |
 
 ---
 
 ### 3. Rich-Text Editor Icons (`B`, `I`, `U`)
 
-**The issues:**
-1. **Illegible under blanket RTL mirroring:** Applying `scaleX(-1)` flips `B`, `I`, and `U` into backwards Latin letters. **Rule:** Never mirror embedded letters, digits, or logos.
-2. **English-word abbreviations:** `B` (Bold), `I` (Italic), and `U` (Underline) are tied to English words and do not map naturally to Arabic or Japanese terms.
+**What breaks:**
+1. **Mirrored letters in RTL:** Under your blanket `scaleX(-1)` rule, `B`, `I`, and `U` would render backwards in Arabic. Embedded letters and digits must **never** be mirrored.
+2. **English-letter mnemonics:** `B`, `I`, and `U` are English abbreviations (*Bold*, *Italic*, *Underline*) that do not map to Arabic or Japanese vocabulary.
+3. **Script mismatch on Italic:** Traditional Arabic and Japanese typography rarely uses Latin-style italics, making a bare `I` especially unclear.
 
-**Concrete rules and replacements:**
-- **Never apply `.icon-mirror-rtl`** to any text-formatting icon containing letters.
-- **Preferred (single language-neutral set):** Replace `B`, `I`, and `U` with abstract typographic cues—e.g., a **thick/heavy bar** (Bold), a **slanted bar** (Italic), and a **bar with an underline beneath it** (Underline)—paired with localized tooltips and `aria-label` attributes.
-- **Alternative (locale-aware glyphs):** If your Arabic or Japanese dispatchers are accustomed to Microsoft Word / Google Docs conventions, serve locale-appropriate glyphs per language (never mirrored) and always pair them with localized tooltips and accessible names.
+**Concrete replacements (pick one consistent approach):**
+- **Option A — Script-neutral visual cues (recommended):** Replace Latin letters with abstract typographic strokes—e.g., a **heavy/thick bar** for Bold, a **slanted bar** for Italic, and a **bar with an underline** for Underline—paired with localized tooltips and `aria-label`s. Keep `data-dir-mirror="false"`.
+- **Option B — Locale-swapped glyphs:** Serve locale-appropriate formatting glyphs per language (never mirrored) following regional editor conventions (for example, localized Arabic glyphs or Japanese tooltips `太字` / `斜体` / `下線` with `太`/`斜`/`下` or standard localized toolbar conventions).
 
 ---
 
-### Summary Checklist for Engineering
-1. Remove global `[dir="rtl"] svg { transform: scaleX(-1); }` and switch to opt-in `.icon-mirror-rtl` on directional icons only (plus `:lang(ar)` if keeping `?`).
-2. Replace the mailbox, "OK" hand, owl, and `$` bill with the neutral functional metaphors above.
-3. Keep visible localized text labels on abstract/domain-specific actions like **Smart Route** (marking the accompanying SVG `aria-hidden="true"`), and ensure bare utility/editor icons have localized tooltips and `aria-label` attributes.
-4. Keep all embedded characters (`B`/`I`/`U`, currency glyphs, numbers) unmirrored in RTL, or swap `B`/`I`/`U` for abstract typographic shapes.
+### Implementation Checklist
+
+- **Enforce opt-in RTL mirroring** (`data-dir-mirror="true"` only on directional/reading-order icons; never on checkmarks, clocks, media controls, objects, or characters).
+- **Keep domain-specific actions labeled:** Pair custom dispatch features like "Smart Route" with a visible localized text label (and set `aria-hidden="true"` on the accompanying SVG); reserve bare icons for near-universal controls (Back, Forward, Search, Play) with localized `aria-label` and tooltips.
+- **Avoid script-specific forks where possible:** Swap `?` for a neutral help symbol and `$` for a receipt/tag/coin symbol so one SVG asset works cleanly across English, Arabic, and Japanese.

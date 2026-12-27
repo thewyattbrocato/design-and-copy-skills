@@ -1,44 +1,50 @@
-Here is the clear split for Quarry CAD’s top toolbar, the minimum bar for the icon-only controls, and how to test any custom engineering icon before ever removing its label.
+Here is the split for Quarry CAD’s top toolbar, the minimum bar for the icon-only controls, and a lightweight test protocol before you ever remove a domain label.
+
+*(Assuming a standard desktop CAD toolbar at ~`20–24px` icon size.)*
 
 ---
 
-### 1. Safe to keep icon-only (Controls 1–5)
-These five are near-universal interface conventions that users recognize on sight without a memory test:
-1. **Search** (magnifying glass)
-2. **Undo** (curved left arrow)
-3. **Redo** (curved right arrow)
+### 1. Safe to stay icon-only (1–5)
+These five are near-universal utility conventions that users decode on first sight without a memory test:
+
+1. **Search** (magnifier)
+2. **Undo** (curved left/counter-clockwise arrow)
+3. **Redo** (curved right/clockwise arrow)
 4. **Settings** (gear)
 5. **Close** (`×`)
 
 ---
 
-### 2. MUST keep visible text labels (Controls 6–10)
-These five are specialized, domain-specific structural engineering commands with no universal cross-app glyph:
+### 2. MUST keep visible text labels (6–10)
+These five are technical, multi-word structural engineering commands with no universal icon convention:
+
 6. **Shear Moment Diagram**
 7. **Load Path Trace**
 8. **Section Modulus**
 9. **Gusset Plate**
 10. **Clash Check**
 
-**Why:** Stripping labels from specialized commands turns the toolbar into a memory test where users have to hover-hunt across buttons to avoid triggering the wrong analysis or modeling tool—especially when neighboring concepts (like *Shear Moment Diagram*, *Load Path Trace*, and *Section Modulus*) are closely related.
+**Why:** Stripping labels from specialized domain tools turns the toolbar into a hover-and-guess memory test, slows down scanning between related structural workflows, and increases mis-clicks.
 
-- **Accessibility note for labeled buttons:** Pair each visible text label with its icon and set `aria-hidden="true"` on the decorative `<svg>` so screen readers announce the button label cleanly without duplication.
-- **If horizontal space is tight:** Don't delete labels to cram 10 bare icons onto one row. Instead, group lower-frequency domain commands into a labeled dropdown (e.g., *Analysis* or *Checks*) or a labeled overflow menu.
-
----
-
-### 3. Minimum accessibility & tooltip floor for the icon-only controls (1–5)
-Even universal bare icons must meet this baseline:
-- **Accessible name:** Put an explicit `aria-label` (or visually hidden text) on each `<button>` (e.g., `aria-label="Settings"`), and mark the inner `<svg>` `aria-hidden="true"` so assistive tech announces the control cleanly.
-- **Fast tooltip + shortcut:** Display a tooltip promptly on both pointer hover **and** keyboard focus, including the command name and shortcut where applicable (e.g., `Undo (⌘Z)`, `Search (⌘K)`).
-- **Hit target & contrast:** Keep a comfortable button hit area around the icon (padding the button well beyond a 20–24px glyph), maintain at least 3:1 contrast against the toolbar surface, and show a clear keyboard focus indicator.
+- **Space-saving alternative:** If horizontal space is genuinely tight, group lower-frequency domain tools into a labeled dropdown or overflow menu (for example, an **Analysis** or **Detailing** menu) rather than deleting labels to cram 10 bare icons onto one bar.
+- **Markup detail:** On these labeled buttons, set `aria-hidden="true"` on the icon SVG so screen readers announce the visible label cleanly without duplication.
 
 ---
 
-### 4. Quick 5-person comprehension check (before ever stripping a custom label)
-If engineering still wants to test whether a custom domain icon can stand alone, run this lightweight check first:
+### 3. Accessibility & tooltip floor for the icon-only controls (1–5)
+Even universal icons need a baseline floor to stay usable for keyboard, assistive-tech, and low-vision users:
 
-1. **Recruit ~5 target users:** Pick about 5 structural engineers who have **not** seen the icon drafts (not the people who designed or built them).
-2. **Free-naming test (isolated):** Show each candidate icon alone at actual toolbar size (e.g., `24px`) with no text and ask: *"What do you think clicking this does?"* Note exact guesses and hesitation.
-3. **Matching test (in context):** Show the full toolbar strip of candidate icons alongside the list of real command names and ask participants to match each command to an icon. Watch closely for hesitation or swaps between neighbors (e.g., mixing up *Shear Moment Diagram* and *Load Path Trace*).
-4. **Decision rule:** Keep the visible text label unless recognition is near-unanimous without hints. Any consistent hesitation or neighbor confusion means the label stays.
+- **Accessible name:** Put an explicit `aria-label` (or visually hidden text) on each `<button>` (e.g., `aria-label="Search"`, `aria-label="Undo"`) and mark the inner `<svg>` `aria-hidden="true"`.
+- **Fast tooltip + shortcut:** Trigger a prompt tooltip on both pointer hover and keyboard focus (`:focus-visible`) showing the name and keyboard shortcut where one exists (e.g., `Undo (⌘Z)`, `Redo (⇧⌘Z)`). Don't rely on tooltips as the sole accessible name.
+- **Hit target & focus:** Give each button a comfortable interactive target (at least `32×32px` for dense desktop toolbars, `40–44px` if touch/tablet is in scope) even if the glyph is `20–24px`, plus a clear keyboard focus ring.
+- **Contrast & theming:** Use `currentColor` on strokes/fills so icons inherit button state and theme colors cleanly, meeting at least 3:1 contrast against the toolbar surface.
+
+---
+
+### 4. Quick 5-person comprehension check (before stripping any custom label)
+If engineering pushes to make a custom domain icon bare later, run this 15-minute gate first:
+
+1. **Recruit ~5 structural engineers** (or target users) who have **not** seen the icon drafts.
+2. **Free-naming test (isolated):** Show each candidate icon by itself at actual rendered size (`24px` or your toolbar size) with no text and ask: *"What do you think clicking this does?"* Note exact guesses and hesitation.
+3. **Matching test (in context):** Show the full toolbar strip alongside the list of real command names and ask participants to match each command to an icon. Watch for process-of-elimination guessing or swaps between neighboring icons (e.g., mixing up *Shear Moment Diagram* and *Load Path Trace*).
+4. **Decision rule:** Keep the visible text label unless first-time recognition is near-unanimous with no hints and no neighbor swaps. If users only figure it out by elimination, the label stays.

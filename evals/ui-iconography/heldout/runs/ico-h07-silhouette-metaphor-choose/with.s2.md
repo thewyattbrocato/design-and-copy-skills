@@ -1,37 +1,26 @@
-*Assuming a standard `24×24` primary navigation bar (`2px` safe padding, `20×20` live area) with a single uniform stroke family (`1.5px`–`2px`, `stroke="currentColor"`).*
+*Assuming a standard `24×24` primary navigation bar (`2px` safe padding, `20×20` live area) for mobile or desktop.*
 
-All five current icons fail **fast group scanning** because they share the same closed vertical-rectangle contour and rely on tiny interior lines that collapse at `24px`. Replacing them with five concrete kitchen/planning objects drawn from their **characteristic viewpoints** gives every tab a unique outer silhouette.
+The root problem isn't the interior detail—it's that all five icons share the same vertical-rectangle outer contour. At `24px`, users scan outer silhouettes first; if those match, tiny inner lines blur together.
 
----
+### 5 Distinct Metaphors & Characteristic Viewpoints
 
-### 1. Five Distinct Metaphors & Characteristic Viewpoints
+| Destination | Metaphor & Viewpoint | Outer Silhouette & Optical Keyline | Why It Separates Cleanly |
+| :--- | :--- | :--- | :--- |
+| **Recipes** | **Open cookbook** (front-facing spread, slight perspective) | **Wide horizontal winged shape** (`20×16` horizontal keyline) with a V-notch at the top and bottom spine | Wider than it is tall with a dipped center—immediately distinct from squares, circles, and tall objects. |
+| **Meal Calendar** | **Ring-bound calendar** (straight-on front elevation) | **Compact square with two protruding top tabs** (`18×18` square keyline, twin binding rings breaking the top edge, single header bar + minimal dot/cell mark) | The only straight-sided square in the set, anchored by its unmistakable twin-ring top edge. |
+| **Grocery List** | **Shopping basket** (front-side elevation) | **Tapered trapezoid with an open arched handle** (wider rim narrowing to a smaller base, negative-space arch on top) | Diagonal tapered sides plus an open top arch break completely out of box/clipboard shapes—and a basket avoids the e-commerce "checkout cart" confusion. |
+| **Pantry Inventory** | **Pantry / mason jar** (side profile) | **Tall stepped, shouldered silhouette** (`16×20` vertical keyline: flat screw-lid cap, pinched neck, curved shoulders, single label band) | The only tall vertical shape, and its pinched neck + stepped lid keep it from reading as a plain vertical rectangle. |
+| **Cooking Timer** | **Stopwatch / kitchen timer** (straight-on front face) | **True circle with top crown button** (`20×20` circle keyline, top pusher stem, and a single angled hand or countdown wedge) | Pure circular outer contour—the only round silhouette in the bar. |
 
-| Destination | Metaphor | Characteristic Viewpoint | Outer Silhouette & Optical Keyline | How It Differs from the Other Four |
-| :--- | :--- | :--- | :--- | :--- |
-| **Recipes** | **Open cookbook** | Front-angled open spread | **Wide horizontal twin-arch** (`20×16` horizontal keyline) with a crisp V-notch at the center spine and curved outer pages | The **only wide horizontal, open-spread** contour; its center dip and twin wings read immediately against closed shapes. |
-| **Meal Calendar** | **Ring-bound calendar** | Straight-on front view | **Grounded square with twin top binding loops** (`18×18` square keyline + two protruding top rings, one header bar, and 2–3 bold dots—no tiny grid lines) | The **only boxy/square** silhouette in the set, anchored by two protruding top tabs that break the top edge. |
-| **Grocery List** | **Shopping basket** | Straight-on front/side profile | **Inverted trapezoid with a raised arched handle** (`20×18` footprint; wider rim tapering inward to a narrower base, open negative space under the handle) | The **only tapered, angled-side** silhouette with an open top arch; completely distinct from both the square calendar and the wide cookbook. |
-| **Pantry Inventory** | **Mason / pantry jar** | Straight-on side profile | **Tall stepped-neck container** (`16×20` vertical keyline; flat cap/lid, pinched neck, rounded shoulders) | The **only tall, narrow** silhouette, and its pinched neck + rounded shoulders break up the vertical edges so it never reads like a plain rectangle. |
-| **Cooking Timer** | **Analog kitchen stopwatch / timer** | Straight-on dial view | **Full circle with a single top crown button** (`20×20` circle keyline—`1px` wider than the square to equalize optical mass—plus one diagonal hand/wedge) | The **only circular** contour in the bar; pops instantly in peripheral vision even at a quick glance. |
+### How They Separate at a Glance
+If you fill all five in solid black at `24px` (the silhouette test), no two share an aspect ratio, top-edge profile, or corner geometry:
+- **Aspect ratios:** wide horizontal (Recipes) vs. square (Calendar) vs. tapered/open-top (Grocery) vs. tall necked (Pantry) vs. round (Timer).
+- **Top-edge signatures:** center V-dip vs. twin vertical rings vs. open curved handle vs. flat cap/pinched neck vs. single center button.
+- **Keep them cohesive as one family:** lock one `24×24` `viewBox`, one stroke weight (`1.5px` or `2px` matched to label weight), uniform `stroke-linecap`/`stroke-linejoin`, `stroke="currentColor"` / `fill="none"`, and optical keyline balancing (extending the `20px` circle `1px` past the `18px` square so perceived visual mass matches). Keep each icon to 1–3 simple geometric primitives.
 
----
+### Should Text Labels Stay?
+**Yes—keep visible text labels on all five items** (short, scannable labels like *Recipes*, *Calendar*, *Groceries*, *Pantry*, *Timer*).
 
-### 2. Why They Separate Cleanly at `24px`
-
-- **Five non-overlapping contours:** wide twin-arch (**Recipes**), notched-top square (**Meal Calendar**), tapered trapezoid + arch (**Grocery List**), tall pinched-neck bottle (**Pantry Inventory**), and circle + crown (**Cooking Timer**). No two neighbors share the same aspect ratio, top-edge profile, or bounding geometry.
-- **Solid-silhouette test:** Before finalizing strokes, fill all five drafts solid black at `24px`. Each should still identify its destination without relying on interior marks.
-- **Low primitive count & family consistency:** Keep each icon to **1–3 simple geometric primitives** (drop micro-lines, dense calendar grids, and basket weaves). Lock one stroke weight (`1.5px` or `2px`), one `stroke-linecap` and `stroke-linejoin`, and `stroke="currentColor"` across all five so they feel like one cohesive family.
-- **Small-size & RTL note:** If any of these icons are reused at `16px` (e.g., inline chips or compact list headers), redraw simplified `16×16` variants rather than CSS-scaling the `24px` paths. If you ever localize to RTL, leave all five unflipped (especially the analog Timer).
-
----
-
-### 3. Should Text Labels Stay Alongside Them?
-
-**Yes—keep visible text labels on all five navigation items.**
-
-- **Domain-specific, adjacent destinations require labels:** Bare icons are only reliable for universal utility controls (Search, Close, Back, Settings, Play/Pause). Even with unmistakable silhouettes, *Recipes*, *Meal Calendar*, *Grocery List*, *Pantry Inventory*, and *Cooking Timer* are closely related domain concepts—without labels, newcomers may still hesitate over whether a jar means *Pantry* vs. *Ingredients* or whether a basket means *Grocery List* vs. *Order*.
-- **Roles work together:** Visible labels guarantee **first-time decoding**, while the five distinct silhouettes enable **split-second repeat scanning** once users learn the bar.
-- **Implementation details:**
-  - Use short, scannable labels (e.g., **Recipes**, **Plan** or **Calendar**, **Groceries**, **Pantry**, **Timer**).
-  - Mark each decorative `<svg>` with `aria-hidden="true"` and `focusable="false"` so screen readers announce the visible label once rather than duplicating it.
-  - If you ever consider hiding labels in a compact layout (like a collapsed rail), run a quick **5-person comprehension check** first (show the unlabeled `24px` icons alone for free-naming, then show the full 5-icon strip alongside the destination names for matching) and keep labels unless recognition is near-unanimous without hints.
+- **Why:** Bare icons are only reliable for universal utility or media controls (Search, Close, Menu, Back, Settings, Play/Pause). Here, you have five closely related, domain-specific destinations. Distinct silhouettes fix **fast scanning and repeat recognition** (stopping mis-taps), while visible labels guarantee **first-time decoding** (preventing a new user from wondering whether a jar means *Pantry* or *Ingredients*, or whether a basket means *Grocery List* or *Shop*).
+- **Accessibility:** Because the visible text label names the destination, add `aria-hidden="true"` and `focusable="false"` to each `<svg>` so screen readers don't double-announce.
+- **Quick validation:** Before locking the final vectors, run a quick **5-person comprehension check** at actual `24px` size—first showing each icon alone for free naming, then showing all five in a row to match against the tab names—to confirm there are no remaining swaps between neighbors.

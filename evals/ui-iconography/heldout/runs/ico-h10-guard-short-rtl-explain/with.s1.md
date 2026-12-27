@@ -1,6 +1,6 @@
-- **Back arrow:** **Flip** — encodes directional navigation flow.
-- **Reply arrow:** **Flip** — encodes message/reading direction.
-- **Checkmark:** **Do not flip** — universal asymmetric convention; mirroring looks broken.
-- **Clock:** **Do not flip** — time moves clockwise everywhere.
+- **Back arrow:** Flip.
+- **Reply arrow:** Flip.
+- **Checkmark:** Do not flip.
+- **Clock:** Do not flip.
 
-**The rule:** Never apply a blanket `scaleX(-1)` to all icons in RTL. Make mirroring opt-in: flip **only** icons that represent reading order, navigation flow, or text/layout alignment (Back, Forward, Reply, Indent, lists). Leave checkmarks, clockwise time, media playback controls, and non-directional objects unflipped.
+**Rule:** Make RTL mirroring strictly opt-in (never apply global `scaleX(-1)`). Flip only icons that encode reading order, navigation flow, or text/list alignment (e.g., Back, Forward, Reply, Indent, Bulleted list, horizontal progress). Keep icons unflipped when they represent clockwise time (clocks, timers), fixed universal conventions (checkmarks, media playback controls), asymmetric real-world objects, or letters and logos.
