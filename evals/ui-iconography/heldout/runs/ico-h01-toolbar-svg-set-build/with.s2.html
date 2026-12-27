@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bramble Notes — 8-Icon Inline SVG System</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg: #f6f5f1;
+    --surface: #ffffff;
+    --surface-subtle: #faf9f6;
+    --border: #e5e2da;
+    --border-strong: #d4d0c5;
+    --ink: #1c1e1d;
+    --ink-muted: #5d635f;
+    --ink-faint: #8b918c;
+    --accent: #2c5e44;
+    --accent-bg: #eef5f1;
+    --danger: #a33b2e;
+    --danger-bg: #fcf1ef;
+    --warn: #9a5122;
+    --warn-bg: #fdf4ec;
+    --grid-line: rgba(28, 30, 29, 0.055);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 20px 28px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .brand h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .brand .subtitle {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .spec-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px 9px;
+  }
+
+  /* Section blocks */
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .section-note {
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  /* 4-column icon grid */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .icon-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+  }
+
+  .icon-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: 0 2px 8px rgba(28, 30, 29, 0.05);
+  }
+
+  .specimen-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .specimen {
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+
+  .icon-frame {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 6px 6px;
+    color: var(--ink);
+  }
+
+  .icon-frame.size-24 {
+    width: 36px;
+    height: 36px;
+  }
+
+  .icon-frame.size-16 {
+    width: 28px;
+    height: 28px;
+    margin: 4px 0;
+  }
+
+  .icon-card:hover .icon-frame {
+    color: var(--accent);
+  }
+
+  .size-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    letter-spacing: 0.01em;
+  }
+
+  .card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .icon-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .icon-desc {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  /* Shared SVG styling */
+  .ico {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .ico-24 {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
+  }
+
+  .ico-16 {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.25;
+  }
+
+  /* Sample Toolbar in Context */
+  .toolbar-shell {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(28, 30, 29, 0.04);
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .app-crumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 4px 10px 4px 6px;
+    border-right: 1px solid var(--border);
+    margin-right: 2px;
+  }
+
+  .app-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tb-btn {
+    appearance: none;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 6px 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .tb-btn:hover {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: rgba(44, 94, 68, 0.2);
+  }
+
+  .tb-btn.is-primary {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: rgba(44, 94, 68, 0.22);
+  }
+
+  .tb-btn.is-danger:hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: rgba(163, 59, 46, 0.22);
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .compact-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 9px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--warn);
+    background: var(--warn-bg);
+    border: 1px solid rgba(154, 81, 34, 0.22);
+    border-radius: 999px;
+    padding: 5px 11px;
+  }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="header">
+      <div class="brand">
+        <h1>Bramble Notes</h1>
+        <span class="subtitle">8-Icon Inline SVG System</span>
+      </div>
+      <div class="specs" aria-label="Icon system specifications">
+        <span class="spec-pill">viewBox="0 0 24 24"</span>
+        <span class="spec-pill">stroke: 2px @24 / 1.5px optical @16</span>
+        <span class="spec-pill">round caps &amp; joins</span>
+        <span class="spec-pill">currentColor</span>
+        <span class="spec-pill">BR cutout + 45&deg; slash</span>
+      </div>
+    </header>
+
+    <!-- Row 1: Four Base Object Icons -->
+    <section class="section" aria-labelledby="base-heading">
+      <div class="section-head">
+        <h2 id="base-heading" class="section-title">1. Base Object Icons</h2>
+        <span class="section-note">Distinct outer silhouettes balanced on optical keylines (2px safe padding)</span>
+      </div>
+
+      <div class="icon-grid">
+        <!-- Folder -->
+        <article class="icon-card">
+          <div class="specimen-row">
+            <div class="specimen">
+              <span class="icon-frame size-24">
+                <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 2 6.5 C 2 5.4 2.9 4.5 4 4.5 H 9.2 L 11.2 7 H 20 C 21.1 7 22 7.9 22 9 V 17.5 C 22 18.6 21.1 19.5 20 19.5 H 4 C 2.9 19.5 2 18.6 2 17.5 Z"/>
+                </svg>
+              </span>
+              <span class="size-tag">24px toolbar</span>
+            </div>
+            <div class="specimen">
+              <span class="icon-frame size-16">
+                <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 2 6.5 C 2 5.4 2.9 4.5 4 4.5 H 9.2 L 11.2 7 H 20 C 21.1 7 22 7.9 22 9 V 17.5 C 22 18.6 21.1 19.5 20 19.5 H 4 C 2.9 19.5 2 18.6 2 17.5 Z"/>
+                </svg>
+              </span>
+              <span class="size-tag">16px list</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="icon-name">Folder</div>
+            <div class="icon-desc">Wide notched horizontal · 20&times;15 live</div>
+          </div>
+        </article>
+
+        <!-- Document -->
+        <article class="icon-card">
+          <div class="specimen-row">
+            <div class="specimen">
+              <span class="icon-frame size-24">
+                <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 6 2 H 14 L 20 8 V 20 C 20 21.1 19.1 22 18 22 H 6 C 4.9 22 4 21.1 4 20 V 4 C 4 2.9 4.9 2 6 2 Z"/>
+                  <path d="M 14 2 V 8 H 20"/>
+                  <path d="M 8 13 H 16 M 8 17 H 13"/>
+                </svg>
+              </span>
+              <span class="size-tag">24px toolbar</span>
+            </div>
+            <div class="specimen">
+              <span class="icon-frame size-16">
+                <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 6 2 H 14 L 20 8 V 20 C 20 21.1 19.1 22 18 22 H 6 C 4.9 22 4 21.1 4 20 V 4 C 4 2.9 4.9 2 6 2 Z"/>
+                  <path d="M 14 2 V 8 H 20"/>
+                  <path d="M 8 14.5 H 16"/>
+                </svg>
+              </span>
+              <span class="size-tag">16px list</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="icon-name">Document</div>
+            <div class="icon-desc">Tall clipped portrait · 16&times;20 live</div>
+          </div>
+        </article>
+
+        <!-- Tag -->
+        <article class="icon-card">
+          <div class="specimen-row">
+            <div class="specimen">
+              <span class="icon-frame size-24">
+                <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 4.5 3 H 10.6 C 11.1 3 11.6 3.2 12 3.6 L 20.4 12 C 21.2 12.8 21.2 14 20.4 14.8 L 14.8 20.4 C 14 21.2 12.8 21.2 12 20.4 L 3.6 12 C 3.2 11.6 3 11.1 3 10.6 V 4.5 C 3 3.7 3.7 3 4.5 3 Z"/>
+                  <circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+              <span class="size-tag">24px toolbar</span>
+            </div>
+            <div class="specimen">
+              <span class="icon-frame size-16">
+                <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 4.5 3 H 10.6 C 11.1 3 11.6 3.2 12 3.6 L 20.4 12 C 21.2 12.8 21.2 14 20.4 14.8 L 14.8 20.4 C 14 21.2 12.8 21.2 12 20.4 L 3.6 12 C 3.2 11.6 3 11.1 3 10.6 V 4.5 C 3 3.7 3.7 3 4.5 3 Z"/>
+                  <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+              <span class="size-tag">16px list</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="icon-name">Tag</div>
+            <div class="icon-desc">45&deg; angled lozenge · 18&times;18 diagonal</div>
+          </div>
+        </article>
+
+        <!-- Cloud -->
+        <article class="icon-card">
+          <div class="specimen-row">
+            <div class="specimen">
+              <span class="icon-frame size-24">
+                <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 6.5 19 H 17.5 A 3.75 3.75 0 0 0 17.5 11.5 A 5.5 5.5 0 0 0 6.5 11.5 A 3.75 3.75 0 0 0 6.5 19 Z"/>
+                </svg>
+              </span>
+              <span class="size-tag">24px toolbar</span>
+            </div>
+            <div class="specimen">
+              <span class="icon-frame size-16">
+                <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 6.5 19 H 17.5 A 3.75 3.75 0 0 0 17.5 11.5 A 5.5 5.5 0 0 0 6.5 11.5 A 3.75 3.75 0 0 0 6.5 19 Z"/>
+                </svg>
+              </span>
+              <span class="size-tag">16px list</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="icon-name">Cloud</div>
+            <div class="icon-desc">Organic 3-lobe dome · 18.5&times;13 live</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Row 2: Four Modified Variants -->
+    <section class="section" aria-labelledby="mod-heading">
+      <div class="section-head">
+        <h2 id="mod-heading" class="section-title">2. Modified Variants — Compositional Grammar</h2>
+        <span class="section-note">Fixed bottom-right cutout slot (+, &minus;, padlock) &amp; 45&deg; knockout slash (offline) · max 1 modifier per base</span>
+      </div>
+
+      <div class="icon-grid">
+        <!-- Add Folder -->
+        <article class="icon-card">
+          <div class="specimen-row">
+            <div class="specimen">
+              <span class="icon-frame size-24">
+                <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 12.5 19.5 H 4 C 2.9 19.5 2 18.6 2 17.5 V 6.5 C 2 5.4 2.9 4.5 4 4.5 H 9.2 L 11.2 7 H 20 C 21.1 7 22 7.9 22 9 V 11.5"/>
+                  <path d="M 18.5 14.5 V 20.5 M 15.5 17.5 H 21.5"/>
+                </svg>
+              </span>
+              <span class="size-tag">24px toolbar</span>
+            </div>
+            <div class="specimen">
+              <span class="icon-frame size-16">
+                <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 11.5 19.5 H 4 C 2.9 19.5 2 18.6 2 17.5 V 6.5 C 2 5.4 2.9 4.5 4 4.5 H 9.2 L 11.2 7 H 20 C 21.1 7 22 7.9 22 9 V 11"/>
+                  <path d="M 18.5 14.5 V 20.5 M 15.5 17.5 H 21.5"/>
+                </svg>
+              </span>
+              <span class="size-tag">16px list</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="icon-name">Add Folder</div>
+            <div class="icon-desc">Folder + bottom-right plus cutout</div>
+          </div>
+        </article>
+
+        <!-- Remove Document -->
+        <article class="icon-card">
+          <div class="specimen-row">
+            <div class="specimen">
+              <span class="icon-frame size-24">
+                <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 12.5 22 H 6 C 4.9 22 4 21.1 4 20 V 4 C 4 2.9 4.9 2 6 2 H 14 L 20 8 V 14"/>
+                  <path d="M 14 2 V 8 H 20"/>
+                  <path d="M 8 13 H 15 M 8 17 H 12"/>
+                  <path d="M 15.5 18.5 H 21.5"/>
+                </svg>
+              </span>
+              <span class="size-tag">24px toolbar</span>
+            </div>
+            <div class="specimen">
+              <span class="icon-frame size-16">
+                <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 12 22 H 6 C 4.9 22 4 21.1 4 20 V 4 C 4 2.9 4.9 2 6 2 H 14 L 20 8 V 13.5"/>
+                  <path d="M 14 2 V 8 H 20"/>
+                  <path d="M 8 14 H 13.5"/>
+                  <path d="M 15.5 18.5 H 21.5"/>
+                </svg>
+              </span>
+              <span class="size-tag">16px list</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="icon-name">Remove Document</div>
+            <div class="icon-desc">Document + bottom-right minus cutout</div>
+          </div>
+        </article>
+
+        <!-- Locked Tag -->
+        <article class="icon-card">
+          <div class="specimen-row">
+            <div class="specimen">
+              <span class="icon-frame size-24">
+                <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 11.5 19.9 L 3.6 12 C 3.2 11.6 3 11.1 3 10.6 V 4.5 C 3 3.7 3.7 3 4.5 3 H 10.6 C 11.1 3 11.6 3.2 12 3.6 L 17.5 9.5"/>
+                  <circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>
+                  <rect x="15" y="16.5" width="7" height="5.5" rx="1.2"/>
+                  <path d="M 16.75 16.5 V 14.75 A 1.75 1.75 0 0 1 20.25 14.75 V 16.5"/>
+                </svg>
+              </span>
+              <span class="size-tag">24px toolbar</span>
+            </div>
+            <div class="specimen">
+              <span class="icon-frame size-16">
+                <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 11.2 19.6 L 3.6 12 C 3.2 11.6 3 11.1 3 10.6 V 4.5 C 3 3.7 3.7 3 4.5 3 H 10.6 C 11.1 3 11.6 3.2 12 3.6 L 17.2 9.2"/>
+                  <circle cx="7.5" cy="7.5" r="1.5" fill="currentColor" stroke="none"/>
+                  <rect x="15" y="16.5" width="7" height="5.5" rx="1.2"/>
+                  <path d="M 16.75 16.5 V 14.75 A 1.75 1.75 0 0 1 20.25 14.75 V 16.5"/>
+                </svg>
+              </span>
+              <span class="size-tag">16px list</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="icon-name">Locked Tag</div>
+            <div class="icon-desc">Tag + bottom-right padlock cutout</div>
+          </div>
+        </article>
+
+        <!-- Cloud Offline -->
+        <article class="icon-card">
+          <div class="specimen-row">
+            <div class="specimen">
+              <span class="icon-frame size-24">
+                <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 6.5 11.5 A 3.75 3.75 0 0 0 6.5 19 H 15.2"/>
+                  <path d="M 11 6.1 A 5.5 5.5 0 0 1 17.5 11.5 A 3.75 3.75 0 0 1 21.1 16.3"/>
+                  <path d="M 3 3 L 21 21"/>
+                </svg>
+              </span>
+              <span class="size-tag">24px toolbar</span>
+            </div>
+            <div class="specimen">
+              <span class="icon-frame size-16">
+                <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path d="M 6.5 11.5 A 3.75 3.75 0 0 0 6.5 19 H 14.8"/>
+                  <path d="M 11.3 6.1 A 5.5 5.5 0 0 1 17.5 11.5 A 3.75 3.75 0 0 1 21.1 16"/>
+                  <path d="M 3 3 L 21 21"/>
+                </svg>
+              </span>
+              <span class="size-tag">16px list</span>
+            </div>
+          </div>
+          <div class="card-meta">
+            <div class="icon-name">Cloud Offline</div>
+            <div class="icon-desc">Cloud + 45&deg; diagonal knockout slash</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Row 3: Sample Toolbar in Context -->
+    <section class="section" aria-labelledby="toolbar-heading">
+      <div class="section-head">
+        <h2 id="toolbar-heading" class="section-title">3. Sample Toolbar in Context</h2>
+        <span class="section-note">4 icons paired with visible labels (24px primary actions + 16px compact status) inheriting currentColor</span>
+      </div>
+
+      <div class="toolbar-shell" role="toolbar" aria-label="Bramble Notes workspace toolbar">
+        <div class="toolbar-left">
+          <div class="app-crumb">
+            <span class="app-dot" aria-hidden="true"></span>
+            <span>Field Notes</span>
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" class="tb-btn is-primary">
+              <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M 12.5 19.5 H 4 C 2.9 19.5 2 18.6 2 17.5 V 6.5 C 2 5.4 2.9 4.5 4 4.5 H 9.2 L 11.2 7 H 20 C 21.1 7 22 7.9 22 9 V 11.5"/>
+                <path d="M 18.5 14.5 V 20.5 M 15.5 17.5 H 21.5"/>
+              </svg>
+              <span>New Folder</span>
+            </button>
+
+            <button type="button" class="tb-btn is-danger">
+              <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M 12.5 22 H 6 C 4.9 22 4 21.1 4 20 V 4 C 4 2.9 4.9 2 6 2 H 14 L 20 8 V 14"/>
+                <path d="M 14 2 V 8 H 20"/>
+                <path d="M 8 13 H 15 M 8 17 H 12"/>
+                <path d="M 15.5 18.5 H 21.5"/>
+              </svg>
+              <span>Remove Note</span>
+            </button>
+
+            <button type="button" class="tb-btn">
+              <svg class="ico ico-24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M 11.5 19.9 L 3.6 12 C 3.2 11.6 3 11.1 3 10.6 V 4.5 C 3 3.7 3.7 3 4.5 3 H 10.6 C 11.1 3 11.6 3.2 12 3.6 L 17.5 9.5"/>
+                <circle cx="7.5" cy="7.5" r="1.25" fill="currentColor" stroke="none"/>
+                <rect x="15" y="16.5" width="7" height="5.5" rx="1.2"/>
+                <path d="M 16.75 16.5 V 14.75 A 1.75 1.75 0 0 1 20.25 14.75 V 16.5"/>
+              </svg>
+              <span>Lock Tag</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="toolbar-right">
+          <span class="compact-chip">
+            <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M 6 2 H 14 L 20 8 V 20 C 20 21.1 19.1 22 18 22 H 6 C 4.9 22 4 21.1 4 20 V 4 C 4 2.9 4.9 2 6 2 Z"/>
+              <path d="M 14 2 V 8 H 20"/>
+              <path d="M 8 14.5 H 16"/>
+            </svg>
+            <span>12 notes</span>
+          </span>
+
+          <span class="status-pill" role="status">
+            <svg class="ico ico-16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M 6.5 11.5 A 3.75 3.75 0 0 0 6.5 19 H 14.8"/>
+              <path d="M 11.3 6.1 A 5.5 5.5 0 0 1 17.5 11.5 A 3.75 3.75 0 0 1 21.1 16"/>
+              <path d="M 3 3 L 21 21"/>
+            </svg>
+            <span>Offline</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

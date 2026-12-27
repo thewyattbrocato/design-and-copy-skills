@@ -1,0 +1,11 @@
+1. **Filtering a list of 40 lab results by year and test category — Detented bottom sheet**
+A detented bottom sheet keeps the lab results list dimmed behind the controls so patients stay oriented while adjusting year and category in the thumb zone, expanding cleanly if categories grow (with a drag grabber and tap-scrim or close button for accessibility). Pushing onto the navigation stack or opening a full-screen modal creates an unnecessary context jump for a lightweight adjustment and clutters back history, whereas inline expansion shoves the results off-screen and cramps multi-group filters.
+
+2. **Opening a multi-section visit summary with doctor notes, vitals, and two downloadable PDFs — Push onto the navigation stack**
+Visit summaries are deep, read-only hierarchical content that naturally drill further into PDF attachments, so pushing onto the stack gives full reading space while preserving native iOS edge-swipe back and Android predictive back. Using a full-screen modal breaks expected back-gesture muscle memory for browsing, while a bottom sheet cramps long clinical notes and pits vertical scrolling against drag-to-dismiss.
+
+3. **Completing a 3-step pre-visit check-in that scans an insurance card and captures a consent signature — Full-screen modal**
+A multi-step flow combining camera capture, a signature canvas, and unsaved patient data requires dedicated focus, clear step progress, and an explicit Cancel control with a discard confirmation so work cannot be lost accidentally. A detented bottom sheet fails because signature strokes and scrolling collide with downward swipe-to-dismiss, while pushing onto the navigation stack risks accidental back-swipe exits mid-flow and leaves completed check-in steps stranded in back history.
+
+4. **Choosing one of 3 saved local pharmacies when refilling a prescription — Inline expansion**
+Because there are only three saved options inside an active refill form, expanding the pharmacy selector in place lets patients compare addresses and confirm a choice without losing sight of the prescription details. Pushing a new screen or launching a full-screen modal adds heavy navigation friction for a trivial pick, and even a bottom sheet introduces an unnecessary overlay and dismiss gesture when three compact choices fit comfortably inline.

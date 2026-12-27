@@ -1,0 +1,11 @@
+1. **Filtering a list of 40 lab results by year and test category — Detented bottom sheet**
+A detented bottom sheet keeps the lab results list dimmed behind it for context, places filter controls and an Apply action within thumb reach, and expands smoothly if categories grow. Including a drag grabber alongside scrim-tap or close-button dismissal also keeps it accessible without forcing a drag gesture. Pushing onto the navigation stack causes an unnecessary full-screen context jump and clutters back history, while inline expansion pushes the results off-screen.
+
+2. **Opening a multi-section visit summary with doctor notes, vitals, and two downloadable PDFs — Push onto the navigation stack**
+A pushed detail screen matches hierarchical drill-down (visits list → visit summary → PDF viewer) for deep, multi-section reading while keeping native iOS edge-swipe back and Android predictive back intact. Using a full-screen modal breaks expected edge-swipe back behavior on a read-only detail view. Putting long notes, vitals, and attachments in a bottom sheet cramps reading space and causes vertical scrolling to fight accidental downward-swipe dismissal.
+
+3. **Completing a 3-step pre-visit check-in that scans an insurance card and captures a consent signature — Full-screen modal**
+A full-screen modal gives this focused, multi-step task uninterrupted room for the camera scanner, signature canvas, step progress, and an explicit Cancel control with a discard confirmation for unsaved data. A detented bottom sheet risks downward swipe gestures interfering with the signature canvas or accidentally dismissing entered progress. Pushing onto the navigation stack exposes unsaved work to unintended edge-swipe back gestures and leaves completed check-in steps lingering in back history.
+
+4. **Choosing one of 3 saved local pharmacies when refilling a prescription — Inline expansion**
+Because there are only three saved options inside an active refill form, inline expansion lets the user switch pharmacies in place without losing sight of the prescription details or the primary refill button. Pushing a new screen or launching a full-screen modal introduces unnecessary navigation overhead and breaks form continuity for a three-item pick. Even a bottom sheet adds an avoidable overlay and extra dismissal step when three compact rows fit comfortably inline.

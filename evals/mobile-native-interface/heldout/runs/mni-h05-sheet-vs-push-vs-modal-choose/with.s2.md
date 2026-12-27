@@ -1,0 +1,11 @@
+1. **Filtering a list of 40 lab results by year and test category — Detented bottom sheet**
+   Filtering is a brief, contextual task where a half-height (expandable) bottom sheet keeps the dimmed lab list visible behind it so patients stay oriented while keeping filter controls in thumb reach. Pushing a new screen or opening a full-screen modal creates an unnecessary full-context jump for a lightweight adjustment. Inline expansion, meanwhile, crowds the top of the viewport with multi-control filter chrome and pushes the lab results down off-screen.
+
+2. **Opening a multi-section visit summary with doctor notes, vitals, and two downloadable PDFs — Push onto the navigation stack**
+   A visit summary is a deep, read-only hierarchical drill-down (visits list → summary → PDF viewer) that belongs on the navigation stack with iOS interactive swipe-back and Android predictive back preserved. Putting dense clinical sections inside a detented bottom sheet cramps reading space and causes vertical scrolling to fight downward sheet dismissal. Using a full-screen modal breaks expected edge-swipe back navigation on a standard detail view, while inline expansion would make the parent visits list unwieldy.
+
+3. **Completing a 3-step pre-visit check-in that scans an insurance card and captures a consent signature — Full-screen modal**
+   This focused, multi-step workflow involves camera capture, a signature canvas, and unsaved progress, so it requires full viewport space and an explicit Cancel button with a discard confirmation guard. A detented bottom sheet risks accidental swipe-to-dismiss—especially while drawing a signature—which can wipe out entered data. Pushing onto the navigation stack invites accidental edge-swipe exits mid-flow and leaves completed check-in steps lingering in back history.
+
+4. **Choosing one of 3 saved local pharmacies when refilling a prescription — Inline expansion**
+   Selecting from just three saved pharmacies is a compact, single-choice decision inside a form, so expanding the options in place keeps the medication and refill details visible without interrupting the flow. Pushing a new screen or opening a full-screen modal adds unnecessary navigation overhead for only three items. Even a bottom sheet adds an extra layer and dismissal step while obscuring the rest of the refill summary that helps confirm the choice.

@@ -1,0 +1,8 @@
+Overall, **this is ready to build**—every item aligns well with Apple HIG and idiomatic SwiftUI. There are no blockers, just four small implementation details worth noting before you lock the spec:
+
+1. **Bottom bar vs. Tab bar stacking:** On Trip Detail, pushing a `.safeAreaInset(edge: .bottom)` bar inside a `TabView` can create a heavy "double bar" at the bottom. Decide up front whether to hide the tab bar on Trip Detail (`.toolbar(.hidden, for: .tabBar)`) and give the inset bar a system material background (e.g., `.bar`) so scrolling content separates cleanly behind it. Also ensure each of the 4 tabs owns its own `NavigationStack` rather than wrapping the `TabView` in one.
+2. **Flexible button height for Dynamic Type:** Specify `minHeight: 50` (instead of a fixed `height: 50`) on the **Buy Ticket** button so it can grow vertically if the label wraps at Accessibility Dynamic Type sizes.
+3. **Previously-denied Location state:** Your just-in-time request flow is spot on. Just account for the second tap: if a rider denied Location earlier and taps **Find Nearest Terminal** again, iOS won't re-show the system dialog—surface a brief inline state with an **Open Settings** link (`UIApplication.openSettingsURLString`) alongside the searchable terminal list. (Approximate Location is also plenty for terminal lookup, so no need to request precise accuracy.)
+4. **Tabular numerals on fares/times:** Apply `.monospacedDigit()` to fare amounts and departure times so numbers don't jitter horizontally when toggling fare tiers.
+
+Everything else—4-tab structure, native swipe-back, adaptive `HStack`/`VStack` layout, and `.sensoryFeedback(.selection)` / `.sensoryFeedback(.success)` haptics—is clean and good to lock.
