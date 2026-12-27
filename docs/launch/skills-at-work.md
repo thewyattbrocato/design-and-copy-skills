@@ -55,7 +55,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 
 ## The record
 
-Across 46 skills, counting only the held-out tasks where the skill loaded (391 in all): 267 wins, 55 losses and 69 ties against the same model without it. 12 of the 46 passes are marginal.
+Across 46 skills, counting only the held-out tasks where the skill loaded (391 in all): 269 wins, 57 losses and 65 ties against the same model without it. 12 of the 46 passes are marginal.
 
 In an earlier round of updates, 12 proposed updates were tried and shelved because they missed the bar. In the December 2026 round, `email-design` failed its blind held-out gate (3 wins, 4 losses, 3 ties) and a candidate edit to `agent-interface-design` failed its fresh blind set (1 win, 2 losses, 5 ties) and was reverted. None of them is in the library.
 

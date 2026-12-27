@@ -19,6 +19,8 @@ Load this when you need to separate levels and are not sure which lever to pull,
 - Use a lever the same way each time. If bold means "label" in one place and "warning" in another, readers learn neither.
 - On a dark ground, value contrast is easy to overdo: light text glows and looks heavier than it is. Drop a weight step and dim secondary levels; the typesetting skill (if installed) has the weight and size defaults.
 - Surface area acts as weight: a solid shape or bold run outweighs a thin one of the same color, so even out mass between neighbors before reaching for color.
+- Isolate pop-out cues onto one channel: requiring viewers to combine two disconnected cues across dense rows (such as matching a specific shape plus a specific color) breaks instant scanning; give the urgent target one unmistakable visual channel or group/filter it separately.
+- Enforce luminance contrast on fine marks: pale or bright hues near the background's lightness disappear on 1px strokes, small dots, and thin tag outlines even if they look distinct in large swatches.
 
 ## Text colors and weights
 

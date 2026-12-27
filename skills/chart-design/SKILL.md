@@ -1,7 +1,7 @@
 ---
 name: chart-design
 description: >-
-  Use when you make, choose, fix or review a single chart, graph, sparkline or simple map (HTML, SVG, canvas or a chart library), in any words - "chart this", "does this graph mislead", "show who is over budget", "make it clearer", "they want a funnel or donut": a chart card, a report or newsletter trend line, a survey result chart. Covers form for the question, honest axes and baselines, variance and target displays, money and time handling, direct labels, restrained color, small multiples and accessibility. Not for multi-chart dashboards or KPI screens, data tables, interface or brand palettes, diagrams that explain a mechanism, or statistical analysis.
+  Use when you make, choose, fix or review a single chart, graph, sparkline or simple map (HTML, SVG, canvas or a chart library), in any words - "chart this", "does this graph mislead", "show who is over budget", "make it clearer", "they want a funnel or donut": a chart card, a report or newsletter trend line, a survey result chart. Covers form for the question, honest axes and baselines, variance and target displays, money and time handling, direct labels, restrained color, small multiples and accessibility. Not for laying out a multi-chart dashboard or KPI screen (layout-structure, visual-hierarchy), data tables, interface or brand palettes, diagrams that explain a mechanism, or statistical analysis.
 ---
 
 # Chart design
@@ -35,11 +35,11 @@ Work through these in order. Skip steps that are already settled.
 1. **State the question.** Write one sentence naming what the reader should be able to see ("is the backlog shrinking?"). For an explanatory chart that finding becomes the title. For an exploratory view, keep the title descriptive and neutral.
 2. **Decide whether a chart is needed.** One or two numbers: a sentence, or a large figure with its comparison. Exact values, or many values with no shape worth seeing: a table. If the data is a handful of values and the answer is obvious in words, say so.
 3. **Match the form to the relation.** See the table below, and [choosing the form](references/choosing-the-form.md) for edge cases.
-4. **Encode by accuracy.** Readers judge position on a shared scale best, then length, then angle and area, then color intensity. Put the comparison that matters on the strongest channel. Use hue to tell categories apart, not to carry quantity.
+4. **Encode by accuracy.** Readers judge position on a shared scale best, then length, then angle and area, then color intensity. Put the comparison that matters on the strongest channel. Use hue to tell categories apart, not to carry quantity, and pair separable channels (such as position + hue) rather than merging two independent metrics onto rectangle width × height. Avoid forcing readers to scan two channels at once (color × shape) to spot one target group.
 5. **Set honest scales.** Bars and areas start at zero. Lines and dots may zoom with a clearly labeled axis. Time runs in equal steps. Adjust long money series for inflation. Mark incomplete periods. Details in [honest scales](references/honest-scales.md).
 6. **Show the comparison.** Put the target, prior period, benchmark or peer on the chart. A number alone has no meaning.
 7. **Label directly.** Name lines at their ends, put values on bars when exact numbers matter, give axes units, keep text horizontal.
-8. **Quiet the structure.** Faint or no gridlines, no frame, no shadows, gradients or 3D. Data gets the strongest ink.
+8. **Quiet the structure.** Faint or no gridlines, no frame, no shadows, gradients or 3D. Keep borders off annotations and legend boxes so adjacent lines do not create noisy background shapes; separate background reference, muted context, and dark/saturated data layers cleanly. Data gets the strongest ink.
 9. **Use color with intent.** Muted gray for context, one accent for the focus; see [labels and color](references/labels-and-color.md).
 10. **Pick the frame.** Wider than tall for a time series, sized so the main slope is neither flat nor cliff-steep.
 11. **Make it accessible.** A text takeaway, the data reachable as a table, and no meaning carried by color or hover alone; see [many series and accessibility](references/multiples-and-accessible-charts.md).

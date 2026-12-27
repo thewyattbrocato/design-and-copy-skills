@@ -15,6 +15,7 @@ If the honest answer is "it looks premium" or "it fills space", remove it and lo
 ## Boxes and lines
 
 - Try removing a border and giving the group more room around it. Keep the border if the group is interactive, needs a hard boundary (an input), or the space is not available.
+- Avoid heavy nested borders and thick dividers (`1 + 1 = 3` interference): adjacent dark boxes around cards, inner tags, and row lines add noisy negative-space shapes between items. Separate layers with quiet background value tiers or spacing instead.
 - One rule weight per purpose. A hairline for table rows and a heavier line for a section break is fine; five weights is noise.
 - A card around every item is a decoration habit. Use cards for items that are independent, interactive, or movable.
 

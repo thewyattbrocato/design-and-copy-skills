@@ -39,9 +39,13 @@ People can state a rule in ordinary language and the agent infers the trigger an
 
 Infer the task, the stakes and who is affected from the brief and state them in one line. Ask once only if the chat is interactive and one answer would change the design (what the agent may spend or send is the usual one). Otherwise deliver on stated assumptions with starting values marked as such. Numbers in this skill are starting points to test, not findings.
 
+## Scope lock
+
+Match the scope of the ask before touching the list below. If the request names one decision, one control or message, a strict word cap, or a polish of an existing short spec, output only that item. Omit status homes, digests, pause bars, spend limits, escalation paths and handback panels unless a full agent flow or operator console was asked for.
+
 ## Decisions, in order
 
-A small task starts at the decision it touches.
+A small task starts and stops at the decision it touches.
 
 1. **What to delegate, and how far.** Default: delegate only a task that has a detectable trigger, needs no fresh taste or judgment each time, and the person does not want to do themselves. Keep it manual or suggest-only when they are meant to learn it or the trigger is a matter of preference. Pick the starting rung by worst case: suggest, draft for approval, act within limits and report, act silently. Start on the lowest rung that is still useful; start on act-and-report only where every action is cheap to reverse. Set how eager it is from the cost of a wrong act against the cost of a miss and how many flags the person can really check, not from the worst case alone. Write one line: "While you are away it will ___, and it will never ___." Detail: [setup and limits](references/setup-and-limits.md). For a one-off long job, one person supervising many agents, or permission scopes: [long jobs, fleets and permissions](references/long-jobs-fleets-and-permissions.md).
 2. **Setup.** Default: propose a first draft of the instruction from what is already known and ask only for corrections; ask only what gates safe operation and defer personalization to after the first run. A standing instruction says what it does and how much of it is allowed, then when it runs and what it must leave alone. Anything that sends, spends, deletes or contacts others gets an explicit cap. Ask for the narrowest permission that works, say what it buys, and say it can be widened later. Restate the instruction as the agent understood it, with three example cases. Change to a dry run before going live when the worst case is costly: simulated items, a way to fire the trigger now, a view of why it chose each. Skip it when a wrong action costs nothing.
@@ -59,6 +63,9 @@ Deliver what was asked. For a product design: the assumption line, then only the
 
 ## Quick checks
 
+Apply only the checks that match what the request actually asked for:
+
+- Scope stayed locked to the ask: narrow single-control, word-capped or spec-polish requests omit unrequested console machinery.
 - The one-line promise of what it does and never does is stated.
 - Every send, spend or delete action has a named cap; the grant says its maximum.
 - The instruction is restated in plain words with example cases before it goes live.

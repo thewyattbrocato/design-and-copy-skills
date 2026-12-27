@@ -35,7 +35,14 @@ The offer pays when enough takers are people who would have left early; people w
 
 ## When sales are weak
 
-Do not cut the price as a reflex: an early cut says the offer is worth less than claimed, gives away margin you rarely win back and invites a spiral. First find which cause fits:
+Do not cut the price as a reflex: an early cut says the offer is worth less than claimed, gives away margin you rarely win back and invites a spiral. Before recommending any price cut or new tier, diagnose which structural monetization failure fits:
+
+- **Over-packed bundle:** too many specialized tools forced into one high price so core buyers balk -> unbundle niche capabilities and fence by segment.
+- **Under-monetized breakthrough:** genuine high-value innovation priced timidly near an old SKU -> anchor on the buyer's value gap or replaced cost, not the legacy price.
+- **Buried high-value capability:** a feature a distinct segment would pay heavily for sits hidden in the base plan or free tier -> pull it out as an upper-tier fence or add-on.
+- **No willingness to pay:** buyers do not value the core job at all -> no discount or tier shuffle fixes it; stop and revisit the product.
+
+If the core value holds, find the immediate blocker:
 1. Buyers do not understand the value (watch where visitors or trials drop).
 2. A rival undercut (look at lost-deal reasons).
 3. A new alternative arrived.

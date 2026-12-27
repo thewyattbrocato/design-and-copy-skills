@@ -55,7 +55,7 @@ A small task starts at the decision it touches.
 
 ## Output
 
-Give the recommendation first: price or plans, with the range and the arithmetic in a few lines or a small table. Then one line "Assumed: ..." and one line "Would change if: ...". Stop there unless more was asked. For a review, quote each weak price or plan, say why in a clause, and give the fix. Honor a stated count or length. A request for plans gets a tier-by-group line, then hands blurbs to offers-and-value-propositions.
+Give the recommendation first: price or plans, with the range and the arithmetic in a few lines or a small table. Then one line "Assumed: ..." and one line "Would change if: ...". Stop there unless more was asked. For a review, quote each weak price or plan, say why in a clause, and give the fix. Strictly honor any stated sentence, bullet, slide, or word cap—when a tight cap is given, fold the assumption and change trigger inside the cap and drop extra tables or sections. A request for plans gets a tier-by-group line, then hands blurbs to offers-and-value-propositions.
 
 ## Quick checks
 
@@ -66,6 +66,7 @@ Give the recommendation first: price or plans, with the range and the arithmetic
 - Cost used excludes build cost and includes support, fees, channel share and free-user cost.
 - A discount or cut gives its cause, what comes back and when it ends.
 - A rise says what existing customers pay and from when.
+- Stated sentence, bullet, slide, or word caps are met without unrequested sections.
 - Nothing appears that the user did not ask for.
 
 ## References

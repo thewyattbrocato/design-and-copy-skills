@@ -30,6 +30,7 @@ Name the decision, who will act on it and what a wrong guess costs in months of 
 Phrase the question so you can tell when it is answered: name the output (a list of X, a comparison of Y). Add the method and the result that would change the plan. Smallest versions to start from:
 
 - What are people doing and why, problem unknown: five or so conversations about recent real behavior, ideally where it happens.
+- Many competing feature requests, a month-long prototype leap, or loud-voice meeting deadlock: structure outcome -> customer opportunities -> competing options, isolate the riskiest assumption for a 1-day check, or use silent solo sketching with a named Decider call; see [continuous discovery and assumptions](references/continuous-discovery-and-assumptions.md). Never add this apparatus to a quick informal check, single-question edit, or known-bug usability test.
 - A candidate design or flow: three to five people doing real tasks, one at a time, nobody helping. Section "Watching people" in design-critique's checks, if installed, is the quick version.
 - What happened, how much, where: analytics or existing records first, then people for why.
 - Which of two wins: a live comparison, only with enough traffic and one pre-stated metric.
@@ -99,3 +100,4 @@ For full study plans, guides and syntheses (skip items that do not apply to a qu
 - [references/running-sessions.md](references/running-sessions.md): load to script or review how a moderator runs an interview or task test, or to fix sessions that went badly.
 - [references/testing-designs-and-prototypes.md](references/testing-designs-and-prototypes.md): load to plan a test of a design, prototype or pilot: what to show, task wording, value questions, how far a small round can be trusted.
 - [references/stakeholders-experiments.md](references/stakeholders-experiments.md): load for mapping stakeholders, a success-and-scope note, split tests or analytics interpretation.
+- [references/continuous-discovery-and-assumptions.md](references/continuous-discovery-and-assumptions.md): load only for multi-request product discovery, 5-risk assumption mapping before a costly build, or breaking loud-voice solution deadlocks; skip for quick checks, single-question rewrites, or direct bug usability tests.

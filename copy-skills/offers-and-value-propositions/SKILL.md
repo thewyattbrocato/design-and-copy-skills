@@ -1,6 +1,7 @@
 ---
 name: offers-and-value-propositions
-description: Use whenever you word what is offered and why it is worth the price, in any language and at any length - "why would anyone pay for this", "make the pricing page convert", "write our value prop", "our plans all sound the same", "is this guarantee any good", "should we discount". Covers value propositions, plan and tier names and blurbs, pricing-page copy, free guides, trials and plans, referral offers, guarantees and refund wording, discounts, bonuses, bundles, offer names, renewal and price-change wording, "what you get" sections. Not for audience or category (positioning-and-messaging), table layout (data-tables), checkout fields (form-design) or legal terms.
+description: >-
+  Use whenever you word what is offered, what is included, or why it is worth the price, in any language and at any length - "why would anyone pay for this", "write our value prop", "our plans all sound the same", "word a guarantee", "phrase a seasonal discount", "what you get". Covers value propositions, tier names and buyer blurbs, pricing-page offer copy, inclusion lists, free guides, trials, guarantees, refund and renewal wording, discounts and bonuses. Not for setting prices, margins or discount math itself (pricing-and-packaging), auditing claim proof (honest-claims), audience/category strategy (positioning-and-messaging), table layout (data-tables), checkout fields (form-design) or legal terms.
 ---
 
 # Offers and value propositions

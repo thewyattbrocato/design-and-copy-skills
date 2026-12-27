@@ -86,4 +86,4 @@ When the user supplies a rewrite, check it against the earlier findings: fixed, 
 ## References
 
 - [report-patterns.md](references/report-patterns.md): load when the user wants scores, a pre-launch verdict, a competitor comparison, a systemic message brief, or a sign-up path or email review.
-- [reader-effort.md](references/reader-effort.md): load when findings turn on wording, such as evasive or noun-heavy terms and notices, a hero with no stake, a buried point, stacked certainty or hedges, or "why does this feel corporate".
+- [reader-effort.md](references/reader-effort.md): load when findings turn on wording, such as evasive or noun-heavy terms and notices, a hero with no stake, a buried point, stacked prepositions, competing asks, over-bolding, stacked certainty or hedges, or "why does this feel corporate".

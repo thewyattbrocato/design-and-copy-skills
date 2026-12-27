@@ -83,4 +83,4 @@ Three comparisons before handing back.
 
 - [references/tells-by-cause.md](references/tells-by-cause.md): load when diagnosing a screen, and before writing the notes; the generic tells grouped by why they appear, with what replaces each and which skill owns the fix.
 - [references/choices-and-sources.md](references/choices-and-sources.md): load when writing the decision notes; where each kind of choice gets its reason, what makes a reason usable, a real brand as the source, and two worked outlines.
-- [references/components-and-details.md](references/components-and-details.md): load in the parts-and-fill pass; icons in place of emoji, counts and badges, corner radii, figures and charts, marks, product previews and placeholders, states.
+- [references/components-and-details.md](references/components-and-details.md): load in the parts-and-fill pass; icons (`currentColor` SVGs and optical stroke weights) in place of emoji, counts and badges, concentric corner radii and translucent hairlines, figures and charts, marks, image inner hairlines, product previews and placeholders, states.

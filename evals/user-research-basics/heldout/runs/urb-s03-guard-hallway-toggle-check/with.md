@@ -1,7 +1,12 @@
-Yes, it's fine, go do it. Your task wording is good because it gives the goal without saying "pause" or "settings".
+Yes, the core plan works: three people is right for a fast check, your scenario wording avoids leaking "pause," "switch," or "settings," and staying quiet keeps you from steering them.
 
-- **Support people know too much.** They may have already seen the switch or fielded tickets about it. Ask that up front, and pick people from outside support if you can. A stumble from them is worth taking seriously, but an easy success doesn't show customers will find it.
-- **Use a test account on your phone,** with a delivery scheduled, and reset it to the home screen and switch off between people.
-- **Watch the finish, not just the finding.** When they stop, ask "Are you done? What happens to your boxes now?" Someone can find the switch and still get the dates wrong, or skip a single week or cancel instead and think they're covered.
+A few small tweaks to tighten it up:
 
-Note for each person: got there or not, where they went first, and whether their answer about the boxes was right. Ask them not to tell the others the task.
+- **Reset and isolate:** Start each person on the same screen (like Home, not already in Settings), undo the toggle between runs, and don't let the next person watch.
+- **Prompts to add:**
+  - *Opening:* Add *"Talk through what you're looking for as you go"*—silence helps you avoid leading, while thinking aloud tells you why they hesitated, not just where.
+  - *If they ask you for help:* *"What would you try?"*
+  - *Right after they stop:* *"Do you feel sure no boxes will arrive while you're gone? How can you tell?"* (catches false confidence, or confusion about whether it saved).
+- **What to watch for:** Where they tap first, where they hesitate or backtrack, whether they stop at a workaround (like skipping individual boxes) instead of finding the switch, and any doubt about what happens after the two weeks. Jot down the actual path and count it as *n of 3* (not percentages).
+
+One caveat: because support teammates already know the app's layout and jargon, treat this as a fast smoke test for obvious snags, not proof real customers will find it.

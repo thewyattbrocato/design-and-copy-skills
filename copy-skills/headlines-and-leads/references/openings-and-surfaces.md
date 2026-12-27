@@ -14,6 +14,22 @@ A line that works for one reader fails for another. When the audience is mixed, 
 
 When rivals all make the same promise, lead with the proof a reader can check, not a stronger word. If the user gave no such difference, say the line is generic rather than inventing one.
 
+## Match the opening to how crowded the market is
+
+Reader awareness (what they know about you) and market saturation (how many identical promises they have heard) are separate calls:
+
+| Market state | What to lead with | Avoid |
+|---|---|---|
+| First of its kind (few or no rivals) | Plain, direct statement of the outcome and what it is | Over-explaining mechanics when a direct promise already lands |
+| Crowded claims (rivals promise the same benefit) | Quantified real difference from supplied facts | Louder adjectives ("fastest", "ultimate") |
+| Skeptical market (readers tune out the main promise) | The concrete mechanism—how the product actually achieves the result differently (or `[add: how it works differently]` if missing) | Repeating the tired category promise |
+| Familiar mechanism | What makes the mechanism simpler, faster, or usable without the old trade-off | Re-teaching basic mechanics they already know |
+| Exhausted or cynical readers | Open inside a specific lived frustration, moment, or identity they recognize before introducing the product | Pitching features in sentence one |
+
+## Preserve supplied customer wording
+
+When the brief includes customer reviews, support tickets, or interview snippets, keep the reader's exact concrete nouns, time-of-day details, and vivid phrases in the draft rather than smoothing them into polished marketing prose. Trim only for length without changing meaning, and never invent a customer line.
+
 ## Surfaces
 
 - **Page headline and subhead:** one unit. One picks out the reader or states the promise; the other gives the specifics.

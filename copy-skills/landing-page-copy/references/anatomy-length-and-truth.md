@@ -20,10 +20,14 @@ Cover everything below the hero. A stranger should still say what it is, who it 
 
 ## Open on the buyer's situation, then the feature
 
-Take the situation only from supplied material (quotes, tickets, the brief). If none was given, open on the outcome the facts support and leave [add: a customer sentence about the problem].
+Take the situation only from supplied material (quotes, tickets, the brief), keeping the reader's exact concrete phrasing rather than polishing it into corporate language. If rivals all promise the same benefit and the brief gives a real mechanism (how the product actually achieves it differently), lead with that mechanism; if none was given, write `[add: how it works differently]` or open on the outcome the facts support. For a brand-new category with few rivals, state the plain outcome directly without over-explaining mechanics.
 
 > Feature-first: "Automated invoice reminders with custom schedules."
 > Situation-first: "Stop chasing late payers by hand. Reminders go out on the schedule you set." (only if lateness was in the facts)
+
+## Point-of-click reassurance beside high-friction CTAs
+
+When clicking a primary button triggers hesitation (starting a trial, booking a call, submitting payment details), place one short factual line directly beside or under the button answering that exact doubt—using strictly supplied facts (actual setup time, card rule, cancellation notice) or a visible placeholder such as `[card requirement / cancel rule]`. Never invent reassuring claims like "no credit card required" or "takes 30 seconds".
 
 ## Say the catch beside the objection
 

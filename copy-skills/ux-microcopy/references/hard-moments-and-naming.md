@@ -30,7 +30,13 @@ Confirm the exit first, in the heading or first line: what ended, when, what the
 
 ## Canned support replies
 
-A reply that reads as a template is the failure. Answer the actual question in the first sentence, give the one next step with the exact button or link name, link the long procedure instead of pasting it, and drop stock empathy openers. If a detail varies per customer, mark the blank, never fill it with a guess.
+A reply that reads as a template is the failure. Answer the actual question in the first sentence, name the exact concrete object or action the customer wrote about ("your wool sweater return", "the Q1 payroll CSV export") rather than generic categories ("your item", "your request"), give the one next step with the exact button or link name, link the long procedure instead of pasting it, and drop stock empathy openers. If a detail varies per customer, mark the blank, never fill it with a guess.
+
+## Choice of phrasing: open suggestions vs mandatory instructions
+
+- **Optional tips and collaborative prompts:** use open, autonomy-preserving phrasing ("You could connect...", "Consider splitting...") rather than prescriptive "You must..." or "You should...", which triggers unnecessary pushback when the step is optional.
+- **Mandatory errors, security, and deadlines:** switch to direct, plain imperatives ("Add the missing digit", "Generate a new key in...") with zero hedging so required action is unmistakable.
+- **Calibrated certainty:** state verified system facts plainly and definitely; mark genuine unknowns explicitly rather than hiding behind vague hedges. Keep playful or role-identity phrasing ("join as a...") strictly out of urgent security, outage, and billing notices, and never use shaming or negative identity labels (`fair-persuasion` if installed).
 
 ## Policy and legal-adjacent notices
 

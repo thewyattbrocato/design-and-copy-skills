@@ -1,6 +1,17 @@
-**It's fine, go do it.** Your task wording is good because it gives a goal without saying "pause" or "settings". Four small things:
+Mostly fine—your task skips the interface words (*pause*, *settings*), 1-on-1 is right, and staying quiet is right. Just treat it as a fast smoke test, not customer proof, since support staff already know the app's layout and terms (if they hesitate, it's a real flag; a clean pass doesn't prove customers will find it).
 
-- **Start on the app's home screen**, not in settings, and reset the switch between people. Use a test account so nobody pauses your real boxes.
-- **End with "How do you know you're done?"** Someone might skip one week, or cancel altogether, and believe they've succeeded. Ask what they expect to happen to their boxes, and note where they ended up as well as where they hesitated.
-- **Decide when they're stuck.** For example, after two minutes or when they give up, stop and record it as not found.
-- **Read the result as a smoke test.** Support staff probably know the app and its wording better than customers do. If they struggle, that's a strong warning; if all three breeze through, it doesn't show customers will. Anyone who helped build or already knows about the switch shouldn't be one of the three.
+**Small things worth tightening:**
+- **Reset between people** so the switch is back off and you start on the same screen each time (and use a test account so nobody pauses your real boxes).
+- **Add one quick line up front:** *"I'm checking the app, not you"*—keeps sitting at your desk from feeling like a quiz.
+- **Have one fallback line** if someone asks *"is it in here?"* or *"am I doing this right?"*: *"What would you try?"* Jot the question down—each one flags a gap in the UI.
+- **Report raw counts (out of 3), not percentages**, and note separately whether they spotted the switch vs. actually finished the task.
+
+**What to watch for:**
+- Where they tap first (e.g., deliveries/calendar vs. settings).
+- Whether they take a competing route—like skipping individual weeks or cancelling—instead of finding the new switch.
+- Back-and-forth tapping or pausing over whether it saved.
+
+**Three neutral prompts (ask after they finish or give up, not during):**
+1. *"What did you expect to find when you tapped [where they went first]?"*
+2. *"From this screen, what do you think happens to your boxes and billing while that's on?"*
+3. *"What made you pause there?"* (for a specific hesitation you noted)
