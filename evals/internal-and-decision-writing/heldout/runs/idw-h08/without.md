@@ -1,0 +1,1 @@
+Heads up: automated morning PDF invoice emails haven't gone out since ~7:30am due to a mail-queue stall. Dev is looking into it, with no ETA yet. Support is manually resending urgent invoices if customers reach out.

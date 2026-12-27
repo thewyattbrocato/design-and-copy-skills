@@ -200,6 +200,19 @@ class ShareImagesTest(unittest.TestCase):
         ys = [int(m) for m in re.findall(r'<text class="f" x="\d+" y="(\d+)" font-size="21">', svg)]
         self.assertLessEqual(max(ys), 800)
 
+    def test_family_map_leaves_clearance_above_legend_for_eleven_skill_column(self):
+        import re
+        fams = [{"name": f"Fam {i}", "kind": "design" if i < 4 else "copy",
+                 "skills": [f"s{i}-{j}" for j in range(7 if i == 3 else (11 if i == 6 else 5))]} for i in range(8)]
+        f = {"families": fams, "design": [s for x in fams[:4] for s in x["skills"]],
+             "copy": [s for x in fams[4:] for s in x["skills"]], "totals": {"marginal": set()}}
+        svg, _ = mod.family_map(f)
+        ys = [int(m) for m in re.findall(r'<text class="f" x="\d+" y="(\d+)" font-size="\d+">', svg)]
+        self.assertLessEqual(max(ys), 800)
+        headers = [int(m) for m in re.findall(r'<text class="w" x="\d+" y="(\d+)" font-size="27"', svg)]
+        row0_bottom = max(y for y in ys if y < headers[4])
+        self.assertLessEqual(row0_bottom + 36, headers[4])
+
 
 if __name__ == "__main__":
     unittest.main()

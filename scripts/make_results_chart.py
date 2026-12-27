@@ -37,8 +37,8 @@ BLOCK = "results-chart:alt"
 WIDTH = 960
 MARGIN = 24
 NAME_X = MARGIN
-PLOT_LEFT, PLOT_RIGHT = 280, 640
-WLT_X, TASKS_X = 800, 920
+PLOT_LEFT, PLOT_RIGHT = 280, 580
+WLT_X, TASKS_X = 820, 932
 TOP, ROW = 128, 26
 BAR_H = 14
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine",
@@ -100,7 +100,7 @@ def generator_versions_note(rows):
     for r in rows:
         mid = r.get("model_id")
         if mid:
-            groups.setdefault(mid, []).append(r["name"])
+            groups.setdefault(str(mid).split(":")[-1], []).append(r["name"])
     if len(groups) <= 1:
         return None
     ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
@@ -123,11 +123,18 @@ def antigravity_note(rows):
     agy = [r for r in rows if r.get("antigravity")]
     if not agy:
         return None
-    names = ", ".join(sorted(r["name"] for r in agy))
-    gens = ", ".join(sorted({str(r["model"]) for r in agy if r.get("model")}))
-    judges = ", ".join(sorted({str(r["judge"]) for r in agy if r.get("judge")}))
-    return (f"Antigravity-tested ({names}; generator {gens}, judge {judges}): "
-            "different runner and judge, not directly compared with Claude-tested scores.")
+    groups = {}
+    for r in agy:
+        key = (str(r.get("model") or "unrecorded"), str(r.get("judge") or "unrecorded"))
+        groups.setdefault(key, []).append(r["name"])
+    if len(groups) == 1:
+        (gen, judge), names = next(iter(groups.items()))
+        return (f"Antigravity-tested ({', '.join(sorted(names))}; generator {gen}, judge {judge}): "
+                "different runner and judge, not directly compared with Claude-tested scores.")
+    ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    parts = [f"{', '.join(sorted(names))} (generator {gen}, judge {judge})" for (gen, judge), names in ordered]
+    return ("Antigravity-tested: " + "; ".join(parts) + ". "
+            "Different runners and judges; scores are not directly compared across judges.")
 
 
 def suite_label(rows):

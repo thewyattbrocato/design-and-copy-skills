@@ -61,7 +61,10 @@ def render(root):
     total = sum(r["should_load"]["total"] for _, r in done)
     wrong = sum(r["should_not_load"]["false_picks"] for _, r in done)
     not_total = sum(r["should_not_load"]["total"] for _, r in done)
-    models = sorted({r["model"] + (f" ({r['model_id']})" if r.get("model_id") else "") for _, r in done})
+    models = sorted({
+        r["model"] + (f" ({str(r['model_id']).split(':')[-1]})" if r.get("model_id") else "")
+        for _, r in done
+    })
     dates = sorted({r["date"] for _, r in done})
     lines += [f"**Overall:** recall {hit} of {total} ({pct(hit, total)}); false-pick rate {wrong} of {not_total} "
               f"({pct(wrong, not_total)}) across {len(done)} skills. Model: {', '.join(models)}; run "

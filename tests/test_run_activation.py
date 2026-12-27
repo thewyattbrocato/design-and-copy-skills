@@ -306,6 +306,17 @@ class SummaryTest(Base):
         text = "\n".join(activation_summary.render(self.t.root))
         self.assertIn("**Catalog note:** 2 of 2 files predate the current 2-skill catalog (spanning 2 catalogs:", text)
 
+    def test_summary_normalizes_runner_prefix_in_model_id(self):
+        self.run_all()
+        for skill, mid in (("alpha", "agy:gemini-3.5-flash-lite"), ("beta", "gemini-3.5-flash-lite")):
+            p = self.t.root / "evals" / skill / "activation-results.json"
+            d = json.loads(p.read_text())
+            d["model"], d["model_id"] = "agy:gemini-3.5-flash-lite", mid
+            p.write_text(json.dumps(d))
+        text = "\n".join(activation_summary.render(self.t.root))
+        self.assertIn("Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite);", text)
+        self.assertNotIn("(agy:gemini-3.5-flash-lite)", text)
+
 
 if __name__ == "__main__":
     unittest.main()

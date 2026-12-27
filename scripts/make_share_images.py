@@ -289,17 +289,34 @@ def family_map(f):
     body = [f'<text class="w" x="80" y="104" font-size="52" letter-spacing="-2">{WORD}</text>',
             f'<text class="n" x="80" y="166" font-size="38">{n} skills in {len(fams)} families: '
             f'{d} design and {c} copywriting.</text>']
-    col_w, x0, y_rows = 360, 80, (222, 520)
+    col_w, x0 = 360, 80
+    max_r0 = max((len(fam["skills"]) for fam in fams[:4]), default=0)
+    max_r1 = max((len(fam["skills"]) for fam in fams[4:]), default=0)
+    if max_r0 <= 7 and max_r1 <= 8:
+        y_rows, sub_gap, head_gap, step, font_size, mark_size, text_dx = (222, 520), 28, 62, 28, 21, 16, 28
+    else:
+        y0, sub_gap, head_gap, row_gap = 212, 25, 54, 44
+        # Fit both rows above the y=842 legend with at least 42px clearance (last baseline <= 800).
+        rows_span = max(max_r0 - 1, 0) + max(max_r1 - 1, 0)
+        avail = 800 - y0 - 2 * head_gap - row_gap
+        step = max(18, min(26, avail // max(rows_span, 1)))
+        y1 = y0 + head_gap + max(max_r0 - 1, 0) * step + row_gap
+        y_rows = (y0, y1)
+        font_size = 19 if step >= 22 else 17
+        mark_size = 14 if step >= 22 else 12
+        text_dx = mark_size + 10
     for i, fam in enumerate(fams):
         x, y = x0 + (i % 4) * col_w, y_rows[i // 4]
         kind = "copywriting" if fam["kind"] == "copy" else "design"
         body.append(f'<text class="w" x="{x}" y="{y}" font-size="27" letter-spacing="-.5">{esc(fam["name"])}</text>')
-        body.append(f'<text class="m" x="{x}" y="{y + 28}" font-size="19">{kind} · {len(fam["skills"])} skills</text>')
+        body.append(f'<text class="m" x="{x}" y="{y + sub_gap}" font-size="19">{kind} · {len(fam["skills"])} skills</text>')
         for j, s in enumerate(fam["skills"]):
-            yy = y + 62 + j * 28
-            mark = (f'<rect x="{x + 1.5}" y="{yy - 14.5}" width="13" height="13" fill="none" stroke="{AMBER}" '
-                    'stroke-width="3"/>' if s in marginal else f'<rect x="{x}" y="{yy - 16}" width="16" height="16" class="a"/>')
-            body.append(f'<g aria-hidden="true">{mark}</g><text class="f" x="{x + 28}" y="{yy}" font-size="21">{esc(s)}</text>')
+            yy = y + head_gap + j * step
+            inner = mark_size - 3
+            mark = (f'<rect x="{x + 1.5}" y="{yy - mark_size + 1.5}" width="{inner}" height="{inner}" fill="none" stroke="{AMBER}" '
+                    f'stroke-width="3"/>' if s in marginal
+                    else f'<rect x="{x}" y="{yy - mark_size}" width="{mark_size}" height="{mark_size}" class="a"/>')
+            body.append(f'<g aria-hidden="true">{mark}</g><text class="f" x="{x + text_dx}" y="{yy}" font-size="{font_size}">{esc(s)}</text>')
     body.append(f'<g aria-hidden="true"><rect x="80" y="842" width="16" height="16" class="a"/>'
                 f'<rect x="441.5" y="843.5" width="13" height="13" fill="none" stroke="{AMBER}" stroke-width="3"/></g>'
                 f'<text class="m" x="108" y="857" font-size="22">plain pass on held-out tasks</text>'
