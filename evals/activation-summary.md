@@ -4,9 +4,9 @@
 
 This is a routing check from descriptions only. A model is shown the name and description of every skill (what an agent sees before it loads anything) and one request, and says which single skill, if any, it would load. It does not show that a skill is good, and it is not the loaded rate of the held-out runs, which stays the evidence for whether the model uses a skill in a real task. Descriptions are only changed when backed by a fresh held-out run (for example, clarifying `user-research-basics`'s not-for scope). Requests are in `evals/<skill>/activation.json` and per-request picks in `evals/<skill>/activation-results.json`; regenerate with `python3 scripts/activation_summary.py`.
 
-**Overall:** recall 267 of 300 (89%); false-pick rate 1 of 200 (0%) across 50 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-26.
+**Overall:** recall 279 of 312 (89%); false-pick rate 1 of 208 (0%) across 52 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-27.
 
-**Catalog note:** 45 of 50 files predate the current 50-skill catalog (spanning 9 catalogs: 36 on 1818804d (38 skills), 5 on 084592e3 (50 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 1 on 1c2f46dd (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on cfe99b8a (40 skills), 1 on f2c39fd4 (40 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
+**Catalog note:** 52 of 52 files predate the current 52-skill catalog (spanning 10 catalogs: 36 on 1818804d (38 skills), 5 on 084592e3 (50 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 1 on 1c2f46dd (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on cfe99b8a (40 skills), 1 on f2c39fd4 (40 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
 
 ## Flagged
 
@@ -37,6 +37,7 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | interface-behavior | 6 of 6 | 0 of 4 | - | layout-structure 1, none 1, ui-motion 1, ux-microcopy 1 |
 | journey-and-service-mapping | 5 of 6 | 0 of 4 | user-research-basics 1 | chart-design 1, interface-behavior 1, none 1, user-research-basics 1 |
 | layout-structure | 6 of 6 | 0 of 4 | - | none 1, responsive-layout 1, spacing-and-grouping 1, visual-hierarchy 1 |
+| mobile-native-interface | 6 of 6 | 0 of 4 | - | form-design 1, none 1, responsive-layout 1, ui-motion 1 |
 | practice-and-assessment | 6 of 6 | 0 of 4 | - | none 2, design-critique 1, teaching-interfaces 1 |
 | presentation-design | 6 of 6 | 0 of 4 | - | chart-design 1, editing-and-cutting 1, user-research-basics 1, ux-microcopy 1 |
 | pricing-and-packaging | 5 of 6 | 0 of 4 | none 1 | chart-design 1, none 1, user-research-basics 1, ux-microcopy 1 |
@@ -49,6 +50,7 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | thumbnail-and-cover-design | 6 of 6 | 0 of 4 | - | brand-identity 1, headlines-and-leads 1, layout-structure 1, none 1 |
 | typeface-selection | 5 of 6 | 0 of 4 | ux-microcopy 1 | brand-identity 1, design-system-builder 1, none 1, typesetting 1 |
 | typesetting | 4 of 6 | 0 of 4 | color-palette 1, data-tables 1 | none 1, pricing-and-packaging 1, typeface-selection 1, visual-hierarchy 1 |
+| ui-iconography | 6 of 6 | 0 of 4 | - | brand-identity 1, design-system-builder 1, none 1, visual-hierarchy 1 |
 | ui-motion | 6 of 6 | 0 of 4 | - | none 2, brand-identity 1, form-design 1 |
 | ui-polish-pass | 4 of 6 | 0 of 4 | generated-ui-restyle 1, none 1 | design-critique 1, none 1, responsive-layout 1, typeface-selection 1 |
 | user-research-basics | 5 of 6 | 0 of 4 | none 1 | design-critique 1, form-design 1, landing-page-copy 1, none 1 |
