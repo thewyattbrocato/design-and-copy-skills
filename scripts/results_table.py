@@ -85,10 +85,25 @@ def skill_rows(root, folder="skills"):
     return rows
 
 
+def is_antigravity_tested(results):
+    """True when a results file was run or judged with the Antigravity CLI (`agy:<model>`)."""
+    s = results.get("summary") if isinstance(results, dict) else None
+    if not isinstance(s, dict):
+        return False
+    return any(str(s.get(k) or "").strip().lower().startswith("agy:") for k in ("model", "judge"))
+
+
+def skill_label(root, folder, name):
+    """Markdown link to SKILL.md, tagged as Antigravity-tested when its held-out results used `agy:`."""
+    link = f"[{name}]({folder}/{name}/SKILL.md)"
+    results = load_json(Path(root) / "evals" / name / "heldout" / "results.json")
+    return f"{link} *(Antigravity-tested)*" if is_antigravity_tested(results) else link
+
+
 def skills_table(root):
     lines = ["| Skill | Use when | Not for |", "|---|---|---|"]
     for name, when, not_for in skill_rows(root):
-        lines.append(f"| [{name}](skills/{name}/SKILL.md) | {cell(when)} | {cell(not_for)} |")
+        lines.append(f"| {skill_label(root, 'skills', name)} | {cell(when)} | {cell(not_for)} |")
     return lines
 
 
@@ -98,7 +113,7 @@ def copy_table(root):
         return [NONE_YET]
     lines = ["| Skill | Use when | Not for |", "|---|---|---|"]
     for name, when, not_for in rows:
-        lines.append(f"| [{name}](copy-skills/{name}/SKILL.md) | {cell(when)} | {cell(not_for)} |")
+        lines.append(f"| {skill_label(root, 'copy-skills', name)} | {cell(when)} | {cell(not_for)} |")
     return lines
 
 
@@ -195,14 +210,20 @@ def marginal_reasons(results):
 
 def judge_text(summary):
     judge = summary.get("judge", NOT_RECORDED)
-    model = summary.get("model_id") or summary.get("model", "")
     same = summary.get("same_model_judge")
-    if same is None and isinstance(judge, str) and model:
-        same = evalkit.same_model_judge(judge, model)
+    if same is None and isinstance(judge, str):
+        same = any(evalkit.same_model_judge(judge, m)
+                   for m in (summary.get("model_id"), summary.get("model")) if isinstance(m, str) and m)
+    agy = any(str(summary.get(k) or "").strip().lower().startswith("agy:") for k in ("model", "judge"))
+    gen = summary.get("model", "")
     if same:
-        return f"`{judge}`, same model as the generator"
-    return f"`{judge}`, a different model from the generator" if isinstance(judge, str) and judge != NOT_RECORDED \
-        else cell(judge)
+        return f"`{judge}`, same model as the generator" + (" (Antigravity-tested)" if agy else "")
+    if isinstance(judge, str) and judge != NOT_RECORDED:
+        if agy:
+            gen_note = f" `{gen}`" if gen else ""
+            return f"`{judge}`, a different model from the generator{gen_note} (Antigravity-tested)"
+        return f"`{judge}`, a different model from the generator"
+    return cell(judge)
 
 
 def wlt(t):

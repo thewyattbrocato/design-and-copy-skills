@@ -232,6 +232,19 @@ class RunEvalTest(EnvCase):
         self.assertEqual(self.calls(), [])
         self.assertFalse((self.t.root / "evals/demo/results.json").exists())
 
+    def test_cross_provider_same_model_judge_is_refused_before_any_work(self):
+        self.write_tasks(make_tasks())
+        for model, judge in (("agy:opus-5.6-high", "claude:opus"), ("opus", "agy:opus-5.6-high")):
+            import contextlib
+            import io
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code, _ = self.run_main("--model", model, "--judge", judge)
+            self.assertEqual(code, 2, (model, judge))
+            self.assertIn("same model as the generator", err.getvalue())
+        self.assertEqual(self.calls(), [])
+        self.assertFalse((self.t.root / "evals/demo/results.json").exists())
+
     def test_same_model_judge_can_be_allowed_and_is_recorded(self):
         self.write_tasks(make_tasks())
         code, out = self.run_main("--judge", "claude:sonnet", "--allow-same-model-judge")
@@ -425,6 +438,62 @@ class ExtractHtmlTest(unittest.TestCase):
                  json.dumps({"type": "result", "result": "done"})]
         self.assertEqual(ek.parse_stream("\n".join(lines))[1]["files_read"], ["SKILL.md", "references/a.md"])
 
+    def test_parse_agy_stream_collects_final_response_and_skill_reads(self):
+        lines = [
+            json.dumps({"event": "init", "init": {"model": "gemini-flash-next"}}),
+            json.dumps({"event": "step_update", "step_update": {"step_index": 1, "step_type": "agent_response",
+                                                                 "state": "DONE", "text_delta": "I will read demo skill."}}),
+            json.dumps({"event": "step_update", "step_update": {"step_index": 2, "step_type": "tool", "state": "DONE",
+                                                                 "tool_name": "read_file",
+                                                                 "tool_info": {"parameters": {"Path": "/tmp/x/.agents/skills/demo/SKILL.md"}}}}),
+            json.dumps({"event": "step_update", "step_update": {"step_index": 3, "step_type": "tool", "state": "ERROR",
+                                                                 "tool_name": "read_file",
+                                                                 "tool_info": {"parameters": {"Path": "/home/u/.claude/skills/other/SKILL.md"}}}}),
+            json.dumps({"event": "step_update", "step_update": {"step_index": 4, "step_type": "tool", "state": "DONE",
+                                                                 "tool_name": "read_file",
+                                                                 "tool_info": {"parameters": {"Path": "/tmp/x/.agents/skills/demo/references/r.md"}}}}),
+            json.dumps({"event": "step_update", "step_update": {"step_index": 5, "step_type": "agent_response",
+                                                                 "state": "ACTIVE", "text_delta": "Final "}}),
+            json.dumps({"event": "step_update", "step_update": {"step_index": 5, "step_type": "agent_response",
+                                                                 "state": "DONE", "text_delta": "answer."}}),
+            json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": "I will read demo skill.Final answer."}}),
+        ]
+        answer, meta = ek.parse_agy_stream("\n".join(lines))
+        self.assertEqual(answer, "Final answer.")
+        self.assertEqual(meta["model_id"], "gemini-flash-next")
+        self.assertEqual(meta["skills_invoked"], ["demo"])
+        self.assertEqual(meta["files_read"], ["SKILL.md", "references/r.md"])
+
+    def test_agy_generate_installs_under_dot_agents_skills_with_deny_rules(self):
+        with TempRoot() as t:
+            t.write("copy-skills/drafty/SKILL.md", skill_md("drafty"))
+            t.write("copy-skills/drafty/references/a.md", "# A\n")
+            seen = {}
+
+            def fake(cmd, stdin_text=None, cwd=None, timeout=600, env=None):
+                class P:
+                    returncode, stderr, stdout = 0, "", ""
+                if cmd[:2] == ["git", "init"]:
+                    return P()
+                seen["cmd"] = cmd
+                seen["files"] = sorted(p.relative_to(cwd).as_posix() for p in Path(cwd, ".agents").rglob("*") if p.is_file())
+                P.stdout = json.dumps({"event": "init", "init": {"model": "gemini-flash-next"}}) + "\n" + \
+                           json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": "ok"}}) + "\n"
+                return P()
+
+            original = ek.run_cmd
+            ek.run_cmd = fake
+            self.addCleanup(setattr, ek, "run_cmd", original)
+            answer, meta = ek.agy_generate("Prompt", "drafty", t.root / "copy-skills/drafty", "installed",
+                                           "agy:gemini-flash-next", None, 60)
+            self.assertEqual(answer, "ok")
+            self.assertEqual(meta["model_id"], "gemini-flash-next")
+            self.assertEqual(seen["files"], [".agents/skills/drafty/SKILL.md", ".agents/skills/drafty/references/a.md"])
+            self.assertIn("--settings", seen["cmd"])
+            settings = json.loads(seen["cmd"][seen["cmd"].index("--settings") + 1])
+            self.assertIn("write_file(*)", settings["permissions"]["deny"])
+            self.assertIn("command(*)", settings["permissions"]["deny"])
+
 
 class JudgeSeparationTest(unittest.TestCase):
     def test_same_model_normalisation(self):
@@ -438,6 +507,21 @@ class JudgeSeparationTest(unittest.TestCase):
         self.assertFalse(same("claude:opus", "claude-sonnet-5-5"))
         self.assertFalse(same("grok:grok-4.7", "sonnet"))
         self.assertFalse(same("claude:opus", ""))
+        self.assertTrue(same("agy:gemini-flash-next", "agy:gemini-flash-next"))
+        self.assertTrue(same("agy:gemini-flash-next", "gemini-flash-next"))
+        self.assertTrue(same("agy:gemini-4-neon-high", "agy:gemini-4-neon-medium"))
+        self.assertFalse(same("agy:gpt-6.3-astra-medium", "agy:gemini-flash-next"))
+        self.assertFalse(same("agy:gpt-6.3-astra-medium", "gemini-flash-next"))
+        self.assertTrue(same("claude:opus", "agy:opus-5.6-high"))
+        self.assertTrue(same("agy:opus-5.6-high", "claude:opus"))
+        self.assertTrue(same("claude:opus", "opus-5.6-high"))
+        self.assertTrue(same("agy:opus-5.6-high", "opus"))
+        self.assertTrue(same("claude:opus-5.6-low", "agy:opus-5.6-high"))
+        self.assertTrue(same("claude:opus-5.6-max", "opus-5.6-xhigh"))
+        self.assertTrue(same("grok:grok-4.7", "agy:grok-4.7-high"))
+        self.assertFalse(same("claude:opus", "agy:gemini-flash-next"))
+        self.assertEqual(ek.default_judge("agy:gemini-flash-next"), "agy:gpt-6.3-astra-medium")
+        self.assertEqual(ek.default_judge("agy:gpt-6.3-astra-medium"), "agy:auto")
 
 
 class PrimaryModelTest(unittest.TestCase):

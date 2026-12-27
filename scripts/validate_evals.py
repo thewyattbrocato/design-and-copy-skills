@@ -348,12 +348,14 @@ def validate_secondary(sec, task_ids, n_samples):
 def judge_problems(summary):
     """Same-model judging is not acceptable evidence in a held-out results file."""
     judge = summary.get("judge")
-    model = summary.get("model_id") or summary.get("model")
     problems = []
     if summary.get("same_model_judge") is True:
         problems.append("results.json summary: same_model_judge is true; a held-out run needs a judge that is not the generator")
-    elif isinstance(judge, str) and isinstance(model, str) and evalkit.same_model_judge(judge, model):
-        problems.append(f"results.json summary: judge '{judge}' is the same model as the generator '{model}'")
+    elif isinstance(judge, str):
+        same = next((m for m in (summary.get("model_id"), summary.get("model"))
+                     if isinstance(m, str) and evalkit.same_model_judge(judge, m)), None)
+        if same is not None:
+            problems.append(f"results.json summary: judge '{judge}' is the same model as the generator '{same}'")
     if "judge" not in summary:
         problems.append("results.json summary: a held-out results file must record 'judge'")
     return problems

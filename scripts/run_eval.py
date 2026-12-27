@@ -270,8 +270,9 @@ def main(argv=None):
                                              "report it as a secondary row that never counts toward the gate")
     p.add_argument("--suite", choices=ek.SUITES,
                    help="dev (evals/<skill>/) or heldout (evals/<skill>/heldout/); default heldout when it exists")
-    p.add_argument("--judge", help="claude:<model> or grok:<model>; default claude:opus (claude:sonnet when the "
-                                   "generator is an opus model). Must differ from the generator model")
+    p.add_argument("--judge", help="claude:<model>, grok:<model> or agy:<model>; default claude:opus "
+                                   "(claude:sonnet when the generator is an opus model, or a different agy model when "
+                                   "the generator is agy:<model>). Must differ from the generator model")
     p.add_argument("--allow-same-model-judge", action="store_true",
                    help="let a generator model judge its own answers (recorded; not valid for held-out results)")
     p.add_argument("--mode", choices=["installed", "injected"], default="installed")

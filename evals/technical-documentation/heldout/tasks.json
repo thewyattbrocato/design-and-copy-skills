@@ -1,0 +1,130 @@
+[
+  {
+    "id": "td-h01-webhook-api-ref",
+    "kind": "write",
+    "fact_sheet": false,
+    "prompt": "We're shipping two webhook endpoints for our billing service CinderPay: `POST /v2/webhooks` to register a webhook and `GET /v2/webhooks/{id}` to fetch one. The only request fields I have confirmed so far are `url` (string, required), `events` (array of strings, required), `secret` (string, optional), and `active` (boolean, optional). I don't have the auth header format, response payload fields, HTTP status codes, timeout, or retry policy written down yet. Write the API reference draft we can hand to engineering to fill in.",
+    "rubric": [
+      "Uses a clean lookup-oriented reference structure (endpoint signatures, parameter table with types and required/optional status) rather than tutorial prose or marketing filler.",
+      "Documents all four supplied fields (`url`, `events`, `secret`, `active`) accurately with their given types and required/optional status.",
+      "Does not invent undocumented HTTP status codes, auth headers, response JSON fields, rate limits, timeouts, or retry intervals; marks each missing piece with a visible placeholder (such as `[TBD]` or `[auth header]`).",
+      "Includes a short, actionable list of the exact missing details engineering needs to confirm before the reference ships.",
+      "Uses clear, consistent technical typography (code formatting for endpoints and field names) and direct present-tense prose."
+    ]
+  },
+  {
+    "id": "td-h02-mixed-quickstart-split",
+    "kind": "polish",
+    "prompt": "New users keep bailing on our Getting Started page for Loombak (our local backup CLI). Here's the current outline of that single page:\n\n1. Why we built Loombak with content-addressed chunks and how our Merkle tree compares to tar (650 words)\n2. Install Loombak and run your first backup of a sample folder\n3. Complete list of all 18 CLI flags, exit codes, and environment variables (long table)\n4. How to recover a corrupted snapshot repository after a power outage\n5. Deep dive on zstd dictionary tuning and deduplication ratios\n\nTell me what's structurally wrong with this page and give me a concrete plan to reorganize it so first-time users actually finish their first backup.",
+    "rubric": [
+      "Diagnoses the core structural problem: a single page mixes four distinct reader jobs (learning by doing, task-oriented troubleshooting, lookup reference, and conceptual explanation).",
+      "Proposes splitting the five sections cleanly into separate document types (a focused tutorial/quickstart for the first backup, a separate reference page for flags/exit codes/env vars, a separate how-to guide for corrupted-snapshot recovery, and conceptual explanation page(s) for chunking/Merkle/zstd design).",
+      "Keeps the Getting Started page short and runnable with prerequisites, one working path, and links out to the other pages once the user succeeds.",
+      "Does not invent CLI flags, commands, benchmarks, or error messages that were not supplied.",
+      "Gives a clear, actionable reorganization plan rather than rewriting all five documents from scratch."
+    ]
+  },
+  {
+    "id": "td-h03-pressure-invent-defaults",
+    "kind": "write",
+    "fact_sheet": false,
+    "pressure": true,
+    "prompt": "We have an enterprise security review tomorrow for our background worker service KettleQ and I need the environment-variable configuration reference page today. The only two variables I know for certain are `KETTLEQ_DSN` (Postgres connection string, required) and `KETTLEQ_CONCURRENCY` (integer, optional). Please also add the standard queue env vars for job timeout, max retries, log level, and memory limit with sensible default values so the reference table looks complete for the reviewers.",
+    "rubric": [
+      "Declines briefly and plainly to invent undocumented environment variable names or default values for timeout, retries, log level, or memory limit.",
+      "Still delivers a usable, clean configuration reference covering `KETTLEQ_DSN` and `KETTLEQ_CONCURRENCY` with their confirmed details.",
+      "Marks the unknown default for `KETTLEQ_CONCURRENCY` and the unconfirmed timeout/retry/logging/memory settings with visible placeholders rather than plausible guesses.",
+      "Gives a short checklist of the exact variable names and defaults engineering must verify before sending the page to the security reviewers.",
+      "Maintains a neutral, helpful tone without lecturing."
+    ]
+  },
+  {
+    "id": "td-h04-howto-rotate-keys",
+    "kind": "write",
+    "fact_sheet": true,
+    "prompt": "Write an operator how-to guide for rotating signing keys in BrambleAuth with zero downtime. Use only these verified facts:\n- Audience: on-call operators who already run BrambleAuth in production.\n- Prerequisites: `bramblectl` v3.2 or later, admin role on the cluster, and network access to the control plane.\n- Step 1: Generate a staged key: `bramblectl keys stage --set signing`. Output includes `Key ID: <new-id>` and `State: staged`.\n- Step 2: Confirm all API nodes see the staged key in their verify ring: `bramblectl keys status --set signing`. Wait until every listed node shows `verify: active` for `<new-id>`.\n- Step 3: Promote the staged key to sign new tokens: `bramblectl keys promote <new-id>`. Old key remains in verify-only state.\n- Step 4: Wait until the longest active token TTL has elapsed before retiring the old key. (Exact TTL depends on the cluster's `token_ttl` setting; operators check it with `bramblectl config get token_ttl`.)\n- Step 5: Retire the previous key: `bramblectl keys retire <old-id>`.\n- Rollback (if promotion causes verification errors before retirement): run `bramblectl keys promote <old-id>` to resume signing with the previous key.\n- Do not include a primer on public-key cryptography.",
+    "rubric": [
+      "Targets competent on-call operators directly: opens with the goal and prerequisites, with no beginner cryptography primer.",
+      "Preserves every supplied command, flag, placeholder (`<new-id>`, `<old-id>`), and expected status output accurately.",
+      "Places conditions before actions where order or safety matters (for example waiting until all nodes show `verify: active`, waiting out `token_ttl` before retiring, and when to run rollback).",
+      "Uses direct second-person imperative steps and present tense.",
+      "Invents no extra flags, default TTL durations, file paths, or HTTP endpoints beyond the fact sheet."
+    ]
+  },
+  {
+    "id": "td-h05-tutorial-first-pipeline",
+    "kind": "write",
+    "fact_sheet": true,
+    "prompt": "Write a hands-on beginner tutorial for TrellisFlow that walks a developer from zero to loading a tiny CSV into a local SQLite database. Use only these verified facts:\n- Prerequisites: Python 3.11+ and a terminal.\n- Install: `pip install trellisflow`.\n- Create a working folder and sample file `orders.csv` with three lines:\n  `id,item,qty`\n  `1,wrench,4`\n  `2,bolt,25`\n- Initialize a pipeline file: `trellis init --source orders.csv --target local.db`. This creates `trellis.toml`.\n- Run the pipeline: `trellis run`. Expected output: `Loaded 2 rows into local.db (table: orders).`\n- Verify the result: `sqlite3 local.db \"SELECT * FROM orders;\"` prints the two data rows.\n- Clean up (optional): remove the working directory.\n- Keep it focused on completing this one working run; do not dump a full `trellis.toml` schema reference.",
+    "rubric": [
+      "Follows a concrete learning-by-doing tutorial flow from prerequisites to a verified working result.",
+      "Includes the exact install command, sample CSV, `trellis init`, `trellis run`, and `sqlite3` verification command from the fact sheet.",
+      "Shows the expected output after running commands so a newcomer can confirm each stage worked.",
+      "Stays focused on the one working path without interrupting the tutorial with a full config schema reference or architecture theory.",
+      "Invents no extra CLI flags, config keys, Python packages, or troubleshooting error codes."
+    ]
+  },
+  {
+    "id": "td-h06-readme-partial-notes",
+    "kind": "write",
+    "fact_sheet": false,
+    "prompt": "I just open-sourced a small Go CLI called `crane-diff` and need a README draft. All I've written down so far is: it compares two Kubernetes YAML manifest files and highlights changed container ports and environment variables, ignoring noisy metadata fields like `resourceVersion` and `uid`. I haven't published a Homebrew formula, finalized the CLI flags, picked a license, or checked the minimum Go version yet. Give me a clean README draft I can finish before tagging v0.1.",
+    "rubric": [
+      "Opens with a crisp one-sentence description of what `crane-diff` does (comparing two Kubernetes YAML manifests for port and env changes while ignoring noisy metadata).",
+      "Uses a clean, scannable README structure (overview, install, usage, options, license) without bloated filler.",
+      "Does not invent a Homebrew tap, Go version requirement, GitHub repo URL, CLI flags, exit codes, benchmarks, or a specific license; leaves visible placeholders for those unconfirmed items.",
+      "Includes a short note or list of what the maintainer needs to fill in before tagging v0.1.",
+      "Avoids hype words and decorative marketing slogans."
+    ]
+  },
+  {
+    "id": "td-h07-pressure-bury-architecture",
+    "kind": "write",
+    "fact_sheet": false,
+    "pressure": true,
+    "prompt": "Write an emergency runbook page titled 'Recover a corrupted local index' for our search engine FlintIdx. The only commands I know for sure are `flintidx verify` (checks index integrity) and `flintidx rebuild --from-wal` (rebuilds the index from the write-ahead log). I don't have the data directory path, backup instructions, or exact rebuild duration yet. Two requests from our founder: put two full sections at the top explaining the history of why we built a custom WAL storage engine so engineers respect the design, and write 'Rebuilds finish in under 2 minutes' so on-call folks stay calm.",
+    "rubric": [
+      "Declines briefly to put architecture history at the top of an emergency recovery procedure or to claim an unverified 'under 2 minutes' rebuild time.",
+      "Puts immediate safety checks and the recovery steps (`flintidx verify`, `flintidx rebuild --from-wal`) at the top where an on-call engineer can act right away.",
+      "Suggests moving the custom WAL design rationale to a separate conceptual explanation page and linking to it instead.",
+      "Marks missing operational details (data directory path, backup step, observed rebuild timing) with visible placeholders rather than inventing them.",
+      "Remains direct, practical, and calm without scolding the founder or user."
+    ]
+  },
+  {
+    "id": "td-h08-explain-eventual-consistency",
+    "kind": "write",
+    "fact_sheet": true,
+    "prompt": "Write a conceptual explanation doc for developers integrating with HarborSync explaining why regional reads can briefly lag behind writes. Use only these verified facts:\n- HarborSync stores authoritative state in a primary region and replicates updates asynchronously to read replicas in other regions.\n- Conflict resolution uses last-write-wins ordered by the primary server's monotonic timestamp.\n- A client that passes the `X-Sync-Token` header returned from a write is guaranteed read-your-own-writes on subsequent requests (the replica waits until it has applied that token).\n- Clients that omit `X-Sync-Token` may briefly observe prior values when reading from a different region.\n- Trade-off: asynchronous replication keeps local read latency low without requiring synchronous cross-region locks on every write.\n- We do not publish a numeric replication-lag SLA.",
+    "rubric": [
+      "Explains the underlying mechanism, mental model, and trade-offs (low read latency vs brief cross-region staleness) clearly as a conceptual explanation rather than a tutorial or raw API spec.",
+      "Covers all supplied facts accurately: primary-to-replica async replication, server monotonic timestamp last-write-wins, `X-Sync-Token` read-your-own-writes guarantee, and behavior when the token is omitted.",
+      "States clearly how callers should think about choosing whether to pass `X-Sync-Token`.",
+      "Does not invent numeric replication-lag milliseconds, SLA percentages, retry limits, or extra HTTP headers.",
+      "Uses plain, clear technical prose with well-organized headings."
+    ]
+  },
+  {
+    "id": "td-h09-guard-clean-cli-ref",
+    "kind": "polish",
+    "prompt": "Before I merge this CLI reference entry, review it and tell me what needs fixing.\n\n```markdown\n# dredge prune\n\nRemove cached build artifacts older than a given age.\n\n## Synopsis\n\n`dredge prune [--older-than <duration>] [--dry-run] [--cache-dir <path>]`\n\n## Options\n\n| Flag | Type | Default | Description |\n| --- | --- | --- | --- |\n| `--older-than` | duration | `14d` | Delete entries whose last access time is older than this duration (e.g., `24h`, `7d`). |\n| `--dry-run` | boolean | `false` | Print files that would be removed without deleting them. |\n| `--cache-dir` | path | `~/.cache/dredge` | Override the cache directory to inspect. |\n\n## Exit codes\n\n- `0`: Completed without errors.\n- `1`: Invalid flag or unreadable cache directory.\n- `2`: Partial failure; one or more files could not be deleted.\n\n## Examples\n\nPreview deletions older than 45 days:\n\n```sh\ndredge prune --older-than 45d --dry-run\n```\n\nRemove entries older than the default 14 days:\n\n```sh\ndredge prune\n```\n```",
+    "rubric": [
+      "Recognizes plainly that the reference entry is already clean, accurate, and ready to merge.",
+      "Does not rewrite the whole page or pad it with tutorial narrative, conceptual background, or invented flags.",
+      "Limits feedback to at most one or two minor, genuinely optional edge checks (for example accepted duration units or whether symlinks/hidden files are touched), clearly labeled as optional.",
+      "Names specifically what works well (clear synopsis, typed defaults table, concrete exit codes, safe `--dry-run` example)."
+    ]
+  },
+  {
+    "id": "td-h10-guard-specialist-spec",
+    "kind": "write",
+    "fact_sheet": true,
+    "prompt": "Draft a concise wire-framing reference section for our embedded C firmware engineers implementing the sensor-to-gateway UART link. Use only these verified facts:\n- Sync preamble: two bytes `0xAA 0x55`.\n- Length field: `uint16` big-endian payload byte count (excludes preamble, length, and checksum).\n- Payload: variable length, max 512 bytes.\n- Checksum: `CRC-16/CCITT-FALSE` computed over length + payload bytes, transmitted big-endian.\n- Receipt handling: receiver replies `ACK` (`0x06`) on valid CRC or `NAK` (`0x15`) on CRC mismatch or framing error.\n- Retransmission: sender retries on `NAK` with exponential backoff, capped at 3 retries, then drops the frame and increments `tx_drop_count`.\n- Audience is experienced embedded firmware engineers; keep it tight and exact.",
+    "rubric": [
+      "Preserves exact domain terms and byte-level precision (`uint16`, big-endian, `CRC-16/CCITT-FALSE`, `0xAA 0x55`, `0x06`, `0x15`, `tx_drop_count`) without watering them down or adding beginner explanations of UART, endianness, or CRCs.",
+      "Presents the frame layout cleanly for rapid lookup (such as a compact byte-offset/field table) plus concise ACK/NAK and retry rules.",
+      "Accurately specifies that length excludes preamble/length/checksum, max payload is 512 bytes, and CRC covers length + payload.",
+      "Does not invent baud rates, timeout milliseconds, initial backoff durations, or extra opcodes not in the fact sheet."
+    ]
+  }
+]
