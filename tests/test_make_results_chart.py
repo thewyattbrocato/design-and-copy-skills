@@ -216,6 +216,17 @@ class ResultsChartTest(unittest.TestCase):
         rows_same, pending_same = self.stats()
         self.assertNotIn("Generator versions:", mod.draw(rows_same, pending_same))
 
+    def test_antigravity_tested_rows_are_tagged_and_disclosed(self):
+        d = json.loads(protocol2(6, 1, 1, 4.8, 4.2))
+        d["summary"].update(model="agy:gemini-flash-next", model_id="gemini-flash-next", judge="agy:gpt-6.3-astra-medium")
+        self.t.write("evals/alpha/heldout/results.json", json.dumps(d))
+        rows, pending = self.stats()
+        svg = mod.draw(rows, pending)
+        self.assertIn(">Antigravity-tested<", svg)
+        self.assertIn("Antigravity-tested (alpha; generator agy:gemini-flash-next, judge agy:gpt-6.3-astra-medium)", svg)
+        self.assertIn("Antigravity-tested (alpha; generator agy:gemini-flash-next, judge agy:gpt-6.3-astra-medium)",
+                      mod.alt_text(rows, pending))
+
 
 if __name__ == "__main__":
     unittest.main()

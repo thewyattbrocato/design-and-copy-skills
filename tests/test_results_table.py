@@ -231,6 +231,17 @@ class ResultsTableTest(unittest.TestCase):
         self.assertTrue(text.endswith("Tail.\n"))
         self.assertEqual(mod.main(["--root", str(self.t.root), "--check"]), 0)
 
+    def test_antigravity_tested_skill_is_labeled_in_catalog_and_results(self):
+        self.t.write("copy-skills/omega/SKILL.md", skill_md("omega", "Use when drafting an omega. Not for alpha."))
+        self.t.write("evals/omega/heldout/results.json", results(
+            "agy:gpt-6.3-astra-medium", suite="heldout", model="agy:gemini-flash-next", model_id="gemini-flash-next"))
+        blocks = self.blocks()
+        self.assertIn("| [omega](copy-skills/omega/SKILL.md) *(Antigravity-tested)* | drafting an omega | alpha |",
+                      blocks["copy"])
+        omega = next(r for r in blocks["heldout"] if r.startswith("| omega"))
+        self.assertIn("`agy:gpt-6.3-astra-medium`, a different model from the generator `agy:gemini-flash-next` (Antigravity-tested)",
+                      omega)
+
     def test_missing_markers_is_an_error(self):
         self.t.write("README.md", "# No markers\n")
         self.assertEqual(mod.main(["--root", str(self.t.root)]), 2)

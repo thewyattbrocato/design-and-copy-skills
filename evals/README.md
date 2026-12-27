@@ -89,12 +89,16 @@ python3 scripts/run_eval.py <skill-name> [--suite dev|heldout] [--model sonnet] 
 - `--mode injected`: no skill folder; the SKILL.md body is appended to the system prompt for the WITH run.
 - `--suite dev|heldout`: which task set to run. Held-out when `evals/<skill>/heldout/tasks.json` exists, else dev.
   Answers, judgments and results stay inside the chosen suite's folder.
-- `--judge claude:<model>` or `--judge grok:<model>`. Generation uses `claude`; model names are whatever the CLI accepts.
-  The default is `claude:opus` (`claude:sonnet` when the generator is an opus model). The runner refuses to start,
+- `--judge claude:<model>`, `--judge grok:<model>` or `--judge agy:<model>`. Generation uses `claude` by default, or
+  the Antigravity CLI when `--model agy:<model>` is passed (which installs the skill under `.agents/skills/` and
+  restricts headless permissions to reading inside the temporary workspace). Model names are whatever the CLI accepts.
+  The default is `claude:opus` (`claude:sonnet` when the generator is an opus model, or a different `agy:` model when
+  the generator is `agy:<model>`). The runner refuses to start,
   exit code 2 and before any model call, when the judge is the generator's own model; `sonnet` and
-  `claude-sonnet-5-5` count as the same model. `--allow-same-model-judge` overrides that for experiments. The
+  `claude-sonnet-5-5` count as the same model, and effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`, `-max`) on
+  an `agy:` model count as the same model. `--allow-same-model-judge` overrides that for experiments. The
   result records `judge` and `same_model_judge`, and the validator rejects a held-out results file whose judge is
-  the generator.
+  the generator. Skills tested with `agy:` are labeled as Antigravity-tested in the README tables and results chart.
 - `--samples N`: answers per arm per task. Raising it on a finished run adds only the new samples. A WITH sample that
   did not load the skill (installed mode) is regenerated up to twice; the attempts are recorded in its meta file.
 - Re-running is cheap: finished answers (`runs/<task>/{with,without}.{md,html}`, and `.s<k>` for later samples) and
@@ -185,7 +189,7 @@ used by two skills, or when the summary is out of date. File formats are in [SCH
 
 ## Headless CLI usage
 
-The exact `claude` and `grok` command lines are built in `scripts/evalkit.py` (`CLAUDE_BASE`, `claude_generate`, the judge call); the comments there say why `--strict-mcp-config` is required and why both arms get the same tools. `--safe-mode` breaks JSON output and is never used. Tests never call a live model: see `tests/mock_eval_cmd.py`.
+The exact `claude`, `grok` and `agy` command lines are built in `scripts/evalkit.py` (`CLAUDE_BASE`, `claude_generate`, `agy_generate`, the judge call); the comments there say why `--strict-mcp-config` (for `claude`) and session deny rules (for `agy`) are required and why both arms get the same tools. `--safe-mode` breaks JSON output and is never used. Tests never call a live model: see `tests/mock_eval_cmd.py`.
 
 ## Honest limits
 

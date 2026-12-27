@@ -81,6 +81,7 @@ def stats(root):
                      "losses": tally["without_wins"], "ties": tally["ties"],
                      "tasks": tally["tasks_with_loaded_sample"], "suite": len(results.get("verdicts", [])),
                      "marginal": bool(rt.marginal_reasons(results)),
+                     "antigravity": rt.is_antigravity_tested(results),
                      "all_pairs": summary.get("protocol", 1) != 2, "judge": summary.get("judge"),
                      "model": summary.get("model"), "model_id": summary.get("model_id")})
     rows.sort(key=lambda r: (-r["diff"], r["name"]))
@@ -115,6 +116,18 @@ def generator_versions_note(rows):
         plain_parts = [f"{mid} ({len(names)} {'skill' if len(names) == 1 else 'skills'})" for mid, names in ordered]
         note = "Generator versions: " + "; ".join(plain_parts) + "."
     return note
+
+
+def antigravity_note(rows):
+    """Disclose Antigravity-tested skills, their generator and judge, and that cross-judge scores are not compared."""
+    agy = [r for r in rows if r.get("antigravity")]
+    if not agy:
+        return None
+    names = ", ".join(sorted(r["name"] for r in agy))
+    gens = ", ".join(sorted({str(r["model"]) for r in agy if r.get("model")}))
+    judges = ", ".join(sorted({str(r["judge"]) for r in agy if r.get("judge")}))
+    return (f"Antigravity-tested ({names}; generator {gens}, judge {judges}): "
+            "different runner and judge, not directly compared with Claude-tested scores.")
 
 
 def suite_label(rows):
@@ -156,6 +169,9 @@ def alt_text(rows, pending):
     gen_note = generator_versions_note(rows)
     if gen_note:
         parts.append(gen_note)
+    agy_note = antigravity_note(rows)
+    if agy_note:
+        parts.append(agy_note)
     if pending:
         parts.append(f"No held-out result yet: {', '.join(pending)}.")
     return " ".join(parts)
@@ -200,6 +216,9 @@ def draw(rows, pending):
     gen_note = generator_versions_note(rows)
     if gen_note:
         notes.append(gen_note)
+    agy_note = antigravity_note(rows)
+    if agy_note:
+        notes.append(agy_note)
     if pending:
         notes.append("No held-out result yet: " + ", ".join(pending) + ".")
     height = bottom + 28 + 22 * len(notes) + 12
@@ -234,7 +253,8 @@ def draw(rows, pending):
         left, width = (zero, max(end - zero, 2)) if gain else (min(end, zero - 2), max(zero - end, 2))
         style = ("hollow-" if r["marginal"] else "bar-") + ("gain" if gain else "loss")
         out.append(f'<rect class="{style}" x="{fmt(left)}" y="{fmt(mid - BAR_H / 2)}" width="{fmt(width)}" height="{BAR_H}" rx="2"/>')
-        tag = '<tspan class="tag" dx="6">marginal</tspan>' if r["marginal"] else ""
+        tags = [t for t, on in (("marginal", r["marginal"]), ("Antigravity-tested", r.get("antigravity"))) if on]
+        tag = f'<tspan class="tag" dx="6">{", ".join(tags)}</tspan>' if tags else ""
         mark = "†" if r["all_pairs"] else ""
         out.append(f'<text class="val" x="{fmt(max(end, zero) + 6)}" y="{fmt(mid + 4.5)}">{signed(r["diff"])}{mark}{tag}</text>')
         out.append(f'<text x="{WLT_X}" y="{fmt(mid + 4.5)}" text-anchor="end">{r["wins"]} / {r["losses"]} / {r["ties"]}</text>')

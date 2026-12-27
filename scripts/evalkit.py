@@ -1,6 +1,6 @@
 """Shared pieces for the eval runner and the example renderer.
 
-Generation and judging shell out to CLIs (`claude -p`, `grok -p`). Tests and CI replace them with
+Generation and judging shell out to CLIs (`claude -p`, `grok -p`, `agy -p`). Tests and CI replace them with
 stub executables through EVAL_GENERATOR_CMD, EVAL_JUDGE_CMD and EVAL_RENDER_CMD. A stub receives one
 JSON object on stdin and prints its answer on stdout.
 """
@@ -65,24 +65,47 @@ def resolve_suite(skill_evals_dir, suite=None):
     return "heldout" if (Path(skill_evals_dir) / "heldout" / "tasks.json").is_file() else "dev"
 
 
+EFFORT_SUFFIX = re.compile(r"-(?:low|medium|high|xhigh|max)$")
+AGY_SKILL_MARKERS = ("/.agents/skills/", "/.claude/skills/", "/.gemini/config/skills/",
+                     "/.gemini/antigravity-cli/builtin/skills/")
+
+
+def is_agy_model(model):
+    """True when a model spec targets the Antigravity CLI (`agy:<model>`)."""
+    return isinstance(model, str) and model.strip().lower().startswith("agy:")
+
+
+def agy_model_name(model):
+    _, _, name = (model or "").partition(":")
+    return name.strip()
+
+
 def same_model_judge(judge, generator):
     """True when the judge spec would be the generator's own model (or the same family).
 
-    Only a claude judge can be the claude generator. Compared case-insensitively after stripping
-    the `claude:` prefix; an empty judge model means `opus`; either name containing the other counts,
-    so the alias `sonnet` and the id `claude-sonnet-5-5` are the same model."""
+    Compared case-insensitively after stripping the provider prefix (`claude:` or `agy:`); for `claude:` an
+    empty judge model means `opus`; for `agy:` trailing effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`,
+    `-max`) are stripped so two effort tiers of one model count as the same model. Either name containing the
+    other counts, so the alias `sonnet` and the id `claude-sonnet-5-5` are the same model."""
     kind, _, jm = (judge or "").partition(":")
-    if kind.lower() != "claude":
+    kind = kind.lower()
+    if kind not in ("claude", "agy"):
         return False
-    j = (jm or "opus").strip().lower()
     g = (generator or "").strip().lower()
-    if g.startswith("claude:"):
-        g = g[len("claude:"):]
-    return bool(g) and (j == g or j in g or g in j)
+    if ":" in g:
+        g_kind, _, g = g.partition(":")
+        if g_kind != kind:
+            return False
+    j = (jm or ("opus" if kind == "claude" else "")).strip().lower()
+    if kind == "agy":
+        j, g = EFFORT_SUFFIX.sub("", j), EFFORT_SUFFIX.sub("", g)
+    return bool(j) and bool(g) and (j == g or j in g or g in j)
 
 
 def default_judge(generator):
-    """A judge that is not the generator: opus, or sonnet when the generator is an opus model."""
+    """A judge that is not the generator: opus, or sonnet when the generator is an opus model (for agy:, another agy model)."""
+    if is_agy_model(generator):
+        return "agy:auto" if "gpt" in (generator or "").lower() else "agy:gpt-6.3-astra-medium"
     return "claude:sonnet" if "opus" in (generator or "").lower() else "claude:opus"
 
 
@@ -196,6 +219,94 @@ def claude_generate(prompt, skill, skill_dir, mode, model, effort, timeout):
     return parse_stream(proc.stdout)
 
 
+def parse_agy_stream(stdout):
+    """Pull the final answer, resolved model, invoked skills and skill files read out of agy stream-json output.
+
+    Uses only the final non-empty agent_response step so pre-tool narration (for example naming a skill before
+    reading it) never leaks into the judged answer."""
+    answer, model_id, skills, files_read = "", None, [], []
+    steps, order = {}, []
+    for line in stdout.splitlines():
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        kind = ev.get("event")
+        if kind == "init":
+            model_id = (ev.get("init") or {}).get("model") or model_id
+        elif kind == "step_update":
+            su = ev.get("step_update") or {}
+            stype = su.get("step_type")
+            if stype == "agent_response" and su.get("text_delta"):
+                idx = su.get("step_index")
+                if idx not in steps:
+                    steps[idx] = []
+                    order.append(idx)
+                steps[idx].append(str(su["text_delta"]))
+            elif stype == "tool" and su.get("state") == "DONE" and su.get("tool_name") in ("read_file", "view_file"):
+                params = (su.get("tool_info") or {}).get("parameters") or {}
+                path = str(params.get("Path") or params.get("path") or params.get("AbsolutePath") or "").replace("\\", "/")
+                norm = "/" + path.lstrip("/")
+                for marker in AGY_SKILL_MARKERS:
+                    _, sep, rest = norm.partition(marker)
+                    if sep and "/" in rest:
+                        skill_name, rel = rest.split("/", 1)
+                        if skill_name and skill_name not in skills:
+                            skills.append(skill_name)
+                        if marker == "/.agents/skills/" and rel and rel not in files_read:
+                            files_read.append(rel)
+                        break
+        elif kind == "result":
+            res = ev.get("result") or {}
+            if res.get("status") != "SUCCESS" or res.get("error"):
+                raise EvalError(f"agy reported an error: {str(res.get('error') or res.get('status'))[:300]}")
+            answer = res.get("response") or ""
+    for idx in reversed(order):
+        text = "".join(steps[idx]).strip()
+        if text:
+            answer = text
+            break
+    return answer, {"cost_usd": None, "model_id": model_id, "skills_invoked": skills, "files_read": files_read}
+
+
+def agy_settings_json(tmp_dir):
+    """Session-only permission rules for headless agy runs: read inside tmp only; no writes, shell, MCP, web, or personal skills."""
+    real_tmp = os.path.realpath(tmp_dir)
+    home = os.path.expanduser("~")
+    deny = ["write_file(*)", "command(*)", "mcp(*)", "read_url(*)", "execute_url(*)", "download_url(*)",
+            f"read_file({home}/.claude/skills)", f"read_file({home}/.agents/skills)",
+            f"read_file({home}/.gemini/config/skills)"]
+    return json.dumps({"permissions": {"allow": [f"read_file({real_tmp})"], "deny": deny}})
+
+
+def agy_generate(prompt, skill, skill_dir, mode, model, effort, timeout):
+    """One headless Antigravity (`agy -p`) generation. skill is None for the WITHOUT arm."""
+    agy_model = agy_model_name(model)
+    text = prompt
+    if mode == "injected" and skill:
+        text = f"Follow these skill instructions for this task:\n\n{skill_body(skill_dir)}\n\n---\n\n{prompt}"
+    with tempfile.TemporaryDirectory(prefix="eval-gen-") as tmp:
+        # Make tmp its own git root so agy stops workspace discovery here.
+        run_cmd(["git", "init", "-q"], cwd=tmp, timeout=30)
+        if mode == "installed" and skill:
+            shutil.copytree(skill_dir, Path(tmp) / ".agents" / "skills" / skill)
+        cmd = ["agy", "-p", text, "--output-format", "stream-json", "--no-server",
+               "--settings", agy_settings_json(tmp), "--print-timeout", f"{timeout}s"]
+        if agy_model:
+            cmd += ["--model", agy_model]
+        if effort:
+            cmd += ["--effort", effort]
+        if mode == "injected":
+            cmd += ["--disable-slash-commands"]
+        proc = run_cmd(cmd, cwd=tmp, timeout=timeout)
+    if proc.returncode != 0:
+        raise EvalError(f"agy exited {proc.returncode}: {(proc.stderr or proc.stdout).strip()[:300]}")
+    answer, meta = parse_agy_stream(proc.stdout)
+    if not meta["model_id"] and agy_model:
+        meta["model_id"] = agy_model
+    return answer, meta
+
+
 def parse_stub_output(out, model):
     """A stub prints plain answer text, or a JSON object {"answer": ..., "skills_invoked": [...]} when it
     also needs to say which skills the generator used."""
@@ -223,6 +334,8 @@ def generate(prompt, kind, skill, skill_dir, with_skill, mode, model, effort=Non
                 "mode": mode, "model": model, "task_id": task_id, "sample": sample, "attempt": attempt}, timeout)
             if out is not None:
                 answer, meta = parse_stub_output(out, model)
+            elif is_agy_model(model):
+                answer, meta = agy_generate(full, skill if with_skill else None, skill_dir, mode, model, effort, timeout)
             else:
                 answer, meta = claude_generate(full, skill if with_skill else None, skill_dir, mode, model, effort, timeout)
             if not answer.strip():
@@ -248,13 +361,17 @@ def probe_skill(skill, skill_dir, mode, model, effort=None, timeout=300):
             "prompt": PROBE_PROMPT, "kind": "probe", "arm": "with" if with_skill else "without", "skill": skill,
             "mode": mode, "model": model, "task_id": "probe"}, timeout)
         if out is None:
-            out, _ = claude_generate(PROBE_PROMPT, skill if with_skill else None, skill_dir, mode, model, effort, timeout)
+            fn = agy_generate if is_agy_model(model) else claude_generate
+            out, _ = fn(PROBE_PROMPT, skill if with_skill else None, skill_dir, mode, model, effort, timeout)
         return skill_names(out)
     with_runs, without_runs = [ask(True), ask(True)], [ask(False), ask(False)]
     if not all(skill in r for r in with_runs):
         raise EvalError(f"probe: skill '{skill}' is not visible in the WITH run")
     if any(skill in r for r in without_runs):
         raise EvalError(f"probe: skill '{skill}' is visible in the WITHOUT run")
+    if is_agy_model(model):
+        return {"mode": mode, "skill_visible_with": True, "skill_absent_without": True, "reproducible": True,
+                "note": "agy has no --setting-sources project flag; personal skill reads are denied via --settings"}
     if with_runs[0] - {skill} != without_runs[0] or with_runs[1] - {skill} != without_runs[1]:
         raise EvalError("probe: the two arms differ by more than the skill under test")
     return {"mode": mode, "with": sorted(with_runs[0]), "without": sorted(without_runs[0]), "reproducible": True}
@@ -338,12 +455,18 @@ def call_judge(spec, prompt, image_files, timeout=600):
             cmd = ["grok", "-p", prompt, "--output-format", "plain", "--cwd", tmp]
             if model:
                 cmd += ["-m", model]
+        elif kind == "agy":
+            run_cmd(["git", "init", "-q"], cwd=tmp, timeout=30)
+            cmd = ["agy", "-p", prompt, "--output-format", "stream-json", "--no-server", "--disable-slash-commands",
+                   "--settings", agy_settings_json(tmp), "--print-timeout", f"{timeout}s"]
+            if model:
+                cmd += ["--model", model]
         else:
-            raise EvalError(f"unknown judge '{spec}' (use claude:<model> or grok:<model>)")
+            raise EvalError(f"unknown judge '{spec}' (use claude:<model>, grok:<model> or agy:<model>)")
         proc = run_cmd(cmd, cwd=tmp, timeout=timeout)
         if proc.returncode != 0:
-            raise EvalError(f"{kind} judge exited {proc.returncode}: {proc.stderr.strip()[:300]}")
-        return proc.stdout
+            raise EvalError(f"{kind} judge exited {proc.returncode}: {(proc.stderr or proc.stdout).strip()[:300]}")
+        return parse_agy_stream(proc.stdout)[0] if kind == "agy" else proc.stdout
 
 
 def judge_pass(spec, task, order, with_answer, without_answer, with_image=None, without_image=None, retries=2):

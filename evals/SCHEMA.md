@@ -78,7 +78,7 @@ A held-out suite for a copy skill (a skill under `copy-skills/`) must, under pro
 All optional, validated when present. Per verdict: `rubric_items` (`{with: [...], without: [...]}`, mean score per
 rubric item over both judge passes), `position_consistent` (both swapped passes agreed), `passes` (the two
 de-blinded judgments with `order`, `raw_verdict`, `winner`, `notes`) and `with_skill_invoked` (installed mode).
-In `summary`: `judge` (`claude:<model>` or `grok:<model>`), `same_model_judge` (true when the judge was the
+In `summary`: `judge` (`claude:<model>`, `grok:<model>` or `agy:<model>`), `same_model_judge` (true when the judge was the
 generator's own model), `suite` (`dev` or `heldout`, must match the folder), `mode` (`installed` or `injected`),
 `seed`, `model_id`, `superseded` (bool, dev only) with `superseded_note`, and `gate`:
 
