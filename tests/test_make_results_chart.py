@@ -246,6 +246,21 @@ class ResultsChartTest(unittest.TestCase):
             self.assertIn("beta (generator gemini-4-neon-medium, judge agy:gpt-6.2-sol-medium)", text)
             self.assertIn("not directly compared across judges", text)
 
+    def test_pre_upgrade_rows_are_tagged_and_disclosed(self):
+        self.t.write("evals/pre-upgrade-heldout.json", json.dumps({"skills": ["alpha", "beta"]}))
+        rows, pending = self.stats()
+        self.assertEqual({r["name"]: r["pre_upgrade"] for r in rows}, {"alpha": True, "beta": True, "gamma": False})
+        svg = mod.draw(rows, pending)
+        alt = mod.alt_text(rows, pending)
+        self.assertIn(">pre-upgrade<", svg)
+        self.assertIn(">marginal, pre-upgrade<", svg)
+        note_lines = re.findall(r'<text class="note"[^>]*>([^<]+)</text>', svg)
+        self.assertTrue(all(len(ln) <= 128 for ln in note_lines), note_lines)
+        for text in (" ".join(note_lines), alt):
+            self.assertIn("Pre-upgrade (2 skills: alpha, beta):", text)
+            self.assertIn("pre-upgrade Claude version (not rerun)", text)
+            self.assertIn("unconfirmed on Claude", text)
+
     def test_generator_versions_note_strips_runner_prefix(self):
         d1 = json.loads(protocol2(6, 1, 1, 4.9, 3.9))
         d1["summary"].update(model="agy:gemini-flash-next", model_id="agy:gemini-flash-next", judge="agy:gpt-6.3-astra-medium")
