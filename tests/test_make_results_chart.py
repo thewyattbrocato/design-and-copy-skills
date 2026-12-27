@@ -229,6 +229,23 @@ class ResultsChartTest(unittest.TestCase):
         note_lines = re.findall(r'<text class="note"[^>]*>([^<]+)</text>', svg)
         self.assertTrue(all(len(ln) <= 128 for ln in note_lines), note_lines)
 
+    def test_multiple_antigravity_pairs_are_grouped_with_their_own_generator_and_judge(self):
+        d1 = json.loads(protocol2(6, 1, 1, 4.9, 3.9))
+        d1["summary"].update(model="agy:gemini-flash-next", model_id="agy:gemini-flash-next", judge="agy:gpt-6.3-astra-medium")
+        d2 = json.loads(protocol2(6, 1, 1, 4.7, 4.2))
+        d2["summary"].update(model="gemini-4-neon-medium", model_id="gemini-4-neon-medium", judge="agy:gpt-6.2-sol-medium")
+        self.t.write("evals/alpha/heldout/results.json", json.dumps(d1))
+        self.t.write("evals/beta/heldout/results.json", json.dumps(d2))
+        rows, pending = self.stats()
+        svg = mod.draw(rows, pending)
+        alt = mod.alt_text(rows, pending)
+        note_lines = re.findall(r'<text class="note"[^>]*>([^<]+)</text>', svg)
+        self.assertTrue(all(len(ln) <= 128 for ln in note_lines), note_lines)
+        for text in (" ".join(note_lines), alt):
+            self.assertIn("alpha (generator agy:gemini-flash-next, judge agy:gpt-6.3-astra-medium)", text)
+            self.assertIn("beta (generator gemini-4-neon-medium, judge agy:gpt-6.2-sol-medium)", text)
+            self.assertIn("not directly compared across judges", text)
+
 
 if __name__ == "__main__":
     unittest.main()
