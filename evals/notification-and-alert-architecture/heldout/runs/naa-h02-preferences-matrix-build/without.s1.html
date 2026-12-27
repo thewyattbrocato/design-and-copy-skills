@@ -1,0 +1,2674 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notification settings — Bramble Docs</title>
+  <style>
+    :root {
+      color-scheme: light;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+
+      /* Paper & ink palette */
+      --bg-canvas: #F8F7F3;
+      --bg-sidebar: #F2F0EA;
+      --bg-surface: #FFFFFF;
+      --bg-surface-sub: #FAF9F5;
+      --bg-row-hover: #FCFCFA;
+      --bg-notice: #F1EFE9;
+      --bg-pill-neutral: #E4E1D8;
+
+      --border-subtle: #E3E0D7;
+      --border-strong: #C9C5B9;
+      --border-notice: #D7D3C7;
+
+      --ink-primary: #1A1D19;
+      --ink-secondary: #4D524A;
+      --ink-muted: #5C6158;
+      --ink-locked: #343A34;
+
+      /* Bramble forest green accent */
+      --accent: #25523E;
+      --accent-hover: #1B3E2E;
+      --accent-soft: #EBF2EE;
+      --accent-border: #C0D4C8;
+      --quiet-hatch-a: #D7E2DC;
+      --quiet-hatch-b: #E6EFEA;
+      --quiet-stroke: #8EA89A;
+
+      --switch-off: #777B72;
+      --switch-off-hover: #5E625A;
+
+      --warn-ink: #8A3A20;
+      --warn-bg: #FAF0EC;
+      --warn-border: #E5C1B5;
+
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --radius-pill: 999px;
+
+      --shadow-card: 0 1px 2px rgba(26, 29, 25, 0.04);
+      --shadow-thumb: 0 1px 2px rgba(26, 29, 25, 0.24);
+      --shadow-toast: 0 8px 24px rgba(26, 29, 25, 0.14), 0 1px 3px rgba(26, 29, 25, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* App shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Left settings rail */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-subtle);
+      padding: 20px 14px 16px;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-name strong {
+      font-family: var(--font-serif);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-name span {
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 2px;
+    }
+
+    .mobile-avatar {
+      display: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 2px 18px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--ink-muted);
+      transition: color 140ms ease, background-color 140ms ease;
+    }
+
+    .sidebar-back:hover {
+      color: var(--ink-primary);
+      background: rgba(26, 29, 25, 0.04);
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-group-label {
+      padding: 0 10px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      text-align: left;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .nav-item:hover {
+      background: rgba(26, 29, 25, 0.045);
+      color: var(--ink-primary);
+    }
+
+    .nav-item[aria-current="page"] {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(26, 29, 25, 0.06);
+      font-weight: 600;
+    }
+
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 8px 2px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-org {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main content column */
+    .main {
+      min-width: 0;
+    }
+
+    .content-inner {
+      max-width: 816px;
+      margin: 0 auto;
+      padding: 36px 40px 72px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .breadcrumb-sep {
+      color: var(--border-strong);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      max-width: 52ch;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pill-neutral);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .save-status.is-saved {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+      background: #FCFCFA;
+    }
+
+    .btn-ghost:disabled {
+      opacity: 0.48;
+      cursor: default;
+    }
+
+    .btn-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-color: var(--accent-border);
+      text-underline-offset: 2px;
+      transition: text-decoration-color 140ms ease, color 140ms ease;
+    }
+
+    .btn-link:hover {
+      color: var(--accent-hover);
+      text-decoration-color: currentColor;
+    }
+
+    /* Sections & Cards */
+    .prefs-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .card-desc {
+      margin: 3px 0 0;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    .channels-summary {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    /* Matrix table */
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .matrix-table col.col-activity {
+      width: auto;
+    }
+
+    .matrix-table col.col-channel {
+      width: 112px;
+    }
+
+    .matrix-table thead th {
+      padding: 12px 10px 11px;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      text-align: center;
+      background: var(--bg-surface-sub);
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: bottom;
+    }
+
+    .matrix-table thead th:first-child {
+      text-align: left;
+      padding-left: 24px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .matrix-table thead th:last-child {
+      padding-right: 18px;
+    }
+
+    .ch-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ch-head-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ch-head-label .icon {
+      width: 14px;
+      height: 14px;
+      color: var(--ink-muted);
+    }
+
+    .ch-head-count {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matrix-table tbody tr {
+      transition: background-color 120ms ease;
+    }
+
+    .matrix-table tbody tr:hover {
+      background: var(--bg-row-hover);
+    }
+
+    .matrix-table tbody tr:not(:last-child) th,
+    .matrix-table tbody tr:not(:last-child) td {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .matrix-table tbody th[scope="row"] {
+      text-align: left;
+      font-weight: 400;
+      padding: 16px 16px 16px 24px;
+      vertical-align: middle;
+    }
+
+    .cat-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      line-height: 1.35;
+    }
+
+    .cat-desc {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .matrix-table tbody td {
+      text-align: center;
+      padding: 12px 10px;
+      vertical-align: middle;
+    }
+
+    .matrix-table tbody td:last-child {
+      padding-right: 18px;
+    }
+
+    /* Accessible toggle switch */
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 32px;
+      cursor: pointer;
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .switch-track {
+      position: relative;
+      display: block;
+      width: 38px;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      background: var(--switch-off);
+      transition: background-color 150ms ease;
+      pointer-events: none;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: var(--shadow-thumb);
+      transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .switch input:checked + .switch-track {
+      background: var(--accent);
+    }
+
+    .switch input:checked + .switch-track::after {
+      transform: translateX(16px);
+    }
+
+    .switch:hover input:not(:disabled):not(:checked) + .switch-track {
+      background: var(--switch-off-hover);
+    }
+
+    .switch:hover input:not(:disabled):checked + .switch-track {
+      background: var(--accent-hover);
+    }
+
+    .switch input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .switch input:disabled {
+      cursor: not-allowed;
+    }
+
+    .switch input:disabled + .switch-track {
+      opacity: 0.45;
+    }
+
+    /* Digest schedule footer inside channels card */
+    .digest-bar {
+      padding: 15px 24px;
+      background: var(--bg-surface-sub);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      transition: opacity 160ms ease;
+    }
+
+    .digest-bar.is-inactive {
+      opacity: 0.65;
+    }
+
+    .digest-copy {
+      min-width: 0;
+    }
+
+    .digest-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .digest-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    .digest-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .digest-quiet-hint {
+      width: 100%;
+      display: none;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 11px;
+      margin-top: 2px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .digest-quiet-hint.is-visible {
+      display: flex;
+    }
+
+    .digest-quiet-hint .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* Form controls */
+    .field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .field-label-row .field-label {
+      margin-bottom: 0;
+    }
+
+    .control {
+      height: 36px;
+      padding: 0 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .control:hover:not(:disabled) {
+      border-color: #9A968A;
+    }
+
+    .control:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 82, 62, 0.14);
+    }
+
+    .control:disabled {
+      background: var(--bg-surface-sub);
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+
+    select.control {
+      padding-right: 30px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%235C6158' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+    }
+
+    select.control-compact {
+      height: 34px;
+      font-size: 13px;
+    }
+
+    /* Quiet hours card */
+    .master-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .master-toggle-state {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      min-width: 24px;
+      text-align: right;
+    }
+
+    .master-toggle-state.is-on {
+      color: var(--accent);
+    }
+
+    .quiet-fieldset {
+      border: 0;
+      margin: 0;
+      padding: 20px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transition: opacity 180ms ease;
+    }
+
+    .quiet-fieldset:disabled {
+      opacity: 0.5;
+    }
+
+    .quiet-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .time-range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-range-row .control {
+      flex: 1;
+      min-width: 112px;
+    }
+
+    .range-sep {
+      font-size: 13px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .field-hint {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tz-select {
+      width: 100%;
+    }
+
+    .span-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .days-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .day-btn {
+      width: 36px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease;
+    }
+
+    .day-btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      color: var(--ink-primary);
+    }
+
+    .day-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .day-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .days-summary {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 24-hour quiet window timeline */
+    .timeline-wrap {
+      padding: 14px 16px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-sub);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .timeline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .timeline-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .legend-swatch {
+      width: 11px;
+      height: 8px;
+      border-radius: 2px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+    }
+
+    .legend-swatch.is-quiet {
+      border-color: var(--quiet-stroke);
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--quiet-hatch-a),
+        var(--quiet-hatch-a) 3px,
+        var(--quiet-hatch-b) 3px,
+        var(--quiet-hatch-b) 6px
+      );
+    }
+
+    .timeline-track-shell {
+      position: relative;
+      padding: 6px 0 4px;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .timeline-tick-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(26, 29, 25, 0.07);
+      pointer-events: none;
+    }
+
+    .quiet-fill {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--quiet-hatch-a),
+        var(--quiet-hatch-a) 4px,
+        var(--quiet-hatch-b) 4px,
+        var(--quiet-hatch-b) 8px
+      );
+      border-left: 1px solid var(--quiet-stroke);
+      border-right: 1px solid var(--quiet-stroke);
+    }
+
+    .quiet-fill.edge-left {
+      border-left: 0;
+    }
+
+    .quiet-fill.edge-right {
+      border-right: 0;
+    }
+
+    .now-marker {
+      position: absolute;
+      top: 1px;
+      bottom: -1px;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--ink-primary);
+      border-radius: 1px;
+      pointer-events: none;
+    }
+
+    .now-marker::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: var(--ink-primary);
+    }
+
+    .timeline-axis {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quiet-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-pill-neutral);
+      color: var(--ink-secondary);
+    }
+
+    .quiet-status-badge.is-quiet {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .inline-warning {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .inline-warning.is-visible {
+      display: flex;
+    }
+
+    .inline-warning .icon {
+      margin-top: 2px;
+    }
+
+    /* Separated mandatory notice */
+    .mandatory-divider {
+      margin: 34px 0 0;
+      padding-top: 26px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .mandatory-eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 10px;
+    }
+
+    .mandatory-notice {
+      background: var(--bg-notice);
+      border: 1px solid var(--border-notice);
+      border-left: 3px solid #495048;
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+    }
+
+    .mandatory-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .mandatory-title-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mandatory-title-row .icon {
+      color: var(--ink-locked);
+    }
+
+    .mandatory-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .always-on-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: #E2DFD6;
+      color: var(--ink-locked);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .always-on-badge .icon {
+      width: 12px;
+      height: 12px;
+    }
+
+    .mandatory-intro {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+    }
+
+    .mandatory-grid {
+      list-style: none;
+      margin: 0;
+      padding: 14px 0 0;
+      border-top: 1px solid var(--border-notice);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .mandatory-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .mandatory-item .icon {
+      margin-top: 2px;
+      color: var(--ink-secondary);
+    }
+
+    .mandatory-item-title {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .mandatory-item-desc {
+      display: block;
+      margin-top: 2px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .mandatory-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-notice);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .mandatory-email {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: min(400px, calc(100vw - 32px));
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--ink-primary);
+      color: #F8F7F3;
+      font-size: 13px;
+      line-height: 1.35;
+      box-shadow: var(--shadow-toast);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo {
+      color: #B4D7C3;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .toast-undo:hover {
+      color: #FFFFFF;
+      text-decoration: underline;
+    }
+
+    .toast-close {
+      color: #C3C5BE;
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .toast-close:hover {
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Responsive: tablet & narrow desktop */
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-subtle);
+        padding: 12px 20px 0;
+      }
+
+      .sidebar-top {
+        padding: 0;
+        margin-bottom: 10px;
+      }
+
+      .mobile-avatar {
+        display: inline-flex;
+      }
+
+      .sidebar-back,
+      .sidebar-user,
+      .nav-group-label {
+        display: none;
+      }
+
+      .sidebar-nav {
+        flex-direction: row;
+        gap: 2px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 0;
+      }
+
+      .sidebar-nav::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-group {
+        flex-direction: row;
+        gap: 2px;
+      }
+
+      .nav-item {
+        width: auto;
+        white-space: nowrap;
+        padding: 8px 10px 10px;
+        border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+        border-bottom: 2px solid transparent;
+        font-size: 13px;
+      }
+
+      .nav-item[aria-current="page"] {
+        background: transparent;
+        box-shadow: none;
+        border-bottom-color: var(--accent);
+      }
+
+      .content-inner {
+        padding: 28px 24px 64px;
+      }
+    }
+
+    /* Responsive: phone */
+    @media (max-width: 640px) {
+      .sidebar {
+        padding: 12px 16px 0;
+      }
+
+      .content-inner {
+        padding: 22px 16px 56px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .page-title {
+        font-size: 23px;
+      }
+
+      .card-header {
+        padding: 16px 16px 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .channels-summary {
+        padding-top: 0;
+      }
+
+      .matrix-table,
+      .matrix-table tbody,
+      .matrix-table tr,
+      .matrix-table th,
+      .matrix-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .matrix-table colgroup {
+        display: none;
+      }
+
+      .matrix-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+
+      .matrix-table tbody tr {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .matrix-table tbody tr:last-child {
+        border-bottom: 0;
+      }
+
+      .matrix-table tbody tr:not(:last-child) th,
+      .matrix-table tbody tr:not(:last-child) td {
+        border-bottom: 0;
+      }
+
+      .matrix-table tbody th[scope="row"] {
+        padding: 0 0 10px;
+      }
+
+      .matrix-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 0;
+        text-align: left;
+      }
+
+      .matrix-table tbody td:last-child {
+        padding-right: 0;
+      }
+
+      .matrix-table tbody td::before {
+        content: attr(data-channel);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-secondary);
+      }
+
+      .digest-bar {
+        padding: 14px 16px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .digest-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .digest-controls .control {
+        width: 100%;
+      }
+
+      .quiet-fieldset {
+        padding: 16px;
+      }
+
+      .quiet-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .day-buttons {
+        width: 100%;
+        gap: 5px;
+      }
+
+      .day-btn {
+        flex: 1;
+        width: auto;
+        min-width: 34px;
+      }
+
+      .mandatory-notice {
+        padding: 16px;
+      }
+
+      .mandatory-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        max-width: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Settings navigation">
+      <div class="sidebar-top">
+        <a href="#notifications" class="brand" data-preview-link="Documents">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 16c0-6 4.5-10.5 10.5-11.5C14.5 10.5 10 15 5 16Z"></path>
+              <path d="M5 16l6.2-6.2"></path>
+              <circle cx="14.5" cy="14" r="1.4" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </span>
+          <span class="brand-name"><strong>Bramble</strong><span>Docs</span></span>
+        </a>
+        <span class="mobile-avatar" aria-hidden="true">ML</span>
+      </div>
+
+      <button type="button" class="sidebar-back" data-preview-link="Back to documents">
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M10 3.5L5.5 8 10 12.5"></path>
+        </svg>
+        Back to documents
+      </button>
+
+      <nav class="sidebar-nav" aria-label="Account and workspace settings">
+        <div class="nav-group">
+          <span class="nav-group-label">Personal</span>
+          <button type="button" class="nav-item" data-preview-link="Profile settings">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="5.5" r="2.6"></circle>
+              <path d="M3.2 13.2c.6-2.4 2.5-3.7 4.8-3.7s4.2 1.3 4.8 3.7"></path>
+            </svg>
+            Profile
+          </button>
+          <button type="button" class="nav-item" aria-current="page">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M8 2.2a3.8 3.8 0 0 0-3.8 3.8v2.2c0 .9-.4 1.8-1 2.4l-.7.7h11l-.7-.7c-.6-.6-1-1.5-1-2.4V6A3.8 3.8 0 0 0 8 2.2Z"></path>
+              <path d="M6.5 13a1.6 1.6 0 0 0 3 0"></path>
+            </svg>
+            Notifications
+          </button>
+          <button type="button" class="nav-item" data-preview-link="Appearance settings">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="5.5"></circle>
+              <path d="M8 2.5v11"></path>
+            </svg>
+            Appearance
+          </button>
+          <button type="button" class="nav-item" data-preview-link="Keyboard shortcuts">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="1.8" y="3.8" width="12.4" height="8.4" rx="1.6"></rect>
+              <path d="M4.6 6.8h.1M7 6.8h.1M9.4 6.8h.1M11.6 6.8h.1M5.2 9.4h5.6"></path>
+            </svg>
+            Shortcuts
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <span class="nav-group-label">Workspace</span>
+          <button type="button" class="nav-item" data-preview-link="Members">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="6.2" cy="5.8" r="2.2"></circle>
+              <path d="M2.2 13c.5-2 2-3.2 4-3.2s3.5 1.2 4 3.2"></path>
+              <path d="M10.8 4.4a2 2 0 0 1 0 3.6M11.8 9.9c1.2.4 2.1 1.4 2.4 3.1"></path>
+            </svg>
+            Members
+          </button>
+          <button type="button" class="nav-item" data-preview-link="Review workflow">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 4.5h10M3 8h6.5M3 11.5h4.5"></path>
+              <path d="M10.2 10.6l1.3 1.3 2.5-2.6"></path>
+            </svg>
+            Review rules
+          </button>
+          <button type="button" class="nav-item" data-preview-link="Billing settings">
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2" y="3.5" width="12" height="9" rx="1.6"></rect>
+              <path d="M2 6.6h12M4.8 9.8h2.6"></path>
+            </svg>
+            Billing
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-user">
+        <span class="avatar" aria-hidden="true">ML</span>
+        <div class="user-meta">
+          <div class="user-name">Maya Lin</div>
+          <div class="user-org">Northfield Press</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main" id="notifications">
+      <div class="content-inner">
+        <div class="breadcrumb" aria-label="Breadcrumb">
+          <span>Settings</span>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <span>Notifications</span>
+        </div>
+
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Notifications</h1>
+            <p class="page-subtitle">Choose how Bramble Docs reaches you for writing and review activity. Low-noise defaults are turned on to limit interruptions.</p>
+          </div>
+          <div class="header-actions">
+            <span class="save-status" id="save-status" role="status" aria-live="polite">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="save-status-text">Low-noise defaults</span>
+            </span>
+            <button type="button" class="btn-ghost" id="reset-btn" disabled>Restore defaults</button>
+          </div>
+        </header>
+
+        <form id="prefs-form" class="prefs-stack" novalidate>
+          <!-- Delivery Channels Matrix -->
+          <section class="card" aria-labelledby="channels-heading">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="channels-heading">Activity &amp; delivery channels</h2>
+                <p class="card-desc">Changes apply immediately across web, desktop, and mobile apps.</p>
+              </div>
+              <span class="channels-summary" id="channels-summary">3 in-app · 1 mobile push · 2 email digest</span>
+            </div>
+
+            <table class="matrix-table" aria-describedby="channels-heading">
+              <colgroup>
+                <col class="col-activity">
+                <col class="col-channel">
+                <col class="col-channel">
+                <col class="col-channel">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Activity</th>
+                  <th scope="col">
+                    <span class="ch-head">
+                      <span class="ch-head-label">
+                        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M8 2.2a3.8 3.8 0 0 0-3.8 3.8v2.2c0 .9-.4 1.8-1 2.4l-.7.7h11l-.7-.7c-.6-.6-1-1.5-1-2.4V6A3.8 3.8 0 0 0 8 2.2Z"></path>
+                          <path d="M6.5 13a1.6 1.6 0 0 0 3 0"></path>
+                        </svg>
+                        In-app
+                      </span>
+                      <span class="ch-head-count" id="col-count-inApp">3 of 4 on</span>
+                    </span>
+                  </th>
+                  <th scope="col">
+                    <span class="ch-head">
+                      <span class="ch-head-label">
+                        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                          <rect x="4.5" y="1.8" width="7" height="12.4" rx="1.6"></rect>
+                          <path d="M7.4 11.8h1.2"></path>
+                        </svg>
+                        Mobile push
+                      </span>
+                      <span class="ch-head-count" id="col-count-push">1 of 4 on</span>
+                    </span>
+                  </th>
+                  <th scope="col">
+                    <span class="ch-head">
+                      <span class="ch-head-label">
+                        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                          <rect x="2" y="3.5" width="12" height="9" rx="1.5"></rect>
+                          <path d="M2.5 4.4 8 8.6l5.5-4.2"></path>
+                        </svg>
+                        Email digest
+                      </span>
+                      <span class="ch-head-count" id="col-count-email">2 of 4 on</span>
+                    </span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    <span class="cat-name">Direct mentions &amp; review requests</span>
+                    <span class="cat-desc">@mentions, assigned review threads, and approval requests</span>
+                  </th>
+                  <td data-channel="In-app">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="mentions" data-ch="inApp" aria-label="Direct mentions and review requests via In-app" checked>
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                  <td data-channel="Mobile push">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="mentions" data-ch="push" aria-label="Direct mentions and review requests via Mobile push" checked>
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                  <td data-channel="Email digest">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="mentions" data-ch="email" aria-label="Direct mentions and review requests via Email digest" checked>
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr>
+                  <th scope="row">
+                    <span class="cat-name">Comments on docs you follow</span>
+                    <span class="cat-desc">New replies, resolved threads, and suggestions on watched documents</span>
+                  </th>
+                  <td data-channel="In-app">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="comments" data-ch="inApp" aria-label="Comments on docs you follow via In-app" checked>
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                  <td data-channel="Mobile push">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="comments" data-ch="push" aria-label="Comments on docs you follow via Mobile push">
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                  <td data-channel="Email digest">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="comments" data-ch="email" aria-label="Comments on docs you follow via Email digest" checked>
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr>
+                  <th scope="row">
+                    <span class="cat-name">Exports &amp; background jobs</span>
+                    <span class="cat-desc">PDF, DOCX, and Markdown exports, bulk imports, and archive tasks</span>
+                  </th>
+                  <td data-channel="In-app">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="exports" data-ch="inApp" aria-label="Exports and background jobs via In-app" checked>
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                  <td data-channel="Mobile push">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="exports" data-ch="push" aria-label="Exports and background jobs via Mobile push">
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                  <td data-channel="Email digest">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="exports" data-ch="email" aria-label="Exports and background jobs via Email digest">
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr>
+                  <th scope="row">
+                    <span class="cat-name">Product updates</span>
+                    <span class="cat-desc">Release notes, new editing features, and occasional tips from Bramble</span>
+                  </th>
+                  <td data-channel="In-app">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="updates" data-ch="inApp" aria-label="Product updates via In-app">
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                  <td data-channel="Mobile push">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="updates" data-ch="push" aria-label="Product updates via Mobile push">
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                  <td data-channel="Email digest">
+                    <label class="switch">
+                      <input type="checkbox" role="switch" data-cat="updates" data-ch="email" aria-label="Product updates via Email digest">
+                      <span class="switch-track" aria-hidden="true"></span>
+                    </label>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="digest-bar" id="digest-bar">
+              <div class="digest-copy">
+                <div class="digest-title">Email digest schedule</div>
+                <div class="digest-note" id="digest-note">Groups email updates into one summary — weekdays at 9:00 AM.</div>
+              </div>
+              <div class="digest-controls">
+                <select id="digest-freq" class="control control-compact" aria-label="Email digest frequency">
+                  <option value="daily">Daily</option>
+                  <option value="weekdays" selected>Weekdays</option>
+                  <option value="weekly">Weekly (Mon)</option>
+                </select>
+                <select id="digest-time" class="control control-compact" aria-label="Email digest delivery time">
+                  <option value="07:00">7:00 AM</option>
+                  <option value="08:00">8:00 AM</option>
+                  <option value="09:00" selected>9:00 AM</option>
+                  <option value="12:00">12:00 PM</option>
+                  <option value="17:00">5:00 PM</option>
+                  <option value="18:00">6:00 PM</option>
+                </select>
+              </div>
+              <div class="digest-quiet-hint" id="digest-quiet-hint" role="note">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6"></circle>
+                  <path d="M8 7.2v3.6M8 5.2h.01"></path>
+                </svg>
+                <span id="digest-quiet-hint-text"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quiet Hours Schedule -->
+          <section class="card" aria-labelledby="quiet-heading">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="quiet-heading">Quiet hours</h2>
+                <p class="card-desc">Pause mobile push and silence in-app sounds. Items wait quietly in your inbox until morning.</p>
+              </div>
+              <div class="master-toggle">
+                <span class="master-toggle-state is-on" id="quiet-toggle-label" aria-hidden="true">On</span>
+                <label class="switch">
+                  <input type="checkbox" role="switch" id="quiet-enabled" aria-label="Enable quiet hours" checked>
+                  <span class="switch-track" aria-hidden="true"></span>
+                </label>
+              </div>
+            </div>
+
+            <fieldset class="quiet-fieldset" id="quiet-fieldset">
+              <legend class="sr-only">Quiet hours schedule</legend>
+
+              <div class="quiet-grid">
+                <div>
+                  <span class="field-label" id="range-label">Time range</span>
+                  <div class="time-range-row" role="group" aria-labelledby="range-label">
+                    <input type="time" id="quiet-start" class="control" value="22:00" aria-label="Quiet hours start time">
+                    <span class="range-sep">to</span>
+                    <input type="time" id="quiet-end" class="control" value="08:00" aria-label="Quiet hours end time">
+                  </div>
+                  <div class="field-hint">
+                    <span class="span-pill" id="quiet-duration">10 hr · Overnight</span>
+                    <span id="quiet-range-readout">10:00 PM – 8:00 AM next day</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="field-label-row">
+                    <label class="field-label" for="quiet-tz">Timezone</label>
+                    <button type="button" class="btn-link" id="tz-detect-btn" hidden>Use local zone</button>
+                  </div>
+                  <select id="quiet-tz" class="control tz-select">
+                    <optgroup label="Americas">
+                      <option value="America/Los_Angeles">Pacific Time (Los Angeles)</option>
+                      <option value="America/Denver">Mountain Time (Denver)</option>
+                      <option value="America/Chicago">Central Time (Chicago)</option>
+                      <option value="America/New_York" selected>Eastern Time (New York)</option>
+                      <option value="America/Toronto">Eastern Time (Toronto)</option>
+                      <option value="America/Sao_Paulo">Brasília Time (São Paulo)</option>
+                    </optgroup>
+                    <optgroup label="Europe &amp; Africa">
+                      <option value="Europe/London">London (GMT / BST)</option>
+                      <option value="Europe/Dublin">Dublin (GMT / IST)</option>
+                      <option value="Europe/Paris">Central European (Paris)</option>
+                      <option value="Europe/Berlin">Central European (Berlin)</option>
+                      <option value="Europe/Stockholm">Central European (Stockholm)</option>
+                      <option value="Africa/Johannesburg">South Africa (Johannesburg)</option>
+                    </optgroup>
+                    <optgroup label="Asia &amp; Pacific">
+                      <option value="Asia/Dubai">Gulf Standard (Dubai)</option>
+                      <option value="Asia/Kolkata">India Standard (Kolkata)</option>
+                      <option value="Asia/Singapore">Singapore (SGT)</option>
+                      <option value="Asia/Tokyo">Japan Standard (Tokyo)</option>
+                      <option value="Australia/Sydney">Australian Eastern (Sydney)</option>
+                      <option value="Pacific/Auckland">New Zealand (Auckland)</option>
+                    </optgroup>
+                    <optgroup label="Universal">
+                      <option value="UTC">Coordinated Universal Time (UTC)</option>
+                    </optgroup>
+                  </select>
+                  <div class="field-hint" id="tz-clock">Local time updates automatically</div>
+                </div>
+              </div>
+
+              <div>
+                <span class="field-label">Repeat on</span>
+                <div class="days-row">
+                  <div class="day-buttons" id="day-buttons" role="group" aria-label="Days quiet hours are active">
+                    <button type="button" class="day-btn" data-day="0" aria-pressed="true" aria-label="Sunday">S</button>
+                    <button type="button" class="day-btn" data-day="1" aria-pressed="true" aria-label="Monday">M</button>
+                    <button type="button" class="day-btn" data-day="2" aria-pressed="true" aria-label="Tuesday">T</button>
+                    <button type="button" class="day-btn" data-day="3" aria-pressed="true" aria-label="Wednesday">W</button>
+                    <button type="button" class="day-btn" data-day="4" aria-pressed="true" aria-label="Thursday">T</button>
+                    <button type="button" class="day-btn" data-day="5" aria-pressed="true" aria-label="Friday">F</button>
+                    <button type="button" class="day-btn" data-day="6" aria-pressed="true" aria-label="Saturday">S</button>
+                  </div>
+                  <span class="days-summary" id="days-summary">Every day</span>
+                </div>
+              </div>
+
+              <div class="timeline-wrap" aria-hidden="true">
+                <div class="timeline-head">
+                  <span class="timeline-title">24-hour delivery preview</span>
+                  <div class="timeline-legend">
+                    <span class="legend-item"><span class="legend-swatch"></span>Active</span>
+                    <span class="legend-item"><span class="legend-swatch is-quiet"></span>Quiet</span>
+                    <span class="quiet-status-badge" id="qh-now-badge">Active now</span>
+                  </div>
+                </div>
+                <div class="timeline-track-shell">
+                  <div class="timeline-track" id="qh-bar">
+                    <span class="timeline-tick-line" style="left: 25%"></span>
+                    <span class="timeline-tick-line" style="left: 50%"></span>
+                    <span class="timeline-tick-line" style="left: 75%"></span>
+                    <div id="qh-bar-fills"></div>
+                  </div>
+                  <span class="now-marker" id="qh-now-marker" style="left: 50%"></span>
+                </div>
+                <div class="timeline-axis">
+                  <span>12 AM</span>
+                  <span>6 AM</span>
+                  <span>12 PM</span>
+                  <span>6 PM</span>
+                  <span>12 AM</span>
+                </div>
+              </div>
+
+              <div class="inline-warning" id="quiet-warning" role="alert" aria-live="polite">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 2.2 14.3 13H1.7L8 2.2Z"></path>
+                  <path d="M8 6.4v3.1M8 11.4h.01"></path>
+                </svg>
+                <span id="quiet-warning-text"></span>
+              </div>
+            </fieldset>
+          </section>
+        </form>
+
+        <!-- Separated mandatory notice (non-editable) -->
+        <div class="mandatory-divider">
+          <p class="mandatory-eyebrow">Protected system notices</p>
+          <section class="mandatory-notice" aria-labelledby="mandatory-heading">
+            <div class="mandatory-header">
+              <div class="mandatory-title-row">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="3" y="7.2" width="10" height="6.8" rx="1.6"></rect>
+                  <path d="M5.2 7.2V5.3a2.8 2.8 0 0 1 5.6 0v1.9"></path>
+                </svg>
+                <h2 class="mandatory-title" id="mandatory-heading">Account security &amp; billing alerts</h2>
+              </div>
+              <span class="always-on-badge">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 1.9 13 3.9v3.9c0 3.1-2.1 5.6-5 6.4-2.9-.8-5-3.3-5-6.4V3.9l5-2Z"></path>
+                </svg>
+                Always on · Cannot be disabled
+              </span>
+            </div>
+
+            <p class="mandatory-intro">
+              These emails are required to protect access to your documents and keep your subscription running. They ignore your channel toggles above and are never delayed by quiet hours.
+            </p>
+
+            <ul class="mandatory-grid">
+              <li class="mandatory-item">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 2.1 12.6 4v3.6c0 2.9-1.9 5.2-4.6 6-2.7-.8-4.6-3.1-4.6-6V4L8 2.1Z"></path>
+                  <path d="M6.2 8.1l1.2 1.2 2.5-2.6"></path>
+                </svg>
+                <div>
+                  <span class="mandatory-item-title">Security alerts</span>
+                  <span class="mandatory-item-desc">New device sign-ins, password or 2FA updates, recovery requests, and workspace access changes.</span>
+                </div>
+              </li>
+              <li class="mandatory-item">
+                <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="2" y="3.5" width="12" height="9" rx="1.5"></rect>
+                  <path d="M2 6.6h12M4.8 9.8h2.8"></path>
+                </svg>
+                <div>
+                  <span class="mandatory-item-title">Billing &amp; receipts</span>
+                  <span class="mandatory-item-desc">Invoices, payment failures, upcoming renewals, tax documents, and subscription plan changes.</span>
+                </div>
+              </li>
+            </ul>
+
+            <div class="mandatory-footer">
+              <span>Delivered immediately by email to <span class="mandatory-email">maya.lin@northfieldpress.com</span></span>
+              <button type="button" class="btn-link" data-preview-link="Change account email">Manage email address</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button type="button" class="toast-undo" id="toast-undo" hidden>Undo</button>
+    <button type="button" class="toast-close" id="toast-close" aria-label="Dismiss message">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" style="width:14px;height:14px;">
+        <path d="M4 4l8 8M12 4l-8 8"></path>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "bramble_docs_notification_settings_v1";
+      const CATEGORIES = ["mentions", "comments", "exports", "updates"];
+      const CHANNELS = ["inApp", "push", "email"];
+      const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+      const tzSelect = document.getElementById("quiet-tz");
+      const tzDetectBtn = document.getElementById("tz-detect-btn");
+      const tzClock = document.getElementById("tz-clock");
+
+      function isValidTimeZone(tz) {
+        if (!tz) return false;
+        try {
+          new Intl.DateTimeFormat("en-US", { timeZone: tz });
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function getDetectedTimeZone() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          return isValidTimeZone(tz) ? tz : "America/New_York";
+        } catch (err) {
+          return "America/New_York";
+        }
+      }
+
+      const detectedTz = getDetectedTimeZone();
+
+      function ensureTimezoneOption(tz) {
+        if (!tz || !isValidTimeZone(tz)) return;
+        const exists = Array.from(tzSelect.options).some(function (opt) {
+          return opt.value === tz;
+        });
+        if (!exists) {
+          const group = document.createElement("optgroup");
+          group.label = "Local device";
+          const opt = document.createElement("option");
+          opt.value = tz;
+          opt.textContent = tz.replace(/_/g, " ");
+          group.appendChild(opt);
+          tzSelect.insertBefore(group, tzSelect.firstChild);
+        }
+      }
+
+      ensureTimezoneOption(detectedTz);
+
+      function getOffsetLabel(tz) {
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            timeZoneName: "shortOffset"
+          }).formatToParts(new Date());
+          const found = parts.find(function (p) { return p.type === "timeZoneName"; });
+          if (!found) return "";
+          return found.value.replace("GMT", "UTC").replace("-", "\u2212");
+        } catch (err) {
+          return "";
+        }
+      }
+
+      // Preserve base labels and append current UTC offset
+      Array.from(tzSelect.options).forEach(function (opt) {
+        const base = opt.textContent;
+        const offset = getOffsetLabel(opt.value);
+        if (offset && base.indexOf("UTC") === -1) {
+          opt.textContent = base + " (" + offset + ")";
+        }
+      });
+
+      const DEFAULT_STATE = {
+        matrix: {
+          mentions: { inApp: true, push: true, email: true },
+          comments: { inApp: true, push: false, email: true },
+          exports: { inApp: true, push: false, email: false },
+          updates: { inApp: false, push: false, email: false }
+        },
+        digest: {
+          freq: "weekdays",
+          time: "09:00"
+        },
+        quiet: {
+          enabled: true,
+          start: "22:00",
+          end: "08:00",
+          days: [0, 1, 2, 3, 4, 5, 6],
+          timezone: detectedTz
+        }
+      };
+
+      function cloneState(s) {
+        return {
+          matrix: {
+            mentions: { inApp: s.matrix.mentions.inApp, push: s.matrix.mentions.push, email: s.matrix.mentions.email },
+            comments: { inApp: s.matrix.comments.inApp, push: s.matrix.comments.push, email: s.matrix.comments.email },
+            exports: { inApp: s.matrix.exports.inApp, push: s.matrix.exports.push, email: s.matrix.exports.email },
+            updates: { inApp: s.matrix.updates.inApp, push: s.matrix.updates.push, email: s.matrix.updates.email }
+          },
+          digest: {
+            freq: s.digest.freq,
+            time: s.digest.time
+          },
+          quiet: {
+            enabled: s.quiet.enabled,
+            start: s.quiet.start,
+            end: s.quiet.end,
+            days: s.quiet.days.slice().sort(function (a, b) { return a - b; }),
+            timezone: s.quiet.timezone
+          }
+        };
+      }
+
+      function normalizeState(raw) {
+        const next = cloneState(DEFAULT_STATE);
+        if (!raw || typeof raw !== "object") return next;
+
+        if (raw.matrix && typeof raw.matrix === "object") {
+          CATEGORIES.forEach(function (cat) {
+            if (raw.matrix[cat] && typeof raw.matrix[cat] === "object") {
+              CHANNELS.forEach(function (ch) {
+                if (typeof raw.matrix[cat][ch] === "boolean") {
+                  next.matrix[cat][ch] = raw.matrix[cat][ch];
+                }
+              });
+            }
+          });
+        }
+
+        if (raw.digest && typeof raw.digest === "object") {
+          if (["daily", "weekdays", "weekly"].indexOf(raw.digest.freq) !== -1) {
+            next.digest.freq = raw.digest.freq;
+          }
+          if (["07:00", "08:00", "09:00", "12:00", "17:00", "18:00"].indexOf(raw.digest.time) !== -1) {
+            next.digest.time = raw.digest.time;
+          }
+        }
+
+        if (raw.quiet && typeof raw.quiet === "object") {
+          if (typeof raw.quiet.enabled === "boolean") next.quiet.enabled = raw.quiet.enabled;
+          if (typeof raw.quiet.start === "string") next.quiet.start = raw.quiet.start;
+          if (typeof raw.quiet.end === "string") next.quiet.end = raw.quiet.end;
+          if (Array.isArray(raw.quiet.days)) {
+            const cleaned = raw.quiet.days.filter(function (d) {
+              return Number.isInteger(d) && d >= 0 && d <= 6;
+            });
+            next.quiet.days = Array.from(new Set(cleaned)).sort(function (a, b) { return a - b; });
+          }
+          if (typeof raw.quiet.timezone === "string" && isValidTimeZone(raw.quiet.timezone)) {
+            ensureTimezoneOption(raw.quiet.timezone);
+            next.quiet.timezone = raw.quiet.timezone;
+          }
+        }
+        return next;
+      }
+
+      function loadState() {
+        try {
+          const saved = window.localStorage.getItem(STORAGE_KEY);
+          if (!saved) return cloneState(DEFAULT_STATE);
+          return normalizeState(JSON.parse(saved));
+        } catch (err) {
+          return cloneState(DEFAULT_STATE);
+        }
+      }
+
+      function saveState(s) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        } catch (err) {
+          // Storage unavailable in restricted browsing modes
+        }
+      }
+
+      function statesMatch(a, b) {
+        for (let i = 0; i < CATEGORIES.length; i++) {
+          const cat = CATEGORIES[i];
+          for (let j = 0; j < CHANNELS.length; j++) {
+            const ch = CHANNELS[j];
+            if (a.matrix[cat][ch] !== b.matrix[cat][ch]) return false;
+          }
+        }
+        if (a.digest.freq !== b.digest.freq || a.digest.time !== b.digest.time) return false;
+        if (a.quiet.enabled !== b.quiet.enabled) return false;
+        if (a.quiet.start !== b.quiet.start || a.quiet.end !== b.quiet.end) return false;
+        if (a.quiet.timezone !== b.quiet.timezone) return false;
+        if (a.quiet.days.length !== b.quiet.days.length) return false;
+        const da = a.quiet.days.slice().sort(function (x, y) { return x - y; });
+        const db = b.quiet.days.slice().sort(function (x, y) { return x - y; });
+        for (let k = 0; k < da.length; k++) {
+          if (da[k] !== db[k]) return false;
+        }
+        return true;
+      }
+
+      function parseMinutes(hhmm) {
+        if (typeof hhmm !== "string") return null;
+        const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+        if (!m) return null;
+        const h = parseInt(m[1], 10);
+        const min = parseInt(m[2], 10);
+        if (h < 0 || h > 23 || min < 0 || min > 59) return null;
+        return h * 60 + min;
+      }
+
+      function format12Hour(hhmm) {
+        const mins = parseMinutes(hhmm);
+        if (mins === null) return "";
+        const h24 = Math.floor(mins / 60);
+        const m = mins % 60;
+        const suffix = h24 >= 12 ? "PM" : "AM";
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return h12 + ":" + String(m).padStart(2, "0") + " " + suffix;
+      }
+
+      function formatDuration(totalMinutes) {
+        const h = Math.floor(totalMinutes / 60);
+        const m = totalMinutes % 60;
+        if (m === 0) return h + " hr";
+        if (h === 0) return m + " min";
+        return h + " hr " + m + "m";
+      }
+
+      function formatDaySummary(days) {
+        const sorted = days.slice().sort(function (a, b) { return a - b; }).join(",");
+        if (sorted === "") return "No days selected";
+        if (sorted === "0,1,2,3,4,5,6") return "Every day";
+        if (sorted === "1,2,3,4,5") return "Weekdays (Mon\u2013Fri)";
+        if (sorted === "0,6") return "Weekends (Sat\u2013Sun)";
+        if (sorted === "0,1,2,3,4") return "Sun\u2013Thu nights";
+        return days.slice().sort(function (a, b) { return a - b; }).map(function (d) {
+          return DAY_SHORT[d];
+        }).join(", ");
+      }
+
+      function getNowInZone(tz) {
+        const now = new Date();
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            weekday: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          }).formatToParts(now);
+
+          let hour = 0;
+          let minute = 0;
+          let weekdayStr = "Sun";
+          parts.forEach(function (p) {
+            if (p.type === "hour") hour = parseInt(p.value, 10) % 24;
+            if (p.type === "minute") minute = parseInt(p.value, 10);
+            if (p.type === "weekday") weekdayStr = p.value;
+          });
+
+          const timeLabel = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            hour: "numeric",
+            minute: "2-digit",
+            timeZoneName: "short"
+          }).format(now);
+
+          const shortZone = (function () {
+            const zp = new Intl.DateTimeFormat("en-US", {
+              timeZone: tz,
+              timeZoneName: "short"
+            }).formatToParts(now).find(function (p) { return p.type === "timeZoneName"; });
+            return zp ? zp.value : "";
+          })();
+
+          const dayIndex = Math.max(0, DAY_SHORT.indexOf(weekdayStr.slice(0, 3)));
+          return { day: dayIndex, minutes: hour * 60 + minute, label: timeLabel, shortZone: shortZone };
+        } catch (err) {
+          return { day: now.getDay(), minutes: now.getHours() * 60 + now.getMinutes(), label: "", shortZone: "" };
+        }
+      }
+
+      function isMinuteInQuietRange(minute, startMin, endMin) {
+        if (startMin === null || endMin === null || startMin === endMin) return false;
+        if (startMin < endMin) {
+          return minute >= startMin && minute < endMin;
+        }
+        return minute >= startMin || minute < endMin;
+      }
+
+      function isQuietActiveAt(nowObj, quiet) {
+        if (!quiet.enabled || quiet.days.length === 0) return false;
+        const startMin = parseMinutes(quiet.start);
+        const endMin = parseMinutes(quiet.end);
+        if (startMin === null || endMin === null || startMin === endMin) return false;
+
+        if (startMin < endMin) {
+          return quiet.days.indexOf(nowObj.day) !== -1 && nowObj.minutes >= startMin && nowObj.minutes < endMin;
+        }
+        const prevDay = (nowObj.day + 6) % 7;
+        const eveningHit = quiet.days.indexOf(nowObj.day) !== -1 && nowObj.minutes >= startMin;
+        const morningHit = quiet.days.indexOf(prevDay) !== -1 && nowObj.minutes < endMin;
+        return eveningHit || morningHit;
+      }
+
+      function freqOverlapsQuietDays(freq, days) {
+        if (freq === "daily") return days.length > 0;
+        if (freq === "weekdays") {
+          return days.some(function (d) { return d >= 1 && d <= 5; });
+        }
+        return days.indexOf(1) !== -1;
+      }
+
+      // DOM refs
+      const form = document.getElementById("prefs-form");
+      const saveStatus = document.getElementById("save-status");
+      const saveStatusText = document.getElementById("save-status-text");
+      const resetBtn = document.getElementById("reset-btn");
+      const channelsSummary = document.getElementById("channels-summary");
+      const digestBar = document.getElementById("digest-bar");
+      const digestNote = document.getElementById("digest-note");
+      const digestFreq = document.getElementById("digest-freq");
+      const digestTime = document.getElementById("digest-time");
+      const digestQuietHint = document.getElementById("digest-quiet-hint");
+      const digestQuietHintText = document.getElementById("digest-quiet-hint-text");
+
+      const quietEnabled = document.getElementById("quiet-enabled");
+      const quietToggleLabel = document.getElementById("quiet-toggle-label");
+      const quietFieldset = document.getElementById("quiet-fieldset");
+      const quietStart = document.getElementById("quiet-start");
+      const quietEnd = document.getElementById("quiet-end");
+      const quietDuration = document.getElementById("quiet-duration");
+      const quietRangeReadout = document.getElementById("quiet-range-readout");
+      const daysSummary = document.getElementById("days-summary");
+      const qhBarFills = document.getElementById("qh-bar-fills");
+      const qhNowMarker = document.getElementById("qh-now-marker");
+      const qhNowBadge = document.getElementById("qh-now-badge");
+      const quietWarning = document.getElementById("quiet-warning");
+      const quietWarningText = document.getElementById("quiet-warning-text");
+
+      const toast = document.getElementById("toast");
+      const toastText = document.getElementById("toast-text");
+      const toastUndo = document.getElementById("toast-undo");
+      const toastClose = document.getElementById("toast-close");
+
+      const matrixInputs = Array.from(document.querySelectorAll('input[data-cat][data-ch]'));
+      const dayButtons = Array.from(document.querySelectorAll(".day-btn[data-day]"));
+
+      let state = loadState();
+      let undoSnapshot = null;
+      let toastTimer = null;
+
+      function formatSavedTime() {
+        try {
+          return new Intl.DateTimeFormat("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+          }).format(new Date());
+        } catch (err) {
+          return "just now";
+        }
+      }
+
+      function markSaved(customLabel) {
+        const isDefault = statesMatch(state, DEFAULT_STATE);
+        resetBtn.disabled = isDefault;
+        if (isDefault && !customLabel) {
+          saveStatus.classList.remove("is-saved");
+          saveStatusText.textContent = "Low-noise defaults";
+        } else {
+          saveStatus.classList.add("is-saved");
+          saveStatusText.textContent = customLabel || ("Saved \u00B7 " + formatSavedTime());
+        }
+      }
+
+      function showToast(message, showUndo) {
+        window.clearTimeout(toastTimer);
+        toastText.textContent = message;
+        toastUndo.hidden = !showUndo;
+        toast.classList.add("is-visible");
+        toastTimer = window.setTimeout(hideToast, showUndo ? 6500 : 3400);
+      }
+
+      function hideToast() {
+        window.clearTimeout(toastTimer);
+        toast.classList.remove("is-visible");
+      }
+
+      function addQuietSegment(startPct, endPct, edgeLeft, edgeRight) {
+        const seg = document.createElement("div");
+        seg.className = "quiet-fill" + (edgeLeft ? " edge-left" : "") + (edgeRight ? " edge-right" : "");
+        seg.style.left = startPct.toFixed(3) + "%";
+        seg.style.width = Math.max(0, endPct - startPct).toFixed(3) + "%";
+        qhBarFills.appendChild(seg);
+      }
+
+      function render() {
+        // Matrix switches
+        matrixInputs.forEach(function (input) {
+          input.checked = Boolean(state.matrix[input.dataset.cat][input.dataset.ch]);
+        });
+
+        const counts = { inApp: 0, push: 0, email: 0 };
+        CATEGORIES.forEach(function (cat) {
+          CHANNELS.forEach(function (ch) {
+            if (state.matrix[cat][ch]) counts[ch] += 1;
+          });
+        });
+
+        document.getElementById("col-count-inApp").textContent = counts.inApp + " of 4 on";
+        document.getElementById("col-count-push").textContent = counts.push + " of 4 on";
+        document.getElementById("col-count-email").textContent = counts.email + " of 4 on";
+        channelsSummary.textContent =
+          counts.inApp + " in-app \u00B7 " +
+          counts.push + " mobile push \u00B7 " +
+          counts.email + " email digest";
+
+        // Timezone readout
+        tzSelect.value = state.quiet.timezone;
+        tzDetectBtn.hidden = state.quiet.timezone === detectedTz;
+        const nowInfo = getNowInZone(state.quiet.timezone);
+        tzClock.textContent = nowInfo.label
+          ? "Currently " + nowInfo.label
+          : "Using " + state.quiet.timezone.replace(/_/g, " ");
+
+        // Email digest bar
+        digestFreq.value = state.digest.freq;
+        digestTime.value = state.digest.time;
+        const emailActive = counts.email > 0;
+        digestFreq.disabled = !emailActive;
+        digestTime.disabled = !emailActive;
+        digestBar.classList.toggle("is-inactive", !emailActive);
+
+        const freqPhrase = {
+          daily: "every day",
+          weekdays: "weekdays (Mon\u2013Fri)",
+          weekly: "Mondays"
+        }[state.digest.freq];
+        const formattedDigestTime = format12Hour(state.digest.time);
+        const zoneTag = nowInfo.shortZone ? " " + nowInfo.shortZone : "";
+
+        if (emailActive) {
+          digestNote.textContent =
+            "Bundles " + counts.email + (counts.email === 1 ? " category" : " categories") +
+            " into one email \u2014 " + freqPhrase + " at " + formattedDigestTime + zoneTag + ".";
+        } else {
+          digestNote.textContent = "Paused \u2014 turn on Email digest for any category above to receive summaries.";
+        }
+
+        // Quiet hours controls
+        quietEnabled.checked = state.quiet.enabled;
+        quietToggleLabel.textContent = state.quiet.enabled ? "On" : "Off";
+        quietToggleLabel.classList.toggle("is-on", state.quiet.enabled);
+        quietFieldset.disabled = !state.quiet.enabled;
+
+        if (quietStart.value !== state.quiet.start) quietStart.value = state.quiet.start;
+        if (quietEnd.value !== state.quiet.end) quietEnd.value = state.quiet.end;
+
+        dayButtons.forEach(function (btn) {
+          const day = parseInt(btn.dataset.day, 10);
+          btn.setAttribute("aria-pressed", String(state.quiet.days.indexOf(day) !== -1));
+        });
+        daysSummary.textContent = formatDaySummary(state.quiet.days);
+
+        // Compute quiet range & validation
+        const startMin = parseMinutes(state.quiet.start);
+        const endMin = parseMinutes(state.quiet.end);
+        let warningMsg = "";
+
+        while (qhBarFills.firstChild) {
+          qhBarFills.removeChild(qhBarFills.firstChild);
+        }
+
+        if (startMin === null || endMin === null) {
+          quietDuration.textContent = "Incomplete";
+          quietRangeReadout.textContent = "Enter both times";
+          if (state.quiet.enabled) {
+            warningMsg = "Enter both a start and end time to activate quiet hours.";
+          }
+        } else if (startMin === endMin) {
+          quietDuration.textContent = "Invalid range";
+          quietRangeReadout.textContent = "Start and end match";
+          if (state.quiet.enabled) {
+            warningMsg = "Start and end times must be different so notifications are not paused all day.";
+          }
+        } else {
+          const overnight = startMin > endMin;
+          const span = overnight ? (1440 - startMin) + endMin : endMin - startMin;
+          quietDuration.textContent = formatDuration(span) + (overnight ? " \u00B7 Overnight" : "");
+          quietRangeReadout.textContent =
+            format12Hour(state.quiet.start) + " \u2013 " + format12Hour(state.quiet.end) +
+            (overnight ? " next day" : "");
+
+          if (state.quiet.enabled && state.quiet.days.length > 0) {
+            if (overnight) {
+              addQuietSegment(0, (endMin / 1440) * 100, true, false);
+              addQuietSegment((startMin / 1440) * 100, 100, false, true);
+            } else {
+              addQuietSegment((startMin / 1440) * 100, (endMin / 1440) * 100, false, false);
+            }
+          } else if (state.quiet.enabled && state.quiet.days.length === 0) {
+            warningMsg = "Select at least one day above for quiet hours to take effect.";
+          }
+        }
+
+        if (warningMsg) {
+          quietWarningText.textContent = warningMsg;
+          quietWarning.classList.add("is-visible");
+        } else {
+          quietWarning.classList.remove("is-visible");
+        }
+
+        // Now marker & live quiet status badge
+        const nowPct = (nowInfo.minutes / 1440) * 100;
+        qhNowMarker.style.left = Math.min(99.5, Math.max(0.5, nowPct)).toFixed(2) + "%";
+
+        const quietNow = isQuietActiveAt(nowInfo, state.quiet);
+        if (!state.quiet.enabled) {
+          qhNowBadge.textContent = "Schedule off";
+          qhNowBadge.classList.remove("is-quiet");
+        } else if (warningMsg) {
+          qhNowBadge.textContent = "Paused";
+          qhNowBadge.classList.remove("is-quiet");
+        } else if (quietNow) {
+          qhNowBadge.textContent = "Quiet now";
+          qhNowBadge.classList.add("is-quiet");
+        } else {
+          qhNowBadge.textContent = "Delivering now";
+          qhNowBadge.classList.remove("is-quiet");
+        }
+
+        // Cross-setting hint when email digest time falls inside active quiet hours
+        const digestMin = parseMinutes(state.digest.time);
+        const showDigestQuietHint =
+          emailActive &&
+          state.quiet.enabled &&
+          !warningMsg &&
+          freqOverlapsQuietDays(state.digest.freq, state.quiet.days) &&
+          isMinuteInQuietRange(digestMin, startMin, endMin);
+
+        if (showDigestQuietHint) {
+          digestQuietHintText.textContent =
+            "Your " + formattedDigestTime + " digest falls inside quiet hours. It will still arrive silently by email.";
+          digestQuietHint.classList.add("is-visible");
+        } else {
+          digestQuietHint.classList.remove("is-visible");
+        }
+
+        resetBtn.disabled = statesMatch(state, DEFAULT_STATE);
+      }
+
+      function commitChange(customLabel) {
+        saveState(state);
+        render();
+        markSaved(customLabel);
+      }
+
+      // Event wiring
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+      });
+
+      matrixInputs.forEach(function (input) {
+        input.addEventListener("change", function () {
+          state.matrix[input.dataset.cat][input.dataset.ch] = input.checked;
+          commitChange();
+        });
+      });
+
+      digestFreq.addEventListener("change", function () {
+        state.digest.freq = digestFreq.value;
+        commitChange();
+      });
+
+      digestTime.addEventListener("change", function () {
+        state.digest.time = digestTime.value;
+        commitChange();
+      });
+
+      quietEnabled.addEventListener("change", function () {
+        state.quiet.enabled = quietEnabled.checked;
+        commitChange();
+      });
+
+      quietStart.addEventListener("input", function () {
+        state.quiet.start = quietStart.value;
+        commitChange();
+      });
+
+      quietEnd.addEventListener("input", function () {
+        state.quiet.end = quietEnd.value;
+        commitChange();
+      });
+
+      tzSelect.addEventListener("change", function () {
+        state.quiet.timezone = tzSelect.value;
+        commitChange();
+      });
+
+      tzDetectBtn.addEventListener("click", function () {
+        state.quiet.timezone = detectedTz;
+        commitChange();
+        showToast("Timezone set to " + detectedTz.replace(/_/g, " ") + ".", false);
+      });
+
+      dayButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const day = parseInt(btn.dataset.day, 10);
+          const idx = state.quiet.days.indexOf(day);
+          if (idx === -1) {
+            state.quiet.days.push(day);
+          } else {
+            state.quiet.days.splice(idx, 1);
+          }
+          state.quiet.days.sort(function (a, b) { return a - b; });
+          commitChange();
+        });
+      });
+
+      resetBtn.addEventListener("click", function () {
+        undoSnapshot = cloneState(state);
+        state = cloneState(DEFAULT_STATE);
+        saveState(state);
+        render();
+        saveStatus.classList.remove("is-saved");
+        saveStatusText.textContent = "Low-noise defaults";
+        showToast("Restored low-noise defaults.", true);
+      });
+
+      toastUndo.addEventListener("click", function () {
+        if (!undoSnapshot) return;
+        state = cloneState(undoSnapshot);
+        undoSnapshot = null;
+        commitChange();
+        showToast("Previous settings restored.", false);
+      });
+
+      toastClose.addEventListener("click", hideToast);
+
+      Array.from(document.querySelectorAll("[data-preview-link]")).forEach(function (el) {
+        el.addEventListener("click", function (e) {
+          e.preventDefault();
+          const label = el.getAttribute("data-preview-link");
+          showToast(label + " isn\u2019t included in this settings preview.", false);
+        });
+      });
+
+      // Initial render & clock refresh
+      render();
+      if (!statesMatch(state, DEFAULT_STATE)) {
+        markSaved("Saved preferences");
+      }
+
+      window.setInterval(function () {
+        render();
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>

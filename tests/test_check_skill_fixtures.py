@@ -19,7 +19,7 @@ class ExtractTest(unittest.TestCase):
 
     def test_generic_words_and_common_design_values_are_not_extracted(self):
         text = ("Design a settings page. Use 14px body text, 16px inputs, line height 1.5, 12 columns, 50% width, "
-                "1280px wide, 30 days notice, in 2024 we saw 1,240 hits and a 2% change, a Cancel and a Save button, and a Profile section. Show the Profile and profile.")
+                "160px thumbnail, 1280px wide, 3000 px cover, 0:00 start, 30 days notice, in 2024 we saw 1,240 hits and a 2% change, a Cancel and a Save button, and a Profile section. Show the Profile and profile.")
         self.assertEqual(mod.extract(text), [])
 
     def test_sentence_starts_are_not_names(self):
@@ -106,6 +106,15 @@ class CheckTest(unittest.TestCase):
         self.write_tasks("heldout", [task("Opened 9,420 items.")])
         self.t.write("skills/demo/a.md", "A total of 19,420 items and 9,4201 other.\n")
         self.assertEqual(self.check()[0], 0)
+
+    def test_bare_integer_percent_only_flags_same_skill(self):
+        self.write_tasks("heldout", [task("Retention drops by 23% after minute two.", tid="held-pct")])
+        self.t.write("skills/other/SKILL.md", "Keep margins around 23% of the frame.\n")
+        self.assertEqual(self.check()[0], 0)
+        self.t.write("skills/demo/SKILL.md", "Avoid a 23% drop after minute two.\n")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("error: skills/demo/SKILL.md:1: '23%'", out)
 
     def test_list_prints_fixtures(self):
         self.write_tasks("heldout", [task("A tool called Tidewell.")])

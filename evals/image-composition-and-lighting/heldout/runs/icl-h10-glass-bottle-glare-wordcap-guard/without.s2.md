@@ -1,0 +1,1 @@
+Move the key light to the side (60–90° off-axis) behind a tall diffusion scrim or stripbox to shift the vertical highlight cleanly onto the bottle's edge. Add a white fill card on the opposite side to light the label evenly, and place a narrow white card behind the bottle so the amber glass glows.

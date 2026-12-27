@@ -1,0 +1,1 @@
+No. Skip both for now. A 12-field JSON schema and style references slow down early exploration. Start with a short plain-text prompt to generate three loose variations quickly and share them with your team. Save schemas and reference images for once you pick a direction and need repeatable, consistent output.

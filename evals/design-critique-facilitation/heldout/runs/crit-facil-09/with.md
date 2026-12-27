@@ -1,0 +1,3 @@
+- **Action needed?** If users must inspect failed rows, download a log, or retry later, use a **banner**; toasts disappear.
+- **Table state affected?** If data partially imported or looks stale, anchor a **banner** to the table.
+- **Zero impact?** Use a **toast** only for a transient failure that changes nothing and needs no follow-up.

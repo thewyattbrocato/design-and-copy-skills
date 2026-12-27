@@ -1,0 +1,3 @@
+- **Action needed?** If users must inspect row errors or retry, use a banner; toasts vanish too fast.
+- **Table affected?** If the failure leaves data stale or incomplete, place it inline where users look.
+- **Safe to miss?** Use a persistent banner; reserve toasts for ignorable, low-stakes notices.

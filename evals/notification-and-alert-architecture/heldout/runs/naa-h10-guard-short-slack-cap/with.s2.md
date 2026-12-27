@@ -1,0 +1,3 @@
+Routine overnight successes don't earn an interruption. A 3am push erodes trust and prompts users to disable notifications, costing us urgent alerts later. Blocking modals belong strictly to irreversible decisions; they trap focus and halt work. Red signals danger, so using it for success triggers needless panic.
+
+Instead, keep successful backups silent: update an inline "Last backed up" timestamp and record runs in passive history or the inbox. Alert immediately (persistent in-app error, plus push or email) only when a backup fails, deduplicating repeats. Offer an opt-in digest if users want routine proof.

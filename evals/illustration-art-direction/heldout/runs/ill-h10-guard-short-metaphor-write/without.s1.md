@@ -1,0 +1,1 @@
+A sleek coffee cup rests on a pristine tablecloth. One lifted corner reveals no table beneath, only a teetering stack of worn paperbacks, tin cans, and a cracked saucer holding it aloft. It fits because everyday software projects an effortless surface while quietly relying on fragile, forgotten layers where nudging one unseen object topples everything.

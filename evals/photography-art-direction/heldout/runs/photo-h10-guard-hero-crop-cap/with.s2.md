@@ -1,0 +1,4 @@
+- Shoot horizontal primary, stepped back with 15–20% margin around the subject so 4:5 and 1:1 crops never clip heads, hands, or edges.
+- Anchor the subject center-right so it centers cleanly in 4:5 and 1:1 crops.
+- Keep the left third uncluttered, low-contrast negative space in camera for the 16:9 headline.
+- Verify 16:9, 4:5, and 1:1 crop overlays on set; shoot a vertical safety frame if 4:5 is tight.

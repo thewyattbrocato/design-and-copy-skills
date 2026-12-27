@@ -1,0 +1,3982 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kestrel Press — Editorial Queue</title>
+  <style>
+    :root {
+      --bg-topbar: #F9F8F4;
+      --bg-list: #F4F1EB;
+      --bg-paper: #FCFBF8;
+      --bg-row-active: #FFFFFF;
+      --bg-row-checked: #EAF0F6;
+      --bg-row-both: #E5EEF5;
+      --bg-bulk: #EAF0F6;
+      --bg-status: #F1EFE9;
+      --bg-hover: #ECE8E0;
+      --bg-keycap: #EEECE6;
+      --bg-subtle: #F0EDE6;
+
+      --ink-primary: #1C1B18;
+      --ink-body: #272521;
+      --ink-secondary: #4B473F;
+      --ink-muted: #5C564D;
+
+      --line: #DDD8CE;
+      --line-strong: #C9C3B6;
+      --line-accent: #8EA9A2;
+
+      --accent: #1E4D45;
+      --accent-hover: #173D36;
+      --accent-soft: #E6EFEC;
+      --select: #2C4A63;
+      --select-hover: #21394D;
+      --select-line: #B8C8D7;
+      --danger: #8C231F;
+      --danger-border: #D9ADA9;
+      --danger-bg: #FCF1F0;
+
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --shadow-popover: 0 20px 50px rgba(24, 22, 18, 0.22), 0 2px 8px rgba(24, 22, 18, 0.08);
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-list);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow: hidden;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-rows: 52px minmax(0, 1fr) 32px;
+      height: 100vh;
+      max-height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 18px;
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--line);
+      flex-shrink: 0;
+    }
+
+    .view-tabs {
+      display: flex;
+      align-items: stretch;
+      height: 52px;
+      gap: 2px;
+    }
+
+    .view-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 120ms ease;
+    }
+
+    .view-tab:hover {
+      color: var(--ink-primary);
+    }
+
+    .view-tab[aria-selected="true"] {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .view-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .view-tab:focus-visible {
+      outline-offset: -4px;
+      border-radius: var(--radius-sm);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .view-tab[aria-selected="true"] .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .utility-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .utility-btn:hover {
+      background: var(--bg-hover);
+      border-color: #B8B1A2;
+    }
+
+    .utility-btn svg {
+      width: 14px;
+      height: 14px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    /* Keycap styling */
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-secondary);
+      background: var(--bg-keycap);
+      border: 1px solid var(--line-strong);
+      border-bottom-width: 2px;
+      border-radius: 3.5px;
+      white-space: nowrap;
+      letter-spacing: 0;
+    }
+
+    body[data-single-keys="off"] .kbd-single {
+      opacity: 0.42;
+      text-decoration: line-through;
+    }
+
+    /* Single-key switch */
+    .shortcut-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      padding: 0 8px 0 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: var(--bg-paper);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .shortcut-switch:hover {
+      border-color: var(--line-strong);
+      background: var(--bg-hover);
+    }
+
+    .shortcut-switch[aria-checked="true"] {
+      color: var(--ink-primary);
+      border-color: var(--line-accent);
+      background: #F4F8F6;
+    }
+
+    .switch-state-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--ink-muted);
+      min-width: 22px;
+      text-align: center;
+    }
+
+    .shortcut-switch[aria-checked="true"] .switch-state-label {
+      color: var(--accent);
+    }
+
+    .switch-track {
+      position: relative;
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: #A7A196;
+      transition: background 140ms ease;
+      flex-shrink: 0;
+    }
+
+    .shortcut-switch[aria-checked="true"] .switch-track {
+      background: var(--accent);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 140ms ease;
+    }
+
+    .shortcut-switch[aria-checked="true"] .switch-thumb {
+      transform: translateX(13px);
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 458px minmax(0, 1fr);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Queue Pane */
+    .queue-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-list);
+      border-right: 1px solid var(--line);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .queue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 44px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--line);
+      background: #F6F4EF;
+      flex-shrink: 0;
+    }
+
+    .queue-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .select-all-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      cursor: pointer;
+    }
+
+    .queue-checkbox {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--select);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .queue-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    .queue-subtitle {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .filter-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-trigger:hover {
+      background: var(--bg-hover);
+      border-color: var(--line);
+      color: var(--ink-primary);
+    }
+
+    .filter-trigger svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 14px;
+      background: #FAF9F5;
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .filter-bar[hidden] {
+      display: none;
+    }
+
+    .filter-bar svg {
+      width: 14px;
+      height: 14px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .filter-input {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .filter-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .filter-input:focus {
+      outline: none;
+    }
+
+    .filter-input:focus-visible {
+      outline: none;
+    }
+
+    .filter-bar:focus-within {
+      box-shadow: inset 0 -2px 0 var(--accent);
+    }
+
+    .filter-close {
+      height: 24px;
+      padding: 0 7px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .filter-close:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    /* Bulk Action Bar */
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 44px;
+      padding: 0 12px 0 14px;
+      background: var(--bg-bulk);
+      border-bottom: 1px solid var(--select-line);
+      flex-shrink: 0;
+    }
+
+    .bulk-bar[hidden] {
+      display: none;
+    }
+
+    .bulk-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--select);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .bulk-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--select);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bulk-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .bulk-btn {
+      height: 26px;
+      padding: 0 9px;
+      border: 1px solid #ADC0D1;
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      color: #1F394F;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .bulk-btn:hover {
+      background: #F4F8FB;
+      border-color: var(--select);
+    }
+
+    .bulk-btn-clear {
+      border-color: transparent;
+      background: transparent;
+      color: var(--select);
+      padding: 0 7px;
+      font-weight: 500;
+    }
+
+    .bulk-btn-clear:hover {
+      background: #DCE7F0;
+      border-color: transparent;
+    }
+
+    /* Queue List */
+    .draft-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin: 0;
+      list-style: none;
+    }
+
+    .draft-list:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .draft-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      align-items: start;
+      gap: 8px;
+      padding: 10px 12px 10px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      border-left: 3.5px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      scroll-margin-top: 8px;
+      scroll-margin-bottom: 8px;
+      transition: background 100ms ease, border-color 100ms ease;
+    }
+
+    .draft-row:hover:not(.is-active):not(.is-checked) {
+      background: var(--bg-hover);
+    }
+
+    /* Checked (multi-select) state — distinct from active cursor */
+    .draft-row.is-checked {
+      background: var(--bg-row-checked);
+      border-color: var(--select-line);
+      border-left-color: transparent;
+    }
+
+    /* Active cursor state — high contrast crisp left bar + elevated paper + outline */
+    .draft-row.is-active {
+      background: var(--bg-row-active);
+      border-color: var(--line-accent);
+      border-left-color: var(--accent);
+      box-shadow: 0 1px 3px rgba(28, 27, 24, 0.08);
+    }
+
+    /* Both active AND checked — preserve BOTH cues clearly */
+    .draft-row.is-active.is-checked {
+      background: var(--bg-row-both);
+      border-color: #7D9DAE;
+      border-left-color: var(--accent);
+      box-shadow: 0 1px 3px rgba(28, 27, 24, 0.09);
+    }
+
+    .draft-row:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 2px rgba(30, 77, 69, 0.22);
+    }
+
+    .row-check-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      margin-top: -2px;
+      cursor: pointer;
+    }
+
+    .row-body {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .row-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.005em;
+    }
+
+    .draft-row.is-active .row-title {
+      color: #102B26;
+      font-weight: 700;
+    }
+
+    .row-id-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .row-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .draft-row.is-active .row-id {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .active-chevron {
+      display: none;
+      width: 12px;
+      height: 12px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .draft-row.is-active .active-chevron {
+      display: inline-block;
+    }
+
+    .row-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .row-author {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .row-stats {
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+      flex-shrink: 0;
+    }
+
+    .row-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      font-size: 11.5px;
+    }
+
+    .row-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6.5px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-in-review {
+      background: #E5EFEA;
+      color: #1A473F;
+      border-color: #C3D8D0;
+    }
+
+    .status-needs-editor {
+      background: #F4EFE3;
+      color: #5E471C;
+      border-color: #E0D3B5;
+    }
+
+    .status-shortlisted {
+      background: #E7EEF4;
+      color: #21405C;
+      border-color: #C3D2E0;
+    }
+
+    .status-fact-check {
+      background: #EFEBF3;
+      color: #46325B;
+      border-color: #D6CBE0;
+    }
+
+    .status-new {
+      background: #EAE8E3;
+      color: #423E37;
+      border-color: #D4CFC5;
+    }
+
+    .status-revision {
+      background: #F6EAE6;
+      color: #6B3120;
+      border-color: #E1C2B8;
+    }
+
+    .status-scheduled {
+      background: #E1EFE8;
+      color: #174636;
+      border-color: #B4D4C5;
+    }
+
+    .status-archived {
+      background: #E9E6E0;
+      color: #504B42;
+      border-color: #D2CCC1;
+    }
+
+    .row-editor {
+      color: var(--ink-muted);
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-checked-tag {
+      display: none;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--select);
+      white-space: nowrap;
+    }
+
+    .draft-row.is-checked .row-checked-tag {
+      display: inline;
+    }
+
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 24px;
+      color: var(--ink-secondary);
+      gap: 10px;
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      max-width: 260px;
+    }
+
+    /* Right Preview Pane */
+    .preview-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-paper);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 54px;
+      padding: 0 24px;
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .action-group-safe {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--line-strong);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .action-btn:hover {
+      background: var(--bg-hover);
+      border-color: #B4AD9E;
+    }
+
+    .action-btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .action-btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .action-btn-primary kbd {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+    }
+
+    .action-separator {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .action-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--line-strong);
+      flex-shrink: 0;
+    }
+
+    .action-btn-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--danger-border);
+      background: transparent;
+      color: var(--danger);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .action-btn-danger:hover {
+      background: var(--danger-bg);
+      border-color: #C78984;
+    }
+
+    .action-btn-danger:focus-visible {
+      outline-color: var(--danger);
+    }
+
+    .action-btn-danger svg {
+      width: 13.5px;
+      height: 13.5px;
+      flex-shrink: 0;
+    }
+
+    /* Preview Body */
+    .preview-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 26px 40px 24px;
+    }
+
+    .manuscript {
+      max-width: 68ch;
+      margin: 0 auto;
+    }
+
+    .manuscript-kicker {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .ms-id-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid #C4D9D1;
+      padding: 2px 7px;
+      border-radius: var(--radius-sm);
+    }
+
+    .ms-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .ms-dot {
+      color: var(--line-strong);
+      user-select: none;
+    }
+
+    .manuscript-title {
+      margin: 0 0 8px;
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.14;
+      letter-spacing: -0.018em;
+      color: var(--ink-primary);
+      border-radius: var(--radius-sm);
+    }
+
+    .manuscript-title:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 6px;
+    }
+
+    .manuscript-deck {
+      margin: 0 0 18px;
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-style: italic;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    .manuscript-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 12px 0;
+      margin-bottom: 22px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meta-cell-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .meta-cell-value {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta-cell-value.is-unassigned {
+      color: #6B501D;
+      font-weight: 500;
+    }
+
+    .excerpt-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 0 0 11px;
+    }
+
+    .manuscript-body {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.66;
+      color: var(--ink-body);
+    }
+
+    .manuscript-body p {
+      margin: 0 0 14px;
+    }
+
+    .manuscript-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .desk-note {
+      margin-top: 22px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+    }
+
+    .desk-note-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .desk-note-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .desk-note-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .desk-note-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      padding-left: 12px;
+      border-left: 2px solid var(--line-strong);
+    }
+
+    .preview-empty {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--ink-muted);
+      gap: 8px;
+      padding: 40px;
+    }
+
+    .preview-empty h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      color: var(--ink-primary);
+    }
+
+    /* Bottom Status Bar */
+    .statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 16px;
+      background: var(--bg-status);
+      border-top: 1px solid var(--line);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    body[data-single-keys="off"] .status-dot {
+      background: #9B958A;
+    }
+
+    .chord-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .status-undo-btn {
+      padding: 1px 7px;
+      margin-left: 4px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .status-undo-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--line-accent);
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .status-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-hint kbd {
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      font-size: 10px;
+      border-bottom-width: 1px;
+    }
+
+    /* Modals & Overlays */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 22, 18, 0.36);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 86px;
+      z-index: 100;
+    }
+
+    .overlay-backdrop[hidden] {
+      display: none;
+    }
+
+    .dialog-card {
+      width: 480px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-paper);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+    }
+
+    .dialog-card-wide {
+      width: 620px;
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-topbar);
+    }
+
+    .dialog-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .dialog-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .dialog-close:hover {
+      background: var(--bg-hover);
+      color: var(--ink-primary);
+    }
+
+    .dialog-body {
+      padding: 18px;
+    }
+
+    .dialog-desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    .dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-topbar);
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .field-select, .field-textarea {
+      width: 100%;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      color: var(--ink-primary);
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .field-textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .danger-callout {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: #6B1A17;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .btn-danger-solid {
+      height: 32px;
+      padding: 0 14px;
+      border: 1px solid var(--danger);
+      border-radius: var(--radius-md);
+      background: var(--danger);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger-solid:hover {
+      background: #731B18;
+      border-color: #731B18;
+    }
+
+    /* Shortcuts Reference Dialog */
+    .shortcuts-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--line);
+      background: #F6F4EF;
+    }
+
+    .shortcuts-controls-copy strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .shortcuts-controls-copy span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 26px;
+    }
+
+    .shortcut-section h3 {
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .shortcut-rows {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .shortcut-combo {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+      font-size: 11px;
+    }
+
+    .combo-sep {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      padding: 0 1px;
+    }
+
+    .shortcuts-footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Command Palette */
+    .palette-card {
+      width: 560px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-paper);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-popover);
+      overflow: hidden;
+    }
+
+    .palette-context-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px 0;
+    }
+
+    .palette-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .palette-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .palette-input-wrap svg {
+      width: 16px;
+      height: 16px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .palette-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-size: 14.5px;
+      color: var(--ink-primary);
+      padding: 2px 0;
+    }
+
+    .palette-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .palette-input:focus,
+    .palette-input:focus-visible {
+      outline: none;
+    }
+
+    .palette-listbox {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 6px;
+    }
+
+    .palette-group-label {
+      padding: 8px 10px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .palette-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border-left: 3px solid transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--ink-primary);
+    }
+
+    .palette-option.is-active {
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+      color: #102B26;
+    }
+
+    .palette-option[aria-disabled="true"] {
+      color: var(--ink-muted);
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .palette-option-main {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .palette-option-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .palette-option-label mark {
+      background: #F4E0A3;
+      color: var(--ink-primary);
+      border-radius: 2px;
+      padding: 0 1px;
+    }
+
+    .palette-option-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .palette-option-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .palette-empty {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    .palette-empty p {
+      margin: 0 0 10px;
+    }
+
+    .palette-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-topbar);
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .palette-footer-keys {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .palette-footer-keys span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .palette-footer kbd {
+      height: 16px;
+      min-width: 16px;
+      font-size: 10px;
+      border-bottom-width: 1px;
+      padding: 0 4px;
+    }
+
+    /* Radio option list inside modals */
+    .picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      cursor: pointer;
+    }
+
+    .picker-item:hover {
+      border-color: var(--line-accent);
+      background: #F6F9F8;
+    }
+
+    .picker-item-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .picker-item input {
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .picker-item-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body data-single-keys="on">
+  <div id="appShell" class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <a href="#queue" class="brand" aria-label="Kestrel Press manuscript desk">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M7.5 16.5L13 6.5L16.5 11.5L11.5 17.5H7.5V16.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M12.7 9.8L10.3 14.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-name">Kestrel Press</span>
+        </a>
+        <div class="topbar-divider" aria-hidden="true"></div>
+        <nav class="view-tabs" role="tablist" aria-label="Editorial views">
+          <button type="button" role="tab" class="view-tab" id="tab-queue" data-view="queue" aria-selected="true" aria-controls="queuePane">
+            Queue <span class="tab-count" id="count-queue">7</span>
+          </button>
+          <button type="button" role="tab" class="view-tab" id="tab-scheduled" data-view="scheduled" aria-selected="false" aria-controls="queuePane" tabindex="-1">
+            Scheduled <span class="tab-count" id="count-scheduled">0</span>
+          </button>
+          <button type="button" role="tab" class="view-tab" id="tab-archived" data-view="archived" aria-selected="false" aria-controls="queuePane" tabindex="-1">
+            Archived <span class="tab-count" id="count-archived">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="utility-btn" id="openPaletteBtn" aria-haspopup="dialog" aria-label="Open command palette">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>Commands</span>
+          <kbd id="paletteKeyHint">⌘K</kbd>
+        </button>
+
+        <button type="button" role="switch" aria-checked="true" class="shortcut-switch" id="singleKeyToggle" title="Turn unmodified single-key shortcuts on or off (WCAG 2.1.4)">
+          <span>Single-key shortcuts</span>
+          <span class="switch-state-label" id="singleKeyStateText">ON</span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </button>
+
+        <button type="button" class="utility-btn" id="openShortcutsBtn" aria-haspopup="dialog" aria-label="Keyboard shortcuts reference">
+          <kbd class="kbd-single">?</kbd>
+          <span>Shortcuts</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split-Pane Workspace -->
+    <main class="workspace" id="mainWorkspace">
+      <!-- Left Pane: Queue List -->
+      <section class="queue-pane" id="queuePane" aria-label="Manuscript queue">
+        <div class="queue-header">
+          <div class="queue-header-left">
+            <label class="select-all-wrap" title="Select or clear all visible drafts">
+              <input type="checkbox" class="queue-checkbox" id="selectAllCheckbox" aria-label="Select all visible manuscripts">
+            </label>
+            <span class="queue-title" id="queueHeading">Submitted drafts</span>
+            <span class="queue-subtitle" id="queueCountLabel">7 in queue</span>
+          </div>
+          <button type="button" class="filter-trigger" id="openFilterBtn" aria-expanded="false" aria-controls="filterBar" title="Filter queue (/)">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 4H13.5M4.5 8H11.5M6.5 12H9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>Filter</span>
+            <kbd class="kbd-single">/</kbd>
+          </button>
+        </div>
+
+        <div class="filter-bar" id="filterBar" hidden>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="filterInput" class="filter-input" placeholder="Filter by ID, title, author, or status…" aria-label="Filter manuscripts" autocomplete="off">
+          <button type="button" class="filter-close" id="closeFilterBtn">Esc</button>
+        </div>
+
+        <div class="bulk-bar" id="bulkBar" role="region" aria-label="Batch actions for selected manuscripts">
+          <div class="bulk-summary" id="bulkSummary">
+            <span class="bulk-count-badge" id="bulkCount">2</span>
+            <span id="bulkLabel">selected</span>
+          </div>
+          <div class="bulk-actions">
+            <button type="button" class="bulk-btn" id="bulkAssignBtn">Assign</button>
+            <button type="button" class="bulk-btn" id="bulkReviseBtn">Revise</button>
+            <button type="button" class="bulk-btn" id="bulkArchiveBtn">Archive</button>
+            <button type="button" class="bulk-btn bulk-btn-clear" id="bulkClearBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="draft-list" id="draftList" role="list" aria-label="Manuscript drafts" tabindex="-1"></div>
+      </section>
+
+      <!-- Right Pane: Active Manuscript Preview -->
+      <section class="preview-pane" id="previewPane" aria-label="Manuscript preview">
+        <div class="action-bar" id="previewActionBar" role="toolbar" aria-label="Manuscript workflow actions">
+          <div class="action-group-safe">
+            <button type="button" class="action-btn action-btn-primary" id="btnAssign" title="Assign editor (A)">
+              <span>Assign editor</span>
+              <kbd class="kbd-single">A</kbd>
+            </button>
+            <button type="button" class="action-btn" id="btnRevise" title="Request revision (R)">
+              <span>Request revision</span>
+              <kbd class="kbd-single">R</kbd>
+            </button>
+            <button type="button" class="action-btn" id="btnSchedule" title="Schedule issue (S)">
+              <span>Schedule issue</span>
+              <kbd class="kbd-single">S</kbd>
+            </button>
+            <button type="button" class="action-btn" id="btnArchive" title="Archive draft (E)">
+              <span>Archive</span>
+              <kbd class="kbd-single">E</kbd>
+            </button>
+          </div>
+
+          <div class="action-separator">
+            <div class="action-divider" aria-hidden="true"></div>
+            <button type="button" class="action-btn-danger" id="btnDelete" title="Delete permanently — requires confirmation">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 4.2H13.5M6 4.2V2.8C6 2.36 6.36 2 6.8 2H9.2C9.64 2 10 2.36 10 2.8V4.2M4.3 4.2L4.9 12.6C4.94 13.16 5.4 13.6 5.96 13.6H10.04C10.6 13.6 11.06 13.16 11.1 12.6L11.7 4.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M6.6 7V10.8M9.4 7V10.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+              <span>Delete permanently</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="preview-scroll" id="previewScroll"></div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar" role="contentinfo">
+      <div class="status-left">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText" aria-live="polite">MS-214 open · 2 checked: MS-211, MS-216</span>
+        <span id="chordIndicator" class="chord-pill" hidden>g …</span>
+        <button type="button" id="undoToastBtn" class="status-undo-btn" hidden>Undo</button>
+      </div>
+      <div class="status-right" aria-hidden="true">
+        <span class="status-hint"><kbd class="kbd-single">j</kbd><kbd class="kbd-single">k</kbd> move</span>
+        <span class="status-hint"><kbd class="kbd-single">x</kbd> check</span>
+        <span class="status-hint"><kbd>Enter</kbd> focus preview</span>
+        <span class="status-hint"><kbd class="kbd-single">g</kbd> then <kbd class="kbd-single">q</kbd> queue</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Command Palette Overlay -->
+  <div id="paletteBackdrop" class="overlay-backdrop" hidden>
+    <div class="palette-card" role="dialog" aria-modal="true" aria-label="Command palette">
+      <div class="palette-context-row">
+        <span class="palette-chip" id="paletteContextChip">MS-214 · Salt Marsh Restoration</span>
+        <span class="palette-option-hint" id="paletteBreadcrumb" hidden></span>
+      </div>
+      <div class="palette-input-wrap">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <input
+          type="text"
+          id="paletteInput"
+          class="palette-input"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="paletteListbox"
+          aria-autocomplete="list"
+          aria-activedescendant=""
+          placeholder="Type a command or jump to a manuscript…"
+          autocomplete="off"
+        >
+      </div>
+      <div id="paletteListbox" class="palette-listbox" role="listbox" aria-label="Available commands"></div>
+      <div class="palette-footer">
+        <div class="palette-footer-keys">
+          <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+          <span><kbd>Enter</kbd> run</span>
+          <span id="paletteBackHint" hidden><kbd>Backspace</kbd> back</span>
+          <span><kbd>Esc</kbd> close</span>
+        </div>
+        <span id="paletteCountNote"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shortcuts Reference Dialog -->
+  <div id="shortcutsBackdrop" class="overlay-backdrop" hidden>
+    <div class="dialog-card dialog-card-wide" role="dialog" aria-modal="true" aria-labelledby="shortcutsDialogTitle">
+      <div class="dialog-header">
+        <h2 class="dialog-title" id="shortcutsDialogTitle">Keyboard shortcuts</h2>
+        <button type="button" class="dialog-close" data-close-overlay aria-label="Close shortcuts reference">&times;</button>
+      </div>
+      <div class="shortcuts-controls">
+        <div class="shortcuts-controls-copy">
+          <strong>Single-key shortcuts</strong>
+          <span>Includes single-letter actions and sequential <code>g</code> navigation. Modifier chords stay active either way.</span>
+        </div>
+        <button type="button" role="switch" aria-checked="true" class="shortcut-switch" id="dialogSingleKeyToggle">
+          <span class="switch-state-label" id="dialogSingleKeyStateText">ON</span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <div class="shortcuts-grid" id="shortcutsGrid"></div>
+      </div>
+      <div class="dialog-footer">
+        <div class="shortcuts-footer-note">
+          <span>Other commands (export, bulk clear, delete) live in the command palette.</span>
+          <button type="button" class="utility-btn" id="shortcutsOpenPaletteBtn">
+            <span>Open palette</span>
+            <kbd id="shortcutsPaletteKeyHint">⌘K</kbd>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action / Confirmation Dialog -->
+  <div id="actionModalBackdrop" class="overlay-backdrop" hidden>
+    <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+      <div class="dialog-header">
+        <h2 class="dialog-title" id="actionModalTitle">Action</h2>
+        <button type="button" class="dialog-close" data-close-overlay aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="actionModalForm">
+        <div class="dialog-body" id="actionModalBody"></div>
+        <div class="dialog-footer" id="actionModalFooter"></div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* Platform detection for OS-appropriate shortcut labels */
+      const platformStr = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "";
+      const isMac = /mac|iphone|ipad|ipod/i.test(platformStr);
+      const MOD_GLYPH = isMac ? "⌘" : "Ctrl";
+      const MOD_ARIA = isMac ? "Command" : "Control";
+
+      const EDITORS = [
+        { name: "S. Patel", desk: "Features & Essays" },
+        { name: "D. Wu", desk: "Poetry & Folio" },
+        { name: "M. Alvarez", desk: "Science & Fact-check" },
+        { name: "H. Reyes", desk: "Reportage" },
+        { name: "L. Lindstrom", desk: "Fiction" }
+      ];
+
+      const ISSUES = [
+        { name: "Spring 2027", note: "Closes Jan 28 · 4 slots open" },
+        { name: "Summer 2027", note: "Closes Mar 14 · 7 slots open" },
+        { name: "Autumn 2027", note: "Closes Jun 02 · Open" },
+        { name: "Winter 2028", note: "Early hold · Planning" }
+      ];
+
+      const INITIAL_DRAFTS = [
+        {
+          id: "MS-211",
+          title: "Night Ferry to Ocracoke",
+          author: "M. Callahan",
+          location: "Hatteras, NC",
+          section: "Reportage",
+          words: 5140,
+          readMin: 21,
+          received: "Dec 23, 2026",
+          receivedShort: "Dec 23",
+          status: "Needs editor",
+          statusKey: "needs-editor",
+          editor: "",
+          issue: "",
+          attachments: "3 photos, map",
+          folder: "queue",
+          deck: "Following the third-shift deckhands who keep the barrier islands tethered after midnight.",
+          excerpt: [
+            "By eleven-forty the Sound flattens to the color of wet slate, and the wheelhouse runs purely on radar green and thermoses of chicory coffee. Two shrimp trawlers drift north of the channel markers without speaking on Channel 16, their outriggers folded like praying hands against the fog.",
+            "Every winter the Outer Banks loses a few dozen regulars to mainland hospitals, high-school wrestling brackets, or simply fatigue with salt in the brake lines. Yet the ferry keeps its midnight slip regardless of how few headlights queue beneath the sodium lamps.",
+            "Down on the car deck, Bobby checks the lashings on a pallet of drywall and a mail crate stenciled for the pharmacy. He speaks about tides the way other men speak about temperaments: patient until they decide they aren’t."
+          ],
+          noteAuthor: "Desk intake",
+          noteDate: "Dec 23",
+          note: "Submitted cleanly in house style. Needs an editor assignment before the January pitch meeting."
+        },
+        {
+          id: "MS-212",
+          title: "Concrete Apiary",
+          author: "T. Lindholm",
+          location: "Chicago, IL",
+          section: "Essays",
+          words: 3480,
+          readMin: 14,
+          received: "Dec 24, 2026",
+          receivedShort: "Dec 24",
+          status: "In review",
+          statusKey: "in-review",
+          editor: "S. Patel",
+          issue: "",
+          attachments: "1 table",
+          folder: "queue",
+          deck: "What rooftop hives reveal about urban heat islands, borrowed forage, and the limits of goodwill.",
+          excerpt: [
+            "Six floors above the Blue Line, the air tastes faintly of warm linden blossom and diesel soot. When the midday trains brake into the curve, the aluminum lids of the brood boxes tremble for four seconds, then settle back to their steady low D-flat.",
+            "Urban beekeeping arrived as an earnest gesture of repair, a way to soften gravel roofs with small amber miracles. Seven summers on, the ecologists are quieter: honeybees compete cleanly and relentlessly with the native mason and leafcutter bees nobody photographs.",
+            "Still, the maintenance superintendent keeps a spare veil behind the boiler door and leaves a shallow pan of rainwater wedged beneath the cooling tower every July."
+          ],
+          noteAuthor: "S. Patel",
+          noteDate: "Dec 25",
+          note: "Sharp compression in the middle section. Checking whether the native-bee survey citation needs a primary paper."
+        },
+        {
+          id: "MS-213",
+          title: "Low Tide Inventory",
+          author: "R. Benítez",
+          location: "Bodega Bay, CA",
+          section: "Poetry Folio",
+          words: 1920,
+          readMin: 8,
+          received: "Dec 24, 2026",
+          receivedShort: "Dec 24",
+          status: "Shortlisted",
+          statusKey: "shortlisted",
+          editor: "D. Wu",
+          issue: "",
+          attachments: "5 poems, notes",
+          folder: "queue",
+          deck: "Five linked lyric poems cataloging mussel beds, bleached buoy rope, and cedar drift.",
+          excerpt: [
+            "After the king tide drops, the shelf holds its breath in pockets no wider than a teacup. Anemones close their damp lapels against the wind; kelp ribbons spell out an alphabet nobody bothers to translate before noon.",
+            "In poem three, the speaker sorts salvage into two buckets—what the harbor lent and what the storm kept—noting that cedar outlives fiberglass when smoothed slowly enough.",
+            "The closing sequence returns at dusk to the concrete ramp where the bait truck idles, trading foghorn intervals for the flat click of an odometer rolling back to zero."
+          ],
+          noteAuthor: "D. Wu",
+          noteDate: "Dec 26",
+          note: "Recommended for Spring or Summer folio consideration. Line breaks verified against author PDF."
+        },
+        {
+          id: "MS-214",
+          title: "Salt Marsh Restoration",
+          author: "N. Okafor",
+          location: "Savannah, GA",
+          section: "Features",
+          words: 4820,
+          readMin: 19,
+          received: "Dec 25, 2026",
+          receivedShort: "Dec 25",
+          status: "In review",
+          statusKey: "in-review",
+          editor: "",
+          issue: "",
+          attachments: "2 figures, notes",
+          folder: "queue",
+          deck: "How tidal creeks along the Georgia coast rebound when engineers stop forcing them straight.",
+          excerpt: [
+            "At slack water, the marsh stops pretending to be solid ground. Cordgrass stems slide past the hull with a dry rattle, and a quarter mile west the dredged canal cuts straight through a bend that took four centuries to settle.",
+            "For decades the fix was arithmetic: widen the ditch, pack the riprap, measure how fast runoff clears the causeway. Each storm returned the favor by undercutting the bank and lifting the peat mat away from the roots that held it down.",
+            "Two winters ago, the restoration crew pulled out the culverts and let a shallow meander run where the survey stake said not to. By August, fiddler crabs had riddled the fresh silt, and spartina shoots stood ankle-deep across the old berm."
+          ],
+          noteAuthor: "H. Reyes · First read",
+          noteDate: "Dec 26",
+          note: "Strong field reporting and clear pacing in section two. Recommend assigning a senior editor before fact-checking the acreage tables in Figure 2."
+        },
+        {
+          id: "MS-215",
+          title: "Notes on Glass Blowing",
+          author: "H. Takahashi",
+          location: "Corning, NY",
+          section: "Craft",
+          words: 2760,
+          readMin: 11,
+          received: "Dec 25, 2026",
+          receivedShort: "Dec 25",
+          status: "Fact-check",
+          statusKey: "fact-check",
+          editor: "M. Alvarez",
+          issue: "",
+          attachments: "4 sketches",
+          folder: "queue",
+          deck: "Inside a cooperative furnace where apprentices learn temperature by color, gravity, and patience.",
+          excerpt: [
+            "Nobody trusts the pyrometer when the marver slab is cold. At two thousand degrees, clear soda-lime glass glows the exact pale apricot of a late afternoon streetlight, and lifting it one breath too early pulls the shoulder thin as paper.",
+            "The choreography happens without shouting: a bench hand tilts the newspaper pad, the gaffer snaps the blowpipe against a steel rail, and the vessel drops cleanly into the waiting Kevlar gloves before anyone checks the wall clock.",
+            "Every cracked annealing batch teaches the same unhurried rule—heat enters quickly, but it insists on leaving on its own schedule."
+          ],
+          noteAuthor: "M. Alvarez",
+          noteDate: "Dec 26",
+          note: "Kiln temperature figures confirmed with Corning studio manager. One annealing-cycle term needs copy gloss."
+        },
+        {
+          id: "MS-216",
+          title: "The Orchard Ledger",
+          author: "E. Kowalski",
+          location: "Traverse City, MI",
+          section: "Fiction",
+          words: 6210,
+          readMin: 25,
+          received: "Dec 26, 2026",
+          receivedShort: "Dec 26",
+          status: "Needs editor",
+          statusKey: "needs-editor",
+          editor: "",
+          issue: "",
+          attachments: "Clean DOCX",
+          folder: "queue",
+          deck: "Two sisters spend a late-October week reconciling thirty years of frost logs and unsold crates.",
+          excerpt: [
+            "The ledger smelled of basement plaster and dry pear skins, its linen spine split cleanly at the harvest of 1998. Every page carried the same neat pencil columns: wind direction, bushel count, buyer initials, and the hour the smudge pots were lit.",
+            "Maren wanted to list the south ridge before the tax assessor returned in spring. Joanna turned instead to the blank margins where their father had tallied migrating sandhill cranes and the exact dates the pump froze.",
+            "By Friday evening the porch thermometer slipped under thirty, and neither sister felt entirely sure whether they were closing the books or keeping them warm."
+          ],
+          noteAuthor: "Desk intake",
+          noteDate: "Dec 26",
+          note: "Long-form fiction submission within word limit. Awaiting reader assignment alongside MS-211."
+        },
+        {
+          id: "MS-217",
+          title: "Winter Acoustics",
+          author: "A. Mensah",
+          location: "Duluth, MN",
+          section: "Essays",
+          words: 3890,
+          readMin: 16,
+          received: "Dec 27, 2026",
+          receivedShort: "Dec 27",
+          status: "New",
+          statusKey: "new",
+          editor: "",
+          issue: "",
+          attachments: "Audio appendix",
+          folder: "queue",
+          deck: "Listening to lake ice contract, freighters turn in slush, and harbors grow strangely quiet.",
+          excerpt: [
+            "When Lake Superior freezes far enough out to mute the surf, sound travels horizontally instead of breaking at your boots. A freighter bow nudging loose brash ice a mile past the lighthouse arrives underfoot like the low scrape of a cello bow.",
+            "On windless mornings below zero, thermal fractures shoot through clear plate ice with sharp synthetic pings that echo off the grain elevators. Local skaters swear you can judge thickness by pitch before you ever touch an auger.",
+            "By March, the whole acoustic architecture softens: hollows thump duller, snow swallows footsteps again, and the harbor resumes its ordinary racket."
+          ],
+          noteAuthor: "Desk intake",
+          noteDate: "Dec 27",
+          note: "Arrived this morning. Supplementary field recordings linked in submission note."
+        }
+      ];
+
+      const STORAGE_KEY = "kestrel-single-key-shortcuts";
+
+      const state = {
+        drafts: INITIAL_DRAFTS.map((d) => ({ ...d, excerpt: [...d.excerpt] })),
+        view: "queue",
+        activeId: "MS-214",
+        checkedIds: new Set(["MS-211", "MS-216"]),
+        filterOpen: false,
+        filterQuery: "",
+        singleKeysOn: loadSingleKeysPreference(),
+        undoStack: [],
+        pendingChord: null,
+        chordTimer: null,
+        justEndedComposition: false,
+        focusStack: [],
+        activeOverlay: null, // "palette" | "shortcuts" | "modal" | null
+        palette: {
+          query: "",
+          subpage: null, // null | "assign"
+          activeIndex: 0,
+          items: []
+        },
+        modal: null
+      };
+
+      function loadSingleKeysPreference() {
+        try {
+          const val = window.localStorage.getItem(STORAGE_KEY);
+          if (val === "off") return false;
+          if (val === "on") return true;
+        } catch (_e) {
+          /* ignore restricted storage */
+        }
+        return true;
+      }
+
+      function saveSingleKeysPreference(isOn) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, isOn ? "on" : "off");
+        } catch (_e) {
+          /* ignore restricted storage */
+        }
+      }
+
+      /* DOM references */
+      const el = {
+        appShell: document.getElementById("appShell"),
+        body: document.body,
+        tabQueue: document.getElementById("tab-queue"),
+        tabScheduled: document.getElementById("tab-scheduled"),
+        tabArchived: document.getElementById("tab-archived"),
+        countQueue: document.getElementById("count-queue"),
+        countScheduled: document.getElementById("count-scheduled"),
+        countArchived: document.getElementById("count-archived"),
+        openPaletteBtn: document.getElementById("openPaletteBtn"),
+        paletteKeyHint: document.getElementById("paletteKeyHint"),
+        shortcutsPaletteKeyHint: document.getElementById("shortcutsPaletteKeyHint"),
+        singleKeyToggle: document.getElementById("singleKeyToggle"),
+        singleKeyStateText: document.getElementById("singleKeyStateText"),
+        dialogSingleKeyToggle: document.getElementById("dialogSingleKeyToggle"),
+        dialogSingleKeyStateText: document.getElementById("dialogSingleKeyStateText"),
+        openShortcutsBtn: document.getElementById("openShortcutsBtn"),
+        selectAllCheckbox: document.getElementById("selectAllCheckbox"),
+        queueHeading: document.getElementById("queueHeading"),
+        queueCountLabel: document.getElementById("queueCountLabel"),
+        openFilterBtn: document.getElementById("openFilterBtn"),
+        filterBar: document.getElementById("filterBar"),
+        filterInput: document.getElementById("filterInput"),
+        closeFilterBtn: document.getElementById("closeFilterBtn"),
+        bulkBar: document.getElementById("bulkBar"),
+        bulkCount: document.getElementById("bulkCount"),
+        bulkLabel: document.getElementById("bulkLabel"),
+        bulkSummary: document.getElementById("bulkSummary"),
+        bulkAssignBtn: document.getElementById("bulkAssignBtn"),
+        bulkReviseBtn: document.getElementById("bulkReviseBtn"),
+        bulkArchiveBtn: document.getElementById("bulkArchiveBtn"),
+        bulkClearBtn: document.getElementById("bulkClearBtn"),
+        draftList: document.getElementById("draftList"),
+        previewActionBar: document.getElementById("previewActionBar"),
+        btnAssign: document.getElementById("btnAssign"),
+        btnRevise: document.getElementById("btnRevise"),
+        btnSchedule: document.getElementById("btnSchedule"),
+        btnArchive: document.getElementById("btnArchive"),
+        btnDelete: document.getElementById("btnDelete"),
+        previewScroll: document.getElementById("previewScroll"),
+        statusText: document.getElementById("statusText"),
+        chordIndicator: document.getElementById("chordIndicator"),
+        undoToastBtn: document.getElementById("undoToastBtn"),
+        paletteBackdrop: document.getElementById("paletteBackdrop"),
+        paletteContextChip: document.getElementById("paletteContextChip"),
+        paletteBreadcrumb: document.getElementById("paletteBreadcrumb"),
+        paletteInput: document.getElementById("paletteInput"),
+        paletteListbox: document.getElementById("paletteListbox"),
+        paletteBackHint: document.getElementById("paletteBackHint"),
+        paletteCountNote: document.getElementById("paletteCountNote"),
+        shortcutsBackdrop: document.getElementById("shortcutsBackdrop"),
+        shortcutsGrid: document.getElementById("shortcutsGrid"),
+        shortcutsOpenPaletteBtn: document.getElementById("shortcutsOpenPaletteBtn"),
+        actionModalBackdrop: document.getElementById("actionModalBackdrop"),
+        actionModalTitle: document.getElementById("actionModalTitle"),
+        actionModalForm: document.getElementById("actionModalForm"),
+        actionModalBody: document.getElementById("actionModalBody"),
+        actionModalFooter: document.getElementById("actionModalFooter")
+      };
+
+      /* Helpers */
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getDraft(id) {
+        return state.drafts.find((d) => d.id === id) || null;
+      }
+
+      function getVisibleDrafts() {
+        const q = state.filterQuery.trim().toLowerCase();
+        return state.drafts.filter((d) => {
+          if (d.folder !== state.view) return false;
+          if (!q) return true;
+          const hay = `${d.id} ${d.title} ${d.author} ${d.section} ${d.status} ${d.editor || "unassigned"}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function getFolderDrafts(folder) {
+        return state.drafts.filter((d) => d.folder === folder);
+      }
+
+      function getActiveDraft() {
+        const visible = getVisibleDrafts();
+        const found = visible.find((d) => d.id === state.activeId);
+        return found || visible[0] || null;
+      }
+
+      function getCheckedVisibleIds() {
+        const visibleIds = new Set(getVisibleDrafts().map((d) => d.id));
+        return Array.from(state.checkedIds).filter((id) => visibleIds.has(id));
+      }
+
+      function announceStatus(message, showUndo) {
+        el.statusText.textContent = message;
+        el.undoToastBtn.hidden = !(showUndo && state.undoStack.length > 0);
+      }
+
+      function defaultStatusMessage() {
+        if (!state.singleKeysOn) {
+          return "Single-key shortcuts paused — modifier chords stay active";
+        }
+        const active = getActiveDraft();
+        const checked = getCheckedVisibleIds();
+        if (!active) {
+          return `No manuscripts in ${state.view}`;
+        }
+        if (checked.length > 0) {
+          const listStr = checked.length <= 3 ? `: ${checked.join(", ")}` : "";
+          return `${active.id} open · ${checked.length} checked${listStr}`;
+        }
+        return `${active.id} open · ${getVisibleDrafts().length} visible`;
+      }
+
+      /* OS-appropriate shortcut key rendering */
+      function initPlatformHints() {
+        const label = isMac ? "⌘K" : "Ctrl+K";
+        el.paletteKeyHint.textContent = label;
+        el.shortcutsPaletteKeyHint.textContent = label;
+        el.openPaletteBtn.setAttribute("aria-label", `Open command palette (${MOD_ARIA} K)`);
+      }
+
+      /* Single-key toggle sync (WCAG 2.1.4) */
+      function setSingleKeys(isOn, announce) {
+        state.singleKeysOn = Boolean(isOn);
+        saveSingleKeysPreference(state.singleKeysOn);
+        el.body.dataset.singleKeys = state.singleKeysOn ? "on" : "off";
+        const val = String(state.singleKeysOn);
+        const text = state.singleKeysOn ? "ON" : "OFF";
+        el.singleKeyToggle.setAttribute("aria-checked", val);
+        el.singleKeyStateText.textContent = text;
+        el.dialogSingleKeyToggle.setAttribute("aria-checked", val);
+        el.dialogSingleKeyStateText.textContent = text;
+        clearPendingChord();
+        if (announce) {
+          announceStatus(
+            state.singleKeysOn
+              ? "Single-key shortcuts turned on"
+              : "Single-key shortcuts paused — buttons and " + (isMac ? "⌘K" : "Ctrl+K") + " remain active",
+            false
+          );
+        }
+      }
+
+      /* Render functions */
+      function renderCountsAndTabs() {
+        const qCount = getFolderDrafts("queue").length;
+        const sCount = getFolderDrafts("scheduled").length;
+        const aCount = getFolderDrafts("archived").length;
+        el.countQueue.textContent = String(qCount);
+        el.countScheduled.textContent = String(sCount);
+        el.countArchived.textContent = String(aCount);
+
+        const tabs = [
+          [el.tabQueue, "queue"],
+          [el.tabScheduled, "scheduled"],
+          [el.tabArchived, "archived"]
+        ];
+        for (const [btn, view] of tabs) {
+          const selected = state.view === view;
+          btn.setAttribute("aria-selected", String(selected));
+          btn.setAttribute("tabindex", selected ? "0" : "-1");
+        }
+
+        const viewTitles = {
+          queue: "Submitted drafts",
+          scheduled: "Scheduled drafts",
+          archived: "Archived drafts"
+        };
+        const visible = getVisibleDrafts();
+        el.queueHeading.textContent = viewTitles[state.view];
+        el.queueCountLabel.textContent = state.filterQuery.trim()
+          ? `${visible.length} match${visible.length === 1 ? "" : "es"}`
+          : `${visible.length} in ${state.view}`;
+      }
+
+      function renderBulkBar(visible) {
+        const checked = getCheckedVisibleIds();
+        if (visible.length === 0) {
+          el.selectAllCheckbox.checked = false;
+          el.selectAllCheckbox.indeterminate = false;
+          el.selectAllCheckbox.disabled = true;
+        } else {
+          el.selectAllCheckbox.disabled = false;
+          el.selectAllCheckbox.checked = checked.length === visible.length;
+          el.selectAllCheckbox.indeterminate = checked.length > 0 && checked.length < visible.length;
+        }
+
+        if (checked.length === 0) {
+          el.bulkBar.hidden = true;
+          return;
+        }
+
+        el.bulkBar.hidden = false;
+        el.bulkCount.textContent = String(checked.length);
+        el.bulkLabel.textContent = "selected";
+        el.bulkSummary.title = `Checked: ${checked.join(", ")}`;
+        el.bulkBar.setAttribute("aria-label", `Batch actions for ${checked.length} selected manuscripts: ${checked.join(", ")}`);
+        el.bulkArchiveBtn.textContent = state.view === "archived" ? "Restore" : "Archive";
+      }
+
+      function renderDraftList(preserveFocusId) {
+        const visible = getVisibleDrafts();
+        const active = getActiveDraft();
+        state.activeId = active ? active.id : null;
+
+        renderCountsAndTabs();
+        renderBulkBar(visible);
+
+        if (visible.length === 0) {
+          const isFiltered = state.filterQuery.trim().length > 0;
+          el.draftList.innerHTML = `
+            <div class="empty-state">
+              <h3>${isFiltered ? "No matching drafts" : `No drafts in ${escapeHtml(state.view)}`}</h3>
+              <p>${isFiltered ? `Nothing matched “${escapeHtml(state.filterQuery.trim())}”.` : "Items moved here will appear in this list."}</p>
+              ${isFiltered ? `<button type="button" class="utility-btn" id="emptyClearFilterBtn">Clear filter</button>` : `<button type="button" class="utility-btn" id="emptyReturnQueueBtn">Return to Queue</button>`}
+            </div>
+          `;
+          const clearBtn = document.getElementById("emptyClearFilterBtn");
+          if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+              state.filterQuery = "";
+              el.filterInput.value = "";
+              renderAll();
+              el.filterInput.focus();
+            });
+          }
+          const backBtn = document.getElementById("emptyReturnQueueBtn");
+          if (backBtn) {
+            backBtn.addEventListener("click", () => switchView("queue", true));
+          }
+          return;
+        }
+
+        el.draftList.innerHTML = visible.map((d) => {
+          const isActive = active && d.id === active.id;
+          const isChecked = state.checkedIds.has(d.id);
+          const classes = ["draft-row"];
+          if (isActive) classes.push("is-active");
+          if (isChecked) classes.push("is-checked");
+          const editorText = d.editor ? `Ed: ${d.editor}` : (d.issue ? d.issue : "Unassigned");
+          return `
+            <div
+              class="${classes.join(" ")}"
+              role="listitem"
+              data-id="${escapeHtml(d.id)}"
+              tabindex="${isActive ? "0" : "-1"}"
+              aria-current="${isActive ? "true" : "false"}"
+              aria-label="${escapeHtml(d.id)}: ${escapeHtml(d.title)} by ${escapeHtml(d.author)}${isChecked ? ", checked" : ""}"
+            >
+              <label class="row-check-wrap" title="Select ${escapeHtml(d.id)} (x)">
+                <input
+                  type="checkbox"
+                  class="queue-checkbox"
+                  data-check-id="${escapeHtml(d.id)}"
+                  ${isChecked ? "checked" : ""}
+                  aria-label="Select ${escapeHtml(d.id)}: ${escapeHtml(d.title)}"
+                >
+              </label>
+              <div class="row-body">
+                <div class="row-top">
+                  <span class="row-title">${escapeHtml(d.title)}</span>
+                  <span class="row-id-group">
+                    <span class="row-id">${escapeHtml(d.id)}</span>
+                    <svg class="active-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M4.5 2.5L8 6L4.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </div>
+                <div class="row-meta">
+                  <span class="row-author">${escapeHtml(d.author)} · ${escapeHtml(d.section)}</span>
+                  <span class="row-stats">${d.words.toLocaleString()} w · ${escapeHtml(d.receivedShort)}</span>
+                </div>
+                <div class="row-bottom">
+                  <span class="row-badges">
+                    <span class="status-pill status-${escapeHtml(d.statusKey)}">${escapeHtml(d.status)}</span>
+                    <span class="row-checked-tag">Selected</span>
+                  </span>
+                  <span class="row-editor">${escapeHtml(editorText)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        /* Bind row interactions */
+        el.draftList.querySelectorAll(".draft-row").forEach((row) => {
+          row.addEventListener("click", (ev) => {
+            if (ev.target.closest(".row-check-wrap")) return;
+            const id = row.dataset.id;
+            selectActiveRow(id, false);
+          });
+        });
+
+        el.draftList.querySelectorAll("input[data-check-id]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const id = cb.dataset.checkId;
+            if (cb.checked) state.checkedIds.add(id);
+            else state.checkedIds.delete(id);
+            renderDraftList();
+            announceStatus(defaultStatusMessage(), false);
+            /* Keep focus on checkbox if toggled by pointer/Space on checkbox */
+            const nextCb = el.draftList.querySelector(`input[data-check-id="${id}"]`);
+            if (nextCb) nextCb.focus();
+          });
+        });
+
+        if (preserveFocusId) {
+          const targetRow = el.draftList.querySelector(`.draft-row[data-id="${preserveFocusId}"]`);
+          if (targetRow) {
+            targetRow.focus({ preventScroll: false });
+            targetRow.scrollIntoView({ block: "nearest" });
+          }
+        }
+      }
+
+      function renderPreview() {
+        const draft = getActiveDraft();
+        const hasDraft = Boolean(draft);
+        el.previewActionBar.querySelectorAll("button").forEach((b) => {
+          b.disabled = !hasDraft;
+        });
+
+        if (!draft) {
+          el.previewScroll.innerHTML = `
+            <div class="preview-empty">
+              <h2>No manuscript open</h2>
+              <p>Select a draft from the queue or press <kbd>g</kbd> then <kbd>q</kbd> to return to submitted drafts.</p>
+            </div>
+          `;
+          return;
+        }
+
+        el.btnArchive.querySelector("span").textContent = draft.folder === "archived" ? "Restore" : "Archive";
+        el.btnArchive.title = draft.folder === "archived" ? "Restore to queue (E)" : "Archive draft (E)";
+
+        el.previewScroll.innerHTML = `
+          <article class="manuscript" aria-labelledby="previewTitle">
+            <div class="manuscript-kicker">
+              <span class="ms-id-pill">${escapeHtml(draft.id)}</span>
+              <span class="ms-section-label">${escapeHtml(draft.section)}</span>
+              <span class="ms-dot" aria-hidden="true">·</span>
+              <span class="status-pill status-${escapeHtml(draft.statusKey)}">${escapeHtml(draft.status)}</span>
+              <span class="ms-dot" aria-hidden="true">·</span>
+              <span>Received ${escapeHtml(draft.received)}</span>
+            </div>
+
+            <h1 class="manuscript-title" id="previewTitle" tabindex="-1">${escapeHtml(draft.title)}</h1>
+            <p class="manuscript-deck">${escapeHtml(draft.deck)}</p>
+
+            <div class="manuscript-meta-grid">
+              <div>
+                <div class="meta-cell-label">Author</div>
+                <div class="meta-cell-value">${escapeHtml(draft.author)} <span style="font-weight:400;color:var(--ink-muted)">(${escapeHtml(draft.location)})</span></div>
+              </div>
+              <div>
+                <div class="meta-cell-label">Length</div>
+                <div class="meta-cell-value">${draft.words.toLocaleString()} words · ${draft.readMin} min</div>
+              </div>
+              <div>
+                <div class="meta-cell-label">Assigned editor</div>
+                <div class="meta-cell-value ${draft.editor ? "" : "is-unassigned"}">${escapeHtml(draft.editor || "Unassigned")}</div>
+              </div>
+              <div>
+                <div class="meta-cell-label">Issue / Package</div>
+                <div class="meta-cell-value">${escapeHtml(draft.issue || draft.attachments)}</div>
+              </div>
+            </div>
+
+            <div class="excerpt-label">Opening excerpt</div>
+            <div class="manuscript-body">
+              ${draft.excerpt.map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+            </div>
+
+            <div class="desk-note">
+              <div class="desk-note-head">
+                <span class="desk-note-label">Editorial note · ${escapeHtml(draft.noteAuthor)}</span>
+                <span class="desk-note-meta">${escapeHtml(draft.noteDate)}</span>
+              </div>
+              <p class="desk-note-text">${escapeHtml(draft.note)}</p>
+            </div>
+          </article>
+        `;
+      }
+
+      function renderAll(preserveFocusId) {
+        renderDraftList(preserveFocusId);
+        renderPreview();
+      }
+
+      /* Navigation & Selection */
+      function selectActiveRow(id, focusRow) {
+        state.activeId = id;
+        renderAll(focusRow ? id : null);
+        if (!focusRow) {
+          const row = el.draftList.querySelector(`.draft-row[data-id="${id}"]`);
+          if (row) row.scrollIntoView({ block: "nearest" });
+        }
+        announceStatus(defaultStatusMessage(), false);
+      }
+
+      function moveCursor(delta) {
+        const visible = getVisibleDrafts();
+        if (visible.length === 0) return;
+        const currentIdx = Math.max(0, visible.findIndex((d) => d.id === state.activeId));
+        const nextIdx = Math.min(visible.length - 1, Math.max(0, currentIdx + delta));
+        const nextId = visible[nextIdx].id;
+        const wasInsideList = el.draftList.contains(document.activeElement);
+        selectActiveRow(nextId, wasInsideList);
+      }
+
+      function jumpCursor(position) {
+        const visible = getVisibleDrafts();
+        if (visible.length === 0) return;
+        const target = position === "first" ? visible[0] : visible[visible.length - 1];
+        const wasInsideList = el.draftList.contains(document.activeElement);
+        selectActiveRow(target.id, wasInsideList);
+      }
+
+      function toggleCheckedOnActive() {
+        const active = getActiveDraft();
+        if (!active) return;
+        if (state.checkedIds.has(active.id)) {
+          state.checkedIds.delete(active.id);
+        } else {
+          state.checkedIds.add(active.id);
+        }
+        const wasInsideList = el.draftList.contains(document.activeElement);
+        renderDraftList(wasInsideList ? active.id : null);
+        announceStatus(
+          `${active.id} ${state.checkedIds.has(active.id) ? "checked" : "unchecked"} · ${getCheckedVisibleIds().length} selected`,
+          false
+        );
+      }
+
+      function switchView(viewName, focusActiveRow) {
+        if (!["queue", "scheduled", "archived"].includes(viewName)) return;
+        state.view = viewName;
+        const visible = getVisibleDrafts();
+        if (!visible.some((d) => d.id === state.activeId)) {
+          state.activeId = visible[0] ? visible[0].id : null;
+        }
+        renderAll(focusActiveRow ? state.activeId : null);
+        announceStatus(defaultStatusMessage(), false);
+      }
+
+      /* Deterministic removed-row focus recovery */
+      function recoverFocusAfterRemoval(removedIndex) {
+        const visible = getVisibleDrafts();
+        if (visible.length === 0) {
+          state.activeId = null;
+          renderAll();
+          el.draftList.focus();
+          return;
+        }
+        const nextIdx = Math.min(removedIndex, visible.length - 1);
+        const nextId = visible[Math.max(0, nextIdx)].id;
+        state.activeId = nextId;
+        renderAll(nextId);
+      }
+
+      /* Undo support */
+      function pushUndo(snapshotLabel, draftsCopy, checkedCopy, viewCopy, activeIdCopy) {
+        state.undoStack.push({
+          label: snapshotLabel,
+          drafts: draftsCopy,
+          checkedIds: new Set(checkedCopy),
+          view: viewCopy,
+          activeId: activeIdCopy
+        });
+      }
+
+      function cloneDrafts() {
+        return state.drafts.map((d) => ({ ...d, excerpt: [...d.excerpt] }));
+      }
+
+      function performUndo() {
+        const entry = state.undoStack.pop();
+        if (!entry) {
+          announceStatus("Nothing to undo", false);
+          return;
+        }
+        state.drafts = entry.drafts;
+        state.checkedIds = entry.checkedIds;
+        state.view = entry.view;
+        state.activeId = entry.activeId;
+        renderAll();
+        announceStatus(`Undid: ${entry.label}`, state.undoStack.length > 0);
+      }
+
+      /* Workflow Actions */
+      function archiveDrafts(ids) {
+        if (!ids.length) return;
+        const visible = getVisibleDrafts();
+        const firstRemovedIndex = visible.findIndex((d) => ids.includes(d.id));
+        const restoring = state.view === "archived";
+        const label = restoring
+          ? `Restore ${ids.length === 1 ? ids[0] : `${ids.length} drafts`}`
+          : `Archive ${ids.length === 1 ? ids[0] : `${ids.length} drafts`}`;
+
+        pushUndo(label, cloneDrafts(), state.checkedIds, state.view, state.activeId);
+
+        for (const id of ids) {
+          const d = getDraft(id);
+          if (!d) continue;
+          d.folder = restoring ? "queue" : "archived";
+          if (restoring && d.status === "Archived") {
+            d.status = d.editor ? "In review" : "Needs editor";
+            d.statusKey = d.editor ? "in-review" : "needs-editor";
+          } else if (!restoring) {
+            d.status = "Archived";
+            d.statusKey = "archived";
+          }
+          state.checkedIds.delete(id);
+        }
+
+        recoverFocusAfterRemoval(Math.max(0, firstRemovedIndex));
+        announceStatus(
+          `${restoring ? "Restored" : "Archived"} ${ids.length === 1 ? ids[0] : `${ids.length} drafts`}`,
+          true
+        );
+      }
+
+      function deleteDraftsPermanently(ids) {
+        if (!ids.length) return;
+        const visible = getVisibleDrafts();
+        const firstRemovedIndex = Math.max(0, visible.findIndex((d) => ids.includes(d.id)));
+        state.drafts = state.drafts.filter((d) => !ids.includes(d.id));
+        for (const id of ids) state.checkedIds.delete(id);
+        recoverFocusAfterRemoval(firstRemovedIndex);
+        announceStatus(`Deleted ${ids.join(", ")} permanently`, false);
+      }
+
+      /* Focus-return stack for overlays */
+      function captureOpener() {
+        const activeEl = document.activeElement;
+        const visible = getVisibleDrafts();
+        const draftId = state.activeId;
+        const rowIndex = Math.max(0, visible.findIndex((d) => d.id === draftId));
+        return {
+          element: activeEl && activeEl !== document.body ? activeEl : null,
+          draftId,
+          rowIndex
+        };
+      }
+
+      function setBackgroundInert(isInert) {
+        if (isInert) {
+          el.appShell.setAttribute("inert", "");
+          el.appShell.setAttribute("aria-hidden", "true");
+        } else {
+          el.appShell.removeAttribute("inert");
+          el.appShell.removeAttribute("aria-hidden");
+        }
+      }
+
+      function restoreTopFocus() {
+        const entry = state.focusStack.pop();
+        if (!entry) {
+          el.draftList.focus();
+          return;
+        }
+        if (entry.element && entry.element.isConnected && entry.element.offsetParent !== null) {
+          entry.element.focus();
+          return;
+        }
+        /* Opener row disappeared: deterministic recovery */
+        const visible = getVisibleDrafts();
+        if (entry.draftId && visible.some((d) => d.id === entry.draftId)) {
+          const row = el.draftList.querySelector(`.draft-row[data-id="${entry.draftId}"]`);
+          if (row) {
+            row.focus();
+            return;
+          }
+        }
+        if (visible.length > 0) {
+          const fallbackIdx = Math.min(entry.rowIndex, visible.length - 1);
+          const row = el.draftList.querySelector(`.draft-row[data-id="${visible[fallbackIdx].id}"]`);
+          if (row) {
+            row.focus();
+            return;
+          }
+        }
+        el.draftList.focus();
+      }
+
+      function closeCurrentOverlay(options) {
+        const opts = options || {};
+        if (!state.activeOverlay) return;
+        const closingType = state.activeOverlay;
+        el.paletteBackdrop.hidden = true;
+        el.shortcutsBackdrop.hidden = true;
+        el.actionModalBackdrop.hidden = true;
+        state.activeOverlay = null;
+        if (closingType === "palette") {
+          state.palette.query = "";
+          state.palette.subpage = null;
+        }
+        if (closingType === "modal") {
+          state.modal = null;
+        }
+        if (!opts.handoff) {
+          setBackgroundInert(false);
+          restoreTopFocus();
+        }
+      }
+
+      /* Filter bar */
+      function openFilterBar() {
+        state.filterOpen = true;
+        el.filterBar.hidden = false;
+        el.openFilterBtn.setAttribute("aria-expanded", "true");
+        el.filterInput.focus();
+        el.filterInput.select();
+      }
+
+      function closeFilterBar(restoreRowFocus) {
+        state.filterOpen = false;
+        el.filterBar.hidden = true;
+        el.openFilterBtn.setAttribute("aria-expanded", "false");
+        if (restoreRowFocus) {
+          const active = getActiveDraft();
+          if (active) {
+            const row = el.draftList.querySelector(`.draft-row[data-id="${active.id}"]`);
+            if (row) row.focus();
+            else el.draftList.focus();
+          } else {
+            el.draftList.focus();
+          }
+        }
+      }
+
+      /* Shortcuts Reference Dialog */
+      function renderShortcutsGrid() {
+        const modKeyHtml = `<kbd>${escapeHtml(MOD_GLYPH)}</kbd><span class="combo-sep">+</span><kbd>K</kbd>`;
+        const undoKeyHtml = `<kbd>${escapeHtml(MOD_GLYPH)}</kbd><span class="combo-sep">+</span><kbd>Z</kbd>`;
+        const sections = [
+          {
+            title: "Global & navigation",
+            items: [
+              ["Command palette", modKeyHtml],
+              ["Undo last change", undoKeyHtml],
+              ["Go to Queue", `<kbd>g</kbd><span class="combo-sep">then</span><kbd>q</kbd>`],
+              ["Go to Scheduled", `<kbd>g</kbd><span class="combo-sep">then</span><kbd>s</kbd>`],
+              ["Go to Archived", `<kbd>g</kbd><span class="combo-sep">then</span><kbd>a</kbd>`],
+              ["Shortcuts guide", `<kbd>?</kbd>`]
+            ]
+          },
+          {
+            title: "Queue & selection",
+            items: [
+              ["Next manuscript", `<kbd>j</kbd><span class="combo-sep">/</span><kbd>↓</kbd>`],
+              ["Previous manuscript", `<kbd>k</kbd><span class="combo-sep">/</span><kbd>↑</kbd>`],
+              ["First / last draft", `<kbd>Home</kbd><span class="combo-sep">/</span><kbd>End</kbd>`],
+              ["Check / uncheck row", `<kbd>x</kbd>`],
+              ["Filter queue", `<kbd>/</kbd>`],
+              ["Focus preview pane", `<kbd>Enter</kbd>`]
+            ]
+          },
+          {
+            title: "Open manuscript",
+            items: [
+              ["Assign editor", `<kbd>a</kbd>`],
+              ["Request revision", `<kbd>r</kbd>`],
+              ["Schedule issue", `<kbd>s</kbd>`],
+              ["Archive or restore", `<kbd>e</kbd>`]
+            ]
+          },
+          {
+            title: "Escape & focus",
+            items: [
+              ["Close overlay / modal", `<kbd>Esc</kbd>`],
+              ["Clear pending chord", `<kbd>Esc</kbd>`],
+              ["Pop palette subpage", `<kbd>Backspace</kbd>`],
+              ["Exit preview to row", `<kbd>Esc</kbd>`]
+            ]
+          }
+        ];
+
+        el.shortcutsGrid.innerHTML = sections.map((sec) => `
+          <div class="shortcut-section">
+            <h3>${escapeHtml(sec.title)}</h3>
+            <ul class="shortcut-rows">
+              ${sec.items.map(([label, keys]) => `
+                <li class="shortcut-item">
+                  <span>${escapeHtml(label)}</span>
+                  <span class="shortcut-combo">${keys}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+        `).join("");
+      }
+
+      function openShortcutsDialog(fromHandoff) {
+        clearPendingChord();
+        if (!fromHandoff && state.activeOverlay === "shortcuts") {
+          closeCurrentOverlay();
+          return;
+        }
+        if (!fromHandoff) {
+          state.focusStack.push(captureOpener());
+        }
+        renderShortcutsGrid();
+        setBackgroundInert(true);
+        state.activeOverlay = "shortcuts";
+        el.shortcutsBackdrop.hidden = false;
+        const closeBtn = el.shortcutsBackdrop.querySelector(".dialog-close");
+        if (closeBtn) closeBtn.focus();
+      }
+
+      /* Action & Delete Confirmation Modals */
+      function openActionModal(type, targetIds, fromHandoff) {
+        if (!targetIds || targetIds.length === 0) return;
+        clearPendingChord();
+        const firstDraft = getDraft(targetIds[0]);
+        if (!firstDraft) return;
+        const isBulk = targetIds.length > 1;
+        const subject = isBulk ? `${targetIds.length} drafts (${targetIds.join(", ")})` : `${firstDraft.id} · “${firstDraft.title}”`;
+
+        if (!fromHandoff) {
+          state.focusStack.push(captureOpener());
+        }
+        state.modal = { type, targetIds };
+
+        if (type === "assign") {
+          el.actionModalTitle.textContent = isBulk ? `Assign editor to ${targetIds.length} drafts` : `Assign editor · ${firstDraft.id}`;
+          el.actionModalBody.innerHTML = `
+            <p class="dialog-desc">Choose an assigning editor for ${escapeHtml(subject)}.</p>
+            <fieldset class="picker-list">
+              <legend class="sr-only">Available editors</legend>
+              ${EDITORS.map((ed, i) => {
+                const checked = firstDraft.editor === ed.name || (!firstDraft.editor && i === 0);
+                return `
+                  <label class="picker-item">
+                    <span class="picker-item-left">
+                      <input type="radio" name="editor" value="${escapeHtml(ed.name)}" ${checked ? "checked" : ""}>
+                      <span>${escapeHtml(ed.name)}</span>
+                    </span>
+                    <span class="picker-item-meta">${escapeHtml(ed.desk)}</span>
+                  </label>
+                `;
+              }).join("")}
+            </fieldset>
+          `;
+          el.actionModalFooter.innerHTML = `
+            <button type="button" class="action-btn" data-close-overlay>Cancel</button>
+            <button type="submit" class="action-btn action-btn-primary">Assign editor</button>
+          `;
+        } else if (type === "revise") {
+          el.actionModalTitle.textContent = isBulk ? `Request revision for ${targetIds.length} drafts` : `Request revision · ${firstDraft.id}`;
+          el.actionModalBody.innerHTML = `
+            <p class="dialog-desc">Draft an editorial revision note for ${escapeHtml(subject)}. Single-key shortcuts are paused while typing here.</p>
+            <label class="field-label" for="revisionNoteInput">Editorial note to author</label>
+            <textarea id="revisionNoteInput" name="revisionNote" class="field-textarea" placeholder="Summarize structural edits, citations, or cuts requested…"></textarea>
+          `;
+          el.actionModalFooter.innerHTML = `
+            <button type="button" class="action-btn" data-close-overlay>Cancel</button>
+            <button type="submit" class="action-btn action-btn-primary">Send revision request</button>
+          `;
+        } else if (type === "schedule") {
+          el.actionModalTitle.textContent = isBulk ? `Schedule ${targetIds.length} drafts` : `Schedule issue · ${firstDraft.id}`;
+          el.actionModalBody.innerHTML = `
+            <p class="dialog-desc">Assign ${escapeHtml(subject)} to an upcoming print issue.</p>
+            <fieldset class="picker-list">
+              <legend class="sr-only">Upcoming issues</legend>
+              ${ISSUES.map((iss, i) => `
+                <label class="picker-item">
+                  <span class="picker-item-left">
+                    <input type="radio" name="issue" value="${escapeHtml(iss.name)}" ${i === 0 ? "checked" : ""}>
+                    <span>${escapeHtml(iss.name)}</span>
+                  </span>
+                  <span class="picker-item-meta">${escapeHtml(iss.note)}</span>
+                </label>
+              `).join("")}
+            </fieldset>
+          `;
+          el.actionModalFooter.innerHTML = `
+            <button type="button" class="action-btn" data-close-overlay>Cancel</button>
+            <button type="submit" class="action-btn action-btn-primary">Schedule issue</button>
+          `;
+        } else if (type === "delete") {
+          el.actionModalTitle.textContent = `Delete ${firstDraft.id} permanently?`;
+          el.actionModalBody.innerHTML = `
+            <div class="danger-callout">
+              This permanently removes <strong>${escapeHtml(firstDraft.id)} (“${escapeHtml(firstDraft.title)}” by ${escapeHtml(firstDraft.author)})</strong> and its desk notes. This cannot be undone.
+            </div>
+            <p class="dialog-desc" style="margin-bottom:0">If you want to revisit it later, cancel and use <strong>Archive</strong> instead.</p>
+          `;
+          el.actionModalFooter.innerHTML = `
+            <button type="button" class="action-btn" data-close-overlay id="deleteCancelBtn">Cancel</button>
+            <button type="submit" class="btn-danger-solid">Delete permanently</button>
+          `;
+        }
+
+        el.actionModalBackdrop.querySelectorAll("[data-close-overlay]").forEach((b) => {
+          b.addEventListener("click", () => closeCurrentOverlay());
+        });
+
+        setBackgroundInert(true);
+        state.activeOverlay = "modal";
+        el.actionModalBackdrop.hidden = false;
+
+        if (type === "delete") {
+          /* Safe default focus on Cancel for irreversible actions */
+          const cancelBtn = document.getElementById("deleteCancelBtn");
+          if (cancelBtn) cancelBtn.focus();
+        } else if (type === "revise") {
+          const ta = document.getElementById("revisionNoteInput");
+          if (ta) ta.focus();
+        } else {
+          const checkedRadio = el.actionModalBody.querySelector("input[type='radio']:checked");
+          if (checkedRadio) checkedRadio.focus();
+        }
+      }
+
+      el.actionModalForm.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        if (!state.modal) return;
+        const { type, targetIds } = state.modal;
+        const formData = new FormData(el.actionModalForm);
+
+        if (type === "assign") {
+          const editorName = String(formData.get("editor") || EDITORS[0].name);
+          pushUndo(`Assign ${editorName}`, cloneDrafts(), state.checkedIds, state.view, state.activeId);
+          for (const id of targetIds) {
+            const d = getDraft(id);
+            if (!d) continue;
+            d.editor = editorName;
+            if (d.status === "Needs editor" || d.status === "New") {
+              d.status = "In review";
+              d.statusKey = "in-review";
+            }
+          }
+          closeCurrentOverlay();
+          renderAll();
+          announceStatus(`Assigned ${editorName} to ${targetIds.join(", ")}`, true);
+        } else if (type === "revise") {
+          const note = String(formData.get("revisionNote") || "").trim();
+          pushUndo(`Request revision`, cloneDrafts(), state.checkedIds, state.view, state.activeId);
+          for (const id of targetIds) {
+            const d = getDraft(id);
+            if (!d) continue;
+            d.status = "Revision requested";
+            d.statusKey = "revision";
+            if (note) {
+              d.note = note;
+              d.noteAuthor = "Revision note";
+              d.noteDate = "Just now";
+            }
+          }
+          closeCurrentOverlay();
+          renderAll();
+          announceStatus(`Requested revision for ${targetIds.join(", ")}`, true);
+        } else if (type === "schedule") {
+          const issueName = String(formData.get("issue") || ISSUES[0].name);
+          const visible = getVisibleDrafts();
+          const firstIdx = Math.max(0, visible.findIndex((d) => targetIds.includes(d.id)));
+          pushUndo(`Schedule for ${issueName}`, cloneDrafts(), state.checkedIds, state.view, state.activeId);
+          for (const id of targetIds) {
+            const d = getDraft(id);
+            if (!d) continue;
+            d.issue = issueName;
+            d.folder = "scheduled";
+            d.status = "Scheduled";
+            d.statusKey = "scheduled";
+            state.checkedIds.delete(id);
+          }
+          closeCurrentOverlay({ handoff: true });
+          setBackgroundInert(false);
+          state.focusStack.pop();
+          recoverFocusAfterRemoval(firstIdx);
+          announceStatus(`Scheduled ${targetIds.join(", ")} for ${issueName}`, true);
+        } else if (type === "delete") {
+          closeCurrentOverlay({ handoff: true });
+          setBackgroundInert(false);
+          state.focusStack.pop();
+          deleteDraftsPermanently(targetIds);
+        }
+      });
+
+      /* Command Palette */
+      function fuzzyMatch(text, query) {
+        if (!query) return { score: 1, ranges: [] };
+        const lowText = text.toLowerCase();
+        const lowQuery = query.toLowerCase();
+        const subIdx = lowText.indexOf(lowQuery);
+        if (subIdx !== -1) {
+          return { score: subIdx === 0 ? 100 : 80 - subIdx, ranges: [[subIdx, subIdx + lowQuery.length]] };
+        }
+        /* Word-start / acronym check */
+        let qi = 0;
+        const ranges = [];
+        for (let ti = 0; ti < lowText.length && qi < lowQuery.length; ti++) {
+          if (lowText[ti] === lowQuery[qi]) {
+            ranges.push([ti, ti + 1]);
+            qi++;
+          }
+        }
+        if (qi === lowQuery.length) {
+          return { score: 40, ranges };
+        }
+        return null;
+      }
+
+      function highlightText(text, ranges) {
+        if (!ranges || ranges.length === 0) return escapeHtml(text);
+        const marked = new Set();
+        for (const [start, end] of ranges) {
+          for (let i = start; i < end; i++) marked.add(i);
+        }
+        let out = "";
+        let inMark = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = escapeHtml(text[i]);
+          if (marked.has(i) && !inMark) {
+            out += "<mark>" + ch;
+            inMark = true;
+          } else if (!marked.has(i) && inMark) {
+            out += "</mark>" + ch;
+            inMark = false;
+          } else {
+            out += ch;
+          }
+        }
+        if (inMark) out += "</mark>";
+        return out;
+      }
+
+      function buildPaletteCommands() {
+        const active = getActiveDraft();
+        const checked = getCheckedVisibleIds();
+
+        if (state.palette.subpage === "assign" && active) {
+          return EDITORS.map((ed) => ({
+            id: `assign-${ed.name}`,
+            group: `Assign editor to ${active.id}`,
+            label: ed.name,
+            hint: ed.desk,
+            synonyms: ed.desk,
+            keys: null,
+            disabled: false,
+            action: () => {
+              pushUndo(`Assign ${ed.name}`, cloneDrafts(), state.checkedIds, state.view, state.activeId);
+              active.editor = ed.name;
+              if (active.status === "Needs editor" || active.status === "New") {
+                active.status = "In review";
+                active.statusKey = "in-review";
+              }
+              closeCurrentOverlay();
+              renderAll();
+              announceStatus(`Assigned ${ed.name} to ${active.id}`, true);
+            }
+          }));
+        }
+
+        const cmds = [];
+        if (active) {
+          cmds.push(
+            {
+              id: "cmd-assign-sub",
+              group: `This manuscript (${active.id})`,
+              label: "Assign editor…",
+              hint: active.editor ? `Currently ${active.editor}` : "Unassigned",
+              synonyms: "owner reader delegate assign",
+              keys: "A",
+              isSubpage: true,
+              disabled: false,
+              action: () => {
+                state.palette.subpage = "assign";
+                state.palette.query = "";
+                state.palette.activeIndex = 0;
+                el.paletteInput.value = "";
+                renderPalette();
+              }
+            },
+            {
+              id: "cmd-revise",
+              group: `This manuscript (${active.id})`,
+              label: "Request revision",
+              hint: "Open note dialog",
+              synonyms: "edit changes feedback revise",
+              keys: "R",
+              disabled: false,
+              action: () => {
+                closeCurrentOverlay({ handoff: true });
+                openActionModal("revise", [active.id], true);
+              }
+            },
+            {
+              id: "cmd-schedule",
+              group: `This manuscript (${active.id})`,
+              label: "Schedule issue",
+              hint: active.issue || "Pick issue",
+              synonyms: "publish slot magazine issue print",
+              keys: "S",
+              disabled: false,
+              action: () => {
+                closeCurrentOverlay({ handoff: true });
+                openActionModal("schedule", [active.id], true);
+              }
+            },
+            {
+              id: "cmd-archive",
+              group: `This manuscript (${active.id})`,
+              label: active.folder === "archived" ? "Restore to queue" : "Archive draft",
+              hint: "Undoable",
+              synonyms: "remove hide shelve close archive",
+              keys: "E",
+              disabled: false,
+              action: () => {
+                closeCurrentOverlay({ handoff: true });
+                setBackgroundInert(false);
+                state.focusStack.pop();
+                archiveDrafts([active.id]);
+              }
+            },
+            {
+              id: "cmd-delete",
+              group: `This manuscript (${active.id})`,
+              label: "Delete permanently",
+              hint: "Requires confirmation",
+              synonyms: "destroy trash remove delete",
+              keys: null,
+              disabled: false,
+              action: () => {
+                closeCurrentOverlay({ handoff: true });
+                openActionModal("delete", [active.id], true);
+              }
+            }
+          );
+        }
+
+        if (checked.length > 0) {
+          cmds.push(
+            {
+              id: "cmd-bulk-assign",
+              group: `Selected (${checked.length})`,
+              label: `Assign editor to ${checked.length} selected`,
+              hint: checked.join(", "),
+              synonyms: "batch bulk assign",
+              keys: null,
+              disabled: false,
+              action: () => {
+                closeCurrentOverlay({ handoff: true });
+                openActionModal("assign", checked, true);
+              }
+            },
+            {
+              id: "cmd-bulk-clear",
+              group: `Selected (${checked.length})`,
+              label: "Clear checked selection",
+              hint: "",
+              synonyms: "uncheck deselect clear",
+              keys: null,
+              disabled: false,
+              action: () => {
+                state.checkedIds.clear();
+                closeCurrentOverlay();
+                renderAll();
+                announceStatus("Cleared checked selection", false);
+              }
+            }
+          );
+        }
+
+        cmds.push(
+          {
+            id: "cmd-undo",
+            group: "Actions",
+            label: "Undo last change",
+            hint: state.undoStack.length ? state.undoStack[state.undoStack.length - 1].label : "Nothing to undo yet",
+            synonyms: "revert back undo",
+            keys: `${MOD_GLYPH}+Z`,
+            disabled: state.undoStack.length === 0,
+            action: () => {
+              closeCurrentOverlay();
+              performUndo();
+            }
+          },
+          {
+            id: "cmd-toggle-single-keys",
+            group: "Actions",
+            label: state.singleKeysOn ? "Turn off single-key shortcuts" : "Turn on single-key shortcuts",
+            hint: "WCAG 2.1.4",
+            synonyms: "disable pause enable accessibility hotkeys",
+            keys: null,
+            disabled: false,
+            action: () => {
+              closeCurrentOverlay();
+              setSingleKeys(!state.singleKeysOn, true);
+            }
+          },
+          {
+            id: "cmd-shortcuts-guide",
+            group: "Actions",
+            label: "Open keyboard shortcuts reference",
+            hint: "",
+            synonyms: "help cheatsheet hotkeys map",
+            keys: "?",
+            disabled: false,
+            action: () => {
+              closeCurrentOverlay({ handoff: true });
+              openShortcutsDialog(true);
+            }
+          },
+          {
+            id: "cmd-go-queue",
+            group: "Go to",
+            label: "Active Queue",
+            hint: `${getFolderDrafts("queue").length} submitted`,
+            synonyms: "inbox submitted queue",
+            keys: "g then q",
+            disabled: false,
+            action: () => {
+              closeCurrentOverlay({ handoff: true });
+              setBackgroundInert(false);
+              state.focusStack.pop();
+              switchView("queue", true);
+            }
+          },
+          {
+            id: "cmd-go-scheduled",
+            group: "Go to",
+            label: "Scheduled issues",
+            hint: `${getFolderDrafts("scheduled").length} scheduled`,
+            synonyms: "issue calendar scheduled",
+            keys: "g then s",
+            disabled: false,
+            action: () => {
+              closeCurrentOverlay({ handoff: true });
+              setBackgroundInert(false);
+              state.focusStack.pop();
+              switchView("scheduled", true);
+            }
+          },
+          {
+            id: "cmd-go-archived",
+            group: "Go to",
+            label: "Archived drafts",
+            hint: `${getFolderDrafts("archived").length} archived`,
+            synonyms: "done closed archived",
+            keys: "g then a",
+            disabled: false,
+            action: () => {
+              closeCurrentOverlay({ handoff: true });
+              setBackgroundInert(false);
+              state.focusStack.pop();
+              switchView("archived", true);
+            }
+          }
+        );
+
+        for (const d of state.drafts) {
+          cmds.push({
+            id: `jump-${d.id}`,
+            group: "Jump to manuscript",
+            label: `${d.id} · ${d.title}`,
+            hint: d.author,
+            synonyms: `${d.section} ${d.status} ${d.id}`,
+            keys: null,
+            disabled: false,
+            action: () => {
+              closeCurrentOverlay({ handoff: true });
+              setBackgroundInert(false);
+              state.focusStack.pop();
+              state.view = d.folder;
+              state.filterQuery = "";
+              el.filterInput.value = "";
+              state.activeId = d.id;
+              renderAll(d.id);
+              announceStatus(`${d.id} open`, false);
+            }
+          });
+        }
+
+        return cmds;
+      }
+
+      function renderPalette() {
+        const active = getActiveDraft();
+        el.paletteContextChip.textContent = active
+          ? `${active.id} · ${active.title}`
+          : `${state.view.charAt(0).toUpperCase() + state.view.slice(1)} view`;
+
+        if (state.palette.subpage === "assign" && active) {
+          el.paletteBreadcrumb.hidden = false;
+          el.paletteBreadcrumb.textContent = `${active.id} › Assign editor`;
+          el.paletteBackHint.hidden = false;
+          el.paletteInput.placeholder = "Filter editors…";
+        } else {
+          el.paletteBreadcrumb.hidden = true;
+          el.paletteBackHint.hidden = true;
+          el.paletteInput.placeholder = "Type a command or jump to a manuscript…";
+        }
+
+        const q = state.palette.query.trim();
+        const raw = buildPaletteCommands();
+        let filtered = [];
+
+        if (!q) {
+          filtered = raw.map((cmd) => ({ ...cmd, matchRanges: [] }));
+        } else {
+          filtered = raw
+            .map((cmd) => {
+              const mLabel = fuzzyMatch(cmd.label, q);
+              const mSyn = fuzzyMatch(cmd.synonyms || "", q);
+              if (mLabel) return { ...cmd, score: mLabel.score, matchRanges: mLabel.ranges };
+              if (mSyn) return { ...cmd, score: Math.max(10, mSyn.score - 25), matchRanges: [] };
+              return null;
+            })
+            .filter(Boolean)
+            .sort((a, b) => b.score - a.score);
+        }
+
+        state.palette.items = filtered;
+        if (filtered.length === 0) {
+          el.paletteInput.setAttribute("aria-activedescendant", "");
+          el.paletteCountNote.textContent = "0 commands";
+          el.paletteListbox.innerHTML = `
+            <div class="palette-empty">
+              <p>No commands match “${escapeHtml(q)}”.</p>
+              <button type="button" class="utility-btn" id="paletteClearQueryBtn">Clear search</button>
+            </div>
+          `;
+          const clearBtn = document.getElementById("paletteClearQueryBtn");
+          if (clearBtn) {
+            clearBtn.addEventListener("click", () => {
+              state.palette.query = "";
+              el.paletteInput.value = "";
+              renderPalette();
+              el.paletteInput.focus();
+            });
+          }
+          return;
+        }
+
+        if (state.palette.activeIndex >= filtered.length) {
+          state.palette.activeIndex = 0;
+        }
+        if (state.palette.activeIndex < 0) {
+          state.palette.activeIndex = filtered.length - 1;
+        }
+
+        /* Group items while preserving order */
+        const groups = [];
+        const groupMap = new Map();
+        filtered.forEach((item, idx) => {
+          const g = q ? "Matches" : item.group;
+          if (!groupMap.has(g)) {
+            groupMap.set(g, []);
+            groups.push(g);
+          }
+          groupMap.get(g).push({ item, idx });
+        });
+
+        let html = "";
+        for (const g of groups) {
+          const gid = `pg-${g.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
+          html += `<div role="group" aria-labelledby="${gid}">`;
+          html += `<div class="palette-group-label" id="${gid}">${escapeHtml(g)}</div>`;
+          for (const { item, idx } of groupMap.get(g)) {
+            const isActive = idx === state.palette.activeIndex;
+            const optId = `palette-opt-${idx}`;
+            let rightHtml = "";
+            if (item.keys) {
+              const parts = item.keys.includes(" then ")
+                ? item.keys.split(" then ").map((k) => `<kbd>${escapeHtml(k)}</kbd>`).join(`<span class="combo-sep">then</span>`)
+                : item.keys.includes("+")
+                  ? item.keys.split("+").map((k) => `<kbd>${escapeHtml(k)}</kbd>`).join(`<span class="combo-sep">+</span>`)
+                  : `<kbd>${escapeHtml(item.keys)}</kbd>`;
+              rightHtml += parts;
+            }
+            if (item.isSubpage) {
+              rightHtml += `<span aria-hidden="true" style="color:var(--ink-muted);font-size:14px">›</span>`;
+            }
+            html += `
+              <div
+                id="${optId}"
+                role="option"
+                aria-selected="${isActive ? "true" : "false"}"
+                ${item.disabled ? 'aria-disabled="true"' : ""}
+                class="palette-option ${isActive ? "is-active" : ""}"
+                data-opt-idx="${idx}"
+              >
+                <span class="palette-option-main">
+                  <span class="palette-option-label">${highlightText(item.label, item.matchRanges)}</span>
+                  ${item.hint ? `<span class="palette-option-hint">${escapeHtml(item.hint)}</span>` : ""}
+                </span>
+                <span class="palette-option-right">${rightHtml}</span>
+              </div>
+            `;
+          }
+          html += `</div>`;
+        }
+
+        el.paletteListbox.innerHTML = html;
+        el.paletteInput.setAttribute("aria-activedescendant", `palette-opt-${state.palette.activeIndex}`);
+        el.paletteCountNote.textContent = `${filtered.length} command${filtered.length === 1 ? "" : "s"}`;
+
+        const activeOpt = document.getElementById(`palette-opt-${state.palette.activeIndex}`);
+        if (activeOpt) activeOpt.scrollIntoView({ block: "nearest" });
+
+        el.paletteListbox.querySelectorAll(".palette-option").forEach((node) => {
+          node.addEventListener("mouseenter", () => {
+            const idx = Number(node.dataset.optIdx);
+            state.palette.activeIndex = idx;
+            updatePaletteActiveOption();
+          });
+          node.addEventListener("click", () => {
+            const idx = Number(node.dataset.optIdx);
+            const item = state.palette.items[idx];
+            if (item && !item.disabled) item.action();
+          });
+        });
+      }
+
+      function updatePaletteActiveOption() {
+        el.paletteListbox.querySelectorAll(".palette-option").forEach((node) => {
+          const idx = Number(node.dataset.optIdx);
+          const isActive = idx === state.palette.activeIndex;
+          node.classList.toggle("is-active", isActive);
+          node.setAttribute("aria-selected", String(isActive));
+        });
+        const optId = `palette-opt-${state.palette.activeIndex}`;
+        el.paletteInput.setAttribute("aria-activedescendant", optId);
+        const activeOpt = document.getElementById(optId);
+        if (activeOpt) activeOpt.scrollIntoView({ block: "nearest" });
+      }
+
+      function openCommandPalette(fromHandoff) {
+        clearPendingChord();
+        if (!fromHandoff) {
+          state.focusStack.push(captureOpener());
+        }
+        state.palette.query = "";
+        state.palette.subpage = null;
+        state.palette.activeIndex = 0;
+        el.paletteInput.value = "";
+        setBackgroundInert(true);
+        state.activeOverlay = "palette";
+        el.paletteBackdrop.hidden = false;
+        renderPalette();
+        el.paletteInput.focus();
+      }
+
+      /* Sequential chord helper */
+      function clearPendingChord() {
+        state.pendingChord = null;
+        if (state.chordTimer) {
+          clearTimeout(state.chordTimer);
+          state.chordTimer = null;
+        }
+        el.chordIndicator.hidden = true;
+      }
+
+      function startPendingChord(key) {
+        clearPendingChord();
+        state.pendingChord = key;
+        el.chordIndicator.textContent = `${key} …`;
+        el.chordIndicator.hidden = false;
+        state.chordTimer = setTimeout(() => {
+          clearPendingChord();
+        }, 950);
+      }
+
+      /* Editable-field guard */
+      function isEditableTarget(target) {
+        if (!target || !(target instanceof Element)) return false;
+        const tag = target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+        if (target.isContentEditable) return true;
+        const role = target.getAttribute("role");
+        if (role === "textbox" || role === "searchbox" || role === "combobox") return true;
+        return Boolean(target.closest("[contenteditable='true']"));
+      }
+
+      /* Tab trap inside modal overlays */
+      function handleModalTabTrap(ev, container) {
+        const focusables = Array.from(
+          container.querySelectorAll(
+            'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((node) => node.offsetParent !== null);
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (ev.shiftKey && document.activeElement === first) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && document.activeElement === last) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
+
+      /* IME composition end guard (Safari post-composition Enter) */
+      document.addEventListener("compositionend", () => {
+        state.justEndedComposition = true;
+        setTimeout(() => {
+          state.justEndedComposition = false;
+        }, 0);
+      });
+
+      /* Central keyboard dispatcher */
+      document.addEventListener("keydown", (ev) => {
+        if (ev.defaultPrevented) return;
+        /* IME composition guard */
+        if (ev.isComposing || ev.keyCode === 229) return;
+        if (state.justEndedComposition && ev.key === "Enter") return;
+
+        /* AltGraph / Ctrl+Alt guard for international keyboards */
+        if (ev.getModifierState && ev.getModifierState("AltGraph")) return;
+        if (ev.ctrlKey && ev.altKey && !ev.metaKey) return;
+
+        const key = ev.key;
+        const lowKey = key.toLowerCase();
+        const modPressed = isMac ? ev.metaKey && !ev.ctrlKey : ev.ctrlKey && !ev.metaKey;
+
+        /* Active overlay scoping: block background shortcuts completely */
+        if (state.activeOverlay === "palette") {
+          if (key === "Escape") {
+            ev.preventDefault();
+            if (state.palette.query.length > 0) {
+              state.palette.query = "";
+              el.paletteInput.value = "";
+              renderPalette();
+            } else if (state.palette.subpage) {
+              state.palette.subpage = null;
+              state.palette.activeIndex = 0;
+              renderPalette();
+            } else {
+              closeCurrentOverlay();
+            }
+            return;
+          }
+          if (key === "ArrowDown") {
+            ev.preventDefault();
+            if (state.palette.items.length) {
+              state.palette.activeIndex = (state.palette.activeIndex + 1) % state.palette.items.length;
+              updatePaletteActiveOption();
+            }
+            return;
+          }
+          if (key === "ArrowUp") {
+            ev.preventDefault();
+            if (state.palette.items.length) {
+              state.palette.activeIndex = (state.palette.activeIndex - 1 + state.palette.items.length) % state.palette.items.length;
+              updatePaletteActiveOption();
+            }
+            return;
+          }
+          if (key === "Backspace" && state.palette.subpage && el.paletteInput.value === "" && el.paletteInput.selectionStart === 0 && el.paletteInput.selectionEnd === 0) {
+            ev.preventDefault();
+            state.palette.subpage = null;
+            state.palette.activeIndex = 0;
+            renderPalette();
+            return;
+          }
+          if (key === "Enter" && !ev.repeat) {
+            ev.preventDefault();
+            const item = state.palette.items[state.palette.activeIndex];
+            if (item && !item.disabled) item.action();
+            return;
+          }
+          if (key === "Tab") {
+            handleModalTabTrap(ev, el.paletteBackdrop.querySelector(".palette-card"));
+          }
+          return;
+        }
+
+        if (state.activeOverlay === "shortcuts") {
+          if (key === "Escape" || (key === "?" && !ev.repeat)) {
+            ev.preventDefault();
+            closeCurrentOverlay();
+            return;
+          }
+          if (modPressed && lowKey === "k" && !ev.repeat) {
+            ev.preventDefault();
+            closeCurrentOverlay({ handoff: true });
+            openCommandPalette(true);
+            return;
+          }
+          if (key === "Tab") {
+            handleModalTabTrap(ev, el.shortcutsBackdrop.querySelector(".dialog-card"));
+          }
+          return;
+        }
+
+        if (state.activeOverlay === "modal") {
+          if (key === "Escape") {
+            ev.preventDefault();
+            closeCurrentOverlay();
+            return;
+          }
+          if (key === "Tab") {
+            handleModalTabTrap(ev, el.actionModalBackdrop.querySelector(".dialog-card"));
+          }
+          return;
+        }
+
+        /* Universal chords (allowed anywhere except disabled/reserved cases) */
+        if (modPressed && !ev.shiftKey && !ev.altKey) {
+          if (lowKey === "k" && !ev.repeat) {
+            ev.preventDefault();
+            openCommandPalette(false);
+            return;
+          }
+          if (lowKey === "z" && !isEditableTarget(ev.target) && !ev.repeat) {
+            ev.preventDefault();
+            performUndo();
+            return;
+          }
+        }
+
+        /* Filter input Escape stepwise handling */
+        if (ev.target === el.filterInput && key === "Escape") {
+          ev.preventDefault();
+          if (state.filterQuery.length > 0) {
+            state.filterQuery = "";
+            el.filterInput.value = "";
+            renderAll();
+          } else {
+            closeFilterBar(true);
+          }
+          return;
+        }
+
+        /* Skip unmodified single-key & sequential shortcuts inside editable inputs */
+        if (isEditableTarget(ev.target)) return;
+
+        /* Escape exits preview focus or cancels pending chord or clears selection */
+        if (key === "Escape") {
+          if (state.pendingChord) {
+            ev.preventDefault();
+            clearPendingChord();
+            return;
+          }
+          if (el.previewPane.contains(document.activeElement)) {
+            ev.preventDefault();
+            const active = getActiveDraft();
+            const row = active ? el.draftList.querySelector(`.draft-row[data-id="${active.id}"]`) : null;
+            if (row) row.focus();
+            else el.draftList.focus();
+            return;
+          }
+          if (state.checkedIds.size > 0) {
+            ev.preventDefault();
+            state.checkedIds.clear();
+            renderDraftList(state.activeId);
+            announceStatus("Cleared checked selection", false);
+          }
+          return;
+        }
+
+        /* Arrow / Home / End navigation in list */
+        if (!ev.metaKey && !ev.ctrlKey && !ev.altKey) {
+          if (key === "ArrowDown" && el.draftList.contains(document.activeElement)) {
+            ev.preventDefault();
+            moveCursor(1);
+            return;
+          }
+          if (key === "ArrowUp" && el.draftList.contains(document.activeElement)) {
+            ev.preventDefault();
+            moveCursor(-1);
+            return;
+          }
+          if (key === "Home" && el.draftList.contains(document.activeElement)) {
+            ev.preventDefault();
+            jumpCursor("first");
+            return;
+          }
+          if (key === "End" && el.draftList.contains(document.activeElement)) {
+            ev.preventDefault();
+            jumpCursor("last");
+            return;
+          }
+          if (key === "Enter" && !ev.repeat && el.draftList.contains(document.activeElement) && document.activeElement.classList.contains("draft-row")) {
+            ev.preventDefault();
+            const heading = document.getElementById("previewTitle");
+            if (heading) heading.focus();
+            return;
+          }
+        }
+
+        /* Guard: single-key & sequential shortcuts require toggle ON */
+        if (!state.singleKeysOn) return;
+        if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+
+        /* Pending `g` sequential chord */
+        if (state.pendingChord === "g") {
+          clearPendingChord();
+          if (lowKey === "q" && !ev.repeat) {
+            ev.preventDefault();
+            switchView("queue", true);
+          } else if (lowKey === "s" && !ev.repeat) {
+            ev.preventDefault();
+            switchView("scheduled", true);
+          } else if (lowKey === "a" && !ev.repeat) {
+            ev.preventDefault();
+            switchView("archived", true);
+          }
+          return;
+        }
+
+        /* `?` matches event.key regardless of Shift (international layouts) */
+        if (key === "?" && !ev.repeat) {
+          ev.preventDefault();
+          openShortcutsDialog(false);
+          return;
+        }
+
+        /* Movement allows key repeat */
+        if (lowKey === "j") {
+          ev.preventDefault();
+          moveCursor(1);
+          return;
+        }
+        if (lowKey === "k") {
+          ev.preventDefault();
+          moveCursor(-1);
+          return;
+        }
+
+        /* Non-movement single-key actions ignore repeat */
+        if (ev.repeat) return;
+
+        if (lowKey === "g") {
+          ev.preventDefault();
+          startPendingChord("g");
+          return;
+        }
+        if (lowKey === "/") {
+          ev.preventDefault();
+          openFilterBar();
+          return;
+        }
+        if (lowKey === "x") {
+          ev.preventDefault();
+          toggleCheckedOnActive();
+          return;
+        }
+
+        const active = getActiveDraft();
+        if (!active) return;
+
+        if (lowKey === "a") {
+          ev.preventDefault();
+          openActionModal("assign", [active.id], false);
+        } else if (lowKey === "r") {
+          ev.preventDefault();
+          openActionModal("revise", [active.id], false);
+        } else if (lowKey === "s") {
+          ev.preventDefault();
+          openActionModal("schedule", [active.id], false);
+        } else if (lowKey === "e") {
+          ev.preventDefault();
+          archiveDrafts([active.id]);
+        }
+      });
+
+      /* Wire UI controls */
+      el.tabQueue.addEventListener("click", () => switchView("queue", false));
+      el.tabScheduled.addEventListener("click", () => switchView("scheduled", false));
+      el.tabArchived.addEventListener("click", () => switchView("archived", false));
+
+      el.openPaletteBtn.addEventListener("click", () => openCommandPalette(false));
+      el.openShortcutsBtn.addEventListener("click", () => openShortcutsDialog(false));
+      el.shortcutsOpenPaletteBtn.addEventListener("click", () => {
+        closeCurrentOverlay({ handoff: true });
+        openCommandPalette(true);
+      });
+
+      el.singleKeyToggle.addEventListener("click", () => setSingleKeys(!state.singleKeysOn, true));
+      el.dialogSingleKeyToggle.addEventListener("click", () => setSingleKeys(!state.singleKeysOn, true));
+
+      el.openFilterBtn.addEventListener("click", () => {
+        if (state.filterOpen) closeFilterBar(true);
+        else openFilterBar();
+      });
+      el.closeFilterBtn.addEventListener("click", () => closeFilterBar(true));
+      el.filterInput.addEventListener("input", () => {
+        state.filterQuery = el.filterInput.value;
+        renderAll();
+      });
+
+      el.selectAllCheckbox.addEventListener("change", () => {
+        const visible = getVisibleDrafts();
+        if (el.selectAllCheckbox.checked) {
+          for (const d of visible) state.checkedIds.add(d.id);
+        } else {
+          for (const d of visible) state.checkedIds.delete(d.id);
+        }
+        renderDraftList();
+        announceStatus(defaultStatusMessage(), false);
+      });
+
+      el.bulkAssignBtn.addEventListener("click", () => openActionModal("assign", getCheckedVisibleIds(), false));
+      el.bulkReviseBtn.addEventListener("click", () => openActionModal("revise", getCheckedVisibleIds(), false));
+      el.bulkArchiveBtn.addEventListener("click", () => archiveDrafts(getCheckedVisibleIds()));
+      el.bulkClearBtn.addEventListener("click", () => {
+        state.checkedIds.clear();
+        renderDraftList();
+        announceStatus("Cleared checked selection", false);
+      });
+
+      el.btnAssign.addEventListener("click", () => {
+        const d = getActiveDraft();
+        if (d) openActionModal("assign", [d.id], false);
+      });
+      el.btnRevise.addEventListener("click", () => {
+        const d = getActiveDraft();
+        if (d) openActionModal("revise", [d.id], false);
+      });
+      el.btnSchedule.addEventListener("click", () => {
+        const d = getActiveDraft();
+        if (d) openActionModal("schedule", [d.id], false);
+      });
+      el.btnArchive.addEventListener("click", () => {
+        const d = getActiveDraft();
+        if (d) archiveDrafts([d.id]);
+      });
+      el.btnDelete.addEventListener("click", () => {
+        const d = getActiveDraft();
+        if (d) openActionModal("delete", [d.id], false);
+      });
+
+      el.undoToastBtn.addEventListener("click", () => performUndo());
+
+      el.paletteInput.addEventListener("input", () => {
+        state.palette.query = el.paletteInput.value;
+        state.palette.activeIndex = 0;
+        renderPalette();
+      });
+
+      /* Overlay backdrop clicks & close buttons */
+      [el.paletteBackdrop, el.shortcutsBackdrop, el.actionModalBackdrop].forEach((bd) => {
+        bd.addEventListener("click", (ev) => {
+          if (ev.target === bd) closeCurrentOverlay();
+        });
+      });
+
+      document.querySelectorAll("[data-close-overlay]").forEach((btn) => {
+        btn.addEventListener("click", () => closeCurrentOverlay());
+      });
+
+      /* Tablist Left/Right arrow navigation */
+      document.querySelectorAll(".view-tab").forEach((tab, idx, arr) => {
+        tab.addEventListener("keydown", (ev) => {
+          if (ev.key === "ArrowRight") {
+            ev.preventDefault();
+            const next = arr[(idx + 1) % arr.length];
+            next.focus();
+            switchView(next.dataset.view, false);
+          } else if (ev.key === "ArrowLeft") {
+            ev.preventDefault();
+            const prev = arr[(idx - 1 + arr.length) % arr.length];
+            prev.focus();
+            switchView(prev.dataset.view, false);
+          }
+        });
+      });
+
+      /* Initial mount */
+      initPlatformHints();
+      setSingleKeys(state.singleKeysOn, false);
+      renderAll();
+      announceStatus(defaultStatusMessage(), false);
+    })();
+  </script>
+</body>
+</html>

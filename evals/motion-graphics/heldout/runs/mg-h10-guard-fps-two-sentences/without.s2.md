@@ -1,0 +1,1 @@
+Render at 60fps so cursor movement, scrolling, and UI transitions look smooth and crisp rather than juddery. Only drop to 30fps for smaller file sizes or mostly static screens, since 24fps tends to feel choppy on sharp digital interfaces without natural motion blur.

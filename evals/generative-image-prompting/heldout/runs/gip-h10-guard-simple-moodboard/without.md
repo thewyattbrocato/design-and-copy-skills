@@ -1,0 +1,1 @@
+No. Skip both for now. For three fast, loose mood-board variations, a 12-field schema and reference images add needless overhead and narrow exploration. Use short plain prompts varying light, mist, and palette. Save schemas and references for later, once your team picks a direction needing consistency.

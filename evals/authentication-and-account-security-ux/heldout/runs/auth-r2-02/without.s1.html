@@ -1,0 +1,2915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Tokens &amp; Secrets — Ledgerline API</title>
+  <style>
+    :root {
+      --bg-canvas: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-sidebar: #fcfcfd;
+      --bg-subtle: #f2f4f7;
+      --bg-hover: #f9fafb;
+
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --border-subtle: #eef0f4;
+
+      --text-primary: #101828;
+      --text-secondary: #344054;
+      --text-tertiary: #475467;
+      --text-muted: #667085;
+
+      /* Ledgerline mineral teal accent */
+      --accent: #0d5b57;
+      --accent-hover: #094845;
+      --accent-active: #073936;
+      --accent-soft: #ecf7f6;
+      --accent-border: #b6dedb;
+      --accent-text: #0b4f4b;
+
+      /* Active / healthy */
+      --ok-bg: #ecfdf3;
+      --ok-border: #abefc6;
+      --ok-dot: #12b76a;
+      --ok-text: #067647;
+
+      /* Warning / one-time reveal / rotation grace window */
+      --warn-bg: #fffbeb;
+      --warn-bg-strong: #fef3c7;
+      --warn-surface: #fffdf5;
+      --warn-border: #f0c96d;
+      --warn-accent: #d97706;
+      --warn-text: #92400e;
+      --warn-text-body: #713f12;
+
+      /* Danger / revoke */
+      --danger: #b42318;
+      --danger-hover: #912018;
+      --danger-bg: #fef3f2;
+      --danger-border: #fecdca;
+
+      /* Test environment */
+      --test-bg: #f4f3ff;
+      --test-border: #d9d6fe;
+      --test-text: #4a3aa7;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-xl: 12px;
+
+      --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.06), 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-lg: 0 18px 40px -12px rgba(16, 24, 40, 0.2), 0 4px 12px -4px rgba(16, 24, 40, 0.08);
+
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 2px 8px 16px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-wordmark {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin-left: 1px;
+    }
+
+    .env-indicator {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 2px 18px;
+      padding: 8px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .env-indicator-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .env-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok-dot);
+      box-shadow: 0 0 0 3px rgba(18, 183, 106, 0.16);
+      flex-shrink: 0;
+    }
+
+    .env-version {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-group {
+      margin-bottom: 18px;
+    }
+
+    .nav-group-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--text-tertiary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .nav-link svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--text-muted);
+    }
+
+    .nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-link:hover svg {
+      color: var(--text-secondary);
+    }
+
+    .nav-link.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .nav-link.active svg {
+      color: var(--accent);
+    }
+
+    .nav-count {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warn-text);
+      background: var(--warn-bg-strong);
+      border-radius: 999px;
+      padding: 1px 6px;
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .workspace-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: var(--radius-md);
+    }
+
+    .workspace-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #102a2a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .workspace-meta {
+      min-width: 0;
+    }
+
+    .workspace-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .workspace-id {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Mobile header */
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.32);
+      z-index: 40;
+    }
+
+    /* Main area */
+    .main-column {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .utility-bar {
+      height: 46px;
+      padding: 0 36px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+
+    .breadcrumb-sep {
+      color: var(--border-strong);
+    }
+
+    .breadcrumb-current {
+      color: var(--text-primary);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .utility-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-tertiary);
+    }
+
+    .status-inline-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok-dot);
+    }
+
+    .content {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 36px 52px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Page header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-block {
+      min-width: 0;
+      max-width: 660px;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+
+    .page-subtitle {
+      margin: 5px 0 0;
+      font-size: 14px;
+      color: var(--text-tertiary);
+      line-height: 1.45;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 13.5px;
+      line-height: 1;
+      padding: 9px 14px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      box-shadow: var(--shadow-xs);
+      padding: 10px 16px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      background: var(--accent-active);
+    }
+
+    .btn-dark {
+      background: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .btn-dark:hover {
+      background: #1d2939;
+      border-color: #1d2939;
+    }
+
+    .btn-dark.is-copied {
+      background: var(--ok-text);
+      border-color: var(--ok-text);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-tertiary);
+      border-color: transparent;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(16, 24, 40, 0.06);
+      color: var(--text-primary);
+    }
+
+    .btn-revoke {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn-revoke:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Element (1): One-Time Secret Reveal Notice */
+    .reveal-notice {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn-accent);
+      border-radius: var(--radius-xl);
+      padding: 16px 20px 15px;
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 220ms ease;
+    }
+
+    .reveal-notice.is-highlighted {
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.25), var(--shadow-sm);
+    }
+
+    .reveal-notice[hidden] {
+      display: none;
+    }
+
+    .reveal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 11px;
+    }
+
+    .reveal-title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .reveal-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--warn-bg-strong);
+      border: 1px solid #f0c96d;
+      color: var(--warn-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .reveal-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .reveal-heading-group {
+      min-width: 0;
+    }
+
+    .reveal-title-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .reveal-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #5c2b09;
+    }
+
+    .reveal-warning {
+      margin: 3px 0 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--warn-text-body);
+      max-width: 760px;
+    }
+
+    .reveal-warning strong {
+      color: #5c2b09;
+      font-weight: 700;
+    }
+
+    .reveal-dismiss-area {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dismiss-confirm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-md);
+      padding: 4px 6px 4px 10px;
+      font-size: 12px;
+      color: var(--warn-text);
+      font-weight: 500;
+    }
+
+    .dismiss-confirm[hidden] {
+      display: none;
+    }
+
+    .secret-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid #d9c089;
+      border-radius: var(--radius-md);
+      padding: 6px 6px 6px 12px;
+      box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+
+    .secret-value-wrap {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+
+    .secret-value {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      user-select: all;
+      display: block;
+    }
+
+    .secret-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .reveal-meta {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 12px;
+      color: var(--warn-text-body);
+    }
+
+    .reveal-meta-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+
+    .reveal-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .reveal-meta-label {
+      color: var(--warn-text);
+      opacity: 0.82;
+    }
+
+    .reveal-meta-strong {
+      font-weight: 600;
+      color: #5c2b09;
+    }
+
+    .copy-header-btn {
+      background: transparent;
+      border: 0;
+      padding: 2px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--warn-text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .copy-header-btn:hover {
+      color: #5c2b09;
+    }
+
+    .dismissed-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .dismissed-note[hidden] {
+      display: none;
+    }
+
+    .dismissed-note-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Badges & Chips */
+    .env-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .env-live {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+    }
+
+    .env-test {
+      background: var(--test-bg);
+      color: var(--test-text);
+      border: 1px solid var(--test-border);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5.5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      line-height: 1.25;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-active {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border: 1px solid var(--ok-border);
+    }
+
+    .status-active .status-dot {
+      background: var(--ok-dot);
+    }
+
+    .status-expiring {
+      background: var(--warn-bg-strong);
+      color: var(--warn-text);
+      border: 1px solid var(--warn-border);
+    }
+
+    .status-expiring .status-dot {
+      background: var(--warn-accent);
+    }
+
+    .status-revoked {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .status-revoked .status-dot {
+      background: #98a2b3;
+    }
+
+    .scope-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .scope-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    /* Element (2): Existing Tokens Section & Table */
+    .tokens-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .section-heading {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: #eceff3;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+
+    .filter-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-tertiary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-tab.active .tab-count {
+      color: var(--accent-text);
+    }
+
+    .search-wrap {
+      position: relative;
+      width: 240px;
+      max-width: 100%;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 10px 0 31px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(13, 91, 87, 0.14);
+    }
+
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tokens-table {
+      width: 100%;
+      min-width: 820px;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .tokens-table thead th {
+      background: #f9fafb;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tokens-table thead th.col-actions,
+    .tokens-table tbody td.col-actions {
+      text-align: right;
+      padding-right: 18px;
+      width: 112px;
+    }
+
+    .tokens-table thead th.col-token {
+      padding-left: 18px;
+      width: 28%;
+    }
+
+    .tokens-table thead th.col-scopes {
+      width: 26%;
+    }
+
+    .tokens-table thead th.col-status {
+      width: 18%;
+    }
+
+    .tokens-table thead th.col-used {
+      width: 16%;
+    }
+
+    .tokens-table tbody td {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    .tokens-table tbody td.col-token {
+      padding-left: 18px;
+    }
+
+    .tokens-table tbody:last-child tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .tokens-table tbody tr.token-row {
+      transition: background 110ms ease;
+    }
+
+    .tokens-table tbody tr.token-row:hover {
+      background: var(--bg-hover);
+    }
+
+    /* Mid-rotation group styling */
+    .rotation-group-banner td {
+      background: var(--warn-surface);
+      border-left: 3px solid var(--warn-accent);
+      border-bottom: 1px solid #f2dfb3 !important;
+      padding: 9px 18px 9px 15px !important;
+    }
+
+    .rotation-group-banner.is-complete td {
+      background: var(--ok-bg);
+      border-left-color: var(--ok-dot);
+      border-bottom-color: var(--ok-border) !important;
+    }
+
+    .rotation-banner-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .rotation-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--warn-text);
+    }
+
+    .rotation-group-banner.is-complete .rotation-banner-left {
+      color: var(--ok-text);
+    }
+
+    .rotation-banner-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: #6b340a;
+    }
+
+    .rotation-group-banner.is-complete .rotation-banner-title {
+      color: var(--ok-text);
+    }
+
+    .rotation-banner-title svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .grace-progress-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--warn-text-body);
+    }
+
+    .grace-track {
+      width: 88px;
+      height: 5px;
+      border-radius: 999px;
+      background: #f5dfb0;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .grace-fill {
+      height: 100%;
+      width: 52%;
+      border-radius: 999px;
+      background: var(--warn-accent);
+    }
+
+    .rotation-banner-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--danger);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .rotation-banner-link:hover {
+      color: var(--danger-hover);
+    }
+
+    .tokens-table tbody tr.is-rotating-replacement td.col-token {
+      border-left: 3px solid var(--ok-dot);
+      padding-left: 15px;
+    }
+
+    .tokens-table tbody tr.is-rotating-replacement td {
+      background: #fafefd;
+    }
+
+    .tokens-table tbody tr.is-rotating-replacement:hover td {
+      background: #f2faf7;
+    }
+
+    .tokens-table tbody tr.is-rotating-expiring td.col-token {
+      border-left: 3px solid var(--warn-accent);
+      padding-left: 15px;
+    }
+
+    .tokens-table tbody tr.is-rotating-expiring td {
+      background: #fffdf8;
+      border-bottom: 1px solid #d0d5dd;
+    }
+
+    .tokens-table tbody tr.is-rotating-expiring:hover td {
+      background: #fff9ec;
+    }
+
+    .tokens-table tbody tr.is-revoked td {
+      opacity: 0.62;
+      background: #fafbfc;
+    }
+
+    .tokens-table tbody tr.is-revoked td.col-token {
+      border-left: 3px solid var(--border-strong);
+      padding-left: 15px;
+    }
+
+    .tokens-table tbody tr.is-revoked .token-prefix {
+      text-decoration: line-through;
+    }
+
+    .token-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .token-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .token-name {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 13.5px;
+    }
+
+    .token-new-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--warn-text);
+      background: var(--warn-bg-strong);
+      border-radius: 4px;
+      padding: 1px 5px;
+      line-height: 1.35;
+    }
+
+    .token-role-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 5.5px;
+      border-radius: 4px;
+      line-height: 1.35;
+    }
+
+    .role-replacement {
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+    }
+
+    .role-expiring {
+      color: var(--warn-text);
+      background: var(--warn-bg-strong);
+      border: 1px solid var(--warn-border);
+    }
+
+    .token-prefix {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-tertiary);
+      letter-spacing: 0.01em;
+    }
+
+    .status-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .status-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+
+    .status-sub.is-warn {
+      color: var(--warn-text);
+    }
+
+    .used-primary {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .used-primary.is-never {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .used-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .revoked-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    .empty-row td {
+      padding: 36px 20px !important;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13.5px;
+    }
+
+    /* Security footer note */
+    .security-footnote {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 2px 2px 0;
+    }
+
+    .security-footnote-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .security-footnote-left svg {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .footnote-stats {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 24, 40, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-dialog.is-compact {
+      max-width: 440px;
+    }
+
+    .modal-header {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .modal-subtitle {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-footer {
+      padding: 14px 22px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: #fafbfc;
+      border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-input, .form-select {
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(13, 91, 87, 0.14);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .env-choice-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .env-choice {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+    }
+
+    .env-choice input {
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .env-choice:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 10px;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #fafbfc;
+    }
+
+    .scope-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .scope-option input {
+      accent-color: var(--accent);
+      margin: 2px 0 0;
+      flex-shrink: 0;
+    }
+
+    .scope-option code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .scope-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .form-error {
+      font-size: 12.5px;
+      color: var(--danger);
+      margin: 0;
+    }
+
+    .form-error[hidden] {
+      display: none;
+    }
+
+    .revoke-summary {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .revoke-summary-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .revoke-summary-prefix {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .revoke-traffic-warning {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--warn-text-body);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .revoke-traffic-warning[hidden] {
+      display: none;
+    }
+
+    .revoke-traffic-warning svg {
+      width: 15px;
+      height: 15px;
+      color: var(--warn-accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .revoke-copy {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: var(--text-primary);
+      color: #ffffff;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 120;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast svg {
+      width: 15px;
+      height: 15px;
+      color: #6ce9a6;
+      flex-shrink: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 256px;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 180ms ease;
+        box-shadow: var(--shadow-lg);
+      }
+
+      .sidebar.is-open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.is-open {
+        display: block;
+      }
+
+      .utility-bar {
+        display: none;
+      }
+
+      .content {
+        padding: 20px 20px 44px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .page-header .btn-primary {
+        width: 100%;
+      }
+
+      .reveal-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .reveal-dismiss-area {
+        align-self: flex-start;
+      }
+
+      .secret-box {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 10px;
+      }
+
+      .secret-actions .btn-dark {
+        width: 100%;
+      }
+
+      .search-wrap {
+        width: 100%;
+      }
+
+      .form-row-2,
+      .scope-grid,
+      .env-choice-group {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-tabs {
+        overflow-x: auto;
+        max-width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Top Bar -->
+    <div class="mobile-topbar">
+      <div class="brand" style="padding: 0;">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#0d5b57"/>
+          <path d="M7.5 9h13M7.5 14h9.5M7.5 19h13" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+          <circle cx="20" cy="14" r="2" fill="#7be0d6"/>
+        </svg>
+        <span class="brand-wordmark">Ledgerline</span>
+        <span class="brand-tag">API</span>
+      </div>
+      <button type="button" class="menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Developer dashboard navigation">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="7" fill="#0d5b57"/>
+          <path d="M7.5 9h13M7.5 14h9.5M7.5 19h13" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round"/>
+          <circle cx="20" cy="14" r="2" fill="#7be0d6"/>
+        </svg>
+        <span class="brand-wordmark">Ledgerline</span>
+        <span class="brand-tag">API</span>
+      </a>
+
+      <div class="env-indicator" aria-label="Current environment: Live">
+        <span class="env-indicator-left">
+          <span class="env-dot" aria-hidden="true"></span>
+          Live mode
+        </span>
+        <span class="env-version">v2026-10</span>
+      </div>
+
+      <nav class="nav-group" aria-label="Platform">
+        <div class="nav-group-label">Platform</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#overview">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+              </svg>
+              Overview
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#invoices">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/>
+                <path d="M9.5 8.5h5M9.5 12.5h5"/>
+              </svg>
+              Invoices
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#customers">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="8" r="3.5"/>
+                <path d="M3 19.5c0-3 2.7-5 6-5s6 2 6 5"/>
+                <path d="M16 11.5a3 3 0 1 0 0-6M18 14.8c2 .6 3.5 2.2 3.5 4.7"/>
+              </svg>
+              Customers
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Developers">
+        <div class="nav-group-label">Developers</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link active" href="#tokens" aria-current="page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="15" r="4"/>
+                <path d="M11 12l9-9M17 6l3 3M14 9l2.5 2.5"/>
+              </svg>
+              API Tokens
+              <span class="nav-count" id="sidebarRotatingBadge" title="Rotation in progress">1</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#webhooks">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12h4l3-7 4 14 2.5-7H20"/>
+              </svg>
+              Webhooks
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#logs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M7 9l3 3-3 3M12.5 15H17"/>
+              </svg>
+              Request Logs
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#docs">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5z"/>
+                <path d="M8 8h8M8 12h6"/>
+              </svg>
+              API Reference
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <nav class="nav-group" aria-label="Workspace">
+        <div class="nav-group-label">Workspace</div>
+        <ul class="nav-list">
+          <li>
+            <a class="nav-link" href="#audit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l7 3v5c0 4.8-3 8.6-7 10-4-1.4-7-5.2-7-10V6l7-3z"/>
+                <path d="M9.5 12l1.8 1.8 3.5-3.6"/>
+              </svg>
+              Audit Log
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" href="#settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+              Team &amp; Access
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="workspace-card">
+          <div class="workspace-avatar" aria-hidden="true">AI</div>
+          <div class="workspace-meta">
+            <div class="workspace-name">Acme Industrial Supply</div>
+            <div class="workspace-id">org_4m8k2p9r</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column" id="top">
+      <div class="utility-bar">
+        <div class="breadcrumb" aria-label="Breadcrumb">
+          <span>Developers</span>
+          <span class="breadcrumb-sep" aria-hidden="true">/</span>
+          <span class="breadcrumb-current">API Tokens &amp; Secrets</span>
+        </div>
+        <div class="utility-right">
+          <span class="status-inline">
+            <span class="status-inline-dot" aria-hidden="true"></span>
+            All API endpoints operational
+          </span>
+          <span aria-hidden="true" style="color: var(--border-strong);">|</span>
+          <span style="font-family: var(--font-mono); font-size: 11.5px;">Dec 27, 2026 · 1:55 PM CST</span>
+        </div>
+      </div>
+
+      <main class="content">
+        <!-- Page Header + Element (3): Clear primary button to create a new scoped token -->
+        <header class="page-header">
+          <div class="page-title-block">
+            <h1 class="page-title">API Tokens &amp; Secrets</h1>
+            <p class="page-subtitle">Issue, rotate, and revoke scoped Bearer tokens for authenticating requests to the Ledgerline invoicing API.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="openCreateBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Create scoped token
+          </button>
+        </header>
+
+        <!-- Element (1): Newly created live token revealed once inside prominent warning notice -->
+        <section class="reveal-notice" id="revealNotice" role="region" aria-labelledby="revealTitle">
+          <div class="reveal-header">
+            <div class="reveal-title-row">
+              <div class="reveal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 9v4M12 17h.01"/>
+                  <path d="M10.3 3.9L2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+                </svg>
+              </div>
+              <div class="reveal-heading-group">
+                <div class="reveal-title-line">
+                  <h2 class="reveal-title" id="revealTitle">Copy your new live token now</h2>
+                  <span class="env-badge env-live" id="revealEnvBadge">Live</span>
+                  <span style="font-size: 12px; color: var(--warn-text); font-weight: 500;">Shown once</span>
+                </div>
+                <p class="reveal-warning">
+                  <strong>This secret will not be viewable again</strong> after you leave, refresh, or dismiss this notice. Store it in your secrets manager now—if it is lost, you will need to revoke and create a replacement token.
+                </p>
+              </div>
+            </div>
+
+            <div class="reveal-dismiss-area">
+              <button type="button" class="btn btn-ghost" id="dismissRequestBtn">Dismiss</button>
+              <div class="dismiss-confirm" id="dismissConfirm" hidden>
+                <span>Saved safely?</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="dismissCancelBtn">Cancel</button>
+                <button type="button" class="btn btn-dark btn-sm" id="dismissConfirmBtn">Hide permanently</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="secret-box">
+            <div class="secret-value-wrap">
+              <code class="secret-value" id="revealedSecret" tabindex="0">ll_live_8fK9mP2xQ7vN4rT6wY1zB3cD5eF0gH2jL8nM4pR6</code>
+            </div>
+            <div class="secret-actions">
+              <button type="button" class="btn btn-dark" id="copyTokenBtn" aria-live="polite">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="copyIcon" aria-hidden="true">
+                  <rect x="9" y="9" width="12" height="12" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                <span id="copyBtnLabel">Copy token</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="reveal-meta">
+            <div class="reveal-meta-items">
+              <span class="reveal-meta-item">
+                <span class="reveal-meta-label">Token:</span>
+                <span class="reveal-meta-strong" id="revealMetaName">Billing Sync Worker</span>
+              </span>
+              <span class="reveal-meta-item">
+                <span class="reveal-meta-label">Scopes:</span>
+                <span class="reveal-meta-strong" id="revealMetaScopes" style="font-family: var(--font-mono); font-size: 11.5px;">invoices:read, invoices:write, payments:read</span>
+              </span>
+              <span class="reveal-meta-item">
+                <span class="reveal-meta-label">Expires:</span>
+                <span class="reveal-meta-strong" id="revealMetaExpiry">Mar 27, 2027 (90 days)</span>
+              </span>
+            </div>
+            <button type="button" class="copy-header-btn" id="copyBearerBtn">Copy as Authorization header</button>
+          </div>
+        </section>
+
+        <div class="dismissed-note" id="dismissedNote" hidden>
+          <div class="dismissed-note-left">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ok-text); flex-shrink: 0;" aria-hidden="true">
+              <path d="M12 3l7 3v5c0 4.8-3 8.6-7 10-4-1.4-7-5.2-7-10V6l7-3z"/>
+              <path d="M9.5 12l1.8 1.8 3.5-3.6"/>
+            </svg>
+            <span id="dismissedText">The newly created token secret has been permanently hidden from view and is now masked in the table below.</span>
+          </div>
+        </div>
+
+        <!-- Element (2): Table of existing tokens with mid-rotation production pair -->
+        <section class="tokens-section" aria-labelledby="tokensHeading">
+          <div class="section-toolbar">
+            <div class="toolbar-left">
+              <h2 class="section-heading" id="tokensHeading">Existing tokens</h2>
+              <div class="filter-tabs" role="tablist" aria-label="Filter tokens">
+                <button type="button" class="filter-tab active" role="tab" aria-selected="true" data-filter="all">
+                  All <span class="tab-count" id="countAll">6</span>
+                </button>
+                <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="live">
+                  Live <span class="tab-count" id="countLive">5</span>
+                </button>
+                <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="test">
+                  Test <span class="tab-count" id="countTest">1</span>
+                </button>
+                <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="rotating">
+                  Rotating <span class="tab-count" id="countRotating">2</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="M20 20l-3.5-3.5"/>
+              </svg>
+              <input type="search" class="search-input" id="tokenSearch" placeholder="Filter by name, prefix, or scope…" aria-label="Filter tokens by name, prefix, or scope">
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="tokens-table">
+                <thead>
+                  <tr>
+                    <th scope="col" class="col-token">Token / Masked prefix</th>
+                    <th scope="col" class="col-scopes">Permission scope</th>
+                    <th scope="col" class="col-status">Status</th>
+                    <th scope="col" class="col-used">Last used</th>
+                    <th scope="col" class="col-actions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rotationTbody"></tbody>
+                <tbody id="standardTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="security-footnote">
+            <div class="security-footnote-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"/>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+              </svg>
+              <span>Tokens are stored as SHA-256 digests after creation. Revocation takes effect immediately across all Ledgerline edge gateways.</span>
+            </div>
+            <span class="footnote-stats" id="footnoteSummary">6 active · 1 pair rotating</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Scoped Token Modal -->
+  <div class="modal-backdrop" id="createModal" hidden role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="createModalTitle">Create scoped token</h2>
+          <p class="modal-subtitle">Grant the narrowest Ledgerline permissions required by your integration.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeCreateBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="createTokenForm">
+        <div class="modal-body">
+          <div class="form-field">
+            <label class="form-label" for="tokenNameInput">Token name</label>
+            <input class="form-input" id="tokenNameInput" type="text" placeholder="e.g., EU Accounts Payable Sync" maxlength="64" required>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <span class="form-label">Environment</span>
+              <div class="env-choice-group">
+                <label class="env-choice">
+                  <input type="radio" name="tokenEnv" value="live" checked>
+                  <span>Live</span>
+                </label>
+                <label class="env-choice">
+                  <input type="radio" name="tokenEnv" value="test">
+                  <span>Test</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label class="form-label" for="tokenExpirySelect">Expiration</label>
+              <select class="form-select" id="tokenExpirySelect">
+                <option value="30">30 days</option>
+                <option value="90" selected>90 days (recommended)</option>
+                <option value="365">1 year</option>
+                <option value="0">No expiration</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <span class="form-label">Permission scopes</span>
+            <div class="scope-grid" id="scopeGrid">
+              <label class="scope-option">
+                <input type="checkbox" name="scopes" value="invoices:read" checked>
+                <span><code>invoices:read</code><span class="scope-desc">List and fetch invoices</span></span>
+              </label>
+              <label class="scope-option">
+                <input type="checkbox" name="scopes" value="invoices:write">
+                <span><code>invoices:write</code><span class="scope-desc">Create and update drafts</span></span>
+              </label>
+              <label class="scope-option">
+                <input type="checkbox" name="scopes" value="invoices:send">
+                <span><code>invoices:send</code><span class="scope-desc">Finalize and email invoices</span></span>
+              </label>
+              <label class="scope-option">
+                <input type="checkbox" name="scopes" value="customers:read">
+                <span><code>customers:read</code><span class="scope-desc">Read billing contacts</span></span>
+              </label>
+              <label class="scope-option">
+                <input type="checkbox" name="scopes" value="payments:read">
+                <span><code>payments:read</code><span class="scope-desc">View payment statuses</span></span>
+              </label>
+              <label class="scope-option">
+                <input type="checkbox" name="scopes" value="credit_notes:write">
+                <span><code>credit_notes:write</code><span class="scope-desc">Issue adjustments</span></span>
+              </label>
+              <label class="scope-option">
+                <input type="checkbox" name="scopes" value="webhooks:manage">
+                <span><code>webhooks:manage</code><span class="scope-desc">Manage event endpoints</span></span>
+              </label>
+              <label class="scope-option">
+                <input type="checkbox" name="scopes" value="customers:write">
+                <span><code>customers:write</code><span class="scope-desc">Create and edit accounts</span></span>
+              </label>
+            </div>
+            <p class="form-error" id="createFormError" hidden></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelCreateBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Generate token</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Revoke Confirmation Modal -->
+  <div class="modal-backdrop" id="revokeModal" hidden role="dialog" aria-modal="true" aria-labelledby="revokeModalTitle">
+    <div class="modal-dialog is-compact">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="revokeModalTitle">Revoke API token</h2>
+          <p class="modal-subtitle">This action cannot be undone.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeRevokeBtn" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="revoke-summary">
+          <div class="revoke-summary-name">
+            <span id="revokeTargetName">ERP Invoice Export — v3</span>
+            <span class="env-badge env-live" id="revokeTargetEnv">Live</span>
+          </div>
+          <code class="revoke-summary-prefix" id="revokeTargetPrefix">ll_live_3kTr••••8nH7</code>
+        </div>
+
+        <div class="revoke-traffic-warning" id="revokeTrafficWarning" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 9v4M12 17h.01"/>
+            <path d="M10.3 3.9L2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>
+          </svg>
+          <span id="revokeTrafficText"></span>
+        </div>
+
+        <p class="revoke-copy">
+          Any service authenticating with this token will immediately receive <strong>401 Unauthorized</strong> responses from Ledgerline API.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelRevokeBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmRevokeBtn">Revoke token</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 6L9 17l-5-5"/>
+    </svg>
+    <span id="toastMessage">Copied to clipboard</span>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Anchored dashboard clock matching Dec 27, 2026 13:55:01 CST so grace-window countdown stays realistic
+      const ANCHOR_MS = Date.parse('2026-12-27T13:55:01-06:00');
+      const PAGE_LOAD_MS = Date.now();
+      const GRACE_TOTAL_MS = 48 * 60 * 60 * 1000;
+      const GRACE_END_MS = Date.parse('2026-12-28T13:09:00-06:00');
+
+      const INITIAL_SECRET = 'll_live_8fK9mP2xQ7vN4rT6wY1zB3cD5eF0gH2jL8nM4pR6';
+
+      const state = {
+        filter: 'all',
+        query: '',
+        revealedSecret: INITIAL_SECRET,
+        revealTokenId: 'tok_new_01',
+        pendingRevokeId: null,
+        lastFocused: null,
+        tokens: [
+          {
+            id: 'tok_rot_v4',
+            name: 'ERP Invoice Export — v4',
+            env: 'live',
+            prefix: 'll_live_9xQm••••4pW2',
+            scopes: ['invoices:read', 'invoices:write', 'customers:read'],
+            status: 'active',
+            rotationGroup: 'grp_erp_export',
+            rotationRole: 'replacement',
+            lastUsedLabel: '2 min ago',
+            lastUsedSub: '41.2k req / 24h',
+            recentTraffic: true,
+            isNew: false
+          },
+          {
+            id: 'tok_rot_v3',
+            name: 'ERP Invoice Export — v3',
+            env: 'live',
+            prefix: 'll_live_3kTr••••8nH7',
+            scopes: ['invoices:read', 'invoices:write', 'customers:read'],
+            status: 'active',
+            rotationGroup: 'grp_erp_export',
+            rotationRole: 'expiring',
+            graceEndsAt: GRACE_END_MS,
+            lastUsedLabel: '14 min ago',
+            lastUsedSub: '1.8k req / 24h',
+            recentTraffic: true,
+            isNew: false
+          },
+          {
+            id: 'tok_new_01',
+            name: 'Billing Sync Worker',
+            env: 'live',
+            prefix: 'll_live_8fK9••••4pR6',
+            scopes: ['invoices:read', 'invoices:write', 'payments:read'],
+            status: 'active',
+            lastUsedLabel: 'Never used',
+            lastUsedSub: 'Created Dec 27, 1:54 PM',
+            recentTraffic: false,
+            isNew: true
+          },
+          {
+            id: 'tok_ar_02',
+            name: 'AR Reconciliation Service',
+            env: 'live',
+            prefix: 'll_live_5vLp••••2dM9',
+            scopes: ['invoices:read', 'payments:read'],
+            status: 'active',
+            lastUsedLabel: '18 min ago',
+            lastUsedSub: 'Dec 27, 1:37 PM',
+            recentTraffic: true,
+            isNew: false
+          },
+          {
+            id: 'tok_wh_03',
+            name: 'Webhook Delivery Relay',
+            env: 'live',
+            prefix: 'll_live_7cWn••••6qA1',
+            scopes: ['webhooks:manage', 'invoices:read'],
+            status: 'active',
+            lastUsedLabel: '3 hours ago',
+            lastUsedSub: 'Dec 27, 10:42 AM',
+            recentTraffic: false,
+            isNew: false
+          },
+          {
+            id: 'tok_ci_04',
+            name: 'CI Invoice Smoke Tests',
+            env: 'test',
+            prefix: 'll_test_2hJs••••9kF4',
+            scopes: ['invoices:read', 'invoices:write'],
+            status: 'active',
+            lastUsedLabel: 'Dec 24, 2026',
+            lastUsedSub: '3 days ago',
+            recentTraffic: false,
+            isNew: false
+          }
+        ]
+      };
+
+      // DOM refs
+      const rotationTbody = document.getElementById('rotationTbody');
+      const standardTbody = document.getElementById('standardTbody');
+      const filterTabs = Array.from(document.querySelectorAll('.filter-tab'));
+      const tokenSearch = document.getElementById('tokenSearch');
+
+      const revealNotice = document.getElementById('revealNotice');
+      const revealedSecretEl = document.getElementById('revealedSecret');
+      const revealEnvBadge = document.getElementById('revealEnvBadge');
+      const revealMetaName = document.getElementById('revealMetaName');
+      const revealMetaScopes = document.getElementById('revealMetaScopes');
+      const revealMetaExpiry = document.getElementById('revealMetaExpiry');
+      const copyTokenBtn = document.getElementById('copyTokenBtn');
+      const copyBtnLabel = document.getElementById('copyBtnLabel');
+      const copyBearerBtn = document.getElementById('copyBearerBtn');
+      const dismissRequestBtn = document.getElementById('dismissRequestBtn');
+      const dismissConfirm = document.getElementById('dismissConfirm');
+      const dismissCancelBtn = document.getElementById('dismissCancelBtn');
+      const dismissConfirmBtn = document.getElementById('dismissConfirmBtn');
+      const dismissedNote = document.getElementById('dismissedNote');
+      const dismissedText = document.getElementById('dismissedText');
+
+      const createModal = document.getElementById('createModal');
+      const createTokenForm = document.getElementById('createTokenForm');
+      const tokenNameInput = document.getElementById('tokenNameInput');
+      const tokenExpirySelect = document.getElementById('tokenExpirySelect');
+      const createFormError = document.getElementById('createFormError');
+
+      const revokeModal = document.getElementById('revokeModal');
+      const revokeTargetName = document.getElementById('revokeTargetName');
+      const revokeTargetEnv = document.getElementById('revokeTargetEnv');
+      const revokeTargetPrefix = document.getElementById('revokeTargetPrefix');
+      const revokeTrafficWarning = document.getElementById('revokeTrafficWarning');
+      const revokeTrafficText = document.getElementById('revokeTrafficText');
+      const confirmRevokeBtn = document.getElementById('confirmRevokeBtn');
+
+      const sidebar = document.getElementById('sidebar');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      let toastTimer = null;
+      let copyResetTimer = null;
+
+      function virtualNowMs() {
+        return ANCHOR_MS + (Date.now() - PAGE_LOAD_MS);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatGraceCountdown(msRemaining) {
+        if (msRemaining <= 0) return 'Ending now';
+        const totalMinutes = Math.floor(msRemaining / 60000);
+        const hours = Math.floor(totalMinutes / 60);
+        const minutes = totalMinutes % 60;
+        if (hours > 0) return hours + 'h ' + String(minutes).padStart(2, '0') + 'm';
+        return minutes + 'm';
+      }
+
+      function gracePercentElapsed() {
+        const remaining = Math.max(0, GRACE_END_MS - virtualNowMs());
+        const elapsed = GRACE_TOTAL_MS - remaining;
+        return Math.min(100, Math.max(0, Math.round((elapsed / GRACE_TOTAL_MS) * 100)));
+      }
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function copyText(text, onSuccess) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
+        } else {
+          fallbackCopy(text, onSuccess);
+        }
+      }
+
+      function fallbackCopy(text, onSuccess) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          onSuccess();
+        } catch (_err) {
+          showToast('Select the token and copy manually');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function randomToken(env) {
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+        const len = 40;
+        let out = '';
+        if (window.crypto && window.crypto.getRandomValues) {
+          const bytes = new Uint8Array(len);
+          window.crypto.getRandomValues(bytes);
+          for (let i = 0; i < len; i++) {
+            out += alphabet[bytes[i] % alphabet.length];
+          }
+        } else {
+          for (let i = 0; i < len; i++) {
+            out += alphabet[Math.floor(Math.random() * alphabet.length)];
+          }
+        }
+        const prefix = env === 'test' ? 'll_test_' : 'll_live_';
+        return prefix + out;
+      }
+
+      function maskToken(secret) {
+        return secret.slice(0, 12) + '••••' + secret.slice(-4);
+      }
+
+      function matchesFilter(tok) {
+        if (state.filter === 'live' && tok.env !== 'live') return false;
+        if (state.filter === 'test' && tok.env !== 'test') return false;
+        if (state.filter === 'rotating' && !tok.rotationGroup) return false;
+        if (state.query) {
+          const q = state.query.toLowerCase();
+          const hay = [tok.name, tok.prefix, tok.env, tok.scopes.join(' ')].join(' ').toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      }
+
+      function isRotationStillActive() {
+        const expiring = state.tokens.find((t) => t.id === 'tok_rot_v3');
+        const replacement = state.tokens.find((t) => t.id === 'tok_rot_v4');
+        return Boolean(expiring && expiring.status === 'active' && replacement && replacement.status === 'active');
+      }
+
+      function updateCounts() {
+        const allCount = state.tokens.length;
+        const liveCount = state.tokens.filter((t) => t.env === 'live').length;
+        const testCount = state.tokens.filter((t) => t.env === 'test').length;
+        const rotCount = state.tokens.filter((t) => Boolean(t.rotationGroup) && t.status === 'active').length;
+
+        document.getElementById('countAll').textContent = String(allCount);
+        document.getElementById('countLive').textContent = String(liveCount);
+        document.getElementById('countTest').textContent = String(testCount);
+        document.getElementById('countRotating').textContent = String(rotCount);
+
+        const activeCount = state.tokens.filter((t) => t.status === 'active').length;
+        const rotActive = isRotationStillActive();
+        document.getElementById('footnoteSummary').textContent =
+          activeCount + ' active' + (rotActive ? ' · 1 pair rotating' : ' · 0 rotating');
+
+        const badge = document.getElementById('sidebarRotatingBadge');
+        badge.hidden = !rotActive;
+      }
+
+      function renderRow(tok) {
+        const rowClasses = ['token-row'];
+        if (tok.status === 'revoked') {
+          rowClasses.push('is-revoked');
+        } else if (tok.rotationRole === 'replacement') {
+          rowClasses.push('is-rotating-replacement');
+        } else if (tok.rotationRole === 'expiring') {
+          rowClasses.push('is-rotating-expiring');
+        }
+
+        const envClass = tok.env === 'live' ? 'env-live' : 'env-test';
+        const envText = tok.env === 'live' ? 'Live' : 'Test';
+
+        let roleChip = '';
+        if (tok.status === 'active' && tok.rotationRole === 'replacement') {
+          roleChip = '<span class="token-role-tag role-replacement">Replacement</span>';
+        } else if (tok.status === 'active' && tok.rotationRole === 'expiring') {
+          roleChip = '<span class="token-role-tag role-expiring">Previous</span>';
+        } else if (tok.status === 'active' && tok.isNew) {
+          roleChip = '<span class="token-new-tag">New</span>';
+        }
+
+        const scopesHtml = tok.scopes
+          .map((s) => '<span class="scope-pill">' + escapeHtml(s) + '</span>')
+          .join('');
+
+        let statusHtml = '';
+        if (tok.status === 'revoked') {
+          statusHtml =
+            '<div class="status-stack">' +
+            '<span class="status-pill status-revoked"><span class="status-dot" aria-hidden="true"></span>Revoked</span>' +
+            '<span class="status-sub">Access disabled</span>' +
+            '</div>';
+        } else if (tok.rotationRole === 'expiring') {
+          const leftStr = formatGraceCountdown(tok.graceEndsAt - virtualNowMs());
+          statusHtml =
+            '<div class="status-stack">' +
+            '<span class="status-pill status-expiring"><span class="status-dot" aria-hidden="true"></span>Expiring in <span data-grace-countdown>' + escapeHtml(leftStr) + '</span></span>' +
+            '<span class="status-sub is-warn">Grace ends Dec 28, 1:09 PM</span>' +
+            '</div>';
+        } else if (tok.rotationRole === 'replacement') {
+          statusHtml =
+            '<div class="status-stack">' +
+            '<span class="status-pill status-active"><span class="status-dot" aria-hidden="true"></span>Active</span>' +
+            '<span class="status-sub">Accepting new traffic</span>' +
+            '</div>';
+        } else {
+          statusHtml =
+            '<div class="status-stack">' +
+            '<span class="status-pill status-active"><span class="status-dot" aria-hidden="true"></span>Active</span>' +
+            '</div>';
+        }
+
+        const usedPrimaryClass = tok.lastUsedLabel === 'Never used' ? 'used-primary is-never' : 'used-primary';
+        const actionHtml = tok.status === 'revoked'
+          ? '<span class="revoked-label">Revoked</span>'
+          : '<button type="button" class="btn-revoke" data-revoke-id="' + escapeHtml(tok.id) + '" aria-label="Revoke ' + escapeHtml(tok.name) + '">Revoke</button>';
+
+        return (
+          '<tr class="' + rowClasses.join(' ') + '">' +
+            '<td class="col-token">' +
+              '<div class="token-cell">' +
+                '<div class="token-name-row">' +
+                  '<span class="token-name">' + escapeHtml(tok.name) + '</span>' +
+                  '<span class="env-badge ' + envClass + '">' + envText + '</span>' +
+                  roleChip +
+                '</div>' +
+                '<code class="token-prefix">' + escapeHtml(tok.prefix) + '</code>' +
+              '</div>' +
+            '</td>' +
+            '<td class="col-scopes"><div class="scope-list">' + scopesHtml + '</div></td>' +
+            '<td class="col-status">' + statusHtml + '</td>' +
+            '<td class="col-used">' +
+              '<div class="' + usedPrimaryClass + '">' + escapeHtml(tok.lastUsedLabel) + '</div>' +
+              '<div class="used-sub">' + escapeHtml(tok.lastUsedSub) + '</div>' +
+            '</td>' +
+            '<td class="col-actions">' + actionHtml + '</td>' +
+          '</tr>'
+        );
+      }
+
+      function renderTable() {
+        updateCounts();
+
+        const rotTokens = state.tokens.filter((t) => Boolean(t.rotationGroup) && matchesFilter(t));
+        const stdTokens = state.tokens.filter((t) => !t.rotationGroup && matchesFilter(t));
+
+        if (rotTokens.length > 0) {
+          const rotActive = isRotationStillActive();
+          const leftStr = formatGraceCountdown(GRACE_END_MS - virtualNowMs());
+          const pct = gracePercentElapsed();
+
+          let bannerHtml = '';
+          if (rotActive) {
+            bannerHtml =
+              '<tr class="rotation-group-banner">' +
+                '<td colspan="5">' +
+                  '<div class="rotation-banner-inner">' +
+                    '<div class="rotation-banner-left">' +
+                      '<span class="rotation-banner-title">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                          '<path d="M21 12a9 9 0 0 1-15.4 6.4L3 16"/>' +
+                          '<path d="M3 12A9 9 0 0 1 18.4 5.6L21 8"/>' +
+                          '<path d="M21 3v5h-5M3 21v-5h5"/>' +
+                        '</svg>' +
+                        'Rotation in progress · ERP Invoice Export (Production)' +
+                      '</span>' +
+                      '<span class="grace-progress-wrap">' +
+                        '<span class="grace-track" aria-hidden="true"><span class="grace-fill" id="graceFill" style="width:' + pct + '%;"></span></span>' +
+                        '<span id="graceBannerText">' + pct + '% of 48h grace window elapsed · <strong data-grace-countdown>' + escapeHtml(leftStr) + '</strong> remaining</span>' +
+                      '</span>' +
+                    '</div>' +
+                    '<button type="button" class="rotation-banner-link" data-revoke-id="tok_rot_v3">End grace window early</button>' +
+                  '</div>' +
+                '</td>' +
+              '</tr>';
+          } else {
+            bannerHtml =
+              '<tr class="rotation-group-banner is-complete">' +
+                '<td colspan="5">' +
+                  '<div class="rotation-banner-inner">' +
+                    '<div class="rotation-banner-left">' +
+                      '<span class="rotation-banner-title">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                          '<path d="M20 6L9 17l-5-5"/>' +
+                        '</svg>' +
+                        'ERP Invoice Export rotation updated — grace window closed' +
+                      '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</td>' +
+              '</tr>';
+          }
+          rotationTbody.innerHTML = bannerHtml + rotTokens.map(renderRow).join('');
+        } else {
+          rotationTbody.innerHTML = '';
+        }
+
+        if (stdTokens.length > 0) {
+          standardTbody.innerHTML = stdTokens.map(renderRow).join('');
+        } else if (rotTokens.length === 0) {
+          standardTbody.innerHTML =
+            '<tr class="empty-row"><td colspan="5">No API tokens match your current filter.</td></tr>';
+        } else {
+          standardTbody.innerHTML = '';
+        }
+      }
+
+      // Live tick for grace-window countdown
+      setInterval(() => {
+        const leftStr = formatGraceCountdown(GRACE_END_MS - virtualNowMs());
+        const pct = gracePercentElapsed();
+        document.querySelectorAll('[data-grace-countdown]').forEach((el) => {
+          el.textContent = leftStr;
+        });
+        const fill = document.getElementById('graceFill');
+        if (fill) fill.style.width = pct + '%';
+      }, 15000);
+
+      // Copy newly revealed token
+      copyTokenBtn.addEventListener('click', () => {
+        copyText(state.revealedSecret, () => {
+          copyTokenBtn.classList.add('is-copied');
+          copyBtnLabel.textContent = 'Copied';
+          showToast('Live token copied to clipboard');
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(() => {
+            copyTokenBtn.classList.remove('is-copied');
+            copyBtnLabel.textContent = 'Copy token';
+          }, 2200);
+        });
+      });
+
+      copyBearerBtn.addEventListener('click', () => {
+        copyText('Authorization: Bearer ' + state.revealedSecret, () => {
+          showToast('Authorization header copied to clipboard');
+        });
+      });
+
+      // Dismiss one-time notice confirmation
+      dismissRequestBtn.addEventListener('click', () => {
+        dismissRequestBtn.hidden = true;
+        dismissConfirm.hidden = false;
+        dismissConfirmBtn.focus();
+      });
+
+      dismissCancelBtn.addEventListener('click', () => {
+        dismissConfirm.hidden = true;
+        dismissRequestBtn.hidden = false;
+        dismissRequestBtn.focus();
+      });
+
+      dismissConfirmBtn.addEventListener('click', () => {
+        const tok = state.tokens.find((t) => t.id === state.revealTokenId);
+        const name = tok ? tok.name : 'Newly created token';
+        state.revealedSecret = '';
+        revealedSecretEl.textContent = '';
+        revealNotice.hidden = true;
+        dismissConfirm.hidden = true;
+        dismissRequestBtn.hidden = false;
+        dismissedText.textContent = name + ' secret has been permanently hidden from view and is now masked in the table below.';
+        dismissedNote.hidden = false;
+        showToast('Token secret permanently hidden');
+      });
+
+      // Filter tabs & search
+      filterTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.filter = tab.dataset.filter;
+          filterTabs.forEach((t) => {
+            const active = t === tab;
+            t.classList.toggle('active', active);
+            t.setAttribute('aria-selected', String(active));
+          });
+          renderTable();
+        });
+      });
+
+      tokenSearch.addEventListener('input', () => {
+        state.query = tokenSearch.value.trim();
+        renderTable();
+      });
+
+      // Table revoke click delegation
+      document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-revoke-id]');
+        if (!trigger) return;
+        const id = trigger.getAttribute('data-revoke-id');
+        openRevokeModal(id, trigger);
+      });
+
+      // Create modal controls
+      function openCreateModal() {
+        state.lastFocused = document.activeElement;
+        createFormError.hidden = true;
+        createModal.hidden = false;
+        tokenNameInput.focus();
+      }
+
+      function closeCreateModal() {
+        createModal.hidden = true;
+        if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
+          state.lastFocused.focus();
+        }
+      }
+
+      document.getElementById('openCreateBtn').addEventListener('click', openCreateModal);
+      document.getElementById('closeCreateBtn').addEventListener('click', closeCreateModal);
+      document.getElementById('cancelCreateBtn').addEventListener('click', closeCreateModal);
+      createModal.addEventListener('click', (e) => {
+        if (e.target === createModal) closeCreateModal();
+      });
+
+      createTokenForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = tokenNameInput.value.trim();
+        const envInput = createTokenForm.querySelector('input[name="tokenEnv"]:checked');
+        const env = envInput ? envInput.value : 'live';
+        const scopes = Array.from(createTokenForm.querySelectorAll('input[name="scopes"]:checked')).map((el) => el.value);
+        const days = parseInt(tokenExpirySelect.value, 10);
+
+        if (!name) {
+          createFormError.textContent = 'Enter a descriptive name for this token.';
+          createFormError.hidden = false;
+          tokenNameInput.focus();
+          return;
+        }
+        if (scopes.length === 0) {
+          createFormError.textContent = 'Select at least one permission scope.';
+          createFormError.hidden = false;
+          return;
+        }
+
+        const secret = randomToken(env);
+        const newId = 'tok_' + Date.now();
+        let expiryLabel = 'No expiration';
+        if (days > 0) {
+          const expDate = new Date(virtualNowMs() + days * 86400000);
+          expiryLabel = expDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) + ' (' + days + ' days)';
+        }
+
+        state.tokens.forEach((t) => { t.isNew = false; });
+        state.tokens.unshift({
+          id: newId,
+          name,
+          env,
+          prefix: maskToken(secret),
+          scopes,
+          status: 'active',
+          lastUsedLabel: 'Never used',
+          lastUsedSub: 'Created just now',
+          recentTraffic: false,
+          isNew: true
+        });
+
+        state.revealedSecret = secret;
+        state.revealTokenId = newId;
+
+        revealedSecretEl.textContent = secret;
+        revealMetaName.textContent = name;
+        revealMetaScopes.textContent = scopes.join(', ');
+        revealMetaExpiry.textContent = expiryLabel;
+        revealEnvBadge.textContent = env === 'live' ? 'Live' : 'Test';
+        revealEnvBadge.className = 'env-badge ' + (env === 'live' ? 'env-live' : 'env-test');
+        document.getElementById('revealTitle').textContent = 'Copy your new ' + env + ' token now';
+
+        dismissConfirm.hidden = true;
+        dismissRequestBtn.hidden = false;
+        dismissedNote.hidden = true;
+        revealNotice.hidden = false;
+        revealNotice.classList.remove('is-highlighted');
+        void revealNotice.offsetWidth;
+        revealNotice.classList.add('is-highlighted');
+        setTimeout(() => revealNotice.classList.remove('is-highlighted'), 1400);
+
+        createTokenForm.reset();
+        closeCreateModal();
+        state.filter = 'all';
+        filterTabs.forEach((t) => {
+          const active = t.dataset.filter === 'all';
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+        renderTable();
+        revealNotice.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('New ' + env + ' token created — copy it now');
+      });
+
+      // Revoke modal controls
+      function openRevokeModal(id, triggerEl) {
+        const tok = state.tokens.find((t) => t.id === id);
+        if (!tok || tok.status === 'revoked') return;
+
+        state.pendingRevokeId = id;
+        state.lastFocused = triggerEl || document.activeElement;
+
+        revokeTargetName.textContent = tok.name;
+        revokeTargetEnv.textContent = tok.env === 'live' ? 'Live' : 'Test';
+        revokeTargetEnv.className = 'env-badge ' + (tok.env === 'live' ? 'env-live' : 'env-test');
+        revokeTargetPrefix.textContent = tok.prefix;
+
+        if (tok.rotationRole === 'expiring') {
+          revokeTrafficWarning.hidden = false;
+          revokeTrafficText.textContent =
+            'This expiring previous token is still receiving live traffic (last used ' + tok.lastUsedLabel + ', ' + tok.lastUsedSub + '). Verify all workers have switched to ERP Invoice Export — v4 before revoking early.';
+        } else if (tok.recentTraffic) {
+          revokeTrafficWarning.hidden = false;
+          revokeTrafficText.textContent =
+            'This token was used recently (' + tok.lastUsedLabel + '). Revoking it now may interrupt active production requests.';
+        } else {
+          revokeTrafficWarning.hidden = true;
+        }
+
+        revokeModal.hidden = false;
+        confirmRevokeBtn.focus();
+      }
+
+      function closeRevokeModal() {
+        revokeModal.hidden = true;
+        state.pendingRevokeId = null;
+        if (state.lastFocused && typeof state.lastFocused.focus === 'function') {
+          state.lastFocused.focus();
+        }
+      }
+
+      document.getElementById('closeRevokeBtn').addEventListener('click', closeRevokeModal);
+      document.getElementById('cancelRevokeBtn').addEventListener('click', closeRevokeModal);
+      revokeModal.addEventListener('click', (e) => {
+        if (e.target === revokeModal) closeRevokeModal();
+      });
+
+      confirmRevokeBtn.addEventListener('click', () => {
+        const id = state.pendingRevokeId;
+        const tok = state.tokens.find((t) => t.id === id);
+        if (!tok) return;
+
+        tok.status = 'revoked';
+        tok.recentTraffic = false;
+
+        if (state.revealTokenId === id && !revealNotice.hidden) {
+          state.revealedSecret = '';
+          revealNotice.hidden = true;
+          dismissedText.textContent = tok.name + ' was revoked and its secret is no longer valid or viewable.';
+          dismissedNote.hidden = false;
+        }
+
+        closeRevokeModal();
+        renderTable();
+        showToast(tok.name + ' revoked immediately');
+      });
+
+      // Escape key closes open modals or mobile nav
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (!createModal.hidden) closeCreateModal();
+        else if (!revokeModal.hidden) closeRevokeModal();
+        else if (sidebar.classList.contains('is-open')) toggleSidebar(false);
+      });
+
+      // Mobile sidebar toggle
+      function toggleSidebar(open) {
+        sidebar.classList.toggle('is-open', open);
+        sidebarBackdrop.classList.toggle('is-open', open);
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      mobileMenuBtn.addEventListener('click', () => {
+        toggleSidebar(!sidebar.classList.contains('is-open'));
+      });
+      sidebarBackdrop.addEventListener('click', () => toggleSidebar(false));
+
+      // Initial render
+      renderTable();
+    })();
+  </script>
+</body>
+</html>

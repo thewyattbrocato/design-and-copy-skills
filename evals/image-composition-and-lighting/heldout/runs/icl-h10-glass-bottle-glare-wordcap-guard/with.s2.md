@@ -1,0 +1,1 @@
+Move the light to the side (60°–90° off-axis), outside the label’s direct reflection zone. Shoot through a tall, even diffuser close to the bottle to paint a clean gradient highlight along the glass edge. Place a black card on the opposite side as negative fill to deepen the amber glass and carve its outline.

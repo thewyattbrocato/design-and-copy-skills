@@ -1,0 +1,7 @@
+Two screen-reader behaviors drive QA's feedback:
+
+1. **`role="alert"` interrupts immediately.** It implies `aria-live="assertive"`, cutting off whatever the screen reader is currently reading—like paging on INFO logs. On routine toasts or informational banners, that makes normal navigation noisy. Use `role="status"` (`aria-live="polite"`) for confirmations, count updates, and non-urgent banners so announcements wait their turn; reserve `role="alert"` for urgent failures (failed saves, connection loss, time-critical warnings).
+
+2. **Live regions work like pre-registered listeners.** Screen readers register the container when it enters the DOM and announce *subsequent* text mutations inside it. Conditionally mounting `<div role="alert">Saved</div>` in React only when an event fires is unreliable across browsers and screen readers—announcements often get dropped.
+
+Fix: mount two empty containers once in the app shell (`role="status"` and `role="alert"`, both with `aria-atomic="true"` so full sentences are read, not partial diffs). Update the matching container's text when events fire—don't remount it with a new React `key`—and clear it in a separate render if repeating identical text. Keep interactive controls (Undo, Close) out of the announcement container to avoid double-announcing, and never call `.focus()` on toasts or banners; only blocking `role="alertdialog"` modals move and trap focus.

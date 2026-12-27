@@ -1,0 +1,4 @@
+- **Capture:** Shoot horizontal wide, leaving 15–20% breathing room around the subject so 4:5 and 1:1 crops never clip heads, hands, or product edges.
+- **Anchor:** Place the subject center-right to balance 16:9 and stay intact inside 1:1 and 4:5 crops.
+- **Copy space:** Keep the left third uncluttered and low-contrast in camera for the desktop headline.
+- **Safety:** Check 16:9, 4:5, and 1:1 masks live; capture one vertical backup frame.

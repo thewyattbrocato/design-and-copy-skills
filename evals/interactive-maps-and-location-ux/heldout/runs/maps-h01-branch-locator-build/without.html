@@ -1,0 +1,3285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch &amp; 24-Hour Pickup-Locker Finder — Alderbrook County Library</title>
+<style>
+  :root {
+    --bg-app: #F6F4EE;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F2EFE8;
+    --bg-hover: #F5F2EB;
+    --bg-selected: #FCF4EE;
+    --bg-map: #F0EDE6;
+
+    --ink: #1B231F;
+    --ink-2: #444F49;
+    --ink-muted: #5C6862;
+
+    --border: #DFDAD0;
+    --border-strong: #C8C1B4;
+    --border-soft: #EAE5DC;
+
+    --brand: #1E4D42;
+    --brand-hover: #173D34;
+    --brand-soft: #E5EEE9;
+    --brand-ink: #163B32;
+
+    --locker: #2B5775;
+    --locker-soft: #E7EFF4;
+    --locker-ink: #1F445D;
+
+    --accent: #B04826;
+    --accent-hover: #963B1D;
+    --accent-soft: #F9EBE4;
+    --accent-ring: rgba(176, 72, 38, 0.22);
+
+    --open-dot: #1F7A49;
+    --open-bg: #E6F3EC;
+    --open-ink: #185B37;
+
+    --shadow-sm: 0 1px 3px rgba(27, 35, 31, 0.08), 0 1px 2px rgba(27, 35, 31, 0.04);
+    --shadow-md: 0 6px 20px rgba(27, 35, 31, 0.11), 0 2px 6px rgba(27, 35, 31, 0.06);
+    --shadow-lg: 0 12px 32px rgba(27, 35, 31, 0.14), 0 3px 8px rgba(27, 35, 31, 0.07);
+
+    --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-pill: 999px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button, input, select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* App Shell */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100vw;
+    min-width: 960px;
+  }
+
+  /* Top Header (54px) */
+  .site-header {
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 30;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--brand);
+    color: #FFFFFF;
+  }
+
+  .brand-titles {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .brand-name {
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .brand-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--border-strong);
+    align-self: center;
+  }
+
+  .page-subtitle {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .header-nav a {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    padding: 4px 2px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .header-nav a:hover {
+    color: var(--brand);
+  }
+
+  .header-nav a[aria-current="page"] {
+    color: var(--brand-ink);
+    font-weight: 600;
+    border-bottom-color: var(--brand);
+  }
+
+  .session-clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-soft);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .session-clock-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--open-dot);
+  }
+
+  /* Control Bar (58px) */
+  .controls-bar {
+    flex: 0 0 58px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px;
+    background: #FAF9F5;
+    border-bottom: 1px solid var(--border);
+    z-index: 25;
+  }
+
+  .search-form {
+    display: flex;
+    align-items: center;
+    flex: 0 0 318px;
+    height: 38px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding-left: 10px;
+    padding-right: 4px;
+    box-shadow: inset 0 1px 2px rgba(27, 35, 31, 0.04);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .search-form:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(30, 77, 66, 0.12);
+  }
+
+  .search-icon {
+    flex: 0 0 16px;
+    color: var(--ink-muted);
+    margin-right: 8px;
+  }
+
+  .search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    padding: 0;
+    outline: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  .search-clear {
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    margin-right: 3px;
+  }
+
+  .search-clear:hover {
+    background: var(--bg-subtle);
+    color: var(--ink);
+  }
+
+  .search-submit {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .search-submit:hover {
+    background: var(--brand-hover);
+  }
+
+  /* Optional non-blocking device location button */
+  .location-control {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .btn-location {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 11px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .btn-location:hover {
+    background: var(--bg-hover);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+  }
+
+  .location-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 292px;
+    padding: 13px 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 60;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  .location-popover[hidden] {
+    display: none;
+  }
+
+  .location-popover-title {
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 4px;
+    font-size: 13px;
+  }
+
+  .location-popover p {
+    margin: 0 0 10px;
+    line-height: 1.45;
+  }
+
+  .location-popover-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .controls-divider {
+    flex: 0 0 1px;
+    height: 24px;
+    background: var(--border);
+    margin: 0 2px;
+  }
+
+  .filter-strip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .filter-pill:hover {
+    border-color: var(--brand);
+    color: var(--brand-ink);
+    background: var(--brand-soft);
+  }
+
+  .filter-pill[aria-pressed="true"] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  .filter-pill[aria-pressed="true"]:hover {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+    color: #FFFFFF;
+  }
+
+  .pill-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 1px;
+    opacity: 0.85;
+  }
+
+  .btn-reset-filters {
+    margin-left: auto;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: rgba(92, 104, 98, 0.42);
+  }
+
+  .btn-reset-filters:hover {
+    color: var(--ink);
+    background: var(--bg-subtle);
+  }
+
+  /* Split Main Layout */
+  .split-main {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 454px 1fr;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left Results Pane */
+  .list-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border);
+    z-index: 15;
+  }
+
+  .results-header {
+    flex: 0 0 auto;
+    padding: 12px 18px 10px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .results-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .results-count {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .results-count-of {
+    font-weight: 400;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+
+  .sort-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .sort-select {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    padding: 3px 22px 3px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%235C6862' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+  }
+
+  .results-meta-row {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .active-area-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--open-bg);
+    color: var(--open-ink);
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .branch-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: #CFC8BC transparent;
+  }
+
+  .branch-scroll::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  .branch-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .branch-scroll::-webkit-scrollbar-thumb {
+    background-color: #D1CBC0;
+    border-radius: 4px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .branch-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: #B4ADA0;
+  }
+
+  .branch-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .branch-card {
+    position: relative;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border-soft);
+    border-left: 4px solid transparent;
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .branch-card:hover {
+    background: var(--bg-hover);
+  }
+
+  .branch-card.is-selected {
+    background: var(--bg-selected);
+    border-left-color: var(--accent);
+    border-bottom-color: #EBD8CE;
+  }
+
+  .branch-card.is-selected::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: #EBD8CE;
+    pointer-events: none;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .type-dot-icon {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    display: grid;
+    place-items: center;
+    border-radius: 5px;
+  }
+
+  .type-dot-icon.is-branch {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .type-dot-icon.is-locker {
+    background: var(--locker-soft);
+    color: var(--locker);
+  }
+
+  .branch-card.is-selected .type-dot-icon.is-branch,
+  .branch-card.is-selected .type-dot-icon.is-locker {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .card-name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.008em;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .branch-card.is-selected .card-name {
+    color: #2A160F;
+  }
+
+  .card-distance {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 650;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+
+  .branch-card.is-selected .card-distance {
+    color: var(--accent);
+  }
+
+  .card-hours-row {
+    margin: 5px 0 0 27px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .status-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    color: var(--open-ink);
+  }
+
+  .status-open::before {
+    content: "";
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: var(--open-dot);
+    flex: 0 0 6.5px;
+  }
+
+  .selected-sync-badge {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .card-address {
+    margin: 4px 0 0 27px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    line-height: 1.35;
+  }
+
+  .card-bottom-row {
+    margin: 8px 0 0 27px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: #F1EFE9;
+    border: 1px solid #E3DED4;
+    white-space: nowrap;
+  }
+
+  .tag.tag-locker {
+    background: var(--locker-soft);
+    border-color: #CEDEE9;
+    color: var(--locker-ink);
+  }
+
+  .branch-card.is-selected .tag:not(.tag-locker) {
+    background: #FFFFFF;
+    border-color: #E7CFC3;
+  }
+
+  .card-dir-link {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand);
+    text-decoration: none;
+    padding: 2px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .card-dir-link:hover {
+    background: var(--brand-soft);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .branch-card.is-selected .card-dir-link {
+    color: var(--accent);
+  }
+
+  .branch-card.is-selected .card-dir-link:hover {
+    background: var(--accent-soft);
+  }
+
+  .list-footer-note {
+    padding: 14px 18px 18px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    background: #FAF9F5;
+    border-top: 1px solid var(--border-soft);
+    line-height: 1.45;
+  }
+
+  .empty-state {
+    padding: 36px 24px;
+    text-align: center;
+    color: var(--ink-muted);
+  }
+
+  .empty-state h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .empty-state p {
+    margin: 0 0 14px;
+    font-size: 13px;
+  }
+
+  /* Right Map Pane */
+  .map-pane {
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-map);
+    user-select: none;
+  }
+
+  .map-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .map-svg.is-panning {
+    cursor: grabbing;
+  }
+
+  .map-marker {
+    cursor: pointer;
+    transition: opacity 0.18s ease;
+  }
+
+  .map-marker .pin-body {
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-box: fill-box;
+    transform-origin: center bottom;
+  }
+
+  .map-marker:hover .pin-body {
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  .map-marker:focus-visible {
+    outline: none;
+  }
+
+  .map-marker:focus-visible .focus-ring {
+    opacity: 1;
+  }
+
+  .map-cluster {
+    cursor: pointer;
+  }
+
+  .map-cluster .cluster-core {
+    transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-box: fill-box;
+    transform-origin: center center;
+  }
+
+  .map-cluster:hover .cluster-core {
+    transform: scale(1.07);
+  }
+
+  /* Top-left linked selection badge */
+  .map-linked-pill {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+    font-size: 12px;
+    color: var(--ink-2);
+    z-index: 12;
+    cursor: pointer;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .map-linked-pill:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+  }
+
+  .map-linked-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-ring);
+    flex: 0 0 8px;
+  }
+
+  .map-linked-pill strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Top-center viewport-refresh pill */
+  .viewport-refresh-wrap {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 14;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btn-search-area {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.97);
+    border: 1.5px solid var(--brand);
+    box-shadow: var(--shadow-md);
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--brand-ink);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-search-area:hover {
+    background: var(--brand-soft);
+    transform: translateY(-1px);
+  }
+
+  .btn-search-area.is-clean {
+    border-color: var(--border);
+    color: var(--ink-muted);
+    font-weight: 500;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pending-pan-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: 0 0 7px;
+  }
+
+  .btn-search-area.is-clean .pending-pan-dot {
+    display: none;
+  }
+
+  .refresh-hint {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(224, 219, 208, 0.85);
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .refresh-hint[hidden] {
+    display: none;
+  }
+
+  @keyframes spinOnce {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .is-spinning {
+    animation: spinOnce 0.55s ease;
+  }
+
+  /* Compact Details Callout anchored near selected pin */
+  .map-callout {
+    position: absolute;
+    width: 288px;
+    background: rgba(255, 255, 255, 0.985);
+    border: 1px solid var(--border-strong);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 13px 14px 12px;
+    z-index: 16;
+    user-select: text;
+    transition: left 0.18s ease, top 0.18s ease;
+  }
+
+  .map-callout[hidden] {
+    display: none;
+  }
+
+  .map-callout::before,
+  .map-callout::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .map-callout.arrow-left::before {
+    left: -10px;
+    top: var(--arrow-offset, 130px);
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-right: 10px solid var(--border-strong);
+  }
+
+  .map-callout.arrow-left::after {
+    left: -8px;
+    top: calc(var(--arrow-offset, 130px) + 1px);
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-right: 9px solid #FFFFFF;
+  }
+
+  .map-callout.arrow-right::before {
+    right: -10px;
+    top: var(--arrow-offset, 130px);
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-left: 10px solid var(--border-strong);
+  }
+
+  .map-callout.arrow-right::after {
+    right: -8px;
+    top: calc(var(--arrow-offset, 130px) + 1px);
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+    border-left: 9px solid #FFFFFF;
+  }
+
+  .callout-eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .callout-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .callout-close {
+    width: 24px;
+    height: 24px;
+    margin: -4px -5px 0 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+
+  .callout-close:hover {
+    background: var(--bg-subtle);
+    color: var(--ink);
+  }
+
+  .callout-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .callout-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .callout-distance {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .callout-hours {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+
+  .callout-address {
+    margin: 5px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.35;
+  }
+
+  .callout-phone {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .callout-facts {
+    margin: 9px 0 0;
+    padding: 9px 0 0;
+    border-top: 1px solid var(--border-soft);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 10px;
+  }
+
+  .callout-fact-label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.045em;
+  }
+
+  .callout-fact-value {
+    display: block;
+    font-size: 11.8px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-top: 1px;
+    line-height: 1.25;
+  }
+
+  .callout-weekly-toggle {
+    margin-top: 9px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .callout-weekly-toggle:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .callout-weekly-table {
+    margin-top: 6px;
+    padding: 7px 9px;
+    background: var(--bg-subtle);
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 10px;
+  }
+
+  .callout-weekly-table[hidden] {
+    display: none;
+  }
+
+  .callout-weekly-table .is-today {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .callout-actions {
+    margin-top: 11px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .btn-primary-sm {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 33px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+
+  .btn-primary-sm:hover {
+    background: var(--brand-hover);
+  }
+
+  .btn-secondary-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 33px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--ink-2);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+
+  .btn-secondary-sm:hover {
+    background: var(--bg-hover);
+    border-color: var(--ink-muted);
+  }
+
+  /* Bottom-left Map Legend + Scale Bar */
+  .map-legend {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 12px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    z-index: 12;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .legend-swatch-branch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50% 50% 50% 1px;
+    transform: rotate(-45deg);
+    background: var(--brand);
+    display: inline-block;
+    margin-right: 1px;
+  }
+
+  .legend-swatch-locker {
+    width: 10px;
+    height: 10px;
+    border-radius: 2.5px;
+    background: var(--locker);
+    display: inline-block;
+  }
+
+  .legend-swatch-cluster {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 8.5px;
+    font-weight: 700;
+    display: inline-grid;
+    place-items: center;
+    box-shadow: 0 0 0 2px rgba(30, 77, 66, 0.18);
+  }
+
+  .legend-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--border);
+  }
+
+  .scale-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scale-rule {
+    width: 48px;
+    height: 5px;
+    border-left: 1.5px solid var(--ink-2);
+    border-right: 1.5px solid var(--ink-2);
+    border-bottom: 1.5px solid var(--ink-2);
+    margin-bottom: 2px;
+  }
+
+  /* Bottom-right On-screen Map Navigation Controls */
+  .map-nav-controls {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    z-index: 14;
+  }
+
+  .pan-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 26px);
+    grid-template-rows: repeat(3, 26px);
+    gap: 2px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .pan-btn {
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink-2);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .pan-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--brand-ink);
+  }
+
+  .pan-btn.pan-n { grid-column: 2; grid-row: 1; }
+  .pan-btn.pan-w { grid-column: 1; grid-row: 2; }
+  .pan-btn.pan-c { grid-column: 2; grid-row: 2; color: var(--brand); }
+  .pan-btn.pan-e { grid-column: 3; grid-row: 2; }
+  .pan-btn.pan-s { grid-column: 2; grid-row: 3; }
+
+  .zoom-stack {
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .ctrl-btn {
+    width: 34px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .ctrl-btn + .ctrl-btn {
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .ctrl-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--brand-ink);
+  }
+
+  .ctrl-single {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .ctrl-single:hover {
+    background: var(--bg-subtle);
+    color: var(--brand-ink);
+  }
+
+  /* Subtle map attribution positioned left of nav controls */
+  .map-attr {
+    position: absolute;
+    right: 118px;
+    bottom: 14px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    background: rgba(240, 237, 230, 0.88);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    z-index: 10;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Inline toast feedback */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 62px;
+    transform: translateX(-50%);
+    max-width: 440px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 14px;
+    border-radius: var(--radius-md);
+    background: #1B231F;
+    color: #FFFFFF;
+    font-size: 12.5px;
+    box-shadow: var(--shadow-lg);
+    z-index: 40;
+  }
+
+  .toast[hidden] {
+    display: none;
+  }
+
+  .toast-dismiss {
+    border: 0;
+    background: rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .toast-dismiss:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Site Header -->
+  <header class="site-header">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M4 19.5V6.8C4 5.8 4.8 5 5.8 5H10C11.1 5 12 5.9 12 7V19C12 18 11.1 17.2 10 17.2H5.8C4.8 17.2 4 18 4 19.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M20 19.5V6.8C20 5.8 19.2 5 18.2 5H14C12.9 5 12 5.9 12 7V19C12 18 12.9 17.2 14 17.2H18.2C19.2 17.2 20 18 20 19.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M12 2.5V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-titles">
+        <span class="brand-name">Alderbrook County Library</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="page-subtitle">Branches &amp; 24-Hour Pickup Lockers</span>
+      </div>
+    </div>
+
+    <div class="header-right">
+      <nav class="header-nav" aria-label="Primary">
+        <a href="#locations" aria-current="page">Locations</a>
+        <a href="#holds" id="nav-holds">Holds &amp; Lockers</a>
+        <a href="#events" id="nav-events">Events</a>
+        <a href="#card" id="nav-card">Get a Card</a>
+      </nav>
+      <div class="session-clock tabular" title="Hours below reflect current local time">
+        <span class="session-clock-dot" aria-hidden="true"></span>
+        <span>Sun, Dec 27 · 1:50 PM</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Search & Filter Bar -->
+  <section class="controls-bar" aria-label="Search and filter locations">
+    <form class="search-form" id="search-form" role="search" aria-label="Find branches and pickup lockers">
+      <label for="location-input" class="sr-only">ZIP code, street address, or neighborhood</label>
+      <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <input
+        id="location-input"
+        class="search-input"
+        type="text"
+        value="97401"
+        placeholder="ZIP, street, or neighborhood"
+        autocomplete="off"
+        spellcheck="false"
+      >
+      <button type="button" class="search-clear" id="search-clear" aria-label="Clear location search">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button type="submit" class="search-submit">Search</button>
+    </form>
+
+    <div class="location-control">
+      <button type="button" class="btn-location" id="btn-use-location" aria-expanded="false" aria-controls="location-popover">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+          <path d="M12 2V5M12 19V22M2 12H5M19 12H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Use my location</span>
+      </button>
+      <div class="location-popover" id="location-popover" role="dialog" aria-label="Optional device location" hidden>
+        <p class="location-popover-title">Device location is optional</p>
+        <p>We never trigger a browser location popup automatically. Enter any ZIP or address above, or recenter on Downtown 97401.</p>
+        <div class="location-popover-actions">
+          <button type="button" class="btn-secondary-sm" id="btn-cancel-loc">Keep 97401</button>
+          <button type="button" class="btn-primary-sm" id="btn-apply-demo-loc">Center on Downtown</button>
+        </div>
+      </div>
+    </div>
+
+    <span class="controls-divider" aria-hidden="true"></span>
+
+    <div class="filter-strip" role="group" aria-label="Location filters">
+      <button type="button" class="filter-pill" data-filter="openNow" aria-pressed="true">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8.2L6.3 11.5L13 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Open now</span>
+        <span class="pill-x" aria-hidden="true">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none">
+            <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+
+      <button type="button" class="filter-pill" data-filter="locker" aria-pressed="false">
+        <span>24-hr locker</span>
+      </button>
+
+      <button type="button" class="filter-pill" data-filter="branch" aria-pressed="false">
+        <span>Full branch</span>
+      </button>
+
+      <button type="button" class="filter-pill" data-filter="parking" aria-pressed="false">
+        <span>Free parking</span>
+      </button>
+
+      <button type="button" class="filter-pill" data-filter="bookdrop" aria-pressed="false">
+        <span>Book drop</span>
+      </button>
+
+      <button type="button" class="btn-reset-filters" id="btn-reset-filters">Reset filters</button>
+    </div>
+  </section>
+
+  <!-- Split View -->
+  <main class="split-main">
+    <!-- Left Scrollable List Pane -->
+    <aside class="list-pane" aria-label="Matching library locations">
+      <div class="results-header">
+        <div class="results-top-row">
+          <h1 class="results-count tabular" id="results-heading">
+            14 matching locations <span class="results-count-of">of 42</span>
+          </h1>
+          <label class="sort-wrap">
+            <span>Sort</span>
+            <select id="sort-select" class="sort-select" aria-label="Sort locations">
+              <option value="distance" selected>Nearest</option>
+              <option value="name">A–Z</option>
+              <option value="lockers">Lockers first</option>
+            </select>
+          </label>
+        </div>
+        <div class="results-meta-row" id="results-meta">
+          <span class="active-area-chip">Open now · 97401</span>
+          <span class="tabular" id="results-breakdown">8 branches · 6 standalone lockers</span>
+        </div>
+      </div>
+
+      <div class="branch-scroll" id="branch-scroll">
+        <ol class="branch-list" id="branch-list" aria-label="14 matching locations near 97401"></ol>
+        <div class="empty-state" id="empty-state" hidden>
+          <h3>No locations match these filters</h3>
+          <p>Try clearing one of the active filters or searching a nearby ZIP code such as 97401.</p>
+          <button type="button" class="btn-primary-sm" id="btn-empty-reset">Reset to Open now</button>
+        </div>
+        <div class="list-footer-note" id="list-footer-note">
+          Showing <strong>14 matching locations</strong> within the map view around <strong>97401</strong>.
+          The other <strong>28 of 42</strong> Alderbrook County locations are currently closed on Sunday afternoon or outside this map area.
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Map Pane -->
+    <section class="map-pane" id="map-pane" aria-label="Interactive map of matching locations">
+      <!-- Top-left Linked Selection Pill -->
+      <button type="button" class="map-linked-pill" id="map-linked-pill" title="Scroll list to selected location">
+        <span class="map-linked-dot" aria-hidden="true"></span>
+        <span>Selected: <strong id="linked-pill-name">Eastside Annex</strong> · <span class="tabular" id="linked-pill-dist">0.6 mi</span></span>
+      </button>
+
+      <!-- Top-center Viewport-refresh Control (mid-session: user just panned slightly east) -->
+      <div class="viewport-refresh-wrap">
+        <button type="button" class="btn-search-area" id="btn-search-area">
+          <span class="pending-pan-dot" aria-hidden="true"></span>
+          <svg id="refresh-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5V9H8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 13A8.1 8.1 0 0 0 19.5 15M20 19V15H16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="search-area-label">Search this area</span>
+        </button>
+        <span class="refresh-hint" id="refresh-hint">Map moved slightly east</span>
+      </div>
+
+      <!-- Quiet Inline SVG Map (826 x 688 matches 1280x800 split pane 1:1) -->
+      <svg id="map-svg" class="map-svg" viewBox="0 0 826 688" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Alderbrook County map showing 14 open library locations around 97401 with Eastside Annex selected">
+        <defs>
+          <filter id="pin-shadow" x="-40%" y="-30%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1B231F" flood-opacity="0.24"/>
+          </filter>
+          <filter id="pin-shadow-lg" x="-50%" y="-40%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#471C0D" flood-opacity="0.28"/>
+          </filter>
+          <filter id="cluster-shadow" x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#14332B" flood-opacity="0.22"/>
+          </filter>
+          <pattern id="park-stipple" width="16" height="16" patternUnits="userSpaceOnUse">
+            <circle cx="4" cy="5" r="1" fill="#C6D4C1" opacity="0.7"/>
+            <circle cx="12" cy="13" r="0.9" fill="#C6D4C1" opacity="0.55"/>
+          </pattern>
+        </defs>
+
+        <!-- Base Land -->
+        <rect x="-400" y="-300" width="1700" height="1300" fill="#F0EDE6"/>
+
+        <!-- Subtle Urban City Blocks Texture -->
+        <g fill="#E8E4DC" opacity="0.72">
+          <!-- Downtown blocks -->
+          <rect x="206" y="294" width="38" height="24" rx="2"/>
+          <rect x="252" y="294" width="36" height="24" rx="2"/>
+          <rect x="296" y="294" width="34" height="24" rx="2"/>
+          <rect x="206" y="326" width="38" height="22" rx="2"/>
+          <rect x="296" y="326" width="34" height="22" rx="2"/>
+          <rect x="206" y="356" width="38" height="26" rx="2"/>
+          <rect x="252" y="356" width="36" height="26" rx="2"/>
+          <rect x="296" y="356" width="34" height="26" rx="2"/>
+          <rect x="160" y="326" width="36" height="22" rx="2"/>
+          <rect x="160" y="356" width="36" height="26" rx="2"/>
+          <!-- Eastside blocks -->
+          <rect x="382" y="280" width="44" height="28" rx="3"/>
+          <rect x="436" y="280" width="48" height="28" rx="3"/>
+          <rect x="382" y="320" width="44" height="32" rx="3"/>
+          <rect x="494" y="280" width="42" height="28" rx="3"/>
+          <rect x="382" y="366" width="44" height="30" rx="3"/>
+          <rect x="436" y="366" width="48" height="30" rx="3"/>
+          <!-- Midtown / Campus blocks -->
+          <rect x="366" y="458" width="44" height="28" rx="3"/>
+          <rect x="422" y="458" width="48" height="28" rx="3"/>
+          <rect x="366" y="498" width="44" height="34" rx="3"/>
+          <rect x="480" y="498" width="48" height="34" rx="3"/>
+          <rect x="422" y="544" width="52" height="30" rx="3"/>
+          <!-- North Park blocks -->
+          <rect x="378" y="88" width="44" height="28" rx="3"/>
+          <rect x="436" y="88" width="44" height="28" rx="3"/>
+          <rect x="378" y="128" width="44" height="26" rx="3"/>
+          <rect x="634" y="96" width="46" height="26" rx="3"/>
+          <rect x="692" y="96" width="50" height="26" rx="3"/>
+        </g>
+
+        <!-- Quiet Parks & Greenways -->
+        <g>
+          <!-- Alderbrook Commons -->
+          <path d="M128 56 C175 40, 268 42, 314 78 C338 96, 336 140, 304 156 C264 176, 186 178, 146 150 C112 126, 96 78, 128 56 Z" fill="#DCE5D8"/>
+          <path d="M128 56 C175 40, 268 42, 314 78 C338 96, 336 140, 304 156 C264 176, 186 178, 146 150 C112 126, 96 78, 128 56 Z" fill="url(#park-stipple)"/>
+          <!-- Civic Square -->
+          <rect x="252" y="326" width="36" height="22" rx="4" fill="#D5E1D1"/>
+          <!-- Westgate Park -->
+          <path d="M18 486 C52 462, 118 470, 134 510 C150 550, 132 606, 86 620 C42 632, 6 592, 6 544 C6 518, 8 498, 18 486 Z" fill="#DCE5D8"/>
+          <path d="M18 486 C52 462, 118 470, 134 510 C150 550, 132 606, 86 620 C42 632, 6 592, 6 544 C6 518, 8 498, 18 486 Z" fill="url(#park-stipple)"/>
+          <!-- Eastside Park -->
+          <path d="M518 378 C552 356, 622 354, 656 382 C682 404, 678 448, 646 468 C606 490, 536 488, 506 456 C486 434, 492 396, 518 378 Z" fill="#DCE5D8" opacity="0.88"/>
+          <!-- Laurel Hill Reserve -->
+          <path d="M684 552 C726 534, 796 540, 822 574 C838 596, 834 656, 804 684 C758 702, 690 692, 668 656 C648 624, 652 566, 684 552 Z" fill="#DCE5D8"/>
+          <path d="M684 552 C726 534, 796 540, 822 574 C838 596, 834 656, 804 684 C758 702, 690 692, 668 656 C648 624, 652 566, 684 552 Z" fill="url(#park-stipple)"/>
+          <!-- Riverfront Greenway Ribbon -->
+          <path d="M-20 156 Q96 196, 198 184 T416 226 T616 208 T860 242" fill="none" stroke="#DDE6DA" stroke-width="44" stroke-linecap="round" opacity="0.65"/>
+        </g>
+
+        <!-- Millrace River & Alderbrook Creek -->
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M846 496 Q742 504, 646 472 Q568 448, 524 396 Q476 340, 488 232" stroke="#BED0D7" stroke-width="8"/>
+          <path d="M846 496 Q742 504, 646 472 Q568 448, 524 396 Q476 340, 488 232" stroke="#CFE0E6" stroke-width="5.5"/>
+          <path d="M-40 144 C46 184, 128 202, 198 186 C272 170, 326 178, 396 218 C452 250, 502 246, 566 216 C624 188, 684 218, 756 242 C798 256, 834 246, 868 230" stroke="#B6CAD3" stroke-width="29"/>
+          <path d="M-40 144 C46 184, 128 202, 198 186 C272 170, 326 178, 396 218 C452 250, 502 246, 566 216 C624 188, 684 218, 756 242 C798 256, 834 246, 868 230" stroke="#CDE0E7" stroke-width="25"/>
+          <path d="M-40 144 C46 184, 128 202, 198 186 C272 170, 326 178, 396 218 C452 250, 502 246, 566 216 C624 188, 684 218, 756 242 C798 256, 834 246, 868 230" stroke="#DCEBF0" stroke-width="4" stroke-dasharray="28 36" opacity="0.65"/>
+        </g>
+
+        <!-- Light Rail / Bikeway Path -->
+        <path d="M-20 426 L184 426 Q244 426, 266 378 L272 288 Q276 248, 322 248 L560 248 Q610 248, 650 180 L768 -10" fill="none" stroke="#BFC5BB" stroke-width="1.5" stroke-dasharray="5 5"/>
+
+        <!-- Local Minor Roads -->
+        <g fill="none" stroke="#F8F6F1" stroke-width="2.2" stroke-linecap="round">
+          <path d="M-20 288 L850 288"/>
+          <path d="M-20 388 L850 388"/>
+          <path d="M-20 492 L850 492"/>
+          <path d="M-20 584 L850 584"/>
+          <path d="M-20 118 L850 118"/>
+          <path d="M-20 68 L850 68"/>
+          <path d="M104 -20 L104 710"/>
+          <path d="M198 -20 L198 710"/>
+          <path d="M336 -20 L336 710"/>
+          <path d="M430 -20 L430 710"/>
+          <path d="M560 -20 L560 710"/>
+          <path d="M684 -20 L684 710"/>
+          <path d="M770 -20 L770 710"/>
+        </g>
+
+        <!-- Collector & Major Arterials -->
+        <g fill="none" stroke="#D9D3C7" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-40 338 L160 338 L244 338 L374 338 L468 324 L610 318 L860 318"/>
+          <path d="M270 -20 L270 198 Q270 250, 270 338 Q270 434, 344 470 L452 522 L620 554 L860 554"/>
+          <path d="M-40 242 Q126 244, 210 218 Q312 188, 392 252 Q458 302, 540 264 Q648 214, 860 278"/>
+          <path d="M468 -20 L468 186 L468 324 L452 522 L446 710"/>
+          <path d="M122 -20 L122 254 L122 438 L156 588 L178 710"/>
+          <path d="M-40 448 L272 448 L462 448 L646 474 L860 474"/>
+        </g>
+        <g fill="none" stroke="#FFFFFF" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M-40 338 L160 338 L244 338 L374 338 L468 324 L610 318 L860 318"/>
+          <path d="M270 -20 L270 198 Q270 250, 270 338 Q270 434, 344 470 L452 522 L620 554 L860 554"/>
+          <path d="M-40 242 Q126 244, 210 218 Q312 188, 392 252 Q458 302, 540 264 Q648 214, 860 278"/>
+          <path d="M468 -20 L468 186 L468 324 L452 522 L446 710"/>
+          <path d="M122 -20 L122 254 L122 438 L156 588 L178 710"/>
+          <path d="M-40 448 L272 448 L462 448 L646 474 L860 474"/>
+        </g>
+
+        <!-- Bridges & Highway 99 Shield -->
+        <g>
+          <path d="M270 162 L270 198" stroke="#C8C1B4" stroke-width="11" stroke-linecap="butt"/>
+          <path d="M270 162 L270 198" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="butt"/>
+          <path d="M468 212 L468 258" stroke="#C8C1B4" stroke-width="11" stroke-linecap="butt"/>
+          <path d="M468 212 L468 258" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="butt"/>
+          <rect x="256" y="76" width="28" height="17" rx="4" fill="#FFFFFF" stroke="#C7C1B5" stroke-width="1"/>
+          <text x="270" y="88" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5D6660">99</text>
+        </g>
+
+        <!-- Quiet Water, Road & Neighborhood Labels -->
+        <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif" pointer-events="none">
+          <text x="64" y="176" font-size="10.5" font-style="italic" font-weight="500" fill="#4D7180" letter-spacing="0.06em" transform="rotate(9 64 176)">Millrace River</text>
+          <text x="615" y="218" font-size="10" font-style="italic" font-weight="500" fill="#4D7180" letter-spacing="0.05em" transform="rotate(14 615 218)">Millrace River</text>
+          <text x="355" y="332" font-size="9.5" font-weight="600" fill="#70756E" letter-spacing="0.04em">E Hawthorne Ave</text>
+          <text x="546" y="313" font-size="9.5" font-weight="600" fill="#70756E" letter-spacing="0.04em">E Hawthorne Ave</text>
+          <text x="200" y="443" font-size="9.5" font-weight="600" fill="#70756E" letter-spacing="0.04em">W 15th Ave</text>
+          <text x="278" y="424" font-size="9.5" font-weight="600" fill="#70756E" letter-spacing="0.04em">Willamette St</text>
+          <text x="476" y="182" font-size="9.5" font-weight="600" fill="#70756E" letter-spacing="0.04em">N Sycamore St</text>
+          <text x="152" y="266" font-size="10.5" font-weight="600" fill="#7A837C" letter-spacing="0.14em">RIVERBEND</text>
+          <text x="506" y="88" font-size="10.5" font-weight="600" fill="#7A837C" letter-spacing="0.14em">NORTH PARK</text>
+          <text x="688" y="190" font-size="10" font-weight="600" fill="#7A837C" letter-spacing="0.14em">OAKWOOD</text>
+          <text x="530" y="418" font-size="10" font-weight="600" fill="#637461" letter-spacing="0.11em">EASTSIDE PARK</text>
+          <text x="518" y="592" font-size="10.5" font-weight="600" fill="#7A837C" letter-spacing="0.14em">CAMPUS</text>
+          <text x="38" y="544" font-size="10" font-weight="600" fill="#637461" letter-spacing="0.12em">WESTGATE</text>
+          <text x="708" y="616" font-size="10" font-weight="600" fill="#637461" letter-spacing="0.11em">LAUREL HILL</text>
+          <text x="218" y="108" font-size="9.5" font-weight="600" fill="#637461" letter-spacing="0.11em">COMMONS</text>
+        </g>
+
+        <!-- 97401 Search Area Boundary (shifted slightly west to reflect user panning east) -->
+        <g id="search-area-ring" pointer-events="none">
+          <circle cx="315" cy="345" r="196" fill="rgba(30, 77, 66, 0.025)" stroke="#5E756E" stroke-width="1.4" stroke-dasharray="6 5" opacity="0.72"/>
+          <g transform="translate(315, 345)">
+            <circle r="8" fill="#FFFFFF" stroke="#4D665F" stroke-width="1.6"/>
+            <circle r="3" fill="#4D665F"/>
+          </g>
+          <text x="328" y="349" font-size="10" font-weight="700" fill="#425953" paint-order="stroke" stroke="#F0EDE6" stroke-width="3">97401</text>
+          <path d="M126 60 L126 628" stroke="#968F82" stroke-width="1" stroke-dasharray="3 5" opacity="0.45"/>
+          <text x="132" y="72" font-size="9.5" font-weight="500" fill="#777165" opacity="0.78">Previous search edge</text>
+        </g>
+
+        <!-- Dynamic Markers & Clusters Layer -->
+        <g id="map-markers-layer"></g>
+      </svg>
+
+      <!-- Compact Details Callout Card (paired with selected Eastside Annex pin) -->
+      <article class="map-callout arrow-left" id="map-callout" aria-label="Selected branch details">
+        <div class="callout-eyebrow-row">
+          <span class="callout-eyebrow" id="callout-eyebrow">Full Branch · Selected</span>
+          <button type="button" class="callout-close" id="callout-close" aria-label="Close details callout">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="callout-title-row">
+          <h2 class="callout-title" id="callout-title">Eastside Annex</h2>
+          <span class="callout-distance tabular" id="callout-distance">0.6 mi</span>
+        </div>
+
+        <div class="callout-hours">
+          <span class="status-open" id="callout-open-label">Open now</span>
+          <span aria-hidden="true">·</span>
+          <span id="callout-hours-detail">Closes 5:00 PM (Sun)</span>
+        </div>
+
+        <p class="callout-address" id="callout-address">1428 E Hawthorne Ave, Alderbrook, OR 97401</p>
+        <p class="callout-phone" id="callout-phone">(503) 555-0184</p>
+
+        <div class="callout-facts" id="callout-facts"></div>
+
+        <button type="button" class="callout-weekly-toggle" id="callout-weekly-toggle" aria-expanded="false" aria-controls="callout-weekly-table">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M4 2.5L8 6L4 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>View weekly hours</span>
+        </button>
+        <div class="callout-weekly-table" id="callout-weekly-table" hidden></div>
+
+        <div class="callout-actions">
+          <a href="#directions-eastside-annex" class="btn-primary-sm" id="callout-directions">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L22 12L12 22L2 12L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M9 13V11C9 10.4 9.4 10 10 10H15M15 10L13 8M15 10L13 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Get directions</span>
+          </a>
+          <button type="button" class="btn-secondary-sm" id="callout-copy">Copy address</button>
+        </div>
+      </article>
+
+      <!-- Bottom-left Compact Legend & Scale Bar -->
+      <div class="map-legend" aria-label="Map legend">
+        <span class="legend-item">
+          <span class="legend-swatch-branch" aria-hidden="true"></span>
+          <span class="tabular" id="legend-branches">Branch (8)</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch-locker" aria-hidden="true"></span>
+          <span class="tabular" id="legend-lockers">24-hr locker (6)</span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch-cluster" aria-hidden="true">4</span>
+          <span>Cluster</span>
+        </span>
+        <span class="legend-divider" aria-hidden="true"></span>
+        <span class="scale-bar" aria-label="Map scale">
+          <span>0</span>
+          <span class="scale-rule" aria-hidden="true"></span>
+          <span id="scale-label">0.5 mi</span>
+        </span>
+      </div>
+
+      <!-- Subtle local attribution -->
+      <div class="map-attr">Alderbrook County GIS · Illustrative offline map</div>
+
+      <!-- Bottom-right On-screen Map Navigation Controls -->
+      <div class="map-nav-controls" aria-label="Map navigation controls">
+        <div class="pan-pad" role="group" aria-label="Pan map">
+          <button type="button" class="pan-btn pan-n" id="pan-n" aria-label="Pan north" title="Pan north">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 10L8 6L12 10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="pan-btn pan-w" id="pan-w" aria-label="Pan west" title="Pan west">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="pan-btn pan-c" id="pan-reset" aria-label="Recenter on 97401" title="Recenter on 97401">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <circle cx="6" cy="6" r="3" fill="currentColor"/>
+            </svg>
+          </button>
+          <button type="button" class="pan-btn pan-e" id="pan-e" aria-label="Pan east" title="Pan east">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button type="button" class="pan-btn pan-s" id="pan-s" aria-label="Pan south" title="Pan south">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="zoom-stack" role="group" aria-label="Zoom map">
+          <button type="button" class="ctrl-btn" id="zoom-in" aria-label="Zoom in" title="Zoom in">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="button" class="ctrl-btn" id="zoom-out" aria-label="Zoom out" title="Zoom out">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 12H19" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="ctrl-single" id="fit-all" aria-label="Fit all matching locations" title="Fit all matching locations">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9V5H8M16 5H20V9M20 15V19H16M8 19H4V15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Inline Toast Notification -->
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+        <span id="toast-msg"></span>
+        <button type="button" class="toast-dismiss" id="toast-dismiss">Close</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BASE_W = 826;
+  const BASE_H = 688;
+  const TOTAL_COUNTY_LOCATIONS = 42;
+
+  // All 14 matching locations (open Sun 1:50 PM near 97401).
+  // Clusters sum cleanly: downtown (4) + campus (3) + laurel (2) + 5 individual pins = 14.
+  const LOCATIONS = [
+    {
+      id: "alderbrook-central",
+      name: "Alderbrook Central Library",
+      type: "branch",
+      dist: 0.4,
+      openNow: true,
+      hoursSummary: "Closes 6:00 PM (Sun)",
+      address: "740 W Alder St, Alderbrook, OR 97401",
+      phone: "(503) 555-0112",
+      tags: ["24-hr pickup locker", "Garage parking", "Book drop"],
+      hasLocker: true,
+      freeParking: false,
+      hasBookDrop: true,
+      cluster: "downtown",
+      x: 248,
+      y: 318,
+      facts: [
+        { label: "Pickup locker", value: "24/7 bay on Alder St" },
+        { label: "Parking", value: "City garage · 2 hrs validated" },
+        { label: "Book drop", value: "Walk-up & drive-up" },
+        { label: "Features", value: "Main holds room · Study floors" }
+      ],
+      weekly: [
+        ["Sun", "12:00 PM – 6:00 PM", true],
+        ["Mon–Thu", "9:00 AM – 8:00 PM", false],
+        ["Fri–Sat", "10:00 AM – 6:00 PM", false]
+      ]
+    },
+    {
+      id: "civic-plaza-locker",
+      name: "Civic Plaza Pickup Locker",
+      type: "locker",
+      dist: 0.5,
+      openNow: true,
+      hoursSummary: "Open 24 hours",
+      address: "215 Oak St, Plaza Level, Alderbrook, OR 97401",
+      phone: "(503) 555-0100",
+      tags: ["24-hr pickup locker", "Bike racks"],
+      hasLocker: true,
+      freeParking: false,
+      hasBookDrop: false,
+      cluster: "downtown",
+      x: 288,
+      y: 316,
+      facts: [
+        { label: "Access", value: "24/7 lit exterior vestibule" },
+        { label: "Parking", value: "15-min loading curb" },
+        { label: "Holds", value: "Library card or app barcode" },
+        { label: "Returns", value: "Small chute next to bay" }
+      ],
+      weekly: [
+        ["Sun–Sat", "Open 24 hours", true]
+      ]
+    },
+    {
+      id: "eastside-annex",
+      name: "Eastside Annex",
+      type: "branch",
+      dist: 0.6,
+      openNow: true,
+      hoursSummary: "Closes 5:00 PM (Sun)",
+      address: "1428 E Hawthorne Ave, Alderbrook, OR 97401",
+      phone: "(503) 555-0184",
+      tags: ["24-hr pickup locker", "Free parking", "Book drop"],
+      hasLocker: true,
+      freeParking: true,
+      hasBookDrop: true,
+      cluster: null,
+      x: 468,
+      y: 316,
+      facts: [
+        { label: "Pickup locker", value: "24/7 bay at north entry" },
+        { label: "Parking", value: "Free lot · 18 spaces" },
+        { label: "Book drop", value: "Drive-up & walk-up" },
+        { label: "Accessibility", value: "Step-free front entry" }
+      ],
+      weekly: [
+        ["Sun", "1:00 PM – 5:00 PM", true],
+        ["Mon–Thu", "9:00 AM – 8:00 PM", false],
+        ["Fri–Sat", "10:00 AM – 6:00 PM", false]
+      ]
+    },
+    {
+      id: "willamette-market-locker",
+      name: "Willamette Market Locker",
+      type: "locker",
+      dist: 0.7,
+      openNow: true,
+      hoursSummary: "Open 24 hours",
+      address: "108 S Pearl St, Alderbrook, OR 97401",
+      phone: "(503) 555-0100",
+      tags: ["24-hr pickup locker", "Street parking"],
+      hasLocker: true,
+      freeParking: false,
+      hasBookDrop: false,
+      cluster: "downtown",
+      x: 246,
+      y: 356,
+      facts: [
+        { label: "Access", value: "24/7 south arcade entry" },
+        { label: "Parking", value: "Metered curb parking" },
+        { label: "Holds", value: "Touchless barcode scan" },
+        { label: "Transit", value: "Line 14 · Pearl stop" }
+      ],
+      weekly: [
+        ["Sun–Sat", "Open 24 hours", true]
+      ]
+    },
+    {
+      id: "old-town-reading-room",
+      name: "Old Town Reading Room",
+      type: "branch",
+      dist: 0.8,
+      openNow: true,
+      hoursSummary: "Closes 5:00 PM (Sun)",
+      address: "324 W 3rd Ave, Alderbrook, OR 97401",
+      phone: "(503) 555-0149",
+      tags: ["Book drop", "Bike racks"],
+      hasLocker: false,
+      freeParking: false,
+      hasBookDrop: true,
+      cluster: "downtown",
+      x: 290,
+      y: 356,
+      facts: [
+        { label: "Parking", value: "Street & garage nearby" },
+        { label: "Book drop", value: "24/7 curbside slot" },
+        { label: "Seating", value: "Quiet reading tables" },
+        { label: "Accessibility", value: "Automatic door entry" }
+      ],
+      weekly: [
+        ["Sun", "1:00 PM – 5:00 PM", true],
+        ["Mon–Fri", "10:00 AM – 6:00 PM", false],
+        ["Sat", "10:00 AM – 5:00 PM", false]
+      ]
+    },
+    {
+      id: "millrace-branch",
+      name: "Millrace Branch",
+      type: "branch",
+      dist: 0.9,
+      openNow: true,
+      hoursSummary: "Closes 5:00 PM (Sun)",
+      address: "512 Riverfront Way, Alderbrook, OR 97401",
+      phone: "(503) 555-0136",
+      tags: ["Free parking", "Book drop"],
+      hasLocker: false,
+      freeParking: true,
+      hasBookDrop: true,
+      cluster: null,
+      x: 196,
+      y: 138,
+      facts: [
+        { label: "Parking", value: "Free lot · 24 spaces" },
+        { label: "Book drop", value: "East side drive-up" },
+        { label: "Highlights", value: "Children's wing · River view" },
+        { label: "Accessibility", value: "Step-free entry & restrooms" }
+      ],
+      weekly: [
+        ["Sun", "1:00 PM – 5:00 PM", true],
+        ["Mon–Thu", "9:30 AM – 7:30 PM", false],
+        ["Fri–Sat", "10:00 AM – 5:30 PM", false]
+      ]
+    },
+    {
+      id: "westgate-express-locker",
+      name: "Westgate Express Locker",
+      type: "locker",
+      dist: 1.0,
+      openNow: true,
+      hoursSummary: "Open 24 hours",
+      address: "890 W Cedar Blvd, Alderbrook, OR 97401",
+      phone: "(503) 555-0100",
+      tags: ["24-hr pickup locker", "Free parking"],
+      hasLocker: true,
+      freeParking: true,
+      hasBookDrop: true,
+      cluster: null,
+      x: 122,
+      y: 438,
+      facts: [
+        { label: "Access", value: "24/7 covered kiosk" },
+        { label: "Parking", value: "Free 10-space pull-in" },
+        { label: "Book drop", value: "Return bin beside locker" },
+        { label: "Lighting", value: "Dusk-to-dawn canopy lights" }
+      ],
+      weekly: [
+        ["Sun–Sat", "Open 24 hours", true]
+      ]
+    },
+    {
+      id: "midtown-branch",
+      name: "Midtown Branch",
+      type: "branch",
+      dist: 1.1,
+      openNow: true,
+      hoursSummary: "Closes 5:00 PM (Sun)",
+      address: "1140 S Willamette St, Alderbrook, OR 97401",
+      phone: "(503) 555-0162",
+      tags: ["Free parking", "Book drop"],
+      hasLocker: false,
+      freeParking: true,
+      hasBookDrop: true,
+      cluster: "campus",
+      x: 416,
+      y: 500,
+      facts: [
+        { label: "Parking", value: "Free lot · 14 spaces" },
+        { label: "Book drop", value: "South alley walk-up" },
+        { label: "Study", value: "3 bookable quiet rooms" },
+        { label: "Accessibility", value: "Ramp at main door" }
+      ],
+      weekly: [
+        ["Sun", "12:00 PM – 5:00 PM", true],
+        ["Mon–Thu", "9:00 AM – 8:00 PM", false],
+        ["Fri–Sat", "10:00 AM – 6:00 PM", false]
+      ]
+    },
+    {
+      id: "north-park-branch",
+      name: "North Park Branch",
+      type: "branch",
+      dist: 1.2,
+      openNow: true,
+      hoursSummary: "Closes 6:00 PM (Sun)",
+      address: "1604 N Sycamore St, Alderbrook, OR 97401",
+      phone: "(503) 555-0128",
+      tags: ["Free parking", "Bike racks"],
+      hasLocker: false,
+      freeParking: true,
+      hasBookDrop: true,
+      cluster: null,
+      x: 430,
+      y: 130,
+      facts: [
+        { label: "Parking", value: "Free lot · 28 spaces" },
+        { label: "Book drop", value: "Drive-up lane on Sycamore" },
+        { label: "Printing", value: "Color & wireless printing" },
+        { label: "Accessibility", value: "Single-level floor plan" }
+      ],
+      weekly: [
+        ["Sun", "12:00 PM – 6:00 PM", true],
+        ["Mon–Thu", "9:00 AM – 8:00 PM", false],
+        ["Fri–Sat", "10:00 AM – 6:00 PM", false]
+      ]
+    },
+    {
+      id: "university-transit-locker",
+      name: "University Transit Locker",
+      type: "locker",
+      dist: 1.3,
+      openNow: true,
+      hoursSummary: "Open 24 hours",
+      address: "1390 E 15th Ave, Alderbrook, OR 97401",
+      phone: "(503) 555-0100",
+      tags: ["24-hr pickup locker", "Bike racks"],
+      hasLocker: true,
+      freeParking: false,
+      hasBookDrop: false,
+      cluster: "campus",
+      x: 472,
+      y: 500,
+      facts: [
+        { label: "Access", value: "24/7 next to transit shelter" },
+        { label: "Transit", value: "Rapid Line & Routes 19, 28" },
+        { label: "Holds", value: "7-day hold pickup window" },
+        { label: "Lighting", value: "LED-lit transit kiosk" }
+      ],
+      weekly: [
+        ["Sun–Sat", "Open 24 hours", true]
+      ]
+    },
+    {
+      id: "south-campus-annex",
+      name: "South Campus Annex",
+      type: "branch",
+      dist: 1.4,
+      openNow: true,
+      hoursSummary: "Closes 7:00 PM (Sun)",
+      address: "1522 Franklin Terrace, Alderbrook, OR 97401",
+      phone: "(503) 555-0177",
+      tags: ["Book drop", "Bike racks"],
+      hasLocker: false,
+      freeParking: false,
+      hasBookDrop: true,
+      cluster: "campus",
+      x: 446,
+      y: 540,
+      facts: [
+        { label: "Parking", value: "2-hr neighborhood permit" },
+        { label: "Book drop", value: "Front terrace return box" },
+        { label: "Hours", value: "Open late Sun until 7 PM" },
+        { label: "Wi-Fi", value: "Desk outlets & Wi-Fi" }
+      ],
+      weekly: [
+        ["Sun", "12:00 PM – 7:00 PM", true],
+        ["Mon–Thu", "9:00 AM – 9:00 PM", false],
+        ["Fri–Sat", "10:00 AM – 6:00 PM", false]
+      ]
+    },
+    {
+      id: "oakwood-commons-locker",
+      name: "Oakwood Commons Locker",
+      type: "locker",
+      dist: 1.6,
+      openNow: true,
+      hoursSummary: "Open 24 hours",
+      address: "2215 NE Birchwood Dr, Alderbrook, OR 97401",
+      phone: "(503) 555-0100",
+      tags: ["24-hr pickup locker", "Free parking", "Book drop"],
+      hasLocker: true,
+      freeParking: true,
+      hasBookDrop: true,
+      cluster: null,
+      x: 684,
+      y: 122,
+      facts: [
+        { label: "Access", value: "24/7 market north wall" },
+        { label: "Parking", value: "Free lot · steps from bay" },
+        { label: "Book drop", value: "Adjacent 24/7 return bin" },
+        { label: "Holds", value: "Large-print & kits eligible" }
+      ],
+      weekly: [
+        ["Sun–Sat", "Open 24 hours", true]
+      ]
+    },
+    {
+      id: "laurel-hill-branch",
+      name: "Laurel Hill Branch",
+      type: "branch",
+      dist: 1.7,
+      openNow: true,
+      hoursSummary: "Closes 5:00 PM (Sun)",
+      address: "2408 E 22nd Ave, Alderbrook, OR 97401",
+      phone: "(503) 555-0191",
+      tags: ["24-hr pickup locker", "Free parking"],
+      hasLocker: true,
+      freeParking: true,
+      hasBookDrop: true,
+      cluster: "laurel",
+      x: 604,
+      y: 536,
+      facts: [
+        { label: "Pickup locker", value: "24/7 east courtyard bay" },
+        { label: "Parking", value: "Free lot · 22 spaces" },
+        { label: "Book drop", value: "Walk-up near east door" },
+        { label: "Accessibility", value: "Level curb cut & door" }
+      ],
+      weekly: [
+        ["Sun", "1:00 PM – 5:00 PM", true],
+        ["Mon–Thu", "9:30 AM – 7:00 PM", false],
+        ["Fri–Sat", "10:00 AM – 5:30 PM", false]
+      ]
+    },
+    {
+      id: "fernwood-community-locker",
+      name: "Fernwood Community Locker",
+      type: "locker",
+      dist: 1.9,
+      openNow: true,
+      hoursSummary: "Open 24 hours",
+      address: "2710 SE Fernwood Ct, Alderbrook, OR 97401",
+      phone: "(503) 555-0100",
+      tags: ["24-hr pickup locker", "Free parking"],
+      hasLocker: true,
+      freeParking: true,
+      hasBookDrop: false,
+      cluster: "laurel",
+      x: 642,
+      y: 562,
+      facts: [
+        { label: "Access", value: "24/7 community center lot" },
+        { label: "Parking", value: "Free reserved pickup spots" },
+        { label: "Holds", value: "Standard books & media" },
+        { label: "Accessibility", value: "Lower-row accessible doors" }
+      ],
+      weekly: [
+        ["Sun–Sat", "Open 24 hours", true]
+      ]
+    }
+  ];
+
+  const CLUSTER_META = {
+    downtown: { label: "Downtown", x: 268, y: 336 },
+    campus: { label: "Midtown · Campus", x: 446, y: 514 },
+    laurel: { label: "Laurel Hill", x: 622, y: 548 }
+  };
+
+  // Initial mid-session state: '97401' + 'Open now' + Eastside Annex selected + slight pan east
+  const state = {
+    query: "97401",
+    filters: {
+      openNow: true,
+      locker: false,
+      branch: false,
+      parking: false,
+      bookdrop: false
+    },
+    sort: "distance",
+    selectedId: "eastside-annex",
+    calloutOpen: true,
+    weeklyExpanded: false,
+    expandedClusters: new Set(),
+    view: { x: 0, y: 0, w: BASE_W, h: BASE_H },
+    panDirty: true,
+    activePanLabel: "Map moved slightly east"
+  };
+
+  // DOM references
+  const branchListEl = document.getElementById("branch-list");
+  const resultsHeadingEl = document.getElementById("results-heading");
+  const resultsMetaEl = document.getElementById("results-meta");
+  const emptyStateEl = document.getElementById("empty-state");
+  const listFooterEl = document.getElementById("list-footer-note");
+  const mapSvg = document.getElementById("map-svg");
+  const markersLayer = document.getElementById("map-markers-layer");
+  const calloutEl = document.getElementById("map-callout");
+  const searchAreaBtn = document.getElementById("btn-search-area");
+  const searchAreaLabel = document.getElementById("search-area-label");
+  const refreshHint = document.getElementById("refresh-hint");
+  const refreshIcon = document.getElementById("refresh-icon");
+  const linkedPillEl = document.getElementById("map-linked-pill");
+  const linkedPillName = document.getElementById("linked-pill-name");
+  const linkedPillDist = document.getElementById("linked-pill-dist");
+  const legendBranches = document.getElementById("legend-branches");
+  const legendLockers = document.getElementById("legend-lockers");
+  const scaleLabel = document.getElementById("scale-label");
+  const toastEl = document.getElementById("toast");
+  const toastMsg = document.getElementById("toast-msg");
+
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastMsg.textContent = msg;
+    toastEl.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, 3800);
+  }
+
+  document.getElementById("toast-dismiss").addEventListener("click", () => {
+    toastEl.hidden = true;
+  });
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getFiltered() {
+    const q = state.query.trim().toLowerCase();
+    let list = LOCATIONS.filter((loc) => {
+      if (state.filters.openNow && !loc.openNow) return false;
+      if (state.filters.locker && !loc.hasLocker) return false;
+      if (state.filters.branch && loc.type !== "branch") return false;
+      if (state.filters.parking && !loc.freeParking) return false;
+      if (state.filters.bookdrop && !loc.hasBookDrop) return false;
+      if (q && q !== "97401") {
+        const hay = `${loc.name} ${loc.address} ${loc.tags.join(" ")}`.toLowerCase();
+        return hay.includes(q);
+      }
+      return true;
+    });
+
+    if (state.sort === "name") {
+      list = list.slice().sort((a, b) => a.name.localeCompare(b.name));
+    } else if (state.sort === "lockers") {
+      list = list.slice().sort((a, b) => (b.hasLocker - a.hasLocker) || (a.dist - b.dist));
+    } else {
+      list = list.slice().sort((a, b) => a.dist - b.dist);
+    }
+    return list;
+  }
+
+  function svgIconBranch(size = 12) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 19V6.5C4 5.7 4.7 5 5.5 5H10C11.1 5 12 5.9 12 7V19C12 18.1 11.1 17.3 10 17.3H5.5C4.7 17.3 4 18 4 19Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M20 19V6.5C20 5.7 19.3 5 18.5 5H14C12.9 5 12 5.9 12 7V19C12 18.1 12.9 17.3 14 17.3H18.5C19.3 17.3 20 18 20 19Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  function svgIconLocker(size = 12) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="4" y="4" width="16" height="16" rx="2.5" stroke="currentColor" stroke-width="2"/>
+      <path d="M12 4V20M4 12H20" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="9" cy="8.5" r="1" fill="currentColor"/>
+      <circle cx="15" cy="15.5" r="1" fill="currentColor"/>
+    </svg>`;
+  }
+
+  function renderList(filtered) {
+    const branchCount = filtered.filter((l) => l.type === "branch").length;
+    const lockerCount = filtered.filter((l) => l.type === "locker").length;
+
+    resultsHeadingEl.innerHTML = `${filtered.length} matching ${filtered.length === 1 ? "location" : "locations"} <span class="results-count-of">of ${TOTAL_COUNTY_LOCATIONS}</span>`;
+    legendBranches.textContent = `Branch (${branchCount})`;
+    legendLockers.textContent = `24-hr locker (${lockerCount})`;
+
+    const activeLabels = [];
+    if (state.filters.openNow) activeLabels.push("Open now");
+    if (state.filters.locker) activeLabels.push("24-hr locker");
+    if (state.filters.branch) activeLabels.push("Full branch");
+    if (state.filters.parking) activeLabels.push("Free parking");
+    if (state.filters.bookdrop) activeLabels.push("Book drop");
+    const chipLabel = activeLabels.length
+      ? `${activeLabels.join(" · ")} · ${state.query.trim() || "All areas"}`
+      : `All statuses · ${state.query.trim() || "All areas"}`;
+
+    resultsMetaEl.innerHTML = `
+      <span class="active-area-chip">${escapeHtml(chipLabel)}</span>
+      <span class="tabular">${branchCount} branches · ${lockerCount} standalone lockers</span>
+    `;
+
+    branchListEl.setAttribute(
+      "aria-label",
+      `${filtered.length} matching locations near ${state.query || "Alderbrook County"}`
+    );
+
+    if (!filtered.length) {
+      branchListEl.innerHTML = "";
+      emptyStateEl.hidden = false;
+      listFooterEl.hidden = true;
+      return;
+    }
+
+    emptyStateEl.hidden = true;
+    listFooterEl.hidden = false;
+
+    const remaining = TOTAL_COUNTY_LOCATIONS - filtered.length;
+    listFooterEl.innerHTML = `Showing <strong>${filtered.length} matching ${filtered.length === 1 ? "location" : "locations"}</strong> within the map view around <strong>${escapeHtml(state.query.trim() || "Alderbrook")}</strong>. The other <strong>${remaining} of ${TOTAL_COUNTY_LOCATIONS}</strong> Alderbrook County locations are currently closed on Sunday afternoon or outside this map area.`;
+
+    branchListEl.innerHTML = filtered.map((loc) => {
+      const selected = loc.id === state.selectedId;
+      const tagsHtml = loc.tags.slice(0, 3).map((tag) => {
+        const isLockerTag = tag.toLowerCase().includes("locker");
+        return `<span class="tag${isLockerTag ? " tag-locker" : ""}">${escapeHtml(tag)}</span>`;
+      }).join("");
+
+      return `
+        <li class="branch-card${selected ? " is-selected" : ""}" data-id="${loc.id}" role="button" tabindex="0" aria-current="${selected ? "true" : "false"}">
+          <div class="card-top">
+            <div class="card-title-wrap">
+              <span class="type-dot-icon ${loc.type === "locker" ? "is-locker" : "is-branch"}" aria-hidden="true">
+                ${loc.type === "locker" ? svgIconLocker(12) : svgIconBranch(12)}
+              </span>
+              <h2 class="card-name">${escapeHtml(loc.name)}</h2>
+            </div>
+            <span class="card-distance">${loc.dist.toFixed(1)} mi</span>
+          </div>
+          <div class="card-hours-row">
+            <span class="status-open">Open now</span>
+            <span aria-hidden="true">·</span>
+            <span>${escapeHtml(loc.hoursSummary)}</span>
+            ${selected ? `<span class="selected-sync-badge">Shown on map</span>` : ""}
+          </div>
+          <p class="card-address">${escapeHtml(loc.address)}</p>
+          <div class="card-bottom-row">
+            <div class="card-tags">${tagsHtml}</div>
+            <a class="card-dir-link" href="#directions-${loc.id}" data-dir-id="${loc.id}" aria-label="Directions to ${escapeHtml(loc.name)}">
+              <span>Directions</span>
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+          </div>
+        </li>
+      `;
+    }).join("");
+
+    branchListEl.querySelectorAll(".branch-card").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest(".card-dir-link")) return;
+        selectLocation(card.dataset.id, { scrollList: false, expandCluster: true });
+      });
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectLocation(card.dataset.id, { scrollList: false, expandCluster: true });
+        }
+      });
+    });
+
+    branchListEl.querySelectorAll(".card-dir-link").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const loc = LOCATIONS.find((l) => l.id === link.dataset.dirId);
+        if (loc) {
+          selectLocation(loc.id, { scrollList: false, expandCluster: true });
+          showToast(`Route ready (offline preview): ${loc.dist.toFixed(1)} mi to ${loc.name} · ${loc.address}`);
+        }
+      });
+    });
+  }
+
+  function createSvgEl(tag, attrs = {}) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
+    return el;
+  }
+
+  function getZoomFactor() {
+    return BASE_W / state.view.w;
+  }
+
+  function getMarkerScreenPos(svgX, svgY) {
+    const rect = mapSvg.getBoundingClientRect();
+    const scaleX = rect.width / state.view.w;
+    const scaleY = rect.height / state.view.h;
+    const scale = Math.max(scaleX, scaleY);
+    const renderedW = state.view.w * scale;
+    const renderedH = state.view.h * scale;
+    const offsetX = (rect.width - renderedW) / 2;
+    const offsetY = (rect.height - renderedH) / 2;
+    return {
+      x: offsetX + (svgX - state.view.x) * scale,
+      y: offsetY + (svgY - state.view.y) * scale,
+      width: rect.width,
+      height: rect.height
+    };
+  }
+
+  function renderMap(filtered) {
+    markersLayer.innerHTML = "";
+    const zoom = getZoomFactor();
+    const selectedLoc = filtered.find((l) => l.id === state.selectedId);
+
+    mapSvg.setAttribute(
+      "aria-label",
+      `Alderbrook County map showing ${filtered.length} open library locations around ${state.query || "97401"}${selectedLoc ? ` with ${selectedLoc.name} selected` : ""}`
+    );
+
+    const clusterGroups = {};
+    const singles = [];
+
+    filtered.forEach((loc) => {
+      const shouldCluster =
+        loc.cluster &&
+        zoom < 1.38 &&
+        !state.expandedClusters.has(loc.cluster);
+      if (shouldCluster) {
+        if (!clusterGroups[loc.cluster]) clusterGroups[loc.cluster] = [];
+        clusterGroups[loc.cluster].push(loc);
+      } else {
+        singles.push(loc);
+      }
+    });
+
+    for (const [key, members] of Object.entries(clusterGroups)) {
+      if (members.length === 1) {
+        singles.push(members[0]);
+        delete clusterGroups[key];
+      }
+    }
+
+    // Draw clustered count markers
+    for (const [key, members] of Object.entries(clusterGroups)) {
+      const meta = CLUSTER_META[key];
+      const count = members.length;
+      const containsSelected = members.some((m) => m.id === state.selectedId);
+      const r = count >= 4 ? 19 : count === 3 ? 17 : 15;
+
+      const g = createSvgEl("g", {
+        class: "map-cluster",
+        transform: `translate(${meta.x}, ${meta.y})`,
+        role: "button",
+        tabindex: "0",
+        "aria-label": `${meta.label} cluster with ${count} open locations. Activate to expand.`
+      });
+
+      const core = createSvgEl("g", { class: "cluster-core" });
+      core.appendChild(createSvgEl("circle", {
+        r: r + 8,
+        fill: containsSelected ? "#B04826" : "#1E4D42",
+        opacity: containsSelected ? "0.2" : "0.14"
+      }));
+      core.appendChild(createSvgEl("circle", {
+        r: r,
+        fill: containsSelected ? "#B04826" : "#1E4D42",
+        stroke: "#FFFFFF",
+        "stroke-width": "2.6",
+        filter: "url(#cluster-shadow)"
+      }));
+      const txt = createSvgEl("text", {
+        "text-anchor": "middle",
+        "dominant-baseline": "central",
+        y: "0.5",
+        fill: "#FFFFFF",
+        "font-size": count >= 4 ? "14" : "13",
+        "font-weight": "700",
+        style: "font-variant-numeric: tabular-nums"
+      });
+      txt.textContent = String(count);
+      core.appendChild(txt);
+      g.appendChild(core);
+
+      const lbl = createSvgEl("text", {
+        y: r + 15,
+        "text-anchor": "middle",
+        "font-size": "10.5",
+        "font-weight": "700",
+        fill: "#26332D",
+        "paint-order": "stroke",
+        stroke: "#F0EDE6",
+        "stroke-width": "3.5",
+        "stroke-linejoin": "round"
+      });
+      lbl.textContent = meta.label;
+      g.appendChild(lbl);
+
+      const handleCluster = () => {
+        state.expandedClusters.add(key);
+        const minX = Math.min(...members.map((m) => m.x));
+        const maxX = Math.max(...members.map((m) => m.x));
+        const minY = Math.min(...members.map((m) => m.y));
+        const maxY = Math.max(...members.map((m) => m.y));
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const w = Math.max(360, (maxX - minX) * 4.5);
+        const h = w * (BASE_H / BASE_W);
+        state.view = clampView({ x: cx - w / 2, y: cy - h / 2, w, h });
+        applyViewBox();
+        markPanDirty("Zoomed to " + meta.label);
+        renderMap(getFiltered());
+        showToast(`Expanded ${count} locations in ${meta.label}. Use Fit all to zoom back out.`);
+      };
+
+      g.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleCluster();
+      });
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleCluster();
+        }
+      });
+
+      markersLayer.appendChild(g);
+    }
+
+    // Draw individual pins (selected rendered last so it stays on top)
+    const orderedSingles = singles.slice().sort((a, b) => {
+      if (a.id === state.selectedId) return 1;
+      if (b.id === state.selectedId) return -1;
+      return 0;
+    });
+
+    orderedSingles.forEach((loc) => {
+      const isSelected = loc.id === state.selectedId;
+      const g = createSvgEl("g", {
+        class: `map-marker${isSelected ? " is-selected" : ""}`,
+        transform: `translate(${loc.x}, ${loc.y})`,
+        role: "button",
+        tabindex: "0",
+        "data-id": loc.id,
+        "aria-label": `${loc.name}, ${loc.dist.toFixed(1)} miles away, ${loc.hoursSummary}${isSelected ? ", selected" : ""}`
+      });
+
+      g.appendChild(createSvgEl("circle", {
+        class: "focus-ring",
+        cy: isSelected ? "-24" : "-12",
+        r: isSelected ? "25" : "19",
+        fill: "none",
+        stroke: isSelected ? "#B04826" : "#1E4D42",
+        "stroke-width": "2.4",
+        "stroke-dasharray": "3 2",
+        opacity: "0"
+      }));
+
+      if (isSelected) {
+        g.appendChild(createSvgEl("circle", {
+          cx: "0", cy: "0", r: "22", fill: "#B04826", opacity: "0.14"
+        }));
+        g.appendChild(createSvgEl("circle", {
+          cx: "0", cy: "0", r: "11", fill: "#B04826", opacity: "0.24"
+        }));
+      }
+
+      const pin = createSvgEl("g", { class: "pin-body" });
+
+      if (isSelected) {
+        pin.appendChild(createSvgEl("path", {
+          d: "M0 0 C-2 -6 -16 -17.5 -16 -27.5 A16 16 0 1 1 16 -27.5 C16 -17.5 2 -6 0 0 Z",
+          fill: "#B04826",
+          stroke: "#FFFFFF",
+          "stroke-width": "2.6",
+          "stroke-linejoin": "round",
+          filter: "url(#pin-shadow-lg)"
+        }));
+        const inner = createSvgEl("g", { transform: "translate(-7.5, -35.5)" });
+        if (loc.type === "locker") {
+          inner.appendChild(createSvgEl("rect", {
+            x: "1.5", y: "1.5", width: "12", height: "12", rx: "2",
+            fill: "none", stroke: "#FFFFFF", "stroke-width": "1.6"
+          }));
+          inner.appendChild(createSvgEl("path", {
+            d: "M7.5 1.5V13.5M1.5 7.5H13.5", stroke: "#FFFFFF", "stroke-width": "1.4"
+          }));
+        } else {
+          inner.appendChild(createSvgEl("path", {
+            d: "M1.5 12V3.2C1.5 2.5 2.1 2 2.8 2H6C6.8 2 7.5 2.7 7.5 3.5V12C7.5 11.3 6.8 10.7 6 10.7H2.8C2.1 10.7 1.5 11.3 1.5 12Z",
+            fill: "none", stroke: "#FFFFFF", "stroke-width": "1.55", "stroke-linejoin": "round"
+          }));
+          inner.appendChild(createSvgEl("path", {
+            d: "M13.5 12V3.2C13.5 2.5 12.9 2 12.2 2H9C8.2 2 7.5 2.7 7.5 3.5V12C7.5 11.3 8.2 10.7 9 10.7H12.2C12.9 10.7 13.5 11.3 13.5 12Z",
+            fill: "none", stroke: "#FFFFFF", "stroke-width": "1.55", "stroke-linejoin": "round"
+          }));
+        }
+        pin.appendChild(inner);
+      } else if (loc.type === "locker") {
+        // 2x2 pickup locker grid badge (distinct from full branch teardrop)
+        pin.appendChild(createSvgEl("rect", {
+          x: "-10",
+          y: "-21",
+          width: "20",
+          height: "20",
+          rx: "5",
+          fill: "#2B5775",
+          stroke: "#FFFFFF",
+          "stroke-width": "2",
+          filter: "url(#pin-shadow)"
+        }));
+        pin.appendChild(createSvgEl("path", {
+          d: "M0 -18V-4M-7 -11H7",
+          stroke: "#FFFFFF",
+          "stroke-width": "1.4"
+        }));
+        pin.appendChild(createSvgEl("circle", { cx: "-3", cy: "-14", r: "1.1", fill: "#FFFFFF" }));
+        pin.appendChild(createSvgEl("circle", { cx: "3", cy: "-8", r: "1.1", fill: "#FFFFFF" }));
+        pin.appendChild(createSvgEl("circle", {
+          cx: "0", cy: "0", r: "2.3", fill: "#2B5775", stroke: "#FFFFFF", "stroke-width": "1.2"
+        }));
+      } else {
+        pin.appendChild(createSvgEl("path", {
+          d: "M0 0 C-1.5 -4.5 -11.5 -12.5 -11.5 -19.5 A11.5 11.5 0 1 1 11.5 -19.5 C11.5 -12.5 1.5 -4.5 0 0 Z",
+          fill: "#1E4D42",
+          stroke: "#FFFFFF",
+          "stroke-width": "2",
+          filter: "url(#pin-shadow)"
+        }));
+        pin.appendChild(createSvgEl("circle", {
+          cx: "0", cy: "-19.5", r: "3.4", fill: "#FFFFFF"
+        }));
+      }
+
+      g.appendChild(pin);
+
+      // Show pill label for selected marker when callout is dismissed (avoids overlapping callout card)
+      if (isSelected && !state.calloutOpen) {
+        const labelText = `${loc.name} · ${loc.dist.toFixed(1)} mi`;
+        const w = Math.max(122, labelText.length * 6.45 + 16);
+        const pill = createSvgEl("g", { transform: "translate(0, 18)" });
+        pill.appendChild(createSvgEl("rect", {
+          x: -w / 2,
+          y: -10,
+          width: w,
+          height: 20,
+          rx: 10,
+          fill: "#FFFFFF",
+          stroke: "#DFB8A8",
+          "stroke-width": "1.2",
+          filter: "url(#pin-shadow)"
+        }));
+        const t = createSvgEl("text", {
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+          fill: "#2A160F",
+          "font-size": "10.5",
+          "font-weight": "700"
+        });
+        t.textContent = labelText;
+        pill.appendChild(t);
+        g.appendChild(pill);
+      } else if (!isSelected) {
+        const labelY = loc.id === "oakwood-commons-locker" ? -28 : 13;
+        const shortName = loc.name
+          .replace(" Express Locker", " Locker")
+          .replace(" Commons Locker", " Locker")
+          .replace(" Pickup Locker", " Locker")
+          .replace(" Branch", "");
+        const t = createSvgEl("text", {
+          y: String(labelY),
+          "text-anchor": "middle",
+          "font-size": "10",
+          "font-weight": "650",
+          fill: "#2A3530",
+          "paint-order": "stroke",
+          stroke: "#F0EDE6",
+          "stroke-width": "3.4",
+          "stroke-linejoin": "round"
+        });
+        t.textContent = shortName;
+        g.appendChild(t);
+      }
+
+      g.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectLocation(loc.id, { scrollList: true, expandCluster: false });
+      });
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectLocation(loc.id, { scrollList: true, expandCluster: false });
+        }
+      });
+
+      markersLayer.appendChild(g);
+    });
+
+    const milesFor48px = 0.5 / zoom;
+    scaleLabel.textContent = milesFor48px >= 0.25
+      ? `${milesFor48px.toFixed(1).replace(".0", "")} mi`
+      : `${Math.round(milesFor48px * 5280)} ft`;
+
+    updateCallout(filtered);
+  }
+
+  function updateCallout(filtered) {
+    const loc = filtered.find((l) => l.id === state.selectedId);
+    if (!loc) {
+      calloutEl.hidden = true;
+      linkedPillEl.hidden = true;
+      return;
+    }
+
+    linkedPillEl.hidden = false;
+    linkedPillName.textContent = loc.name;
+    linkedPillDist.textContent = `${loc.dist.toFixed(1)} mi`;
+
+    if (!state.calloutOpen) {
+      calloutEl.hidden = true;
+      return;
+    }
+
+    calloutEl.hidden = false;
+    document.getElementById("callout-eyebrow").textContent =
+      loc.type === "locker" ? "24-Hr Pickup Locker · Selected" : "Full Branch · Selected";
+    document.getElementById("callout-title").textContent = loc.name;
+    document.getElementById("callout-distance").textContent = `${loc.dist.toFixed(1)} mi`;
+    document.getElementById("callout-hours-detail").textContent = loc.hoursSummary;
+    document.getElementById("callout-address").textContent = loc.address;
+    document.getElementById("callout-phone").textContent = loc.phone;
+    document.getElementById("callout-directions").href = `#directions-${loc.id}`;
+
+    const factsEl = document.getElementById("callout-facts");
+    factsEl.innerHTML = loc.facts.map((f) => `
+      <div>
+        <span class="callout-fact-label">${escapeHtml(f.label)}</span>
+        <span class="callout-fact-value">${escapeHtml(f.value)}</span>
+      </div>
+    `).join("");
+
+    const weeklyEl = document.getElementById("callout-weekly-table");
+    weeklyEl.innerHTML = loc.weekly.map(([day, hrs, isToday]) => `
+      <span class="${isToday ? "is-today" : ""}">${escapeHtml(day)}</span>
+      <span class="${isToday ? "is-today tabular" : "tabular"}">${escapeHtml(hrs)}</span>
+    `).join("");
+    weeklyEl.hidden = !state.weeklyExpanded;
+    document.getElementById("callout-weekly-toggle").setAttribute("aria-expanded", String(state.weeklyExpanded));
+
+    // Anchor callout to elevated pin head center while staying clear of nav controls
+    const pos = getMarkerScreenPos(loc.x, loc.y - 27);
+    const calloutW = 288;
+    const calloutH = Math.max(284, calloutEl.offsetHeight || 288);
+    const gap = 28;
+    const rightSpace = pos.width - pos.x;
+
+    let left;
+    let arrowSide;
+    if (rightSpace >= calloutW + gap + 18) {
+      left = pos.x + gap;
+      arrowSide = "arrow-left";
+    } else {
+      left = Math.max(14, pos.x - calloutW - gap);
+      arrowSide = "arrow-right";
+    }
+    left = Math.max(14, Math.min(pos.width - calloutW - 14, left));
+
+    // Leave clearance above bottom-right pan/zoom pad if callout overlaps its horizontal zone
+    const overlapsNavControls = (left + calloutW) > (pos.width - 118);
+    const bottomReserve = overlapsNavControls ? 228 : 64;
+    const idealTop = pos.y - 140;
+    const minTop = 74;
+    const maxTop = Math.max(minTop, pos.height - calloutH - bottomReserve);
+    const top = Math.max(minTop, Math.min(maxTop, idealTop));
+
+    const arrowOffset = Math.max(26, Math.min(calloutH - 36, pos.y - top - 8));
+
+    calloutEl.classList.remove("arrow-left", "arrow-right");
+    calloutEl.classList.add(arrowSide);
+    calloutEl.style.left = `${Math.round(left)}px`;
+    calloutEl.style.top = `${Math.round(top)}px`;
+    calloutEl.style.setProperty("--arrow-offset", `${Math.round(arrowOffset)}px`);
+  }
+
+  function selectLocation(id, { scrollList = true, expandCluster = false } = {}) {
+    state.selectedId = id;
+    state.calloutOpen = true;
+    state.weeklyExpanded = false;
+
+    const loc = LOCATIONS.find((l) => l.id === id);
+    if (loc && expandCluster && loc.cluster) {
+      state.expandedClusters.add(loc.cluster);
+    }
+
+    const filtered = getFiltered();
+    renderList(filtered);
+    renderMap(filtered);
+
+    if (scrollList) {
+      const card = branchListEl.querySelector(`[data-id="${id}"]`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+  }
+
+  function clampView(v) {
+    const w = Math.max(240, Math.min(BASE_W * 1.45, v.w));
+    const h = w * (BASE_H / BASE_W);
+    const x = Math.max(-240, Math.min(BASE_W + 240 - w, v.x));
+    const y = Math.max(-200, Math.min(BASE_H + 200 - h, v.y));
+    return { x, y, w, h };
+  }
+
+  function applyViewBox() {
+    const { x, y, w, h } = state.view;
+    mapSvg.setAttribute("viewBox", `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  }
+
+  function markPanDirty(label = "Map moved") {
+    state.panDirty = true;
+    state.activePanLabel = label;
+    searchAreaBtn.classList.remove("is-clean");
+    searchAreaLabel.textContent = "Search this area";
+    refreshHint.textContent = label;
+    refreshHint.hidden = false;
+  }
+
+  function clearPanDirty() {
+    state.panDirty = false;
+    searchAreaBtn.classList.add("is-clean");
+    searchAreaLabel.textContent = "Area up to date";
+    refreshHint.hidden = true;
+  }
+
+  // Search form
+  document.getElementById("search-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    state.query = document.getElementById("location-input").value.trim() || "97401";
+    const filtered = getFiltered();
+    if (filtered.length && !filtered.some((l) => l.id === state.selectedId)) {
+      state.selectedId = filtered[0].id;
+    }
+    clearPanDirty();
+    renderList(filtered);
+    renderMap(filtered);
+    showToast(`Showing ${filtered.length} matching locations near "${state.query}".`);
+  });
+
+  document.getElementById("search-clear").addEventListener("click", () => {
+    const input = document.getElementById("location-input");
+    input.value = "";
+    input.focus();
+  });
+
+  // Optional non-blocking device location popover
+  const locBtn = document.getElementById("btn-use-location");
+  const locPopover = document.getElementById("location-popover");
+  locBtn.addEventListener("click", () => {
+    const open = !locPopover.hidden;
+    locPopover.hidden = open;
+    locBtn.setAttribute("aria-expanded", String(!open));
+  });
+  document.getElementById("btn-cancel-loc").addEventListener("click", () => {
+    locPopover.hidden = true;
+    locBtn.setAttribute("aria-expanded", "false");
+  });
+  document.getElementById("btn-apply-demo-loc").addEventListener("click", () => {
+    locPopover.hidden = true;
+    locBtn.setAttribute("aria-expanded", "false");
+    document.getElementById("location-input").value = "97401";
+    state.query = "97401";
+    state.view = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+    state.expandedClusters.clear();
+    applyViewBox();
+    clearPanDirty();
+    const filtered = getFiltered();
+    renderList(filtered);
+    renderMap(filtered);
+    showToast("Centered on Downtown 97401 without requesting browser permissions.");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!locPopover.hidden && !e.target.closest(".location-control")) {
+      locPopover.hidden = true;
+      locBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  // Filter chips
+  document.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const key = pill.dataset.filter;
+      state.filters[key] = !state.filters[key];
+      pill.setAttribute("aria-pressed", String(state.filters[key]));
+      const filtered = getFiltered();
+      if (filtered.length && !filtered.some((l) => l.id === state.selectedId)) {
+        state.selectedId = filtered[0].id;
+        state.calloutOpen = true;
+      }
+      renderList(filtered);
+      renderMap(filtered);
+    });
+  });
+
+  function resetFiltersToDefault() {
+    state.query = "97401";
+    document.getElementById("location-input").value = "97401";
+    state.filters = { openNow: true, locker: false, branch: false, parking: false, bookdrop: false };
+    document.querySelectorAll(".filter-pill").forEach((pill) => {
+      pill.setAttribute("aria-pressed", String(pill.dataset.filter === "openNow"));
+    });
+    state.selectedId = "eastside-annex";
+    state.calloutOpen = true;
+    state.weeklyExpanded = false;
+    state.expandedClusters.clear();
+    state.view = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+    applyViewBox();
+    const filtered = getFiltered();
+    renderList(filtered);
+    renderMap(filtered);
+    showToast("Reset to 14 Open now locations near 97401.");
+  }
+
+  document.getElementById("btn-reset-filters").addEventListener("click", resetFiltersToDefault);
+  document.getElementById("btn-empty-reset").addEventListener("click", resetFiltersToDefault);
+
+  document.getElementById("sort-select").addEventListener("change", (e) => {
+    state.sort = e.target.value;
+    renderList(getFiltered());
+  });
+
+  // Viewport refresh ("Search this area")
+  searchAreaBtn.addEventListener("click", () => {
+    refreshIcon.classList.remove("is-spinning");
+    void refreshIcon.offsetWidth;
+    refreshIcon.classList.add("is-spinning");
+    const filtered = getFiltered();
+    clearPanDirty();
+    renderList(filtered);
+    renderMap(filtered);
+    showToast(`Refreshed map area · ${filtered.length} open locations found.`);
+  });
+
+  // Linked selection pill scrolls list to selected item
+  linkedPillEl.addEventListener("click", () => {
+    const card = branchListEl.querySelector(`[data-id="${state.selectedId}"]`);
+    if (card) {
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    state.calloutOpen = true;
+    renderMap(getFiltered());
+  });
+
+  // Callout interactions
+  document.getElementById("callout-close").addEventListener("click", () => {
+    state.calloutOpen = false;
+    renderMap(getFiltered());
+  });
+
+  document.getElementById("callout-weekly-toggle").addEventListener("click", () => {
+    state.weeklyExpanded = !state.weeklyExpanded;
+    updateCallout(getFiltered());
+  });
+
+  document.getElementById("callout-directions").addEventListener("click", (e) => {
+    e.preventDefault();
+    const loc = LOCATIONS.find((l) => l.id === state.selectedId);
+    if (loc) {
+      showToast(`Route ready (offline preview): ${loc.dist.toFixed(1)} mi to ${loc.name} · ${loc.address}`);
+    }
+  });
+
+  document.getElementById("callout-copy").addEventListener("click", () => {
+    const loc = LOCATIONS.find((l) => l.id === state.selectedId);
+    if (!loc) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(loc.address).catch(() => {});
+    }
+    showToast(`Address copied: ${loc.address}`);
+  });
+
+  // Header links remain offline in this standalone prototype
+  ["nav-holds", "nav-events", "nav-card"].forEach((id) => {
+    document.getElementById(id).addEventListener("click", (e) => {
+      e.preventDefault();
+      showToast("Offline finder view — navigation stays local in this prototype.");
+    });
+  });
+
+  // On-screen Pan & Zoom navigation controls
+  function panBy(dx, dy) {
+    const factor = state.view.w / BASE_W;
+    state.view = clampView({
+      x: state.view.x + dx * factor,
+      y: state.view.y + dy * factor,
+      w: state.view.w,
+      h: state.view.h
+    });
+    applyViewBox();
+    markPanDirty("Map moved — refresh to update");
+    renderMap(getFiltered());
+  }
+
+  function zoomBy(mult) {
+    const cx = state.view.x + state.view.w / 2;
+    const cy = state.view.y + state.view.h / 2;
+    const newW = Math.max(240, Math.min(BASE_W * 1.45, state.view.w * mult));
+    const newH = newW * (BASE_H / BASE_W);
+    state.view = clampView({ x: cx - newW / 2, y: cy - newH / 2, w: newW, h: newH });
+    applyViewBox();
+    markPanDirty(mult < 1 ? "Zoomed in" : "Zoomed out");
+    renderMap(getFiltered());
+  }
+
+  document.getElementById("pan-n").addEventListener("click", () => panBy(0, -85));
+  document.getElementById("pan-s").addEventListener("click", () => panBy(0, 85));
+  document.getElementById("pan-w").addEventListener("click", () => panBy(-95, 0));
+  document.getElementById("pan-e").addEventListener("click", () => panBy(95, 0));
+  document.getElementById("pan-reset").addEventListener("click", () => {
+    state.view = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+    state.expandedClusters.clear();
+    applyViewBox();
+    clearPanDirty();
+    renderMap(getFiltered());
+  });
+  document.getElementById("zoom-in").addEventListener("click", () => zoomBy(0.76));
+  document.getElementById("zoom-out").addEventListener("click", () => zoomBy(1.3));
+  document.getElementById("fit-all").addEventListener("click", () => {
+    state.view = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+    state.expandedClusters.clear();
+    applyViewBox();
+    clearPanDirty();
+    renderMap(getFiltered());
+    showToast("Fitted all 14 matching locations around 97401.");
+  });
+
+  // Mouse wheel zoom
+  mapSvg.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    zoomBy(e.deltaY < 0 ? 0.88 : 1.14);
+  }, { passive: false });
+
+  // Pointer drag panning on SVG map
+  let dragging = null;
+  mapSvg.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".map-marker") || e.target.closest(".map-cluster")) return;
+    dragging = {
+      startX: e.clientX,
+      startY: e.clientY,
+      viewX: state.view.x,
+      viewY: state.view.y,
+      moved: false
+    };
+    mapSvg.setPointerCapture(e.pointerId);
+    mapSvg.classList.add("is-panning");
+  });
+
+  mapSvg.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const rect = mapSvg.getBoundingClientRect();
+    const scale = Math.max(rect.width / state.view.w, rect.height / state.view.h);
+    const dx = (e.clientX - dragging.startX) / scale;
+    const dy = (e.clientY - dragging.startY) / scale;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragging.moved = true;
+    state.view = clampView({
+      x: dragging.viewX - dx,
+      y: dragging.viewY - dy,
+      w: state.view.w,
+      h: state.view.h
+    });
+    applyViewBox();
+    updateCallout(getFiltered());
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    if (dragging.moved) {
+      markPanDirty("Map moved — refresh to update");
+    }
+    dragging = null;
+    mapSvg.classList.remove("is-panning");
+  }
+
+  mapSvg.addEventListener("pointerup", endDrag);
+  mapSvg.addEventListener("pointercancel", endDrag);
+
+  window.addEventListener("resize", () => {
+    updateCallout(getFiltered());
+  });
+
+  // Initial render (14 matching locations, Eastside Annex selected & paired)
+  const initialFiltered = getFiltered();
+  renderList(initialFiltered);
+  applyViewBox();
+  renderMap(initialFiltered);
+  requestAnimationFrame(() => updateCallout(initialFiltered));
+})();
+</script>
+</body>
+</html>

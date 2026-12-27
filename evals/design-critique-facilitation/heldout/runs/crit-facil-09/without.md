@@ -1,0 +1,3 @@
+- **Needs action?** If users must inspect row errors, download a report, or retry, use an **inline banner**.
+- **State affected?** If the table is empty, stale, or partial, anchor an **inline banner** so it stays visible.
+- **No follow-up?** Use a **toast** only if the failure is self-contained and safe to miss.

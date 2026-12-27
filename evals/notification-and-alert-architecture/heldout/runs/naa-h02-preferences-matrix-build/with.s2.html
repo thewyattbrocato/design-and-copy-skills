@@ -1,0 +1,2694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification settings — Bramble Docs</title>
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-subtle: #f1efe9;
+      --surface-hover: #f8f7f3;
+      --surface-mandatory: #efede7;
+      --surface-bar: rgba(250, 249, 246, 0.94);
+
+      --border: #e1ded6;
+      --border-strong: #c8c4b9;
+      --control-border: #6f736b;
+      --mandatory-accent: #4c5048;
+
+      --ink: #1d1f1c;
+      --ink-secondary: #4e524b;
+      --ink-muted: #5f635c;
+
+      --accent: #285643;
+      --accent-hover: #1f4535;
+      --accent-soft: #eaf2ee;
+      --accent-soft-border: #bcd4c8;
+      --accent-ink-on: #ffffff;
+
+      --quiet-fill: #dce4de;
+      --quiet-stripe: rgba(40, 86, 67, 0.14);
+      --quiet-border: #7f9a8c;
+
+      --warn-bg: #fcf6e8;
+      --warn-border: #d9bb7c;
+      --warn-ink: #6d470b;
+
+      --danger-bg: #fbf0ee;
+      --danger-border: #d9a7a0;
+      --danger-ink: #7d2922;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-card: 0 1px 2px rgba(25, 28, 24, 0.04);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141614;
+        --surface: #1c1f1c;
+        --surface-subtle: #242824;
+        --surface-hover: #212521;
+        --surface-mandatory: #191c19;
+        --surface-bar: rgba(20, 22, 20, 0.92);
+
+        --border: #2f342e;
+        --border-strong: #414840;
+        --control-border: #7d8479;
+        --mandatory-accent: #9aa095;
+
+        --ink: #eeede8;
+        --ink-secondary: #bcc0b6;
+        --ink-muted: #9da297;
+
+        --accent: #6eb596;
+        --accent-hover: #83c4a7;
+        --accent-soft: #1d2d26;
+        --accent-soft-border: #3a6351;
+        --accent-ink-on: #102019;
+
+        --quiet-fill: #27342e;
+        --quiet-stripe: rgba(110, 181, 150, 0.2);
+        --quiet-border: #55856f;
+
+        --warn-bg: #2a2215;
+        --warn-border: #6f5324;
+        --warn-ink: #f0c97e;
+
+        --danger-bg: #2b1a19;
+        --danger-border: #773d37;
+        --danger-ink: #f0a8a1;
+
+        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      color: var(--ink);
+      background-color: var(--bg);
+    }
+
+    /* Accessibility helpers */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      z-index: 100;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--accent-ink-on);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .page-title:focus {
+      outline: none;
+    }
+
+    /* Top app bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 56px;
+      background: var(--surface-bar);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--accent-ink-on);
+    }
+
+    .crumb-sep {
+      color: var(--border-strong);
+      font-size: 0.875rem;
+      user-select: none;
+    }
+
+    .crumb {
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+
+    .crumb-current {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .account-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .workspace-tag {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      flex-shrink: 0;
+    }
+
+    /* Page shell */
+    .page {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 0;
+      max-width: 52ch;
+      font-size: 0.9375rem;
+      color: var(--ink-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .save-status svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--control-border);
+    }
+
+    .btn-ghost:disabled {
+      color: var(--ink-muted);
+      border-color: var(--border);
+      background: transparent;
+      cursor: default;
+    }
+
+    .btn-link {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 2px 4px;
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .btn-link:hover:not(:disabled) {
+      color: var(--accent-hover);
+    }
+
+    .btn-link:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Inline persistent undo bar */
+    .undo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      color: var(--ink);
+      font-size: 0.875rem;
+    }
+
+    .undo-bar-msg {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .undo-bar-msg svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .undo-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+    }
+
+    .icon-close {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .icon-close:hover {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    /* Section cards */
+    .section-block + .section-block {
+      margin-top: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header > div {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .card-title {
+      margin: 0 0 3px;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .card-description {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Channel matrix grid */
+    .matrix-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 108px 108px 108px;
+      align-items: end;
+      gap: 12px;
+      padding: 14px 24px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .matrix-head-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .matrix-col-head {
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .matrix-col-name {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .matrix-col-sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .matrix-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .matrix-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 108px 108px 108px;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.12s ease;
+    }
+
+    .matrix-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .matrix-row:last-child {
+      border-bottom: 0;
+    }
+
+    .cat-info {
+      min-width: 0;
+      padding-right: 12px;
+    }
+
+    .cat-title {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .cat-desc {
+      margin: 3px 0 0;
+      font-size: 0.84375rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .cat-meta {
+      margin: 6px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-size: 0.72rem;
+      font-weight: 500;
+    }
+
+    /* Accessible toggle switch (non-color state: thumb position + check/dash icon + On/Off text) */
+    .matrix-cell {
+      display: flex;
+      justify-content: center;
+    }
+
+    .switch-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-width: 56px;
+      min-height: 44px;
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-wrap--inline {
+      flex-direction: row;
+      gap: 9px;
+      min-height: 40px;
+      padding: 4px 2px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .switch-mobile-label {
+      display: none;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .switch-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--control-border);
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--control-border);
+      display: grid;
+      place-items: center;
+      color: var(--ink-muted);
+      transition: transform 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .switch-thumb .glyph-on {
+      display: none;
+    }
+
+    .switch-thumb .glyph-off {
+      display: block;
+    }
+
+    .switch-state {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      line-height: 1;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    .switch-wrap--inline .switch-state {
+      font-size: 0.8125rem;
+      text-align: left;
+      min-width: 24px;
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb {
+      transform: translateX(20px);
+      background: var(--accent-ink-on);
+      border-color: var(--accent-ink-on);
+      color: var(--accent);
+    }
+
+    .switch-input:checked + .switch-track .glyph-on {
+      display: block;
+    }
+
+    .switch-input:checked + .switch-track .glyph-off {
+      display: none;
+    }
+
+    .switch-input:checked ~ .switch-state {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .switch-wrap:hover .switch-track {
+      border-color: var(--ink-secondary);
+    }
+
+    .switch-input:checked:hover + .switch-track {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Digest schedule footer inside channels card */
+    .digest-bar {
+      padding: 16px 24px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+    }
+
+    .digest-bar-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .digest-info {
+      min-width: 220px;
+      flex: 1 1 240px;
+    }
+
+    .digest-title {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .digest-sub {
+      margin: 2px 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .digest-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .inline-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-field label {
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .field-control {
+      appearance: auto;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--control-border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+    }
+
+    .field-control:hover:not(:disabled) {
+      border-color: var(--ink-secondary);
+    }
+
+    .field-control:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      border-color: var(--border-strong);
+    }
+
+    .field-control[aria-invalid="true"] {
+      border-color: var(--danger-ink);
+    }
+
+    /* Inline status notes (warning / error / calm info) */
+    .inline-note {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+    }
+
+    .inline-note svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .inline-note--warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .inline-note--error {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-ink);
+    }
+
+    .inline-note--calm {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+    }
+
+    .inline-note--spaced {
+      margin-top: 0;
+      margin-bottom: 16px;
+    }
+
+    /* Collapsible noise-control disclosure */
+    .details-panel {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    .details-panel summary {
+      list-style: none;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84375rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      border-radius: var(--radius-md);
+    }
+
+    .details-panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .details-panel summary:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chevron {
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+    }
+
+    .details-panel[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .details-body {
+      padding: 4px 16px 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 24px;
+    }
+
+    .detail-item {
+      padding-top: 12px;
+    }
+
+    .detail-item strong {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .detail-item p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    /* Quiet hours card */
+    .quiet-body {
+      padding: 20px 24px;
+    }
+
+    .quiet-fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    .quiet-fieldset:disabled {
+      opacity: 0.56;
+    }
+
+    .quiet-grid {
+      display: grid;
+      grid-template-columns: minmax(112px, 136px) minmax(112px, 136px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: end;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-label-row .btn-link {
+      padding: 0 2px;
+      line-height: 1.2;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .field-stack .field-control {
+      width: 100%;
+    }
+
+    /* Days selector */
+    .days-row {
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .days-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-presets {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .day-presets button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 2px 4px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      text-decoration: underline;
+      text-decoration-color: var(--border-strong);
+      text-underline-offset: 2px;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    .day-presets button[aria-pressed="true"] {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration-color: var(--accent);
+    }
+
+    .day-presets button:hover:not(:disabled) {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .day-presets button:disabled {
+      cursor: not-allowed;
+    }
+
+    .day-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .day-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--control-border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .day-chip input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .day-chip:has(input:checked) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .day-chip:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .day-chip:hover {
+      border-color: var(--ink-secondary);
+    }
+
+    /* 24-hour quiet hours preview bar */
+    .timeline-box {
+      margin-top: 22px;
+      padding: 14px 16px 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .timeline-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .timeline-summary {
+      margin: 0;
+      font-size: 0.84375rem;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-clock {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .timeline-track-wrap {
+      position: relative;
+      padding: 10px 0 4px;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      overflow: hidden;
+    }
+
+    .quiet-seg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background-color: var(--quiet-fill);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 4px,
+        var(--quiet-stripe) 4px,
+        var(--quiet-stripe) 8px
+      );
+      border-left: 1.5px solid var(--quiet-border);
+      border-right: 1.5px solid var(--quiet-border);
+    }
+
+    .digest-marker {
+      position: absolute;
+      top: 3px;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      transform: rotate(45deg);
+      background: var(--accent);
+      border: 1.5px solid var(--surface);
+      border-radius: 2px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .now-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--ink);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .now-marker::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: -3px;
+      width: 8px;
+      height: 4px;
+      border-radius: 0 0 3px 3px;
+      background: var(--ink);
+    }
+
+    .timeline-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-legend {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch-quiet {
+      width: 14px;
+      height: 10px;
+      border-radius: 2px;
+      background-color: var(--quiet-fill);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 3px,
+        var(--quiet-stripe) 3px,
+        var(--quiet-stripe) 5px
+      );
+      border: 1px solid var(--quiet-border);
+    }
+
+    .legend-swatch-digest {
+      width: 8px;
+      height: 8px;
+      transform: rotate(45deg);
+      background: var(--accent);
+      border-radius: 1px;
+    }
+
+    .legend-swatch-now {
+      width: 3px;
+      height: 11px;
+      border-radius: 1px;
+      background: var(--ink);
+    }
+
+    .quiet-rules {
+      padding: 14px 24px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 24px;
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .rule-item svg {
+      margin-top: 2px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+    }
+
+    .rule-item strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Structurally separated mandatory notice block */
+    .mandatory-divider {
+      margin: 40px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mandatory-divider::before,
+    .mandatory-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-strong);
+    }
+
+    .mandatory-divider span {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .mandatory-panel {
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background: var(--surface-mandatory);
+      border: 1px solid var(--border-strong);
+      border-left: 3.5px solid var(--mandatory-accent);
+    }
+
+    .mandatory-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .mandatory-title-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .mandatory-title-group svg {
+      color: var(--mandatory-accent);
+      flex-shrink: 0;
+    }
+
+    .mandatory-title {
+      margin: 0;
+      font-size: 0.96875rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .always-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .mandatory-lead {
+      margin: 0 0 14px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      max-width: 66ch;
+    }
+
+    .mandatory-lead strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .mandatory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 28px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mandatory-col h3 {
+      margin: 0 0 4px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .mandatory-col p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .mandatory-foot {
+      margin: 14px 0 0;
+      font-size: 0.78125rem;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    .page-foot {
+      margin-top: 28px;
+      font-size: 0.78125rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive layout */
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 0 16px;
+      }
+
+      .workspace-tag {
+        display: none;
+      }
+
+      .page {
+        padding: 24px 16px 56px;
+      }
+
+      .page-title {
+        font-size: 1.65rem;
+      }
+
+      .card-header,
+      .quiet-body,
+      .digest-bar,
+      .quiet-rules,
+      .mandatory-panel {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .matrix-head {
+        display: none;
+      }
+
+      .matrix-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px 8px;
+        padding: 16px;
+      }
+
+      .cat-info {
+        grid-column: 1 / -1;
+        padding-right: 0;
+        padding-bottom: 4px;
+      }
+
+      .matrix-cell {
+        justify-content: flex-start;
+      }
+
+      .matrix-cell .switch-wrap {
+        width: 100%;
+        align-items: flex-start;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        background: var(--surface-subtle);
+      }
+
+      .matrix-cell .switch-mobile-label {
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .matrix-cell .switch-state {
+        position: absolute;
+        right: 10px;
+        bottom: 13px;
+      }
+
+      .quiet-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .quiet-grid .field-stack--tz {
+        grid-column: 1 / -1;
+      }
+
+      .details-body,
+      .quiet-rules,
+      .mandatory-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .crumb-settings {
+        display: none;
+      }
+
+      .matrix-row {
+        grid-template-columns: 1fr;
+      }
+
+      .matrix-cell .switch-wrap {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        min-height: 44px;
+      }
+
+      .matrix-cell .switch-mobile-label {
+        margin-bottom: 0;
+        margin-right: auto;
+      }
+
+      .matrix-cell .switch-state {
+        position: static;
+        min-width: 24px;
+        text-align: right;
+        order: 2;
+      }
+
+      .matrix-cell .switch-track {
+        order: 3;
+        margin-left: 8px;
+      }
+
+      .day-chip {
+        min-width: 44px;
+        padding: 6px 8px;
+      }
+
+      .kbd-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      .topbar, .header-actions, .undo-bar, .day-presets, .skip-link {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+        color: #000;
+      }
+      .card, .mandatory-panel {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to notification settings</a>
+
+  <!-- Pre-mounted ARIA live regions (empty on initial load, never conditionally unmounted) -->
+  <div id="sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="sr-alert" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.5 2.5h9v11h-9z"/>
+              <path d="M6 6h4"/>
+              <path d="M6 9h4"/>
+              <path d="M6 11.5h2.2"/>
+            </svg>
+          </span>
+          <span>Bramble Docs</span>
+        </div>
+        <span class="crumb-sep crumb-settings" aria-hidden="true">/</span>
+        <span class="crumb crumb-settings">Settings</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb crumb-current" aria-current="page">Notifications</span>
+      </div>
+
+      <div class="account-chip">
+        <span class="workspace-tag">Northfield Press</span>
+        <span class="avatar" title="Hannah Morales (hannah@northfieldpress.org)" aria-label="Signed in as Hannah Morales">HM</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page">
+    <header class="page-header">
+      <div>
+        <h1 class="page-title" id="page-title" tabindex="-1">Notifications</h1>
+        <p class="page-subtitle">Choose which updates reach you and where they go. Low-noise defaults are pre-selected, and changes apply immediately.</p>
+      </div>
+      <div class="header-actions">
+        <span class="save-status" id="save-status">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 8.5l3 3 6-6.5"/>
+          </svg>
+          <span id="save-status-text">Using calm defaults</span>
+        </span>
+        <button type="button" class="btn-ghost" id="reset-btn" disabled>Reset to calm defaults</button>
+      </div>
+    </header>
+
+    <!-- Persistent inline undo bar (shown only after resetting to defaults; never auto-dismisses) -->
+    <div id="undo-bar" class="undo-bar" hidden>
+      <div class="undo-bar-msg">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8.5l3 3 6-6.5"/>
+        </svg>
+        <span>Restored calm defaults.</span>
+      </div>
+      <div class="undo-bar-actions">
+        <button type="button" class="btn-link" id="undo-reset-btn">Undo</button>
+        <span class="kbd-hint" id="undo-kbd" aria-hidden="true">Ctrl+Z</span>
+        <button type="button" class="icon-close" id="dismiss-undo-btn" aria-label="Dismiss message">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <form id="prefs-form" novalidate>
+      <!-- Section 1: Activity × Channel Matrix -->
+      <section class="section-block" aria-labelledby="channels-heading">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="channels-heading">Activity channels</h2>
+              <p class="card-description">Pick delivery channels for each kind of workspace activity. You can mute any single document later from its inbox row.</p>
+            </div>
+          </div>
+
+          <div class="matrix-head" aria-hidden="true">
+            <div class="matrix-head-label">Activity category</div>
+            <div class="matrix-col-head">
+              <span class="matrix-col-name">In-app</span>
+              <span class="matrix-col-sub">Inbox &amp; badge</span>
+            </div>
+            <div class="matrix-col-head">
+              <span class="matrix-col-name">Mobile push</span>
+              <span class="matrix-col-sub">OS notification</span>
+            </div>
+            <div class="matrix-col-head">
+              <span class="matrix-col-name">Email digest</span>
+              <span class="matrix-col-sub">Summary email</span>
+            </div>
+          </div>
+
+          <ul class="matrix-list" id="matrix-list"></ul>
+
+          <div class="digest-bar">
+            <div class="digest-bar-main">
+              <div class="digest-info">
+                <p class="digest-title">Email digest schedule</p>
+                <p class="digest-sub" id="digest-sub">Delivered to hannah@northfieldpress.org in America/Chicago.</p>
+              </div>
+              <div class="digest-controls">
+                <div class="inline-field">
+                  <label for="digest-freq">Frequency</label>
+                  <select id="digest-freq" class="field-control">
+                    <option value="daily">Daily</option>
+                    <option value="weekdays">Weekdays</option>
+                    <option value="weekly">Weekly (Mondays)</option>
+                  </select>
+                </div>
+                <div class="inline-field">
+                  <label for="digest-time">Send at</label>
+                  <select id="digest-time" class="field-control">
+                    <option value="07:00">7:00 AM</option>
+                    <option value="08:00">8:00 AM</option>
+                    <option value="09:00">9:00 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="12:00">12:00 PM</option>
+                    <option value="15:00">3:00 PM</option>
+                    <option value="17:00">5:00 PM</option>
+                    <option value="18:00">6:00 PM</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div id="digest-overlap-note" class="inline-note inline-note--warn" hidden>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.2l6.2 11H1.8L8 2.2z"/>
+                <path d="M8 6.4v3.2"/>
+                <circle cx="8" cy="11.4" r="0.6" fill="currentColor" stroke="none"/>
+              </svg>
+              <span id="digest-overlap-text"></span>
+            </div>
+          </div>
+        </div>
+
+        <details class="details-panel">
+          <summary>
+            <span class="summary-left">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="6"/>
+                <path d="M8 7.2v3.6"/>
+                <circle cx="8" cy="5.1" r="0.65" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>How Bramble Docs keeps notifications quiet</span>
+            </span>
+            <svg class="chevron" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6l4 4 4-4"/>
+            </svg>
+          </summary>
+          <div class="details-body">
+            <div class="detail-item">
+              <strong>Active-doc suppression</strong>
+              <p>If a document is already open and focused in your window, incoming replies update inline and off-app pings are skipped.</p>
+            </div>
+            <div class="detail-item">
+              <strong>Burst grouping (starting value: 5 min)</strong>
+              <p>Rapid comments on the same doc are grouped over a short window so one active thread becomes one update instead of a flood.</p>
+            </div>
+            <div class="detail-item">
+              <strong>Honest mobile priority tiers</strong>
+              <p>Direct mentions use standard <em>Active</em> alerts that respect OS Focus. Other categories use <em>Passive</em> delivery when turned on. No category uses <em>Critical</em> alerts.</p>
+            </div>
+            <div class="detail-item">
+              <strong>Quiet failures stay visible</strong>
+              <p>Routine completed exports don't trigger push alerts. Failed exports remain pinned inline inside the document until resolved or retried.</p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- Section 2: Quiet Hours Schedule -->
+      <section class="section-block" aria-labelledby="quiet-heading">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="quiet-heading">Quiet hours</h2>
+              <p class="card-description">Pause mobile push alerts on a recurring schedule. Everything still waits safely in your in-app inbox.</p>
+            </div>
+            <label class="switch-wrap switch-wrap--inline" for="quiet-enabled">
+              <input type="checkbox" role="switch" id="quiet-enabled" class="switch-input">
+              <span class="switch-track" aria-hidden="true">
+                <span class="switch-thumb">
+                  <svg class="glyph-on" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.2l2.5 2.5 5.1-5.2"/></svg>
+                  <svg class="glyph-off" width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h6"/></svg>
+                </span>
+              </span>
+              <span class="switch-state" id="quiet-enabled-state">On</span>
+            </label>
+          </div>
+
+          <div class="quiet-body">
+            <div id="quiet-paused-note" class="inline-note inline-note--calm inline-note--spaced" hidden>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="6"/>
+                <path d="M6.5 6v4M9.5 6v4"/>
+              </svg>
+              <span>Quiet hours are paused. Mobile push alerts for enabled categories can arrive at any hour.</span>
+            </div>
+
+            <div id="quiet-no-push-note" class="inline-note inline-note--calm inline-note--spaced" hidden>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="6"/>
+                <path d="M8 7.2v3.6"/>
+                <circle cx="8" cy="5.1" r="0.65" fill="currentColor" stroke="none"/>
+              </svg>
+              <span>All mobile push categories are currently off. Your schedule is saved and will apply automatically if you enable push above.</span>
+            </div>
+
+            <fieldset class="quiet-fieldset" id="quiet-fieldset">
+              <legend class="sr-only">Quiet hours schedule</legend>
+
+              <div class="quiet-grid">
+                <div class="field-stack">
+                  <label class="field-label" for="quiet-start">Start time</label>
+                  <input type="time" id="quiet-start" class="field-control" value="22:00">
+                </div>
+                <div class="field-stack">
+                  <label class="field-label" for="quiet-end">End time</label>
+                  <input type="time" id="quiet-end" class="field-control" value="07:30">
+                </div>
+                <div class="field-stack field-stack--tz">
+                  <div class="field-label-row">
+                    <label class="field-label" for="quiet-tz">Timezone</label>
+                    <button type="button" class="btn-link" id="detect-tz-btn">Use local time</button>
+                  </div>
+                  <select id="quiet-tz" class="field-control"></select>
+                </div>
+              </div>
+
+              <div class="days-row">
+                <div class="days-header">
+                  <span class="field-label" id="days-label">Active days</span>
+                  <div class="day-presets" aria-label="Day shortcuts">
+                    <button type="button" data-days="0,1,2,3,4,5,6" aria-pressed="true">Every day</button>
+                    <span aria-hidden="true">&middot;</span>
+                    <button type="button" data-days="0,1,2,3,4" aria-pressed="false">Sun–Thu</button>
+                    <span aria-hidden="true">&middot;</span>
+                    <button type="button" data-days="5,6" aria-pressed="false">Fri–Sat</button>
+                  </div>
+                </div>
+                <div class="day-chips" role="group" aria-labelledby="days-label" id="day-chips"></div>
+              </div>
+
+              <div id="quiet-validation-note" class="inline-note inline-note--error" hidden>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="8" cy="8" r="6"/>
+                  <path d="M8 5.2v3.4"/>
+                  <circle cx="8" cy="11.2" r="0.65" fill="currentColor" stroke="none"/>
+                </svg>
+                <span id="quiet-validation-text"></span>
+              </div>
+
+              <div class="timeline-box" aria-label="24-hour quiet hours preview">
+                <div class="timeline-top">
+                  <p class="timeline-summary" id="timeline-summary"></p>
+                  <p class="timeline-clock" id="timeline-clock"></p>
+                </div>
+                <div class="timeline-track-wrap" aria-hidden="true">
+                  <div class="timeline-track" id="timeline-track"></div>
+                  <div class="timeline-ticks">
+                    <span>12 AM</span>
+                    <span>6 AM</span>
+                    <span>12 PM</span>
+                    <span>6 PM</span>
+                    <span>12 AM</span>
+                  </div>
+                </div>
+                <div class="timeline-legend">
+                  <span class="legend-item">
+                    <span class="legend-swatch-quiet" aria-hidden="true"></span>
+                    <span>Quiet window</span>
+                  </span>
+                  <span class="legend-item" id="legend-digest">
+                    <span class="legend-swatch-digest" aria-hidden="true"></span>
+                    <span id="legend-digest-text">Email digest</span>
+                  </span>
+                  <span class="legend-item">
+                    <span class="legend-swatch-now" aria-hidden="true"></span>
+                    <span>Now in selected timezone</span>
+                  </span>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="quiet-rules">
+            <div class="rule-item">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12.5 9.8A5.5 5.5 0 1 1 6.2 3.5a4.3 4.3 0 0 0 6.3 6.3z"/>
+              </svg>
+              <span><strong>During quiet hours:</strong> Mobile push notifications stay silent and wait in your in-app inbox. Email digests hold until quiet hours end.</span>
+            </div>
+            <div class="rule-item">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 2.2l5 2v4c0 3.2-2.1 5.1-5 6-2.9-.9-5-2.8-5-6v-4l5-2z"/>
+              </svg>
+              <span><strong>What breaks through:</strong> Only mandatory account security alerts (such as unusual sign-in attempts) bypass quiet hours.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </form>
+
+    <!-- Section 3: Structurally separated mandatory notice (outside form, no disabled toggles) -->
+    <div class="mandatory-divider" role="presentation">
+      <span>Always sent &middot; Cannot be turned off</span>
+    </div>
+
+    <aside class="mandatory-panel" aria-labelledby="mandatory-heading">
+      <div class="mandatory-head">
+        <div class="mandatory-title-group">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="7" width="10" height="6.8" rx="1.6"/>
+            <path d="M5.2 7V5a2.8 2.8 0 1 1 5.6 0v2"/>
+          </svg>
+          <h2 class="mandatory-title" id="mandatory-heading">Account security &amp; billing alerts</h2>
+        </div>
+        <span class="always-badge">Mandatory notice</span>
+      </div>
+
+      <p class="mandatory-lead">
+        These alerts are always emailed to <strong>hannah@northfieldpress.org</strong> so you never lose access to your documents or miss a billing issue. They cannot be turned off, and product announcements or surveys are never sent under this category.
+      </p>
+
+      <div class="mandatory-grid">
+        <div class="mandatory-col">
+          <h3>Security &amp; access</h3>
+          <p>Password resets, two-factor authentication changes, unusual sign-in alerts, and recovery email updates.</p>
+        </div>
+        <div class="mandatory-col">
+          <h3>Billing &amp; legal</h3>
+          <p>Failed charges, renewal receipts, seat or plan changes, and material terms updates.</p>
+        </div>
+      </div>
+
+      <p class="mandatory-foot">To send these alerts to a different address, update your primary email under Account settings &rarr; Email.</p>
+    </aside>
+
+    <footer class="page-foot">
+      <span>Bramble Docs &middot; Notification preferences apply to Hannah Morales across Northfield Press.</span>
+      <span>Changes save locally in this preview.</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ACCOUNT_EMAIL = "hannah@northfieldpress.org";
+      const STORAGE_KEY = "bramble_docs_notification_prefs_v1";
+
+      const CATEGORIES = [
+        {
+          id: "mentions",
+          title: "Direct mentions & review requests",
+          desc: "When someone @mentions you, assigns an edit, or requests your review on a document.",
+          meta: [
+            { tag: "Active alert", text: "Mobile respects OS Focus" },
+            { text: "Email digest includes unread items only" }
+          ]
+        },
+        {
+          id: "comments",
+          title: "Comments on docs you follow",
+          desc: "Replies and comment threads on documents you watch or helped edit.",
+          meta: [
+            { text: "Bursts grouped (~5 min starting value)" }
+          ]
+        },
+        {
+          id: "exports",
+          title: "Exports & background jobs",
+          desc: "Finished PDF or DOCX exports, bulk imports, and scheduled backups.",
+          meta: [
+            { text: "Routine runs stay quiet; failures persist in-app" }
+          ]
+        },
+        {
+          id: "updates",
+          title: "Product updates",
+          desc: "Release notes, new review templates, and occasional writing tips.",
+          meta: [
+            { tag: "Opt-in", text: "Separate from operational alerts" }
+          ]
+        }
+      ];
+
+      const CHANNELS = [
+        { id: "inApp", label: "In-app" },
+        { id: "push", label: "Mobile push" },
+        { id: "email", label: "Email digest" }
+      ];
+
+      const DAYS = [
+        { index: 0, short: "Sun", long: "Sunday" },
+        { index: 1, short: "Mon", long: "Monday" },
+        { index: 2, short: "Tue", long: "Tuesday" },
+        { index: 3, short: "Wed", long: "Wednesday" },
+        { index: 4, short: "Thu", long: "Thursday" },
+        { index: 5, short: "Fri", long: "Friday" },
+        { index: 6, short: "Sat", long: "Saturday" }
+      ];
+
+      const COMMON_TIMEZONES = [
+        { id: "Pacific/Honolulu", label: "Honolulu (Hawaii)" },
+        { id: "America/Anchorage", label: "Anchorage (Alaska)" },
+        { id: "America/Los_Angeles", label: "Los Angeles (Pacific)" },
+        { id: "America/Denver", label: "Denver (Mountain)" },
+        { id: "America/Chicago", label: "Chicago (Central)" },
+        { id: "America/New_York", label: "New York (Eastern)" },
+        { id: "America/Toronto", label: "Toronto (Eastern)" },
+        { id: "America/Sao_Paulo", label: "Sao Paulo" },
+        { id: "UTC", label: "UTC (Coordinated Universal)" },
+        { id: "Europe/London", label: "London (UK)" },
+        { id: "Europe/Dublin", label: "Dublin (Ireland)" },
+        { id: "Europe/Paris", label: "Paris (Central Europe)" },
+        { id: "Europe/Berlin", label: "Berlin (Central Europe)" },
+        { id: "Europe/Stockholm", label: "Stockholm (Central Europe)" },
+        { id: "Asia/Dubai", label: "Dubai (Gulf)" },
+        { id: "Asia/Kolkata", label: "Kolkata (India)" },
+        { id: "Asia/Singapore", label: "Singapore" },
+        { id: "Asia/Tokyo", label: "Tokyo (Japan)" },
+        { id: "Australia/Sydney", label: "Sydney (Australia)" },
+        { id: "Pacific/Auckland", label: "Auckland (New Zealand)" }
+      ];
+
+      function isValidTimeZone(tz) {
+        try {
+          Intl.DateTimeFormat(undefined, { timeZone: tz });
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function detectBrowserTimezone() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (tz && isValidTimeZone(tz)) return tz;
+        } catch (err) {
+          // ignore
+        }
+        return "America/Chicago";
+      }
+
+      function createDefaultState() {
+        return {
+          channels: {
+            mentions: { inApp: true, push: true, email: true },
+            comments: { inApp: true, push: false, email: true },
+            exports: { inApp: true, push: false, email: false },
+            updates: { inApp: false, push: false, email: false }
+          },
+          digestFreq: "daily",
+          digestTime: "08:00",
+          quietEnabled: true,
+          quietStart: "22:00",
+          quietEnd: "07:30",
+          quietTz: "America/Chicago",
+          quietDays: [0, 1, 2, 3, 4, 5, 6]
+        };
+      }
+
+      function cloneState(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        const defaults = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return defaults;
+
+          CATEGORIES.forEach(function (cat) {
+            if (parsed.channels && parsed.channels[cat.id]) {
+              CHANNELS.forEach(function (ch) {
+                if (typeof parsed.channels[cat.id][ch.id] === "boolean") {
+                  defaults.channels[cat.id][ch.id] = parsed.channels[cat.id][ch.id];
+                }
+              });
+            }
+          });
+          if (parsed.digestFreq === "daily" || parsed.digestFreq === "weekdays" || parsed.digestFreq === "weekly") {
+            defaults.digestFreq = parsed.digestFreq;
+          }
+          if (typeof parsed.digestTime === "string" && /^\d{2}:\d{2}$/.test(parsed.digestTime)) {
+            defaults.digestTime = parsed.digestTime;
+          }
+          if (typeof parsed.quietEnabled === "boolean") {
+            defaults.quietEnabled = parsed.quietEnabled;
+          }
+          if (typeof parsed.quietStart === "string" && /^\d{2}:\d{2}$/.test(parsed.quietStart)) {
+            defaults.quietStart = parsed.quietStart;
+          }
+          if (typeof parsed.quietEnd === "string" && /^\d{2}:\d{2}$/.test(parsed.quietEnd)) {
+            defaults.quietEnd = parsed.quietEnd;
+          }
+          if (typeof parsed.quietTz === "string" && isValidTimeZone(parsed.quietTz)) {
+            defaults.quietTz = parsed.quietTz;
+          }
+          if (Array.isArray(parsed.quietDays)) {
+            defaults.quietDays = parsed.quietDays
+              .filter(function (d) { return Number.isInteger(d) && d >= 0 && d <= 6; })
+              .filter(function (d, idx, arr) { return arr.indexOf(d) === idx; })
+              .sort(function (a, b) { return a - b; });
+          }
+        } catch (err) {
+          // ignore restricted storage
+        }
+        return defaults;
+      }
+
+      function saveState(s) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+        } catch (err) {
+          // ignore restricted storage
+        }
+      }
+
+      function statesEqual(a, b) {
+        return JSON.stringify(a) === JSON.stringify(b);
+      }
+
+      // Time utilities
+      function toMinutes(hhmm) {
+        const parts = hhmm.split(":");
+        return Number(parts[0]) * 60 + Number(parts[1]);
+      }
+
+      function format12Hour(hhmm) {
+        const mins = toMinutes(hhmm);
+        const h24 = Math.floor(mins / 60) % 24;
+        const m = mins % 60;
+        const suffix = h24 >= 12 ? "PM" : "AM";
+        const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return h12 + ":" + String(m).padStart(2, "0") + " " + suffix;
+      }
+
+      function formatDuration(startHHMM, endHHMM) {
+        const s = toMinutes(startHHMM);
+        const e = toMinutes(endHHMM);
+        const diff = e > s ? e - s : 1440 - s + e;
+        const h = Math.floor(diff / 60);
+        const m = diff % 60;
+        if (m === 0) return h + " hr";
+        if (h === 0) return m + " min";
+        return h + " hr " + m + " min";
+      }
+
+      function getTzShortName(tz) {
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            timeZoneName: "short"
+          }).formatToParts(new Date());
+          const found = parts.find(function (p) { return p.type === "timeZoneName"; });
+          return found ? found.value : tz;
+        } catch (err) {
+          return tz;
+        }
+      }
+
+      function getTzOffsetLabel(tz) {
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            timeZoneName: "shortOffset"
+          }).formatToParts(new Date());
+          const found = parts.find(function (p) { return p.type === "timeZoneName"; });
+          return found ? found.value.replace("GMT", "UTC") : "";
+        } catch (err) {
+          return "";
+        }
+      }
+
+      function getCurrentTimeInTz(tz) {
+        const now = new Date();
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          }).formatToParts(now);
+          const hh = Number((parts.find(function (p) { return p.type === "hour"; }) || { value: "0" }).value) % 24;
+          const mm = Number((parts.find(function (p) { return p.type === "minute"; }) || { value: "0" }).value);
+          const label = new Intl.DateTimeFormat("en-US", {
+            timeZone: tz,
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+          }).format(now);
+          return { minutes: hh * 60 + mm, label: label, tzShort: getTzShortName(tz) };
+        } catch (err) {
+          return { minutes: 0, label: "—", tzShort: tz };
+        }
+      }
+
+      function formatDaySummary(days, overnight) {
+        if (days.length === 7) return "every day";
+        if (days.length === 0) return "no days selected";
+        const key = days.join(",");
+        if (key === "0,1,2,3,4") return overnight ? "Sun–Thu nights" : "Sun–Thu";
+        if (key === "1,2,3,4,5") return "Mon–Fri";
+        if (key === "0,6") return "Sat & Sun";
+        if (key === "5,6") return overnight ? "Fri–Sat nights" : "Fri & Sat";
+        return days.map(function (i) { return DAYS[i].short; }).join(", ");
+      }
+
+      function doesDigestOverlapQuietHours(digestFreq, digestTime, quietStart, quietEnd, quietDays) {
+        const t = toMinutes(digestTime);
+        const s = toMinutes(quietStart);
+        const e = toMinutes(quietEnd);
+        if (s === e || quietDays.length === 0) return false;
+
+        const digestDays = digestFreq === "daily"
+          ? [0, 1, 2, 3, 4, 5, 6]
+          : digestFreq === "weekdays"
+            ? [1, 2, 3, 4, 5]
+            : [1];
+
+        if (s < e) {
+          if (t < s || t >= e) return false;
+          return digestDays.some(function (d) { return quietDays.indexOf(d) !== -1; });
+        }
+
+        // Overnight window: [s, 24:00) on quietDays, [00:00, e) on following day
+        if (t >= s) {
+          return digestDays.some(function (d) { return quietDays.indexOf(d) !== -1; });
+        }
+        if (t < e) {
+          return digestDays.some(function (d) {
+            const prevDay = (d + 6) % 7;
+            return quietDays.indexOf(prevDay) !== -1;
+          });
+        }
+        return false;
+      }
+
+      // Live region announcer (keeps regions pre-mounted and reliably re-announces identical strings)
+      let statusTimer = null;
+      let alertTimer = null;
+
+      function announce(message, assertive) {
+        const el = document.getElementById(assertive ? "sr-alert" : "sr-status");
+        if (!el) return;
+        if (assertive && alertTimer) clearTimeout(alertTimer);
+        if (!assertive && statusTimer) clearTimeout(statusTimer);
+        el.textContent = "";
+        const timer = setTimeout(function () {
+          el.textContent = message;
+        }, 25);
+        if (assertive) alertTimer = timer;
+        else statusTimer = timer;
+      }
+
+      // DOM refs
+      const pageTitleEl = document.getElementById("page-title");
+      const matrixList = document.getElementById("matrix-list");
+      const digestFreqEl = document.getElementById("digest-freq");
+      const digestTimeEl = document.getElementById("digest-time");
+      const digestSubEl = document.getElementById("digest-sub");
+      const digestOverlapNote = document.getElementById("digest-overlap-note");
+      const digestOverlapText = document.getElementById("digest-overlap-text");
+
+      const quietEnabledEl = document.getElementById("quiet-enabled");
+      const quietEnabledState = document.getElementById("quiet-enabled-state");
+      const quietFieldset = document.getElementById("quiet-fieldset");
+      const quietPausedNote = document.getElementById("quiet-paused-note");
+      const quietNoPushNote = document.getElementById("quiet-no-push-note");
+      const quietStartEl = document.getElementById("quiet-start");
+      const quietEndEl = document.getElementById("quiet-end");
+      const quietTzEl = document.getElementById("quiet-tz");
+      const detectTzBtn = document.getElementById("detect-tz-btn");
+      const dayChipsEl = document.getElementById("day-chips");
+      const dayPresetButtons = document.querySelectorAll(".day-presets button");
+      const quietValidationNote = document.getElementById("quiet-validation-note");
+      const quietValidationText = document.getElementById("quiet-validation-text");
+
+      const timelineTrack = document.getElementById("timeline-track");
+      const timelineSummary = document.getElementById("timeline-summary");
+      const timelineClock = document.getElementById("timeline-clock");
+      const legendDigest = document.getElementById("legend-digest");
+      const legendDigestText = document.getElementById("legend-digest-text");
+
+      const saveStatusText = document.getElementById("save-status-text");
+      const resetBtn = document.getElementById("reset-btn");
+      const undoBar = document.getElementById("undo-bar");
+      const undoResetBtn = document.getElementById("undo-reset-btn");
+      const dismissUndoBtn = document.getElementById("dismiss-undo-btn");
+      const undoKbd = document.getElementById("undo-kbd");
+
+      const isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+      undoKbd.textContent = isMac ? "⌘Z" : "Ctrl+Z";
+
+      let state = loadState();
+      let previousBeforeReset = null;
+      let hasEdited = false;
+
+      function buildMatrix() {
+        matrixList.innerHTML = "";
+        CATEGORIES.forEach(function (cat) {
+          const li = document.createElement("li");
+          li.className = "matrix-row";
+
+          const info = document.createElement("div");
+          info.className = "cat-info";
+
+          const h3 = document.createElement("h3");
+          h3.className = "cat-title";
+          h3.id = "cat-title-" + cat.id;
+          h3.textContent = cat.title;
+
+          const desc = document.createElement("p");
+          desc.className = "cat-desc";
+          desc.textContent = cat.desc;
+
+          info.appendChild(h3);
+          info.appendChild(desc);
+
+          if (cat.meta && cat.meta.length > 0) {
+            const meta = document.createElement("p");
+            meta.className = "cat-meta";
+            cat.meta.forEach(function (m) {
+              if (m.tag) {
+                const tag = document.createElement("span");
+                tag.className = "meta-tag";
+                tag.textContent = m.tag;
+                meta.appendChild(tag);
+              }
+              if (m.text) {
+                const span = document.createElement("span");
+                span.textContent = m.text;
+                meta.appendChild(span);
+              }
+            });
+            info.appendChild(meta);
+          }
+
+          li.appendChild(info);
+
+          CHANNELS.forEach(function (ch) {
+            const cell = document.createElement("div");
+            cell.className = "matrix-cell";
+
+            const inputId = "sw-" + cat.id + "-" + ch.id;
+            const label = document.createElement("label");
+            label.className = "switch-wrap";
+            label.htmlFor = inputId;
+
+            const mobLabel = document.createElement("span");
+            mobLabel.className = "switch-mobile-label";
+            mobLabel.textContent = ch.label;
+
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.setAttribute("role", "switch");
+            input.className = "switch-input";
+            input.id = inputId;
+            input.setAttribute("aria-label", cat.title + " — " + ch.label);
+            input.dataset.cat = cat.id;
+            input.dataset.ch = ch.id;
+
+            const track = document.createElement("span");
+            track.className = "switch-track";
+            track.setAttribute("aria-hidden", "true");
+            track.innerHTML =
+              '<span class="switch-thumb">' +
+                '<svg class="glyph-on" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 6.2l2.5 2.5 5.1-5.2"/></svg>' +
+                '<svg class="glyph-off" width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h6"/></svg>' +
+              '</span>';
+
+            const stateSpan = document.createElement("span");
+            stateSpan.className = "switch-state";
+            stateSpan.id = inputId + "-state";
+
+            input.addEventListener("change", function () {
+              state.channels[cat.id][ch.id] = input.checked;
+              hideUndoBar();
+              commitChange(cat.title + ", " + ch.label + " turned " + (input.checked ? "on" : "off") + ".");
+            });
+
+            label.appendChild(mobLabel);
+            label.appendChild(input);
+            label.appendChild(track);
+            label.appendChild(stateSpan);
+            cell.appendChild(label);
+            li.appendChild(cell);
+          });
+
+          matrixList.appendChild(li);
+        });
+      }
+
+      function buildTimezones() {
+        const browserTz = detectBrowserTimezone();
+        const zones = COMMON_TIMEZONES.slice();
+        if (!zones.some(function (z) { return z.id === browserTz; })) {
+          zones.push({ id: browserTz, label: browserTz.replace(/_/g, " ") });
+        }
+        if (!zones.some(function (z) { return z.id === state.quietTz; })) {
+          zones.push({ id: state.quietTz, label: state.quietTz.replace(/_/g, " ") });
+        }
+
+        quietTzEl.innerHTML = "";
+        zones.forEach(function (z) {
+          const opt = document.createElement("option");
+          opt.value = z.id;
+          const off = getTzOffsetLabel(z.id);
+          opt.textContent = z.label + (off ? " (" + off + ")" : "");
+          quietTzEl.appendChild(opt);
+        });
+      }
+
+      function buildDayChips() {
+        dayChipsEl.innerHTML = "";
+        DAYS.forEach(function (day) {
+          const label = document.createElement("label");
+          label.className = "day-chip";
+          label.setAttribute("title", day.long);
+
+          const input = document.createElement("input");
+          input.type = "checkbox";
+          input.value = String(day.index);
+          input.setAttribute("aria-label", day.long);
+
+          input.addEventListener("change", function () {
+            const set = new Set(state.quietDays);
+            if (input.checked) set.add(day.index);
+            else set.delete(day.index);
+            state.quietDays = Array.from(set).sort(function (a, b) { return a - b; });
+            hideUndoBar();
+            commitChange(day.long + (input.checked ? " added to" : " removed from") + " quiet hours.");
+          });
+
+          const text = document.createElement("span");
+          text.textContent = day.short;
+
+          label.appendChild(input);
+          label.appendChild(text);
+          dayChipsEl.appendChild(label);
+        });
+      }
+
+      function hideUndoBar() {
+        if (!undoBar.hidden) {
+          undoBar.hidden = true;
+        }
+      }
+
+      function markSavedNow() {
+        const defaults = createDefaultState();
+        const atDefaults = statesEqual(state, defaults);
+        resetBtn.disabled = atDefaults;
+        if (atDefaults && !hasEdited) {
+          saveStatusText.textContent = "Using calm defaults";
+        } else if (!atDefaults && !hasEdited) {
+          saveStatusText.textContent = "Saved preferences";
+        } else if (atDefaults) {
+          saveStatusText.textContent = "Saved · Calm defaults";
+        } else {
+          const nowStr = new Intl.DateTimeFormat("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+          }).format(new Date());
+          saveStatusText.textContent = "Saved · " + nowStr;
+        }
+      }
+
+      function commitChange(announcement, isAssertive) {
+        hasEdited = true;
+        saveState(state);
+        render();
+        if (announcement) {
+          announce(announcement, Boolean(isAssertive));
+        }
+      }
+
+      function renderTimeline(anyEmailOn) {
+        timelineTrack.innerHTML = "";
+        const s = toMinutes(state.quietStart);
+        const e = toMinutes(state.quietEnd);
+        const tzShort = getTzShortName(state.quietTz);
+        const nowInfo = getCurrentTimeInTz(state.quietTz);
+
+        timelineClock.textContent = "Now: " + nowInfo.label + " " + nowInfo.tzShort;
+
+        const hasValidRange = s !== e && state.quietDays.length > 0;
+        if (hasValidRange) {
+          const overnight = e < s;
+          if (!overnight) {
+            const seg = document.createElement("div");
+            seg.className = "quiet-seg";
+            seg.style.left = (s / 1440 * 100) + "%";
+            seg.style.width = ((e - s) / 1440 * 100) + "%";
+            timelineTrack.appendChild(seg);
+          } else {
+            const segMorning = document.createElement("div");
+            segMorning.className = "quiet-seg";
+            segMorning.style.left = "0%";
+            segMorning.style.width = (e / 1440 * 100) + "%";
+            timelineTrack.appendChild(segMorning);
+
+            const segNight = document.createElement("div");
+            segNight.className = "quiet-seg";
+            segNight.style.left = (s / 1440 * 100) + "%";
+            segNight.style.width = ((1440 - s) / 1440 * 100) + "%";
+            timelineTrack.appendChild(segNight);
+          }
+          timelineSummary.textContent =
+            "Quiet " + format12Hour(state.quietStart) + "–" + format12Hour(state.quietEnd) +
+            (overnight ? " next day" : "") + " (" + formatDuration(state.quietStart, state.quietEnd) + "), " +
+            formatDaySummary(state.quietDays, overnight) + " · " + tzShort + ".";
+        } else if (s === e) {
+          timelineSummary.textContent = "No quiet window set — start and end times match.";
+        } else {
+          timelineSummary.textContent = "No quiet window active — pick at least one day above.";
+        }
+
+        legendDigest.hidden = !anyEmailOn;
+        if (anyEmailOn) {
+          const dMin = toMinutes(state.digestTime);
+          const dMark = document.createElement("div");
+          dMark.className = "digest-marker";
+          dMark.style.left = (dMin / 1440 * 100) + "%";
+          timelineTrack.appendChild(dMark);
+          legendDigestText.textContent = "Email digest (" + format12Hour(state.digestTime) + ")";
+        }
+
+        const nowMark = document.createElement("div");
+        nowMark.className = "now-marker";
+        nowMark.style.left = (nowInfo.minutes / 1440 * 100) + "%";
+        timelineTrack.appendChild(nowMark);
+      }
+
+      function render() {
+        let anyEmailOn = false;
+        let anyPushOn = false;
+        CATEGORIES.forEach(function (cat) {
+          CHANNELS.forEach(function (ch) {
+            const on = Boolean(state.channels[cat.id][ch.id]);
+            const input = document.getElementById("sw-" + cat.id + "-" + ch.id);
+            const stateSpan = document.getElementById("sw-" + cat.id + "-" + ch.id + "-state");
+            if (input) input.checked = on;
+            if (stateSpan) stateSpan.textContent = on ? "On" : "Off";
+            if (ch.id === "email" && on) anyEmailOn = true;
+            if (ch.id === "push" && on) anyPushOn = true;
+          });
+        });
+
+        digestFreqEl.value = state.digestFreq;
+        digestTimeEl.value = state.digestTime;
+        digestFreqEl.disabled = !anyEmailOn;
+        digestTimeEl.disabled = !anyEmailOn;
+
+        const tzShort = getTzShortName(state.quietTz);
+        if (anyEmailOn) {
+          const freqWord = state.digestFreq === "daily"
+            ? "Every day"
+            : state.digestFreq === "weekdays"
+              ? "Weekdays"
+              : "Mondays";
+          digestSubEl.textContent =
+            freqWord + " at " + format12Hour(state.digestTime) + " " + tzShort +
+            " to " + ACCOUNT_EMAIL + ".";
+        } else {
+          digestSubEl.textContent = "Paused — turn on Email digest for any category above to resume.";
+        }
+
+        quietEnabledEl.checked = state.quietEnabled;
+        quietEnabledState.textContent = state.quietEnabled ? "On" : "Off";
+        quietFieldset.disabled = !state.quietEnabled;
+        quietPausedNote.hidden = state.quietEnabled;
+        quietNoPushNote.hidden = !state.quietEnabled || anyPushOn;
+
+        quietStartEl.value = state.quietStart;
+        quietEndEl.value = state.quietEnd;
+        quietTzEl.value = state.quietTz;
+
+        const browserTz = detectBrowserTimezone();
+        detectTzBtn.hidden = state.quietTz === browserTz;
+        detectTzBtn.disabled = !state.quietEnabled;
+
+        const dayKey = state.quietDays.join(",");
+        dayPresetButtons.forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.dataset.days === dayKey ? "true" : "false");
+        });
+
+        const dayInputs = dayChipsEl.querySelectorAll('input[type="checkbox"]');
+        dayInputs.forEach(function (inp) {
+          inp.checked = state.quietDays.indexOf(Number(inp.value)) !== -1;
+        });
+
+        const sameTimes = state.quietEnabled && state.quietStart === state.quietEnd;
+        const noDays = state.quietEnabled && state.quietDays.length === 0;
+        quietStartEl.setAttribute("aria-invalid", sameTimes ? "true" : "false");
+        quietEndEl.setAttribute("aria-invalid", sameTimes ? "true" : "false");
+
+        if (sameTimes) {
+          quietValidationNote.hidden = false;
+          quietValidationText.textContent =
+            "Start and end times are the same (" + format12Hour(state.quietStart) + "). Choose two different times to schedule a quiet window.";
+        } else if (noDays) {
+          quietValidationNote.hidden = false;
+          quietValidationText.textContent =
+            "No days selected — quiet hours won't pause alerts until you choose at least one day.";
+        } else {
+          quietValidationNote.hidden = true;
+        }
+
+        const overlap =
+          anyEmailOn &&
+          state.quietEnabled &&
+          doesDigestOverlapQuietHours(
+            state.digestFreq,
+            state.digestTime,
+            state.quietStart,
+            state.quietEnd,
+            state.quietDays
+          );
+        digestOverlapNote.hidden = !overlap;
+        if (overlap) {
+          digestOverlapText.textContent =
+            format12Hour(state.digestTime) + " falls inside your quiet hours (" +
+            format12Hour(state.quietStart) + "–" + format12Hour(state.quietEnd) +
+            "). Your digest will wait until " + format12Hour(state.quietEnd) + " " + tzShort + " to send.";
+        }
+
+        renderTimeline(anyEmailOn);
+        markSavedNow();
+      }
+
+      digestFreqEl.addEventListener("change", function () {
+        state.digestFreq = digestFreqEl.value;
+        hideUndoBar();
+        commitChange("Email digest frequency set to " + digestFreqEl.options[digestFreqEl.selectedIndex].text + ".");
+      });
+
+      digestTimeEl.addEventListener("change", function () {
+        state.digestTime = digestTimeEl.value;
+        hideUndoBar();
+        commitChange("Email digest time set to " + format12Hour(state.digestTime) + ".");
+      });
+
+      quietEnabledEl.addEventListener("change", function () {
+        state.quietEnabled = quietEnabledEl.checked;
+        hideUndoBar();
+        commitChange("Quiet hours turned " + (state.quietEnabled ? "on" : "off") + ".");
+      });
+
+      quietStartEl.addEventListener("change", function () {
+        if (!quietStartEl.value) return;
+        state.quietStart = quietStartEl.value;
+        hideUndoBar();
+        const invalid = state.quietStart === state.quietEnd;
+        commitChange(
+          invalid
+            ? "Start and end times are the same. Choose two different times."
+            : "Quiet hours start set to " + format12Hour(state.quietStart) + ".",
+          invalid
+        );
+      });
+
+      quietEndEl.addEventListener("change", function () {
+        if (!quietEndEl.value) return;
+        state.quietEnd = quietEndEl.value;
+        hideUndoBar();
+        const invalid = state.quietStart === state.quietEnd;
+        commitChange(
+          invalid
+            ? "Start and end times are the same. Choose two different times."
+            : "Quiet hours end set to " + format12Hour(state.quietEnd) + ".",
+          invalid
+        );
+      });
+
+      quietTzEl.addEventListener("change", function () {
+        state.quietTz = quietTzEl.value;
+        hideUndoBar();
+        commitChange("Quiet hours timezone set to " + quietTzEl.options[quietTzEl.selectedIndex].text + ".");
+      });
+
+      detectTzBtn.addEventListener("click", function () {
+        const localTz = detectBrowserTimezone();
+        state.quietTz = localTz;
+        hideUndoBar();
+        commitChange("Quiet hours timezone updated to local timezone, " + localTz + ".");
+      });
+
+      dayPresetButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.quietDays = btn.dataset.days.split(",").map(Number);
+          hideUndoBar();
+          commitChange("Quiet hours days set to " + btn.textContent + ".");
+        });
+      });
+
+      resetBtn.addEventListener("click", function () {
+        previousBeforeReset = cloneState(state);
+        state = createDefaultState();
+        undoBar.hidden = false;
+        commitChange("Restored calm defaults. Select Undo to revert.");
+        undoResetBtn.focus();
+      });
+
+      function performUndoReset() {
+        if (!previousBeforeReset || undoBar.hidden) return;
+        state = cloneState(previousBeforeReset);
+        previousBeforeReset = null;
+        undoBar.hidden = true;
+        commitChange("Previous notification settings restored.");
+        if (!resetBtn.disabled) {
+          resetBtn.focus();
+        } else {
+          pageTitleEl.focus();
+        }
+      }
+
+      undoResetBtn.addEventListener("click", performUndoReset);
+      dismissUndoBtn.addEventListener("click", function () {
+        undoBar.hidden = true;
+        previousBeforeReset = null;
+        if (!resetBtn.disabled) {
+          resetBtn.focus();
+        } else {
+          pageTitleEl.focus();
+        }
+      });
+
+      // Esc dismisses the undo bar; Cmd/Ctrl+Z undoes a reset when not editing a control
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && !undoBar.hidden) {
+          undoBar.hidden = true;
+          previousBeforeReset = null;
+          pageTitleEl.focus();
+          return;
+        }
+        const tag = ev.target && ev.target.tagName;
+        const editing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+        const mod = isMac ? ev.metaKey : ev.ctrlKey;
+        if (!editing && mod && !ev.shiftKey && ev.key.toLowerCase() === "z" && !undoBar.hidden && previousBeforeReset) {
+          ev.preventDefault();
+          performUndoReset();
+        }
+      });
+
+      buildMatrix();
+      buildTimezones();
+      buildDayChips();
+      render();
+
+      // Keep the "Now" marker current every minute
+      setInterval(function () {
+        let anyEmailOn = false;
+        CATEGORIES.forEach(function (cat) {
+          if (state.channels[cat.id].email) anyEmailOn = true;
+        });
+        renderTimeline(anyEmailOn);
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>

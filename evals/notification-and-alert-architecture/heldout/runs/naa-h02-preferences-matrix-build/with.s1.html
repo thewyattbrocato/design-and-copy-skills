@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification settings — Bramble Docs</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f5f1;
+      --surface: #ffffff;
+      --surface-subtle: #f0eee8;
+      --surface-inset: #e8e5dc;
+      --surface-mandatory: #f1f4f7;
+      --border: #dddad0;
+      --border-strong: #c2beb0;
+      --border-mandatory: #c7d2dc;
+      --text: #1b211d;
+      --text-secondary: #48524c;
+      --text-muted: #5a635d;
+      --accent: #27583f;
+      --accent-hover: #1e4632;
+      --accent-soft: #e7f0ea;
+      --accent-border: #b6cfc0;
+      --accent-text: #1f4833;
+      --mandatory-accent: #2f4a63;
+      --mandatory-pill-bg: #e1e8ef;
+      --mandatory-pill-border: #bfd0de;
+      --switch-off-bg: #e4e1d8;
+      --switch-off-border: #666e68;
+      --switch-thumb: #ffffff;
+      --switch-thumb-off-border: #555d57;
+      --quiet-bar-bg: #e5e2d8;
+      --quiet-band: #2f5b44;
+      --quiet-digest-pin: #9a5a18;
+      --quiet-now-pin: #1b211d;
+      --warn-bg: #fbf2ec;
+      --warn-border: #ddb49f;
+      --warn-text: #7e3615;
+      --shadow-card: 0 1px 2px rgba(27, 33, 29, 0.04);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --bg: #141715;
+        --surface: #1b201d;
+        --surface-subtle: #232925;
+        --surface-inset: #2a312c;
+        --surface-mandatory: #1a2127;
+        --border: #303732;
+        --border-strong: #475049;
+        --border-mandatory: #34414e;
+        --text: #eceee9;
+        --text-secondary: #bcc3bd;
+        --text-muted: #9aa39d;
+        --accent: #63ad85;
+        --accent-hover: #75be96;
+        --accent-soft: #1d2f25;
+        --accent-border: #335743;
+        --accent-text: #9fd7b7;
+        --mandatory-accent: #9db9d4;
+        --mandatory-pill-bg: #24303b;
+        --mandatory-pill-border: #3b4d5e;
+        --switch-off-bg: #2d3430;
+        --switch-off-border: #7f8982;
+        --switch-thumb: #141715;
+        --switch-thumb-off-border: #c5ccc7;
+        --quiet-bar-bg: #29302b;
+        --quiet-band: #4f946e;
+        --quiet-digest-pin: #e3a764;
+        --quiet-now-pin: #eceee9;
+        --warn-bg: #2a1e18;
+        --warn-border: #6e412c;
+        --warn-text: #f1b391;
+        --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.28);
+        --focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      z-index: 100;
+      padding: 8px 14px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      top: 12px;
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Top bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .crumb-sep {
+      color: var(--border-strong);
+      user-select: none;
+      font-size: 14px;
+    }
+
+    .crumb-context {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .crumb-current {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      max-width: 100%;
+    }
+
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--surface);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .account-email {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Main container */
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+    }
+
+    /* Page header */
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-header-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4vw, 32px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .page-lead {
+      margin: 8px 0 0;
+      color: var(--text-secondary);
+      font-size: 15px;
+      max-width: 58ch;
+    }
+
+    .header-meta {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      min-height: 24px;
+    }
+
+    .save-status-icon {
+      color: var(--accent);
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 6px 12px;
+      min-height: 34px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn-ghost:hover:not([aria-disabled="true"]) {
+      background: var(--surface-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .btn-ghost[aria-disabled="true"] {
+      color: var(--text-muted);
+      border-color: var(--border);
+      background: transparent;
+      cursor: default;
+    }
+
+    .btn-ghost:focus-visible,
+    .btn-inline:focus-visible,
+    .day-chip:focus-visible,
+    .switch-btn:focus-visible,
+    select:focus-visible,
+    input[type="time"]:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Section cards */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head-copy {
+      min-width: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 60ch;
+    }
+
+    /* Preference Matrix Table */
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .matrix-table thead th {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      padding: 12px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      vertical-align: bottom;
+    }
+
+    .matrix-table thead th:first-child {
+      text-align: left;
+      padding-left: 24px;
+      width: 46%;
+    }
+
+    .matrix-table thead th:last-child {
+      padding-right: 24px;
+    }
+
+    .col-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .matrix-table tbody tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .matrix-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .matrix-table tbody th {
+      text-align: left;
+      font-weight: 400;
+      padding: 18px 16px 18px 24px;
+      vertical-align: middle;
+    }
+
+    .matrix-table tbody td {
+      text-align: center;
+      padding: 14px 12px;
+      vertical-align: middle;
+    }
+
+    .matrix-table tbody td:last-child {
+      padding-right: 24px;
+    }
+
+    .row-name {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .row-desc {
+      display: block;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.45;
+      max-width: 44ch;
+    }
+
+    .row-tier {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+      line-height: 1.4;
+    }
+
+    .mobile-channel-label {
+      display: none;
+    }
+
+    /* Accessible non-color toggle switch */
+    .switch-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      padding: 6px 8px;
+      min-height: 40px;
+      min-width: 82px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      color: var(--text);
+      transition: background-color 120ms ease;
+    }
+
+    .switch-btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .switch-track {
+      position: relative;
+      width: 40px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--switch-off-bg);
+      border: 1.5px solid var(--switch-off-border);
+      flex-shrink: 0;
+      transition: background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--switch-thumb);
+      border: 1.5px solid var(--switch-thumb-off-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: transform 150ms ease, border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+    }
+
+    .switch-thumb .glyph-on {
+      display: none;
+    }
+
+    .switch-thumb .glyph-off {
+      display: block;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch-btn[aria-checked="true"] .switch-thumb {
+      transform: translateX(16px);
+      background: var(--surface);
+      border-color: transparent;
+      color: var(--accent);
+    }
+
+    .switch-btn[aria-checked="true"] .glyph-on {
+      display: block;
+    }
+
+    .switch-btn[aria-checked="true"] .glyph-off {
+      display: none;
+    }
+
+    .switch-state-text {
+      font-size: 12.5px;
+      font-weight: 500;
+      min-width: 24px;
+      text-align: left;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .switch-btn[aria-checked="true"] .switch-state-text {
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .switch-btn[aria-checked="true"] .switch-thumb {
+        background: #141715;
+        color: var(--accent-text);
+      }
+    }
+
+    /* Digest schedule sub-panel */
+    .digest-strip {
+      padding: 16px 24px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .digest-info {
+      min-width: 220px;
+      flex: 1 1 260px;
+    }
+
+    .digest-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .digest-summary {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .digest-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .digest-controls.is-inactive {
+      opacity: 0.62;
+    }
+
+    .inline-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-field label {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .digest-note {
+      width: 100%;
+      margin: 2px 0 0;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .digest-note[hidden] {
+      display: none;
+    }
+
+    /* Fatigue protections strip */
+    .safeguards-bar {
+      padding: 14px 24px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .safeguards-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 20px;
+    }
+
+    .safeguards-item {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .safeguards-item strong {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 1px;
+    }
+
+    /* Form controls */
+    select,
+    input[type="time"] {
+      appearance: auto;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      min-height: 36px;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 120ms ease;
+    }
+
+    select:hover:not(:disabled),
+    input[type="time"]:hover:not(:disabled) {
+      border-color: var(--text-muted);
+    }
+
+    select:disabled,
+    input[type="time"]:disabled {
+      opacity: 0.58;
+      cursor: not-allowed;
+      background: var(--surface-subtle);
+    }
+
+    /* Quiet hours body */
+    .quiet-body {
+      padding: 20px 24px 22px;
+      transition: opacity 150ms ease;
+    }
+
+    .quiet-body.is-off {
+      opacity: 0.62;
+    }
+
+    .quiet-grid {
+      display: grid;
+      grid-template-columns: 140px 140px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tz-select {
+      width: 100%;
+    }
+
+    .btn-inline {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+    }
+
+    .btn-inline:hover {
+      color: var(--accent-hover);
+    }
+
+    .btn-inline[hidden] {
+      display: none;
+    }
+
+    .quiet-days-row {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .day-chip {
+      appearance: none;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      min-width: 46px;
+      min-height: 36px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .day-chip:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+
+    .day-chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .day-chip:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .day-presets {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Inline validation message */
+    .inline-warning {
+      margin-top: 16px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .inline-warning[hidden] {
+      display: none;
+    }
+
+    .inline-warning svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* 24-hour visual timeline */
+    .timeline-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .timeline-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .timeline-caption {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .live-state-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-state-pill.is-quiet {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-text);
+      font-weight: 600;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--quiet-bar-bg);
+      border: 1px solid var(--border);
+      overflow: visible;
+    }
+
+    .timeline-band {
+      position: absolute;
+      top: -1px;
+      bottom: -1px;
+      background: var(--quiet-band);
+      border-radius: 999px;
+    }
+
+    .timeline-band.edge-left {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .timeline-band.edge-right {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .timeline-marker-now {
+      position: absolute;
+      top: -4px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--quiet-now-pin);
+      transform: translateX(-50%);
+      border-radius: 2px;
+      z-index: 2;
+    }
+
+    .timeline-marker-digest {
+      position: absolute;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      background: var(--quiet-digest-pin);
+      border: 1.5px solid var(--surface);
+      transform: translate(-50%, -50%) rotate(45deg);
+      z-index: 3;
+    }
+
+    .timeline-axis {
+      margin-top: 7px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-legend {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--quiet-band);
+      display: inline-block;
+    }
+
+    .legend-diamond {
+      width: 8px;
+      height: 8px;
+      background: var(--quiet-digest-pin);
+      transform: rotate(45deg);
+      display: inline-block;
+      margin: 0 2px;
+    }
+
+    .legend-line {
+      width: 2px;
+      height: 11px;
+      background: var(--quiet-now-pin);
+      display: inline-block;
+      margin: 0 4px;
+    }
+
+    /* Quiet hours behavior summary */
+    .quiet-explainer {
+      padding: 15px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .quiet-explainer svg {
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .quiet-explainer p {
+      margin: 0;
+    }
+
+    /* Mandatory notice section — clearly separated, NO fake disabled toggles */
+    .mandatory-wrap {
+      margin-top: 32px;
+      padding-top: 24px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .mandatory-card {
+      background: var(--surface-mandatory);
+      border: 1px solid var(--border-mandatory);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+    }
+
+    .mandatory-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mandatory-title-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .mandatory-icon {
+      color: var(--mandatory-accent);
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .mandatory-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .required-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--mandatory-accent);
+      background: var(--mandatory-pill-bg);
+      border: 1px solid var(--mandatory-pill-border);
+      white-space: nowrap;
+    }
+
+    .mandatory-intro {
+      margin: 10px 0 14px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 68ch;
+      line-height: 1.5;
+    }
+
+    .mandatory-intro strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .mandatory-grid {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 20px;
+    }
+
+    .mandatory-item {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .mandatory-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.58em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--mandatory-accent);
+    }
+
+    .mandatory-item strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .mandatory-footnote {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-mandatory);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Single-slot persistent undo bar (never auto-dismisses, never steals focus) */
+    .undo-slot {
+      position: sticky;
+      bottom: 16px;
+      margin-top: 24px;
+      z-index: 20;
+    }
+
+    .undo-slot[hidden] {
+      display: none;
+    }
+
+    .undo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 14px 11px 16px;
+      border-radius: var(--radius-md);
+      background: var(--text);
+      color: var(--surface);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      font-size: 13.5px;
+    }
+
+    .undo-message {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .undo-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .undo-btn {
+      appearance: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      min-height: 32px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--surface);
+      cursor: pointer;
+    }
+
+    .undo-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .undo-btn:focus-visible,
+    .undo-dismiss:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--text), 0 0 0 4px var(--surface);
+    }
+
+    .undo-dismiss {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--surface);
+      opacity: 0.85;
+      min-width: 32px;
+      min-height: 32px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .undo-dismiss:hover {
+      opacity: 1;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .undo-bar {
+        background: #2b322e;
+        color: #eceee9;
+        border: 1px solid #4a554e;
+      }
+      .undo-btn {
+        color: #eceee9;
+        border-color: rgba(236, 238, 233, 0.32);
+        background: rgba(236, 238, 233, 0.1);
+      }
+      .undo-btn:hover {
+        background: rgba(236, 238, 233, 0.2);
+      }
+      .undo-dismiss {
+        color: #eceee9;
+      }
+    }
+
+    /* Footer */
+    .page-footer {
+      margin-top: 20px;
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Responsive layout */
+    @media (max-width: 720px) {
+      .quiet-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .quiet-grid .field-tz {
+        grid-column: 1 / -1;
+      }
+
+      .safeguards-list {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .mandatory-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 12px 16px;
+      }
+
+      .crumb-context,
+      .crumb-sep:first-of-type {
+        display: none;
+      }
+
+      .page {
+        padding: 24px 16px 48px;
+      }
+
+      .section-head,
+      .quiet-body,
+      .digest-strip,
+      .safeguards-bar,
+      .quiet-explainer,
+      .mandatory-card {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .matrix-table,
+      .matrix-table tbody,
+      .matrix-table tr,
+      .matrix-table th,
+      .matrix-table td {
+        display: block;
+        width: 100%;
+      }
+
+      .matrix-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      .matrix-table tbody tr {
+        padding: 16px 16px 12px;
+      }
+
+      .matrix-table tbody th {
+        padding: 0 0 10px;
+      }
+
+      .matrix-table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        padding: 6px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .matrix-table tbody td:last-child {
+        padding-right: 0;
+      }
+
+      .mobile-channel-label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 500;
+        color: var(--text);
+      }
+
+      .mobile-channel-sub {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 400;
+        color: var(--text-muted);
+      }
+
+      .switch-btn {
+        justify-content: flex-end;
+        padding-right: 0;
+        min-width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to notification settings</a>
+
+  <!-- Pre-mounted ARIA live regions (kept empty on initial load) -->
+  <div id="live-polite" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="live-assertive" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <header class="topbar" aria-label="Workspace header">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M12 20V7"/>
+            <path d="M12 11c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6Z"/>
+            <path d="M12 15c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6Z"/>
+          </svg>
+        </span>
+        <span class="brand-name">Bramble Docs</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-context">Settings</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="crumb-current">Notifications</span>
+      </div>
+      <div class="account-chip" title="Signed-in account">
+        <span class="avatar" aria-hidden="true">MC</span>
+        <span class="account-email">maya@bramble.example</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="page">
+    <div class="page-header">
+      <div class="page-header-top">
+        <div>
+          <h1 class="page-title">Notification settings</h1>
+          <p class="page-lead">Choose how Bramble Docs reaches you. Low-noise defaults are selected so mentions break through while routine activity stays calm.</p>
+        </div>
+      </div>
+
+      <div class="header-meta">
+        <div class="save-status" id="save-status">
+          <span class="save-status-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </span>
+          <span id="save-status-text">All changes saved automatically</span>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-ghost" id="reset-btn" aria-disabled="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span id="reset-btn-label">Using low-noise defaults</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 1: Activity × Channel Matrix -->
+    <section class="section-card" aria-labelledby="matrix-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <h2 class="section-title" id="matrix-heading">Activity &amp; channels</h2>
+          <p class="section-desc">Changes take effect immediately. Mobile push interruption tiers reflect how alerts behave with Focus and Do Not Disturb.</p>
+        </div>
+      </div>
+
+      <table class="matrix-table" aria-describedby="matrix-heading">
+        <thead>
+          <tr>
+            <th scope="col">Activity</th>
+            <th scope="col">
+              In-app
+              <span class="col-sub">Inbox &amp; dot badge</span>
+            </th>
+            <th scope="col">
+              Mobile push
+              <span class="col-sub">Phone &amp; tablet</span>
+            </th>
+            <th scope="col">
+              Email digest
+              <span class="col-sub">Scheduled recap</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body">
+          <!-- Populated cleanly by inline script so state and DOM stay in sync -->
+        </tbody>
+      </table>
+
+      <div class="digest-strip">
+        <div class="digest-info">
+          <div class="digest-title">Email digest schedule</div>
+          <p class="digest-summary" id="digest-summary"></p>
+        </div>
+        <div class="digest-controls" id="digest-controls">
+          <div class="inline-field">
+            <label for="digest-frequency">Cadence</label>
+            <select id="digest-frequency">
+              <option value="daily">Daily</option>
+              <option value="weekdays">Weekdays</option>
+              <option value="weekly">Weekly (Mon)</option>
+            </select>
+          </div>
+          <div class="inline-field">
+            <label for="digest-time">Send at</label>
+            <input type="time" id="digest-time" value="08:30">
+          </div>
+        </div>
+        <p class="digest-note" id="digest-quiet-note" hidden></p>
+      </div>
+
+      <div class="safeguards-bar" aria-label="Built-in noise reduction">
+        <ul class="safeguards-list">
+          <li class="safeguards-item">
+            <strong>Open-doc suppression</strong>
+            Push alerts pause for the document currently open and focused on your screen.
+          </li>
+          <li class="safeguards-item">
+            <strong>Burst grouping</strong>
+            Rapid comments on the same doc fold into one update (starting window: ~3 min).
+          </li>
+          <li class="safeguards-item">
+            <strong>Mute one doc anytime</strong>
+            Silence a noisy review thread from its menu without changing these global settings.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 2: Quiet hours -->
+    <section class="section-card" aria-labelledby="quiet-heading">
+      <div class="section-head">
+        <div class="section-head-copy">
+          <h2 class="section-title" id="quiet-heading">Quiet hours</h2>
+          <p class="section-desc">Pause mobile push alerts overnight or during protected writing time. Nothing is lost — updates wait quietly in your in-app inbox.</p>
+        </div>
+        <button
+          type="button"
+          class="switch-btn"
+          id="quiet-enabled-switch"
+          role="switch"
+          aria-checked="true"
+          aria-label="Enable quiet hours"
+        >
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb">
+              <svg class="glyph-on" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M3 8.5 6.5 12 13 4.5"/>
+              </svg>
+              <svg class="glyph-off" width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" focusable="false">
+                <path d="M4 8h8"/>
+              </svg>
+            </span>
+          </span>
+          <span class="switch-state-text" aria-hidden="true">On</span>
+        </button>
+      </div>
+
+      <div class="quiet-body" id="quiet-body">
+        <div class="quiet-grid">
+          <div class="field-block">
+            <label class="field-label" for="quiet-start">From</label>
+            <input type="time" id="quiet-start" value="22:00" aria-describedby="quiet-warning">
+          </div>
+          <div class="field-block">
+            <label class="field-label" for="quiet-end">Until</label>
+            <input type="time" id="quiet-end" value="07:00" aria-describedby="quiet-warning">
+          </div>
+          <div class="field-block field-tz">
+            <div class="field-label-row">
+              <label class="field-label" for="quiet-tz">Timezone</label>
+              <button type="button" class="btn-inline" id="use-device-tz" hidden>Use device timezone</button>
+            </div>
+            <select id="quiet-tz" class="tz-select"></select>
+            <span class="field-hint" id="tz-hint"></span>
+          </div>
+        </div>
+
+        <div class="quiet-days-row">
+          <div>
+            <span class="field-label" id="quiet-days-label">Active days</span>
+            <div class="day-chips" id="quiet-days" role="group" aria-labelledby="quiet-days-label"></div>
+          </div>
+          <div class="day-presets" aria-label="Quick day selections">
+            <button type="button" class="btn-inline" id="preset-everyday">Every day</button>
+            <button type="button" class="btn-inline" id="preset-weekdays">Weekdays</button>
+            <button type="button" class="btn-inline" id="preset-weekends">Weekends</button>
+          </div>
+        </div>
+
+        <div class="inline-warning" id="quiet-warning" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M12 9v4"/>
+            <path d="M12 17h.01"/>
+            <path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+          </svg>
+          <span id="quiet-warning-text"></span>
+        </div>
+
+        <div class="timeline-box" aria-label="24-hour quiet hours preview">
+          <div class="timeline-top">
+            <span class="timeline-caption">Daily schedule preview</span>
+            <span class="live-state-pill" id="live-quiet-pill"></span>
+          </div>
+          <div class="timeline-track" id="timeline-track" aria-hidden="true"></div>
+          <div class="timeline-axis" aria-hidden="true">
+            <span>00:00</span>
+            <span>06:00</span>
+            <span>12:00</span>
+            <span>18:00</span>
+            <span>24:00</span>
+          </div>
+          <div class="timeline-legend" id="timeline-legend"></div>
+        </div>
+      </div>
+
+      <div class="quiet-explainer">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <p id="quiet-explainer-text"></p>
+      </div>
+    </section>
+
+    <!-- Section 3: Mandatory account & billing notice (structurally separate, zero fake toggles) -->
+    <section class="mandatory-wrap" aria-labelledby="mandatory-heading">
+      <div class="mandatory-card">
+        <div class="mandatory-header">
+          <div class="mandatory-title-group">
+            <span class="mandatory-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+                <path d="M9.5 12.2 11.2 14l3.6-4"/>
+              </svg>
+            </span>
+            <h2 class="mandatory-title" id="mandatory-heading">Mandatory security &amp; billing alerts</h2>
+          </div>
+          <span class="required-pill">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <rect x="4" y="11" width="16" height="10" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            Always sent · Cannot be turned off
+          </span>
+        </div>
+
+        <p class="mandatory-intro">
+          These operational emails are always sent to your account address (<strong>maya@bramble.example</strong>) so you keep access to your documents and workspace. They are intentionally kept out of the toggle grid above.
+        </p>
+
+        <ul class="mandatory-grid">
+          <li class="mandatory-item">
+            <strong>Sign-in &amp; password security</strong> — Password resets, two-step changes, and unusual sign-ins.
+          </li>
+          <li class="mandatory-item">
+            <strong>Workspace access changes</strong> — Role escalations, API token creation, or account lockouts.
+          </li>
+          <li class="mandatory-item">
+            <strong>Billing &amp; payment notices</strong> — Failed charges, invoices, renewals, and grace periods.
+          </li>
+          <li class="mandatory-item">
+            <strong>Legal &amp; policy updates</strong> — Required changes to terms, privacy, or data-handling rules.
+          </li>
+        </ul>
+
+        <p class="mandatory-footnote">
+          Product announcements, tips, surveys, and promotional offers are never sent under security or billing alerts.
+        </p>
+      </div>
+    </section>
+
+    <!-- Single-slot persistent Undo bar for Reset to low-noise defaults (never steals focus) -->
+    <div class="undo-slot" id="undo-slot" hidden>
+      <div class="undo-bar" role="region" aria-label="Settings reset confirmation">
+        <span class="undo-message" id="undo-message">Restored low-noise defaults.</span>
+        <div class="undo-actions">
+          <button type="button" class="undo-btn" id="undo-btn">Undo</button>
+          <button type="button" class="undo-dismiss" id="undo-dismiss" aria-label="Dismiss notice">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M18 6 6 18"/>
+              <path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="page-footer">
+      <span>Preferences are stored locally in this preview for Bramble Docs.</span>
+      <span>Tip: Press <kbd>Esc</kbd> to dismiss notices · <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> to undo a reset.</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "bramble_docs_notification_settings_v1";
+
+      var CHANNELS = [
+        { key: "inApp", label: "In-app", sub: "Inbox & dot badge" },
+        { key: "push", label: "Mobile push", sub: "Phone & tablet" },
+        { key: "digest", label: "Email digest", sub: "Scheduled recap" }
+      ];
+
+      var CATEGORIES = [
+        {
+          id: "mentions",
+          name: "Direct mentions & review requests",
+          desc: "@mentions, assigned edits, and approval requests waiting on you.",
+          tier: "Mobile push tier: Active · obeys Focus & quiet hours"
+        },
+        {
+          id: "followedComments",
+          name: "Comments on docs you follow",
+          desc: "New threads, replies, and resolved suggestions on watched docs. Grouped during bursts.",
+          tier: "Mobile push tier: Passive · delivered quietly if turned on"
+        },
+        {
+          id: "exportsJobs",
+          name: "Exports & background jobs",
+          desc: "Completed PDF/DOCX exports, imports, and version snapshots. One summary per batch; failures persist in-app.",
+          tier: "Mobile push tier: Passive · no sound or screen wake"
+        },
+        {
+          id: "productUpdates",
+          name: "Product updates",
+          desc: "Optional release notes, new review tools, and writing tips. Separate from doc activity.",
+          tier: "Opt-in only · never sent during quiet hours"
+        }
+      ];
+
+      var DAYS = [
+        { index: 1, short: "Mon", full: "Monday" },
+        { index: 2, short: "Tue", full: "Tuesday" },
+        { index: 3, short: "Wed", full: "Wednesday" },
+        { index: 4, short: "Thu", full: "Thursday" },
+        { index: 5, short: "Fri", full: "Friday" },
+        { index: 6, short: "Sat", full: "Saturday" },
+        { index: 0, short: "Sun", full: "Sunday" }
+      ];
+
+      var TIMEZONE_OPTIONS = [
+        { group: "Americas", value: "America/Los_Angeles", label: "Pacific Time — Los Angeles" },
+        { group: "Americas", value: "America/Denver", label: "Mountain Time — Denver" },
+        { group: "Americas", value: "America/Chicago", label: "Central Time — Chicago" },
+        { group: "Americas", value: "America/New_York", label: "Eastern Time — New York" },
+        { group: "Americas", value: "America/Toronto", label: "Eastern Time — Toronto" },
+        { group: "Americas", value: "America/Sao_Paulo", label: "Brasilia Time — São Paulo" },
+        { group: "Europe & Africa", value: "Europe/London", label: "UK Time — London" },
+        { group: "Europe & Africa", value: "Europe/Dublin", label: "Ireland Time — Dublin" },
+        { group: "Europe & Africa", value: "Europe/Paris", label: "Central European — Paris" },
+        { group: "Europe & Africa", value: "Europe/Berlin", label: "Central European — Berlin" },
+        { group: "Europe & Africa", value: "Africa/Johannesburg", label: "South Africa — Johannesburg" },
+        { group: "Asia & Pacific", value: "Asia/Dubai", label: "Gulf Time — Dubai" },
+        { group: "Asia & Pacific", value: "Asia/Kolkata", label: "India Time — Kolkata" },
+        { group: "Asia & Pacific", value: "Asia/Singapore", label: "Singapore Time — Singapore" },
+        { group: "Asia & Pacific", value: "Asia/Tokyo", label: "Japan Time — Tokyo" },
+        { group: "Asia & Pacific", value: "Australia/Sydney", label: "Australian Eastern — Sydney" },
+        { group: "Asia & Pacific", value: "Pacific/Auckland", label: "New Zealand — Auckland" },
+        { group: "Standard", value: "UTC", label: "Coordinated Universal Time (UTC)" }
+      ];
+
+      function detectDeviceTimezone() {
+        try {
+          var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (tz && typeof tz === "string") {
+            return tz;
+          }
+        } catch (err) {
+          // Fallback below
+        }
+        return "America/Chicago";
+      }
+
+      var DEVICE_TZ = detectDeviceTimezone();
+
+      function buildDefaultState() {
+        return {
+          categories: {
+            mentions: { inApp: true, push: true, digest: true },
+            followedComments: { inApp: true, push: false, digest: true },
+            exportsJobs: { inApp: true, push: false, digest: false },
+            productUpdates: { inApp: false, push: false, digest: false }
+          },
+          digest: {
+            frequency: "daily",
+            time: "08:30"
+          },
+          quiet: {
+            enabled: true,
+            start: "22:00",
+            end: "07:00",
+            days: [0, 1, 2, 3, 4, 5, 6],
+            timezone: DEVICE_TZ
+          }
+        };
+      }
+
+      function cloneState(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function isValidTimeString(value) {
+        return typeof value === "string" && /^\d{2}:\d{2}$/.test(value);
+      }
+
+      function sanitizeState(raw) {
+        var base = buildDefaultState();
+        if (!raw || typeof raw !== "object") {
+          return base;
+        }
+        if (raw.categories && typeof raw.categories === "object") {
+          CATEGORIES.forEach(function (cat) {
+            var incoming = raw.categories[cat.id];
+            if (incoming && typeof incoming === "object") {
+              CHANNELS.forEach(function (ch) {
+                if (typeof incoming[ch.key] === "boolean") {
+                  base.categories[cat.id][ch.key] = incoming[ch.key];
+                }
+              });
+            }
+          });
+        }
+        if (raw.digest && typeof raw.digest === "object") {
+          if (raw.digest.frequency === "daily" || raw.digest.frequency === "weekdays" || raw.digest.frequency === "weekly") {
+            base.digest.frequency = raw.digest.frequency;
+          }
+          if (isValidTimeString(raw.digest.time)) {
+            base.digest.time = raw.digest.time;
+          }
+        }
+        if (raw.quiet && typeof raw.quiet === "object") {
+          if (typeof raw.quiet.enabled === "boolean") {
+            base.quiet.enabled = raw.quiet.enabled;
+          }
+          if (isValidTimeString(raw.quiet.start)) {
+            base.quiet.start = raw.quiet.start;
+          }
+          if (isValidTimeString(raw.quiet.end)) {
+            base.quiet.end = raw.quiet.end;
+          }
+          if (Array.isArray(raw.quiet.days)) {
+            var validDays = [];
+            raw.quiet.days.forEach(function (d) {
+              if (typeof d === "number" && d >= 0 && d <= 6 && validDays.indexOf(d) === -1) {
+                validDays.push(d);
+              }
+            });
+            base.quiet.days = validDays;
+          }
+          if (typeof raw.quiet.timezone === "string" && isSupportedTimezone(raw.quiet.timezone)) {
+            base.quiet.timezone = raw.quiet.timezone;
+          }
+        }
+        return base;
+      }
+
+      function isSupportedTimezone(tz) {
+        try {
+          new Intl.DateTimeFormat("en-US", { timeZone: tz });
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function loadState() {
+        try {
+          var saved = window.localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            return sanitizeState(JSON.parse(saved));
+          }
+        } catch (err) {
+          // Safe ignore when storage is unavailable
+        }
+        return buildDefaultState();
+      }
+
+      function persistState(current) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+        } catch (err) {
+          // Safe ignore when storage is unavailable
+        }
+      }
+
+      function areStatesEqual(a, b) {
+        var i, ch;
+        for (i = 0; i < CATEGORIES.length; i++) {
+          var id = CATEGORIES[i].id;
+          for (ch = 0; ch < CHANNELS.length; ch++) {
+            var k = CHANNELS[ch].key;
+            if (a.categories[id][k] !== b.categories[id][k]) {
+              return false;
+            }
+          }
+        }
+        if (a.digest.frequency !== b.digest.frequency || a.digest.time !== b.digest.time) {
+          return false;
+        }
+        if (
+          a.quiet.enabled !== b.quiet.enabled ||
+          a.quiet.start !== b.quiet.start ||
+          a.quiet.end !== b.quiet.end ||
+          a.quiet.timezone !== b.quiet.timezone
+        ) {
+          return false;
+        }
+        var da = a.quiet.days.slice().sort().join(",");
+        var db = b.quiet.days.slice().sort().join(",");
+        return da === db;
+      }
+
+      /* Timezone & time math */
+      function parseHHMM(str) {
+        if (!isValidTimeString(str)) {
+          return null;
+        }
+        var parts = str.split(":");
+        var h = parseInt(parts[0], 10);
+        var m = parseInt(parts[1], 10);
+        if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) {
+          return null;
+        }
+        return h * 60 + m;
+      }
+
+      function formatHHMM(minutes) {
+        var clamped = ((minutes % 1440) + 1440) % 1440;
+        var h = Math.floor(clamped / 60);
+        var m = clamped % 60;
+        return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+      }
+
+      function formatDuration(startMin, endMin) {
+        var diff = (endMin - startMin + 1440) % 1440;
+        if (diff === 0) {
+          return null;
+        }
+        var h = Math.floor(diff / 60);
+        var m = diff % 60;
+        if (h > 0 && m > 0) {
+          return h + " hr " + m + " min";
+        }
+        if (h > 0) {
+          return h + " hr";
+        }
+        return m + " min";
+      }
+
+      function getTimePartsInZone(date, timeZone) {
+        var weekdayMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+        try {
+          var fmt = new Intl.DateTimeFormat("en-US", {
+            timeZone: timeZone,
+            weekday: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+          });
+          var parts = fmt.formatToParts(date);
+          var weekday = "Mon";
+          var hour = 0;
+          var minute = 0;
+          parts.forEach(function (p) {
+            if (p.type === "weekday") {
+              weekday = p.value;
+            } else if (p.type === "hour") {
+              hour = parseInt(p.value, 10);
+            } else if (p.type === "minute") {
+              minute = parseInt(p.value, 10);
+            }
+          });
+          if (hour === 24) {
+            hour = 0;
+          }
+          return {
+            day: typeof weekdayMap[weekday] === "number" ? weekdayMap[weekday] : date.getDay(),
+            minutes: hour * 60 + minute
+          };
+        } catch (err) {
+          return {
+            day: date.getDay(),
+            minutes: date.getHours() * 60 + date.getMinutes()
+          };
+        }
+      }
+
+      function getZoneShortName(timeZone) {
+        try {
+          var parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: timeZone,
+            timeZoneName: "short"
+          }).formatToParts(new Date());
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].type === "timeZoneName") {
+              return parts[i].value;
+            }
+          }
+        } catch (err) {
+          // Ignore
+        }
+        return "";
+      }
+
+      function isMinuteInWindow(minute, startMin, endMin) {
+        if (startMin === null || endMin === null || startMin === endMin) {
+          return false;
+        }
+        if (startMin < endMin) {
+          return minute >= startMin && minute < endMin;
+        }
+        return minute >= startMin || minute < endMin;
+      }
+
+      function formatDaysSummary(days) {
+        if (!days.length) {
+          return "no days selected";
+        }
+        if (days.length === 7) {
+          return "every day";
+        }
+        var sortedMon = DAYS.filter(function (d) {
+          return days.indexOf(d.index) !== -1;
+        }).map(function (d) {
+          return d.short;
+        });
+        var key = days.slice().sort().join(",");
+        if (key === "1,2,3,4,5") {
+          return "weekdays (Mon–Fri)";
+        }
+        if (key === "0,6") {
+          return "weekends (Sat–Sun)";
+        }
+        return sortedMon.join(", ");
+      }
+
+      function getQuietStatus(nowDate, q) {
+        var startMin = parseHHMM(q.start);
+        var endMin = parseHHMM(q.end);
+        if (!q.enabled) {
+          return { active: false, label: "Paused off" };
+        }
+        if (startMin === null || endMin === null || startMin === endMin) {
+          return { active: false, label: "Needs time range" };
+        }
+        if (!q.days.length) {
+          return { active: false, label: "No active days" };
+        }
+
+        var nowParts = getTimePartsInZone(nowDate, q.timezone);
+        var day = nowParts.day;
+        var min = nowParts.minutes;
+        var prevDay = (day + 6) % 7;
+
+        var activeNow = false;
+        if (startMin < endMin) {
+          activeNow = q.days.indexOf(day) !== -1 && min >= startMin && min < endMin;
+        } else {
+          activeNow =
+            (q.days.indexOf(day) !== -1 && min >= startMin) ||
+            (q.days.indexOf(prevDay) !== -1 && min < endMin);
+        }
+
+        if (activeNow) {
+          return {
+            active: true,
+            label: "Quiet now · ends " + q.end
+          };
+        }
+
+        var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        for (var offset = 0; offset < 8; offset++) {
+          var targetDay = (day + offset) % 7;
+          if (q.days.indexOf(targetDay) === -1) {
+            continue;
+          }
+          if (offset === 0 && min >= startMin) {
+            continue;
+          }
+          if (offset === 0) {
+            return { active: false, label: "Next pause: today " + q.start };
+          }
+          if (offset === 1) {
+            return { active: false, label: "Next pause: tomorrow " + q.start };
+          }
+          return { active: false, label: "Next pause: " + dayNames[targetDay] + " " + q.start };
+        }
+        return { active: false, label: "Not scheduled" };
+      }
+
+      /* Live region announcements */
+      var politeEl = document.getElementById("live-polite");
+      var politeTimer = null;
+
+      function announcePolite(message) {
+        if (!politeEl) {
+          return;
+        }
+        window.clearTimeout(politeTimer);
+        politeEl.textContent = "";
+        politeTimer = window.setTimeout(function () {
+          politeEl.textContent = message;
+        }, 40);
+      }
+
+      /* SVG helper */
+      function createSwitchElement(checked, ariaLabel, onToggle) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "switch-btn";
+        btn.setAttribute("role", "switch");
+        btn.setAttribute("aria-checked", checked ? "true" : "false");
+        btn.setAttribute("aria-label", ariaLabel);
+
+        var track = document.createElement("span");
+        track.className = "switch-track";
+        track.setAttribute("aria-hidden", "true");
+
+        var thumb = document.createElement("span");
+        thumb.className = "switch-thumb";
+        thumb.innerHTML =
+          '<svg class="glyph-on" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 8.5 6.5 12 13 4.5"/></svg>' +
+          '<svg class="glyph-off" width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" focusable="false"><path d="M4 8h8"/></svg>';
+        track.appendChild(thumb);
+
+        var text = document.createElement("span");
+        text.className = "switch-state-text";
+        text.setAttribute("aria-hidden", "true");
+        text.textContent = checked ? "On" : "Off";
+
+        btn.appendChild(track);
+        btn.appendChild(text);
+        btn.addEventListener("click", onToggle);
+        return btn;
+      }
+
+      function updateSwitchVisual(btn, checked) {
+        btn.setAttribute("aria-checked", checked ? "true" : "false");
+        var text = btn.querySelector(".switch-state-text");
+        if (text) {
+          text.textContent = checked ? "On" : "Off";
+        }
+      }
+
+      /* Application state */
+      var state = loadState();
+      var undoSnapshot = null;
+
+      /* DOM references */
+      var matrixBody = document.getElementById("matrix-body");
+      var saveStatusText = document.getElementById("save-status-text");
+      var resetBtn = document.getElementById("reset-btn");
+      var resetBtnLabel = document.getElementById("reset-btn-label");
+      var digestFrequency = document.getElementById("digest-frequency");
+      var digestTime = document.getElementById("digest-time");
+      var digestControls = document.getElementById("digest-controls");
+      var digestSummary = document.getElementById("digest-summary");
+      var digestQuietNote = document.getElementById("digest-quiet-note");
+      var quietEnabledSwitch = document.getElementById("quiet-enabled-switch");
+      var quietBody = document.getElementById("quiet-body");
+      var quietStartInput = document.getElementById("quiet-start");
+      var quietEndInput = document.getElementById("quiet-end");
+      var quietTzSelect = document.getElementById("quiet-tz");
+      var tzHint = document.getElementById("tz-hint");
+      var useDeviceTzBtn = document.getElementById("use-device-tz");
+      var quietDaysContainer = document.getElementById("quiet-days");
+      var presetEveryday = document.getElementById("preset-everyday");
+      var presetWeekdays = document.getElementById("preset-weekdays");
+      var presetWeekends = document.getElementById("preset-weekends");
+      var quietWarning = document.getElementById("quiet-warning");
+      var quietWarningText = document.getElementById("quiet-warning-text");
+      var liveQuietPill = document.getElementById("live-quiet-pill");
+      var timelineTrack = document.getElementById("timeline-track");
+      var timelineLegend = document.getElementById("timeline-legend");
+      var quietExplainerText = document.getElementById("quiet-explainer-text");
+      var undoSlot = document.getElementById("undo-slot");
+      var undoMessage = document.getElementById("undo-message");
+      var undoBtn = document.getElementById("undo-btn");
+      var undoDismiss = document.getElementById("undo-dismiss");
+
+      var switchRefs = {};
+      var dayBtnRefs = {};
+
+      function markSaved(announcement) {
+        persistState(state);
+        var nowParts = getTimePartsInZone(new Date(), DEVICE_TZ);
+        saveStatusText.textContent = "Saved · " + formatHHMM(nowParts.minutes);
+        updateResetButtonState();
+        if (announcement) {
+          announcePolite(announcement);
+        }
+      }
+
+      function updateResetButtonState() {
+        var atDefaults = areStatesEqual(state, buildDefaultState());
+        resetBtn.setAttribute("aria-disabled", atDefaults ? "true" : "false");
+        resetBtnLabel.textContent = atDefaults ? "Using low-noise defaults" : "Reset to low-noise defaults";
+      }
+
+      function populateTimezoneSelect() {
+        quietTzSelect.innerHTML = "";
+        var groups = {};
+        var hasDeviceTz = false;
+        TIMEZONE_OPTIONS.forEach(function (opt) {
+          if (opt.value === DEVICE_TZ) {
+            hasDeviceTz = true;
+          }
+          if (!groups[opt.group]) {
+            groups[opt.group] = [];
+          }
+          groups[opt.group].push(opt);
+        });
+
+        if (!hasDeviceTz) {
+          var detectedGroup = document.createElement("optgroup");
+          detectedGroup.label = "Detected";
+          var detectedOpt = document.createElement("option");
+          detectedOpt.value = DEVICE_TZ;
+          var detectedAbbr = getZoneShortName(DEVICE_TZ);
+          detectedOpt.textContent = DEVICE_TZ.replace(/_/g, " ") + (detectedAbbr ? " (" + detectedAbbr + ")" : "");
+          detectedGroup.appendChild(detectedOpt);
+          quietTzSelect.appendChild(detectedGroup);
+        }
+
+        Object.keys(groups).forEach(function (groupName) {
+          var og = document.createElement("optgroup");
+          og.label = groupName;
+          groups[groupName].forEach(function (opt) {
+            var el = document.createElement("option");
+            el.value = opt.value;
+            var abbr = getZoneShortName(opt.value);
+            el.textContent = opt.label + (abbr ? " (" + abbr + ")" : "");
+            og.appendChild(el);
+          });
+          quietTzSelect.appendChild(og);
+        });
+      }
+
+      function buildMatrixRows() {
+        matrixBody.innerHTML = "";
+        CATEGORIES.forEach(function (cat) {
+          switchRefs[cat.id] = {};
+          var tr = document.createElement("tr");
+
+          var th = document.createElement("th");
+          th.scope = "row";
+          var nameSpan = document.createElement("span");
+          nameSpan.className = "row-name";
+          nameSpan.textContent = cat.name;
+          var descSpan = document.createElement("span");
+          descSpan.className = "row-desc";
+          descSpan.textContent = cat.desc;
+          var tierSpan = document.createElement("span");
+          tierSpan.className = "row-tier";
+          tierSpan.textContent = cat.tier;
+          th.appendChild(nameSpan);
+          th.appendChild(descSpan);
+          th.appendChild(tierSpan);
+          tr.appendChild(th);
+
+          CHANNELS.forEach(function (ch) {
+            var td = document.createElement("td");
+
+            var mobileLabel = document.createElement("div");
+            mobileLabel.className = "mobile-channel-label";
+            mobileLabel.setAttribute("aria-hidden", "true");
+            mobileLabel.textContent = ch.label;
+            var mobileSub = document.createElement("span");
+            mobileSub.className = "mobile-channel-sub";
+            mobileSub.textContent = ch.sub;
+            mobileLabel.appendChild(mobileSub);
+            td.appendChild(mobileLabel);
+
+            var currentVal = Boolean(state.categories[cat.id][ch.key]);
+            var sw = createSwitchElement(
+              currentVal,
+              cat.name + " — " + ch.label,
+              function () {
+                var next = !state.categories[cat.id][ch.key];
+                state.categories[cat.id][ch.key] = next;
+                updateSwitchVisual(sw, next);
+                renderDigestSection();
+                renderTimeline();
+                markSaved(cat.name + ", " + ch.label + " turned " + (next ? "on" : "off") + ".");
+              }
+            );
+            switchRefs[cat.id][ch.key] = sw;
+            td.appendChild(sw);
+            tr.appendChild(td);
+          });
+
+          matrixBody.appendChild(tr);
+        });
+      }
+
+      function buildDayButtons() {
+        quietDaysContainer.innerHTML = "";
+        DAYS.forEach(function (day) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "day-chip";
+          btn.textContent = day.short;
+          btn.setAttribute("aria-label", day.full);
+          btn.setAttribute("aria-pressed", state.quiet.days.indexOf(day.index) !== -1 ? "true" : "false");
+          btn.addEventListener("click", function () {
+            if (!state.quiet.enabled) {
+              return;
+            }
+            var idx = state.quiet.days.indexOf(day.index);
+            var activeNow;
+            if (idx === -1) {
+              state.quiet.days.push(day.index);
+              activeNow = true;
+            } else {
+              state.quiet.days.splice(idx, 1);
+              activeNow = false;
+            }
+            renderQuietSection();
+            renderDigestSection();
+            markSaved("Quiet hours " + (activeNow ? "enabled" : "removed") + " on " + day.full + ".");
+          });
+          dayBtnRefs[day.index] = btn;
+          quietDaysContainer.appendChild(btn);
+        });
+      }
+
+      function getDigestCategoryCount() {
+        var count = 0;
+        CATEGORIES.forEach(function (cat) {
+          if (state.categories[cat.id].digest) {
+            count += 1;
+          }
+        });
+        return count;
+      }
+
+      function renderDigestSection() {
+        var count = getDigestCategoryCount();
+        var tzAbbr = getZoneShortName(state.quiet.timezone);
+        var tzSuffix = tzAbbr ? " " + tzAbbr : "";
+        digestFrequency.value = state.digest.frequency;
+        digestTime.value = state.digest.time;
+
+        var hasDigest = count > 0;
+        digestFrequency.disabled = !hasDigest;
+        digestTime.disabled = !hasDigest;
+        digestControls.classList.toggle("is-inactive", !hasDigest);
+
+        if (!hasDigest) {
+          digestSummary.textContent = "No categories use email digest right now — no summary emails will be sent.";
+          digestQuietNote.hidden = true;
+          return;
+        }
+
+        var cadenceLabel =
+          state.digest.frequency === "daily"
+            ? "daily"
+            : state.digest.frequency === "weekdays"
+              ? "weekdays"
+              : "Mondays";
+        var catWord = count === 1 ? "category" : "categories";
+        digestSummary.textContent =
+          count + " " + catWord + " included · Sent " + cadenceLabel + " at " + state.digest.time + tzSuffix + " only when unread activity exists.";
+
+        var digestMin = parseHHMM(state.digest.time);
+        var startMin = parseHHMM(state.quiet.start);
+        var endMin = parseHHMM(state.quiet.end);
+        var insideQuiet =
+          state.quiet.enabled &&
+          state.quiet.days.length > 0 &&
+          isMinuteInWindow(digestMin, startMin, endMin);
+
+        if (insideQuiet) {
+          digestQuietNote.hidden = false;
+          digestQuietNote.innerHTML =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="9"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>' +
+            '<span><strong>Timing note:</strong> ' + state.digest.time + ' falls inside your quiet hours (' + state.quiet.start + '–' + state.quiet.end + '). Email digests are silent summaries and will still arrive at ' + state.digest.time + ' unless you move this time.</span>';
+        } else {
+          digestQuietNote.hidden = true;
+        }
+      }
+
+      function renderTimeline() {
+        var q = state.quiet;
+        var startMin = parseHHMM(q.start);
+        var endMin = parseHHMM(q.end);
+        var validSchedule = q.enabled && q.days.length > 0 && startMin !== null && endMin !== null && startMin !== endMin;
+
+        var nowDate = new Date();
+        var nowParts = getTimePartsInZone(nowDate, q.timezone);
+        var nowPct = (nowParts.minutes / 1440) * 100;
+        var tzAbbr = getZoneShortName(q.timezone);
+
+        timelineTrack.innerHTML = "";
+
+        if (validSchedule) {
+          if (startMin < endMin) {
+            var single = document.createElement("div");
+            single.className = "timeline-band";
+            single.style.left = (startMin / 1440) * 100 + "%";
+            single.style.width = ((endMin - startMin) / 1440) * 100 + "%";
+            timelineTrack.appendChild(single);
+          } else {
+            var morning = document.createElement("div");
+            morning.className = "timeline-band edge-left";
+            morning.style.left = "0%";
+            morning.style.width = (endMin / 1440) * 100 + "%";
+            timelineTrack.appendChild(morning);
+
+            var evening = document.createElement("div");
+            evening.className = "timeline-band edge-right";
+            evening.style.left = (startMin / 1440) * 100 + "%";
+            evening.style.width = ((1440 - startMin) / 1440) * 100 + "%";
+            timelineTrack.appendChild(evening);
+          }
+        }
+
+        var hasDigest = getDigestCategoryCount() > 0;
+        var digestMin = parseHHMM(state.digest.time);
+        if (hasDigest && digestMin !== null) {
+          var digestPin = document.createElement("div");
+          digestPin.className = "timeline-marker-digest";
+          digestPin.style.left = (digestMin / 1440) * 100 + "%";
+          timelineTrack.appendChild(digestPin);
+        }
+
+        var nowPin = document.createElement("div");
+        nowPin.className = "timeline-marker-now";
+        nowPin.style.left = nowPct + "%";
+        timelineTrack.appendChild(nowPin);
+
+        var status = getQuietStatus(nowDate, q);
+        liveQuietPill.textContent = status.label;
+        liveQuietPill.classList.toggle("is-quiet", status.active);
+
+        var legendItems = [];
+        if (validSchedule) {
+          var dur = formatDuration(startMin, endMin);
+          legendItems.push(
+            '<span class="legend-item"><span class="legend-swatch" aria-hidden="true"></span>Quiet window: ' +
+              q.start + "–" + q.end + (dur ? " (" + dur + ")" : "") +
+              "</span>"
+          );
+        } else {
+          legendItems.push(
+            '<span class="legend-item">Quiet window inactive</span>'
+          );
+        }
+
+        if (hasDigest) {
+          legendItems.push(
+            '<span class="legend-item"><span class="legend-diamond" aria-hidden="true"></span>Digest: ' +
+              state.digest.time +
+              "</span>"
+          );
+        }
+
+        legendItems.push(
+          '<span class="legend-item"><span class="legend-line" aria-hidden="true"></span>Now: ' +
+            formatHHMM(nowParts.minutes) + (tzAbbr ? " " + tzAbbr : "") +
+            "</span>"
+        );
+
+        timelineLegend.innerHTML = legendItems.join("");
+      }
+
+      function renderQuietSection() {
+        var q = state.quiet;
+        updateSwitchVisual(quietEnabledSwitch, q.enabled);
+        quietBody.classList.toggle("is-off", !q.enabled);
+
+        quietStartInput.value = q.start;
+        quietEndInput.value = q.end;
+        quietStartInput.disabled = !q.enabled;
+        quietEndInput.disabled = !q.enabled;
+        quietTzSelect.disabled = !q.enabled;
+        quietTzSelect.value = q.timezone;
+
+        presetEveryday.disabled = !q.enabled;
+        presetWeekdays.disabled = !q.enabled;
+        presetWeekends.disabled = !q.enabled;
+
+        DAYS.forEach(function (d) {
+          var btn = dayBtnRefs[d.index];
+          btn.disabled = !q.enabled;
+          btn.setAttribute("aria-pressed", q.days.indexOf(d.index) !== -1 ? "true" : "false");
+        });
+
+        var isDevice = q.timezone === DEVICE_TZ;
+        var tzAbbr = getZoneShortName(q.timezone);
+        tzHint.textContent = isDevice
+          ? "Detected from your device" + (tzAbbr ? " (" + tzAbbr + ")" : "") + "."
+          : "Manual timezone override" + (tzAbbr ? " (" + tzAbbr + ")" : "") + ". Device is " + DEVICE_TZ.replace(/_/g, " ") + ".";
+        useDeviceTzBtn.hidden = isDevice || !q.enabled;
+
+        var startMin = parseHHMM(q.start);
+        var endMin = parseHHMM(q.end);
+        var sameTime = q.enabled && startMin !== null && endMin !== null && startMin === endMin;
+        var noDays = q.enabled && q.days.length === 0;
+
+        if (sameTime) {
+          quietWarning.hidden = false;
+          quietWarningText.textContent = "Start and end times are identical (" + q.start + "). Choose two different times to schedule quiet hours.";
+        } else if (noDays) {
+          quietWarning.hidden = false;
+          quietWarningText.textContent = "No active days are selected. Pick at least one day to pause mobile push notifications.";
+        } else {
+          quietWarning.hidden = true;
+          quietWarningText.textContent = "";
+        }
+
+        if (!q.enabled) {
+          quietExplainerText.innerHTML =
+            "<strong>Quiet hours are turned off.</strong> Enabled mobile push alerts may arrive at any hour in <strong>" +
+            q.timezone.replace(/_/g, " ") +
+            "</strong>. Critical account security alerts always deliver regardless of this setting.";
+        } else if (sameTime || noDays) {
+          quietExplainerText.innerHTML =
+            "Quiet hours are switched on, but won't pause any alerts until the schedule above is complete. Critical security alerts always break through.";
+        } else {
+          var wrapNote = startMin > endMin ? " (overnight)" : "";
+          quietExplainerText.innerHTML =
+            "Mobile push alerts pause <strong>" + formatDaysSummary(q.days) + "</strong> from <strong>" +
+            q.start + " to " + q.end + "</strong>" + wrapNote + " in <strong>" +
+            q.timezone.replace(/_/g, " ") + (tzAbbr ? " (" + tzAbbr + ")" : "") +
+            "</strong>. Held updates wait in your in-app inbox and roll into your next digest if enabled. Only critical account security alerts (such as an unusual sign-in) break through.";
+        }
+
+        renderTimeline();
+      }
+
+      function renderAll() {
+        CATEGORIES.forEach(function (cat) {
+          CHANNELS.forEach(function (ch) {
+            updateSwitchVisual(switchRefs[cat.id][ch.key], Boolean(state.categories[cat.id][ch.key]));
+          });
+        });
+        renderDigestSection();
+        renderQuietSection();
+        updateResetButtonState();
+      }
+
+      /* Undo slot helpers */
+      function showUndoBar(text) {
+        undoMessage.textContent = text;
+        undoSlot.hidden = false;
+      }
+
+      function hideUndoBar(returnFocusToReset) {
+        undoSlot.hidden = true;
+        undoSnapshot = null;
+        if (returnFocusToReset) {
+          resetBtn.focus();
+        }
+      }
+
+      function triggerUndo() {
+        if (!undoSnapshot) {
+          return;
+        }
+        state = cloneState(undoSnapshot);
+        undoSnapshot = null;
+        undoSlot.hidden = true;
+        renderAll();
+        markSaved("Previous notification settings restored.");
+        resetBtn.focus();
+      }
+
+      /* Wire events */
+      digestFrequency.addEventListener("change", function () {
+        state.digest.frequency = digestFrequency.value;
+        renderDigestSection();
+        renderTimeline();
+        markSaved("Email digest cadence updated to " + digestFrequency.options[digestFrequency.selectedIndex].text + ".");
+      });
+
+      digestTime.addEventListener("change", function () {
+        if (isValidTimeString(digestTime.value)) {
+          state.digest.time = digestTime.value;
+          renderDigestSection();
+          renderTimeline();
+          markSaved("Email digest send time set to " + state.digest.time + ".");
+        }
+      });
+
+      quietEnabledSwitch.addEventListener("click", function () {
+        state.quiet.enabled = !state.quiet.enabled;
+        renderQuietSection();
+        renderDigestSection();
+        markSaved("Quiet hours turned " + (state.quiet.enabled ? "on" : "off") + ".");
+      });
+
+      quietStartInput.addEventListener("change", function () {
+        if (isValidTimeString(quietStartInput.value)) {
+          state.quiet.start = quietStartInput.value;
+          renderQuietSection();
+          renderDigestSection();
+          markSaved("Quiet hours start time set to " + state.quiet.start + ".");
+        }
+      });
+
+      quietEndInput.addEventListener("change", function () {
+        if (isValidTimeString(quietEndInput.value)) {
+          state.quiet.end = quietEndInput.value;
+          renderQuietSection();
+          renderDigestSection();
+          markSaved("Quiet hours end time set to " + state.quiet.end + ".");
+        }
+      });
+
+      quietTzSelect.addEventListener("change", function () {
+        state.quiet.timezone = quietTzSelect.value;
+        renderQuietSection();
+        renderDigestSection();
+        markSaved("Quiet hours timezone set to " + state.quiet.timezone.replace(/_/g, " ") + ".");
+      });
+
+      useDeviceTzBtn.addEventListener("click", function () {
+        state.quiet.timezone = DEVICE_TZ;
+        renderQuietSection();
+        renderDigestSection();
+        quietTzSelect.focus();
+        markSaved("Timezone reset to device timezone (" + DEVICE_TZ.replace(/_/g, " ") + ").");
+      });
+
+      function applyDayPreset(daysArray, label) {
+        if (!state.quiet.enabled) {
+          return;
+        }
+        state.quiet.days = daysArray.slice();
+        renderQuietSection();
+        renderDigestSection();
+        markSaved("Quiet hours set to " + label + ".");
+      }
+
+      presetEveryday.addEventListener("click", function () {
+        applyDayPreset([0, 1, 2, 3, 4, 5, 6], "every day");
+      });
+
+      presetWeekdays.addEventListener("click", function () {
+        applyDayPreset([1, 2, 3, 4, 5], "weekdays");
+      });
+
+      presetWeekends.addEventListener("click", function () {
+        applyDayPreset([0, 6], "weekends");
+      });
+
+      resetBtn.addEventListener("click", function () {
+        if (areStatesEqual(state, buildDefaultState())) {
+          announcePolite("Already using low-noise defaults.");
+          return;
+        }
+        undoSnapshot = cloneState(state);
+        state = buildDefaultState();
+        renderAll();
+        showUndoBar("Restored low-noise defaults.");
+        markSaved("Restored low-noise defaults. Undo is available.");
+      });
+
+      undoBtn.addEventListener("click", triggerUndo);
+
+      undoDismiss.addEventListener("click", function () {
+        hideUndoBar(true);
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !undoSlot.hidden) {
+          hideUndoBar(undoSlot.contains(document.activeElement));
+          return;
+        }
+        var tag = document.activeElement && document.activeElement.tagName;
+        var inInput = tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA";
+        if (!inInput && !undoSlot.hidden && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z" && !event.shiftKey) {
+          event.preventDefault();
+          triggerUndo();
+        }
+      });
+
+      /* Initialize */
+      populateTimezoneSelect();
+      buildMatrixRows();
+      buildDayButtons();
+      renderAll();
+
+      /* Keep current-time marker fresh without touching focus or announcements */
+      window.setInterval(function () {
+        if (!document.hidden) {
+          renderTimeline();
+        }
+      }, 60000);
+    })();
+  </script>
+</body>
+</html>

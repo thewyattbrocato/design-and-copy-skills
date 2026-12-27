@@ -1,0 +1,1 @@
+Render at 60fps (on ones) so cursor arcs, scrolling, and small UI text stay smooth and crisp with minimal judder, accepting larger files and double the render work—or use 30fps as a middle ground if file size is tight. Skip 24fps for software demos because slow pans and fine UI grids can visibly judder at that cadence; save it for cinematic brand reels or hand-illustrated pieces.

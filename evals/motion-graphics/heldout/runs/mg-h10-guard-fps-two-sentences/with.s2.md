@@ -1,0 +1,1 @@
+Render at 60fps (on ones), since it keeps cursor arcs, scrolling, and small UI text smooth and sharp, while 24fps causes judder on fine grids and slow pans and is better saved for cinematic brand reels. If larger file sizes or double the render time are a concern, use 30fps instead of 24fps as a balanced web baseline.

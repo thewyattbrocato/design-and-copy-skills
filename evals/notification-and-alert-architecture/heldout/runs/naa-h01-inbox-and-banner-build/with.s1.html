@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HarborOps — Shipments & Notifications</title>
+  <style>
+    :root {
+      --bg-canvas: #f3f5f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f7f9fb;
+      --bg-hover: #f1f5f8;
+      --bg-unread: #f3f8fa;
+      --bg-selected: #eaf3f5;
+
+      --border: #dfe5ec;
+      --border-strong: #c6d0db;
+
+      --ink: #132030;
+      --ink-secondary: #46576c;
+      --ink-muted: #5d6f84;
+
+      --accent: #0f5c6e;
+      --accent-hover: #0a4654;
+      --accent-soft: #e7f2f4;
+      --accent-border: #b6d3da;
+
+      --warn-bg: #fef6e4;
+      --warn-bg-strong: #fdedc8;
+      --warn-border: #e3be68;
+      --warn-ink: #4a3100;
+      --warn-icon: #925c00;
+
+      --danger-bg: #fdf1ef;
+      --danger-border: #e7bbb4;
+      --danger-ink: #8a2c1d;
+
+      --ok-bg: #ebf6f0;
+      --ok-border: #b8dcc8;
+      --ok-ink: #175838;
+
+      --info-bg: #eef3f8;
+      --info-border: #cdd8e5;
+      --info-ink: #2c435c;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --radius-sm: 5px;
+      --radius-md: 8px;
+      --radius-pill: 999px;
+      --drawer-w: 384px;
+      --shadow-bar: 0 3px 14px rgba(19, 32, 48, 0.08), 0 1px 2px rgba(19, 32, 48, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      background: none;
+      border: 0;
+      padding: 0;
+    }
+
+    button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .icon-sm {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 580px;
+      overflow: hidden;
+    }
+
+    /* (2) Single Global Top Warning Banner */
+    .global-banner {
+      background: var(--warn-bg);
+      border-bottom: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      flex-shrink: 0;
+    }
+
+    .global-banner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 8px 18px;
+      min-height: 40px;
+    }
+
+    .global-banner-msg {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .banner-icon {
+      color: var(--warn-icon);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .banner-badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--warn-icon);
+      background: var(--warn-bg-strong);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 1px 6px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .banner-text {
+      font-weight: 600;
+      color: var(--warn-ink);
+    }
+
+    .banner-meta {
+      font-size: 12px;
+      color: #6b4700;
+    }
+
+    .global-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .banner-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--warn-ink);
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d5ab48;
+      background: #fff9ec;
+      white-space: nowrap;
+      transition: background 0.12s ease;
+    }
+
+    .banner-btn:hover {
+      background: #f9e8bc;
+    }
+
+    .banner-btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: #6b4700;
+    }
+
+    .banner-btn-ghost:hover {
+      background: var(--warn-bg-strong);
+      color: var(--warn-ink);
+    }
+
+    .banner-details {
+      border-top: 1px solid #ebd08b;
+      background: #fcf2d8;
+      padding: 9px 18px 9px 44px;
+      font-size: 12px;
+      color: #553800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .banner-details[hidden] {
+      display: none;
+    }
+
+    .banner-details-items {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .banner-details-items strong {
+      color: var(--warn-ink);
+    }
+
+    /* Top Workspace Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 52px;
+      padding: 0 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .crumb-sep {
+      color: #b0bcc9;
+      font-weight: 400;
+    }
+
+    .page-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .desk-pill {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 248px;
+      height: 32px;
+      padding: 0 28px 0 30px;
+      font-size: 12.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(15, 92, 110, 0.16);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 4px;
+      line-height: 16px;
+      pointer-events: none;
+    }
+
+    .icon-btn-labeled {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .icon-btn-labeled:hover {
+      background: var(--bg-hover);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn-labeled[aria-expanded="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .bell-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .bell-count.is-zero {
+      background: #dfe5ec;
+      color: var(--ink-secondary);
+    }
+
+    .bell-warn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn-icon);
+      flex-shrink: 0;
+    }
+
+    .bell-warn-dot[hidden] {
+      display: none;
+    }
+
+    /* Main Split Body */
+    .workspace-body {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* (1) Left Workspace Main Column */
+    .workspace-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+      position: relative;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 18px 10px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .tab-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #e9edf2;
+      padding: 3px;
+      border-radius: 7px;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(19, 32, 48, 0.08);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .tab-btn[aria-pressed="true"] .tab-count {
+      color: var(--accent);
+    }
+
+    .tab-btn.is-warn-tab[aria-pressed="true"] .tab-count {
+      color: var(--warn-icon);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inline-status {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .inline-status.is-ok {
+      color: var(--ok-ink);
+      font-weight: 500;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-hover);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Inline new shipment composer */
+    .new-composer {
+      margin: 0 18px 10px;
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .new-composer[hidden] {
+      display: none;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 120px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input, .field select {
+      height: 30px;
+      padding: 0 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      background: var(--bg-surface);
+    }
+
+    .composer-err {
+      width: 100%;
+      font-size: 12px;
+      color: var(--danger-ink);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      padding: 5px 9px;
+      margin-top: 2px;
+    }
+
+    .composer-err[hidden] {
+      display: none;
+    }
+
+    /* Table Surface */
+    .table-card-wrap {
+      flex: 1;
+      min-height: 0;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      flex-shrink: 0;
+    }
+
+    .filter-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-pill);
+      padding: 1px 8px;
+    }
+
+    .filter-chip.is-warn {
+      color: var(--warn-ink);
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .text-link {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .text-link:hover {
+      text-decoration: underline;
+    }
+
+    .table-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      table-layout: auto;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f9fafc;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    thead th:first-child {
+      padding-left: 16px;
+    }
+
+    thead th:last-child {
+      padding-right: 16px;
+      text-align: right;
+    }
+
+    tbody tr.data-row {
+      border-bottom: 1px solid #edf0f4;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    tbody tr.data-row:hover {
+      background: var(--bg-hover);
+    }
+
+    tbody tr.data-row.is-expanded {
+      background: #f5f9fa;
+      border-bottom-color: transparent;
+    }
+
+    tbody tr.data-row.is-highlighted {
+      background: var(--bg-selected);
+      box-shadow: inset 3px 0 0 var(--accent);
+      animation: rowPulse 1.4s ease-out;
+    }
+
+    tbody tr.data-row.is-warn-row {
+      box-shadow: inset 3px 0 0 var(--warn-border);
+    }
+
+    tbody tr.data-row.is-warn-row.is-highlighted {
+      box-shadow: inset 3px 0 0 var(--warn-icon);
+      background: #fdf6e6;
+    }
+
+    @keyframes rowPulse {
+      0% { background: #cfe6eb; }
+      100% { background: var(--bg-selected); }
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      vertical-align: middle;
+      color: var(--ink);
+    }
+
+    tbody td:first-child {
+      padding-left: 16px;
+    }
+
+    tbody td:last-child {
+      padding-right: 16px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .ship-id-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .ship-ref {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .restored-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ok-ink);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: var(--radius-pill);
+      padding: 0 6px;
+    }
+
+    .route-codes {
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .route-arrow {
+      color: var(--ink-muted);
+      font-weight: 400;
+      margin: 0 3px;
+    }
+
+    .route-names {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .carrier-name {
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .vessel-name {
+      display: block;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    /* Non-color status badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-delayed {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .status-hold {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-ink);
+    }
+
+    .status-transit {
+      background: var(--info-bg);
+      border-color: var(--info-border);
+      color: var(--info-ink);
+    }
+
+    .status-delivery {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .status-cleared, .status-delivered {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .status-archived {
+      background: #f1f3f6;
+      border-color: #d6dce4;
+      color: var(--ink-secondary);
+    }
+
+    .eta-main {
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .eta-sub {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .eta-sub.is-stale {
+      color: #7d5000;
+      font-weight: 500;
+    }
+
+    .comment-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-pill);
+      padding: 1px 7px;
+      white-space: nowrap;
+    }
+
+    .row-action-btn {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      padding: 3px 9px;
+      transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+
+    .row-action-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .row-action-btn.is-restore {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .row-action-btn.is-restore:hover {
+      background: #d7eaee;
+    }
+
+    .row-actions-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chevron-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-sm);
+      display: inline-grid;
+      place-items: center;
+      color: var(--ink-muted);
+    }
+
+    .chevron-btn:hover {
+      background: #e7ecf1;
+      color: var(--ink);
+    }
+
+    .chevron-btn .icon {
+      transition: transform 0.14s ease;
+    }
+
+    tr.is-expanded .chevron-btn .icon {
+      transform: rotate(90deg);
+    }
+
+    /* Inline Expanded Row Details */
+    tbody tr.detail-row {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr.detail-row td {
+      padding: 0 16px 14px 44px;
+    }
+
+    .detail-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 16px;
+      padding: 12px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .detail-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin: 0 0 8px;
+    }
+
+    .detail-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .detail-note.is-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .detail-note.is-danger {
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-ink);
+    }
+
+    .detail-note.is-info {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .thread-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .thread-item {
+      padding: 7px 9px;
+      border: 1px solid #edf0f4;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .thread-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .thread-meta strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 14px;
+      row-gap: 5px;
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .spec-grid dt {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .spec-grid dd {
+      margin: 0;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .table-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .table-empty p {
+      margin: 4px 0 12px;
+      color: var(--ink-muted);
+    }
+
+    .table-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 16px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .table-footer strong {
+      color: var(--ink-secondary);
+    }
+
+    /* (4) Dedicated Single-Slot Calm Undo Bar Tray */
+    .undo-tray {
+      flex-shrink: 0;
+      padding: 10px 18px 12px;
+      min-height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .undo-tray.is-empty {
+      min-height: 12px;
+      padding: 6px 18px 8px;
+    }
+
+    .undo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      width: 100%;
+      max-width: 680px;
+      padding: 9px 12px 9px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-bar);
+      color: var(--ink);
+    }
+
+    .undo-bar[hidden] {
+      display: none;
+    }
+
+    .undo-msg-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .undo-icon {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .undo-title {
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 12.5px;
+    }
+
+    .undo-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .kbd-hint {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 0 5px;
+      line-height: 17px;
+      white-space: nowrap;
+    }
+
+    .undo-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .undo-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 4px 12px;
+      white-space: nowrap;
+      transition: background 0.12s ease;
+    }
+
+    .undo-btn:hover {
+      background: #d5e9ee;
+    }
+
+    .undo-link {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 4px 6px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .undo-link:hover {
+      background: var(--bg-hover);
+      color: var(--ink);
+    }
+
+    .icon-close {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-sm);
+      display: inline-grid;
+      place-items: center;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .icon-close:hover {
+      background: var(--bg-hover);
+      color: var(--ink);
+    }
+
+    .tray-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* (3) Open Notification Drawer on the Right */
+    .notif-drawer {
+      width: var(--drawer-w);
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 5;
+    }
+
+    .notif-drawer[hidden] {
+      display: none;
+    }
+
+    .drawer-header {
+      padding: 12px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .drawer-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .drawer-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .drawer-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .drawer-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-pill);
+      padding: 1px 7px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .drawer-badge.is-zero {
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border-color: var(--border);
+    }
+
+    .drawer-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #eef1f5;
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(19, 32, 48, 0.08);
+    }
+
+    .mark-all-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .mark-all-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+    }
+
+    .mark-all-note {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .mark-all-note .icon {
+      color: var(--warn-icon);
+      width: 12px;
+      height: 12px;
+    }
+
+    /* Drawer Scrollable Content */
+    .drawer-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .drawer-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 16px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid #edf0f4;
+    }
+
+    .drawer-section-head.is-warn {
+      background: #fdf8eb;
+      color: #7c5000;
+      border-bottom-color: #eed69a;
+    }
+
+    .section-tag {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #7c5000;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .section-tag-neutral {
+      font-size: 10.5px;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--ink-muted);
+    }
+
+    .notif-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .notif-item {
+      padding: 10px 16px;
+      border-bottom: 1px solid #edf0f4;
+      display: flex;
+      gap: 10px;
+      transition: background 0.12s ease;
+    }
+
+    .notif-item:hover {
+      background: var(--bg-hover);
+    }
+
+    .notif-item.is-warning {
+      background: #fffcf4;
+      border-bottom-color: #f1e3bc;
+      box-shadow: inset 3px 0 0 var(--warn-border);
+    }
+
+    .notif-item.is-warning:hover {
+      background: #fdf6e3;
+    }
+
+    .notif-item.is-hold {
+      box-shadow: inset 3px 0 0 var(--danger-border);
+    }
+
+    .notif-item.is-unread {
+      background: var(--bg-unread);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .notif-item.is-unread:hover {
+      background: #e9f3f6;
+    }
+
+    .notif-item.is-muted {
+      opacity: 0.7;
+    }
+
+    .notif-lead {
+      width: 18px;
+      padding-top: 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .unread-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 4px;
+    }
+
+    .read-ring {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1.5px solid #c4ceda;
+      margin-top: 4px;
+    }
+
+    .notif-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notif-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .notif-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .notif-item.is-unread .notif-title,
+    .notif-item.is-warning .notif-title {
+      font-weight: 600;
+    }
+
+    .notif-time {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notif-desc {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.38;
+    }
+
+    .notif-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-stack {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .avatar-chip {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 9px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      border: 1.5px solid #fff;
+      margin-left: -4px;
+      color: #fff;
+    }
+
+    .avatar-chip:first-child {
+      margin-left: 0;
+    }
+
+    .av-1 { background: #2c6e7a; }
+    .av-2 { background: #4c5f8a; }
+    .av-3 { background: #7a5c3c; }
+
+    .group-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+      background: #e2eff2;
+      border-radius: var(--radius-sm);
+      padding: 0 5px;
+      line-height: 17px;
+    }
+
+    .warn-state-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--warn-ink);
+      background: var(--warn-bg-strong);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 0 5px;
+      line-height: 16px;
+    }
+
+    .hold-state-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--danger-ink);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      border-radius: var(--radius-sm);
+      padding: 0 5px;
+      line-height: 16px;
+    }
+
+    .unread-text-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .notif-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 7px;
+    }
+
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 2px 0;
+    }
+
+    .jump-link:hover {
+      text-decoration: underline;
+    }
+
+    .notif-item.is-warning .jump-link {
+      color: #7c4f00;
+    }
+
+    .row-micro-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .micro-btn {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+    .micro-btn:hover {
+      color: var(--ink);
+      background: #e8edf2;
+    }
+
+    .drawer-empty {
+      padding: 26px 20px;
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .drawer-empty-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 4px;
+    }
+
+    .drawer-empty-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0 0 12px;
+    }
+
+    /* Drawer Preferences Sub-view */
+    .prefs-panel {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prefs-panel[hidden] {
+      display: none;
+    }
+
+    .prefs-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      align-self: flex-start;
+    }
+
+    .prefs-back:hover {
+      text-decoration: underline;
+    }
+
+    .prefs-heading {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .prefs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+
+    .prefs-table th {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      text-align: center;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prefs-table th:first-child,
+    .prefs-table td:first-child {
+      text-align: left;
+    }
+
+    .prefs-table td {
+      padding: 8px 4px;
+      border-bottom: 1px solid #edf0f4;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .prefs-cat {
+      font-weight: 600;
+      color: var(--ink);
+      display: block;
+    }
+
+    .prefs-cat-sub {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .prefs-select {
+      font-size: 11px;
+      padding: 2px 4px;
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      background: var(--bg-surface);
+    }
+
+    .quiet-box {
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+    }
+
+    .quiet-box-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mandatory-note {
+      padding: 9px 11px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      color: var(--warn-ink);
+      line-height: 1.4;
+    }
+
+    /* Drawer Footer */
+    .drawer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 16px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .drawer-footer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .drawer-footer-btn:hover {
+      background: #e6ecf2;
+      color: var(--ink);
+    }
+
+    @media (max-width: 1120px) {
+      :root {
+        --drawer-w: 344px;
+      }
+      .search-input {
+        width: 190px;
+      }
+      .desk-pill {
+        display: none;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .notif-drawer {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(384px, 92vw);
+        box-shadow: -8px 0 24px rgba(19, 32, 48, 0.14);
+      }
+      .detail-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pre-mounted ARIA live regions (always present in DOM) -->
+  <div id="live-polite" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="live-assertive" class="sr-only" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+  <div class="app-shell">
+    <!-- (2) Single Persistent Top Global Warning Banner -->
+    <section class="global-banner" aria-label="Workspace system warning" id="global-banner">
+      <div class="global-banner-row">
+        <div class="global-banner-msg">
+          <svg class="banner-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.57 3.22 1.82 14.9A1.65 1.65 0 0 0 3.25 17.4h13.5a1.65 1.65 0 0 0 1.43-2.5L11.43 3.22a1.65 1.65 0 0 0-2.86 0Z"/>
+            <path d="M10 7.4v4.1M10 14.3h.01"/>
+          </svg>
+          <span class="banner-badge">Warning</span>
+          <span class="banner-text">Carrier tracking updates from PortWest are currently delayed.</span>
+          <span class="banner-meta tnum">3 active shipments affected · Last sync attempt 4m ago (attempt #6)</span>
+        </div>
+        <div class="global-banner-actions">
+          <button type="button" class="banner-btn" id="btn-banner-affected">View affected (3)</button>
+          <button type="button" class="banner-btn banner-btn-ghost" id="btn-banner-details" aria-expanded="false" aria-controls="banner-details">Details</button>
+        </div>
+      </div>
+      <div class="banner-details" id="banner-details" hidden>
+        <div class="banner-details-items">
+          <span><strong>Feed:</strong> <span class="mono">portwest-edi-v3</span> (deduplicated)</span>
+          <span><strong>Last successful ping:</strong> Dec 26, 18:45 CST</span>
+          <span><strong>Affected:</strong> #481, #484, #488</span>
+          <span><strong>Next retry:</strong> ~5 min (starting interval)</span>
+        </div>
+        <span>Stays visible until PortWest tracking resumes.</span>
+      </div>
+    </section>
+
+    <!-- Workspace Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 11.5h14l-1.6 4.5H4.6L3 11.5Z"/>
+              <path d="M6 11.5V6.5h8v5M10 3.5v3"/>
+            </svg>
+          </span>
+          <span>HarborOps</span>
+        </div>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <h1 class="page-title">Shipments</h1>
+        <span class="desk-pill">West Coast Desk</span>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="search-wrap">
+          <svg class="icon icon-sm search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5"/>
+            <path d="m13.2 13.2 3.8 3.8"/>
+          </svg>
+          <input type="search" id="search-input" class="search-input" placeholder="Search ID, BOL, port, carrier…" aria-label="Search shipments">
+          <span class="search-kbd" aria-hidden="true">/</span>
+        </div>
+
+        <button type="button" class="icon-btn-labeled" id="btn-header-archived" title="Open archived shipments">
+          <svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="3.5" width="15" height="3.5" rx="1"/>
+            <path d="M4 7v8.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V7M8 10.5h4"/>
+          </svg>
+          <span>Archived</span>
+          <span class="tab-count tnum" id="header-archived-count">4</span>
+        </button>
+
+        <button type="button" class="icon-btn-labeled" id="btn-toggle-drawer" aria-expanded="true" aria-controls="notif-drawer" aria-label="Notifications: 3 unread updates and 2 active warnings">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 2.5a5 5 0 0 0-5 5v3.2L3.5 13v1h13v-1L15 10.7V7.5a5 5 0 0 0-5-5Z"/>
+            <path d="M8 16a2 2 0 0 0 4 0"/>
+          </svg>
+          <span>Inbox</span>
+          <span class="bell-warn-dot" id="bell-warn-dot" title="2 unresolved warnings active"></span>
+          <span class="bell-count" id="bell-unread-count">3</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <div class="workspace-body">
+      <!-- (1) Main Shipments Workspace -->
+      <main class="workspace-main" aria-label="Shipments workspace">
+        <div class="toolbar">
+          <div class="tab-row" role="group" aria-label="Filter shipments by view">
+            <button type="button" class="tab-btn" data-filter="active" aria-pressed="true">
+              All active <span class="tab-count" id="cnt-active">9</span>
+            </button>
+            <button type="button" class="tab-btn" data-filter="transit" aria-pressed="false">
+              In transit <span class="tab-count" id="cnt-transit">2</span>
+            </button>
+            <button type="button" class="tab-btn is-warn-tab" data-filter="exceptions" aria-pressed="false">
+              Exceptions <span class="tab-count" id="cnt-exceptions">4</span>
+            </button>
+            <button type="button" class="tab-btn is-warn-tab" data-filter="portwest" aria-pressed="false">
+              PortWest <span class="tab-count" id="cnt-portwest">3</span>
+            </button>
+            <button type="button" class="tab-btn" data-filter="archived" aria-pressed="false">
+              Archived <span class="tab-count" id="cnt-archived">4</span>
+            </button>
+          </div>
+
+          <div class="toolbar-actions">
+            <span class="inline-status" id="inline-toolbar-status" aria-live="off"></span>
+            <button type="button" class="btn-secondary" id="btn-export">
+              <svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3v9.5M6.5 9l3.5 3.5L13.5 9M3.5 14.5v2h13v-2"/>
+              </svg>
+              Export CSV
+            </button>
+            <button type="button" class="btn-primary" id="btn-new-shipment" aria-expanded="false" aria-controls="new-composer">
+              <svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M10 4v12M4 10h12"/>
+              </svg>
+              New shipment
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline New Shipment Form (persistent error on validation failure, no alert/toast) -->
+        <form class="new-composer" id="new-composer" hidden novalidate>
+          <div class="field">
+            <label for="f-ref">BOL / Reference</label>
+            <input type="text" id="f-ref" placeholder="e.g. MAEU-205104" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-route">Route (UN/LOCODE)</label>
+            <input type="text" id="f-route" placeholder="e.g. KRPUS → USLAX" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-carrier">Carrier</label>
+            <select id="f-carrier">
+              <option value="Maersk">Maersk</option>
+              <option value="CMA CGM">CMA CGM</option>
+              <option value="PortWest">PortWest (feed delayed)</option>
+              <option value="OceanLine">OceanLine</option>
+              <option value="Hapag-Lloyd">Hapag-Lloyd</option>
+            </select>
+          </div>
+          <div class="field" style="min-width: 110px;">
+            <label for="f-eta">ETA</label>
+            <input type="text" id="f-eta" value="Jan 02, 09:00">
+          </div>
+          <div style="display:flex; gap:6px; margin-left:auto;">
+            <button type="button" class="btn-secondary" id="btn-cancel-new">Cancel</button>
+            <button type="submit" class="btn-primary">Create shipment</button>
+          </div>
+          <div class="composer-err" id="composer-err" hidden></div>
+        </form>
+
+        <!-- Shipments Table -->
+        <div class="table-card-wrap">
+          <div class="table-card">
+            <div class="filter-strip">
+              <div class="filter-strip-left" id="filter-strip-left">
+                <span id="table-count-label" class="tnum">Showing 9 active shipments</span>
+              </div>
+              <span class="tnum" style="color:var(--ink-muted); font-size:11.5px;">Updated 22:03 CST · Click a row to inspect details</span>
+            </div>
+
+            <div class="table-scroll" id="table-scroll">
+              <table aria-label="Shipments">
+                <thead>
+                  <tr>
+                    <th scope="col">Shipment</th>
+                    <th scope="col">Route</th>
+                    <th scope="col">Carrier &amp; Vessel</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">ETA / Sync</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="shipments-tbody"></tbody>
+              </table>
+              <div class="table-empty" id="table-empty" hidden>
+                <strong id="table-empty-title">No matching shipments</strong>
+                <p id="table-empty-sub">Try clearing your search or switching to All active shipments.</p>
+                <button type="button" class="btn-secondary" id="btn-empty-reset">Reset filters</button>
+              </div>
+            </div>
+
+            <div class="table-footer">
+              <span>Archived items stay recoverable in <button type="button" class="text-link" id="btn-footer-archived">Archived (4)</button></span>
+              <span class="tnum" id="footer-sync-note">4 active exceptions (3 PortWest delayed · 1 customs hold)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- (4) Single-slot calm Undo bar tray (dedicated lane — never overlaps rows or drawer) -->
+        <div class="undo-tray" id="undo-tray" role="region" aria-label="Recent action undo">
+          <div class="undo-bar" id="undo-bar">
+            <div class="undo-msg-group">
+              <svg class="icon undo-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="3.5" width="15" height="3.5" rx="1"/>
+                <path d="M4 7v8.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V7M8 10.5h4"/>
+              </svg>
+              <span class="undo-title" id="undo-title">Shipment #479 archived.</span>
+              <span class="undo-sub" id="undo-sub">Moved to Archived · Stays until dismissed</span>
+              <span class="kbd-hint" aria-hidden="true">⌘Z / Ctrl+Z</span>
+            </div>
+            <div class="undo-actions">
+              <button type="button" class="undo-btn" id="btn-undo">Undo</button>
+              <button type="button" class="undo-link" id="btn-undo-archived">View Archived</button>
+              <button type="button" class="icon-close" id="btn-undo-dismiss" aria-label="Dismiss undo bar">
+                <svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <span class="tray-meta" id="tray-meta">Single action slot</span>
+        </div>
+      </main>
+
+      <!-- (3) Open Notification Drawer on the Right -->
+      <aside class="notif-drawer" id="notif-drawer" aria-label="Notifications">
+        <div class="drawer-header">
+          <div class="drawer-title-row">
+            <div class="drawer-title-group">
+              <h2 class="drawer-title">Notifications</h2>
+              <span class="drawer-badge" id="drawer-unread-badge">3 unread</span>
+            </div>
+            <button type="button" class="icon-close" id="btn-close-drawer" aria-label="Close notifications drawer">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <path d="M5 5l10 10M15 5L5 15"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="drawer-controls-row" id="drawer-filter-row">
+            <div class="segmented" role="group" aria-label="Filter notifications">
+              <button type="button" class="seg-btn" id="seg-unread" data-nfilter="unread" aria-pressed="true">Unread (3)</button>
+              <button type="button" class="seg-btn" id="seg-all" data-nfilter="all" aria-pressed="false">All (5)</button>
+            </div>
+            <button type="button" class="mark-all-btn" id="btn-mark-all-read">Mark all read</button>
+          </div>
+
+          <div class="mark-all-note" id="mark-all-note">
+            <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 3 2.5 16h15L10 3Z"/>
+              <path d="M10 8v3.5M10 14h.01"/>
+            </svg>
+            <span>Clears activity only — unresolved warnings stay pinned.</span>
+          </div>
+        </div>
+
+        <div class="drawer-scroll" id="drawer-feed-view">
+          <!-- Pinned Unresolved Warnings (never cleared by Mark all read) -->
+          <div class="drawer-section-head is-warn">
+            <span>Unresolved warnings · 2</span>
+            <span class="section-tag">
+              <svg class="icon" style="width:11px;height:11px;" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="9" width="12" height="8" rx="1.5"/>
+                <path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>
+              </svg>
+              Stays until resolved
+            </span>
+          </div>
+          <ul class="notif-list" id="warnings-list"></ul>
+
+          <!-- Activity Stream (grouped bursts + direct jump links + mark read) -->
+          <div class="drawer-section-head">
+            <span>Activity</span>
+            <span class="section-tag-neutral">Bursts grouped (5m window)</span>
+          </div>
+          <ul class="notif-list" id="activity-list"></ul>
+          <div class="drawer-empty" id="drawer-empty" hidden>
+            <p class="drawer-empty-title">You're caught up on activity</p>
+            <p class="drawer-empty-sub">2 unresolved warnings remain pinned above until resolved.</p>
+            <button type="button" class="btn-secondary" id="btn-switch-all">View all activity</button>
+          </div>
+        </div>
+
+        <!-- Calm Preferences Sub-view (toggled via drawer footer) -->
+        <div class="drawer-scroll prefs-panel" id="drawer-prefs-view" hidden>
+          <button type="button" class="prefs-back" id="btn-prefs-back">← Back to notifications</button>
+          <div>
+            <h3 class="prefs-heading">Notification preferences</h3>
+            <p style="margin:3px 0 0; font-size:11.5px; color:var(--ink-muted);">Quiet defaults keep routine chatter inside HarborOps and reserve off-app alerts for urgent exceptions.</p>
+          </div>
+
+          <table class="prefs-table" aria-label="Notification channels by category">
+            <thead>
+              <tr>
+                <th scope="col">Activity</th>
+                <th scope="col">In-app</th>
+                <th scope="col">Push</th>
+                <th scope="col">Email</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="prefs-cat">Carrier &amp; customs warnings</span>
+                  <span class="prefs-cat-sub">Deduplicated per fault</span>
+                </td>
+                <td>Pinned</td>
+                <td><input type="checkbox" checked aria-label="Push for carrier and customs warnings"></td>
+                <td>
+                  <select class="prefs-select" aria-label="Email timing for carrier and customs warnings">
+                    <option selected>Immediate</option>
+                    <option>Hourly digest</option>
+                    <option>Off</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="prefs-cat">Direct mentions &amp; handoffs</span>
+                  <span class="prefs-cat-sub">Suppressed when row open</span>
+                </td>
+                <td><input type="checkbox" checked aria-label="In-app for mentions and handoffs"></td>
+                <td><input type="checkbox" checked aria-label="Push for mentions and handoffs"></td>
+                <td>
+                  <select class="prefs-select" aria-label="Email timing for mentions and handoffs">
+                    <option>Immediate</option>
+                    <option selected>Daily digest</option>
+                    <option>Off</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="prefs-cat">Shipment comments</span>
+                  <span class="prefs-cat-sub">Grouped in 5m windows</span>
+                </td>
+                <td><input type="checkbox" checked aria-label="In-app for shipment comments"></td>
+                <td><input type="checkbox" aria-label="Push for shipment comments"></td>
+                <td>
+                  <select class="prefs-select" aria-label="Email timing for shipment comments">
+                    <option>Daily digest</option>
+                    <option selected>Off</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="prefs-cat">Batch exports &amp; milestones</span>
+                  <span class="prefs-cat-sub">Completed jobs, PODs</span>
+                </td>
+                <td><input type="checkbox" checked aria-label="In-app for batch exports and milestones"></td>
+                <td><input type="checkbox" aria-label="Push for batch exports and milestones"></td>
+                <td>
+                  <select class="prefs-select" aria-label="Email timing for batch exports and milestones">
+                    <option>Weekly digest</option>
+                    <option selected>Off</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="quiet-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>Quiet hours</strong>
+              <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--ink-secondary);">
+                <input type="checkbox" checked> Enabled
+              </label>
+            </div>
+            <div class="quiet-box-row">
+              <span class="tnum" style="color:var(--ink-secondary);">22:00 – 06:30</span>
+              <span style="font-size:11px; color:var(--ink-muted);">America/Chicago (CST, UTC−6)</span>
+            </div>
+          </div>
+
+          <div class="mandatory-note">
+            <strong>Mandatory account &amp; security notices</strong> (billing interruptions, sign-in alerts, and active carrier feed outages) cannot be muted and always appear inside the workspace.
+          </div>
+        </div>
+
+        <div class="drawer-footer">
+          <span>Open row suppresses pings</span>
+          <button type="button" class="drawer-footer-btn" id="btn-open-prefs">
+            <svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="10" r="2.7"/>
+              <path d="M16.2 12a1.3 1.3 0 0 0 .26 1.44l.05.05a1.5 1.5 0 1 1-2.12 2.12l-.05-.05a1.3 1.3 0 0 0-1.44-.26 1.3 1.3 0 0 0-.8 1.2v.14a1.5 1.5 0 1 1-3 0v-.07a1.3 1.3 0 0 0-.85-1.2 1.3 1.3 0 0 0-1.44.26l-.05.05a1.5 1.5 0 1 1-2.12-2.12l.05-.05a1.3 1.3 0 0 0 .26-1.44 1.3 1.3 0 0 0-1.2-.8h-.14a1.5 1.5 0 1 1 0-3h.07a1.3 1.3 0 0 0 1.2-.85 1.3 1.3 0 0 0-.26-1.44l-.05-.05a1.5 1.5 0 1 1 2.12-2.12l.05.05a1.3 1.3 0 0 0 1.44.26h.06a1.3 1.3 0 0 0 .8-1.2V3.5a1.5 1.5 0 1 1 3 0v.07a1.3 1.3 0 0 0 .8 1.2 1.3 1.3 0 0 0 1.44-.26l.05-.05a1.5 1.5 0 1 1 2.12 2.12l-.05.05a1.3 1.3 0 0 0-.26 1.44v.06a1.3 1.3 0 0 0 1.2.8h.14a1.5 1.5 0 1 1 0 3h-.07a1.3 1.3 0 0 0-1.2.8Z"/>
+            </svg>
+            Preferences
+          </button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const shipments = [
+        {
+          id: 482,
+          ref: 'MAEU-204918',
+          fromCode: 'KRPUS', toCode: 'USLAX',
+          fromName: 'Busan', toName: 'Los Angeles',
+          carrier: 'Maersk', vessel: 'MV Nordik Bay',
+          equip: "40' HC · 18.4 t",
+          status: 'transit', statusLabel: 'In transit',
+          eta: 'Dec 29, 08:00', sync: 'Ping 12m ago', stale: false,
+          archived: false, unreadComments: 4,
+          comments: [
+            { author: 'Maya R.', time: '21:57 CST', text: 'Terminal confirmed chassis pool allocation moved to Berth 126.' },
+            { author: 'Dev K.', time: '21:58 CST', text: 'Drayage carrier can pull between 09:30 and 11:00 if customs pre-clears.' },
+            { author: 'Tara S.', time: '21:59 CST', text: 'Uploaded updated packing list revision 2 to the shipment packet.' },
+            { author: 'Maya R.', time: '22:00 CST', text: 'Hold off on re-booking the gate window until morning berth check.' }
+          ]
+        },
+        {
+          id: 486,
+          ref: 'CMDU-918204',
+          fromCode: 'NLRTM', toCode: 'USLGB',
+          fromName: 'Rotterdam', toName: 'Long Beach',
+          carrier: 'CMA CGM', vessel: 'MV Horizon Star',
+          equip: "20' ST · 12.1 t",
+          status: 'hold', statusLabel: 'Customs hold',
+          eta: 'Dec 27, 16:00', sync: 'Hold flagged 52m ago', stale: false,
+          archived: false,
+          warningText: 'Commercial invoice discrepancy reported at Port of Long Beach (HS code 8479.89 mismatch). Resubmit revised invoice before 16:00 PT to avoid storage fees.'
+        },
+        {
+          id: 481,
+          ref: 'PWST-773102',
+          fromCode: 'CNSHA', toCode: 'USOAK',
+          fromName: 'Shanghai', toName: 'Oakland',
+          carrier: 'PortWest', vessel: 'MV Pacific Crest',
+          equip: "40' HC · 21.0 t",
+          status: 'delayed', statusLabel: 'Tracking delayed',
+          eta: 'Est. Dec 28, 14:00', sync: 'No ping 3h 18m', stale: true,
+          archived: false,
+          warningText: 'PortWest EDI tracking feed is paused. Last recorded position: approaching Oakland outer buoy at 18:45 CST.'
+        },
+        {
+          id: 484,
+          ref: 'PWST-773288',
+          fromCode: 'JPTYO', toCode: 'USLAX',
+          fromName: 'Tokyo', toName: 'Los Angeles',
+          carrier: 'PortWest', vessel: 'MV Coastal Tern',
+          equip: "40' RF · 14.2 t",
+          status: 'delayed', statusLabel: 'Tracking delayed',
+          eta: 'Est. Dec 29, 19:00', sync: 'No ping 3h 18m', stale: true,
+          archived: false,
+          warningText: 'PortWest EDI tracking feed is paused. Last recorded milestone: transshipment cleared at 18:42 CST.'
+        },
+        {
+          id: 488,
+          ref: 'PWST-773419',
+          fromCode: 'TWKHH', toCode: 'USSEA',
+          fromName: 'Kaohsiung', toName: 'Seattle',
+          carrier: 'PortWest', vessel: 'MV Pacific Crest',
+          equip: "2× 20' ST · 16.8 t",
+          status: 'delayed', statusLabel: 'Tracking delayed',
+          eta: 'Est. Dec 30, 06:30', sync: 'No ping 3h 18m', stale: true,
+          archived: false,
+          warningText: 'PortWest EDI tracking feed is paused. Last recorded position: North Pacific corridor, 18:45 CST.'
+        },
+        {
+          id: 491,
+          ref: 'OCLN-551092',
+          fromCode: 'VNSGN', toCode: 'USOAK',
+          fromName: 'Ho Chi Minh', toName: 'Oakland',
+          carrier: 'OceanLine', vessel: 'MV Atlas Maru',
+          equip: "40' RF · 15.6 t",
+          status: 'delivery', statusLabel: 'Out for delivery',
+          eta: 'Dec 27, 09:30', sync: 'Assigned to you', stale: false,
+          archived: false,
+          note: 'Elena V. handed off priority reefer pickup at Oakland Terminal 5. Confirm drayage slot before 07:00 PT.'
+        },
+        {
+          id: 483,
+          ref: 'HLCU-330412',
+          fromCode: 'DEHAM', toCode: 'USLGB',
+          fromName: 'Hamburg', toName: 'Long Beach',
+          carrier: 'Hapag-Lloyd', vessel: 'MV Elbe Bridge',
+          equip: "40' HC · 19.7 t",
+          status: 'cleared', statusLabel: 'Cleared',
+          eta: 'Dec 28, 11:00', sync: 'BOL in batch', stale: false,
+          archived: false,
+          note: 'Included in Q4 West Coast manifests PDF export bundle (12 bills of lading, 8.4 MB).'
+        },
+        {
+          id: 485,
+          ref: 'HRLD-204118',
+          fromCode: 'USLAX', toCode: 'USCHI',
+          fromName: 'Los Angeles', toName: 'Chicago',
+          carrier: 'HarborRail', vessel: 'Train HR-204',
+          equip: "53' Dom · 22.3 t",
+          status: 'transit', statusLabel: 'In transit',
+          eta: 'Dec 30, 15:00', sync: 'On schedule', stale: false,
+          archived: false
+        },
+        {
+          id: 490,
+          ref: 'MSCU-612004',
+          fromCode: 'MXZLO', toCode: 'USSEA',
+          fromName: 'Manzanillo', toName: 'Seattle',
+          carrier: 'MSC', vessel: 'MV Solis Venture',
+          equip: "20' ST · 9.4 t",
+          status: 'delivered', statusLabel: 'Delivered',
+          eta: 'Dec 26, 14:20', sync: 'POD signed', stale: false,
+          archived: false,
+          note: 'Signed at Seattle Distribution Center by R. Gomez. Proof of delivery packet attached.'
+        },
+        /* Archived shipments */
+        {
+          id: 479,
+          ref: 'OCLN-550841',
+          fromCode: 'CNYTN', toCode: 'USLAX',
+          fromName: 'Yantian', toName: 'Los Angeles',
+          carrier: 'OceanLine', vessel: 'MV Harbor Song',
+          equip: "40' HC · 17.5 t",
+          status: 'delivered', statusLabel: 'Delivered',
+          eta: 'Dec 20, 11:15', sync: 'Archived 2m ago', stale: false,
+          archived: true, archivedAt: '2m ago'
+        },
+        {
+          id: 476,
+          ref: 'MAEU-204610',
+          fromCode: 'SGSIN', toCode: 'USOAK',
+          fromName: 'Singapore', toName: 'Oakland',
+          carrier: 'Maersk', vessel: 'MV Baltic Dawn',
+          equip: "20' ST · 11.2 t",
+          status: 'delivered', statusLabel: 'Delivered',
+          eta: 'Dec 14, 15:40', sync: 'Archived 6d ago', stale: false,
+          archived: true, archivedAt: '6d ago'
+        },
+        {
+          id: 474,
+          ref: 'CMDU-917988',
+          fromCode: 'KRPUS', toCode: 'USSEA',
+          fromName: 'Busan', toName: 'Seattle',
+          carrier: 'CMA CGM', vessel: 'MV Cedar Point',
+          equip: "40' HC · 20.1 t",
+          status: 'delivered', statusLabel: 'Delivered',
+          eta: 'Dec 10, 09:05', sync: 'Archived 10d ago', stale: false,
+          archived: true, archivedAt: '10d ago'
+        },
+        {
+          id: 471,
+          ref: 'PWST-772655',
+          fromCode: 'JPYOK', toCode: 'USLGB',
+          fromName: 'Yokohama', toName: 'Long Beach',
+          carrier: 'PortWest', vessel: 'MV Coastal Tern',
+          equip: "20' ST · 8.9 t",
+          status: 'delivered', statusLabel: 'Delivered',
+          eta: 'Dec 03, 13:22', sync: 'Archived 17d ago', stale: false,
+          archived: true, archivedAt: '17d ago'
+        }
+      ];
+
+      const warnings = [
+        {
+          id: 'w-portwest',
+          kind: 'warning',
+          title: 'PortWest tracking feed delayed',
+          desc: 'Updates paused across 3 active shipments · 6 retry attempts, last 4m ago.',
+          time: '4m ago',
+          exactTime: 'Last retry: Dec 26, 2026, 21:59 CST',
+          pill: 'Active warning',
+          jumpLabel: 'Jump to affected shipments',
+          jumpType: 'portwest',
+          jumpTarget: 481
+        },
+        {
+          id: 'w-486',
+          kind: 'hold',
+          title: 'Customs hold on Shipment #486',
+          desc: 'Commercial invoice discrepancy at Port of Long Beach · Due before 16:00 PT.',
+          time: '52m ago',
+          exactTime: 'Flagged: Dec 26, 2026, 21:11 CST',
+          pill: 'Action needed',
+          jumpLabel: 'Jump to Shipment #486',
+          jumpType: 'shipment',
+          jumpTarget: 486
+        }
+      ];
+
+      const activities = [
+        {
+          id: 'a-482',
+          unread: true,
+          muted: false,
+          grouped: true,
+          avatars: ['MR', 'DK', 'TS'],
+          groupLabel: '4 collapsed',
+          title: '4 new comments on Shipment #482',
+          desc: 'Maya R., Dev K., and Tara S. discussed chassis pool allocation and gate-out window.',
+          time: '6m ago',
+          exactTime: 'Grouped 21:57–22:00 CST (Dec 26, 2026)',
+          jumpLabel: 'Jump to #482 comments',
+          jumpTarget: 482
+        },
+        {
+          id: 'a-batch',
+          unread: true,
+          muted: false,
+          grouped: true,
+          groupLabel: 'Batch · 12 files',
+          title: '12 bills of lading ready',
+          desc: 'Export bundle completed for Q4 West Coast manifests (PDF, 8.4 MB).',
+          time: '18m ago',
+          exactTime: 'Completed: Dec 26, 2026, 21:45 CST',
+          jumpLabel: 'Jump to Shipment #483',
+          jumpTarget: 483
+        },
+        {
+          id: 'a-491',
+          unread: true,
+          muted: false,
+          grouped: false,
+          title: 'Elena V. assigned Shipment #491 to you',
+          desc: 'Priority reefer pickup at Oakland Terminal 5 · Confirm drayage slot.',
+          time: '41m ago',
+          exactTime: 'Assigned: Dec 26, 2026, 21:22 CST',
+          jumpLabel: 'Jump to Shipment #491',
+          jumpTarget: 491
+        },
+        {
+          id: 'a-484',
+          unread: false,
+          muted: false,
+          grouped: true,
+          groupLabel: '3 collapsed',
+          title: '3 status updates on Shipment #484',
+          desc: 'Departed Tokyo · Vessel loaded · Transshipment cleared prior to feed delay.',
+          time: '3h ago',
+          exactTime: 'Grouped 18:10–18:42 CST (Dec 26, 2026)',
+          jumpLabel: 'Jump to Shipment #484',
+          jumpTarget: 484
+        },
+        {
+          id: 'a-490',
+          unread: false,
+          muted: false,
+          grouped: false,
+          title: 'Shipment #490 delivered',
+          desc: 'Signed at Seattle Distribution Center by R. Gomez · POD attached.',
+          time: '8h ago',
+          exactTime: 'Delivered: Dec 26, 2026, 14:20 CST',
+          jumpLabel: 'Jump to Shipment #490',
+          jumpTarget: 490
+        }
+      ];
+
+      const state = {
+        tableFilter: 'active',
+        search: '',
+        expandedId: null,
+        highlightedId: null,
+        restoredIds: new Set(),
+        drawerOpen: true,
+        drawerView: 'feed',
+        notifFilter: 'unread',
+        undoBatch: [479],
+        nextShipmentId: 492
+      };
+
+      const $ = (sel) => document.querySelector(sel);
+      const livePolite = $('#live-polite');
+      let liveTimer = null;
+
+      function announce(msg) {
+        if (!msg) return;
+        clearTimeout(liveTimer);
+        livePolite.textContent = '';
+        liveTimer = setTimeout(() => {
+          livePolite.textContent = msg;
+        }, 25);
+      }
+
+      function setInlineStatus(msg, isOk) {
+        const el = $('#inline-toolbar-status');
+        el.textContent = msg;
+        el.classList.toggle('is-ok', Boolean(isOk));
+      }
+
+      function statusIcon(status) {
+        if (status === 'delayed') {
+          return '<svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 2.5 16h15L10 3Z"/><path d="M10 8v3.5M10 14h.01"/></svg>';
+        }
+        if (status === 'hold') {
+          return '<svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 6.5v4M10 13.5h.01"/></svg>';
+        }
+        if (status === 'delivered' || status === 'cleared') {
+          return '<svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 10.2 3.6 3.6 7.4-7.6"/></svg>';
+        }
+        if (status === 'delivery') {
+          return '<svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14M12 5l5 5-5 5"/></svg>';
+        }
+        return '<svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="3"/></svg>';
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+      }
+
+      function getFilteredShipments() {
+        const q = state.search.trim().toLowerCase();
+        return shipments.filter((s) => {
+          if (state.tableFilter === 'archived') {
+            if (!s.archived) return false;
+          } else {
+            if (s.archived) return false;
+            if (state.tableFilter === 'transit' && s.status !== 'transit') return false;
+            if (state.tableFilter === 'exceptions' && s.status !== 'delayed' && s.status !== 'hold') return false;
+            if (state.tableFilter === 'portwest' && s.carrier !== 'PortWest') return false;
+          }
+          if (!q) return true;
+          const hay = `#${s.id} ${s.id} ${s.ref} ${s.fromCode} ${s.toCode} ${s.fromName} ${s.toName} ${s.carrier} ${s.vessel} ${s.statusLabel}`.toLowerCase();
+          return hay.includes(q);
+        });
+      }
+
+      function updateCounts() {
+        const active = shipments.filter((s) => !s.archived);
+        const archived = shipments.filter((s) => s.archived);
+        const transit = active.filter((s) => s.status === 'transit');
+        const delayed = active.filter((s) => s.status === 'delayed');
+        const holds = active.filter((s) => s.status === 'hold');
+        const portwest = active.filter((s) => s.carrier === 'PortWest');
+
+        $('#cnt-active').textContent = active.length;
+        $('#cnt-transit').textContent = transit.length;
+        $('#cnt-exceptions').textContent = delayed.length + holds.length;
+        $('#cnt-portwest').textContent = portwest.length;
+        $('#cnt-archived').textContent = archived.length;
+        $('#header-archived-count').textContent = archived.length;
+        $('#btn-footer-archived').textContent = `Archived (${archived.length})`;
+        $('#footer-sync-note').textContent = `${delayed.length + holds.length} active exceptions (${delayed.length} PortWest delayed · ${holds.length} customs hold)`;
+
+        document.querySelectorAll('.tab-btn[data-filter]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.filter === state.tableFilter ? 'true' : 'false');
+        });
+      }
+
+      function renderDetailPanel(s) {
+        let leftHtml = '';
+        if (s.comments && s.comments.length) {
+          leftHtml = `
+            <div>
+              <h4 class="detail-title">Grouped comment thread (${s.comments.length} updates · 3 min window)</h4>
+              <ul class="thread-list">
+                ${s.comments.map((c) => `
+                  <li class="thread-item">
+                    <div class="thread-meta"><strong>${escapeHtml(c.author)}</strong><span class="tnum">${escapeHtml(c.time)}</span></div>
+                    <div>${escapeHtml(c.text)}</div>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>`;
+        } else if (s.status === 'delayed') {
+          leftHtml = `
+            <div>
+              <h4 class="detail-title">Carrier tracking status</h4>
+              <div class="detail-note is-warn">
+                ${statusIcon('delayed')}
+                <div>${escapeHtml(s.warningText || 'PortWest tracking feed is currently delayed.')}</div>
+              </div>
+            </div>`;
+        } else if (s.status === 'hold') {
+          leftHtml = `
+            <div>
+              <h4 class="detail-title">Exception requiring action</h4>
+              <div class="detail-note is-danger">
+                ${statusIcon('hold')}
+                <div>${escapeHtml(s.warningText)}</div>
+              </div>
+            </div>`;
+        } else {
+          leftHtml = `
+            <div>
+              <h4 class="detail-title">Operational notes</h4>
+              <div class="detail-note is-info">
+                <div>${escapeHtml(s.note || 'No exceptions or open comments on this shipment.')}</div>
+              </div>
+            </div>`;
+        }
+
+        const rightHtml = `
+          <div>
+            <h4 class="detail-title">Shipment record</h4>
+            <dl class="spec-grid">
+              <dt>Reference</dt><dd class="mono">${escapeHtml(s.ref)}</dd>
+              <dt>Equipment</dt><dd>${escapeHtml(s.equip)}</dd>
+              <dt>Carrier</dt><dd>${escapeHtml(s.carrier)} · ${escapeHtml(s.vessel)}</dd>
+              <dt>Corridor</dt><dd>${escapeHtml(s.fromName)} (${escapeHtml(s.fromCode)}) → ${escapeHtml(s.toName)} (${escapeHtml(s.toCode)})</dd>
+              <dt>Status</dt><dd>${s.archived ? 'Archived (' + escapeHtml(s.archivedAt || 'recently') + ')' : escapeHtml(s.statusLabel)}</dd>
+            </dl>
+          </div>`;
+
+        return `<tr class="detail-row" data-detail-for="${s.id}"><td colspan="6"><div class="detail-panel">${leftHtml}${rightHtml}</div></td></tr>`;
+      }
+
+      function renderTable() {
+        updateCounts();
+        const rows = getFilteredShipments();
+        const tbody = $('#shipments-tbody');
+        const emptyEl = $('#table-empty');
+        const filterStripLeft = $('#filter-strip-left');
+
+        const filterLabels = {
+          active: 'active shipments',
+          transit: 'in-transit shipments',
+          exceptions: 'exception shipments',
+          portwest: 'PortWest shipments',
+          archived: 'archived shipments'
+        };
+
+        let stripHtml = `<span class="tnum" id="table-count-label">Showing ${rows.length} ${filterLabels[state.tableFilter]}</span>`;
+        if (state.tableFilter === 'portwest') {
+          stripHtml += ` <span class="filter-chip is-warn">Carrier: PortWest (feed delayed)</span>`;
+        } else if (state.tableFilter !== 'active') {
+          stripHtml += ` <span class="filter-chip">View: ${escapeHtml(filterLabels[state.tableFilter])}</span>`;
+        }
+        if (state.search.trim()) {
+          stripHtml += ` <span class="filter-chip">Query: “${escapeHtml(state.search.trim())}”</span>`;
+        }
+        if (state.tableFilter !== 'active' || state.search.trim()) {
+          stripHtml += ` <button type="button" class="text-link" id="btn-clear-table-filter">Clear</button>`;
+        }
+        filterStripLeft.innerHTML = stripHtml;
+
+        const clearBtn = $('#btn-clear-table-filter');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            state.tableFilter = 'active';
+            state.search = '';
+            $('#search-input').value = '';
+            renderTable();
+            announce('Filters cleared. Showing all active shipments.');
+          });
+        }
+
+        if (!rows.length) {
+          tbody.innerHTML = '';
+          emptyEl.hidden = false;
+          if (state.tableFilter === 'archived' && !state.search.trim()) {
+            $('#table-empty-title').textContent = 'No archived shipments';
+            $('#table-empty-sub').textContent = 'Shipments you archive move here so they can be restored anytime.';
+          } else {
+            $('#table-empty-title').textContent = 'No matching shipments';
+            $('#table-empty-sub').textContent = 'Try clearing your search or switching back to All active shipments.';
+          }
+          return;
+        }
+
+        emptyEl.hidden = true;
+        tbody.innerHTML = rows.map((s) => {
+          const isExpanded = state.expandedId === s.id;
+          const isHighlighted = state.highlightedId === s.id;
+          const isWarn = !s.archived && s.status === 'delayed';
+          const trClass = [
+            'data-row',
+            isExpanded ? 'is-expanded' : '',
+            isHighlighted ? 'is-highlighted' : '',
+            isWarn ? 'is-warn-row' : ''
+          ].filter(Boolean).join(' ');
+
+          const badgeClass = s.archived ? 'status-archived' : `status-${s.status}`;
+          const badgeText = s.archived ? 'Archived' : s.statusLabel;
+          const badgeIcon = s.archived ? statusIcon('archived') : statusIcon(s.status);
+
+          const extraCue = (!s.archived && s.unreadComments)
+            ? `<span class="comment-pill tnum">${s.unreadComments} new</span>`
+            : (state.restoredIds.has(s.id) ? `<span class="restored-pill">Restored</span>` : '');
+
+          const actionBtn = s.archived
+            ? `<button type="button" class="row-action-btn is-restore" data-restore="${s.id}" aria-label="Restore Shipment #${s.id}">Restore</button>`
+            : `<button type="button" class="row-action-btn" data-archive="${s.id}" aria-label="Archive Shipment #${s.id}">Archive</button>`;
+
+          const mainRow = `
+            <tr class="${trClass}" data-row-id="${s.id}">
+              <td>
+                <div class="ship-id-line">
+                  <span class="mono">#${s.id}</span>
+                  ${extraCue}
+                </div>
+                <span class="ship-ref mono">${escapeHtml(s.ref)}</span>
+              </td>
+              <td>
+                <div class="route-codes mono">${escapeHtml(s.fromCode)}<span class="route-arrow" aria-hidden="true">→</span>${escapeHtml(s.toCode)}</div>
+                <span class="route-names">${escapeHtml(s.fromName)} to ${escapeHtml(s.toName)}</span>
+              </td>
+              <td>
+                <div class="carrier-name">${escapeHtml(s.carrier)}</div>
+                <span class="vessel-name">${escapeHtml(s.vessel)}</span>
+              </td>
+              <td>
+                <span class="status-badge ${badgeClass}">${badgeIcon}<span>${escapeHtml(badgeText)}</span></span>
+              </td>
+              <td>
+                <div class="eta-main tnum">${escapeHtml(s.eta)}</div>
+                <div class="eta-sub ${s.stale && !s.archived ? 'is-stale' : ''} tnum">${escapeHtml(s.sync)}</div>
+              </td>
+              <td>
+                <div class="row-actions-group">
+                  ${actionBtn}
+                  <button type="button" class="chevron-btn" data-expand="${s.id}" aria-expanded="${isExpanded ? 'true' : 'false'}" aria-label="${isExpanded ? 'Collapse' : 'Expand'} Shipment #${s.id} details">
+                    <svg class="icon icon-sm" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7.5 5 5 5-5 5"/></svg>
+                  </button>
+                </div>
+              </td>
+            </tr>`;
+
+          return isExpanded ? mainRow + renderDetailPanel(s) : mainRow;
+        }).join('');
+      }
+
+      function renderUndoBar() {
+        const tray = $('#undo-tray');
+        const bar = $('#undo-bar');
+        const ids = state.undoBatch;
+
+        if (!ids.length) {
+          bar.hidden = true;
+          tray.classList.add('is-empty');
+          $('#tray-meta').textContent = '';
+          return;
+        }
+
+        tray.classList.remove('is-empty');
+        bar.hidden = false;
+
+        if (ids.length === 1) {
+          $('#undo-title').textContent = `Shipment #${ids[0]} archived.`;
+          $('#undo-sub').textContent = 'Moved to Archived · Stays until dismissed';
+          $('#btn-undo').textContent = 'Undo';
+        } else {
+          const preview = ids.slice(-3).map((id) => `#${id}`).join(', ');
+          $('#undo-title').textContent = `${ids.length} shipments archived (${preview}).`;
+          $('#undo-sub').textContent = 'Combined into one slot · Recover in Archived';
+          $('#btn-undo').textContent = `Undo (${ids.length})`;
+        }
+        $('#tray-meta').textContent = 'Single action slot';
+      }
+
+      function renderNotifications() {
+        const unreadCount = activities.filter((a) => a.unread).length;
+        const warnCount = warnings.length;
+
+        // Top bell badge reflects unread activity count, plus amber dot for active warnings
+        const bellBadge = $('#bell-unread-count');
+        bellBadge.textContent = unreadCount;
+        bellBadge.classList.toggle('is-zero', unreadCount === 0);
+        $('#bell-warn-dot').hidden = warnCount === 0;
+        $('#btn-toggle-drawer').setAttribute(
+          'aria-label',
+          `Notifications: ${unreadCount} unread updates and ${warnCount} active warnings`
+        );
+
+        // Drawer header badge & filter tabs
+        const drawerBadge = $('#drawer-unread-badge');
+        drawerBadge.textContent = unreadCount === 0 ? '0 unread · 2 warnings' : `${unreadCount} unread`;
+        drawerBadge.classList.toggle('is-zero', unreadCount === 0);
+
+        $('#seg-unread').textContent = `Unread (${unreadCount})`;
+        $('#seg-all').textContent = `All (${activities.length})`;
+        $('#seg-unread').setAttribute('aria-pressed', state.notifFilter === 'unread' ? 'true' : 'false');
+        $('#seg-all').setAttribute('aria-pressed', state.notifFilter === 'all' ? 'true' : 'false');
+
+        const markAllBtn = $('#btn-mark-all-read');
+        markAllBtn.disabled = unreadCount === 0;
+        markAllBtn.textContent = unreadCount === 0 ? 'All activity read' : 'Mark all read';
+
+        // Pinned unresolved warnings (NEVER cleared by Mark all read)
+        $('#warnings-list').innerHTML = warnings.map((w) => {
+          const isHold = w.kind === 'hold';
+          const leadIcon = isHold
+            ? '<svg class="icon icon-sm" style="color:var(--danger-ink);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.2"/><path d="M10 6.5v4M10 13.5h.01"/></svg>'
+            : '<svg class="icon icon-sm" style="color:var(--warn-icon);" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 2.5 16h15L10 3Z"/><path d="M10 8v3.5M10 14h.01"/></svg>';
+          return `
+            <li class="notif-item is-warning ${isHold ? 'is-hold' : ''}">
+              <div class="notif-lead">${leadIcon}</div>
+              <div class="notif-body">
+                <div class="notif-top">
+                  <p class="notif-title">${escapeHtml(w.title)}</p>
+                  <span class="notif-time" title="${escapeHtml(w.exactTime)}">${escapeHtml(w.time)}</span>
+                </div>
+                <p class="notif-desc">${escapeHtml(w.desc)}</p>
+                <div class="notif-meta-row">
+                  <span class="${isHold ? 'hold-state-pill' : 'warn-state-pill'}">${escapeHtml(w.pill)}</span>
+                </div>
+                <div class="notif-actions">
+                  <button type="button" class="jump-link" data-warn-jump="${escapeHtml(w.id)}">
+                    ${escapeHtml(w.jumpLabel)} <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </div>
+            </li>`;
+        }).join('');
+
+        // Activity stream
+        const visibleActivities = state.notifFilter === 'unread'
+          ? activities.filter((a) => a.unread)
+          : activities;
+
+        const emptyEl = $('#drawer-empty');
+        if (!visibleActivities.length) {
+          $('#activity-list').innerHTML = '';
+          emptyEl.hidden = false;
+          return;
+        }
+        emptyEl.hidden = true;
+
+        $('#activity-list').innerHTML = visibleActivities.map((a) => {
+          const avHtml = a.avatars
+            ? `<span class="avatar-stack" aria-hidden="true">${a.avatars.map((ini, idx) => `<span class="avatar-chip av-${idx + 1}">${escapeHtml(ini)}</span>`).join('')}</span>`
+            : '';
+          const groupHtml = a.grouped ? `<span class="group-pill">${escapeHtml(a.groupLabel)}</span>` : '';
+          const unreadTag = a.unread ? '<span class="unread-text-tag">Unread</span>' : '';
+          const mutedTag = a.muted ? '<span class="section-tag-neutral">Muted</span>' : '';
+
+          return `
+            <li class="notif-item ${a.unread ? 'is-unread' : ''} ${a.muted ? 'is-muted' : ''}">
+              <div class="notif-lead" aria-hidden="true">
+                <span class="${a.unread ? 'unread-dot' : 'read-ring'}"></span>
+              </div>
+              <div class="notif-body">
+                <div class="notif-top">
+                  <p class="notif-title">${escapeHtml(a.title)}</p>
+                  <span class="notif-time" title="${escapeHtml(a.exactTime)}">${escapeHtml(a.time)}</span>
+                </div>
+                <p class="notif-desc">${escapeHtml(a.desc)}</p>
+                ${(avHtml || groupHtml || unreadTag || mutedTag)
+                  ? `<div class="notif-meta-row">${avHtml}${groupHtml}${unreadTag}${mutedTag}</div>`
+                  : ''}
+                <div class="notif-actions">
+                  <button type="button" class="jump-link" data-act-jump="${escapeHtml(a.id)}">
+                    ${escapeHtml(a.jumpLabel)} <span aria-hidden="true">→</span>
+                  </button>
+                  <div class="row-micro-actions">
+                    <button type="button" class="micro-btn" data-toggle-read="${escapeHtml(a.id)}">${a.unread ? 'Mark read' : 'Mark unread'}</button>
+                    <button type="button" class="micro-btn" data-toggle-mute="${escapeHtml(a.id)}">${a.muted ? 'Unmute' : 'Mute'}</button>
+                  </div>
+                </div>
+              </div>
+            </li>`;
+        }).join('');
+      }
+
+      function jumpToShipment(id, opts) {
+        const s = shipments.find((item) => item.id === id);
+        if (!s) return;
+        state.search = '';
+        $('#search-input').value = '';
+        if (opts && opts.filter) {
+          state.tableFilter = opts.filter;
+        } else if (s.archived) {
+          state.tableFilter = 'archived';
+        } else {
+          state.tableFilter = 'active';
+        }
+        state.expandedId = id;
+        state.highlightedId = id;
+        renderTable();
+
+        requestAnimationFrame(() => {
+          const row = document.querySelector(`tr[data-row-id="${id}"]`);
+          if (row) {
+            row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }
+        });
+      }
+
+      function archiveShipment(id) {
+        const s = shipments.find((item) => item.id === id && !item.archived);
+        if (!s) return;
+        s.archived = true;
+        s.archivedAt = 'just now';
+        s.sync = 'Archived just now';
+        state.restoredIds.delete(id);
+        if (state.expandedId === id) state.expandedId = null;
+
+        if (!state.undoBatch.includes(id)) {
+          state.undoBatch.push(id);
+        }
+        renderTable();
+        renderUndoBar();
+        setInlineStatus('');
+        const count = state.undoBatch.length;
+        announce(count === 1
+          ? `Shipment #${id} archived. Undo available or recover in Archived.`
+          : `${count} shipments archived. Press Command Z or click Undo to restore.`);
+      }
+
+      function restoreShipments(ids) {
+        const restored = [];
+        ids.forEach((id) => {
+          const s = shipments.find((item) => item.id === id && item.archived);
+          if (!s) return;
+          s.archived = false;
+          s.sync = s.stale ? 'No ping 3h 18m' : 'Restored just now';
+          state.restoredIds.add(id);
+          restored.push(id);
+        });
+        if (!restored.length) return;
+
+        state.undoBatch = state.undoBatch.filter((id) => !ids.includes(id));
+        state.highlightedId = restored[restored.length - 1];
+        if (state.tableFilter === 'archived') {
+          state.tableFilter = 'active';
+        }
+        renderTable();
+        renderUndoBar();
+
+        const label = restored.length === 1
+          ? `Shipment #${restored[0]} restored to active shipments.`
+          : `${restored.length} shipments restored to active shipments.`;
+        announce(label);
+        setInlineStatus(restored.length === 1 ? `Restored #${restored[0]}` : `Restored ${restored.length} shipments`, true);
+        setTimeout(() => {
+          restored.forEach((id) => state.restoredIds.delete(id));
+          renderTable();
+        }, 4000);
+      }
+
+      function setDrawerOpen(open) {
+        state.drawerOpen = open;
+        $('#notif-drawer').hidden = !open;
+        $('#btn-toggle-drawer').setAttribute('aria-expanded', open ? 'true' : 'false');
+        announce(open ? 'Notifications drawer opened.' : 'Notifications drawer closed.');
+      }
+
+      /* Event Wiring */
+      // Top global warning banner controls
+      $('#btn-banner-affected').addEventListener('click', () => {
+        state.tableFilter = 'portwest';
+        state.search = '';
+        $('#search-input').value = '';
+        renderTable();
+        announce('Filtered shipments table to 3 PortWest shipments with delayed tracking.');
+      });
+
+      $('#btn-banner-details').addEventListener('click', (e) => {
+        const details = $('#banner-details');
+        const opening = details.hidden;
+        details.hidden = !opening;
+        e.currentTarget.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        e.currentTarget.textContent = opening ? 'Hide details' : 'Details';
+      });
+
+      // Header controls
+      $('#btn-toggle-drawer').addEventListener('click', () => setDrawerOpen(!state.drawerOpen));
+      $('#btn-close-drawer').addEventListener('click', () => setDrawerOpen(false));
+
+      $('#btn-header-archived').addEventListener('click', () => {
+        state.tableFilter = 'archived';
+        renderTable();
+        announce('Showing archived shipments.');
+      });
+
+      $('#btn-footer-archived').addEventListener('click', () => {
+        state.tableFilter = 'archived';
+        renderTable();
+        announce('Showing archived shipments.');
+      });
+
+      $('#search-input').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      // Filter tabs
+      document.querySelectorAll('.tab-btn[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.tableFilter = btn.dataset.filter;
+          renderTable();
+          const count = getFilteredShipments().length;
+          announce(`Showing ${count} ${btn.dataset.filter} shipments.`);
+        });
+      });
+
+      $('#btn-empty-reset').addEventListener('click', () => {
+        state.tableFilter = 'active';
+        state.search = '';
+        $('#search-input').value = '';
+        renderTable();
+        announce('Filters cleared. Showing all active shipments.');
+      });
+
+      // Inline passive export feedback (no toast)
+      $('#btn-export').addEventListener('click', () => {
+        const n = getFilteredShipments().length;
+        setInlineStatus(`Exported ${n} rows (CSV ready)`, true);
+        announce(`CSV ready for ${n} shipments.`);
+      });
+
+      // New shipment inline composer
+      $('#btn-new-shipment').addEventListener('click', (e) => {
+        const form = $('#new-composer');
+        const opening = form.hidden;
+        form.hidden = !opening;
+        e.currentTarget.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        $('#composer-err').hidden = true;
+        if (opening) $('#f-ref').focus();
+      });
+
+      $('#btn-cancel-new').addEventListener('click', () => {
+        $('#new-composer').hidden = true;
+        $('#btn-new-shipment').setAttribute('aria-expanded', 'false');
+        $('#composer-err').hidden = true;
+      });
+
+      $('#new-composer').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ref = $('#f-ref').value.trim();
+        const route = $('#f-route').value.trim();
+        const carrier = $('#f-carrier').value;
+        const eta = $('#f-eta').value.trim() || 'Jan 02, 09:00';
+        const errEl = $('#composer-err');
+
+        if (!ref || !route) {
+          errEl.textContent = 'Enter both a BOL / Reference and a route (for example, KRPUS → USLAX) to create this shipment.';
+          errEl.hidden = false;
+          return;
+        }
+        errEl.hidden = true;
+        const parts = route.split(/→|->|-/).map((p) => p.trim()).filter(Boolean);
+        const fromCode = (parts[0] || 'KRPUS').toUpperCase().slice(0, 5);
+        const toCode = (parts[1] || 'USLAX').toUpperCase().slice(0, 5);
+        const newId = state.nextShipmentId++;
+
+        shipments.unshift({
+          id: newId,
+          ref,
+          fromCode,
+          toCode,
+          fromName: fromCode,
+          toName: toCode,
+          carrier,
+          vessel: carrier === 'PortWest' ? 'MV Pacific Crest' : 'MV Assigned Vessel',
+          equip: "40' HC · TBD",
+          status: carrier === 'PortWest' ? 'delayed' : 'transit',
+          statusLabel: carrier === 'PortWest' ? 'Tracking delayed' : 'In transit',
+          eta,
+          sync: carrier === 'PortWest' ? 'PortWest feed paused' : 'Created just now',
+          stale: carrier === 'PortWest',
+          archived: false
+        });
+
+        e.target.reset();
+        $('#f-eta').value = 'Jan 02, 09:00';
+        $('#new-composer').hidden = true;
+        $('#btn-new-shipment').setAttribute('aria-expanded', 'false');
+        state.tableFilter = 'active';
+        state.highlightedId = newId;
+        renderTable();
+        setInlineStatus(`Created #${newId}`, true);
+        announce(`Shipment #${newId} created.`);
+      });
+
+      // Shipments table delegation
+      $('#shipments-tbody').addEventListener('click', (e) => {
+        const archiveBtn = e.target.closest('[data-archive]');
+        if (archiveBtn) {
+          e.stopPropagation();
+          archiveShipment(Number(archiveBtn.dataset.archive));
+          return;
+        }
+        const restoreBtn = e.target.closest('[data-restore]');
+        if (restoreBtn) {
+          e.stopPropagation();
+          restoreShipments([Number(restoreBtn.dataset.restore)]);
+          return;
+        }
+        const expandBtn = e.target.closest('[data-expand]');
+        if (expandBtn) {
+          e.stopPropagation();
+          const id = Number(expandBtn.dataset.expand);
+          state.expandedId = state.expandedId === id ? null : id;
+          renderTable();
+          return;
+        }
+        const row = e.target.closest('tr.data-row');
+        if (row) {
+          const id = Number(row.dataset.rowId);
+          state.expandedId = state.expandedId === id ? null : id;
+          state.highlightedId = null;
+          renderTable();
+        }
+      });
+
+      // Undo bar controls
+      $('#btn-undo').addEventListener('click', () => {
+        if (!state.undoBatch.length) return;
+        restoreShipments([...state.undoBatch]);
+      });
+
+      $('#btn-undo-archived').addEventListener('click', () => {
+        state.tableFilter = 'archived';
+        renderTable();
+        announce('Showing archived shipments.');
+      });
+
+      $('#btn-undo-dismiss').addEventListener('click', () => {
+        state.undoBatch = [];
+        renderUndoBar();
+        announce('Undo bar dismissed. Archived shipments remain available in Archived.');
+      });
+
+      // Notification drawer controls
+      document.querySelectorAll('.seg-btn[data-nfilter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.notifFilter = btn.dataset.nfilter;
+          renderNotifications();
+          const shown = state.notifFilter === 'unread'
+            ? activities.filter((a) => a.unread).length
+            : activities.length;
+          announce(`Showing ${shown} ${state.notifFilter} activity items. 2 unresolved warnings remain pinned.`);
+        });
+      });
+
+      $('#btn-switch-all').addEventListener('click', () => {
+        state.notifFilter = 'all';
+        renderNotifications();
+        announce(`Showing all ${activities.length} activity items.`);
+      });
+
+      $('#btn-mark-all-read').addEventListener('click', () => {
+        const changed = activities.filter((a) => a.unread).length;
+        if (!changed) return;
+        activities.forEach((a) => { a.unread = false; });
+        renderNotifications();
+        announce(`Marked ${changed} activity items as read. 2 unresolved warnings remain active and pinned.`);
+      });
+
+      // Drawer warning jumps (warnings stay active!)
+      $('#warnings-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-warn-jump]');
+        if (!btn) return;
+        const w = warnings.find((item) => item.id === btn.dataset.warnJump);
+        if (!w) return;
+        if (w.jumpType === 'portwest') {
+          jumpToShipment(w.jumpTarget, { filter: 'portwest' });
+          announce('Jumped to 3 PortWest shipments affected by delayed tracking.');
+        } else {
+          jumpToShipment(w.jumpTarget);
+          announce(`Jumped to Shipment #${w.jumpTarget}. Warning remains active until resolved.`);
+        }
+      });
+
+      // Drawer activity actions
+      $('#activity-list').addEventListener('click', (e) => {
+        const jumpBtn = e.target.closest('[data-act-jump]');
+        if (jumpBtn) {
+          const a = activities.find((item) => item.id === jumpBtn.dataset.actJump);
+          if (!a) return;
+          a.unread = false;
+          if (a.jumpTarget === 482) {
+            const s = shipments.find((item) => item.id === 482);
+            if (s) s.unreadComments = 0;
+          }
+          renderNotifications();
+          jumpToShipment(a.jumpTarget);
+          announce(`Opened Shipment #${a.jumpTarget}.`);
+          return;
+        }
+        const readBtn = e.target.closest('[data-toggle-read]');
+        if (readBtn) {
+          const a = activities.find((item) => item.id === readBtn.dataset.toggleRead);
+          if (!a) return;
+          a.unread = !a.unread;
+          renderNotifications();
+          announce(a.unread ? 'Marked notification unread.' : 'Marked notification read.');
+          return;
+        }
+        const muteBtn = e.target.closest('[data-toggle-mute]');
+        if (muteBtn) {
+          const a = activities.find((item) => item.id === muteBtn.dataset.toggleMute);
+          if (!a) return;
+          a.muted = !a.muted;
+          renderNotifications();
+          announce(a.muted ? 'Thread muted. Future routine updates suppressed.' : 'Thread unmuted.');
+        }
+      });
+
+      // Drawer preferences view toggle
+      $('#btn-open-prefs').addEventListener('click', () => {
+        const showingPrefs = !$('#drawer-prefs-view').hidden;
+        if (showingPrefs) {
+          $('#drawer-prefs-view').hidden = true;
+          $('#drawer-feed-view').hidden = false;
+          $('#drawer-filter-row').hidden = false;
+          $('#mark-all-note').hidden = false;
+        } else {
+          $('#drawer-prefs-view').hidden = false;
+          $('#drawer-feed-view').hidden = true;
+          $('#drawer-filter-row').hidden = true;
+          $('#mark-all-note').hidden = true;
+        }
+      });
+
+      $('#btn-prefs-back').addEventListener('click', () => {
+        $('#drawer-prefs-view').hidden = true;
+        $('#drawer-feed-view').hidden = false;
+        $('#drawer-filter-row').hidden = false;
+        $('#mark-all-note').hidden = false;
+      });
+
+      // Keyboard shortcuts: Cmd/Ctrl+Z for Undo, Esc to dismiss Undo bar / close panels, / for search
+      document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        if (!typing && e.key === '/') {
+          e.preventDefault();
+          $('#search-input').focus();
+          return;
+        }
+        if (!typing && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          if (state.undoBatch.length) {
+            e.preventDefault();
+            restoreShipments([...state.undoBatch]);
+          }
+          return;
+        }
+        if (e.key === 'Escape') {
+          if (!$('#new-composer').hidden) {
+            $('#new-composer').hidden = true;
+            $('#btn-new-shipment').setAttribute('aria-expanded', 'false');
+          } else if (!$('#drawer-prefs-view').hidden) {
+            $('#btn-prefs-back').click();
+          } else if (!$('#banner-details').hidden) {
+            $('#btn-banner-details').click();
+          } else if (state.undoBatch.length) {
+            state.undoBatch = [];
+            renderUndoBar();
+            announce('Undo bar dismissed. Archived shipments remain in Archived.');
+          }
+        }
+      });
+
+      // Initial render
+      renderTable();
+      renderUndoBar();
+      renderNotifications();
+    })();
+  </script>
+</body>
+</html>

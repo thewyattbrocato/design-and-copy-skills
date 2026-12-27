@@ -1,0 +1,2768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kestrel Press — Editorial Queue</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-shell: #F2F0EA;
+    --bg-queue: #F8F7F3;
+    --bg-paper: #FFFFFF;
+    --bg-subtle: #F4F2EC;
+    --bg-checked: #EDF3F0;
+    --bg-hover: #F1EFE9;
+    --bg-accent-soft: #E8F1ED;
+    --bg-danger-soft: #FDF3F3;
+    --bg-amber-soft: #FAF1E3;
+    --bg-slate-soft: #ECF2F7;
+
+    --border-strong: #CCC7BC;
+    --border-default: #DFDBD1;
+    --border-subtle: #EAE6DD;
+    --border-checked: #BDD1C8;
+    --border-danger: #DFBEBE;
+    --border-amber: #E5CFAF;
+    --border-slate: #C4D4E2;
+
+    --ink-primary: #1C1B18;
+    --ink-body: #2A2823;
+    --ink-secondary: #534F48;
+    --ink-muted: #666158;
+    --ink-on-accent: #FFFFFF;
+
+    --accent: #1E5042;
+    --accent-hover: #163E33;
+    --accent-ring: rgba(30, 80, 66, 0.28);
+    --danger: #9B2C2C;
+    --danger-hover: #7E2020;
+    --amber: #865112;
+    --slate: #294D69;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 9px;
+    --radius-pill: 999px;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-shell);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    overflow: hidden;
+  }
+
+  button, input, textarea {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  .draft-row:focus-visible,
+  [role="switch"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Full 1280x800 shell: 52px topbar + 718px workspace + 30px statusbar */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    background: var(--bg-shell);
+  }
+
+  /* Top Utility Bar */
+  .topbar {
+    height: 52px;
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 18px;
+    background: var(--bg-shell);
+    border-bottom: 1px solid var(--border-default);
+    user-select: none;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    display: grid;
+    place-items: center;
+    border-radius: 5px;
+    background: var(--accent);
+    color: #FAF9F5;
+  }
+
+  .brand-name {
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--border-strong);
+  }
+
+  .brand-desk {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .issue-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--bg-accent-soft);
+    border: 1px solid var(--border-checked);
+    border-radius: var(--radius-pill);
+    padding: 2px 8px;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 228px;
+    height: 30px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 0 7px 0 9px;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .search-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  .search-icon {
+    width: 13px;
+    height: 13px;
+    color: var(--ink-muted);
+    flex: 0 0 13px;
+    margin-right: 6px;
+  }
+
+  .search-input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    font-size: 12px;
+    color: var(--ink-primary);
+    outline: none;
+    padding: 0;
+  }
+
+  .search-input:focus-visible {
+    outline: none;
+  }
+
+  .search-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .search-clear {
+    display: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    color: var(--ink-muted);
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 16px;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .search-clear:hover {
+    background: var(--bg-hover);
+    color: var(--ink-primary);
+  }
+
+  .search-wrap.has-value .search-clear {
+    display: inline-flex;
+  }
+
+  .search-wrap.has-value .search-kbd {
+    display: none;
+  }
+
+  .topbar-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border-default);
+  }
+
+  /* Single-key Shortcuts Switch */
+  .shortcut-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 9px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    transition: border-color 120ms ease, background 120ms ease;
+    white-space: nowrap;
+  }
+
+  .shortcut-switch:hover {
+    border-color: var(--border-strong);
+    background: #FDFCFA;
+  }
+
+  .switch-track {
+    position: relative;
+    width: 30px;
+    height: 17px;
+    border-radius: var(--radius-pill);
+    background: #B8B2A6;
+    transition: background 140ms ease;
+    flex: 0 0 30px;
+  }
+
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(28, 27, 24, 0.22);
+    transition: transform 140ms ease;
+  }
+
+  .shortcut-switch[aria-checked="true"] .switch-track {
+    background: var(--accent);
+  }
+
+  .shortcut-switch[aria-checked="true"] .switch-thumb {
+    transform: translateX(13px);
+  }
+
+  .switch-state {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    min-width: 24px;
+    text-align: center;
+    padding: 1.5px 4.5px;
+    border-radius: 3px;
+    background: var(--bg-subtle);
+    color: var(--ink-muted);
+  }
+
+  .shortcut-switch[aria-checked="true"] .switch-state {
+    background: var(--bg-accent-soft);
+    color: var(--accent);
+  }
+
+  .help-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+
+  .help-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-hover);
+  }
+
+  .avatar-chip {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #EAE5D9;
+    border: 1px solid var(--border-strong);
+    color: var(--ink-secondary);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: grid;
+    place-items: center;
+    flex: 0 0 28px;
+  }
+
+  /* Keycap Hint */
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    border-radius: 3.5px;
+    box-shadow: 0 1px 0 var(--border-default);
+    vertical-align: middle;
+    transition: opacity 150ms ease, border-style 150ms ease;
+  }
+
+  body.shortcuts-off kbd.single-key {
+    opacity: 0.34;
+    border-style: dashed;
+    box-shadow: none;
+  }
+
+  /* Main Split-Pane Workspace */
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 438px minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  /* Left Pane: Queue */
+  .queue-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg-queue);
+    border-right: 1px solid var(--border-default);
+    overflow: hidden;
+  }
+
+  .queue-header {
+    flex: 0 0 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 0 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-queue);
+  }
+
+  .queue-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .queue-title {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .count-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: #EAE7DF;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+  }
+
+  .queue-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .header-check-note {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--bg-accent-soft);
+    padding: 1.5px 7px;
+    border-radius: var(--radius-pill);
+  }
+
+  .sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    padding: 3px 6px;
+    border-radius: var(--radius-sm);
+  }
+
+  .sort-btn:hover {
+    background: var(--bg-hover);
+    color: var(--ink-primary);
+  }
+
+  /* Custom Accessible Checkbox */
+  .check-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    position: relative;
+  }
+
+  .check-wrap:hover {
+    background: rgba(30, 80, 66, 0.08);
+  }
+
+  .check-input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .check-box {
+    width: 15px;
+    height: 15px;
+    border-radius: 3.5px;
+    border: 1.5px solid #B5B0A4;
+    background: var(--bg-paper);
+    display: grid;
+    place-items: center;
+    color: #FFFFFF;
+    transition: background 110ms ease, border-color 110ms ease;
+  }
+
+  .check-box svg {
+    width: 11px;
+    height: 11px;
+    display: none;
+  }
+
+  .check-input:checked + .check-box,
+  .check-input.is-indeterminate + .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .check-input:checked + .check-box svg.icon-check {
+    display: block;
+  }
+
+  .check-input.is-indeterminate:not(:checked) + .check-box svg.icon-dash {
+    display: block;
+  }
+
+  .check-input:focus-visible + .check-box {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Queue List: all 7 rows fit comfortably inside 591px with breathing room */
+  .draft-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 10px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    list-style: none;
+  }
+
+  .draft-row {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 74px;
+    padding: 9px 12px 9px 8px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    cursor: pointer;
+    transition: background 110ms ease, border-color 110ms ease, box-shadow 110ms ease;
+  }
+
+  .draft-row:not(.is-active):not(.is-checked)::after {
+    content: "";
+    position: absolute;
+    left: 40px;
+    right: 12px;
+    bottom: -2.5px;
+    height: 1px;
+    background: var(--border-subtle);
+    pointer-events: none;
+  }
+
+  .draft-row:last-child::after {
+    display: none;
+  }
+
+  .draft-row:hover:not(.is-active) {
+    background: var(--bg-hover);
+  }
+
+  /* Checked state for batch action (distinct from active/focused preview row) */
+  .draft-row.is-checked {
+    background: var(--bg-checked);
+    border-color: var(--border-checked);
+  }
+
+  .draft-row.is-checked:hover:not(.is-active) {
+    background: #E5EEE9;
+  }
+
+  /* Active/focused state open in right preview pane */
+  .draft-row.is-active {
+    background: var(--bg-paper);
+    border-color: var(--border-strong);
+    box-shadow: 0 1px 3px rgba(28, 27, 24, 0.06);
+  }
+
+  .draft-row.is-active::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--accent);
+  }
+
+  .draft-row.is-active.is-checked {
+    background: #F6FAF8;
+    border-color: var(--accent);
+  }
+
+  .draft-row .check-wrap {
+    margin-top: 1px;
+  }
+
+  .draft-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .draft-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    line-height: 1.25;
+  }
+
+  .draft-id-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .draft-id {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--ink-secondary);
+    letter-spacing: 0.01em;
+  }
+
+  .draft-row.is-active .draft-id {
+    color: var(--accent);
+  }
+
+  .draft-date {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .draft-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .draft-row.is-active .draft-title {
+    font-weight: 700;
+  }
+
+  .draft-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 1px;
+  }
+
+  .draft-author {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .draft-right-tags {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  .open-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .open-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .status-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1.5px 6.5px;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    white-space: nowrap;
+    line-height: 1.25;
+  }
+
+  .status-new {
+    background: #EFECE6;
+    color: var(--ink-secondary);
+    border-color: #E0DBD0;
+  }
+
+  .status-needs-editor,
+  .status-revision {
+    background: var(--bg-amber-soft);
+    color: var(--amber);
+    border-color: var(--border-amber);
+  }
+
+  .status-review {
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    border-color: var(--border-default);
+  }
+
+  .status-assigned {
+    background: var(--bg-accent-soft);
+    color: var(--accent);
+    border-color: var(--border-checked);
+  }
+
+  .status-scheduled {
+    background: var(--bg-slate-soft);
+    color: var(--slate);
+    border-color: var(--border-slate);
+  }
+
+  .status-archived {
+    background: #ECEAE4;
+    color: var(--ink-muted);
+    border-color: var(--border-default);
+  }
+
+  .queue-empty {
+    padding: 36px 20px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 12.5px;
+  }
+
+  /* Docked Bulk-Action Tray (keeps the 7-row queue uncluttered) */
+  .bulk-tray {
+    flex: 0 0 auto;
+    padding: 10px 14px 11px;
+    background: var(--bg-checked);
+    border-top: 1px solid var(--border-checked);
+    box-shadow: 0 -2px 8px rgba(28, 27, 24, 0.03);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .bulk-tray.is-empty {
+    background: var(--bg-queue);
+    border-top-color: var(--border-subtle);
+    box-shadow: none;
+    padding: 10px 16px;
+  }
+
+  .bulk-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .bulk-summary {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .bulk-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: 0 0 7px;
+  }
+
+  .bulk-ids {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bulk-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    padding: 2px 5px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  .bulk-clear:hover {
+    background: rgba(30, 80, 66, 0.1);
+    color: var(--ink-primary);
+  }
+
+  .bulk-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .bulk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 29px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-checked);
+    color: var(--ink-primary);
+    transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+    white-space: nowrap;
+  }
+
+  .bulk-btn:hover {
+    background: #FFFFFF;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .bulk-btn svg {
+    width: 13px;
+    height: 13px;
+    color: var(--ink-secondary);
+    flex: 0 0 13px;
+  }
+
+  .bulk-btn:hover svg {
+    color: var(--accent);
+  }
+
+  .bulk-empty-hint {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Right Pane: Preview & Workflow Toolbar */
+  .preview-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg-paper);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .action-bar {
+    flex: 0 0 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px;
+    background: #FAF9F6;
+    border-bottom: 1px solid var(--border-default);
+    white-space: nowrap;
+  }
+
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 31px;
+    padding: 0 9.5px;
+    border-radius: var(--radius-md);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border-default);
+    background: var(--bg-paper);
+    color: var(--ink-primary);
+    transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .action-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-strong);
+  }
+
+  .action-btn svg {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 13px;
+    color: var(--ink-secondary);
+  }
+
+  .action-btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--ink-on-accent);
+  }
+
+  .action-btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .action-btn-primary svg {
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  .action-btn-primary kbd {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.34);
+    color: #FFFFFF;
+    box-shadow: none;
+  }
+
+  body.shortcuts-off .action-btn-primary kbd.single-key {
+    opacity: 0.42;
+    border-style: dashed;
+  }
+
+  .action-btn-quiet {
+    background: transparent;
+    border-color: var(--border-default);
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .action-btn-quiet:hover {
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+
+  .action-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-default);
+    margin: 0 2px;
+    flex: 0 0 1px;
+  }
+
+  .action-spacer {
+    flex: 1 1 auto;
+    min-width: 18px;
+  }
+
+  .action-divider-danger {
+    width: 1px;
+    height: 22px;
+    background: var(--border-danger);
+    margin: 0 4px 0 0;
+    flex: 0 0 1px;
+  }
+
+  /* Visibly separated destructive control */
+  .action-btn-danger {
+    background: transparent;
+    border-color: var(--border-danger);
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  .action-btn-danger:hover {
+    background: var(--bg-danger-soft);
+    border-color: var(--danger);
+    color: var(--danger-hover);
+  }
+
+  .action-btn-danger svg {
+    color: var(--danger);
+  }
+
+  /* Preview Context Strip */
+  .preview-context {
+    flex: 0 0 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    background: var(--bg-paper);
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .context-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .context-id {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .context-sep {
+    color: var(--border-strong);
+  }
+
+  .context-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-step-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-paper);
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .nav-step-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+  }
+
+  .nav-step-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Manuscript Reading Surface (sized cleanly for 626px height) */
+  .manuscript-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 22px 46px 20px;
+    background: var(--bg-paper);
+  }
+
+  .manuscript-sheet {
+    max-width: 688px;
+    margin: 0 auto;
+  }
+
+  .ms-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 6px;
+  }
+
+  .ms-title {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--ink-primary);
+    margin: 0 0 6px;
+  }
+
+  .ms-deck {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    font-style: italic;
+    line-height: 1.44;
+    color: var(--ink-secondary);
+    margin: 0 0 14px;
+  }
+
+  .ms-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    margin-bottom: 13px;
+  }
+
+  .meta-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+    min-width: 0;
+  }
+
+  .meta-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .meta-value {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .meta-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .ms-note {
+    margin: 0 0 15px;
+    padding: 8px 12px;
+    background: var(--bg-subtle);
+    border-left: 2.5px solid var(--accent);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 12px;
+    line-height: 1.42;
+    color: var(--ink-secondary);
+  }
+
+  .ms-note strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .ms-body {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    line-height: 1.58;
+    color: var(--ink-body);
+  }
+
+  .ms-body p {
+    margin: 0 0 10px;
+  }
+
+  .ms-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ms-body p:first-of-type::first-letter {
+    font-size: 3.1em;
+    font-weight: 700;
+    float: left;
+    line-height: 0.84;
+    padding: 2px 7px 0 0;
+    color: var(--accent);
+  }
+
+  .ms-continue-rule {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-default);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .ms-continue-rule strong {
+    color: var(--ink-secondary);
+    font-weight: 600;
+  }
+
+  /* Slim Global Keyboard Status Strip */
+  .statusbar {
+    flex: 0 0 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 18px;
+    background: var(--bg-shell);
+    border-top: 1px solid var(--border-default);
+    font-size: 11px;
+    color: var(--ink-muted);
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .status-hints {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    overflow: hidden;
+  }
+
+  .hint-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .hint-pair kbd {
+    min-width: 15px;
+    height: 15px;
+    font-size: 9.5px;
+    padding: 0 3.5px;
+  }
+
+  .status-paused-msg {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .status-paused-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #A09A8E;
+  }
+
+  body.shortcuts-off .status-hints {
+    display: none;
+  }
+
+  body.shortcuts-off .status-paused-msg {
+    display: inline-flex;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .status-help-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink-secondary);
+    font-weight: 500;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .status-help-link:hover {
+    color: var(--accent);
+    background: rgba(30, 80, 66, 0.08);
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: absolute;
+    right: 20px;
+    bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border-radius: var(--radius-md);
+    background: #1C1B18;
+    color: #F9F8F5;
+    font-size: 12.5px;
+    box-shadow: 0 6px 20px rgba(28, 27, 24, 0.2);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+    z-index: 30;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .toast-undo {
+    font-size: 12px;
+    font-weight: 600;
+    color: #9ED3C0;
+    padding: 2px 6px;
+    border-radius: var(--radius-sm);
+  }
+
+  .toast-undo:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(28, 27, 24, 0.34);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.is-open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    background: var(--bg-paper);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 18px 48px rgba(28, 27, 24, 0.18);
+    overflow: hidden;
+  }
+
+  .modal-compact {
+    max-width: 440px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: #FAF9F6;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .modal-close {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    color: var(--ink-secondary);
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .modal-close:hover {
+    background: var(--bg-hover);
+    color: var(--ink-primary);
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border-subtle);
+    background: #FAF9F6;
+  }
+
+  .shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 24px;
+  }
+
+  .sc-group h4 {
+    margin: 0 0 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .sc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4.5px 0;
+    font-size: 12.5px;
+    color: var(--ink-primary);
+  }
+
+  .sc-keys {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    color: var(--ink-muted);
+    font-size: 11px;
+  }
+
+  .sc-note {
+    margin-top: 14px;
+    padding: 9px 12px;
+    background: var(--bg-subtle);
+    border-radius: var(--radius-md);
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+  }
+
+  .choice-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .choice-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background: var(--bg-paper);
+    font-size: 13px;
+    text-align: left;
+    transition: border-color 110ms ease, background 110ms ease;
+  }
+
+  .choice-item:hover {
+    border-color: var(--accent);
+    background: var(--bg-accent-soft);
+  }
+
+  .choice-meta {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .modal-textarea {
+    width: 100%;
+    min-height: 88px;
+    margin-top: 8px;
+    padding: 9px 11px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+
+  .modal-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  .danger-callout {
+    padding: 10px 12px;
+    background: var(--bg-danger-soft);
+    border: 1px solid var(--border-danger);
+    border-radius: var(--radius-md);
+    color: var(--danger-hover);
+    font-size: 12.5px;
+    line-height: 1.45;
+    margin-top: 10px;
+  }
+
+  .action-btn-danger-solid {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #FFFFFF;
+  }
+
+  .action-btn-danger-solid:hover {
+    background: var(--danger-hover);
+    border-color: var(--danger-hover);
+  }
+
+  .draft-list::-webkit-scrollbar,
+  .manuscript-scroll::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  .draft-list::-webkit-scrollbar-track,
+  .manuscript-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .draft-list::-webkit-scrollbar-thumb,
+  .manuscript-scroll::-webkit-scrollbar-thumb {
+    background: #D6D1C6;
+    border-radius: 4px;
+  }
+
+  @media (max-width: 980px) {
+    body {
+      overflow: auto;
+    }
+    .app-shell {
+      height: auto;
+      min-height: 100vh;
+    }
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .action-bar {
+      overflow-x: auto;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19c4-1 8-4.5 11-10.5L20 4l-3.5 9.5C14 17 9 19 4 19z"/>
+          <path d="M4 19l8-7"/>
+        </svg>
+      </div>
+      <span class="brand-name">Kestrel Press</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-desk">Editorial Queue</span>
+      <span class="issue-pill tabular">Issue 48 &middot; Spring</span>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="search-wrap" id="searchWrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="m20 20-3.5-3.5"/>
+        </svg>
+        <input
+          type="text"
+          id="searchInput"
+          class="search-input"
+          placeholder="Filter drafts or authors…"
+          aria-label="Filter drafts or authors"
+          autocomplete="off"
+        >
+        <kbd class="single-key search-kbd" title="Focus search">/</kbd>
+        <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">&times;</button>
+      </div>
+
+      <span class="topbar-sep" aria-hidden="true"></span>
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked="true"
+        id="shortcutToggle"
+        class="shortcut-switch"
+        title="Turn single-key shortcuts on or off"
+      >
+        <span class="switch-track" aria-hidden="true">
+          <span class="switch-thumb"></span>
+        </span>
+        <span>Single-key shortcuts</span>
+        <span class="switch-state" id="shortcutState">ON</span>
+      </button>
+
+      <button
+        type="button"
+        id="openHelpBtn"
+        class="help-btn"
+        aria-haspopup="dialog"
+        aria-controls="helpModal"
+      >
+        <kbd>?</kbd>
+        <span>Shortcuts</span>
+      </button>
+
+      <div class="avatar-chip" title="E. Lin — Managing Editor">EL</div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="queue-pane" aria-label="Submitted manuscripts queue">
+      <div class="queue-header">
+        <div class="queue-header-left">
+          <label class="check-wrap" title="Select or clear all drafts">
+            <input type="checkbox" class="check-input" id="selectAllInput" aria-label="Select all drafts">
+            <span class="check-box" aria-hidden="true">
+              <svg class="icon-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 6.3 4.8 8.9 9.8 3.2"/>
+              </svg>
+              <svg class="icon-dash" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M2.6 6h6.8"/>
+              </svg>
+            </span>
+          </label>
+          <h1 class="queue-title">Submitted drafts</h1>
+          <span class="count-badge tabular" id="queueCount">7</span>
+        </div>
+        <div class="queue-header-right">
+          <span class="header-check-note tabular" id="headerCheckedPill">2 checked</span>
+          <button type="button" class="sort-btn" id="sortBtn" title="Toggle sort order">
+            <span id="sortLabel">Recent</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 15 5 5 5-5"/>
+              <path d="m7 9 5-5 5 5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <ul class="draft-list" id="draftList" role="listbox" aria-multiselectable="true" aria-label="Manuscript drafts"></ul>
+
+      <div class="bulk-tray" id="bulkTray" aria-live="polite"></div>
+    </section>
+
+    <section class="preview-pane" aria-label="Manuscript preview">
+      <div class="action-bar" role="toolbar" aria-label="Workflow actions for active draft">
+        <button type="button" class="action-btn action-btn-primary" id="btnAssign">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M19 8v6M22 11h-6"/>
+          </svg>
+          <span>Assign editor</span>
+          <kbd class="single-key">a</kbd>
+        </button>
+
+        <button type="button" class="action-btn" id="btnRevision">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>Request revision</span>
+          <kbd class="single-key">r</kbd>
+        </button>
+
+        <button type="button" class="action-btn" id="btnSchedule">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          <span>Schedule issue</span>
+          <kbd class="single-key">s</kbd>
+        </button>
+
+        <span class="action-divider" aria-hidden="true"></span>
+
+        <button type="button" class="action-btn action-btn-quiet" id="btnArchive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="5" rx="1"/>
+            <path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+            <path d="M10 13h4"/>
+          </svg>
+          <span>Archive</span>
+          <kbd class="single-key">e</kbd>
+        </button>
+
+        <span class="action-spacer" aria-hidden="true"></span>
+        <span class="action-divider-danger" aria-hidden="true"></span>
+
+        <button type="button" class="action-btn action-btn-danger" id="btnDelete">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/>
+            <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+            <path d="M10 11v6M14 11v6"/>
+          </svg>
+          <span>Delete permanently</span>
+        </button>
+      </div>
+
+      <div class="preview-context">
+        <div class="context-left" id="previewContextLeft"></div>
+        <div class="context-nav">
+          <button type="button" class="nav-step-btn" id="prevDraftBtn" aria-label="Previous draft">
+            <span>&uarr; Prev</span>
+            <kbd class="single-key">k</kbd>
+          </button>
+          <button type="button" class="nav-step-btn" id="nextDraftBtn" aria-label="Next draft">
+            <span>Next &darr;</span>
+            <kbd class="single-key">j</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="manuscript-scroll" id="manuscriptScroll">
+        <article class="manuscript-sheet" id="manuscriptSheet"></article>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite">
+        <span id="toastMsg"></span>
+        <button type="button" class="toast-undo" id="toastUndoBtn" hidden>Undo</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <div class="status-hints" aria-label="Keyboard shortcuts summary">
+      <span class="hint-pair"><kbd class="single-key">j</kbd><kbd class="single-key">k</kbd> Navigate</span>
+      <span class="hint-pair"><kbd class="single-key">x</kbd> Check</span>
+      <span class="hint-pair"><kbd class="single-key">a</kbd> Assign</span>
+      <span class="hint-pair"><kbd class="single-key">r</kbd> Revise</span>
+      <span class="hint-pair"><kbd class="single-key">s</kbd> Schedule</span>
+      <span class="hint-pair"><kbd class="single-key">e</kbd> Archive</span>
+      <span class="hint-pair"><kbd>Esc</kbd> Clear</span>
+    </div>
+
+    <div class="status-paused-msg">
+      <span class="status-paused-dot" aria-hidden="true"></span>
+      <span>Single-key shortcuts are off &mdash; Arrow keys, Tab, clicks, and ? remain active</span>
+    </div>
+
+    <div class="status-right tabular">
+      <span id="statusSummary">Active: MS-214 &middot; 2 checked</span>
+      <span aria-hidden="true">&middot;</span>
+      <button type="button" class="status-help-link" id="statusHelpBtn">
+        <kbd>?</kbd> Reference
+      </button>
+    </div>
+  </footer>
+</div>
+
+<div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 class="modal-title" id="helpModalTitle">Keyboard shortcuts</h2>
+      <button type="button" class="modal-close" data-close="helpModal" aria-label="Close shortcut reference">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="shortcut-grid">
+        <div class="sc-group">
+          <h4>Navigation &amp; Selection</h4>
+          <div class="sc-row"><span>Next draft</span><span class="sc-keys"><kbd>j</kbd> or <kbd>&darr;</kbd></span></div>
+          <div class="sc-row"><span>Previous draft</span><span class="sc-keys"><kbd>k</kbd> or <kbd>&uarr;</kbd></span></div>
+          <div class="sc-row"><span>Check / uncheck active</span><span class="sc-keys"><kbd>x</kbd></span></div>
+          <div class="sc-row"><span>Filter queue</span><span class="sc-keys"><kbd>/</kbd></span></div>
+          <div class="sc-row"><span>Clear batch / close dialog</span><span class="sc-keys"><kbd>Esc</kbd></span></div>
+        </div>
+        <div class="sc-group">
+          <h4>Active Manuscript Actions</h4>
+          <div class="sc-row"><span>Assign editor</span><span class="sc-keys"><kbd>a</kbd></span></div>
+          <div class="sc-row"><span>Request revision</span><span class="sc-keys"><kbd>r</kbd></span></div>
+          <div class="sc-row"><span>Schedule issue</span><span class="sc-keys"><kbd>s</kbd></span></div>
+          <div class="sc-row"><span>Archive draft</span><span class="sc-keys"><kbd>e</kbd></span></div>
+          <div class="sc-row"><span>Delete permanently</span><span class="sc-keys">Click only (confirm)</span></div>
+        </div>
+      </div>
+      <div class="sc-note">
+        <strong>Single-key safety:</strong> Letter shortcuts (<kbd>j</kbd>, <kbd>k</kbd>, <kbd>x</kbd>, <kbd>a</kbd>, <kbd>r</kbd>, <kbd>s</kbd>, <kbd>e</kbd>, <kbd>/</kbd>) stop immediately when <em>Single-key shortcuts</em> is switched off in the top bar or while typing in any input. Arrow keys, <kbd>Tab</kbd>, <kbd>Esc</kbd>, and <kbd>?</kbd> remain available. <em>Delete permanently</em> intentionally has no single-key shortcut.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="action-btn action-btn-primary" data-close="helpModal">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="actionModal" role="dialog" aria-modal="true" aria-labelledby="actionModalTitle">
+  <div class="modal modal-compact">
+    <div class="modal-header">
+      <h2 class="modal-title" id="actionModalTitle">Action</h2>
+      <button type="button" class="modal-close" data-close="actionModal" aria-label="Close dialog">&times;</button>
+    </div>
+    <div class="modal-body" id="actionModalBody"></div>
+    <div class="modal-footer" id="actionModalFooter"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const EDITORS = [
+    { name: "R. Patel", beat: "Reportage & Ecology" },
+    { name: "E. Lin", beat: "Managing Editor" },
+    { name: "D. Boateng", beat: "Essays & Criticism" },
+    { name: "M. Santos", beat: "Fiction & Archive" },
+    { name: "Unassigned", beat: "Return to unassigned pool" }
+  ];
+
+  const ISSUES = [
+    { label: "Issue 48 · Spring 2027", code: "#48", note: "Closes Jan 18 · 2 feature slots left" },
+    { label: "Issue 49 · Summer 2027", code: "#49", note: "Closes Apr 12 · Open slate" },
+    { label: "Issue 50 · Autumn 2027", code: "#50", note: "Closes Jul 09 · Early planning" }
+  ];
+
+  const initialDrafts = [
+    {
+      id: "MS-211",
+      title: "Night Freight Across the Cascades",
+      author: "M. Takahashi",
+      location: "Tacoma, WA",
+      section: "Essay",
+      words: 3140,
+      submitted: "Dec 26, 2026",
+      submittedShort: "Dec 26",
+      submittedTime: "21:14",
+      order: 7,
+      statusKey: "new",
+      statusLabel: "New",
+      editor: "Unassigned",
+      issue: "Unscheduled",
+      deck: "Six winter nights in the cab of a maintenance locomotive clearing slides above Stampede Pass.",
+      note: "Author note: Includes route elevation sketch and dispatch-log timestamps verified with regional rail archives.",
+      attachments: "2 sketches",
+      paragraphs: [
+        "At midnight the railhead at Lester disappears under wet snow that falls without sound, flattening the cedar line into a pale corridor no wider than the headlamp beam. Inside the cab, radio chatter crackles in stripped sentences: milepost, wind speed, culvert gauge.",
+        "Dispatchers measure winter not in inches but in delays that compound across three states. Every fallen fir near the tunnel portal quietly redraws grocery deliveries, grain schedules, and towns that still wake to a two-long, one-short whistle."
+      ],
+      tailNote: "2,980 words remaining in submission packet."
+    },
+    {
+      id: "MS-212",
+      title: "The Last Bell Foundry in Gouda",
+      author: "H. Lindholm",
+      location: "Utrecht, NL",
+      section: "Craft",
+      words: 2890,
+      submitted: "Dec 25, 2026",
+      submittedShort: "Dec 25",
+      submittedTime: "16:08",
+      order: 6,
+      statusKey: "assigned",
+      statusLabel: "R. Patel",
+      editor: "R. Patel",
+      issue: "Unscheduled",
+      deck: "Inside a brick casting shed where bronze, horsehair, and patient acoustics still refuse digital shortcuts.",
+      note: "Desk note: Assigned to R. Patel for structural read; photo essay rights confirmed pending kill fee.",
+      attachments: "5 plates",
+      paragraphs: [
+        "A bronze bell remembers the shape of its silence long before metal hits the clay mold. Every morning at seven, Pieter Vermeer scrapes a damp template of loam and horsehair around an iron spindle, shaving tenths of a millimeter by ear.",
+        "When the furnace door rolls open at noon, the entire courtyard smells of scorched loam and wet chalk. Three apprentices wait with skimmers while the molten copper and tin settle into a pale skin."
+      ],
+      tailNote: "2,740 words remaining in submission packet."
+    },
+    {
+      id: "MS-213",
+      title: "Letters Found Inside a Piano Bench",
+      author: "S. Alvarez",
+      location: "Austin, TX",
+      section: "Fiction",
+      words: 5410,
+      submitted: "Dec 24, 2026",
+      submittedShort: "Dec 24",
+      submittedTime: "14:51",
+      order: 5,
+      statusKey: "review",
+      statusLabel: "In review",
+      editor: "M. Santos",
+      issue: "Unscheduled",
+      deck: "A tuner hired to dismantle an upright parlor piano uncovers twelve unmailed envelopes dated between 1968 and 1971.",
+      note: "Reader note: Strong dialogue in section two; consider tightening the coda before final committee vote.",
+      attachments: "Manuscript PDF",
+      paragraphs: [
+        "The bass strings went first, snapping back with a dull bronze groan that smelled faintly of dust and walnut oil. Underneath the velvet lid, tucked beneath a yellowed booklet of Czerny exercises, lay twelve envelopes tied in kitchen twine.",
+        "None of them carried stamps. Each corner held the same tidy pencil notation: not the year it was written, but the song the neighborhood radio happened to play while the ink dried."
+      ],
+      tailNote: "5,260 words remaining in submission packet."
+    },
+    {
+      id: "MS-214",
+      title: "Salt Marsh Restoration",
+      author: "N. Okafor",
+      location: "Savannah, GA",
+      section: "Reportage",
+      words: 4820,
+      submitted: "Dec 23, 2026",
+      submittedShort: "Dec 23",
+      submittedTime: "09:42",
+      order: 4,
+      statusKey: "needs-editor",
+      statusLabel: "Needs editor",
+      editor: "Unassigned",
+      issue: "Issue 48 candidate",
+      deck: "Along coastal Georgia and the Bay of Fundy, biologists are breaching nineteenth-century dikes to let the tide rebuild what concrete could not.",
+      note: "Author note: Revised Sapelo Island interviews included; 6 high-res tide-gauge plates and archival dike map permissions cleared for print.",
+      attachments: "6 plates, 1 map",
+      paragraphs: [
+        "At first light on the western flank of Sapelo Island, the incoming tide sounds less like surf than like a slow clearing of the throat. Salt water slips through a forty-foot gap carved into a nineteenth-century dike, threading into ditches kept dry for six generations. Within minutes, young cordgrass disappears under creek water.",
+        "For a century, coastal defense meant holding the ocean behind concrete. Yet hard walls bounce wave energy downward, scouring out the mudflat that absorbs storms. Along the South Atlantic Bight, bulkheaded banks retreated nearly twice as fast as living marshes.",
+        "Dr. Miriam Halvorsen has surveyed this creek since 2011. Where the dike opened four winters ago, peat accretion has already lifted the basin floor by eleven centimeters\u2014keeping pace with regional sea-level rise if sediment holds through the next decade."
+      ],
+      tailNote: "Continues for 4,490 words: permitting standoff, Darien shrimper interviews, and six-estuary cost ledger."
+    },
+    {
+      id: "MS-215",
+      title: "Notes on Concrete and Rain",
+      author: "T. Kowalski",
+      location: "Chicago, IL",
+      section: "Criticism",
+      words: 2460,
+      submitted: "Dec 22, 2026",
+      submittedShort: "Dec 22",
+      submittedTime: "18:27",
+      order: 3,
+      statusKey: "revision",
+      statusLabel: "Revision due",
+      editor: "D. Boateng",
+      issue: "Unscheduled",
+      deck: "How postwar civic libraries weather forty winters of freeze-thaw\u2014and why dark rain streaks improve them.",
+      note: "Revision memo sent Dec 22 requesting sharper architectural citations on pages 6\u20138 before Issue 49 slate.",
+      attachments: "3 photos",
+      paragraphs: [
+        "Most architectural photographs wait for clear October light that never arrives in the Midwest. Board-formed concrete looks stern in a monograph, almost defensive, until a wet Tuesday turns its vertical seams dark as slate.",
+        "Walk behind the municipal library on Damen Avenue in heavy drizzle and the building stops acting like a monument. Copper scuppers spit clean lines into gravel beds; cedar soffits warm three shades darker than the brochure promised."
+      ],
+      tailNote: "2,320 words remaining in submission packet."
+    },
+    {
+      id: "MS-216",
+      title: "Orchard Grafts of the Driftless",
+      author: "C. Brennan",
+      location: "Viroqua, WI",
+      section: "Ecology",
+      words: 3670,
+      submitted: "Dec 21, 2026",
+      submittedShort: "Dec 21",
+      submittedTime: "11:05",
+      order: 2,
+      statusKey: "new",
+      statusLabel: "New",
+      editor: "Unassigned",
+      issue: "Unscheduled",
+      deck: "In limestone valleys untouched by glaciers, retired orchardists keep eighty forgotten apple cultivars alive on borrowed hillside rows.",
+      note: "Author note: Scion-wood exchange photographs available in print resolution; fact-check list appended.",
+      attachments: "4 photos",
+      paragraphs: [
+        "Every January, long before sap moves, Kenzo Miller climbs a ladder propped into an untidy russet tree with a roll of grafting tape tucked inside his coat. The branch he cuts is no thicker than a carpenter\u2019s pencil, carrying three tight winter buds.",
+        "Across southwestern Wisconsin, unglaciated coulees hold pockets of cold air that spare blossoms from early false springs. Orchards planted before 1910 still survive along old fence lines, known mostly by handwritten tags wired to the lowest limb."
+      ],
+      tailNote: "3,510 words remaining in submission packet."
+    },
+    {
+      id: "MS-217",
+      title: "A Short History of Paper Folding",
+      author: "Y. Chen",
+      location: "Providence, RI",
+      section: "Archive",
+      words: 4100,
+      submitted: "Dec 19, 2026",
+      submittedShort: "Dec 19",
+      submittedTime: "15:19",
+      order: 1,
+      statusKey: "scheduled",
+      statusLabel: "Sched \u00B7 #48",
+      editor: "M. Santos",
+      issue: "Issue 48 \u00B7 Spring",
+      deck: "From eighteenth-century nautical almanacs to deployable solar wings, the quiet geometry of a single crease.",
+      note: "Desk note: Scheduled for Issue 48 back-of-book folio; copyedit pass opens Jan 10.",
+      attachments: "3 diagrams",
+      paragraphs: [
+        "Hold a clean sheet of rag paper against a window and you can see where the vatman shook the mold to interlock cotton fibers. Fold it once along the grain and the sheet remembers; fold it across the grain and it pushes back.",
+        "Before satellite arrays borrowed the Miura crease to pack neatly into launch fairings, mapmakers used similar pleated hinges to fit whole river basins into a waistcoat pocket."
+      ],
+      tailNote: "3,950 words remaining in submission packet."
+    }
+  ];
+
+  const state = {
+    drafts: initialDrafts.map(d => ({ ...d })),
+    activeId: "MS-214",
+    checkedIds: new Set(["MS-211", "MS-216"]),
+    shortcutsOn: true,
+    query: "",
+    sort: "recent",
+    lastUndo: null,
+    toastTimer: null
+  };
+
+  const draftListEl = document.getElementById("draftList");
+  const bulkTrayEl = document.getElementById("bulkTray");
+  const queueCountEl = document.getElementById("queueCount");
+  const headerCheckedPillEl = document.getElementById("headerCheckedPill");
+  const selectAllInput = document.getElementById("selectAllInput");
+  const sortBtn = document.getElementById("sortBtn");
+  const sortLabel = document.getElementById("sortLabel");
+  const searchWrap = document.getElementById("searchWrap");
+  const searchInput = document.getElementById("searchInput");
+  const searchClear = document.getElementById("searchClear");
+  const shortcutToggle = document.getElementById("shortcutToggle");
+  const shortcutState = document.getElementById("shortcutState");
+  const previewContextLeft = document.getElementById("previewContextLeft");
+  const manuscriptSheet = document.getElementById("manuscriptSheet");
+  const manuscriptScroll = document.getElementById("manuscriptScroll");
+  const prevDraftBtn = document.getElementById("prevDraftBtn");
+  const nextDraftBtn = document.getElementById("nextDraftBtn");
+  const statusSummary = document.getElementById("statusSummary");
+  const toastEl = document.getElementById("toast");
+  const toastMsgEl = document.getElementById("toastMsg");
+  const toastUndoBtn = document.getElementById("toastUndoBtn");
+  const helpModal = document.getElementById("helpModal");
+  const actionModal = document.getElementById("actionModal");
+  const actionModalTitle = document.getElementById("actionModalTitle");
+  const actionModalBody = document.getElementById("actionModalBody");
+  const actionModalFooter = document.getElementById("actionModalFooter");
+
+  function getVisibleDrafts() {
+    const q = state.query.trim().toLowerCase();
+    const list = state.drafts.filter(d => {
+      if (!q) return true;
+      return (
+        d.id.toLowerCase().includes(q) ||
+        d.title.toLowerCase().includes(q) ||
+        d.author.toLowerCase().includes(q) ||
+        d.section.toLowerCase().includes(q) ||
+        d.statusLabel.toLowerCase().includes(q)
+      );
+    });
+    list.sort((a, b) => state.sort === "recent" ? b.order - a.order : a.order - b.order);
+    return list;
+  }
+
+  function getDraft(id) {
+    return state.drafts.find(d => d.id === id) || null;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function statusClass(key) {
+    const map = {
+      "new": "status-new",
+      "needs-editor": "status-needs-editor",
+      "revision": "status-revision",
+      "review": "status-review",
+      "assigned": "status-assigned",
+      "scheduled": "status-scheduled",
+      "archived": "status-archived"
+    };
+    return map[key] || "status-new";
+  }
+
+  function showToast(msg, undoFn) {
+    toastMsgEl.textContent = msg;
+    state.lastUndo = undoFn || null;
+    toastUndoBtn.hidden = !undoFn;
+    toastEl.classList.add("is-visible");
+    if (state.toastTimer) clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      toastEl.classList.remove("is-visible");
+    }, 4500);
+  }
+
+  function cloneSnapshot() {
+    return {
+      drafts: state.drafts.map(d => ({ ...d })),
+      activeId: state.activeId,
+      checkedIds: new Set(state.checkedIds)
+    };
+  }
+
+  function restoreSnapshot(snap) {
+    state.drafts = snap.drafts;
+    state.activeId = snap.activeId;
+    state.checkedIds = snap.checkedIds;
+    renderAll();
+  }
+
+  function renderQueue() {
+    const visible = getVisibleDrafts();
+    queueCountEl.textContent = String(visible.length);
+
+    const checkedInList = visible.filter(d => state.checkedIds.has(d.id));
+    selectAllInput.checked = visible.length > 0 && checkedInList.length === visible.length;
+    selectAllInput.classList.toggle(
+      "is-indeterminate",
+      checkedInList.length > 0 && checkedInList.length < visible.length
+    );
+    selectAllInput.setAttribute(
+      "aria-checked",
+      checkedInList.length === 0 ? "false" : checkedInList.length === visible.length ? "true" : "mixed"
+    );
+
+    const checkedCount = state.checkedIds.size;
+    if (checkedCount > 0) {
+      headerCheckedPillEl.textContent = checkedCount + " checked";
+      headerCheckedPillEl.style.display = "inline-flex";
+    } else {
+      headerCheckedPillEl.style.display = "none";
+    }
+
+    if (visible.length === 0) {
+      draftListEl.innerHTML = `<li class="queue-empty">No drafts match &ldquo;${escapeHtml(state.query)}&rdquo;.</li>`;
+      return;
+    }
+
+    draftListEl.innerHTML = visible.map(d => {
+      const isActive = d.id === state.activeId;
+      const isChecked = state.checkedIds.has(d.id);
+      const cls = ["draft-row"];
+      if (isActive) cls.push("is-active");
+      if (isChecked) cls.push("is-checked");
+
+      return `
+        <li
+          class="${cls.join(" ")}"
+          data-id="${d.id}"
+          role="option"
+          aria-selected="${isChecked ? "true" : "false"}"
+          aria-current="${isActive ? "true" : "false"}"
+          tabindex="${isActive ? "0" : "-1"}"
+        >
+          <label class="check-wrap" data-check-wrap="${d.id}" title="Check ${d.id} for batch action">
+            <input
+              type="checkbox"
+              class="check-input"
+              data-check="${d.id}"
+              ${isChecked ? "checked" : ""}
+              aria-label="Select ${d.id}: ${escapeHtml(d.title)}"
+            >
+            <span class="check-box" aria-hidden="true">
+              <svg class="icon-check" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.2 6.3 4.8 8.9 9.8 3.2"/>
+              </svg>
+            </span>
+          </label>
+          <div class="draft-main">
+            <div class="draft-top">
+              <span class="draft-id-meta">
+                <span class="draft-id tabular">${d.id}</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>${escapeHtml(d.section)}</span>
+              </span>
+              <span class="draft-date tabular">${escapeHtml(d.submittedShort)}</span>
+            </div>
+            <div class="draft-title">${escapeHtml(d.title)}</div>
+            <div class="draft-bottom">
+              <span class="draft-author tabular">${escapeHtml(d.author)} &middot; ${d.words.toLocaleString()} w</span>
+              <span class="draft-right-tags">
+                ${isActive ? '<span class="open-dot" title="Currently open in preview">Open</span>' : ""}
+                <span class="status-pill ${statusClass(d.statusKey)}">${escapeHtml(d.statusLabel)}</span>
+              </span>
+            </div>
+          </div>
+        </li>
+      `;
+    }).join("");
+  }
+
+  function renderBulkTray() {
+    const checked = state.drafts
+      .filter(d => state.checkedIds.has(d.id))
+      .sort((a, b) => a.id.localeCompare(b.id));
+
+    if (checked.length === 0) {
+      bulkTrayEl.classList.add("is-empty");
+      bulkTrayEl.innerHTML = `
+        <div class="bulk-empty-hint">
+          <span>Check drafts (or press <kbd class="single-key">x</kbd>) for batch actions</span>
+          <span class="tabular">0 selected</span>
+        </div>
+      `;
+      return;
+    }
+
+    bulkTrayEl.classList.remove("is-empty");
+    const idsLabel = checked.map(d => d.id).join(", ");
+    const noun = checked.length === 1 ? "draft" : "drafts";
+
+    bulkTrayEl.innerHTML = `
+      <div class="bulk-top">
+        <div class="bulk-summary">
+          <span class="bulk-dot" aria-hidden="true"></span>
+          <span class="tabular">${checked.length} ${noun} checked</span>
+          <span class="bulk-ids tabular">${escapeHtml(idsLabel)}</span>
+        </div>
+        <button type="button" class="bulk-clear" id="bulkClearBtn">
+          <span>Clear</span>
+          <kbd>Esc</kbd>
+        </button>
+      </div>
+      <div class="bulk-actions">
+        <button type="button" class="bulk-btn" id="bulkAssignBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+          </svg>
+          <span>Assign editor</span>
+        </button>
+        <button type="button" class="bulk-btn" id="bulkReviseBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span>Request revision</span>
+        </button>
+        <button type="button" class="bulk-btn" id="bulkArchiveBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="5" rx="1"/>
+            <path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/>
+          </svg>
+          <span>Archive</span>
+        </button>
+      </div>
+    `;
+
+    document.getElementById("bulkClearBtn").addEventListener("click", () => {
+      state.checkedIds.clear();
+      renderAll();
+    });
+    document.getElementById("bulkAssignBtn").addEventListener("click", () => {
+      openAssignModal(checked.map(d => d.id));
+    });
+    document.getElementById("bulkReviseBtn").addEventListener("click", () => {
+      openRevisionModal(checked.map(d => d.id));
+    });
+    document.getElementById("bulkArchiveBtn").addEventListener("click", () => {
+      archiveDrafts(checked.map(d => d.id));
+    });
+  }
+
+  function renderPreview() {
+    const visible = getVisibleDrafts();
+    const draft = getDraft(state.activeId);
+
+    if (!draft) {
+      previewContextLeft.innerHTML = `<span>No active draft</span>`;
+      manuscriptSheet.innerHTML = `<div class="queue-empty">Select a manuscript from the queue to review it.</div>`;
+      prevDraftBtn.disabled = true;
+      nextDraftBtn.disabled = true;
+      return;
+    }
+
+    const idx = visible.findIndex(d => d.id === draft.id);
+    prevDraftBtn.disabled = idx <= 0;
+    nextDraftBtn.disabled = idx === -1 || idx >= visible.length - 1;
+
+    const posText = idx >= 0 ? `Draft ${idx + 1} of ${visible.length}` : "Filtered out";
+    previewContextLeft.innerHTML = `
+      <span class="context-id tabular">${draft.id}</span>
+      <span class="context-sep" aria-hidden="true">&middot;</span>
+      <span>Active draft &mdash; toolbar actions apply here</span>
+      <span class="context-sep" aria-hidden="true">&middot;</span>
+      <span class="tabular">${posText}</span>
+      <span class="context-sep" aria-hidden="true">&middot;</span>
+      <span class="status-pill ${statusClass(draft.statusKey)}">${escapeHtml(draft.statusLabel)}</span>
+    `;
+
+    const estMin = Math.max(4, Math.round(draft.words / 230));
+    const paragraphsHtml = draft.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join("");
+
+    manuscriptSheet.innerHTML = `
+      <p class="ms-eyebrow">${escapeHtml(draft.section)} &middot; Submitted Manuscript &middot; ${escapeHtml(draft.attachments)}</p>
+      <h2 class="ms-title">${escapeHtml(draft.title)}</h2>
+      <p class="ms-deck">${escapeHtml(draft.deck)}</p>
+
+      <div class="ms-meta-grid">
+        <div class="meta-cell">
+          <span class="meta-label">Author</span>
+          <span class="meta-value">${escapeHtml(draft.author)}</span>
+          <span class="meta-sub">${escapeHtml(draft.location)}</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Length</span>
+          <span class="meta-value tabular">${draft.words.toLocaleString()} words</span>
+          <span class="meta-sub tabular">~${estMin} min read</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Submitted</span>
+          <span class="meta-value tabular">${escapeHtml(draft.submitted)}</span>
+          <span class="meta-sub tabular">${escapeHtml(draft.submittedTime)} CST</span>
+        </div>
+        <div class="meta-cell">
+          <span class="meta-label">Editor &amp; Slot</span>
+          <span class="meta-value">${escapeHtml(draft.editor)}</span>
+          <span class="meta-sub">${escapeHtml(draft.issue)}</span>
+        </div>
+      </div>
+
+      <div class="ms-note">${escapeHtml(draft.note).replace(/^(Author note:|Desk note:|Reader note:|Revision memo)/, "<strong>$1</strong>")}</div>
+
+      <div class="ms-body">
+        ${paragraphsHtml}
+      </div>
+
+      <div class="ms-continue-rule">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+          <path d="M14 2v6h6M8 13h8M8 17h5"/>
+        </svg>
+        <span><strong>Excerpt preview</strong> &middot; ${escapeHtml(draft.tailNote)}</span>
+      </div>
+    `;
+
+    manuscriptScroll.scrollTop = 0;
+  }
+
+  function renderStatusSummary() {
+    const active = getDraft(state.activeId);
+    const activeLabel = active ? `Active: ${active.id}` : "No draft active";
+    statusSummary.textContent = `${activeLabel} \u00B7 ${state.checkedIds.size} checked`;
+  }
+
+  function renderAll() {
+    renderQueue();
+    renderBulkTray();
+    renderPreview();
+    renderStatusSummary();
+  }
+
+  function selectActive(id) {
+    if (!getDraft(id)) return;
+    state.activeId = id;
+    renderAll();
+    const row = draftListEl.querySelector(`.draft-row[data-id="${id}"]`);
+    if (row) row.scrollIntoView({ block: "nearest" });
+  }
+
+  function stepDraft(delta) {
+    const visible = getVisibleDrafts();
+    if (visible.length === 0) return;
+    const idx = visible.findIndex(d => d.id === state.activeId);
+    const nextIdx = idx === -1 ? 0 : Math.max(0, Math.min(visible.length - 1, idx + delta));
+    selectActive(visible[nextIdx].id);
+  }
+
+  function toggleChecked(id) {
+    if (state.checkedIds.has(id)) {
+      state.checkedIds.delete(id);
+    } else {
+      state.checkedIds.add(id);
+    }
+    renderAll();
+  }
+
+  function setShortcutsOn(on) {
+    state.shortcutsOn = on;
+    shortcutToggle.setAttribute("aria-checked", on ? "true" : "false");
+    shortcutState.textContent = on ? "ON" : "OFF";
+    document.body.classList.toggle("shortcuts-off", !on);
+  }
+
+  function openModal(el) {
+    closeModals();
+    el.classList.add("is-open");
+  }
+
+  function closeModals() {
+    helpModal.classList.remove("is-open");
+    actionModal.classList.remove("is-open");
+  }
+
+  function isModalOpen() {
+    return helpModal.classList.contains("is-open") || actionModal.classList.contains("is-open");
+  }
+
+  function openAssignModal(ids) {
+    if (!ids.length) return;
+    const scopeLabel = ids.length === 1 ? ids[0] : `${ids.length} checked drafts (${ids.join(", ")})`;
+    actionModalTitle.textContent = `Assign editor \u2014 ${ids.length === 1 ? ids[0] : ids.length + " drafts"}`;
+    actionModalBody.innerHTML = `
+      <div>Choose an editor for <strong>${escapeHtml(scopeLabel)}</strong>:</div>
+      <div class="choice-list">
+        ${EDITORS.map(ed => `
+          <button type="button" class="choice-item" data-editor="${escapeHtml(ed.name)}">
+            <strong>${escapeHtml(ed.name)}</strong>
+            <span class="choice-meta">${escapeHtml(ed.beat)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+    actionModalFooter.innerHTML = `
+      <button type="button" class="action-btn" data-close="actionModal">Cancel</button>
+    `;
+    openModal(actionModal);
+
+    actionModalBody.querySelectorAll("[data-editor]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const editorName = btn.getAttribute("data-editor");
+        const snap = cloneSnapshot();
+        ids.forEach(id => {
+          const d = getDraft(id);
+          if (!d) return;
+          d.editor = editorName;
+          if (editorName === "Unassigned") {
+            d.statusKey = "needs-editor";
+            d.statusLabel = "Needs editor";
+          } else {
+            d.statusKey = "assigned";
+            d.statusLabel = editorName;
+          }
+        });
+        closeModals();
+        renderAll();
+        showToast(
+          editorName === "Unassigned"
+            ? `Unassigned ${scopeLabel}.`
+            : `Assigned ${scopeLabel} to ${editorName}.`,
+          () => restoreSnapshot(snap)
+        );
+      });
+    });
+  }
+
+  function openRevisionModal(ids) {
+    if (!ids.length) return;
+    const scopeLabel = ids.length === 1 ? ids[0] : `${ids.length} checked drafts (${ids.join(", ")})`;
+    actionModalTitle.textContent = `Request revision \u2014 ${ids.length === 1 ? ids[0] : ids.length + " drafts"}`;
+    actionModalBody.innerHTML = `
+      <div>Draft revision guidance for <strong>${escapeHtml(scopeLabel)}</strong>:</div>
+      <textarea class="modal-textarea" id="revisionNoteInput" placeholder="e.g., Tighten section two and confirm permissions on archival map plates."></textarea>
+    `;
+    actionModalFooter.innerHTML = `
+      <button type="button" class="action-btn" data-close="actionModal">Cancel</button>
+      <button type="button" class="action-btn action-btn-primary" id="confirmRevisionBtn">Send revision request</button>
+    `;
+    openModal(actionModal);
+    document.getElementById("revisionNoteInput").focus();
+
+    document.getElementById("confirmRevisionBtn").addEventListener("click", () => {
+      const snap = cloneSnapshot();
+      ids.forEach(id => {
+        const d = getDraft(id);
+        if (!d) return;
+        d.statusKey = "revision";
+        d.statusLabel = "Revision due";
+      });
+      closeModals();
+      renderAll();
+      showToast(`Revision requested for ${scopeLabel}.`, () => restoreSnapshot(snap));
+    });
+  }
+
+  function openScheduleModal(id) {
+    const d = getDraft(id);
+    if (!d) return;
+    actionModalTitle.textContent = `Schedule issue \u2014 ${d.id}`;
+    actionModalBody.innerHTML = `
+      <div>Place <strong>${escapeHtml(d.title)}</strong> into an upcoming issue:</div>
+      <div class="choice-list">
+        ${ISSUES.map(iss => `
+          <button type="button" class="choice-item" data-issue-label="${escapeHtml(iss.label)}" data-issue-code="${iss.code}">
+            <strong>${escapeHtml(iss.label)}</strong>
+            <span class="choice-meta">${escapeHtml(iss.note)}</span>
+          </button>
+        `).join("")}
+      </div>
+    `;
+    actionModalFooter.innerHTML = `
+      <button type="button" class="action-btn" data-close="actionModal">Cancel</button>
+    `;
+    openModal(actionModal);
+
+    actionModalBody.querySelectorAll("[data-issue-label]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const snap = cloneSnapshot();
+        const label = btn.getAttribute("data-issue-label");
+        const code = btn.getAttribute("data-issue-code");
+        d.issue = label;
+        d.statusKey = "scheduled";
+        d.statusLabel = `Sched \u00B7 ${code}`;
+        closeModals();
+        renderAll();
+        showToast(`Scheduled ${d.id} for ${label}.`, () => restoreSnapshot(snap));
+      });
+    });
+  }
+
+  function archiveDrafts(ids) {
+    if (!ids.length) return;
+    const snap = cloneSnapshot();
+    ids.forEach(id => {
+      const d = getDraft(id);
+      if (!d) return;
+      d.statusKey = "archived";
+      d.statusLabel = "Archived";
+      state.checkedIds.delete(id);
+    });
+    renderAll();
+    const label = ids.length === 1 ? ids[0] : `${ids.length} drafts`;
+    showToast(`Archived ${label}.`, () => restoreSnapshot(snap));
+  }
+
+  function openDeleteModal(id) {
+    const d = getDraft(id);
+    if (!d) return;
+    actionModalTitle.textContent = `Delete ${d.id} permanently?`;
+    actionModalBody.innerHTML = `
+      <div>You are about to permanently remove <strong>${escapeHtml(d.id)}: &ldquo;${escapeHtml(d.title)}&rdquo;</strong> by ${escapeHtml(d.author)}.</div>
+      <div class="danger-callout">
+        <strong>This action cannot be undone.</strong> If you want to keep the submission off the active slate, use <em>Archive</em> instead.
+      </div>
+    `;
+    actionModalFooter.innerHTML = `
+      <button type="button" class="action-btn" id="cancelDeleteBtn" data-close="actionModal">Cancel</button>
+      <button type="button" class="action-btn action-btn-danger-solid" id="confirmDeleteBtn">Delete permanently</button>
+    `;
+    openModal(actionModal);
+    document.getElementById("cancelDeleteBtn").focus();
+
+    document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+      const idx = state.drafts.findIndex(item => item.id === id);
+      state.drafts = state.drafts.filter(item => item.id !== id);
+      state.checkedIds.delete(id);
+      if (state.activeId === id) {
+        const next = state.drafts[Math.min(idx, state.drafts.length - 1)];
+        state.activeId = next ? next.id : null;
+      }
+      closeModals();
+      renderAll();
+      showToast(`Permanently deleted ${id}.`, null);
+    });
+  }
+
+  // Row selection & accessible checkbox handling (no double-toggle)
+  draftListEl.addEventListener("click", e => {
+    if (e.target.closest("[data-check-wrap]")) {
+      e.stopPropagation();
+      return;
+    }
+    const row = e.target.closest(".draft-row");
+    if (row) {
+      selectActive(row.getAttribute("data-id"));
+    }
+  });
+
+  draftListEl.addEventListener("change", e => {
+    if (e.target.matches("input[data-check]")) {
+      const id = e.target.getAttribute("data-check");
+      if (e.target.checked) {
+        state.checkedIds.add(id);
+      } else {
+        state.checkedIds.delete(id);
+      }
+      renderAll();
+    }
+  });
+
+  selectAllInput.addEventListener("change", () => {
+    const visible = getVisibleDrafts();
+    const allChecked = visible.length > 0 && visible.every(d => state.checkedIds.has(d.id));
+    if (allChecked) {
+      visible.forEach(d => state.checkedIds.delete(d.id));
+    } else {
+      visible.forEach(d => state.checkedIds.add(d.id));
+    }
+    renderAll();
+  });
+
+  sortBtn.addEventListener("click", () => {
+    state.sort = state.sort === "recent" ? "oldest" : "recent";
+    sortLabel.textContent = state.sort === "recent" ? "Recent" : "Oldest";
+    renderAll();
+  });
+
+  searchInput.addEventListener("input", () => {
+    state.query = searchInput.value;
+    searchWrap.classList.toggle("has-value", state.query.length > 0);
+    renderAll();
+  });
+
+  searchClear.addEventListener("click", () => {
+    state.query = "";
+    searchInput.value = "";
+    searchWrap.classList.remove("has-value");
+    renderAll();
+    searchInput.focus();
+  });
+
+  shortcutToggle.addEventListener("click", () => {
+    setShortcutsOn(!state.shortcutsOn);
+    showToast(
+      state.shortcutsOn
+        ? "Single-key shortcuts turned on."
+        : "Single-key shortcuts turned off. Arrow keys, Tab, and ? still work.",
+      null
+    );
+  });
+
+  document.getElementById("openHelpBtn").addEventListener("click", () => openModal(helpModal));
+  document.getElementById("statusHelpBtn").addEventListener("click", () => openModal(helpModal));
+  document.getElementById("btnAssign").addEventListener("click", () => state.activeId && openAssignModal([state.activeId]));
+  document.getElementById("btnRevision").addEventListener("click", () => state.activeId && openRevisionModal([state.activeId]));
+  document.getElementById("btnSchedule").addEventListener("click", () => state.activeId && openScheduleModal(state.activeId));
+  document.getElementById("btnArchive").addEventListener("click", () => state.activeId && archiveDrafts([state.activeId]));
+  document.getElementById("btnDelete").addEventListener("click", () => state.activeId && openDeleteModal(state.activeId));
+
+  prevDraftBtn.addEventListener("click", () => stepDraft(-1));
+  nextDraftBtn.addEventListener("click", () => stepDraft(1));
+
+  toastUndoBtn.addEventListener("click", () => {
+    if (state.lastUndo) {
+      const fn = state.lastUndo;
+      state.lastUndo = null;
+      toastEl.classList.remove("is-visible");
+      fn();
+    }
+  });
+
+  document.addEventListener("click", e => {
+    if (e.target.closest("[data-close]") || e.target === helpModal || e.target === actionModal) {
+      closeModals();
+    }
+  });
+
+  document.addEventListener("keydown", e => {
+    const tag = (document.activeElement && document.activeElement.tagName || "").toLowerCase();
+    const isTyping = tag === "input" || tag === "textarea" || tag === "select";
+
+    if (e.key === "Escape") {
+      if (isModalOpen()) {
+        closeModals();
+        e.preventDefault();
+        return;
+      }
+      if (document.activeElement === searchInput) {
+        searchInput.blur();
+        e.preventDefault();
+        return;
+      }
+      if (state.checkedIds.size > 0) {
+        state.checkedIds.clear();
+        renderAll();
+        showToast("Cleared batch selection.", null);
+        e.preventDefault();
+      }
+      return;
+    }
+
+    if (isTyping) return;
+
+    if (e.key === "?" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      if (helpModal.classList.contains("is-open")) {
+        closeModals();
+      } else {
+        openModal(helpModal);
+      }
+      return;
+    }
+
+    if (isModalOpen()) return;
+
+    if (e.key === "ArrowDown" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      stepDraft(1);
+      return;
+    }
+    if (e.key === "ArrowUp" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      stepDraft(-1);
+      return;
+    }
+
+    if (!state.shortcutsOn || e.metaKey || e.ctrlKey || e.altKey) return;
+
+    switch (e.key) {
+      case "j":
+        e.preventDefault();
+        stepDraft(1);
+        break;
+      case "k":
+        e.preventDefault();
+        stepDraft(-1);
+        break;
+      case "x":
+        if (state.activeId) {
+          e.preventDefault();
+          toggleChecked(state.activeId);
+        }
+        break;
+      case "/":
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        break;
+      case "a":
+        if (state.activeId) {
+          e.preventDefault();
+          openAssignModal([state.activeId]);
+        }
+        break;
+      case "r":
+        if (state.activeId) {
+          e.preventDefault();
+          openRevisionModal([state.activeId]);
+        }
+        break;
+      case "s":
+        if (state.activeId) {
+          e.preventDefault();
+          openScheduleModal(state.activeId);
+        }
+        break;
+      case "e":
+        if (state.activeId) {
+          e.preventDefault();
+          archiveDrafts([state.activeId]);
+        }
+        break;
+      default:
+        break;
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

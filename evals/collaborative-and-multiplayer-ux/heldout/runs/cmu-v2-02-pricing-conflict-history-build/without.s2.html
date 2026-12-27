@@ -1,0 +1,2825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rowan Roasters — Wholesale Catalog (Conflict &amp; Version History)</title>
+<style>
+  :root {
+    --bg: #f5f3ef;
+    --surface: #ffffff;
+    --surface-subtle: #faf9f6;
+    --surface-muted: #f0ede7;
+    --border: #e1dcd3;
+    --border-strong: #cfc8bc;
+    --grid-line: #ebe7e0;
+
+    --ink: #1d1b18;
+    --ink-2: #544e46;
+    --ink-muted: #6b645c;
+
+    --brand: #2c4a3e;
+    --brand-hover: #21382f;
+    --brand-soft: #edf3ef;
+    --brand-border: #bfd0c6;
+
+    --conflict: #9a5209;
+    --conflict-dot: #cc7114;
+    --conflict-bg: #fdf5e8;
+    --conflict-row: #fffaf0;
+    --conflict-border: #e7c899;
+
+    --hannah: #1b5c73;
+    --hannah-bg: #ecf5f8;
+    --hannah-border: #adcdd9;
+
+    --omar: #6b3d70;
+    --omar-bg: #f6eff7;
+    --omar-border: #d2bed5;
+
+    --success: #245c43;
+    --success-bg: #eaf4ee;
+    --success-border: #b8d6c5;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --radius-sm: 5px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.38;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button, input {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* App Shell */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-height: 760px;
+    max-width: 100%;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Top Bar */
+  .topbar {
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .logo-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--brand);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .doc-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .org-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+  }
+
+  .crumb-sep {
+    color: var(--border-strong);
+    font-size: 13px;
+  }
+
+  .doc-title {
+    font-size: 14px;
+    font-weight: 650;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+
+  .doc-subtitle {
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: var(--surface-muted);
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-left: 2px;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 550;
+    white-space: nowrap;
+  }
+
+  .status-pill.reconnected {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success-border);
+  }
+
+  .status-pill.conflict-count {
+    background: var(--conflict-bg);
+    color: var(--conflict);
+    border: 1px solid var(--conflict-border);
+  }
+
+  .status-pill .dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-pill.reconnected .dot { background: var(--success); }
+  .status-pill.conflict-count .dot { background: var(--conflict-dot); }
+
+  .avatar-stack {
+    display: flex;
+    align-items: center;
+    padding-left: 4px;
+  }
+
+  .avatar {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    border: 2px solid var(--surface);
+    margin-left: -6px;
+  }
+
+  .avatar:first-child { margin-left: 0; }
+  .avatar.hannah { background: var(--hannah); }
+  .avatar.omar { background: var(--omar); }
+
+  .avatar .presence {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #2f9b68;
+    border: 1.5px solid var(--surface);
+  }
+
+  .top-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--ink-2);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .top-btn:hover { background: var(--surface-subtle); }
+
+  .top-btn.active {
+    background: var(--brand-soft);
+    color: var(--brand);
+    border-color: var(--brand-border);
+  }
+
+  /* Alert / Sync Banner */
+  .alert-strip {
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    background: var(--conflict-bg);
+    border-bottom: 1px solid var(--conflict-border);
+    color: var(--conflict);
+    font-size: 12px;
+  }
+
+  .alert-strip.resolved {
+    background: var(--success-bg);
+    border-bottom-color: var(--success-border);
+    color: var(--success);
+  }
+
+  .alert-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .alert-left strong {
+    font-weight: 650;
+  }
+
+  .alert-meta {
+    color: var(--ink-2);
+  }
+
+  .alert-strip.resolved .alert-meta {
+    color: #2c5b44;
+  }
+
+  .alert-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 550;
+  }
+
+  .link-btn {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .link-btn:hover { opacity: 0.78; }
+
+  /* Main Split */
+  .main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Left Workspace */
+  .workspace {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Sheet Toolbar */
+  .sheet-bar {
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+  }
+
+  .sheet-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .cell-ref {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .formula-hint {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-hint strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .overlay-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 25px;
+    padding: 0 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--ink-2);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+
+  .overlay-toggle[aria-pressed="true"] {
+    background: var(--brand-soft);
+    color: var(--brand);
+    border-color: var(--brand-border);
+  }
+
+  .switch-track {
+    width: 24px;
+    height: 14px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    position: relative;
+    transition: background 0.15s ease;
+  }
+
+  .overlay-toggle[aria-pressed="true"] .switch-track {
+    background: var(--brand);
+  }
+
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.15s ease;
+  }
+
+  .overlay-toggle[aria-pressed="true"] .switch-thumb {
+    transform: translateX(10px);
+  }
+
+  /* Spreadsheet Grid */
+  .sheet-wrap {
+    flex-shrink: 0;
+    max-height: 274px;
+    overflow-y: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  table.sheet {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12px;
+  }
+
+  table.sheet th,
+  table.sheet td {
+    border-right: 1px solid var(--grid-line);
+    border-bottom: 1px solid var(--grid-line);
+    padding: 0 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  table.sheet th:last-child,
+  table.sheet td:last-child {
+    border-right: none;
+  }
+
+  table.sheet thead th {
+    height: 28px;
+    background: var(--surface-subtle);
+    color: var(--ink-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.sheet thead th .col-ltr {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: #8a837a;
+    margin-right: 4px;
+  }
+
+  table.sheet thead th.right,
+  table.sheet tbody td.right {
+    text-align: right;
+  }
+
+  table.sheet thead th.center,
+  table.sheet tbody td.center {
+    text-align: center;
+  }
+
+  table.sheet tbody tr {
+    height: 35px;
+    background: var(--surface);
+    transition: background 0.12s ease;
+  }
+
+  table.sheet tbody tr:hover {
+    background: #faf9f6;
+  }
+
+  table.sheet tbody tr.selected-normal {
+    background: #f4f6f4;
+  }
+
+  table.sheet tbody tr.row-conflict {
+    height: 62px;
+    background: var(--conflict-row);
+  }
+
+  table.sheet tbody tr.row-conflict:hover {
+    background: #fdf6e6;
+  }
+
+  table.sheet tbody tr.row-conflict td.row-num {
+    box-shadow: inset 3px 0 0 var(--conflict-dot);
+    color: var(--conflict);
+    font-weight: 700;
+    background: #fcf0da;
+  }
+
+  table.sheet tbody tr.row-resolved {
+    height: 44px;
+    background: #f3faf6;
+  }
+
+  table.sheet tbody tr.row-resolved td.row-num {
+    box-shadow: inset 3px 0 0 var(--success);
+    color: var(--success);
+    font-weight: 700;
+  }
+
+  table.sheet tbody tr.row-draft-copy {
+    background: var(--hannah-bg);
+  }
+
+  table.sheet tbody td.row-num {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: var(--surface-subtle);
+    padding: 0 4px;
+  }
+
+  .sku-txt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+
+  .prod-name {
+    font-weight: 560;
+    color: var(--ink);
+  }
+
+  .prod-sub {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 450;
+    color: var(--ink-muted);
+    margin-top: 1px;
+  }
+
+  .origin-txt {
+    color: var(--ink-2);
+    font-size: 11.5px;
+  }
+
+  .clash-pair {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .chip-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    border: 1px solid transparent;
+  }
+
+  .chip-mini.h {
+    color: var(--hannah);
+    background: var(--hannah-bg);
+    border-color: var(--hannah-border);
+  }
+
+  .chip-mini.o {
+    color: var(--omar);
+    background: var(--omar-bg);
+    border-color: var(--omar-border);
+  }
+
+  .chip-mini.m {
+    color: var(--brand);
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+  }
+
+  .chip-mini.picked {
+    box-shadow: 0 0 0 1.5px currentColor;
+  }
+
+  .base-line {
+    display: block;
+    margin-top: 3px;
+    font-size: 10.5px;
+    color: var(--brand);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .base-line.hidden {
+    display: none;
+  }
+
+  .cell-pending {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--conflict);
+  }
+
+  .cell-preview-val {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .cell-preview-tag {
+    display: block;
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 1px;
+  }
+
+  .row-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 99px;
+  }
+
+  .row-badge.synced {
+    color: var(--ink-muted);
+  }
+
+  .row-badge.synced::before {
+    content: "";
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: #5ca27e;
+  }
+
+  .row-badge.conflict {
+    color: var(--conflict);
+    background: #fae9ce;
+    border: 1px solid var(--conflict-border);
+  }
+
+  .row-badge.resolved {
+    color: var(--success);
+    background: #dcf0e5;
+    border: 1px solid var(--success-border);
+  }
+
+  .row-badge.draft {
+    color: var(--hannah);
+    background: var(--hannah-bg);
+    border: 1px solid var(--hannah-border);
+  }
+
+  /* Conflict Resolver Dock */
+  .resolver-well {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .resolver-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 2px 8px rgba(29, 27, 24, 0.045);
+    overflow: hidden;
+  }
+
+  .resolver-card.resolved-state {
+    border-color: var(--success-border);
+  }
+
+  .resolver-head {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-subtle);
+    gap: 12px;
+  }
+
+  .resolver-title-block {
+    min-width: 0;
+  }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 2px;
+  }
+
+  .eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--conflict);
+    background: var(--conflict-bg);
+    border: 1px solid var(--conflict-border);
+  }
+
+  .eyebrow-pill.done {
+    color: var(--success);
+    background: var(--success-bg);
+    border-color: var(--success-border);
+  }
+
+  .resolver-meta {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .resolver-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .quick-picks {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .quick-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-right: 2px;
+  }
+
+  .preset-btn {
+    height: 27px;
+    padding: 0 9px;
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+    font-weight: 560;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .preset-btn:hover { background: var(--surface-muted); color: var(--ink); }
+  .preset-btn.h:hover { border-color: var(--hannah); color: var(--hannah); background: var(--hannah-bg); }
+  .preset-btn.o:hover { border-color: var(--omar); color: var(--omar); background: var(--omar-bg); }
+  .preset-btn.m:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+
+  .resolver-body {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 18px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .field-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 22px;
+  }
+
+  .field-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field-name {
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .field-cell {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--surface-muted);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .field-status {
+    font-size: 11px;
+    font-weight: 560;
+    color: var(--conflict);
+  }
+
+  .field-status.picked { color: var(--success); }
+  .field-status.picked-h { color: var(--hannah); }
+  .field-status.picked-o { color: var(--omar); }
+  .field-status.picked-m { color: var(--brand); }
+
+  .field-head-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .custom-trigger {
+    font-size: 11px;
+    font-weight: 560;
+    color: var(--ink-muted);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+
+  .custom-trigger:hover {
+    color: var(--ink);
+    background: var(--surface-muted);
+    border-color: var(--border);
+  }
+
+  .custom-inline {
+    display: none;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .custom-inline.open {
+    display: flex;
+  }
+
+  .custom-inline input {
+    width: 78px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    border: 1px solid var(--brand);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+
+  .custom-apply {
+    height: 22px;
+    padding: 0 7px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    background: var(--brand);
+    color: #fff;
+  }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .opt-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    text-align: left;
+    padding: 9px 11px;
+    height: 66px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .opt-card:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-subtle);
+  }
+
+  .opt-card.milestone {
+    border-style: dashed;
+    border-color: var(--brand-border);
+    background: #f8fbf9;
+  }
+
+  .opt-card.selected.h {
+    border-style: solid;
+    border-color: var(--hannah);
+    background: var(--hannah-bg);
+    box-shadow: 0 0 0 1px var(--hannah);
+  }
+
+  .opt-card.selected.o {
+    border-style: solid;
+    border-color: var(--omar);
+    background: var(--omar-bg);
+    box-shadow: 0 0 0 1px var(--omar);
+  }
+
+  .opt-card.selected.m {
+    border-style: solid;
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    box-shadow: 0 0 0 1px var(--brand);
+  }
+
+  .opt-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .opt-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .opt-who .who-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .who-dot.h { background: var(--hannah); }
+  .who-dot.o { background: var(--omar); }
+  .who-dot.m { background: var(--brand); }
+
+  .radio-ring {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .opt-card.selected.h .radio-ring { border-color: var(--hannah); background: var(--hannah); }
+  .opt-card.selected.o .radio-ring { border-color: var(--omar); background: var(--omar); }
+  .opt-card.selected.m .radio-ring { border-color: var(--brand); background: var(--brand); }
+
+  .radio-ring::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+  }
+
+  .opt-card.selected .radio-ring::after { opacity: 1; }
+
+  .opt-bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .opt-val {
+    font-size: 18px;
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+
+  .opt-delta {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .opt-card.selected.h .opt-delta { color: #164b5e; }
+  .opt-card.selected.o .opt-delta { color: #56305a; }
+  .opt-card.selected.m .opt-delta { color: var(--brand); }
+
+  /* Resolver Footer */
+  .resolver-foot {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 18px;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--border);
+  }
+
+  .result-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .result-label {
+    font-size: 10.5px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  .result-values {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .result-values strong {
+    color: var(--ink);
+    font-weight: 680;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-values .sep {
+    color: var(--border-strong);
+  }
+
+  .result-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--surface-muted);
+    color: var(--ink-2);
+  }
+
+  .resolver-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 13px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink-2);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-muted);
+    color: var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    color: #fff;
+    border: 1px solid var(--brand);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+  }
+
+  .btn-primary:disabled {
+    background: #e5e1d9;
+    border-color: #d6d0c6;
+    color: #6b645c;
+    cursor: not-allowed;
+  }
+
+  .btn-outline-brand {
+    background: var(--surface);
+    color: var(--brand);
+    border: 1px solid var(--brand);
+  }
+
+  .btn-outline-brand:hover {
+    background: var(--brand-soft);
+  }
+
+  /* Resolved banner inside resolver */
+  .resolved-summary-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    color: var(--success);
+  }
+
+  .resolved-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--success);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .resolved-copy h3 {
+    margin: 0 0 3px;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .resolved-copy p {
+    margin: 0;
+    font-size: 12px;
+    color: #2d5942;
+  }
+
+  /* Right Panel: Version History Rail */
+  .history-rail {
+    width: 382px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border-left: 1px solid var(--border-strong);
+    overflow: hidden;
+  }
+
+  .rail-header {
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .rail-title-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .rail-title {
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .count-badge {
+    font-size: 10.5px;
+    font-weight: 650;
+    color: var(--ink-muted);
+    background: var(--surface-muted);
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .seg-filter {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 6px;
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+  }
+
+  .seg-filter button {
+    height: 21px;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 560;
+    color: var(--ink-muted);
+    border-radius: 4px;
+  }
+
+  .seg-filter button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(29, 27, 24, 0.08);
+  }
+
+  /* Timeline list */
+  .timeline-list {
+    flex-shrink: 0;
+    max-height: 214px;
+    overflow-y: auto;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: var(--surface);
+  }
+
+  .ver-item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    padding: 7px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .ver-item:hover {
+    background: var(--surface-subtle);
+  }
+
+  .ver-item.selected {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+
+  .ver-marker {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .ver-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #9f988f;
+  }
+
+  .ver-dot.conflict { background: var(--conflict-dot); }
+  .ver-dot.omar { background: var(--omar); }
+  .ver-dot.hannah { background: var(--hannah); }
+  .ver-dot.success { background: var(--success); }
+
+  .ver-item:not(:last-child) .ver-marker::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    bottom: -24px;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-50%);
+    background: var(--border);
+  }
+
+  .ver-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ver-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .ver-name {
+    font-size: 12px;
+    font-weight: 620;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ver-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 1px 5px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .ver-tag.milestone {
+    color: var(--brand);
+    background: #dce8e1;
+  }
+
+  .ver-tag.conflict {
+    color: var(--conflict);
+    background: #fae8cb;
+  }
+
+  .ver-tag.live {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .ver-sub {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ver-time {
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  /* Preview Well */
+  .preview-well {
+    flex: 1;
+    min-height: 0;
+    padding: 10px 12px 12px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .preview-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px dashed var(--brand-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .preview-card.live-mode {
+    border-style: solid;
+    border-color: var(--conflict-border);
+  }
+
+  .preview-banner {
+    height: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: var(--brand-soft);
+    border-bottom: 1px solid var(--brand-border);
+    color: var(--brand);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .preview-card.live-mode .preview-banner {
+    background: var(--conflict-bg);
+    border-bottom-color: var(--conflict-border);
+    color: var(--conflict);
+  }
+
+  .preview-banner-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .preview-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 11px 12px 12px;
+    gap: 10px;
+    overflow-y: auto;
+  }
+
+  .preview-head h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 660;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+
+  .preview-meta {
+    margin: 2px 0 0;
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .diff-box {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .diff-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 9px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    font-size: 10.5px;
+    font-weight: 620;
+    color: var(--ink-2);
+  }
+
+  table.diff-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 11.5px;
+  }
+
+  table.diff-tbl th {
+    padding: 4px 8px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--grid-line);
+    font-size: 10px;
+    font-weight: 650;
+    color: var(--ink-muted);
+    text-align: right;
+  }
+
+  table.diff-tbl th:first-child,
+  table.diff-tbl td:first-child {
+    text-align: left;
+  }
+
+  table.diff-tbl td {
+    padding: 5.5px 8px;
+    border-bottom: 1px solid var(--grid-line);
+    text-align: right;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.diff-tbl tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .diff-tbl .snap-val {
+    font-weight: 680;
+    color: var(--brand);
+    background: #f5f9f6;
+  }
+
+  .diff-tbl .d-sub {
+    display: block;
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    margin-top: 1px;
+  }
+
+  .diff-tbl .d-sub.up { color: #8c4610; }
+  .diff-tbl .d-sub.dn { color: #1b5c73; }
+
+  .scope-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  .note-box {
+    padding: 7px 10px;
+    background: var(--surface-subtle);
+    border-left: 3px solid var(--brand-border);
+    border-radius: 0 5px 5px 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+
+  .note-box .note-attr {
+    display: block;
+    margin-top: 2px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .preview-actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 4px;
+  }
+
+  .preview-actions .row-btns {
+    display: flex;
+    gap: 7px;
+  }
+
+  .preview-actions .btn {
+    flex: 1;
+    height: 31px;
+    font-size: 11.5px;
+    padding: 0 9px;
+  }
+
+  .subtle-action-link {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand);
+    text-align: center;
+    padding: 2px 0;
+  }
+
+  .subtle-action-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .restore-confirm {
+    margin-top: auto;
+    padding: 10px 11px;
+    border-radius: var(--radius-md);
+    background: var(--conflict-bg);
+    border: 1px solid var(--conflict-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .restore-confirm p {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: var(--ink);
+  }
+
+  .restore-confirm p strong {
+    color: var(--conflict);
+  }
+
+  .restore-confirm .rc-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 7px;
+  }
+
+  .restore-confirm .btn {
+    height: 28px;
+    font-size: 11.5px;
+    padding: 0 11px;
+  }
+
+  /* Bottom Sheet Tabs */
+  .tabbar {
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+  }
+
+  .tabs-left {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    gap: 2px;
+  }
+
+  .sheet-tab {
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 11px;
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--ink-muted);
+    border-right: 1px solid var(--border);
+  }
+
+  .sheet-tab.active {
+    background: var(--surface);
+    color: var(--brand);
+    font-weight: 650;
+    box-shadow: inset 0 -2px 0 var(--brand);
+  }
+
+  .tabbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .icon {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  .icon-xs { width: 12px; height: 12px; }
+  .icon-lg { width: 18px; height: 18px; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <path d="M8 1.8C4.4 1.8 2.2 4.8 2.2 8.1c0 3.2 2.4 6.1 5.8 6.1s5.8-2.9 5.8-6.1c0-3.3-2.2-6.3-5.8-6.3Z" stroke="#fff" stroke-width="1.5"/>
+          <path d="M8.5 2.4C6.9 5.4 9.5 8.1 7.6 13.6" stroke="#d4e4dc" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="doc-title-wrap">
+        <span class="org-name">Rowan Roasters</span>
+        <span class="crumb-sep">/</span>
+        <span class="doc-title">Wholesale Catalog</span>
+        <span class="doc-subtitle">Q1 2027</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <span class="status-pill reconnected" id="connPill">
+        <span class="dot"></span>
+        <span>Reconnected · 2:19 PM</span>
+      </span>
+      <span class="status-pill conflict-count" id="conflictCountPill">
+        <span class="dot"></span>
+        <span id="conflictCountText">1 row conflict</span>
+      </span>
+      <div class="avatar-stack" aria-label="Active collaborators: Hannah Morales and Omar Haddad">
+        <div class="avatar hannah" title="Hannah Morales (You — reconnected)">H</div>
+        <div class="avatar omar" title="Omar Haddad (Online)"><span class="presence" aria-hidden="true"></span>O</div>
+      </div>
+      <button class="top-btn active" id="toggleHistoryBtn" type="button" aria-pressed="true">
+        <svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 4.8V8l2.2 1.4"/></svg>
+        <span>History</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sync / Collision Banner -->
+  <div class="alert-strip" id="alertStrip" role="status" aria-live="polite">
+    <div class="alert-left" id="alertLeft">
+      <svg class="icon" viewBox="0 0 16 16"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.4v3.2M8 11.4v.1"/></svg>
+      <span><strong>Sync paused on Row 4 (Single-Origin 5 lb Bag).</strong> <span class="alert-meta">Your offline edit (1:58 PM) collided with Omar's online save (1:42 PM). Both edits are safe.</span></span>
+    </div>
+    <div class="alert-right" id="alertRight">
+      <span>6 of 7 rows synced</span>
+    </div>
+  </div>
+
+  <!-- Main Workspace + History Rail -->
+  <div class="main">
+    <!-- Left Column: Sheet + Docked Conflict Resolver -->
+    <main class="workspace">
+      <div class="sheet-bar">
+        <div class="sheet-bar-left">
+          <span class="cell-ref" id="activeCellRef">D4:E4</span>
+          <span class="formula-hint" id="formulaHint"><strong>Row 4 collision:</strong> Price ($58.50 vs $61.00) · Min order (24 vs 18 bags) · Inspecting Dec 26 milestone</span>
+        </div>
+        <button class="overlay-toggle" id="overlayToggleBtn" type="button" aria-pressed="true">
+          <span>Show Dec 26 baseline</span>
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </button>
+      </div>
+
+      <!-- Spreadsheet Grid -->
+      <div class="sheet-wrap">
+        <table class="sheet" aria-label="Rowan Roasters wholesale catalog spreadsheet">
+          <colgroup>
+            <col style="width: 34px;">
+            <col style="width: 96px;">
+            <col style="width: 182px;">
+            <col style="width: 132px;">
+            <col style="width: 158px;">
+            <col style="width: 118px;">
+            <col style="width: 96px;">
+            <col style="width: 82px;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="center">#</th>
+              <th><span class="col-ltr">A</span>SKU</th>
+              <th><span class="col-ltr">B</span>Product</th>
+              <th><span class="col-ltr">C</span>Origin</th>
+              <th class="right"><span class="col-ltr">D</span>Wholesale Price</th>
+              <th class="right"><span class="col-ltr">E</span>Min Order</th>
+              <th class="right"><span class="col-ltr">F</span>Min Value</th>
+              <th class="center"><span class="col-ltr">G</span>Status</th>
+            </tr>
+          </thead>
+          <tbody id="sheetBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Docked Conflict Resolution Panel -->
+      <section class="resolver-well" aria-label="Row collision resolver">
+        <div class="resolver-card" id="resolverCard"></div>
+      </section>
+    </main>
+
+    <!-- Right Column: Version History + Milestone Preview -->
+    <aside class="history-rail" id="historyRail" aria-label="Version history and milestone preview">
+      <div class="rail-header">
+        <div class="rail-title-group">
+          <span class="rail-title">Version history</span>
+          <span class="count-badge" id="versionCount">4</span>
+        </div>
+        <div class="seg-filter" role="tablist" aria-label="Filter versions">
+          <button type="button" class="active" data-filter="all" role="tab" aria-selected="true">All</button>
+          <button type="button" data-filter="milestone" role="tab" aria-selected="false">Milestones</button>
+        </div>
+      </div>
+
+      <div class="timeline-list" id="timelineList" role="listbox" aria-label="Saved versions"></div>
+
+      <div class="preview-well">
+        <div class="preview-card" id="previewCard"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom Sheet Tab Bar -->
+  <footer class="tabbar">
+    <div class="tabs-left">
+      <button class="sheet-tab" type="button" aria-label="Add sheet" style="padding: 0 9px; color: var(--ink-muted);">+</button>
+      <div class="sheet-tab active">Wholesale Catalog</div>
+      <div class="sheet-tab">Seasonal Lots</div>
+      <div class="sheet-tab">Roast Notes</div>
+    </div>
+    <div class="tabbar-right">
+      <span>USD · Per bag wholesale</span>
+      <span id="footerSyncMeta">1 offline change pending</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const BASE_PRICE = 56.00;
+  const BASE_MOQ = 20;
+  const HANNAH_PRICE = 58.50;
+  const HANNAH_MOQ = 24;
+  const OMAR_PRICE = 61.00;
+  const OMAR_MOQ = 18;
+
+  const initialRows = [
+    { id: "r1", sku: "RR-HE-5LB",  product: "House Espresso 5 lb Bag",    sub: "Medium roast",        origin: "Brazil · Colombia",  price: 52.00, moq: 20, status: "synced" },
+    { id: "r2", sku: "RR-HE-12OZ", product: "House Espresso 12 oz Bag",   sub: "Medium roast",        origin: "Brazil · Colombia",  price: 11.25, moq: 36, status: "synced" },
+    { id: "r3", sku: "RR-DW-5LB",  product: "Decaf Swiss Water 5 lb Bag", sub: "Medium · Washed",     origin: "Peru · Cajamarca",   price: 55.00, moq: 24, status: "synced" },
+    { id: "r4", sku: "RR-SO-5LB",  product: "Single-Origin 5 lb Bag",     sub: "Light-Med · Washed",  origin: "Ethiopia · Guji",    price: null,  moq: null, status: "conflict" },
+    { id: "r5", sku: "RR-CB-5LB",  product: "Cold Brew Coarse 5 lb Bag",  sub: "Med-Dark roast",      origin: "Guatemala · Antigua",price: 49.50, moq: 16, status: "synced" },
+    { id: "r6", sku: "RR-SB-12OZ", product: "Seasonal Blend 12 oz Bag",   sub: "Medium · Winter lot", origin: "Honduras · Kenya",   price: 12.40, moq: 48, status: "synced" }
+  ];
+
+  const initialVersions = [
+    {
+      id: "current",
+      label: "Current unsynced state",
+      shortTag: "Conflict",
+      tagClass: "conflict",
+      dotClass: "conflict",
+      time: "Today, 1:58 PM",
+      author: "Hannah (offline) & Omar (online)",
+      rev: "Live",
+      milestone: false,
+      price: null,
+      moq: null,
+      row6Origin: "Honduras · Kenya",
+      scopeNote: "6 rows match yesterday's milestone · Row 4 has 2 conflicting cells",
+      note: "Hannah edited Row 4 offline at 1:58 PM after Omar saved an online update at 1:42 PM. Resolve below or restore a saved snapshot.",
+      noteAuthor: "Sync monitor"
+    },
+    {
+      id: "v14",
+      label: "Row 4 price & min order",
+      shortTag: "",
+      tagClass: "",
+      dotClass: "omar",
+      time: "Today, 1:42 PM",
+      author: "Omar Haddad",
+      rev: "v14",
+      milestone: false,
+      price: 61.00,
+      moq: 18,
+      row6Origin: "Honduras · Kenya",
+      scopeNote: "6 other rows match Dec 26 · Only Row 4 changed",
+      note: "Bumped Guji 5 lb wholesale price to cover Q1 green coffee freight and lowered MOQ so smaller cafés can keep it on bar.",
+      noteAuthor: "Omar Haddad · Online save"
+    },
+    {
+      id: "v13",
+      label: "Pre-holiday price lock",
+      shortTag: "Milestone",
+      tagClass: "milestone",
+      dotClass: "milestone",
+      time: "Dec 26, 5:15 PM",
+      author: "Hannah Morales",
+      rev: "v13",
+      milestone: true,
+      price: 56.00,
+      moq: 20,
+      row6Origin: "Honduras · Kenya",
+      scopeNote: "6 other rows match today's sheet · Only Row 4 differs",
+      note: "Approved Q1 baseline before green coffee freight update. Hold until January carrier quote clears.",
+      noteAuthor: "Hannah Morales · Named milestone"
+    },
+    {
+      id: "v12",
+      label: "Winter lot origin update",
+      shortTag: "",
+      tagClass: "",
+      dotClass: "",
+      time: "Dec 24, 11:05 AM",
+      author: "Priya Nair",
+      rev: "v12",
+      milestone: false,
+      price: 56.00,
+      moq: 20,
+      row6Origin: "Honduras · Washed",
+      scopeNote: "Row 4 matches Dec 26 · Row 6 origin differs from today",
+      note: "Updated Seasonal Blend description to prepare for the Kenya lot blending in after New Year's.",
+      noteAuthor: "Priya Nair · Saved edit"
+    }
+  ];
+
+  const state = {
+    rows: structuredClone(initialRows),
+    versions: structuredClone(initialVersions),
+    selectedRowId: "r4",
+    selectedVersionId: "v13",
+    filter: "all",
+    showBaseline: true,
+    historyOpen: true,
+    resolved: false,
+    resolutionMode: null, // "merged" | "kept-both" | "restored"
+    resolutionSummary: "",
+    // Picks: null | "h" | "o" | "m" | "custom"
+    pickPrice: null,
+    pickMoq: null,
+    customPrice: null,
+    customMoq: null,
+    customPriceOpen: false,
+    customMoqOpen: false,
+    confirmRestore: false,
+    snapshotBeforeAction: null
+  };
+
+  function fmtMoney(n) {
+    return "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtMoneyShort(n) {
+    return Number.isInteger(n)
+      ? "$" + n.toLocaleString("en-US")
+      : "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fmtSignedMoney(diff) {
+    if (diff === 0) return "Same";
+    const sign = diff > 0 ? "+" : "−";
+    const abs = Math.abs(diff);
+    return sign + (Number.isInteger(abs) ? "$" + abs.toLocaleString("en-US") : "$" + abs.toFixed(2));
+  }
+
+  function fmtSignedBags(diff) {
+    if (diff === 0) return "Same";
+    return (diff > 0 ? "+" : "−") + Math.abs(diff);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function getChosenPrice() {
+    if (state.pickPrice === "h") return HANNAH_PRICE;
+    if (state.pickPrice === "o") return OMAR_PRICE;
+    if (state.pickPrice === "m") return BASE_PRICE;
+    if (state.pickPrice === "custom" && Number.isFinite(state.customPrice)) return state.customPrice;
+    return null;
+  }
+
+  function getChosenMoq() {
+    if (state.pickMoq === "h") return HANNAH_MOQ;
+    if (state.pickMoq === "o") return OMAR_MOQ;
+    if (state.pickMoq === "m") return BASE_MOQ;
+    if (state.pickMoq === "custom" && Number.isFinite(state.customMoq)) return state.customMoq;
+    return null;
+  }
+
+  function sourceName(pick) {
+    if (pick === "h") return "Hannah";
+    if (pick === "o") return "Omar";
+    if (pick === "m") return "Dec 26";
+    if (pick === "custom") return "Custom";
+    return "";
+  }
+
+  function saveUndoSnapshot() {
+    state.snapshotBeforeAction = {
+      rows: structuredClone(state.rows),
+      versions: structuredClone(state.versions),
+      resolved: state.resolved,
+      resolutionMode: state.resolutionMode,
+      resolutionSummary: state.resolutionSummary,
+      pickPrice: state.pickPrice,
+      pickMoq: state.pickMoq,
+      customPrice: state.customPrice,
+      customMoq: state.customMoq,
+      selectedVersionId: state.selectedVersionId
+    };
+  }
+
+  function undoLastAction() {
+    if (!state.snapshotBeforeAction) return;
+    const snap = state.snapshotBeforeAction;
+    state.rows = snap.rows;
+    state.versions = snap.versions;
+    state.resolved = snap.resolved;
+    state.resolutionMode = snap.resolutionMode;
+    state.resolutionSummary = snap.resolutionSummary;
+    state.pickPrice = snap.pickPrice;
+    state.pickMoq = snap.pickMoq;
+    state.customPrice = snap.customPrice;
+    state.customMoq = snap.customMoq;
+    state.selectedVersionId = snap.selectedVersionId;
+    state.confirmRestore = false;
+    state.snapshotBeforeAction = null;
+    renderAll();
+  }
+
+  function renderHeaderAndBanner() {
+    const conflictPill = document.getElementById("conflictCountPill");
+    const conflictText = document.getElementById("conflictCountText");
+    const alertStrip = document.getElementById("alertStrip");
+    const alertLeft = document.getElementById("alertLeft");
+    const alertRight = document.getElementById("alertRight");
+    const footerMeta = document.getElementById("footerSyncMeta");
+    const activeCellRef = document.getElementById("activeCellRef");
+    const formulaHint = document.getElementById("formulaHint");
+    const overlayBtn = document.getElementById("overlayToggleBtn");
+    const historyBtn = document.getElementById("toggleHistoryBtn");
+    const historyRail = document.getElementById("historyRail");
+
+    overlayBtn.setAttribute("aria-pressed", String(state.showBaseline));
+    historyBtn.setAttribute("aria-pressed", String(state.historyOpen));
+    historyBtn.classList.toggle("active", state.historyOpen);
+    historyRail.style.display = state.historyOpen ? "flex" : "none";
+
+    const selectedVer = state.versions.find(v => v.id === state.selectedVersionId);
+    const verLabel = selectedVer && selectedVer.milestone ? "Dec 26 milestone" : (selectedVer ? selectedVer.rev : "history");
+
+    if (!state.resolved) {
+      conflictPill.className = "status-pill conflict-count";
+      conflictText.textContent = "1 row conflict";
+      alertStrip.className = "alert-strip";
+      alertLeft.innerHTML = `
+        <svg class="icon" viewBox="0 0 16 16"><path d="M8 2.2 14 13H2L8 2.2Z"/><path d="M8 6.4v3.2M8 11.4v.1"/></svg>
+        <span><strong>Sync paused on Row 4 (Single-Origin 5 lb Bag).</strong> <span class="alert-meta">Your offline edit (1:58 PM) collided with Omar's online save (1:42 PM). Both edits are safe.</span></span>
+      `;
+      alertRight.innerHTML = `<span>${state.rows.length - 1} of ${state.rows.length} rows synced</span>`;
+      footerMeta.textContent = "1 offline change pending";
+      activeCellRef.textContent = state.selectedRowId === "r4" ? "D4:E4" : "A" + (state.rows.findIndex(r => r.id === state.selectedRowId) + 1);
+      formulaHint.innerHTML = `<strong>Row 4 collision:</strong> Price ($58.50 vs $61.00) · Min order (24 vs 18 bags) · Inspecting ${escapeHtml(verLabel)}`;
+    } else {
+      conflictPill.className = "status-pill reconnected";
+      conflictText.textContent = "All synced";
+      alertStrip.className = "alert-strip resolved";
+      alertLeft.innerHTML = `
+        <svg class="icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5.4 8.2 7.2 10l3.5-3.9"/></svg>
+        <span><strong>Catalog synced · Saved as v15.</strong> <span class="alert-meta">${escapeHtml(state.resolutionSummary)}</span></span>
+      `;
+      alertRight.innerHTML = state.snapshotBeforeAction
+        ? `<button type="button" class="link-btn" id="bannerUndoBtn">Undo</button>`
+        : `<span>All ${state.rows.length} rows synced</span>`;
+      if (state.snapshotBeforeAction) {
+        document.getElementById("bannerUndoBtn").addEventListener("click", undoLastAction);
+      }
+      footerMeta.textContent = "Saved just now · 0 pending";
+      activeCellRef.textContent = "D4:F4";
+      formulaHint.innerHTML = `<strong>Resolved:</strong> ${escapeHtml(state.resolutionSummary)}`;
+    }
+  }
+
+  function renderSheet() {
+    const tbody = document.getElementById("sheetBody");
+    const chosenP = getChosenPrice();
+    const chosenM = getChosenMoq();
+    const previewVer = state.versions.find(v => v.id === state.selectedVersionId) || state.versions[2];
+    const overlayTitle = previewVer.milestone ? "Dec 26" : previewVer.rev;
+    const baseCls = state.showBaseline ? "base-line" : "base-line hidden";
+
+    tbody.innerHTML = state.rows.map((row, idx) => {
+      const rowNum = idx + 1;
+      const isSelected = state.selectedRowId === row.id;
+
+      if (row.status === "conflict") {
+        const pH = state.pickPrice === "h" ? "picked" : "";
+        const pO = state.pickPrice === "o" ? "picked" : "";
+        const mH = state.pickMoq === "h" ? "picked" : "";
+        const mO = state.pickMoq === "o" ? "picked" : "";
+
+        const priceCellHtml = chosenP !== null
+          ? `<span class="cell-preview-val num">${fmtMoney(chosenP)}</span>
+             <span class="cell-preview-tag">${sourceName(state.pickPrice)} selected · <span style="color:var(--brand)">${overlayTitle}: ${fmtMoney(BASE_PRICE)}</span></span>`
+          : `<div class="clash-pair">
+               <span class="chip-mini h ${pH}" title="Hannah offline edit">H $58.50</span>
+               <span class="chip-mini o ${pO}" title="Omar online edit">O $61.00</span>
+             </div>
+             <span class="${baseCls}">${overlayTitle}: ${fmtMoney(BASE_PRICE)}</span>`;
+
+        const moqCellHtml = chosenM !== null
+          ? `<span class="cell-preview-val num">${chosenM} bags</span>
+             <span class="cell-preview-tag">${sourceName(state.pickMoq)} selected</span>`
+          : `<div class="clash-pair">
+               <span class="chip-mini h ${mH}" title="Hannah offline edit">H 24</span>
+               <span class="chip-mini o ${mO}" title="Omar online edit">O 18</span>
+             </div>
+             <span class="${baseCls}">${overlayTitle}: ${BASE_MOQ} bags</span>`;
+
+        const totalCellHtml = (chosenP !== null && chosenM !== null)
+          ? `<span class="cell-preview-val num">${fmtMoneyShort(chosenP * chosenM)}</span>
+             <span class="cell-preview-tag">Preview</span>`
+          : `<span class="cell-pending">Pending</span>
+             <span class="${baseCls}">${overlayTitle}: ${fmtMoneyShort(BASE_PRICE * BASE_MOQ)}</span>`;
+
+        return `
+          <tr class="row-conflict" data-row-id="${row.id}">
+            <td class="row-num">${rowNum}</td>
+            <td class="sku-txt">${escapeHtml(row.sku)}</td>
+            <td><span class="prod-name">${escapeHtml(row.product)}</span><span class="prod-sub">${escapeHtml(row.sub)}</span></td>
+            <td class="origin-txt">${escapeHtml(row.origin)}</td>
+            <td class="right">${priceCellHtml}</td>
+            <td class="right">${moqCellHtml}</td>
+            <td class="right">${totalCellHtml}</td>
+            <td class="center"><span class="row-badge conflict">Conflict</span></td>
+          </tr>
+        `;
+      }
+
+      const rowCls = row.status === "resolved"
+        ? "row-resolved"
+        : row.status === "draft-copy"
+          ? "row-draft-copy"
+          : (isSelected ? "selected-normal" : "");
+
+      const originDiffLine = (row.id === "r6" && state.showBaseline && previewVer.row6Origin && previewVer.row6Origin !== row.origin)
+        ? `<span class="base-line">${overlayTitle}: ${escapeHtml(previewVer.row6Origin)}</span>`
+        : "";
+
+      const badgeHtml = row.status === "resolved"
+        ? `<span class="row-badge resolved">Synced</span>`
+        : row.status === "draft-copy"
+          ? `<span class="row-badge draft">Copy</span>`
+          : `<span class="row-badge synced">Synced</span>`;
+
+      return `
+        <tr class="${rowCls}" data-row-id="${row.id}">
+          <td class="row-num">${rowNum}</td>
+          <td class="sku-txt">${escapeHtml(row.sku)}</td>
+          <td><span class="prod-name">${escapeHtml(row.product)}</span>${row.status === "resolved" ? `<span class="prod-sub">${escapeHtml(row.sub)}</span>` : ""}</td>
+          <td class="origin-txt">${escapeHtml(row.origin)}${originDiffLine}</td>
+          <td class="right num">${fmtMoney(row.price)}</td>
+          <td class="right num">${row.moq} bags</td>
+          <td class="right num" style="color:var(--ink-2)">${fmtMoney(row.price * row.moq)}</td>
+          <td class="center">${badgeHtml}</td>
+        </tr>
+      `;
+    }).join("");
+
+    tbody.querySelectorAll("tr").forEach(tr => {
+      tr.addEventListener("click", () => {
+        state.selectedRowId = tr.dataset.rowId;
+        renderHeaderAndBanner();
+        renderSheet();
+      });
+    });
+  }
+
+  function renderResolver() {
+    const card = document.getElementById("resolverCard");
+    if (state.resolved) {
+      card.className = "resolver-card resolved-state";
+      const r4 = state.rows.find(r => r.id === "r4");
+      card.innerHTML = `
+        <div class="resolver-head">
+          <div class="resolver-title-block">
+            <div class="eyebrow-row">
+              <span class="eyebrow-pill done">Resolved · v15</span>
+              <span class="resolver-meta">Row 4 · Single-Origin 5 lb Bag (RR-SO-5LB)</span>
+            </div>
+            <h2 class="resolver-title">Collision resolved and synced</h2>
+          </div>
+          <div class="quick-picks">
+            ${state.snapshotBeforeAction ? `<button type="button" class="btn btn-secondary" style="height:28px;font-size:11.5px;" id="resolverUndoBtn">Undo resolution</button>` : ""}
+          </div>
+        </div>
+        <div class="resolver-body">
+          <div class="resolved-summary-box">
+            <div class="resolved-icon" aria-hidden="true">
+              <svg class="icon-lg" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5l3.2 3.2L14 5.5"/></svg>
+            </div>
+            <div class="resolved-copy">
+              <h3>Row 4 is now ${fmtMoney(r4.price)} · ${r4.moq} bags minimum (${fmtMoney(r4.price * r4.moq)} min order)</h3>
+              <p>${escapeHtml(state.resolutionSummary)}. Both Hannah's offline edit ($58.50 / 24 bags) and Omar's online save ($61.00 / 18 bags) remain recoverable in Version history.</p>
+            </div>
+          </div>
+        </div>
+        <div class="resolver-foot">
+          <div class="result-summary">
+            <span class="result-label">Recovery guarantee</span>
+            <div class="result-values">
+              <span>Previous snapshots kept in history (<strong>v13</strong>, <strong>v14</strong>)</span>
+            </div>
+          </div>
+          <div class="resolver-actions">
+            <button type="button" class="btn btn-secondary" id="inspectMilestoneBtn">Inspect Dec 26 milestone</button>
+          </div>
+        </div>
+      `;
+      const undoBtn = document.getElementById("resolverUndoBtn");
+      if (undoBtn) undoBtn.addEventListener("click", undoLastAction);
+      document.getElementById("inspectMilestoneBtn").addEventListener("click", () => {
+        state.historyOpen = true;
+        state.selectedVersionId = "v13";
+        renderAll();
+      });
+      return;
+    }
+
+    card.className = "resolver-card";
+    const chosenP = getChosenPrice();
+    const chosenM = getChosenMoq();
+    const ready = chosenP !== null && chosenM !== null;
+
+    const pStatusCls = state.pickPrice === "h" ? "picked-h" : state.pickPrice === "o" ? "picked-o" : state.pickPrice === "m" ? "picked-m" : state.pickPrice === "custom" ? "picked" : "";
+    const mStatusCls = state.pickMoq === "h" ? "picked-h" : state.pickMoq === "o" ? "picked-o" : state.pickMoq === "m" ? "picked-m" : state.pickMoq === "custom" ? "picked" : "";
+
+    const pStatusTxt = state.pickPrice ? `${sourceName(state.pickPrice)} (${fmtMoney(chosenP)})` : "Choose one";
+    const mStatusTxt = state.pickMoq ? `${sourceName(state.pickMoq)} (${chosenM} bags)` : "Choose one";
+
+    let mixTag = "";
+    if (ready) {
+      if (state.pickPrice === "h" && state.pickMoq === "h") mixTag = "All Hannah";
+      else if (state.pickPrice === "o" && state.pickMoq === "o") mixTag = "All Omar";
+      else if (state.pickPrice === "m" && state.pickMoq === "m") mixTag = "Dec 26 milestone";
+      else mixTag = "Custom merge";
+    }
+
+    const previewHtml = ready
+      ? `<span><strong>${fmtMoney(chosenP)}</strong> / bag</span>
+         <span class="sep">·</span>
+         <span><strong>${chosenM} bags</strong> min</span>
+         <span class="sep">·</span>
+         <span>Min order <strong>${fmtMoney(chosenP * chosenM)}</strong></span>
+         <span class="result-tag">${mixTag}</span>`
+      : `<span>Price: <strong>${chosenP !== null ? fmtMoney(chosenP) : "Needs choice"}</strong></span>
+         <span class="sep">·</span>
+         <span>Min order: <strong>${chosenM !== null ? chosenM + " bags" : "Needs choice"}</strong></span>
+         <span class="sep">·</span>
+         <span>Select ${chosenP === null && chosenM === null ? "both fields" : "1 more field"} to sync</span>`;
+
+    const applyLabel = ready
+      ? "Apply & sync Row 4"
+      : `Apply (${(chosenP !== null ? 1 : 0) + (chosenM !== null ? 1 : 0)}/2 picked)`;
+
+    card.innerHTML = `
+      <div class="resolver-head">
+        <div class="resolver-title-block">
+          <div class="eyebrow-row">
+            <span class="eyebrow-pill">Collision · Row 4</span>
+            <span class="resolver-meta mono">RR-SO-5LB</span>
+            <span class="resolver-meta">· 2 conflicting cells</span>
+          </div>
+          <h2 class="resolver-title">Single-Origin 5 lb Bag</h2>
+        </div>
+        <div class="quick-picks" aria-label="Quick resolution presets">
+          <span class="quick-label">Quick pick:</span>
+          <button type="button" class="preset-btn h" data-preset="h">Hannah's row</button>
+          <button type="button" class="preset-btn o" data-preset="o">Omar's row</button>
+          <button type="button" class="preset-btn m" data-preset="m">Dec 26 base</button>
+        </div>
+      </div>
+
+      <div class="resolver-body">
+        <!-- Field 1: Wholesale Price -->
+        <div class="field-block" role="radiogroup" aria-label="Wholesale price for Row 4">
+          <div class="field-head">
+            <div class="field-head-left">
+              <span class="field-name">Wholesale price</span>
+              <span class="field-cell">Cell D4</span>
+              <span class="field-status ${pStatusCls}">${pStatusTxt}</span>
+            </div>
+            <div class="field-head-right">
+              <div class="custom-inline ${state.customPriceOpen ? "open" : ""}" id="customPriceBox">
+                <input type="number" step="0.25" min="1" id="customPriceInput" value="${state.customPrice !== null ? state.customPrice.toFixed(2) : "59.75"}" aria-label="Custom wholesale price">
+                <button type="button" class="custom-apply" id="customPriceApply">Set</button>
+              </div>
+              <button type="button" class="custom-trigger" id="customPriceToggle">${state.customPriceOpen ? "Cancel" : "Custom value…"}</button>
+            </div>
+          </div>
+          <div class="option-grid">
+            <button type="button" role="radio" aria-checked="${state.pickPrice === "h"}" class="opt-card ${state.pickPrice === "h" ? "selected h" : ""}" data-field="price" data-pick="h">
+              <div class="opt-top">
+                <span class="opt-who"><span class="who-dot h"></span>Hannah · Offline · 1:58 PM</span>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </div>
+              <div class="opt-bottom">
+                <span class="opt-val">$58.50</span>
+                <span class="opt-delta">+$2.50 vs Dec 26</span>
+              </div>
+            </button>
+            <button type="button" role="radio" aria-checked="${state.pickPrice === "o"}" class="opt-card ${state.pickPrice === "o" ? "selected o" : ""}" data-field="price" data-pick="o">
+              <div class="opt-top">
+                <span class="opt-who"><span class="who-dot o"></span>Omar · Online · 1:42 PM</span>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </div>
+              <div class="opt-bottom">
+                <span class="opt-val">$61.00</span>
+                <span class="opt-delta">+$5.00 vs Dec 26</span>
+              </div>
+            </button>
+            <button type="button" role="radio" aria-checked="${state.pickPrice === "m"}" class="opt-card milestone ${state.pickPrice === "m" ? "selected m" : ""}" data-field="price" data-pick="m">
+              <div class="opt-top">
+                <span class="opt-who"><span class="who-dot m"></span>Dec 26 milestone · v13</span>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </div>
+              <div class="opt-bottom">
+                <span class="opt-val">$56.00</span>
+                <span class="opt-delta">Saved 5:15 PM</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Field 2: Minimum Order -->
+        <div class="field-block" role="radiogroup" aria-label="Minimum order quantity for Row 4">
+          <div class="field-head">
+            <div class="field-head-left">
+              <span class="field-name">Minimum order</span>
+              <span class="field-cell">Cell E4</span>
+              <span class="field-status ${mStatusCls}">${mStatusTxt}</span>
+            </div>
+            <div class="field-head-right">
+              <div class="custom-inline ${state.customMoqOpen ? "open" : ""}" id="customMoqBox">
+                <input type="number" step="1" min="1" id="customMoqInput" value="${state.customMoq !== null ? state.customMoq : "20"}" aria-label="Custom minimum order bags">
+                <button type="button" class="custom-apply" id="customMoqApply">Set</button>
+              </div>
+              <button type="button" class="custom-trigger" id="customMoqToggle">${state.customMoqOpen ? "Cancel" : "Custom value…"}</button>
+            </div>
+          </div>
+          <div class="option-grid">
+            <button type="button" role="radio" aria-checked="${state.pickMoq === "h"}" class="opt-card ${state.pickMoq === "h" ? "selected h" : ""}" data-field="moq" data-pick="h">
+              <div class="opt-top">
+                <span class="opt-who"><span class="who-dot h"></span>Hannah · Offline · 1:58 PM</span>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </div>
+              <div class="opt-bottom">
+                <span class="opt-val">24 bags</span>
+                <span class="opt-delta">+4 vs Dec 26</span>
+              </div>
+            </button>
+            <button type="button" role="radio" aria-checked="${state.pickMoq === "o"}" class="opt-card ${state.pickMoq === "o" ? "selected o" : ""}" data-field="moq" data-pick="o">
+              <div class="opt-top">
+                <span class="opt-who"><span class="who-dot o"></span>Omar · Online · 1:42 PM</span>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </div>
+              <div class="opt-bottom">
+                <span class="opt-val">18 bags</span>
+                <span class="opt-delta">−2 vs Dec 26</span>
+              </div>
+            </button>
+            <button type="button" role="radio" aria-checked="${state.pickMoq === "m"}" class="opt-card milestone ${state.pickMoq === "m" ? "selected m" : ""}" data-field="moq" data-pick="m">
+              <div class="opt-top">
+                <span class="opt-who"><span class="who-dot m"></span>Dec 26 milestone · v13</span>
+                <span class="radio-ring" aria-hidden="true"></span>
+              </div>
+              <div class="opt-bottom">
+                <span class="opt-val">20 bags</span>
+                <span class="opt-delta">Saved 5:15 PM</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="resolver-foot">
+        <div class="result-summary">
+          <span class="result-label">Merged Row 4 preview</span>
+          <div class="result-values">${previewHtml}</div>
+        </div>
+        <div class="resolver-actions">
+          <button type="button" class="btn btn-secondary" id="keepBothBtn" title="Keep Omar's row intact and add Hannah's offline values as a new draft row">Keep both as rows</button>
+          <button type="button" class="btn btn-primary" id="applyResolutionBtn" ${ready ? "" : "disabled"}>${applyLabel}</button>
+        </div>
+      </div>
+    `;
+
+    card.querySelectorAll(".opt-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.field === "price") {
+          state.pickPrice = btn.dataset.pick;
+          state.customPriceOpen = false;
+        } else {
+          state.pickMoq = btn.dataset.pick;
+          state.customMoqOpen = false;
+        }
+        renderAll();
+      });
+    });
+
+    card.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.dataset.preset;
+        state.pickPrice = p;
+        state.pickMoq = p;
+        state.customPriceOpen = false;
+        state.customMoqOpen = false;
+        renderAll();
+      });
+    });
+
+    document.getElementById("customPriceToggle").addEventListener("click", () => {
+      state.customPriceOpen = !state.customPriceOpen;
+      renderResolver();
+      if (state.customPriceOpen) document.getElementById("customPriceInput").focus();
+    });
+
+    document.getElementById("customPriceApply").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("customPriceInput").value);
+      if (Number.isFinite(val) && val > 0) {
+        state.customPrice = Math.round(val * 100) / 100;
+        state.pickPrice = "custom";
+        state.customPriceOpen = false;
+        renderAll();
+      }
+    });
+
+    document.getElementById("customMoqToggle").addEventListener("click", () => {
+      state.customMoqOpen = !state.customMoqOpen;
+      renderResolver();
+      if (state.customMoqOpen) document.getElementById("customMoqInput").focus();
+    });
+
+    document.getElementById("customMoqApply").addEventListener("click", () => {
+      const val = parseInt(document.getElementById("customMoqInput").value, 10);
+      if (Number.isFinite(val) && val >= 1) {
+        state.customMoq = val;
+        state.pickMoq = "custom";
+        state.customMoqOpen = false;
+        renderAll();
+      }
+    });
+
+    document.getElementById("keepBothBtn").addEventListener("click", () => {
+      saveUndoSnapshot();
+      const idx = state.rows.findIndex(r => r.id === "r4");
+      state.rows[idx] = {
+        ...state.rows[idx],
+        price: OMAR_PRICE,
+        moq: OMAR_MOQ,
+        status: "resolved",
+        sub: "Light-Med · Omar's online save"
+      };
+      state.rows.splice(idx + 1, 0, {
+        id: "r4-hannah",
+        sku: "RR-SO-5LB-B",
+        product: "Single-Origin 5 lb Bag (Hannah draft)",
+        sub: "Light-Med · Kept from offline edit",
+        origin: "Ethiopia · Guji",
+        price: HANNAH_PRICE,
+        moq: HANNAH_MOQ,
+        status: "draft-copy"
+      });
+      state.resolved = true;
+      state.resolutionMode = "kept-both";
+      state.resolutionSummary = "Kept Omar's row ($61.00 / 18 bags) and added Hannah's offline edit as Row 5";
+      state.versions.unshift({
+        id: "v15",
+        label: "Kept both edits as rows",
+        shortTag: "Saved",
+        tagClass: "live",
+        dotClass: "success",
+        time: "Just now, 2:19 PM",
+        author: "Hannah Morales",
+        rev: "v15",
+        milestone: false,
+        price: OMAR_PRICE,
+        moq: OMAR_MOQ,
+        row6Origin: "Honduras · Kenya",
+        scopeNote: "Row 4 uses Omar's values · Row 5 holds Hannah's offline copy",
+        note: "Saved both conflicting edits so nothing was lost during Q1 pricing review.",
+        noteAuthor: "Hannah Morales · Resolution"
+      });
+      state.selectedVersionId = "v15";
+      renderAll();
+    });
+
+    const applyBtn = document.getElementById("applyResolutionBtn");
+    if (applyBtn && ready) {
+      applyBtn.addEventListener("click", () => {
+        saveUndoSnapshot();
+        const idx = state.rows.findIndex(r => r.id === "r4");
+        state.rows[idx] = {
+          ...state.rows[idx],
+          price: chosenP,
+          moq: chosenM,
+          status: "resolved",
+          sub: `Light-Med · ${mixTag}`
+        };
+        state.resolved = true;
+        state.resolutionMode = "merged";
+        state.resolutionSummary = `${mixTag}: ${fmtMoney(chosenP)} · ${chosenM} bags min (${fmtMoney(chosenP * chosenM)})`;
+        state.versions.unshift({
+          id: "v15",
+          label: `Resolved Row 4 (${mixTag})`,
+          shortTag: "Saved",
+          tagClass: "live",
+          dotClass: "success",
+          time: "Just now, 2:19 PM",
+          author: "Hannah Morales",
+          rev: "v15",
+          milestone: false,
+          price: chosenP,
+          moq: chosenM,
+          row6Origin: "Honduras · Kenya",
+          scopeNote: "All 6 other rows unchanged · Pre-merge versions preserved",
+          note: `Price chosen from ${sourceName(state.pickPrice)} (${fmtMoney(chosenP)}); minimum order chosen from ${sourceName(state.pickMoq)} (${chosenM} bags).`,
+          noteAuthor: "Hannah Morales · Resolution"
+        });
+        state.selectedVersionId = "v15";
+        renderAll();
+      });
+    }
+  }
+
+  function renderTimelineAndPreview() {
+    const visibleVersions = state.filter === "milestone"
+      ? state.versions.filter(v => v.milestone)
+      : state.versions;
+
+    document.getElementById("versionCount").textContent = String(state.versions.length);
+
+    document.querySelectorAll(".seg-filter button").forEach(btn => {
+      const isActive = btn.dataset.filter === state.filter;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+
+    const listEl = document.getElementById("timelineList");
+    listEl.innerHTML = visibleVersions.map(v => {
+      const isSel = v.id === state.selectedVersionId;
+      const markerHtml = v.milestone
+        ? `<svg class="icon-xs" style="color:var(--brand);fill:#dce8e1" viewBox="0 0 16 16"><path d="M8 1.5l1.95 3.95 4.35.63-3.15 3.07.74 4.35L8 11.45 4.11 13.5l.74-4.35L1.7 6.08l4.35-.63L8 1.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>`
+        : `<span class="ver-dot ${v.dotClass}"></span>`;
+
+      const tagHtml = v.shortTag
+        ? `<span class="ver-tag ${v.tagClass}">${escapeHtml(v.shortTag)}</span>`
+        : "";
+
+      return `
+        <button type="button" role="option" aria-selected="${isSel}" class="ver-item ${isSel ? "selected" : ""}" data-ver-id="${v.id}">
+          <div class="ver-marker" aria-hidden="true">${markerHtml}</div>
+          <div class="ver-main">
+            <div class="ver-top">
+              <span class="ver-name">${escapeHtml(v.label)}</span>
+              ${tagHtml}
+            </div>
+            <div class="ver-sub">
+              <span>${escapeHtml(v.author)} · ${escapeHtml(v.rev)}</span>
+              <span class="ver-time">${escapeHtml(v.time)}</span>
+            </div>
+          </div>
+        </button>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll(".ver-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.selectedVersionId = btn.dataset.verId;
+        state.confirmRestore = false;
+        renderAll();
+      });
+    });
+
+    // Preview Card
+    const card = document.getElementById("previewCard");
+    const ver = state.versions.find(v => v.id === state.selectedVersionId) || visibleVersions[0] || state.versions[0];
+
+    const isLiveConflict = ver.id === "current" && !state.resolved;
+    card.className = isLiveConflict ? "preview-card live-mode" : "preview-card";
+
+    const bannerText = isLiveConflict
+      ? "Live collision · Needs decision"
+      : ver.milestone
+        ? "Previewing milestone · Read-only"
+        : "Previewing snapshot · Read-only";
+
+    const col2Label = isLiveConflict ? "Base (Dec 26)" : ver.rev;
+    const snapPrice = isLiveConflict ? BASE_PRICE : ver.price;
+    const snapMoq = isLiveConflict ? BASE_MOQ : ver.moq;
+    const snapTotal = snapPrice * snapMoq;
+
+    const pDiffO = OMAR_PRICE - snapPrice;
+    const pDiffH = HANNAH_PRICE - snapPrice;
+    const mDiffO = OMAR_MOQ - snapMoq;
+    const mDiffH = HANNAH_MOQ - snapMoq;
+    const tDiffO = (OMAR_PRICE * OMAR_MOQ) - snapTotal;
+    const tDiffH = (HANNAH_PRICE * HANNAH_MOQ) - snapTotal;
+
+    const footerHtml = isLiveConflict
+      ? `<div class="preview-actions">
+           <button type="button" class="btn btn-outline-brand" id="jumpMilestoneBtn">Preview Dec 26 milestone instead</button>
+         </div>`
+      : state.confirmRestore
+        ? `<div class="restore-confirm" role="alertdialog" aria-label="Confirm milestone restore">
+             <p><strong>Restore ${escapeHtml(ver.rev)} ("${escapeHtml(ver.label)}")?</strong> This saves a new version (v15) using ${escapeHtml(ver.time.split(",")[0])} values. Both Omar's and Hannah's edits stay recoverable in history.</p>
+             <div class="rc-btns">
+               <button type="button" class="btn btn-secondary" id="cancelRestoreBtn">Cancel</button>
+               <button type="button" class="btn btn-primary" id="confirmRestoreBtn">Confirm restore</button>
+             </div>
+           </div>`
+        : `<div class="preview-actions">
+             <div class="row-btns">
+               <button type="button" class="btn btn-outline-brand" id="restoreOpenBtn">Restore ${escapeHtml(ver.milestone ? "this milestone…" : ver.rev + "…")}</button>
+             </div>
+             ${!state.resolved && ver.milestone ? `<button type="button" class="subtle-action-link" id="useRow4MilestoneBtn">Use Dec 26 values for Row 4 only ($56.00 · 20 bags)</button>` : ""}
+             ${!state.resolved && ver.id === "v14" ? `<button type="button" class="subtle-action-link" id="useOmarFromHistBtn">Select Omar's values in resolver ($61.00 · 18 bags)</button>` : ""}
+           </div>`;
+
+    card.innerHTML = `
+      <div class="preview-banner">
+        <span class="preview-banner-left">
+          <svg class="icon-xs" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.8 8s2.4-4.2 6.2-4.2S14.2 8 14.2 8s-2.4 4.2-6.2 4.2S1.8 8 1.8 8Z"/><circle cx="8" cy="8" r="1.8"/></svg>
+          ${bannerText}
+        </span>
+        <span class="mono">${escapeHtml(ver.rev)}</span>
+      </div>
+      <div class="preview-content">
+        <div class="preview-head">
+          <h3>${escapeHtml(ver.label)}</h3>
+          <p class="preview-meta">${escapeHtml(ver.time)} · Saved by ${escapeHtml(ver.author)}</p>
+        </div>
+
+        <div class="diff-box">
+          <div class="diff-box-head">
+            <span>Row 4: Single-Origin 5 lb Bag</span>
+            <span class="mono" style="color:var(--ink-muted)">RR-SO-5LB</span>
+          </div>
+          <table class="diff-tbl" aria-label="Comparison of Row 4 values against Omar and Hannah">
+            <colgroup>
+              <col style="width: 28%;">
+              <col style="width: 24%;">
+              <col style="width: 24%;">
+              <col style="width: 24%;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>${escapeHtml(col2Label)}</th>
+                <th style="color:var(--omar)">Omar</th>
+                <th style="color:var(--hannah)">Hannah</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Unit price</td>
+                <td class="snap-val">${fmtMoney(snapPrice)}</td>
+                <td>${fmtMoney(OMAR_PRICE)}<span class="d-sub ${pDiffO > 0 ? "up" : pDiffO < 0 ? "dn" : ""}">${fmtSignedMoney(pDiffO)}</span></td>
+                <td>${fmtMoney(HANNAH_PRICE)}<span class="d-sub ${pDiffH > 0 ? "up" : pDiffH < 0 ? "dn" : ""}">${fmtSignedMoney(pDiffH)}</span></td>
+              </tr>
+              <tr>
+                <td>Min order</td>
+                <td class="snap-val">${snapMoq} bags</td>
+                <td>${OMAR_MOQ} bags<span class="d-sub ${mDiffO > 0 ? "up" : mDiffO < 0 ? "dn" : ""}">${fmtSignedBags(mDiffO)}</span></td>
+                <td>${HANNAH_MOQ} bags<span class="d-sub ${mDiffH > 0 ? "up" : mDiffH < 0 ? "dn" : ""}">${fmtSignedBags(mDiffH)}</span></td>
+              </tr>
+              <tr>
+                <td>Min value</td>
+                <td class="snap-val">${fmtMoneyShort(snapTotal)}</td>
+                <td>${fmtMoneyShort(OMAR_PRICE * OMAR_MOQ)}<span class="d-sub ${tDiffO > 0 ? "up" : tDiffO < 0 ? "dn" : ""}">${fmtSignedMoney(tDiffO)}</span></td>
+                <td>${fmtMoneyShort(HANNAH_PRICE * HANNAH_MOQ)}<span class="d-sub ${tDiffH > 0 ? "up" : tDiffH < 0 ? "dn" : ""}">${fmtSignedMoney(tDiffH)}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="scope-line">
+          <svg class="icon-xs" style="color:var(--success)" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.4 8.2l1.8 1.8 3.5-3.9"/></svg>
+          <span>${escapeHtml(ver.scopeNote)}</span>
+        </div>
+
+        <div class="note-box">
+          “${escapeHtml(ver.note)}”
+          <span class="note-attr">${escapeHtml(ver.noteAuthor)}</span>
+        </div>
+
+        ${footerHtml}
+      </div>
+    `;
+
+    const jumpBtn = document.getElementById("jumpMilestoneBtn");
+    if (jumpBtn) jumpBtn.addEventListener("click", () => { state.selectedVersionId = "v13"; renderAll(); });
+
+    const restoreOpenBtn = document.getElementById("restoreOpenBtn");
+    if (restoreOpenBtn) restoreOpenBtn.addEventListener("click", () => { state.confirmRestore = true; renderTimelineAndPreview(); });
+
+    const cancelRestoreBtn = document.getElementById("cancelRestoreBtn");
+    if (cancelRestoreBtn) cancelRestoreBtn.addEventListener("click", () => { state.confirmRestore = false; renderTimelineAndPreview(); });
+
+    const confirmRestoreBtn = document.getElementById("confirmRestoreBtn");
+    if (confirmRestoreBtn) {
+      confirmRestoreBtn.addEventListener("click", () => {
+        saveUndoSnapshot();
+        const r4Idx = state.rows.findIndex(r => r.id === "r4");
+        state.rows[r4Idx] = {
+          ...state.rows[r4Idx],
+          price: ver.price,
+          moq: ver.moq,
+          status: "resolved",
+          sub: `Light-Med · Restored from ${ver.rev}`
+        };
+        const r6Idx = state.rows.findIndex(r => r.id === "r6");
+        if (r6Idx !== -1 && ver.row6Origin) {
+          state.rows[r6Idx].origin = ver.row6Origin;
+        }
+        state.resolved = true;
+        state.resolutionMode = "restored";
+        state.resolutionSummary = `Restored ${ver.rev} ("${ver.label}") — Row 4 is ${fmtMoney(ver.price)} · ${ver.moq} bags`;
+        state.confirmRestore = false;
+        state.versions.unshift({
+          id: "v15",
+          label: `Restored from ${ver.rev}`,
+          shortTag: "Restored",
+          tagClass: "live",
+          dotClass: "success",
+          time: "Just now, 2:19 PM",
+          author: "Hannah Morales",
+          rev: "v15",
+          milestone: false,
+          price: ver.price,
+          moq: ver.moq,
+          row6Origin: ver.row6Origin,
+          scopeNote: `Matches "${ver.label}" (${ver.time})`,
+          note: `Restored snapshot cleanly as a new version so today's conflicting edits remain recoverable.`,
+          noteAuthor: "Hannah Morales · Restore"
+        });
+        state.selectedVersionId = "v15";
+        renderAll();
+      });
+    }
+
+    const useRow4Btn = document.getElementById("useRow4MilestoneBtn");
+    if (useRow4Btn) {
+      useRow4Btn.addEventListener("click", () => {
+        state.pickPrice = "m";
+        state.pickMoq = "m";
+        renderAll();
+      });
+    }
+
+    const useOmarBtn = document.getElementById("useOmarFromHistBtn");
+    if (useOmarBtn) {
+      useOmarBtn.addEventListener("click", () => {
+        state.pickPrice = "o";
+        state.pickMoq = "o";
+        renderAll();
+      });
+    }
+  }
+
+  function renderAll() {
+    renderHeaderAndBanner();
+    renderSheet();
+    renderResolver();
+    renderTimelineAndPreview();
+  }
+
+  document.getElementById("overlayToggleBtn").addEventListener("click", () => {
+    state.showBaseline = !state.showBaseline;
+    renderHeaderAndBanner();
+    renderSheet();
+  });
+
+  document.getElementById("toggleHistoryBtn").addEventListener("click", () => {
+    state.historyOpen = !state.historyOpen;
+    renderHeaderAndBanner();
+  });
+
+  document.querySelectorAll(".seg-filter button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.filter = btn.dataset.filter;
+      if (state.filter === "milestone" && !state.versions.find(v => v.id === state.selectedVersionId)?.milestone) {
+        state.selectedVersionId = "v13";
+      }
+      renderTimelineAndPreview();
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

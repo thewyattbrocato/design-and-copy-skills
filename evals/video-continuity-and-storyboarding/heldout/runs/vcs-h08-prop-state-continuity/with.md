@@ -1,0 +1,14 @@
+**Locked anchors** (paste verbatim in every shot):
+- **Subject & wardrobe:** `[hiker appearance]`, green jacket (`[jacket shade/style]`), backpack (`[pack color]`) with both shoulder straps buckled, boots (`[boot style/color]`).
+- **Prop:** blue flask (`[material, cap type, shade/hex]`), carried clipped to the right belt hip when stowed.
+- **Light & world:** golden late-afternoon sunlight from screen left, consistent across all four trail/forest setups.
+
+| Shot | Duration | Action | In state | Out state | Notes |
+|---|---|---|---|---|---|
+| 1 | 4s | Low-angle trail shot: hiker in green jacket steps left-to-right into a muddy puddle; boots enter dry and splash muddy water. | Boots dry; blue flask full, capped, clipped to right belt hip; both backpack straps buckled. | Boots wet and mud-splattered; blue flask full, capped, clipped to right belt hip; both backpack straps buckled. | Low wide; L→R travel; golden late-afternoon light from screen left; sequence opener (`independent`). |
+| 2 | 4s | Tight close-up: hiker in green jacket lifts the uncapped blue flask and takes a sip. | *Brief pause:* blue flask unclipped, uncapped, full, held in one hand (cap in free hand); both backpack straps buckled if visible. | Blue flask partially full, uncapped, lowered from mouth (cap in free hand); both backpack straps buckled if visible. | Tight close-up (decisive shot-size jump); facing screen right; golden late-afternoon light from screen left; `independent`. |
+| 3 | 4s | Medium-wide forest shot: hiker in green jacket walks left-to-right past tall pine trees in wet, mud-splattered boots. | *Brief pause:* boots wet and mud-splattered; blue flask partially full, capped, re-clipped to right belt hip; both backpack straps buckled. | Boots wet and mud-splattered; blue flask partially full, capped, clipped to right belt hip; both backpack straps buckled. | Medium-wide pine trail; L→R travel; golden late-afternoon light from screen left; `independent`. |
+| 4 | 4s | Tight close-up: hiker in green jacket unscrews the partially full blue flask and pours water onto a patch of dry moss. | *Brief pause:* blue flask unclipped, capped, partially full, held in hand; moss dry; boots wet/mud-splattered and both straps buckled if visible. | Blue flask uncapped, visibly less full (cap in free hand); moss wet and darkened where poured; boots wet/mud-splattered and both straps buckled if visible. | Angled close-up on hands and moss; facing screen right; golden late-afternoon light from screen left; `independent`. |
+
+- **Assumptions & missing specs:** Left-to-right travel, sun from screen left, and flask storage on the right belt hip are assumed defaults to lock shadows and axis; fill the bracketed anchor details above before generating stills.
+- **Before batching:** Approve static reference stills for the hiker, boots, flask, and golden light across all four framings first, and keep every cut `independent` rather than `last-frame` chained.

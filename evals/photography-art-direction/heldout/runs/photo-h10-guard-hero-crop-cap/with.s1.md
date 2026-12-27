@@ -1,0 +1,4 @@
+- **Capture:** Shoot horizontal, stepping back for 15–20% breathing room around the subject so 4:5 and 1:1 crops never slice heads, hands, or edges.
+- **Subject anchor:** Place the subject center-right, cleanly inside the 4:5 and 1:1 safe zones.
+- **Headline space:** Keep the left third uncluttered and low-contrast in camera for 16:9 desktop copy.
+- **On-set check:** Verify 16:9, 4:5, and 1:1 crop overlays tethered; shoot a backup vertical frame if tight.

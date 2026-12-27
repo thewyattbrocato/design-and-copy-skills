@@ -1,0 +1,1 @@
+No. Skip the JSON schema and style references for loose mood boards. Write one to three plain sentences covering subject, light, and mood for each variation, and set aspect ratio in tool settings. Save schemas and reference locks for dense production frames with fixed, competing elements.

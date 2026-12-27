@@ -1,0 +1,3959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HarborOps — Shipments &amp; Notifications Workspace</title>
+<style>
+  :root {
+    --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --bg-canvas: #f5f7f9;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-hover: #f2f5f8;
+    --bg-active-row: #f0f6f9;
+
+    --border: #e3e7ed;
+    --border-strong: #cfd6e0;
+    --border-subtle: #eef1f5;
+
+    --text-primary: #101828;
+    --text-secondary: #475467;
+    --text-muted: #667085;
+    --text-faint: #8491a3;
+
+    --accent: #0b5b7a;
+    --accent-hover: #08465f;
+    --accent-soft: #eaf4f8;
+    --accent-border: #b8dce9;
+
+    --amber-bg: #fff8eb;
+    --amber-bg-strong: #fef0d3;
+    --amber-border: #ecc881;
+    --amber-text: #622b06;
+    --amber-icon: #b54708;
+
+    --red-bg: #fef3f2;
+    --red-border: #f9cbc7;
+    --red-text: #912018;
+    --red-dot: #d92d20;
+
+    --green-bg: #ecfdf3;
+    --green-border: #abefc6;
+    --green-text: #06633c;
+
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --blue-text: #1849a9;
+
+    --ink-bar: #17212e;
+    --ink-bar-text: #f2f4f7;
+    --ink-bar-muted: #a6b3c5;
+    --ink-bar-action: #8fd3ee;
+    --ink-bar-action-hover: #b8e6f7;
+
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --shadow-bar: 0 6px 20px -6px rgba(16, 24, 40, 0.24), 0 1px 3px rgba(16, 24, 40, 0.12);
+    --shadow-pop: 0 12px 32px -8px rgba(16, 24, 40, 0.18), 0 2px 6px rgba(16, 24, 40, 0.06);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-primary);
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+
+  button, input, select, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* App Shell */
+  .app-shell {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* (2) Persistent Top Global Warning Banner */
+  .global-banner {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 40;
+    background: var(--amber-bg);
+    border-bottom: 1px solid var(--amber-border);
+    color: var(--amber-text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 20px;
+    min-height: 40px;
+  }
+
+  .banner-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .banner-icon {
+    flex-shrink: 0;
+    color: var(--amber-icon);
+    display: flex;
+    align-items: center;
+  }
+
+  .banner-copy {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .banner-copy strong {
+    font-weight: 600;
+    color: #4f2104;
+  }
+
+  .banner-sep {
+    color: #c28e48;
+  }
+
+  .banner-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .banner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--amber-bg-strong);
+    color: #823506;
+    border: 1px solid #e5b865;
+    white-space: nowrap;
+  }
+
+  .banner-chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--amber-icon);
+  }
+
+  .banner-btn {
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    color: #5c2806;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid #ddb164;
+    transition: background 0.14s ease, border-color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .banner-btn:hover {
+    background: #ffffff;
+    border-color: #c78f34;
+  }
+
+  .banner-btn.active {
+    background: #7c3508;
+    border-color: #7c3508;
+    color: #ffffff;
+  }
+
+  .banner-icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #7c3508;
+    transition: background 0.14s ease;
+  }
+
+  .banner-icon-btn:hover {
+    background: rgba(181, 71, 8, 0.1);
+  }
+
+  .banner-checked {
+    font-size: 11.5px;
+    color: #894c19;
+    white-space: nowrap;
+  }
+
+  /* Incident Popover */
+  .incident-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 20px;
+    width: 344px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-pop);
+    padding: 14px 16px;
+    z-index: 60;
+    color: var(--text-primary);
+    display: none;
+  }
+
+  .incident-popover.open {
+    display: block;
+  }
+
+  .pop-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .pop-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .pop-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .pop-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 10px;
+  }
+
+  .pop-label {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .pop-value {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-top: 1px;
+  }
+
+  .pop-note {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+  }
+
+  .pop-policy {
+    margin-top: 8px;
+    padding: 7px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--amber-bg);
+    border: 1px solid #f0d7a4;
+    font-size: 11.5px;
+    color: var(--amber-text);
+  }
+
+  /* App Top Header Bar */
+  .topbar {
+    flex-shrink: 0;
+    height: 54px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    z-index: 30;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 650;
+    font-size: 14.5px;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .topbar-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .workspace-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .top-nav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: 6px;
+  }
+
+  .nav-item {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .nav-item:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .nav-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .search-wrap {
+    position: relative;
+    width: 256px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-faint);
+    pointer-events: none;
+    display: flex;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 32px;
+    padding: 0 32px 0 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 12.5px;
+    color: var(--text-primary);
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+
+  .search-input::placeholder {
+    color: var(--text-faint);
+  }
+
+  .search-input:focus {
+    background: #fff;
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(11, 91, 122, 0.12);
+  }
+
+  .search-kbd {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-faint);
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 4px;
+    pointer-events: none;
+  }
+
+  .btn-primary {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-secondary {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .bell-btn {
+    position: relative;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .bell-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .bell-btn[aria-expanded="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  .bell-count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .bell-count.hidden {
+    display: none;
+  }
+
+  .bell-warn-dot {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--amber-icon);
+    border: 2px solid #fff;
+  }
+
+  /* Main Split Body */
+  .main-split {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Left Workspace Column */
+  .workspace-col {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .workspace-header {
+    flex-shrink: 0;
+    padding: 18px 24px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+
+  .page-meta {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .summary-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mini-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+  }
+
+  .mini-stat .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .pill-tab {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .pill-tab:hover {
+    background: rgba(16, 24, 40, 0.045);
+    color: var(--text-primary);
+  }
+
+  .pill-tab.active {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+  }
+
+  .pill-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .pill-tab.active .pill-count {
+    color: var(--accent);
+  }
+
+  .toolbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .select-control {
+    height: 28px;
+    padding: 0 24px 0 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23667085' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    appearance: none;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .select-control:hover {
+    border-color: #aeb8c7;
+    color: var(--text-primary);
+  }
+
+  .toggle-archived {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .toggle-archived:hover {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .toggle-archived[aria-pressed="true"] {
+    background: var(--bg-surface);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  /* (1) Main Shipments Table Card */
+  .table-card {
+    flex: 1;
+    min-height: 0;
+    margin: 0 24px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .table-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  .shipments-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    min-width: 720px;
+  }
+
+  .shipments-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 9px 14px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .shipments-table tbody tr.shipment-row {
+    transition: background 0.12s ease;
+    cursor: pointer;
+  }
+
+  .shipments-table tbody tr.shipment-row:hover {
+    background: var(--bg-hover);
+  }
+
+  .shipments-table tbody tr.shipment-row.is-expanded {
+    background: var(--bg-active-row);
+  }
+
+  .shipments-table tbody tr.shipment-row.is-archived {
+    background: #fafafa;
+    color: var(--text-muted);
+  }
+
+  .shipments-table tbody tr.shipment-row.flash {
+    animation: rowFlash 1.9s ease-out;
+  }
+
+  @keyframes rowFlash {
+    0% { background: #cfeaf4; }
+    35% { background: #e1f2f8; }
+    100% { background: var(--bg-active-row); }
+  }
+
+  .shipments-table tbody tr.shipment-row.restored-flash {
+    animation: restoredFlash 2.2s ease-out;
+  }
+
+  @keyframes restoredFlash {
+    0% { background: #d1fadf; }
+    100% { background: transparent; }
+  }
+
+  .shipments-table tbody td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  .shipments-table tbody tr.shipment-row.is-expanded td {
+    border-bottom-color: transparent;
+  }
+
+  .shipments-table tbody tr.shipment-row.is-highlighted td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .id-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .id-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+
+  .shipment-row.is-archived .id-top {
+    color: var(--text-secondary);
+  }
+
+  .unread-dot-sm {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .container-ref {
+    color: var(--text-muted);
+  }
+
+  .customer-name {
+    font-weight: 500;
+    color: var(--text-primary);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shipment-row.is-archived .customer-name {
+    color: var(--text-secondary);
+  }
+
+  .route-line {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .carrier-name {
+    font-size: 12.5px;
+    color: var(--text-primary);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .carrier-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--amber-icon);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .carrier-sub.normal {
+    color: var(--text-muted);
+  }
+
+  .status-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 550;
+    line-height: 1.4;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .status-pill::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .status-delayed {
+    background: var(--amber-bg);
+    color: #93370d;
+    border-color: #f2cf8d;
+  }
+
+  .status-exception {
+    background: var(--red-bg);
+    color: var(--red-text);
+    border-color: var(--red-border);
+  }
+
+  .status-in_transit {
+    background: var(--blue-bg);
+    color: var(--blue-text);
+    border-color: var(--blue-border);
+  }
+
+  .status-delivered {
+    background: var(--green-bg);
+    color: var(--green-text);
+    border-color: var(--green-border);
+  }
+
+  .status-archived {
+    background: #f2f4f7;
+    color: var(--text-secondary);
+    border-color: #d0d5dd;
+  }
+
+  .activity-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .activity-chip.subtle {
+    background: #f2f4f7;
+    color: var(--text-secondary);
+  }
+
+  .eta-main {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .eta-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .action-btn {
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .action-btn:hover {
+    background: rgba(16, 24, 40, 0.07);
+    color: var(--text-primary);
+  }
+
+  .action-btn.archive-btn {
+    color: var(--text-muted);
+  }
+
+  .action-btn.archive-btn:hover {
+    background: #f2f4f7;
+    color: var(--text-primary);
+  }
+
+  .action-btn.restore-btn {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Inline Expanded Shipment Detail Row */
+  .detail-row td {
+    padding: 0 14px 14px 14px !important;
+    background: var(--bg-active-row);
+    border-bottom: 1px solid var(--accent-border) !important;
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  .detail-card {
+    background: var(--bg-surface);
+    border: 1px solid #d5e5ec;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.35fr);
+    gap: 18px;
+  }
+
+  .detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    grid-column: 1 / -1;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .detail-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .detail-section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .tl-item {
+    display: grid;
+    grid-template-columns: 12px 1fr;
+    gap: 8px;
+    align-items: start;
+  }
+
+  .tl-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 5px;
+    position: relative;
+  }
+
+  .tl-dot.warn {
+    background: var(--amber-icon);
+  }
+
+  .tl-dot.muted {
+    background: #b8c2cf;
+  }
+
+  .tl-text {
+    font-size: 12px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .tl-time {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .detail-warn-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--amber-bg);
+    border: 1px solid #f0d7a4;
+    font-size: 11.5px;
+    color: var(--amber-text);
+  }
+
+  .comment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .comment-item {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding: 7px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .avatar-sm {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    font-size: 9.5px;
+    font-weight: 650;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .comment-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .comment-meta strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .comment-body {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .comment-form {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .comment-input {
+    flex: 1;
+    height: 30px;
+    padding: 0 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    background: #fff;
+  }
+
+  .empty-table {
+    text-align: center;
+    padding: 44px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-table h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .empty-table p {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+  }
+
+  /* Table Footer inside Card (never blocked by Undo bar) */
+  .table-footer {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pager-btn {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .pager-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .pager-btn:not(:disabled):hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  /* (4) Dedicated Calm Bottom Undo Dock (no stacking, no blocking controls) */
+  .bottom-dock {
+    flex-shrink: 0;
+    min-height: 58px;
+    padding: 10px 24px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .undo-slot {
+    flex: 1;
+    max-width: 560px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .undo-bar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 8px 10px 8px 12px;
+    border-radius: var(--radius-md);
+    background: var(--ink-bar);
+    color: var(--ink-bar-text);
+    box-shadow: var(--shadow-bar);
+    font-size: 12.5px;
+    max-width: 100%;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .undo-bar.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    display: none;
+  }
+
+  .undo-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .undo-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(143, 211, 238, 0.16);
+    color: var(--ink-bar-action);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .undo-copy {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .undo-copy strong {
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+
+  .undo-detail {
+    font-size: 12px;
+    color: var(--ink-bar-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .undo-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .undo-btn {
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-bar-action);
+    background: rgba(255, 255, 255, 0.08);
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .undo-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--ink-bar-action-hover);
+  }
+
+  .undo-dismiss {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    color: var(--ink-bar-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .undo-dismiss:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+
+  .dock-idle-note {
+    font-size: 12px;
+    color: var(--text-faint);
+    display: none;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dock-idle-note.visible {
+    display: inline-flex;
+  }
+
+  .dock-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dock-kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  /* (3) Right Open Notification Drawer */
+  .notif-drawer {
+    width: 392px;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    z-index: 20;
+  }
+
+  .notif-drawer.closed {
+    display: none;
+  }
+
+  .drawer-header {
+    flex-shrink: 0;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .drawer-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-unread-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .drawer-unread-pill.zero {
+    background: #f2f4f7;
+    color: var(--text-muted);
+  }
+
+  .icon-close {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .icon-close:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .drawer-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: #f1f4f8;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .seg-count {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .mark-read-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--accent);
+    transition: background 0.12s ease, opacity 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .mark-read-btn:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+
+  .mark-read-btn:disabled {
+    color: var(--text-faint);
+    cursor: default;
+  }
+
+  /* Clear scope note beneath Mark all read */
+  .scope-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    padding: 7px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--amber-bg);
+    border: 1px solid #f0d7a4;
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: var(--amber-text);
+  }
+
+  .scope-note svg {
+    flex-shrink: 0;
+    color: var(--amber-icon);
+    margin-top: 1px;
+  }
+
+  .scope-note strong {
+    font-weight: 600;
+  }
+
+  .inline-feedback {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    font-size: 11.5px;
+    color: var(--accent);
+  }
+
+  .inline-feedback.open {
+    display: flex;
+  }
+
+  .inline-link-btn {
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* Scrollable Drawer Feed */
+  .drawer-feed {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .feed-section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    padding: 0 2px;
+    margin-bottom: 6px;
+  }
+
+  .feed-section-label.warn {
+    color: #93370d;
+  }
+
+  /* Pinned Ongoing Warning Card inside Drawer */
+  .warning-card {
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .warning-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .warning-card-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4f2104;
+  }
+
+  .warning-card-title svg {
+    color: var(--amber-icon);
+    flex-shrink: 0;
+  }
+
+  .warning-card-desc {
+    font-size: 12px;
+    color: var(--amber-text);
+    line-height: 1.4;
+  }
+
+  .warning-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .warning-persist-tag {
+    font-size: 11px;
+    color: #8c4a12;
+  }
+
+  .jump-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+    padding: 2px 4px;
+    margin-right: -4px;
+    border-radius: 4px;
+    transition: background 0.12s ease;
+  }
+
+  .jump-link:hover {
+    background: var(--accent-soft);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .jump-link.amber {
+    color: #8a3605;
+  }
+
+  .jump-link.amber:hover {
+    background: rgba(181, 71, 8, 0.1);
+  }
+
+  /* Notification List Items */
+  .notif-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .notif-item {
+    position: relative;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    transition: border-color 0.14s ease, background 0.14s ease;
+  }
+
+  .notif-item:hover {
+    border-color: var(--border-strong);
+  }
+
+  .notif-item.unread {
+    border-color: #d6e4eb;
+    background: #fbfdfe;
+  }
+
+  .notif-item.read {
+    background: var(--bg-subtle);
+    border-color: var(--border-subtle);
+  }
+
+  /* Subtle layered card edge for collapsed grouped burst rows */
+  .notif-item.grouped.collapsed {
+    margin-bottom: 4px;
+    box-shadow: 0 3px 0 -1px #f4f6f8, 0 3px 0 0 var(--border);
+  }
+
+  .notif-item.grouped.unread.collapsed {
+    box-shadow: 0 3px 0 -1px #f2f7fa, 0 3px 0 0 #d6e4eb;
+  }
+
+  .notif-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .notif-title-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .read-toggle {
+    width: 14px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 4px;
+  }
+
+  .read-toggle:hover {
+    background: rgba(16, 24, 40, 0.06);
+  }
+
+  .read-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .read-dot.exception {
+    background: var(--red-dot);
+  }
+
+  .read-dot.is-read {
+    background: transparent;
+    border: 1.5px solid #cbd3df;
+  }
+
+  .notif-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.35;
+  }
+
+  .notif-item.read .notif-title {
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .notif-time {
+    font-size: 11px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding-top: 1px;
+  }
+
+  .notif-preview {
+    margin: 4px 0 0 21px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .notif-item.read .notif-preview {
+    color: var(--text-muted);
+  }
+
+  .notif-badges {
+    margin: 7px 0 0 21px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .burst-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid #cce3ec;
+  }
+
+  .notif-item.read .burst-badge {
+    background: #eef1f5;
+    border-color: #dce2ea;
+    color: var(--text-secondary);
+  }
+
+  .exc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--red-bg);
+    color: var(--red-text);
+    border: 1px solid var(--red-border);
+  }
+
+  .eta-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--amber-bg);
+    color: #93370d;
+    border: 1px solid #f2cf8d;
+  }
+
+  .avatar-stack {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .avatar-stack .avatar-xs {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #fff;
+    border: 1.5px solid #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: -5px;
+  }
+
+  .avatar-stack .avatar-xs:first-child {
+    margin-left: 0;
+  }
+
+  .notif-footer {
+    margin: 8px 0 0 21px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .expand-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding: 2px 4px;
+    margin-left: -4px;
+    border-radius: 4px;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .expand-btn:hover {
+    background: rgba(16, 24, 40, 0.05);
+    color: var(--text-primary);
+  }
+
+  .expand-btn svg {
+    transition: transform 0.15s ease;
+  }
+
+  .expand-btn[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .burst-details {
+    margin: 8px 0 2px 21px;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .burst-row {
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: var(--text-secondary);
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .burst-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .burst-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 1px;
+  }
+
+  .burst-row-head strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .burst-row-head span {
+    font-size: 10.5px;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  .drawer-empty {
+    padding: 22px 14px;
+    text-align: center;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    background: var(--bg-subtle);
+  }
+
+  .drawer-empty-icon {
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    background: var(--green-bg);
+    color: var(--green-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .drawer-empty h4 {
+    margin: 0 0 3px;
+    font-size: 13px;
+    color: var(--text-primary);
+  }
+
+  .drawer-empty p {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .drawer-footer {
+    flex-shrink: 0;
+    padding: 9px 16px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  /* New Shipment Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.34);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-pop);
+    padding: 18px 20px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+  }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .form-field.full {
+    grid-column: 1 / -1;
+  }
+
+  .form-field label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .form-field input,
+  .form-field select {
+    height: 32px;
+    padding: 0 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    background: #fff;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  /* Custom subtle scrollbars */
+  .table-scroll::-webkit-scrollbar,
+  .drawer-feed::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .table-scroll::-webkit-scrollbar-thumb,
+  .drawer-feed::-webkit-scrollbar-thumb {
+    background: #d0d7e1;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  .table-scroll::-webkit-scrollbar-track,
+  .drawer-feed::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Narrow desktop safeguard */
+  @media (max-width: 1100px) {
+    .notif-drawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      box-shadow: -8px 0 28px rgba(16, 24, 40, 0.14);
+    }
+    .detail-card {
+      grid-template-columns: 1fr;
+    }
+    .banner-checked {
+      display: none;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .search-wrap,
+    .top-nav,
+    .topbar-divider,
+    .workspace-label {
+      display: none;
+    }
+    .banner-sep,
+    .banner-desc-extra {
+      display: none;
+    }
+    .workspace-header,
+    .bottom-dock {
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+    .table-card {
+      margin: 0 14px;
+    }
+    .dock-meta {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- (2) Persistent Top Global Warning Banner -->
+  <div class="global-banner" role="region" aria-label="Global carrier tracking warning">
+    <div class="banner-left">
+      <span class="banner-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M7.14 2.45a1 1 0 0 1 1.72 0l5.62 9.73A1 1 0 0 1 13.62 13.7H2.38a1 1 0 0 1-.86-1.52L7.14 2.45Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+          <path d="M8 6.1v3.3M8 11.45h.01" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div class="banner-copy">
+        <strong>PortWest tracking updates delayed</strong>
+        <span class="banner-sep" aria-hidden="true">·</span>
+        <span>Carrier scans are arriving 40–75 min behind schedule since 18:10 CT.<span class="banner-desc-extra"> <span id="banner-affected-text">4 active shipments</span> remain on their last confirmed scan.</span></span>
+      </div>
+    </div>
+    <div class="banner-right">
+      <span class="banner-checked tabular" id="banner-checked">Checked 2m ago</span>
+      <span class="banner-chip">Unresolved</span>
+      <button type="button" class="banner-btn" id="banner-filter-btn">Filter affected (<span id="banner-filter-count">4</span>)</button>
+      <button type="button" class="banner-btn" id="banner-details-btn" aria-expanded="false" aria-controls="incident-popover">Details</button>
+      <button type="button" class="banner-icon-btn" id="banner-refresh-btn" title="Check PortWest feed status" aria-label="Check PortWest feed status">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M13.5 8a5.5 5.5 0 1 1-1.35-3.61M13.5 3.1v2.6h-2.6" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="incident-popover" id="incident-popover" role="dialog" aria-label="PortWest incident details">
+      <div class="pop-head">
+        <div>
+          <div class="pop-title">PortWest Tracking Delay</div>
+          <div class="pop-sub mono">Incident PW-2026-1226</div>
+        </div>
+        <button type="button" class="icon-close" id="incident-close-btn" aria-label="Close incident details">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="pop-grid">
+        <div>
+          <div class="pop-label">Started</div>
+          <div class="pop-value tabular">Dec 26, 18:10 CT</div>
+        </div>
+        <div>
+          <div class="pop-label">Current lag</div>
+          <div class="pop-value tabular">40–75 minutes</div>
+        </div>
+        <div>
+          <div class="pop-label">Affected shipments</div>
+          <div class="pop-value tabular" id="pop-affected-count">4 active (#488, #487, #484, #480)</div>
+        </div>
+        <div>
+          <div class="pop-label">Freight status</div>
+          <div class="pop-value">Moving normally</div>
+        </div>
+      </div>
+      <div class="pop-note">PortWest EDI event ingestion is queuing behind a carrier-side gateway retry. Physical transit is unaffected; ETAs reflect the last confirmed hub scan.</div>
+      <div class="pop-policy"><strong>Persistent banner:</strong> Marking notifications read will not clear this warning. It clears automatically once PortWest latency returns under 10 minutes.</div>
+    </div>
+  </div>
+
+  <!-- Application Header Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M2.2 10.6L8 13.5l5.8-2.9M2.2 7.4L8 10.3l5.8-2.9L8 4.5 2.2 7.4Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        HarborOps
+      </div>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="workspace-label">Midwest Dispatch</span>
+      <nav class="top-nav" aria-label="Workspace sections">
+        <button type="button" class="nav-item active" aria-current="page">Shipments</button>
+        <button type="button" class="nav-item" id="nav-carriers-btn">Carriers</button>
+        <button type="button" class="nav-item" id="nav-activity-btn">Activity log</button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.45"/>
+            <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <input type="search" class="search-input" id="search-input" placeholder="Search #ID, container, customer…" aria-label="Search shipments">
+        <span class="search-kbd" aria-hidden="true">/</span>
+      </div>
+
+      <button type="button" class="btn-primary" id="new-shipment-btn">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3.2v9.6M3.2 8h9.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        New shipment
+      </button>
+
+      <button type="button" class="bell-btn" id="drawer-toggle-btn" aria-expanded="true" aria-controls="notif-drawer" title="Toggle notifications drawer">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M12.2 6.5a4.2 4.2 0 1 0-8.4 0c0 3.7-1.4 4.8-1.4 4.8h11.2s-1.4-1.1-1.4-4.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M6.7 13.3a1.5 1.5 0 0 0 2.6 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>Inbox</span>
+        <span class="bell-count tabular" id="bell-count">4</span>
+        <span class="bell-warn-dot" title="1 unresolved carrier warning active" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace + Open Notification Drawer -->
+  <div class="main-split">
+
+    <!-- Left Column: Shipments Table + Reserved Calm Undo Dock -->
+    <main class="workspace-col">
+      <div class="workspace-header">
+        <div class="title-row">
+          <div class="title-group">
+            <h1 class="page-title">Shipments</h1>
+            <span class="page-meta tabular" id="workspace-counts">12 active · 1 archived</span>
+          </div>
+          <div class="summary-strip" id="summary-strip">
+            <span class="mini-stat tabular"><span class="dot" style="background: var(--amber-icon);"></span><span id="stat-delayed">4</span> PortWest delayed</span>
+            <span class="mini-stat tabular"><span class="dot" style="background: var(--red-dot);"></span><span id="stat-exceptions">2</span> exceptions</span>
+            <span class="mini-stat tabular"><span class="dot" style="background: var(--green-text);"></span><span id="stat-delivered">2</span> delivered today</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="filter-pills" role="tablist" aria-label="Filter shipments by status" id="status-tabs"></div>
+          <div class="toolbar-controls">
+            <select class="select-control" id="carrier-filter" aria-label="Filter by carrier">
+              <option value="all">All carriers</option>
+              <option value="PortWest">PortWest</option>
+              <option value="BlueLine Freight">BlueLine Freight</option>
+              <option value="Kestrel Drayage">Kestrel Drayage</option>
+              <option value="Great Lakes LTL">Great Lakes LTL</option>
+            </select>
+            <select class="select-control" id="sort-select" aria-label="Sort shipments">
+              <option value="attention">Sort: Needs attention</option>
+              <option value="eta">Sort: ETA soonest</option>
+              <option value="id">Sort: Shipment ID</option>
+            </select>
+            <button type="button" class="toggle-archived" id="archived-toggle" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="3" width="12" height="3" rx="0.8" stroke="currentColor" stroke-width="1.35"/>
+                <path d="M3.2 6v6.2a1 1 0 0 0 1 1h7.6a1 1 0 0 0 1-1V6M6.5 9h3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+              </svg>
+              <span id="archived-toggle-label">Show archived (1)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- (1) Main Shipments Table -->
+      <section class="table-card" aria-label="Shipments table">
+        <div class="table-scroll" id="table-scroll">
+          <table class="shipments-table">
+            <thead>
+              <tr>
+                <th style="width: 128px;">Shipment</th>
+                <th style="width: 28%;">Customer &amp; Route</th>
+                <th style="width: 146px;">Carrier</th>
+                <th style="width: 144px;">Status</th>
+                <th style="width: 112px;">ETA (CT)</th>
+                <th style="width: 96px; text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="shipments-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span class="tabular" id="table-footer-summary">Showing 1–12 of 12 active shipments</span>
+          <div class="pager">
+            <button type="button" class="pager-btn" id="prev-page-btn" disabled>Previous</button>
+            <span class="tabular" id="page-indicator">Page 1 of 1</span>
+            <button type="button" class="pager-btn" id="next-page-btn" disabled>Next</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- (4) Dedicated Single Calm Undo Bar Footer Dock (never stacks or covers controls) -->
+      <div class="bottom-dock">
+        <div class="undo-slot" role="status" aria-live="polite" aria-atomic="true">
+          <div class="undo-bar" id="undo-bar">
+            <div class="undo-left">
+              <span class="undo-icon" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                  <path d="M3.2 8.2L6.5 11.5L12.8 4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <div class="undo-copy">
+                <strong id="undo-label">Shipment #479 archived</strong>
+                <span class="undo-detail" id="undo-detail">Calumet Packaging · removed from active view</span>
+              </div>
+            </div>
+            <div class="undo-actions">
+              <button type="button" class="undo-btn" id="undo-action-btn">Undo</button>
+              <button type="button" class="undo-dismiss" id="undo-dismiss-btn" aria-label="Dismiss confirmation">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <span class="dock-idle-note" id="dock-idle-note">Click Archive on any row to remove it from the active queue.</span>
+        </div>
+
+        <div class="dock-meta">
+          <span class="dock-kbd" aria-hidden="true">⌘Z</span>
+          <span>All times CT · Last sync 21:58</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- (3) Open Right Notification Drawer -->
+    <aside class="notif-drawer" id="notif-drawer" aria-label="Notifications drawer">
+      <div class="drawer-header">
+        <div class="drawer-title-row">
+          <h2 class="drawer-title">
+            Notifications
+            <span class="drawer-unread-pill tabular" id="drawer-unread-pill">4 unread</span>
+          </h2>
+          <button type="button" class="icon-close" id="drawer-close-btn" aria-label="Close notifications drawer" title="Close drawer">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.2 4.2l7.6 7.6M11.8 4.2l-7.6 7.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="drawer-controls">
+          <div class="segmented" role="tablist" aria-label="Filter notifications">
+            <button type="button" class="seg-btn active" role="tab" id="tab-unread" aria-selected="true">
+              Unread <span class="seg-count tabular" id="tab-unread-count">4</span>
+            </button>
+            <button type="button" class="seg-btn" role="tab" id="tab-all" aria-selected="false">
+              All <span class="seg-count tabular" id="tab-all-count">7</span>
+            </button>
+          </div>
+
+          <button type="button" class="mark-read-btn" id="mark-all-read-btn" title="Marks feed updates read; keeps unresolved carrier warnings active">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M1.8 8.3l2.9 2.9 6.3-6.6M6.9 10.6l.6.6 6.7-6.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Mark all read
+          </button>
+        </div>
+
+        <div class="scope-note">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M7.14 2.45a1 1 0 0 1 1.72 0l5.62 9.73A1 1 0 0 1 13.62 13.7H2.38a1 1 0 0 1-.86-1.52L7.14 2.45Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>
+            <path d="M8 6.1v3.2M8 11.4h.01" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+          </svg>
+          <span><strong>1 unresolved warning stays active.</strong> “Mark all read” clears feed updates only and does not clear carrier delay banners.</span>
+        </div>
+
+        <div class="inline-feedback" id="mark-read-feedback" role="status" aria-live="polite">
+          <span id="mark-read-feedback-text">4 updates marked read. Active warning unchanged.</span>
+          <button type="button" class="inline-link-btn" id="undo-mark-read-btn">Undo</button>
+        </div>
+      </div>
+
+      <div class="drawer-feed" id="drawer-feed"></div>
+
+      <div class="drawer-footer">
+        <span>Repeated updates collapse per shipment</span>
+        <span class="tabular" id="drawer-footer-counts">1 active warning</span>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- Lightweight New Shipment Modal -->
+<div class="modal-backdrop" id="new-shipment-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">New shipment</h3>
+      <button type="button" class="icon-close" id="modal-close-btn" aria-label="Close modal">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <form id="new-shipment-form">
+      <div class="form-grid">
+        <div class="form-field full">
+          <label for="f-customer">Customer</label>
+          <input id="f-customer" type="text" required placeholder="e.g. Harborview Bakery Supply">
+        </div>
+        <div class="form-field">
+          <label for="f-origin">Origin</label>
+          <input id="f-origin" type="text" required placeholder="Seattle, WA">
+        </div>
+        <div class="form-field">
+          <label for="f-dest">Destination</label>
+          <input id="f-dest" type="text" required placeholder="Chicago, IL">
+        </div>
+        <div class="form-field">
+          <label for="f-carrier">Carrier</label>
+          <select id="f-carrier">
+            <option value="BlueLine Freight">BlueLine Freight</option>
+            <option value="Kestrel Drayage">Kestrel Drayage</option>
+            <option value="Great Lakes LTL">Great Lakes LTL</option>
+            <option value="PortWest">PortWest (delayed)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="f-container">Container / Ref</label>
+          <input id="f-container" type="text" placeholder="BLNF-410820">
+        </div>
+        <div class="form-field">
+          <label for="f-eta-day">ETA date</label>
+          <input id="f-eta-day" type="text" required value="Dec 29">
+        </div>
+        <div class="form-field">
+          <label for="f-eta-time">ETA time (CT)</label>
+          <input id="f-eta-time" type="text" required value="10:30 CT">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="modal-cancel-btn">Cancel</button>
+        <button type="submit" class="btn-primary">Add shipment</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var INITIAL_SHIPMENTS = [
+    {
+      id: "482",
+      container: "MSCU-774102",
+      customer: "Midwest Cold Chain",
+      origin: "Oakland, CA",
+      dest: "Chicago, IL",
+      carrier: "BlueLine Freight",
+      status: "in_transit",
+      statusLabel: "In transit",
+      lastScan: "8m ago",
+      etaDay: "Dec 27",
+      etaTime: "09:00 CT",
+      etaRank: 2,
+      portwestDelayed: false,
+      archived: false,
+      activityTag: "4 comments",
+      activityUnread: true,
+      timeline: [
+        { text: "Checked in at North Platte interchange", time: "Dec 26, 21:50 CT", state: "ok" },
+        { text: "Reefer unit confirmed 36°F continuous", time: "Dec 26, 17:12 CT", state: "ok" },
+        { text: "Departed Port of Oakland rail ramp", time: "Dec 25, 06:40 CT", state: "ok" }
+      ],
+      comments: [
+        { author: "Maya Patel", initials: "MP", color: "#0b5b7a", role: "Ops Lead", time: "8m ago", text: "Reefer temp verified at 36°F at dock 4. Dispatch cleared for early morning drop." },
+        { author: "Devon Reyes", initials: "DR", color: "#4c51bf", role: "Broker", time: "14m ago", text: "Updated consignee receiving contact to Elena Park before the 09:00 CT window." },
+        { author: "Sam Kim", initials: "SK", color: "#0e7490", role: "Driver Desk", time: "19m ago", text: "Seal #88412 intact on photo check; no condensation on rear doors." },
+        { author: "Maya Patel", initials: "MP", color: "#0b5b7a", role: "Ops Lead", time: "23m ago", text: "Customer requested a heads-up ping 60 min out from Chicago cold storage." }
+      ]
+    },
+    {
+      id: "481",
+      container: "HLCU-319480",
+      customer: "Lakefront Medical",
+      origin: "Seattle, WA",
+      dest: "Milwaukee, WI",
+      carrier: "Kestrel Drayage",
+      status: "exception",
+      statusLabel: "Customs hold",
+      lastScan: "1h ago",
+      etaDay: "Dec 27",
+      etaTime: "16:30 CT",
+      etaRank: 6,
+      portwestDelayed: false,
+      archived: false,
+      activityTag: "Invoice needed",
+      activityUnread: true,
+      timeline: [
+        { text: "CBP requested commercial invoice revision", time: "Dec 26, 20:58 CT", state: "warn" },
+        { text: "Arrived at Spokane bonded exam site", time: "Dec 26, 15:20 CT", state: "ok" },
+        { text: "Cleared Seattle terminal outgate", time: "Dec 25, 11:05 CT", state: "ok" }
+      ],
+      note: "Broker flagged an HS code mismatch on pallet 3 of 6. Upload the revised invoice before 07:00 CT to hold the Dec 27 delivery window."
+    },
+    {
+      id: "488",
+      container: "PWST-602114",
+      customer: "Prairie Roasters",
+      origin: "Tacoma, WA",
+      dest: "Des Moines, IA",
+      carrier: "PortWest",
+      status: "delayed",
+      statusLabel: "Tracking lag",
+      lastScan: "52m ago",
+      etaDay: "Dec 27",
+      etaTime: "14:30 CT",
+      etaRank: 5,
+      portwestDelayed: true,
+      archived: false,
+      activityTag: "ETA +2h",
+      activityUnread: true,
+      timeline: [
+        { text: "ETA revised +2h from last confirmed scan", time: "Dec 26, 20:55 CT", state: "warn" },
+        { text: "Last scan: Boise relay checkpoint", time: "Dec 26, 21:06 CT", state: "warn" },
+        { text: "Departed Tacoma marine terminal", time: "Dec 25, 19:45 CT", state: "ok" }
+      ],
+      note: "Affected by active PortWest EDI tracking delay. Next location scan may appear up to 75 min late."
+    },
+    {
+      id: "487",
+      container: "PWST-601988",
+      customer: "Cedar Valley Foods",
+      origin: "Portland, OR",
+      dest: "Omaha, NE",
+      carrier: "PortWest",
+      status: "delayed",
+      statusLabel: "Tracking lag",
+      lastScan: "1h ago",
+      etaDay: "Dec 28",
+      etaTime: "07:00 CT",
+      etaRank: 7,
+      portwestDelayed: true,
+      archived: false,
+      activityTag: "",
+      activityUnread: false,
+      timeline: [
+        { text: "Last scan: Twin Falls regional yard", time: "Dec 26, 20:48 CT", state: "warn" },
+        { text: "Loaded onto eastbound linehaul trailer", time: "Dec 25, 16:30 CT", state: "ok" },
+        { text: "Picked up at Portland Rivergate", time: "Dec 25, 10:15 CT", state: "ok" }
+      ],
+      note: "Affected by active PortWest EDI tracking delay. Carrier dispatch confirmed truck is running on schedule."
+    },
+    {
+      id: "485",
+      container: "MAEU-558291",
+      customer: "Northstar Retail",
+      origin: "Tacoma, WA",
+      dest: "Minneapolis, MN",
+      carrier: "BlueLine Freight",
+      status: "in_transit",
+      statusLabel: "In transit",
+      lastScan: "26m ago",
+      etaDay: "Dec 27",
+      etaTime: "18:15 CT",
+      etaRank: 8,
+      portwestDelayed: false,
+      archived: false,
+      activityTag: "3 scans",
+      activityUnread: true,
+      timeline: [
+        { text: "Out for cross-dock transfer (Fargo)", time: "Dec 26, 21:32 CT", state: "ok" },
+        { text: "Processed at Auburn sort facility", time: "Dec 26, 18:45 CT", state: "ok" },
+        { text: "Departed Tacoma rail yard", time: "Dec 26, 14:12 CT", state: "ok" }
+      ]
+    },
+    {
+      id: "484",
+      container: "PWST-601455",
+      customer: "Badger Machine Co.",
+      origin: "Long Beach, CA",
+      dest: "Green Bay, WI",
+      carrier: "PortWest",
+      status: "delayed",
+      statusLabel: "Tracking lag",
+      lastScan: "48m ago",
+      etaDay: "Dec 28",
+      etaTime: "11:00 CT",
+      etaRank: 9,
+      portwestDelayed: true,
+      archived: false,
+      activityTag: "",
+      activityUnread: false,
+      timeline: [
+        { text: "Last scan: Salt Lake intermodal ramp", time: "Dec 26, 21:10 CT", state: "warn" },
+        { text: "Flatbed tarping inspected", time: "Dec 25, 14:20 CT", state: "ok" },
+        { text: "Departed Long Beach Pier G", time: "Dec 24, 22:05 CT", state: "ok" }
+      ],
+      note: "Affected by active PortWest EDI tracking delay. Receiving dock appointment at Green Bay remains confirmed."
+    },
+    {
+      id: "483",
+      container: "GLTL-209341",
+      customer: "Huron Bike Works",
+      origin: "Toledo, OH",
+      dest: "Detroit, MI",
+      carrier: "Great Lakes LTL",
+      status: "in_transit",
+      statusLabel: "In transit",
+      lastScan: "19m ago",
+      etaDay: "Dec 27",
+      etaTime: "06:45 CT",
+      etaRank: 1,
+      portwestDelayed: false,
+      archived: false,
+      activityTag: "",
+      activityUnread: false,
+      timeline: [
+        { text: "Cleared Monroe weigh station", time: "Dec 26, 21:39 CT", state: "ok" },
+        { text: "Departed Toledo consolidation hub", time: "Dec 26, 19:50 CT", state: "ok" },
+        { text: "14 pallets scanned onto manifest", time: "Dec 26, 16:05 CT", state: "ok" }
+      ]
+    },
+    {
+      id: "480",
+      container: "PWST-600812",
+      customer: "Heartland Brewing",
+      origin: "Oakland, CA",
+      dest: "Kansas City, MO",
+      carrier: "PortWest",
+      status: "delayed",
+      statusLabel: "Tracking lag",
+      lastScan: "1h 12m ago",
+      etaDay: "Dec 28",
+      etaTime: "19:00 CT",
+      etaRank: 10,
+      portwestDelayed: true,
+      archived: false,
+      activityTag: "",
+      activityUnread: false,
+      timeline: [
+        { text: "Last scan: Cheyenne corridor check", time: "Dec 26, 20:46 CT", state: "warn" },
+        { text: "Departed Reno yard", time: "Dec 25, 21:30 CT", state: "ok" },
+        { text: "Picked up at Oakland Outer Harbor", time: "Dec 25, 08:15 CT", state: "ok" }
+      ],
+      note: "Affected by active PortWest EDI tracking delay. No action needed unless lag exceeds 3 hours."
+    },
+    {
+      id: "478",
+      container: "KDRT-884019",
+      customer: "Riverbend Textiles",
+      origin: "Savannah, GA",
+      dest: "Indianapolis, IN",
+      carrier: "Kestrel Drayage",
+      status: "in_transit",
+      statusLabel: "In transit",
+      lastScan: "44m ago",
+      etaDay: "Dec 29",
+      etaTime: "08:30 CT",
+      etaRank: 11,
+      portwestDelayed: false,
+      archived: false,
+      activityTag: "",
+      activityUnread: false,
+      timeline: [
+        { text: "Arrived Chattanooga relay stop", time: "Dec 26, 21:14 CT", state: "ok" },
+        { text: "Departed Garden City terminal", time: "Dec 26, 09:20 CT", state: "ok" }
+      ]
+    },
+    {
+      id: "477",
+      container: "GLTL-208910",
+      customer: "Fox River Paper",
+      origin: "Green Bay, WI",
+      dest: "Peoria, IL",
+      carrier: "Great Lakes LTL",
+      status: "exception",
+      statusLabel: "Appt. pending",
+      lastScan: "2h ago",
+      etaDay: "Dec 27",
+      etaTime: "13:00 CT",
+      etaRank: 4,
+      portwestDelayed: false,
+      archived: false,
+      activityTag: "Dock unconfirmed",
+      activityUnread: false,
+      timeline: [
+        { text: "Awaiting dock window reply from Peoria", time: "Dec 26, 19:45 CT", state: "warn" },
+        { text: "Staged at Madison cross-dock", time: "Dec 26, 15:10 CT", state: "ok" }
+      ],
+      note: "Consignee dock 2 is closed for inventory until 12:30 CT; driver requested an afternoon slot confirmation."
+    },
+    {
+      id: "476",
+      container: "KDRT-883402",
+      customer: "Redwood Hardware",
+      origin: "Joliet, IL",
+      dest: "Grand Rapids, MI",
+      carrier: "Kestrel Drayage",
+      status: "delivered",
+      statusLabel: "Delivered",
+      lastScan: "3h ago",
+      etaDay: "Dec 26",
+      etaTime: "18:40 CT",
+      etaRank: 12,
+      portwestDelayed: false,
+      archived: false,
+      activityTag: "2 POD docs",
+      activityUnread: false,
+      timeline: [
+        { text: "Signed POD & pallet photo uploaded", time: "Dec 26, 18:55 CT", state: "ok" },
+        { text: "Delivered at Grand Rapids bay 6", time: "Dec 26, 18:40 CT", state: "ok" }
+      ]
+    },
+    {
+      id: "474",
+      container: "BLNF-410293",
+      customer: "Vanguard Solar",
+      origin: "Denver, CO",
+      dest: "Joliet, IL",
+      carrier: "BlueLine Freight",
+      status: "delivered",
+      statusLabel: "Delivered",
+      lastScan: "5h ago",
+      etaDay: "Dec 26",
+      etaTime: "15:20 CT",
+      etaRank: 13,
+      portwestDelayed: false,
+      archived: false,
+      activityTag: "",
+      activityUnread: false,
+      timeline: [
+        { text: "Signed by R. Alvarez at dock 11", time: "Dec 26, 15:20 CT", state: "ok" },
+        { text: "Zero exceptions reported on unload", time: "Dec 26, 15:42 CT", state: "ok" }
+      ]
+    },
+    {
+      id: "479",
+      container: "GLTL-208998",
+      customer: "Calumet Packaging",
+      origin: "Gary, IN",
+      dest: "Rockford, IL",
+      carrier: "Great Lakes LTL",
+      status: "delivered",
+      statusLabel: "Delivered",
+      lastScan: "Just now",
+      etaDay: "Dec 24",
+      etaTime: "10:00 CT",
+      etaRank: 14,
+      portwestDelayed: false,
+      archived: true,
+      activityTag: "",
+      activityUnread: false,
+      timeline: [
+        { text: "Archived from active dispatch view", time: "Dec 26, 21:58 CT", state: "muted" },
+        { text: "Delivered cleanly in Rockford", time: "Dec 24, 09:54 CT", state: "ok" }
+      ]
+    }
+  ];
+
+  var INITIAL_NOTIFICATIONS = [
+    {
+      id: "n-482-comments",
+      shipmentId: "482",
+      kind: "grouped",
+      burstLabel: "4 comments",
+      title: "4 new comments on Shipment #482",
+      preview: "Maya Patel, Devon Reyes & 1 other · “Reefer temp verified at 36°F at dock 4…”",
+      time: "8m ago",
+      unread: true,
+      avatars: [
+        { initials: "MP", color: "#0b5b7a" },
+        { initials: "DR", color: "#4c51bf" },
+        { initials: "SK", color: "#0e7490" }
+      ],
+      jumpLabel: "Open #482",
+      items: [
+        { title: "Maya Patel · Ops Lead", time: "8m ago", body: "Reefer temp verified at 36°F at dock 4. Dispatch cleared for early morning drop." },
+        { title: "Devon Reyes · Broker", time: "14m ago", body: "Updated consignee receiving contact to Elena Park before the 09:00 CT window." },
+        { title: "Sam Kim · Driver Desk", time: "19m ago", body: "Seal #88412 intact on photo check; no condensation on rear doors." },
+        { title: "Maya Patel · Ops Lead", time: "23m ago", body: "Customer requested a heads-up ping 60 min out from Chicago cold storage." }
+      ]
+    },
+    {
+      id: "n-485-scans",
+      shipmentId: "485",
+      kind: "grouped",
+      burstLabel: "3 scans",
+      title: "3 hub scans on Shipment #485",
+      preview: "Tacoma Rail Yard → Auburn Sort → Out for cross-dock transfer",
+      time: "26m ago",
+      unread: true,
+      jumpLabel: "Open #485",
+      items: [
+        { title: "Fargo Cross-Dock", time: "26m ago", body: "Container MAEU-558291 checked in for cross-dock transfer. On schedule." },
+        { title: "Auburn Sort Facility", time: "3h ago", body: "Processed outbound rail-to-truck interchange; seal verified." },
+        { title: "Tacoma Rail Yard", time: "7h ago", body: "Departed eastbound intermodal block with confirmed weigh ticket." }
+      ]
+    },
+    {
+      id: "n-481-customs",
+      shipmentId: "481",
+      kind: "exception",
+      badgeText: "Customs hold",
+      title: "Commercial invoice requested for #481",
+      preview: "CBP broker flagged an HS code mismatch on pallet 3 of 6 for Lakefront Medical.",
+      time: "1h ago",
+      unread: true,
+      jumpLabel: "Open #481"
+    },
+    {
+      id: "n-488-eta",
+      shipmentId: "488",
+      kind: "eta",
+      badgeText: "ETA +2h",
+      title: "ETA revised +2h on Shipment #488",
+      preview: "Last confirmed PortWest scan moved arrival to Dec 27, 14:30 CT.",
+      time: "1h ago",
+      unread: true,
+      jumpLabel: "Open #488"
+    },
+    {
+      id: "n-476-docs",
+      shipmentId: "476",
+      kind: "grouped",
+      burstLabel: "2 docs",
+      title: "2 delivery docs uploaded for #476",
+      preview: "Signed BOL and pallet photo attached by Kestrel Drayage.",
+      time: "3h ago",
+      unread: false,
+      jumpLabel: "Open #476",
+      items: [
+        { title: "POD-476-signed.pdf", time: "3h ago", body: "Signed by J. Kowalski at Grand Rapids bay 6 (18:40 CT)." },
+        { title: "pallet-photo-476.jpg", time: "3h ago", body: "Unload photo verified — wrap intact, zero visible damage." }
+      ]
+    },
+    {
+      id: "n-474-delivered",
+      shipmentId: "474",
+      kind: "single",
+      title: "Shipment #474 delivered to Joliet DC",
+      preview: "Signed by R. Alvarez at dock 11 with zero exceptions.",
+      time: "5h ago",
+      unread: false,
+      jumpLabel: "Open #474"
+    },
+    {
+      id: "n-479-archived",
+      shipmentId: "479",
+      kind: "single",
+      title: "Shipment #479 archived",
+      preview: "Calumet Packaging order removed from active dispatch view.",
+      time: "Just now",
+      unread: false,
+      jumpLabel: "View #479"
+    }
+  ];
+
+  var state = {
+    shipments: INITIAL_SHIPMENTS.slice(),
+    notifications: INITIAL_NOTIFICATIONS.slice(),
+    statusFilter: "all",
+    carrierFilter: "all",
+    sortBy: "attention",
+    showArchived: false,
+    search: "",
+    expandedShipmentId: null,
+    highlightedShipmentId: null,
+    flashShipmentId: null,
+    restoredShipmentId: null,
+    page: 1,
+    pageSize: 12,
+    drawerOpen: true,
+    drawerTab: "unread",
+    expandedGroups: new Set(),
+    lastMarkedReadIds: null,
+    undo: {
+      visible: true,
+      shipmentId: "479",
+      label: "Shipment #479 archived",
+      detail: "Calumet Packaging · removed from active view",
+      canUndo: true
+    },
+    warningPopoverOpen: false,
+    checkedMinutes: 2,
+    nextId: 489,
+    undoHideTimer: null
+  };
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getAffectedPortWest() {
+    return state.shipments.filter(function (s) {
+      return !s.archived && s.carrier === "PortWest" && s.portwestDelayed;
+    });
+  }
+
+  function getUnreadNotifications() {
+    return state.notifications.filter(function (n) { return n.unread; });
+  }
+
+  function getFilteredShipments() {
+    var q = state.search.trim().toLowerCase();
+    var list = state.shipments.filter(function (s) {
+      if (!state.showArchived && s.archived) return false;
+      if (state.statusFilter !== "all") {
+        if (s.archived) return false;
+        if (s.status !== state.statusFilter) return false;
+      }
+      if (state.carrierFilter !== "all" && s.carrier !== state.carrierFilter) return false;
+      if (q) {
+        var hay = ("#" + s.id + " " + s.container + " " + s.customer + " " + s.origin + " " + s.dest + " " + s.carrier + " " + s.statusLabel).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    list.sort(function (a, b) {
+      if (a.archived !== b.archived) return a.archived ? 1 : -1;
+      if (state.sortBy === "id") {
+        return Number(b.id) - Number(a.id);
+      }
+      if (state.sortBy === "eta") {
+        return a.etaRank - b.etaRank;
+      }
+      // attention: unread activity / exception / delayed / in_transit / delivered
+      var weight = function (s) {
+        if (s.activityUnread && s.id === "482") return 0;
+        if (s.status === "exception") return 1;
+        if (s.status === "delayed") return 2;
+        if (s.status === "in_transit") return 3;
+        return 4;
+      };
+      var diff = weight(a) - weight(b);
+      if (diff !== 0) return diff;
+      return Number(b.id) - Number(a.id);
+    });
+
+    return list;
+  }
+
+  function renderBanner() {
+    var affected = getAffectedPortWest();
+    var count = affected.length;
+    var filterActive = state.carrierFilter === "PortWest" && state.statusFilter === "delayed";
+    document.getElementById("banner-affected-text").textContent = count + " active shipment" + (count === 1 ? "" : "s");
+    document.getElementById("banner-filter-count").textContent = String(count);
+    var filterBtn = document.getElementById("banner-filter-btn");
+    filterBtn.classList.toggle("active", filterActive);
+    filterBtn.innerHTML = filterActive
+      ? 'Showing affected (' + count + ') · Clear'
+      : 'Filter affected (<span id="banner-filter-count">' + count + '</span>)';
+
+    var ids = affected.map(function (s) { return "#" + s.id; }).join(", ");
+    document.getElementById("pop-affected-count").textContent = count + " active" + (ids ? " (" + ids + ")" : "");
+    document.getElementById("banner-checked").textContent = state.checkedMinutes === 0 ? "Checked just now" : "Checked " + state.checkedMinutes + "m ago";
+  }
+
+  function renderStatusTabsAndCounts() {
+    var active = state.shipments.filter(function (s) { return !s.archived; });
+    var archivedCount = state.shipments.length - active.length;
+    var counts = {
+      all: active.length,
+      delayed: active.filter(function (s) { return s.status === "delayed"; }).length,
+      exception: active.filter(function (s) { return s.status === "exception"; }).length,
+      in_transit: active.filter(function (s) { return s.status === "in_transit"; }).length,
+      delivered: active.filter(function (s) { return s.status === "delivered"; }).length
+    };
+
+    document.getElementById("workspace-counts").textContent = active.length + " active · " + archivedCount + " archived";
+    document.getElementById("stat-delayed").textContent = String(getAffectedPortWest().length);
+    document.getElementById("stat-exceptions").textContent = String(counts.exception);
+    document.getElementById("stat-delivered").textContent = String(counts.delivered);
+
+    var archBtn = document.getElementById("archived-toggle");
+    archBtn.setAttribute("aria-pressed", state.showArchived ? "true" : "false");
+    document.getElementById("archived-toggle-label").textContent =
+      (state.showArchived ? "Showing archived (" : "Show archived (") + archivedCount + ")";
+
+    var tabs = [
+      { key: "all", label: "All" },
+      { key: "delayed", label: "Delayed" },
+      { key: "exception", label: "Exceptions" },
+      { key: "in_transit", label: "In transit" },
+      { key: "delivered", label: "Delivered" }
+    ];
+
+    var html = tabs.map(function (t) {
+      var isAct = state.statusFilter === t.key;
+      return '<button type="button" role="tab" class="pill-tab' + (isAct ? " active" : "") + '" data-status-tab="' + t.key + '" aria-selected="' + isAct + '">' +
+        escapeHtml(t.label) + ' <span class="pill-count tabular">' + counts[t.key] + '</span></button>';
+    }).join("");
+
+    var tabsEl = document.getElementById("status-tabs");
+    tabsEl.innerHTML = html;
+    tabsEl.querySelectorAll("[data-status-tab]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.statusFilter = btn.getAttribute("data-status-tab");
+        state.page = 1;
+        renderAll();
+      });
+    });
+
+    document.getElementById("carrier-filter").value = state.carrierFilter;
+    document.getElementById("sort-select").value = state.sortBy;
+  }
+
+  function renderDetailRow(s) {
+    var hasComments = Array.isArray(s.comments) && s.comments.length > 0;
+    var tlHtml = (s.timeline || []).map(function (ev) {
+      var cls = ev.state === "warn" ? "warn" : (ev.state === "muted" ? "muted" : "");
+      return '<div class="tl-item">' +
+        '<span class="tl-dot ' + cls + '" aria-hidden="true"></span>' +
+        '<div><div class="tl-text">' + escapeHtml(ev.text) + '</div><div class="tl-time tabular">' + escapeHtml(ev.time) + '</div></div>' +
+      '</div>';
+    }).join("");
+
+    var warnBox = s.portwestDelayed
+      ? '<div class="detail-warn-box"><strong>PortWest tracking lag:</strong> Updates from this carrier are delayed 40–75 min. Last scan reflects verified movement.</div>'
+      : (s.note ? '<div class="detail-warn-box" style="background:#f8fafc;border-color:#d8dee8;color:#344054;">' + escapeHtml(s.note) + '</div>' : "");
+
+    var rightCol;
+    if (hasComments) {
+      var commentsHtml = s.comments.map(function (c) {
+        return '<div class="comment-item">' +
+          '<span class="avatar-sm" style="background:' + escapeHtml(c.color) + ';" aria-hidden="true">' + escapeHtml(c.initials) + '</span>' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div class="comment-meta"><strong>' + escapeHtml(c.author) + '</strong><span>' + escapeHtml(c.role) + '</span><span>·</span><span class="tabular">' + escapeHtml(c.time) + '</span></div>' +
+            '<div class="comment-body">' + escapeHtml(c.text) + '</div>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+      rightCol =
+        '<div>' +
+          '<div class="detail-section-label">Comments (' + s.comments.length + ')</div>' +
+          '<div class="comment-list">' + commentsHtml + '</div>' +
+          '<form class="comment-form" data-comment-form="' + escapeHtml(s.id) + '">' +
+            '<input type="text" class="comment-input" name="commentText" placeholder="Add a dispatch note to #' + escapeHtml(s.id) + '…" aria-label="Add comment">' +
+            '<button type="submit" class="btn-secondary">Post</button>' +
+          '</form>' +
+        '</div>';
+    } else {
+      rightCol =
+        '<div>' +
+          '<div class="detail-section-label">Dispatch summary</div>' +
+          '<div style="font-size:12px;color:var(--text-secondary);line-height:1.5;">' +
+            '<div><strong style="color:var(--text-primary);">Route:</strong> ' + escapeHtml(s.origin) + ' → ' + escapeHtml(s.dest) + '</div>' +
+            '<div style="margin-top:4px;"><strong style="color:var(--text-primary);">Carrier:</strong> ' + escapeHtml(s.carrier) + ' · <span class="mono">' + escapeHtml(s.container) + '</span></div>' +
+            '<div style="margin-top:4px;"><strong style="color:var(--text-primary);">Last scan:</strong> ' + escapeHtml(s.lastScan) + '</div>' +
+          '</div>' +
+          warnBox +
+          '<form class="comment-form" data-comment-form="' + escapeHtml(s.id) + '">' +
+            '<input type="text" class="comment-input" name="commentText" placeholder="Add a dispatch note to #' + escapeHtml(s.id) + '…" aria-label="Add comment">' +
+            '<button type="submit" class="btn-secondary">Post</button>' +
+          '</form>' +
+        '</div>';
+    }
+
+    var primaryAction = s.archived
+      ? '<button type="button" class="btn-secondary" data-restore-id="' + escapeHtml(s.id) + '">Restore shipment</button>'
+      : '<button type="button" class="btn-secondary" data-archive-id="' + escapeHtml(s.id) + '">Archive</button>';
+
+    return '<tr class="detail-row"><td colspan="6">' +
+      '<div class="detail-card">' +
+        '<div class="detail-head">' +
+          '<div class="detail-title">' +
+            '<span>Shipment #' + escapeHtml(s.id) + '</span>' +
+            '<span class="mono" style="color:var(--text-muted);font-weight:500;">' + escapeHtml(s.container) + '</span>' +
+            '<span class="status-pill status-' + (s.archived ? "archived" : s.status) + '">' + (s.archived ? "Archived" : escapeHtml(s.statusLabel)) + '</span>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:6px;">' +
+            primaryAction +
+            '<button type="button" class="action-btn" data-close-detail>Close</button>' +
+          '</div>' +
+        '</div>' +
+        '<div>' +
+          '<div class="detail-section-label">Tracking checkpoints</div>' +
+          '<div class="timeline">' + tlHtml + '</div>' +
+          (hasComments ? warnBox : "") +
+        '</div>' +
+        rightCol +
+      '</div>' +
+    '</td></tr>';
+  }
+
+  function renderTable() {
+    var filtered = getFilteredShipments();
+    var totalPages = Math.max(1, Math.ceil(filtered.length / state.pageSize));
+    if (state.page > totalPages) state.page = totalPages;
+    var start = (state.page - 1) * state.pageSize;
+    var slice = filtered.slice(start, start + state.pageSize);
+
+    var tbody = document.getElementById("shipments-tbody");
+
+    if (slice.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6"><div class="empty-table">' +
+        '<h3>No matching shipments</h3>' +
+        '<p>Try clearing the current search or filter to see active dispatch records.</p>' +
+        '<button type="button" class="btn-secondary" id="clear-filters-btn">Reset filters</button>' +
+      '</div></td></tr>';
+      var resetBtn = document.getElementById("clear-filters-btn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", function () {
+          state.statusFilter = "all";
+          state.carrierFilter = "all";
+          state.search = "";
+          document.getElementById("search-input").value = "";
+          renderAll();
+        });
+      }
+    } else {
+      var rowsHtml = "";
+      slice.forEach(function (s) {
+        var expanded = state.expandedShipmentId === s.id;
+        var classes = ["shipment-row"];
+        if (expanded) classes.push("is-expanded");
+        if (s.archived) classes.push("is-archived");
+        if (state.highlightedShipmentId === s.id) classes.push("is-highlighted");
+        if (state.flashShipmentId === s.id) classes.push("flash");
+        if (state.restoredShipmentId === s.id) classes.push("restored-flash");
+
+        var hasUnreadDot = !s.archived && state.notifications.some(function (n) {
+          return n.unread && n.shipmentId === s.id;
+        });
+
+        var carrierSub = s.portwestDelayed && !s.archived
+          ? '<span class="carrier-sub tabular"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.8v3.5l2.2 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Scan lag · ' + escapeHtml(s.lastScan) + '</span>'
+          : '<span class="carrier-sub normal tabular">Scan ' + escapeHtml(s.lastScan) + '</span>';
+
+        var pillClass = s.archived ? "archived" : s.status;
+        var pillLabel = s.archived ? "Archived" : s.statusLabel;
+
+        var activityHtml = "";
+        if (s.activityTag && !s.archived) {
+          activityHtml = '<span class="activity-chip' + (hasUnreadDot ? "" : " subtle") + '">' + escapeHtml(s.activityTag) + '</span>';
+        }
+
+        var actionBtn = s.archived
+          ? '<button type="button" class="action-btn restore-btn" data-restore-id="' + escapeHtml(s.id) + '" aria-label="Restore shipment #' + escapeHtml(s.id) + '">Restore</button>'
+          : '<button type="button" class="action-btn archive-btn" data-archive-id="' + escapeHtml(s.id) + '" title="Archive shipment #' + escapeHtml(s.id) + '" aria-label="Archive shipment #' + escapeHtml(s.id) + '">Archive</button>';
+
+        rowsHtml += '<tr class="' + classes.join(" ") + '" data-shipment-row="' + escapeHtml(s.id) + '">' +
+          '<td>' +
+            '<div class="id-cell">' +
+              '<div class="id-top tabular">#' + escapeHtml(s.id) + (hasUnreadDot ? '<span class="unread-dot-sm" title="Unread update"></span>' : '') + '</div>' +
+              '<div class="container-ref mono">' + escapeHtml(s.container) + '</div>' +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="customer-name">' + escapeHtml(s.customer) + '</div>' +
+            '<div class="route-line">' + escapeHtml(s.origin) + ' <span aria-hidden="true">→</span> ' + escapeHtml(s.dest) + '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="carrier-name">' + escapeHtml(s.carrier) + '</div>' +
+            carrierSub +
+          '</td>' +
+          '<td>' +
+            '<div class="status-stack">' +
+              '<span class="status-pill status-' + pillClass + '">' + escapeHtml(pillLabel) + '</span>' +
+              activityHtml +
+            '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="eta-main tabular">' + escapeHtml(s.etaDay) + '</div>' +
+            '<div class="eta-sub tabular">' + escapeHtml(s.etaTime) + '</div>' +
+          '</td>' +
+          '<td>' +
+            '<div class="row-actions">' +
+              '<button type="button" class="action-btn" data-toggle-detail="' + escapeHtml(s.id) + '" aria-expanded="' + expanded + '">' + (expanded ? "Hide" : "View") + '</button>' +
+              actionBtn +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+
+        if (expanded) {
+          rowsHtml += renderDetailRow(s);
+        }
+      });
+      tbody.innerHTML = rowsHtml;
+
+      tbody.querySelectorAll("[data-shipment-row]").forEach(function (tr) {
+        tr.addEventListener("click", function (ev) {
+          if (ev.target.closest("button") || ev.target.closest("input") || ev.target.closest("form")) return;
+          var id = tr.getAttribute("data-shipment-row");
+          state.expandedShipmentId = state.expandedShipmentId === id ? null : id;
+          state.highlightedShipmentId = state.expandedShipmentId;
+          renderTable();
+        });
+      });
+
+      tbody.querySelectorAll("[data-toggle-detail]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.getAttribute("data-toggle-detail");
+          state.expandedShipmentId = state.expandedShipmentId === id ? null : id;
+          state.highlightedShipmentId = state.expandedShipmentId;
+          renderTable();
+        });
+      });
+
+      tbody.querySelectorAll("[data-close-detail]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.expandedShipmentId = null;
+          state.highlightedShipmentId = null;
+          renderTable();
+        });
+      });
+
+      tbody.querySelectorAll("[data-archive-id]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          archiveShipment(btn.getAttribute("data-archive-id"));
+        });
+      });
+
+      tbody.querySelectorAll("[data-restore-id]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          restoreShipment(btn.getAttribute("data-restore-id"), true);
+        });
+      });
+
+      tbody.querySelectorAll("[data-comment-form]").forEach(function (form) {
+        form.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var id = form.getAttribute("data-comment-form");
+          var input = form.querySelector("input[name='commentText']");
+          var text = input.value.trim();
+          if (!text) return;
+          addCommentToShipment(id, text);
+          input.value = "";
+        });
+      });
+    }
+
+    var end = Math.min(filtered.length, start + slice.length);
+    var scopeWord = state.showArchived ? "shipments" : "active shipments";
+    document.getElementById("table-footer-summary").textContent =
+      filtered.length === 0 ? "0 " + scopeWord : "Showing " + (start + 1) + "–" + end + " of " + filtered.length + " " + scopeWord;
+    document.getElementById("page-indicator").textContent = "Page " + state.page + " of " + totalPages;
+    document.getElementById("prev-page-btn").disabled = state.page <= 1;
+    document.getElementById("next-page-btn").disabled = state.page >= totalPages;
+
+    if (state.flashShipmentId) {
+      var fid = state.flashShipmentId;
+      setTimeout(function () {
+        if (state.flashShipmentId === fid) state.flashShipmentId = null;
+      }, 2000);
+    }
+    if (state.restoredShipmentId) {
+      var rid = state.restoredShipmentId;
+      setTimeout(function () {
+        if (state.restoredShipmentId === rid) state.restoredShipmentId = null;
+      }, 2200);
+    }
+  }
+
+  function renderDrawer() {
+    var unreadList = getUnreadNotifications();
+    var unreadCount = unreadList.length;
+    var allCount = state.notifications.length;
+
+    var drawerEl = document.getElementById("notif-drawer");
+    drawerEl.classList.toggle("closed", !state.drawerOpen);
+
+    var toggleBtn = document.getElementById("drawer-toggle-btn");
+    toggleBtn.setAttribute("aria-expanded", state.drawerOpen ? "true" : "false");
+
+    var bellCount = document.getElementById("bell-count");
+    bellCount.textContent = String(unreadCount);
+    bellCount.classList.toggle("hidden", unreadCount === 0);
+
+    var pill = document.getElementById("drawer-unread-pill");
+    pill.textContent = unreadCount + " unread";
+    pill.classList.toggle("zero", unreadCount === 0);
+
+    document.getElementById("tab-unread-count").textContent = String(unreadCount);
+    document.getElementById("tab-all-count").textContent = String(allCount);
+
+    var tabUnread = document.getElementById("tab-unread");
+    var tabAll = document.getElementById("tab-all");
+    tabUnread.classList.toggle("active", state.drawerTab === "unread");
+    tabUnread.setAttribute("aria-selected", state.drawerTab === "unread" ? "true" : "false");
+    tabAll.classList.toggle("active", state.drawerTab === "all");
+    tabAll.setAttribute("aria-selected", state.drawerTab === "all" ? "true" : "false");
+
+    document.getElementById("mark-all-read-btn").disabled = unreadCount === 0;
+
+    var fb = document.getElementById("mark-read-feedback");
+    fb.classList.toggle("open", Boolean(state.lastMarkedReadIds && state.lastMarkedReadIds.length));
+
+    var affectedCount = getAffectedPortWest().length;
+    var visibleItems = state.drawerTab === "unread" ? unreadList : state.notifications;
+
+    var feedHtml = "";
+
+    // Pinned Active Warning (never cleared by Mark all read)
+    feedHtml += '<div>' +
+      '<div class="feed-section-label warn"><span>Active warning · 1</span><span>Persistent</span></div>' +
+      '<div class="warning-card">' +
+        '<div class="warning-card-top">' +
+          '<div class="warning-card-title">' +
+            '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+              '<path d="M7.14 2.45a1 1 0 0 1 1.72 0l5.62 9.73A1 1 0 0 1 13.62 13.7H2.38a1 1 0 0 1-.86-1.52L7.14 2.45Z" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"/>' +
+              '<path d="M8 6.1v3.2M8 11.4h.01" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>' +
+            '</svg>' +
+            'PortWest tracking updates delayed' +
+          '</div>' +
+          '<span class="banner-chip">Ongoing</span>' +
+        '</div>' +
+        '<div class="warning-card-desc">Carrier scans are lagging 40–75 min across ' + affectedCount + ' active shipment' + (affectedCount === 1 ? "" : "s") + '. Since 18:10 CT.</div>' +
+        '<div class="warning-card-foot">' +
+          '<span class="warning-persist-tag">Not cleared by Mark all read</span>' +
+          '<button type="button" class="jump-link amber" id="drawer-jump-portwest">View ' + affectedCount + ' delayed →</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+    // Notification feed section
+    var sectionTitle = state.drawerTab === "unread"
+      ? "Unread updates · " + unreadCount
+      : "All updates · " + allCount;
+
+    feedHtml += '<div><div class="feed-section-label"><span>' + sectionTitle + '</span><span>Newest first</span></div>';
+
+    if (visibleItems.length === 0) {
+      feedHtml += '<div class="drawer-empty">' +
+        '<div class="drawer-empty-icon" aria-hidden="true">' +
+          '<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.2 8.2L6.5 11.5L12.8 4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '</div>' +
+        '<h4>No unread updates</h4>' +
+        '<p>Feed items are caught up. The unresolved PortWest warning above stays active until tracking recovers.</p>' +
+        '<button type="button" class="btn-secondary" id="empty-view-all-btn">View all ' + allCount + ' updates</button>' +
+      '</div>';
+    } else {
+      feedHtml += '<div class="notif-list">';
+      visibleItems.forEach(function (n) {
+        var isGrouped = n.kind === "grouped" && Array.isArray(n.items);
+        var isExpanded = state.expandedGroups.has(n.id);
+        var classes = ["notif-item"];
+        classes.push(n.unread ? "unread" : "read");
+        if (isGrouped) {
+          classes.push("grouped");
+          if (!isExpanded) classes.push("collapsed");
+        }
+
+        var dotClass = "read-dot";
+        if (!n.unread) dotClass += " is-read";
+        else if (n.kind === "exception") dotClass += " exception";
+
+        var badgesHtml = "";
+        if (isGrouped || n.badgeText || n.avatars) {
+          badgesHtml = '<div class="notif-badges">';
+          if (n.avatars && n.avatars.length) {
+            badgesHtml += '<span class="avatar-stack" aria-hidden="true">';
+            n.avatars.forEach(function (av) {
+              badgesHtml += '<span class="avatar-xs" style="background:' + escapeHtml(av.color) + ';">' + escapeHtml(av.initials) + '</span>';
+            });
+            badgesHtml += '</span>';
+          }
+          if (isGrouped) {
+            badgesHtml += '<span class="burst-badge">' + escapeHtml(n.burstLabel) + (isExpanded ? " expanded" : " collapsed") + '</span>';
+          }
+          if (n.kind === "exception" && n.badgeText) {
+            badgesHtml += '<span class="exc-badge">' + escapeHtml(n.badgeText) + '</span>';
+          }
+          if (n.kind === "eta" && n.badgeText) {
+            badgesHtml += '<span class="eta-badge">' + escapeHtml(n.badgeText) + '</span>';
+          }
+          badgesHtml += '</div>';
+        }
+
+        var detailsHtml = "";
+        if (isGrouped && isExpanded) {
+          detailsHtml = '<div class="burst-details">';
+          n.items.forEach(function (sub) {
+            detailsHtml += '<div class="burst-row">' +
+              '<div class="burst-row-head"><strong>' + escapeHtml(sub.title) + '</strong><span class="tabular">' + escapeHtml(sub.time) + '</span></div>' +
+              '<div>' + escapeHtml(sub.body) + '</div>' +
+            '</div>';
+          });
+          detailsHtml += '</div>';
+        }
+
+        var expandBtnHtml = isGrouped
+          ? '<button type="button" class="expand-btn" data-toggle-group="' + escapeHtml(n.id) + '" aria-expanded="' + isExpanded + '">' +
+              (isExpanded ? "Hide " + escapeHtml(n.burstLabel) : "Show " + escapeHtml(n.burstLabel)) +
+              '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+            '</button>'
+          : '<span style="font-size:11px;color:var(--text-faint);">Shipment #' + escapeHtml(n.shipmentId) + '</span>';
+
+        feedHtml += '<article class="' + classes.join(" ") + '">' +
+          '<div class="notif-top">' +
+            '<div class="notif-title-wrap">' +
+              '<button type="button" class="read-toggle" data-toggle-read="' + escapeHtml(n.id) + '" title="' + (n.unread ? "Mark read" : "Mark unread") + '" aria-label="' + (n.unread ? "Mark notification read" : "Mark notification unread") + '">' +
+                '<span class="' + dotClass + '"></span>' +
+              '</button>' +
+              '<div class="notif-title">' + escapeHtml(n.title) + '</div>' +
+            '</div>' +
+            '<span class="notif-time tabular">' + escapeHtml(n.time) + '</span>' +
+          '</div>' +
+          '<div class="notif-preview">' + escapeHtml(n.preview) + '</div>' +
+          badgesHtml +
+          detailsHtml +
+          '<div class="notif-footer">' +
+            expandBtnHtml +
+            '<button type="button" class="jump-link" data-jump-shipment="' + escapeHtml(n.shipmentId) + '" data-notif-id="' + escapeHtml(n.id) + '">' + escapeHtml(n.jumpLabel) + ' →</button>' +
+          '</div>' +
+        '</article>';
+      });
+      feedHtml += '</div>';
+    }
+    feedHtml += '</div>';
+
+    var feedEl = document.getElementById("drawer-feed");
+    feedEl.innerHTML = feedHtml;
+
+    var jumpPw = document.getElementById("drawer-jump-portwest");
+    if (jumpPw) {
+      jumpPw.addEventListener("click", function () {
+        state.carrierFilter = "PortWest";
+        state.statusFilter = "delayed";
+        state.search = "";
+        document.getElementById("search-input").value = "";
+        state.page = 1;
+        renderAll();
+      });
+    }
+
+    var emptyAll = document.getElementById("empty-view-all-btn");
+    if (emptyAll) {
+      emptyAll.addEventListener("click", function () {
+        state.drawerTab = "all";
+        renderDrawer();
+      });
+    }
+
+    feedEl.querySelectorAll("[data-toggle-group]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var gid = btn.getAttribute("data-toggle-group");
+        if (state.expandedGroups.has(gid)) state.expandedGroups.delete(gid);
+        else state.expandedGroups.add(gid);
+        renderDrawer();
+      });
+    });
+
+    feedEl.querySelectorAll("[data-toggle-read]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var nid = btn.getAttribute("data-toggle-read");
+        var item = state.notifications.find(function (x) { return x.id === nid; });
+        if (item) {
+          item.unread = !item.unread;
+          state.lastMarkedReadIds = null;
+          renderAll();
+        }
+      });
+    });
+
+    feedEl.querySelectorAll("[data-jump-shipment]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var sid = btn.getAttribute("data-jump-shipment");
+        var nid = btn.getAttribute("data-notif-id");
+        jumpToShipment(sid, nid);
+      });
+    });
+  }
+
+  function renderUndoBar() {
+    var bar = document.getElementById("undo-bar");
+    var idle = document.getElementById("dock-idle-note");
+    var actionBtn = document.getElementById("undo-action-btn");
+
+    if (state.undo && state.undo.visible) {
+      bar.classList.remove("hidden");
+      idle.classList.remove("visible");
+      document.getElementById("undo-label").textContent = state.undo.label;
+      document.getElementById("undo-detail").textContent = state.undo.detail;
+      actionBtn.style.display = state.undo.canUndo ? "inline-flex" : "none";
+    } else {
+      bar.classList.add("hidden");
+      idle.classList.add("visible");
+    }
+  }
+
+  function renderAll() {
+    renderBanner();
+    renderStatusTabsAndCounts();
+    renderTable();
+    renderDrawer();
+    renderUndoBar();
+  }
+
+  function archiveShipment(id) {
+    var s = state.shipments.find(function (x) { return x.id === id; });
+    if (!s || s.archived) return;
+    s.archived = true;
+    s.lastScan = "Just now";
+    s.timeline.unshift({ text: "Archived from active dispatch view", time: "Dec 26, 22:03 CT", state: "muted" });
+
+    if (state.expandedShipmentId === id) {
+      state.expandedShipmentId = null;
+      state.highlightedShipmentId = null;
+    }
+
+    var existingNotif = state.notifications.find(function (n) { return n.id === "n-" + id + "-archived"; });
+    if (!existingNotif) {
+      state.notifications.unshift({
+        id: "n-" + id + "-archived",
+        shipmentId: id,
+        kind: "single",
+        title: "Shipment #" + id + " archived",
+        preview: s.customer + " order removed from active dispatch view.",
+        time: "Just now",
+        unread: false,
+        jumpLabel: "View #" + id
+      });
+    } else {
+      existingNotif.preview = s.customer + " order removed from active dispatch view.";
+      existingNotif.time = "Just now";
+    }
+
+    clearTimeout(state.undoHideTimer);
+    // Replace single Undo bar in place — never stack
+    state.undo = {
+      visible: true,
+      shipmentId: id,
+      label: "Shipment #" + id + " archived",
+      detail: s.customer + " · removed from active view",
+      canUndo: true
+    };
+    renderAll();
+  }
+
+  function restoreShipment(id, focusRow) {
+    var s = state.shipments.find(function (x) { return x.id === id; });
+    if (!s || !s.archived) return;
+    s.archived = false;
+    s.timeline.unshift({ text: "Restored to active dispatch view", time: "Dec 26, 22:03 CT", state: "ok" });
+    state.restoredShipmentId = id;
+
+    var archNotif = state.notifications.find(function (n) { return n.id === "n-" + id + "-archived"; });
+    if (archNotif) {
+      archNotif.title = "Shipment #" + id + " restored";
+      archNotif.preview = s.customer + " returned to active dispatch view.";
+      archNotif.time = "Just now";
+    }
+
+    clearTimeout(state.undoHideTimer);
+    state.undo = {
+      visible: true,
+      shipmentId: id,
+      label: "Shipment #" + id + " restored",
+      detail: s.customer + " is back in the active table",
+      canUndo: false
+    };
+
+    if (focusRow) {
+      state.statusFilter = "all";
+      state.carrierFilter = "all";
+      state.search = "";
+      document.getElementById("search-input").value = "";
+    }
+
+    renderAll();
+
+    if (focusRow) {
+      setTimeout(function () {
+        var row = document.querySelector('[data-shipment-row="' + id + '"]');
+        if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 40);
+    }
+
+    state.undoHideTimer = setTimeout(function () {
+      if (state.undo && !state.undo.canUndo) {
+        state.undo.visible = false;
+        renderUndoBar();
+      }
+    }, 4500);
+  }
+
+  function jumpToShipment(shipmentId, notifId) {
+    var s = state.shipments.find(function (x) { return x.id === shipmentId; });
+    if (!s) return;
+
+    if (s.archived) {
+      state.showArchived = true;
+    }
+    state.statusFilter = "all";
+    state.carrierFilter = "all";
+    state.search = "";
+    document.getElementById("search-input").value = "";
+
+    var filtered = getFilteredShipments();
+    var idx = filtered.findIndex(function (x) { return x.id === shipmentId; });
+    if (idx >= 0) {
+      state.page = Math.floor(idx / state.pageSize) + 1;
+    }
+
+    var notif = state.notifications.find(function (n) { return n.id === notifId; });
+    if (notif && notif.unread) {
+      notif.unread = false;
+      state.lastMarkedReadIds = null;
+    }
+
+    state.expandedShipmentId = shipmentId;
+    state.highlightedShipmentId = shipmentId;
+    state.flashShipmentId = shipmentId;
+
+    renderAll();
+
+    setTimeout(function () {
+      var row = document.querySelector('[data-shipment-row="' + shipmentId + '"]');
+      if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 30);
+  }
+
+  function addCommentToShipment(id, text) {
+    var s = state.shipments.find(function (x) { return x.id === id; });
+    if (!s) return;
+    if (!Array.isArray(s.comments)) s.comments = [];
+    s.comments.unshift({
+      author: "You",
+      initials: "YO",
+      color: "#334155",
+      role: "Dispatcher",
+      time: "Just now",
+      text: text
+    });
+    s.activityTag = s.comments.length + " comment" + (s.comments.length === 1 ? "" : "s");
+    s.lastScan = "Just now";
+
+    var groupNotif = state.notifications.find(function (n) { return n.id === "n-" + id + "-comments"; });
+    if (groupNotif) {
+      groupNotif.items.unshift({ title: "You · Dispatcher", time: "Just now", body: text });
+      groupNotif.burstLabel = groupNotif.items.length + " comments";
+      groupNotif.title = groupNotif.items.length + " comments on Shipment #" + id;
+      groupNotif.preview = "You & team · “" + text + "”";
+      groupNotif.time = "Just now";
+    }
+    renderAll();
+  }
+
+  // Event bindings
+  document.getElementById("banner-filter-btn").addEventListener("click", function () {
+    var active = state.carrierFilter === "PortWest" && state.statusFilter === "delayed";
+    if (active) {
+      state.carrierFilter = "all";
+      state.statusFilter = "all";
+    } else {
+      state.carrierFilter = "PortWest";
+      state.statusFilter = "delayed";
+      state.search = "";
+      document.getElementById("search-input").value = "";
+    }
+    state.page = 1;
+    renderAll();
+  });
+
+  var popEl = document.getElementById("incident-popover");
+  var detailsBtn = document.getElementById("banner-details-btn");
+  detailsBtn.addEventListener("click", function (ev) {
+    ev.stopPropagation();
+    state.warningPopoverOpen = !state.warningPopoverOpen;
+    popEl.classList.toggle("open", state.warningPopoverOpen);
+    detailsBtn.setAttribute("aria-expanded", state.warningPopoverOpen ? "true" : "false");
+  });
+  document.getElementById("incident-close-btn").addEventListener("click", function () {
+    state.warningPopoverOpen = false;
+    popEl.classList.remove("open");
+    detailsBtn.setAttribute("aria-expanded", "false");
+  });
+
+  document.getElementById("banner-refresh-btn").addEventListener("click", function () {
+    state.checkedMinutes = 0;
+    renderBanner();
+  });
+
+  document.getElementById("carrier-filter").addEventListener("change", function (ev) {
+    state.carrierFilter = ev.target.value;
+    state.page = 1;
+    renderAll();
+  });
+
+  document.getElementById("sort-select").addEventListener("change", function (ev) {
+    state.sortBy = ev.target.value;
+    renderTable();
+  });
+
+  document.getElementById("archived-toggle").addEventListener("click", function () {
+    state.showArchived = !state.showArchived;
+    state.page = 1;
+    renderAll();
+  });
+
+  document.getElementById("search-input").addEventListener("input", function (ev) {
+    state.search = ev.target.value;
+    state.page = 1;
+    renderTable();
+  });
+
+  document.getElementById("prev-page-btn").addEventListener("click", function () {
+    if (state.page > 1) {
+      state.page -= 1;
+      renderTable();
+    }
+  });
+
+  document.getElementById("next-page-btn").addEventListener("click", function () {
+    state.page += 1;
+    renderTable();
+  });
+
+  document.getElementById("drawer-toggle-btn").addEventListener("click", function () {
+    state.drawerOpen = !state.drawerOpen;
+    renderDrawer();
+  });
+
+  document.getElementById("drawer-close-btn").addEventListener("click", function () {
+    state.drawerOpen = false;
+    renderDrawer();
+  });
+
+  document.getElementById("tab-unread").addEventListener("click", function () {
+    state.drawerTab = "unread";
+    renderDrawer();
+  });
+
+  document.getElementById("tab-all").addEventListener("click", function () {
+    state.drawerTab = "all";
+    renderDrawer();
+  });
+
+  document.getElementById("mark-all-read-btn").addEventListener("click", function () {
+    var unreadIds = getUnreadNotifications().map(function (n) { return n.id; });
+    if (!unreadIds.length) return;
+    state.lastMarkedReadIds = unreadIds;
+    state.notifications.forEach(function (n) { n.unread = false; });
+    document.getElementById("mark-read-feedback-text").textContent =
+      unreadIds.length + " update" + (unreadIds.length === 1 ? "" : "s") + " marked read. Active warning stays on.";
+    renderAll();
+  });
+
+  document.getElementById("undo-mark-read-btn").addEventListener("click", function () {
+    if (!state.lastMarkedReadIds) return;
+    state.lastMarkedReadIds.forEach(function (id) {
+      var n = state.notifications.find(function (x) { return x.id === id; });
+      if (n) n.unread = true;
+    });
+    state.lastMarkedReadIds = null;
+    renderAll();
+  });
+
+  document.getElementById("undo-action-btn").addEventListener("click", function () {
+    if (state.undo && state.undo.canUndo && state.undo.shipmentId) {
+      restoreShipment(state.undo.shipmentId, true);
+    }
+  });
+
+  document.getElementById("undo-dismiss-btn").addEventListener("click", function () {
+    clearTimeout(state.undoHideTimer);
+    state.undo.visible = false;
+    renderUndoBar();
+  });
+
+  document.getElementById("nav-carriers-btn").addEventListener("click", function () {
+    state.warningPopoverOpen = true;
+    popEl.classList.add("open");
+    detailsBtn.setAttribute("aria-expanded", "true");
+  });
+
+  document.getElementById("nav-activity-btn").addEventListener("click", function () {
+    state.drawerOpen = true;
+    state.drawerTab = "all";
+    renderDrawer();
+  });
+
+  // New shipment modal
+  var modal = document.getElementById("new-shipment-modal");
+  function openModal() {
+    modal.classList.add("open");
+    document.getElementById("f-customer").focus();
+  }
+  function closeModal() {
+    modal.classList.remove("open");
+  }
+  document.getElementById("new-shipment-btn").addEventListener("click", openModal);
+  document.getElementById("modal-close-btn").addEventListener("click", closeModal);
+  document.getElementById("modal-cancel-btn").addEventListener("click", closeModal);
+  modal.addEventListener("click", function (ev) {
+    if (ev.target === modal) closeModal();
+  });
+
+  document.getElementById("new-shipment-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var id = String(state.nextId++);
+    var customer = document.getElementById("f-customer").value.trim();
+    var origin = document.getElementById("f-origin").value.trim();
+    var dest = document.getElementById("f-dest").value.trim();
+    var carrier = document.getElementById("f-carrier").value;
+    var container = document.getElementById("f-container").value.trim() || ("HRB-" + (400000 + Number(id) * 19));
+    var etaDay = document.getElementById("f-eta-day").value.trim();
+    var etaTime = document.getElementById("f-eta-time").value.trim();
+    var isPw = carrier === "PortWest";
+
+    state.shipments.unshift({
+      id: id,
+      container: container,
+      customer: customer,
+      origin: origin,
+      dest: dest,
+      carrier: carrier,
+      status: isPw ? "delayed" : "in_transit",
+      statusLabel: isPw ? "Tracking lag" : "In transit",
+      lastScan: "Just now",
+      etaDay: etaDay,
+      etaTime: etaTime,
+      etaRank: 3,
+      portwestDelayed: isPw,
+      archived: false,
+      activityTag: "New",
+      activityUnread: false,
+      timeline: [
+        { text: "Shipment booked in Midwest Dispatch", time: "Dec 26, 22:03 CT", state: "ok" }
+      ]
+    });
+
+    state.restoredShipmentId = id;
+    state.statusFilter = "all";
+    state.carrierFilter = "all";
+    state.page = 1;
+    ev.target.reset();
+    document.getElementById("f-eta-day").value = "Dec 29";
+    document.getElementById("f-eta-time").value = "10:30 CT";
+    closeModal();
+    renderAll();
+  });
+
+  // Global click-outside & keyboard shortcuts
+  document.addEventListener("click", function (ev) {
+    if (state.warningPopoverOpen && !ev.target.closest("#incident-popover") && !ev.target.closest("#banner-details-btn") && !ev.target.closest("#nav-carriers-btn")) {
+      state.warningPopoverOpen = false;
+      popEl.classList.remove("open");
+      detailsBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    var tag = document.activeElement ? document.activeElement.tagName : "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+    if (ev.key === "Escape") {
+      if (modal.classList.contains("open")) {
+        closeModal();
+      } else if (state.warningPopoverOpen) {
+        state.warningPopoverOpen = false;
+        popEl.classList.remove("open");
+        detailsBtn.setAttribute("aria-expanded", "false");
+      } else if (state.expandedShipmentId) {
+        state.expandedShipmentId = null;
+        state.highlightedShipmentId = null;
+        renderTable();
+      }
+    } else if (ev.key === "/" && !typing) {
+      ev.preventDefault();
+      document.getElementById("search-input").focus();
+    } else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "z" && !typing) {
+      if (state.undo && state.undo.visible && state.undo.canUndo && state.undo.shipmentId) {
+        ev.preventDefault();
+        restoreShipment(state.undo.shipmentId, true);
+      }
+    }
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
