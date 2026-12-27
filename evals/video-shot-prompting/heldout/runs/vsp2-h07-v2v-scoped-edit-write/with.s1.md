@@ -1,0 +1,3 @@
+> Replace his faded burgundy flannel shirt with a dark slate crewneck sweater, knit folds following his arms. Change crisp midday sunlight and short hard shadows to warm late-golden-hour light with long soft shadows and low-angle highlights. Keep everything else identical to the source video: his face, hands, exact strumming motion and timing, acoustic guitar, jeans, stone fountain ledge, background plaza, and slow dolly-in camera framing.
+
+If his face, hands, strumming timing, or framing drift, split this into two sequential single-variable passes—swap the shirt first, then relight that output to warm late golden hour so the new sweater picks up the same light as the rest of the scene.

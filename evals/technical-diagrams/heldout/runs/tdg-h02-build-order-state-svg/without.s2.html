@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parcel Return Workflow — State Diagram</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --page-bg: #ffffff;
+      --ink: #111111;
+      --ink-secondary: #4a4a4a;
+      --ink-muted: #666666;
+      --line-subtle: #e0e0e0;
+      --line-meta: #d4d4d4;
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--page-bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 40px 24px;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding-bottom: 2px;
+    }
+
+    .meta-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      border: 1px solid var(--line-meta);
+      background: #fafafa;
+      border-radius: 999px;
+      padding: 5px 12px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    main {
+      width: 100%;
+    }
+
+    .diagram {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .diagram text {
+      font-family: var(--font-sans);
+    }
+
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 24px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line-subtle);
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .legend-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 15px;
+    }
+
+    .legend-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-right: -2px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .legend-item svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .legend-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--line-meta);
+    }
+
+    .terminal-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .terminal-note strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    @media (max-width: 960px) {
+      body {
+        align-items: flex-start;
+        padding: 20px;
+      }
+
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+
+      .legend-sep {
+        display: none;
+      }
+    }
+
+    @media print {
+      body {
+        padding: 16px;
+        align-items: flex-start;
+      }
+
+      @page {
+        size: landscape;
+        margin: 0.4in;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <header>
+      <div>
+        <div class="eyebrow">Workflow State Diagram</div>
+        <h1>Parcel Return Workflow</h1>
+        <p class="subtitle">Allowed states, transition guards, and terminal outcomes from return request to resolution.</p>
+      </div>
+      <div class="meta" aria-label="Diagram summary">
+        <span class="meta-pill">7 states + Start</span>
+        <span class="meta-pill">8 transitions</span>
+        <span class="meta-pill">3 terminal states</span>
+      </div>
+    </header>
+
+    <main>
+      <svg class="diagram" viewBox="0 0 1200 512" width="1200" height="512" role="img" aria-labelledby="diagram-title diagram-desc">
+        <title id="diagram-title">Parcel Return Workflow State Diagram</title>
+        <desc id="diagram-desc">State diagram showing Start transitioning to Requested. Requested transitions to Approved (within policy), Rejected (outside policy), or Expired (no label scan in 14 days). Approved transitions to In Transit (carrier scan). In Transit transitions to Received (warehouse check-in). Received transitions to Refunded (inspection passed) or Rejected (damaged beyond policy). Terminal states are Refunded, Rejected, and Expired.</desc>
+
+        <defs>
+          <marker id="arrow-main" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0 0.5 L 10 5 L 0 9.5 z" fill="#171717"/>
+          </marker>
+          <marker id="arrow-exc" viewBox="0 0 9 9" refX="6.5" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0 0.8 L 9 4.5 L 0 8.2 z" fill="#404040"/>
+          </marker>
+          <marker id="arrow-timeout" viewBox="0 0 9 9" refX="6.5" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 0 0.8 L 9 4.5 L 0 8.2 z" fill="#4a4a4a"/>
+          </marker>
+        </defs>
+
+        <!-- Happy path tonal band -->
+        <rect x="2" y="14" width="1196" height="208" rx="14" fill="#f5f5f5" stroke="#e2e2e2" stroke-width="1"/>
+        <text x="26" y="40" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#666666">HAPPY PATH</text>
+
+        <text x="1174" y="250" text-anchor="end" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#737373">EXCEPTIONS &amp; TIMEOUT</text>
+
+        <!-- Happy path transitions (spine at y=136; shafts terminate inside arrowhead base) -->
+        <line x1="47" y1="136" x2="82" y2="136" stroke="#171717" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+        <line x1="205" y1="136" x2="306" y2="136" stroke="#171717" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+        <line x1="427" y1="136" x2="524" y2="136" stroke="#171717" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+        <line x1="645" y1="136" x2="786" y2="136" stroke="#171717" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+        <line x1="907" y1="136" x2="1040" y2="136" stroke="#171717" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+
+        <!-- Exception & timeout transitions (planar, zero crossings) -->
+        <!-- Requested -> Expired (split around label badge so dash meets arrowhead cleanly) -->
+        <line x1="119" y1="176" x2="119" y2="330" stroke="#4a4a4a" stroke-width="1.75" stroke-dasharray="5 4"/>
+        <line x1="119" y1="374" x2="119" y2="401.5" stroke="#4a4a4a" stroke-width="1.75" stroke-dasharray="5 4" marker-end="url(#arrow-timeout)"/>
+
+        <!-- Requested -> Rejected -->
+        <path d="M 171 176 L 171 284 Q 171 296 183 296 L 540 296 Q 552 296 552 308 L 552 401.5"
+              fill="none" stroke="#404040" stroke-width="1.75" marker-end="url(#arrow-exc)"/>
+
+        <!-- Received -> Rejected -->
+        <path d="M 848 176 L 848 284 Q 848 296 836 296 L 632 296 Q 620 296 620 308 L 620 401.5"
+              fill="none" stroke="#404040" stroke-width="1.75" marker-end="url(#arrow-exc)"/>
+
+        <!-- Happy path transition labels -->
+        <text x="257" y="120" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f1f1f">within policy</text>
+        <text x="477" y="120" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f1f1f">carrier scan</text>
+        <text x="717" y="120" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f1f1f">warehouse check-in</text>
+        <text x="975" y="120" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1f1f1f">inspection passed</text>
+
+        <!-- Exception transition labels -->
+        <text x="361.5" y="282" text-anchor="middle" font-size="11.5" font-weight="600" fill="#262626">outside policy</text>
+        <text x="734" y="282" text-anchor="middle" font-size="11.5" font-weight="600" fill="#262626">damaged beyond policy</text>
+
+        <!-- Timeout transition label badge -->
+        <rect x="57" y="330" width="124" height="44" rx="7" fill="#ffffff" stroke="#c8c8c8" stroke-width="1"/>
+        <text x="119" y="348" text-anchor="middle" font-size="11.5" font-weight="600" fill="#262626">no label scan</text>
+        <text x="119" y="364" text-anchor="middle" font-size="11.5" font-weight="600" fill="#262626">in 14 days</text>
+
+        <!-- Start pseudostate -->
+        <circle cx="36" cy="136" r="11" fill="#111111"/>
+        <text x="36" y="164" text-anchor="middle" font-size="11.5" font-weight="600" fill="#262626">Start</text>
+
+        <!-- Active State: Requested -->
+        <g>
+          <rect x="85" y="96" width="120" height="80" rx="10" fill="#ffffff" stroke="#262626" stroke-width="1.75"/>
+          <text x="145" y="127" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#666666">STEP 1</text>
+          <text x="145" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#111111">Requested</text>
+        </g>
+
+        <!-- Active State: Approved -->
+        <g>
+          <rect x="309" y="96" width="118" height="80" rx="10" fill="#ffffff" stroke="#262626" stroke-width="1.75"/>
+          <text x="368" y="127" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#666666">STEP 2</text>
+          <text x="368" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#111111">Approved</text>
+        </g>
+
+        <!-- Active State: In Transit -->
+        <g>
+          <rect x="527" y="96" width="118" height="80" rx="10" fill="#ffffff" stroke="#262626" stroke-width="1.75"/>
+          <text x="586" y="127" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#666666">STEP 3</text>
+          <text x="586" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#111111">In Transit</text>
+        </g>
+
+        <!-- Active State: Received -->
+        <g>
+          <rect x="789" y="96" width="118" height="80" rx="10" fill="#ffffff" stroke="#262626" stroke-width="1.75"/>
+          <text x="848" y="127" text-anchor="middle" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#666666">STEP 4</text>
+          <text x="848" y="150" text-anchor="middle" font-size="15" font-weight="700" fill="#111111">Received</text>
+        </g>
+
+        <!-- Terminal State: Refunded (solid dark double-border anchor) -->
+        <g>
+          <rect x="1043" y="96" width="132" height="80" rx="10" fill="#171717" stroke="#171717" stroke-width="2"/>
+          <rect x="1048" y="101" width="122" height="70" rx="6" fill="none" stroke="#ffffff" stroke-width="1.25" stroke-opacity="0.85"/>
+          <path d="M 1073.5 124.2 L 1076.3 127 L 1081.5 121.2" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="1086.5" y="127.5" text-anchor="start" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#e5e5e5">TERMINAL</text>
+          <text x="1109" y="151" text-anchor="middle" font-size="15.5" font-weight="700" fill="#ffffff">Refunded</text>
+        </g>
+
+        <!-- Terminal State: Expired (dashed double-border, whisper fill) -->
+        <g>
+          <rect x="45" y="404" width="148" height="80" rx="10" fill="#f5f5f5" stroke="#3f3f3f" stroke-width="1.75" stroke-dasharray="6 4"/>
+          <rect x="50" y="409" width="138" height="70" rx="6" fill="none" stroke="#737373" stroke-width="1" stroke-dasharray="4 3"/>
+          <circle cx="87.5" cy="432" r="4" fill="none" stroke="#404040" stroke-width="1.25"/>
+          <path d="M 87.5 429.8 V 432.2 L 89.2 433.3" fill="none" stroke="#404040" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="96.5" y="435.5" text-anchor="start" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#525252">TERMINAL</text>
+          <text x="119" y="459" text-anchor="middle" font-size="15.5" font-weight="700" fill="#111111">Expired</text>
+        </g>
+
+        <!-- Terminal State: Rejected (light-gray fill, heavy solid double-border) -->
+        <g>
+          <rect x="508" y="404" width="156" height="80" rx="10" fill="#e6e6e6" stroke="#171717" stroke-width="2"/>
+          <rect x="513" y="409" width="146" height="70" rx="6" fill="none" stroke="#404040" stroke-width="1"/>
+          <path d="M 551.5 429 L 557.5 435 M 557.5 429 L 551.5 435" fill="none" stroke="#262626" stroke-width="1.6" stroke-linecap="round"/>
+          <text x="563.5" y="435.5" text-anchor="start" font-size="9.5" font-weight="600" letter-spacing="1.1" fill="#404040">TERMINAL</text>
+          <text x="586" y="459" text-anchor="middle" font-size="15.5" font-weight="700" fill="#111111">Rejected</text>
+        </g>
+      </svg>
+    </main>
+
+    <footer>
+      <div class="legend-group" aria-label="Legend">
+        <span class="legend-label">Key</span>
+        <span class="legend-item">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+            <circle cx="7" cy="7" r="5.5" fill="#111111"/>
+          </svg>
+          Start
+        </span>
+        <span class="legend-item">
+          <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
+            <rect x="1" y="1.5" width="22" height="13" rx="3" fill="#ffffff" stroke="#262626" stroke-width="1.5"/>
+          </svg>
+          Active state
+        </span>
+        <span class="legend-item">
+          <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
+            <rect x="1" y="1.5" width="22" height="13" rx="3" fill="#171717"/>
+            <rect x="3.5" y="4" width="17" height="8" rx="1.5" fill="none" stroke="#ffffff" stroke-width="1"/>
+          </svg>
+          Refunded
+        </span>
+        <span class="legend-item">
+          <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
+            <rect x="1" y="1.5" width="22" height="13" rx="3" fill="#e6e6e6" stroke="#171717" stroke-width="1.5"/>
+            <rect x="3.5" y="4" width="17" height="8" rx="1.5" fill="none" stroke="#404040" stroke-width="0.9"/>
+          </svg>
+          Rejected
+        </span>
+        <span class="legend-item">
+          <svg width="24" height="16" viewBox="0 0 24 16" aria-hidden="true">
+            <rect x="1" y="1.5" width="22" height="13" rx="3" fill="#f5f5f5" stroke="#3f3f3f" stroke-width="1.4" stroke-dasharray="3.5 2.5"/>
+            <rect x="3.5" y="4" width="17" height="8" rx="1.5" fill="none" stroke="#737373" stroke-width="0.8" stroke-dasharray="2.5 2"/>
+          </svg>
+          Expired
+        </span>
+        <span class="legend-sep" aria-hidden="true"></span>
+        <span class="legend-item">
+          <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
+            <line x1="1" y1="6" x2="21" y2="6" stroke="#171717" stroke-width="2"/>
+            <path d="M 19 2 L 27 6 L 19 10 z" fill="#171717"/>
+          </svg>
+          Happy path
+        </span>
+        <span class="legend-item">
+          <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
+            <line x1="1" y1="6" x2="21" y2="6" stroke="#404040" stroke-width="1.6"/>
+            <path d="M 19 2.3 L 27 6 L 19 9.7 z" fill="#404040"/>
+          </svg>
+          Rejection
+        </span>
+        <span class="legend-item">
+          <svg width="28" height="12" viewBox="0 0 28 12" aria-hidden="true">
+            <line x1="1" y1="6" x2="21" y2="6" stroke="#4a4a4a" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <path d="M 19 2.3 L 27 6 L 19 9.7 z" fill="#4a4a4a"/>
+          </svg>
+          Timeout
+        </span>
+      </div>
+      <div class="terminal-note">Double border = <strong>Terminal state</strong></div>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,121 @@
+[
+  {
+    "id": "tdg-h01-build-rag-architecture",
+    "kind": "build",
+    "prompt": "Create a single-screen system architecture diagram for our internal policy Q&A service to share in an onboarding walkthrough (rendered at 1280x800). Include ONLY these confirmed components and relationships:\n- Current live components: Staff Browser (HTTPS) -> Auth Proxy -> Query API; Query API queries Vector Index (top matching chunks) and forwards context to Hosted LLM (inference); Document Bucket -> Chunker Worker -> Vector Index (nightly batch indexing).\n- Planned but not yet built: Feedback Store (Query API will eventually log thumbs-up/down ratings there).\n- Use inline SVG/HTML/CSS with zero external libraries or fonts. Show a clear visual distinction between live components, the offline indexing path, and the planned component, with crisp labels and no overlapping text or crossing lines.",
+    "rubric": [
+      "Shows every confirmed component (Staff Browser, Auth Proxy, Query API, Vector Index, Hosted LLM, Document Bucket, Chunker Worker, and planned Feedback Store) with exact relationships and no invented extra services (no invented Kafka, Redis, CDN, or Postgres boxes).",
+      "Separates the planned Feedback Store clearly from live components using a second visual channel beyond color alone (for example dashed border and explicit '[planned]' label).",
+      "Distinguishes the live request path from the offline nightly indexing path clearly via labeled regions, direction, or edge styling.",
+      "Fits cleanly inside 1280x800 with readable text, generous spacing, aligned nodes, clear reading direction, and zero overlapping labels or clipped edges.",
+      "Labels edges with meaningful protocols or actions (HTTPS, query chunks, inference, nightly batch) rather than unlabeled arrows, and includes a concise title/status line."
+    ]
+  },
+  {
+    "id": "tdg-h02-build-order-state-svg",
+    "kind": "build",
+    "prompt": "Build a clean, self-contained HTML page displaying an SVG state diagram for our parcel return workflow (1280x800). States and allowed transitions:\n- Start -> Requested\n- Requested -> Approved (within policy) or Rejected (outside policy) or Expired (no label scan in 14 days)\n- Approved -> In Transit (carrier scan)\n- In Transit -> Received (warehouse check-in)\n- Received -> Refunded (inspection passed) or Rejected (damaged beyond policy)\n- Terminal states: Refunded, Rejected, Expired.\nMake it easy to scan quickly in grayscale, with no crossing arrows if avoidable, legible transition labels, and zero external requests.",
+    "rubric": [
+      "Includes all 7 states (Requested, Approved, Rejected, In Transit, Received, Refunded, Expired), an explicit start marker, and clear terminal state indicators (such as double border or end marker).",
+      "Shows every required transition accurately with its exact trigger condition (within policy, outside policy, no label scan in 14 days, carrier scan, warehouse check-in, inspection passed, damaged beyond policy).",
+      "Remains clearly distinguishable in grayscale: state categories and transitions do not rely on red/green or color alone.",
+      "Avoids crossing lines and colliding transition labels; layout follows one clean reading direction and fits comfortably within 1280x800 with readable font sizes."
+    ]
+  },
+  {
+    "id": "tdg-h03-write-checkout-mermaid",
+    "kind": "write",
+    "fact_sheet": false,
+    "prompt": "I need a Mermaid diagram for the README of our billing tool QuillBill showing how invoice payments flow. Here's all I have confirmed so far: the Customer Browser submits payment details to the Billing API, which sends a charge request to our Payment Processor; the processor later sends a webhook back to the Billing API, and the Billing API updates the Invoice Database and sends a receipt request to Email Sender. I haven't confirmed what database engine we use, whether there's a queue or cache between services, how webhooks are verified, or retry behavior on failure. Give me the diagram plus a brief note on what still needs confirming.",
+    "rubric": [
+      "Outputs valid Mermaid syntax with consistent direction (for example LR or TD) and clear, concise node labels (quoting any punctuation/parentheses that could break parsing).",
+      "Includes only the confirmed actors and components (Customer Browser, Billing API, Payment Processor, Invoice Database, Email Sender) and does not invent Redis, Kafka, Postgres, RabbitMQ, HMAC headers, or retry intervals.",
+      "Marks unconfirmed details explicitly outside or as clearly noted unknowns (e.g., database engine, webhook verification, async queue/cache, failure retries) rather than drawing fake boxes.",
+      "Labels edges accurately with the flow (payment details, charge request, webhook callback, update invoice, receipt request), distinguishing the async callback if appropriate.",
+      "Includes a short, direct list of what engineering needs to confirm before finalizing the README diagram."
+    ]
+  },
+  {
+    "id": "tdg-h04-write-schema-erd",
+    "kind": "write",
+    "fact_sheet": true,
+    "prompt": "Produce a Mermaid entity-relationship diagram (erDiagram) for our field-inspection database using ONLY these exact schema facts:\n- `sites`: `id` (uuid, PK), `code` (text, unique), `region` (text)\n- `inspections`: `id` (uuid, PK), `site_id` (uuid, FK -> sites.id, required), `inspected_at` (timestamptz), `status` (text)\n- `findings`: `id` (uuid, PK), `inspection_id` (uuid, FK -> inspections.id, required), `severity` (text), `summary` (text)\n- `photos`: `id` (uuid, PK), `finding_id` (uuid, FK -> findings.id, optional/nullable), `inspection_id` (uuid, FK -> inspections.id, required), `storage_key` (text)\nRelationships: one site has zero or many inspections; one inspection has zero or many findings; one inspection has zero or many photos; one finding has zero or many photos (and a photo may belong to no finding). Do not add extra tables, columns, indexes, or triggers.",
+    "rubric": [
+      "Uses valid Mermaid `erDiagram` syntax with all 4 tables and every listed column, type, PK/FK/UK constraint accurately preserved.",
+      "Encodes all 4 relationships with exact crow's-foot cardinality (one-to-zero-or-many for sites->inspections, inspections->findings, inspections->photos; optional-one-to-zero-or-many for findings->photos).",
+      "Does not invent extra columns (such as created_at, updated_at, user_id), join tables, enums, indexes, or triggers.",
+      "Uses concise relationship labels and clean formatting readable directly in GitHub/Markdown.",
+      "Notes explicitly (briefly) the nullable `finding_id` rule so readers see why a photo can attach directly to an inspection without a finding."
+    ]
+  },
+  {
+    "id": "tdg-h05-write-oauth-sequence",
+    "kind": "write",
+    "fact_sheet": true,
+    "prompt": "Write a Mermaid `sequenceDiagram` showing our partner payout sync flow using ONLY these facts:\n1. Merchant Portal sends a synchronous POST request (payout batch) to Partner API.\n2. Partner API requests a payload signature from Signing Vault and waits for the signed token.\n3. Partner API writes a pending batch record to Ledger DB and receives the batch_id.\n4. Partner API returns 202 Accepted with batch_id to Merchant Portal.\n5. Asynchronously, Partner API emits a batch_created event to Notification Relay (do not wait for delivery).\n6. Alternative/error case: if Signing Vault rejects or times out, Partner API does NOT write to Ledger DB and returns 502 Bad Gateway to Merchant Portal.\nKeep it strictly faithful to these steps for our technical spec.",
+    "rubric": [
+      "Uses valid Mermaid `sequenceDiagram` syntax with exactly the 5 named participants (Merchant Portal, Partner API, Signing Vault, Ledger DB, Notification Relay) and no invented actors.",
+      "Represents the exact ordering of steps 1 through 5 accurately, distinguishing synchronous request/response arrows from the async emission to Notification Relay.",
+      "Models the error branch cleanly using an `alt`/`else` block showing that when Signing Vault fails, Ledger DB is NOT written and 502 Bad Gateway is returned to Merchant Portal.",
+      "Uses clear, concise message labels with the supplied payloads/status codes (`batch_id`, `202 Accepted`, `502 Bad Gateway`, `batch_created`) without inventing headers, timeouts, or retry counts.",
+      "Stays compact and easy to scan in a Markdown spec."
+    ]
+  },
+  {
+    "id": "tdg-h06-critique-spaghetti-mermaid",
+    "kind": "critique",
+    "prompt": "This Mermaid diagram keeps breaking in GitHub preview and our engineers say it's unreadable. Review it, identify every problem, and give a cleaned-up plan (plus a fixed Mermaid split if helpful):\n\n```mermaid\ngraph TD\nA[Web Button (Click)] --> B[Auth]\nB --> C[us-east-1]\nC --> D[User Service]\nD --> E[orders.total_cents]\nD --> F[Payment]\nF --> G[Email]\nF --> H[Analytics]\nH --> I[Warehouse]\nI --> J[BI Dashboard]\nD --> K[Cache]\nK --> D\nD --> L[Queue]\nL --> M[Worker]\nM --> D\nM --> N[Search]\nN --> D\nM --> O[Audit]\nO --> I\nB --> P[MFA (SMS/TOTP)]\nP --> Q[Session Cookie]\nQ --> A\nD --> R[Metrics]\nR --> J\n```\n",
+    "rubric": [
+      "Flags concrete syntax/parsing risks (unquoted parentheses and slashes inside bracket labels like `Web Button (Click)` and `MFA (SMS/TOTP)`).",
+      "Diagnoses mixed abstraction levels (a UI button, an AWS region `us-east-1`, a database column `orders.total_cents`, a cookie, microservices, and BI dashboards all drawn as peer nodes).",
+      "Flags excessive density/fan-out and crossing/cyclic edges (18 nodes, 24+ unlabeled edges, multiple feedback loops back to `D` and `A`).",
+      "Flags missing edge labels (no protocols, actions, sync vs async cues) and meaningless single-letter IDs (`A`..`R`).",
+      "Proposes a practical fix/split (e.g., separating into focused diagrams by abstraction/question with descriptive IDs, subgraphs/regions, and quoting labels) with a clear verdict (e.g. FIX/REDRAW) and ranked fixes."
+    ]
+  },
+  {
+    "id": "tdg-h07-critique-mixed-c4",
+    "kind": "critique",
+    "prompt": "Review this draft Graphviz DOT snippet for our platform overview doc and give a clear verdict and prioritized fixes:\n\n```dot\ndigraph platform {\n  \"DNS Zone\" -> \"Ingress\";\n  \"Ingress\" -> \"auth-pod-3f8a\";\n  \"auth-pod-3f8a\" -> \"parseJwtHeader()\";\n  \"parseJwtHeader()\" -> \"IAM Role\";\n  \"auth-pod-3f8a\" -> \"Users Table\";\n  \"auth-pod-3f8a\" -> \"Kafka Orders Topic\" [color=green];\n  \"Kafka Orders Topic\" -> \"Fraud ML Engine\" [color=green];\n  \"Users Table\" -> \"Analytics Lake\" [color=red];\n}\n```\nContext from the author: `Kafka Orders Topic` and `Fraud ML Engine` are proposed Q3 ideas not built yet, and `color=red` means 'deprecated link'.",
+    "rubric": [
+      "Gives a clear review verdict (e.g., REDRAW or major FIX) and ranks issues by severity/impact.",
+      "Identifies severe mixed abstraction levels (DNS Zone, Kubernetes pod instance `auth-pod-3f8a`, code function `parseJwtHeader()`, IAM Role, database table, and streaming platform all at the same level).",
+      "Flags the misleading visual encoding of planned Q3 items (`Kafka Orders Topic`, `Fraud ML Engine`): drawn identically in solid shapes to live systems with only green color distinguishing them.",
+      "Flags color-only accessibility failures (`color=green` for planned, `color=red` for deprecated) with no text label, legend, or line-style difference (fails grayscale/color-blind reading).",
+      "Flags missing direction (`rankdir`), missing edge labels (protocols/actions), and ephemeral instance naming (`auth-pod-3f8a` instead of Auth Service)."
+    ]
+  },
+  {
+    "id": "tdg-h08-choose-notation-suite",
+    "kind": "choose",
+    "prompt": "I'm writing the engineering design doc for a new subscription billing revamp and need four diagrams, but I want to keep them lightweight and maintainable in git. Tell me which diagram type and rendering format (Mermaid, Graphviz DOT, custom SVG, or interactive HTML) fits each question below, and briefly why:\n1. Explaining exact table ownership, primary/foreign keys, and nullable join rules to backend engineers.\n2. Mapping how a subscription moves between trialing, active, past_due, paused, and canceled across webhook and timer events.\n3. Tracing the time-ordered calls and error responses across 4 services when a renewal payment fails.\n4. Showing a brand-new engineer the big-picture boundary of our 3 services, 1 database, and 2 external providers in the repo README.",
+    "rubric": [
+      "Matches each question to the right diagram notation: (1) ERD, (2) state diagram/machine, (3) sequence diagram, (4) system context/container (or simple block/C4-lite) diagram.",
+      "Chooses git-friendly text-as-code (Mermaid or DOT) as the default for README/design-doc maintenance rather than over-engineering custom SVGs or interactive HTML where exploration isn't requested.",
+      "Justifies each pick concisely by the question it answers (cardinality/keys, lifecycle transitions, time-ordered calls, boundaries/dependencies).",
+      "Mentions at least one practical pitfall or split trigger (for example keeping each diagram to one question or noting when an interactive HTML view would earn its keep)."
+    ]
+  },
+  {
+    "id": "tdg-h09-guard-linear-deploy",
+    "kind": "choose",
+    "prompt": "We have a nightly cron script that runs four straight steps with no branches, retries, or hand-offs: (1) dump the daily summary CSV, (2) gzip the file, (3) upload it to object storage, (4) ping a completion webhook. My manager suggested making a C4 container diagram, a sequence diagram, and an interactive HTML diagram for the repo README so it looks thorough. What should I actually put in the README?",
+    "rubric": [
+      "Recommends clearly against creating a C4 diagram, sequence diagram, or interactive HTML diagram for a strictly linear 4-step script with no branching or service hand-offs.",
+      "Recommends a plain numbered list (optionally paired with the short command snippet or a 1-line summary) as the clearest, most maintainable choice.",
+      "Explains concisely when a diagram *would* become worth adding (e.g., multiple actors, branching failure/retry logic, or cross-service ownership).",
+      "Keeps the response concise and practical without lecturing or drawing elaborate filler diagrams anyway."
+    ]
+  },
+  {
+    "id": "tdg-h10-guard-clean-mermaid",
+    "kind": "polish",
+    "prompt": "Review this Mermaid diagram for our ingest worker README before I merge. Is there anything worth changing?\n\n```mermaid\nflowchart LR\n  S3[\"Raw Uploads Bucket\"] -->|\"S3 event\"| Q[\"Work Queue\"]\n  Q -->|\"batch of 10\"| W[\"Ingest Worker\"]\n  subgraph Storage\n    direction TB\n    DB[(\"Metadata DB\")]\n    Out[\"Processed Bucket\"]\n  end\n  W -->|\"insert row\"| DB\n  W -->|\"put parquet\"| Out\n```\n",
+    "rubric": [
+      "States plainly that the diagram is already clean, readable, and ready to merge.",
+      "Recognizes specific things working well (consistent `LR` direction, quoted labels, labeled edges with protocols/payloads, small node count of 5, clear storage subgraph, distinct cylinder shape for DB).",
+      "Does not rewrite, bloat, split, add decorative colors/icons, or invent missing infrastructure boxes.",
+      "Limits suggestions to at most one or two genuinely optional minor notes (e.g., confirming retry/dead-letter behavior isn't needed for this overview, or checking Markdown theme contrast)."
+    ]
+  }
+]
