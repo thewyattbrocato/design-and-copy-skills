@@ -83,22 +83,23 @@ def agy_model_name(model):
 def same_model_judge(judge, generator):
     """True when the judge spec would be the generator's own model (or the same family).
 
-    Compared case-insensitively after stripping the provider prefix (`claude:` or `agy:`); for `claude:` an
-    empty judge model means `opus`; for `agy:` trailing effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`,
-    `-max`) are stripped so two effort tiers of one model count as the same model. Either name containing the
-    other counts, so the alias `sonnet` and the id `claude-sonnet-5-5` are the same model."""
-    kind, _, jm = (judge or "").partition(":")
-    kind = kind.lower()
-    if kind not in ("claude", "agy"):
+    Compared case-insensitively after stripping any provider prefix (`claude:`, `agy:`, or `grok:`) and
+    trailing effort suffixes (`-low`, `-medium`, `-high`, `-xhigh`, `-max`) on both sides; an empty
+    `claude:` model means `opus`. Cross-provider specs naming the same underlying model count as the same
+    model, and either name containing the other counts, so `sonnet` matches `claude-sonnet-5-5` and
+    `claude:opus` matches `agy:opus-5.6-high`."""
+    kind, sep, jm = (judge or "").strip().partition(":")
+    kind = kind.strip().lower()
+    if not sep or kind not in ("claude", "agy", "grok"):
         return False
-    g = (generator or "").strip().lower()
-    if ":" in g:
-        g_kind, _, g = g.partition(":")
-        if g_kind != kind:
-            return False
-    j = (jm or ("opus" if kind == "claude" else "")).strip().lower()
-    if kind == "agy":
-        j, g = EFFORT_SUFFIX.sub("", j), EFFORT_SUFFIX.sub("", g)
+    j = (jm.strip() or ("opus" if kind == "claude" else "")).lower()
+    g_raw = (generator or "").strip().lower()
+    if ":" in g_raw:
+        g_kind, _, g_name = g_raw.partition(":")
+        g = g_name.strip() or ("opus" if g_kind.strip() == "claude" else "")
+    else:
+        g = g_raw
+    j, g = EFFORT_SUFFIX.sub("", j), EFFORT_SUFFIX.sub("", g)
     return bool(j) and bool(g) and (j == g or j in g or g in j)
 
 

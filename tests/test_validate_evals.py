@@ -206,6 +206,17 @@ class HeldoutSuiteTest(unittest.TestCase):
         code, out = run_main(mod, self.t.root)
         self.assertEqual(code, 1)
         self.assertIn("is the same model as the generator", out)
+        self.t.write("evals/demo/heldout/results.json", self.heldout_results(
+            judge="claude:opus", model="agy:opus-5.6-high", model_id="opus-5.6-high"))
+        code, out = run_main(mod, self.t.root)
+        self.assertEqual(code, 1)
+        self.assertIn("is the same model as the generator", out)
+        data = json.loads(self.heldout_results(judge="claude:opus", model="agy:opus-5.6-high"))
+        del data["summary"]["model_id"]
+        self.t.write("evals/demo/heldout/results.json", json.dumps(data))
+        code, out = run_main(mod, self.t.root)
+        self.assertEqual(code, 1)
+        self.assertIn("is the same model as the generator", out)
         self.t.write("evals/demo/heldout/results.json", self.heldout_results())
         self.t.write("evals/demo/results.json", json.dumps(
             results(judge="claude:sonnet", model_id="claude-sonnet-5-5", same_model_judge=True)))

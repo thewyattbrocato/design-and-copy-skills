@@ -232,6 +232,19 @@ class RunEvalTest(EnvCase):
         self.assertEqual(self.calls(), [])
         self.assertFalse((self.t.root / "evals/demo/results.json").exists())
 
+    def test_cross_provider_same_model_judge_is_refused_before_any_work(self):
+        self.write_tasks(make_tasks())
+        for model, judge in (("agy:opus-5.6-high", "claude:opus"), ("opus", "agy:opus-5.6-high")):
+            import contextlib
+            import io
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code, _ = self.run_main("--model", model, "--judge", judge)
+            self.assertEqual(code, 2, (model, judge))
+            self.assertIn("same model as the generator", err.getvalue())
+        self.assertEqual(self.calls(), [])
+        self.assertFalse((self.t.root / "evals/demo/results.json").exists())
+
     def test_same_model_judge_can_be_allowed_and_is_recorded(self):
         self.write_tasks(make_tasks())
         code, out = self.run_main("--judge", "claude:sonnet", "--allow-same-model-judge")
@@ -499,7 +512,14 @@ class JudgeSeparationTest(unittest.TestCase):
         self.assertTrue(same("agy:gemini-4-neon-high", "agy:gemini-4-neon-medium"))
         self.assertFalse(same("agy:gpt-6.3-astra-medium", "agy:gemini-flash-next"))
         self.assertFalse(same("agy:gpt-6.3-astra-medium", "gemini-flash-next"))
-        self.assertFalse(same("claude:opus", "agy:opus-5.6-high"))
+        self.assertTrue(same("claude:opus", "agy:opus-5.6-high"))
+        self.assertTrue(same("agy:opus-5.6-high", "claude:opus"))
+        self.assertTrue(same("claude:opus", "opus-5.6-high"))
+        self.assertTrue(same("agy:opus-5.6-high", "opus"))
+        self.assertTrue(same("claude:opus-5.6-low", "agy:opus-5.6-high"))
+        self.assertTrue(same("claude:opus-5.6-max", "opus-5.6-xhigh"))
+        self.assertTrue(same("grok:grok-4.7", "agy:grok-4.7-high"))
+        self.assertFalse(same("claude:opus", "agy:gemini-flash-next"))
         self.assertEqual(ek.default_judge("agy:gemini-flash-next"), "agy:gpt-6.3-astra-medium")
         self.assertEqual(ek.default_judge("agy:gpt-6.3-astra-medium"), "agy:auto")
 

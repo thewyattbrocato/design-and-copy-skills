@@ -241,6 +241,12 @@ class ResultsTableTest(unittest.TestCase):
         omega = next(r for r in blocks["heldout"] if r.startswith("| omega"))
         self.assertIn("`agy:gpt-6.3-astra-medium`, a different model from the generator `agy:gemini-flash-next` (Antigravity-tested)",
                       omega)
+        self.assertEqual(
+            mod.judge_text({"judge": "claude:opus", "model": "agy:opus-5.6-high", "model_id": "opus-5.6-high"}),
+            "`claude:opus`, same model as the generator (Antigravity-tested)")
+        self.assertEqual(
+            mod.judge_text({"judge": "claude:opus", "model": "agy:opus-5.6-high"}),
+            "`claude:opus`, same model as the generator (Antigravity-tested)")
 
     def test_missing_markers_is_an_error(self):
         self.t.write("README.md", "# No markers\n")
