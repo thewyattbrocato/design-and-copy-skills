@@ -1,0 +1,1 @@
+Move the light off-axis (around 60°–90° to the side), outside the front label's direct reflection zone. Shoot through a tall, even diffusion panel to turn that harsh rectangle into a smooth vertical gradient along the bottle's curved side. Place a black card opposite as negative fill to keep the amber dark and crisp.

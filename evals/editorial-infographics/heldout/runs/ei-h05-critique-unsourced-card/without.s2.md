@@ -1,0 +1,34 @@
+**No — do not post this as drafted.** Only item **(4)** is ready to use as-is (pending a quick recency check). Items **(1)–(3)** are unverified, misframed, or missing primary citations, and item **(5)** isn't a real source attribution. Pairing them under **"Why Distributed Teams Outperform in 2026"** also implies all three are current 2026 proof of superior team performance, which the draft doesn't support.
+
+---
+
+### Exact Changes Needed, Block by Block
+
+| Block | Verdict | What's Wrong | What Needs to Change |
+| :--- | :--- | :--- | :--- |
+| **Title:** `'Why Distributed Teams Outperform in 2026'` | **Reframe** | Claims a current (2026), causal performance win ("outperform"). None of the items show verified 2026 distributed-team output data: (1) is worker sentiment, (3) is modeled cost savings, and (4) is headcount/geography. | Either replace (1)–(3) with current primary studies that actually measure distributed-team performance, or change the headline to match what's true (e.g., `"How Our Distributed Team Works in 2026"` or `"Remote & Hybrid Work: Our Team and the Research"`). |
+| **(1)** `'78% of remote workers report feeling happier every day.'` | **Verify & rewrite, or cut** | No study, year, sample, or link attached. `"Feeling happier every day"` is also an unusually strict frequency claim. Publicly, **78%** frequently gets misquoted across *different* metrics — e.g., Cisco's *Global Hybrid Work Study* reported 78% saying hybrid/remote work improved aspects of *overall well-being* (not daily happiness), and other remote-work survey coverage (e.g., Owl Labs / IWG) has cited 78% for *less stress*. | Pull the coordinator's exact primary source, confirm year, sample, and exact survey question, and rewrite to match the real metric and population (e.g., *hybrid and remote*, *well-being* vs. *stress* vs. *happiness*). Drop `"every day"` unless the survey literally asked that. If no primary source turns up, cut it. |
+| **(2)** `'Distributed teams ship 3x faster than office teams.'` | **Cut** | Highest-risk claim on the graphic: an objective, universal superiority multiplier (`3x faster`) with no source, no definition of "ship," and no baseline. Widely cited remote-work research does **not** establish a universal 3x shipping advantage for distributed teams (in fact, one well-known "3x" communication finding — FIU's Ravi Gajendran study covered by *Inc.* — actually went the other direction, finding email took 3x *longer* than face-to-face to reach decisions). Claims like this invite instant LinkedIn pushback and violate basic substantiation standards for comparative marketing claims. | Delete it unless the coordinator produces a primary study that specifically measures shipping speed, names who/what/when was measured, and supports the 3x ratio. If keeping a real finding, narrow it to that exact study's scope (`"In [Study, Year], [group] shipped [metric] X faster than [baseline]"`). |
+| **(3)** `'Companies save $11,000 per employee each year.'` | **Qualify heavily, or cut** | The widely repeated **$11,000/employee/year** figure comes from **Global Workplace Analytics'** *Telework Savings Calculator* model — and it has three major caveats omitted here: (a) it models a typical **U.S.** employer with **half-time** remote workers (~2–3 days/week), *not* necessarily full-time distributed teams; (b) it is a **modeled net estimate** largely driven by assumed productivity gains plus real estate, absenteeism, and turnover (not guaranteed hard-dollar savings); and (c) it carries no model date or geography. | Verify the exact current wording and publication/update date directly on Global Workplace Analytics' primary page. If keeping it, state the scope explicitly (e.g., `"Global Workplace Analytics estimates typical U.S. employers save an average of $11,000/yr net per half-time remote employee (modeled from productivity, real estate, absenteeism, and turnover)."`). Cut it if you want the graphic strictly focused on fully distributed teams. |
+| **(4)** `'Our 28-person team works across 4 time zones.'` | **Keep (quick check)** | Verifiable primary internal fact from your own payroll log. Strongest, most credible line on the graphic. | Confirm headcount and time zones are accurate **as of the publish date** (accounting for recent hires/departures/relocations and any DST edge cases) and confirm leadership is comfortable publishing headcount. Optionally add `"as of [Month Year]."` |
+| **(5)** `'Sources: industry research & internal data.'` | **Replace** | Non-citation. Hides whether figures come from primary research, consultant models, or recycled blog infographics, and leaves readers unable to verify anything. | Name every remaining source specifically: **Organization/Author, Study/Report Title, Year** (and scope note, e.g., `"U.S. half-time telework model"`), plus `"Internal payroll records, [Month Year]"` for item (4). Put clickable links to the **primary sources** (not secondary listicles) in the LinkedIn post body or first comment. |
+
+---
+
+### What to Tell Your Marketing Coordinator
+
+Send back a simple rule before this goes to design final:
+
+1. **No recycled stats without the primary source link.** For every external number, attach the original study/report URL, publication year, exact wording of the metric, sample/geography, and whether it measures *fully remote*, *hybrid*, or *half-time telework*.
+2. **Every remaining stat gets a numbered footnote** matching the footer — no generic `"industry research"` line.
+3. **Never rewrite a narrower metric into a stronger headline** (e.g., `"improved well-being"` → `"happier every day"`, `"half-time U.S. estimate"` → `"companies save"`, `"X% less stress"` → `"3x faster"`).
+4. **If you need to publish immediately** without doing a research pass, strip items (1)–(3) and build the graphic around your verified internal fact plus concrete practices your 28-person team actually uses across 4 time zones — that's both fully defensible and more memorable on LinkedIn than recycled stats.
+
+### Minimal Safe Version (Publishable Today, Zero Unverified Claims)
+
+> **Title:** How We Run a Distributed Team in 2026
+> **Callout:** Our 28-person team works across 4 time zones. *(add `[Month Year]` once payroll snapshot is re-checked)*
+> **Supporting blocks:** 2–3 real, checkable facts from your own team (e.g., core overlap hours, async handoff norm, or average PR/delivery cycle time *only if pulled from your own tracker*).
+> **Footer:** Source: Internal payroll records, [Month Year] *(plus any internal system/date if you add a second fact)*.
+
+*(Note: I cannot verify your coordinator's original links or the exact publication/update dates of the external reports mentioned above without seeing the primary documents, so double-check those dates and wording directly on each source page before putting any of items 1–3 back on the graphic.)*

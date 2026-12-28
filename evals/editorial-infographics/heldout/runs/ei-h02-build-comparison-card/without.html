@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bramble &amp; Bean — Cold Brew vs. Flash-Chilled</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --canvas-light: #EFECE5;
+    --canvas-base: #E5DFD5;
+    --paper: #FAF7F2;
+    --paper-bottom: #F5F0E8;
+    --ink: #241B16;
+    --ink-soft: #5A4C43;
+    --ink-muted: #66584E;
+    --rule: #D8CFC2;
+    --rule-strong: #C6BAAB;
+
+    /* Cold Brew — roasted cacao & cold-water slate */
+    --cb-wash: #F2EBE2;
+    --cb-ink: #3E251A;
+    --cb-accent: #46616C;
+    --cb-chip-bg: #E6DBD0;
+    --cb-chip-border: #D4C4B4;
+
+    /* Flash-Chilled — amber pour & crisp ice teal */
+    --fc-wash: #EDF3F2;
+    --fc-ink: #8C4118;
+    --fc-accent: #2C6264;
+    --fc-pour: #A85221;
+    --fc-bar-bg: #D6E1E0;
+    --fc-chip-bg: #E0ECEB;
+    --fc-chip-border: #C4D6D5;
+
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    font-family: var(--sans);
+    color: var(--ink);
+    background: radial-gradient(ellipse 82% 72% at 50% 42%, var(--canvas-light) 0%, var(--canvas-base) 100%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* 4:5 Portrait Explainer Card — 576 × 720 at 1280×800 */
+  .card {
+    width: min(576px, calc(100vw - 32px), calc((100vh - 48px) * 0.8));
+    width: min(576px, calc(100vw - 32px), calc((100dvh - 48px) * 0.8));
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(180deg, #FDFBF7 0%, var(--paper) 46%, var(--paper-bottom) 100%);
+    border: 1px solid rgba(46, 35, 28, 0.14);
+    border-radius: 6px;
+    box-shadow:
+      0 1px 2px rgba(36, 27, 22, 0.06),
+      0 12px 26px -10px rgba(36, 27, 22, 0.14),
+      0 28px 60px -22px rgba(36, 27, 22, 0.14);
+    display: flex;
+    flex-direction: column;
+    padding: 22px 26px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Brand Header */
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-rule {
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink-soft);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 19px;
+    height: 16px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  /* Title Block */
+  .hero-header {
+    text-align: center;
+    margin-bottom: 13px;
+    flex-shrink: 0;
+  }
+
+  .title {
+    font-family: var(--serif);
+    font-size: 31px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    color: var(--ink);
+  }
+
+  .title .vs {
+    font-weight: 400;
+    font-style: italic;
+    font-size: 25px;
+    color: var(--ink-muted);
+    margin: 0 5px;
+    letter-spacing: 0;
+  }
+
+  .subtitle {
+    margin-top: 5px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    letter-spacing: 0.015em;
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  /* Side-by-Side Comparison Sheet */
+  .sheet {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 4px;
+    border: 1px solid var(--rule);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .sheet::before,
+  .sheet::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .sheet::before {
+    left: 0;
+    background: var(--cb-wash);
+  }
+
+  .sheet::after {
+    right: 0;
+    background: var(--fc-wash);
+    border-left: 1px solid var(--rule);
+  }
+
+  /* Illustrated Column Headers */
+  .col-headers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+  }
+
+  .col-head {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 9px 12px 15px;
+    position: relative;
+  }
+
+  .col-head::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+  }
+
+  .col-head.cb::before {
+    background: var(--cb-ink);
+  }
+
+  .col-head.fc::before {
+    background: var(--fc-pour);
+  }
+
+  .vessel {
+    width: 112px;
+    height: 74px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .col-title {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  .col-head.cb .col-title {
+    color: var(--cb-ink);
+  }
+
+  .col-head.fc .col-title {
+    color: var(--fc-ink);
+  }
+
+  .col-kicker {
+    margin-top: 3px;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .col-head.cb .col-kicker {
+    color: var(--cb-accent);
+  }
+
+  .col-head.fc .col-kicker {
+    color: var(--fc-accent);
+  }
+
+  /* 5 Aligned Comparison Rows */
+  .rows {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+  }
+
+  .row {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    position: relative;
+    border-top: 1px solid var(--rule);
+    padding: 14px 0 9px;
+  }
+
+  .row.r-time   { flex: 0.96; }
+  .row.r-ratio  { flex: 1.12; }
+  .row.r-served { flex: 0.88; }
+  .row.r-flavor { flex: 0.92; }
+  .row.r-shelf  { flex: 1.12; }
+
+  /* Centered Category Pill Riding on Hairline */
+  .row-label {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    background: var(--paper);
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    padding: 2px 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4.5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    line-height: 1.25;
+  }
+
+  .row-label svg {
+    width: 10px;
+    height: 10px;
+    stroke: var(--ink-muted);
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .cell {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 10px;
+    gap: 2px;
+  }
+
+  .metric {
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cell.cb .metric {
+    color: var(--cb-ink);
+  }
+
+  .cell.fc .metric {
+    color: var(--fc-ink);
+  }
+
+  .metric-sm {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+  }
+
+  .cell.cb .metric-sm {
+    color: var(--cb-ink);
+  }
+
+  .cell.fc .metric-sm {
+    color: var(--fc-ink);
+  }
+
+  .detail {
+    font-size: 11.5px;
+    line-height: 1.25;
+    color: var(--ink-soft);
+    font-weight: 400;
+  }
+
+  /* Exact 1:5 vs 1:16 Ratio Dot Diagrams */
+  .ratio-svg {
+    width: 180px;
+    height: 12px;
+    display: block;
+    margin: 2px 0 1px;
+  }
+
+  /* Flavor Profile Tasting Chips */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 1px;
+  }
+
+  .chip {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    padding: 3.5px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .cell.cb .chip {
+    background: var(--cb-chip-bg);
+    color: var(--cb-ink);
+    border: 1px solid var(--cb-chip-border);
+  }
+
+  .cell.fc .chip {
+    background: var(--fc-chip-bg);
+    color: var(--fc-accent);
+    border: 1px solid var(--fc-chip-border);
+  }
+
+  /* Shared 10-Day Shelf Life Scale */
+  .shelf-track {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin: 3px 0 1px;
+  }
+
+  .shelf-seg {
+    width: 14px;
+    height: 6.5px;
+    border-radius: 2px;
+  }
+
+  .cell.cb .shelf-seg.filled {
+    background: var(--cb-accent);
+  }
+
+  .cell.fc .shelf-seg.filled {
+    background: var(--fc-pour);
+  }
+
+  .cell.fc .shelf-seg.empty {
+    background: var(--fc-bar-bg);
+    box-shadow: inset 0 0 0 1px #C0CFCE;
+  }
+
+  /* Footer Note */
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .footer-rule {
+    width: 24px;
+    height: 1px;
+    background: var(--rule-strong);
+  }
+
+  .footer-text {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Graceful compact scaling on narrower or shorter screens */
+  @media (max-width: 520px), (max-height: 690px) {
+    .card {
+      padding: 15px 16px 12px;
+    }
+    .title {
+      font-size: 25px;
+    }
+    .title .vs {
+      font-size: 20px;
+    }
+    .vessel {
+      width: 92px;
+      height: 60px;
+    }
+    .col-head {
+      padding: 7px 8px 13px;
+    }
+    .col-title {
+      font-size: 17px;
+    }
+    .metric {
+      font-size: 18.5px;
+    }
+    .metric-sm {
+      font-size: 16px;
+    }
+    .detail {
+      font-size: 10.5px;
+    }
+    .ratio-svg {
+      width: 146px;
+      height: 10px;
+    }
+    .shelf-seg {
+      width: 11px;
+      height: 5.5px;
+    }
+    .chip {
+      font-size: 9.5px;
+      padding: 3px 6px;
+    }
+  }
+</style>
+</head>
+<body>
+  <article class="card" aria-label="Bramble &amp; Bean comparison of cold brew and flash-chilled iced coffee">
+
+    <!-- Brand Header -->
+    <header class="brand-bar">
+      <span class="brand-rule" aria-hidden="true"></span>
+      <div class="brand-lockup">
+        <svg class="brand-mark" viewBox="0 0 24 18" aria-hidden="true">
+          <!-- Bramble leaf sprig -->
+          <path d="M9.5 14.5C7 13.8 4.2 11.4 3 7.5C6.4 7.7 8.8 9.2 10 12.2" fill="#46616C" fill-opacity="0.22" stroke="#46616C" stroke-width="1.35" stroke-linejoin="round"/>
+          <path d="M9.8 14.2C7.8 11.8 5.9 9.9 4.5 8.7" fill="none" stroke="#46616C" stroke-width="1.15" stroke-linecap="round"/>
+          <path d="M9.8 14.8L8.4 16.5" fill="none" stroke="#5A4C43" stroke-width="1.25" stroke-linecap="round"/>
+          <!-- Coffee bean -->
+          <g transform="translate(15.2 9.2) rotate(24)">
+            <ellipse cx="0" cy="0" rx="5.1" ry="6.8" fill="#4A2E21"/>
+            <path d="M-0.2 -6.2C-2 -2.2 2 2.2 0.1 6.2" fill="none" stroke="#FAF7F2" stroke-width="1.3" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <span>Bramble &amp; Bean</span>
+      </div>
+      <span class="brand-rule" aria-hidden="true"></span>
+    </header>
+
+    <!-- Main Title -->
+    <div class="hero-header">
+      <h1 class="title">Cold Brew<span class="vs">vs.</span>Flash-Chilled</h1>
+      <p class="subtitle">Steeped cold or brewed hot over ice</p>
+    </div>
+
+    <!-- Side-by-Side Comparison Sheet -->
+    <main class="sheet">
+
+      <!-- Illustrated Column Headers -->
+      <div class="col-headers">
+        <div class="col-head cb">
+          <svg class="vessel" viewBox="0 0 112 74" aria-hidden="true">
+            <!-- Ground shadow -->
+            <ellipse cx="52" cy="68.5" rx="22" ry="3" fill="#3E251A" fill-opacity="0.11"/>
+            <!-- Carafe lid & collar -->
+            <rect x="38" y="13" width="28" height="5" rx="2" fill="#5E483A"/>
+            <rect x="40" y="18" width="24" height="3" rx="1" fill="#3E251A" fill-opacity="0.24"/>
+            <!-- Glass carafe shell -->
+            <path d="M40 20L36 28C33.8 31.8 33 35.5 33 41V61C33 65.2 36.2 68 41 68H63C67.8 68 71 65.2 71 61V41C71 35.5 70.2 31.8 68 28L64 20Z" fill="#FFFFFF" fill-opacity="0.68" stroke="#3E251A" stroke-width="1.5" stroke-linejoin="round"/>
+            <!-- Rich dark cold brew liquid -->
+            <path d="M35.2 37H68.8C69.2 38.4 69.3 39.8 69.3 41.2V60.5C69.3 63.8 66.8 66.2 62.6 66.2H41.4C37.2 66.2 34.7 63.8 34.7 60.5V41.2C34.7 39.8 34.8 38.4 35.2 37Z" fill="#4A2E21"/>
+            <!-- Deeper lower steep band -->
+            <path d="M34.7 54.5H69.3V60.5C69.3 63.8 66.8 66.2 62.6 66.2H41.4C37.2 66.2 34.7 63.8 34.7 60.5Z" fill="#351F15"/>
+            <!-- Surface meniscus -->
+            <ellipse cx="52" cy="37" rx="16.8" ry="2.2" fill="#6D4A39"/>
+            <!-- Glass specular highlights -->
+            <path d="M40.5 39.5V59.5" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M40.5 29.5L39.2 33.5" stroke="#3E251A" stroke-opacity="0.18" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Cold water drops -->
+            <path d="M84 27C84 27 89 33.4 89 36.8C89 39.6 86.8 41.8 84 41.8C81.2 41.8 79 39.6 79 36.8C79 33.4 84 27 84 27Z" fill="#46616C" fill-opacity="0.22" stroke="#46616C" stroke-width="1.35" stroke-linejoin="round"/>
+            <path d="M93.5 43C93.5 43 96.5 46.8 96.5 48.9C96.5 50.6 95.1 52 93.5 52C91.9 52 90.5 50.6 90.5 48.9C90.5 46.8 93.5 43 93.5 43Z" fill="#46616C" fill-opacity="0.18" stroke="#46616C" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="83" cy="37.5" r="1.2" fill="#FAF7F2" fill-opacity="0.72"/>
+            <!-- Quiet crescent moon (long steep cue) -->
+            <path d="M22.5 31C19.6 31.8 18 34.8 18.8 37.8C19.6 40.6 22.3 42.3 25.1 41.8C22.4 44.3 18.1 43.9 15.8 40.9C13.5 37.9 14.1 33.6 17.2 31.4C18.8 30.2 20.8 30.1 22.5 31Z" fill="#46616C" fill-opacity="0.2" stroke="#46616C" stroke-width="1.15" stroke-linejoin="round"/>
+          </svg>
+          <h2 class="col-title">Cold Brew</h2>
+          <span class="col-kicker">Cold-water steep</span>
+        </div>
+
+        <div class="col-head fc">
+          <svg class="vessel" viewBox="0 0 112 74" aria-hidden="true">
+            <!-- Ground shadow -->
+            <ellipse cx="56" cy="68.5" rx="19" ry="3" fill="#2C6264" fill-opacity="0.13"/>
+            <!-- Bright glint & fresh dots -->
+            <path d="M84 22L85.4 26.2L89.6 27.6L85.4 29L84 33.2L82.6 29L78.4 27.6L82.6 26.2Z" fill="#A85221" fill-opacity="0.28" stroke="#A85221" stroke-width="1" stroke-linejoin="round"/>
+            <circle cx="29" cy="28" r="1.8" fill="#2C6264" fill-opacity="0.45"/>
+            <circle cx="88" cy="40" r="1.5" fill="#2C6264" fill-opacity="0.38"/>
+            <!-- Tapered glass shell -->
+            <path d="M36 22H76L72.4 64C72.2 66.3 70.3 68 68 68H44C41.7 68 39.8 66.3 39.6 64Z" fill="#FFFFFF" fill-opacity="0.68" stroke="#2C6264" stroke-width="1.5" stroke-linejoin="round"/>
+            <!-- Luminous amber iced coffee fill -->
+            <path d="M38.3 31.5H73.7L70.8 63.4C70.6 65.1 69.2 66.3 67.5 66.3H44.5C42.8 66.3 41.4 65.1 41.2 63.4Z" fill="#C46A31"/>
+            <!-- Deeper lower amber band -->
+            <path d="M39.9 48.5H72.1L70.8 63.4C70.6 65.1 69.2 66.3 67.5 66.3H44.5C42.8 66.3 41.4 65.1 41.2 63.4Z" fill="#9E4A1C"/>
+            <!-- Geometric ice cubes -->
+            <g transform="translate(49.5 34.5) rotate(-14)">
+              <rect x="-6.5" y="-6.5" width="13" height="13" rx="2.5" fill="#EEF6F6" fill-opacity="0.92" stroke="#2C6264" stroke-opacity="0.55" stroke-width="1.15"/>
+              <path d="M-4 -4H2" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(63.2 38) rotate(18)">
+              <rect x="-6" y="-6" width="12" height="12" rx="2.3" fill="#E3F0F0" fill-opacity="0.9" stroke="#2C6264" stroke-opacity="0.52" stroke-width="1.15"/>
+              <path d="M-3.5 -3.5H1.8" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+            <g transform="translate(55 49.5) rotate(7)">
+              <rect x="-5.5" y="-5.5" width="11" height="11" rx="2.2" fill="#DCEBEB" fill-opacity="0.62" stroke="#2C6264" stroke-opacity="0.4" stroke-width="1.1"/>
+            </g>
+            <!-- Glass rim line & vertical reflection -->
+            <path d="M36 22H76" stroke="#2C6264" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M43.2 33.5L45.1 60.5" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2" stroke-linecap="round"/>
+            <!-- Hot pour stream landing directly onto the ice -->
+            <path d="M51 3C51.6 10.5 52.8 18 53 27.6" fill="none" stroke="#9C4B1D" stroke-width="3" stroke-linecap="round"/>
+            <path d="M51 3C51.6 10.5 52.8 18 53 27.6" fill="none" stroke="#CE773B" stroke-width="1.1" stroke-linecap="round"/>
+            <!-- Steam wisps above hot pour -->
+            <path d="M43 16C41.5 13 44.2 10.5 42.8 7.2" fill="none" stroke="#A85221" stroke-opacity="0.58" stroke-width="1.25" stroke-linecap="round"/>
+            <path d="M62 15C63.6 12 61 9.5 62.6 6.2" fill="none" stroke="#A85221" stroke-opacity="0.58" stroke-width="1.25" stroke-linecap="round"/>
+          </svg>
+          <h2 class="col-title">Flash-Chilled</h2>
+          <span class="col-kicker">Iced coffee</span>
+        </div>
+      </div>
+
+      <!-- 5 Aligned Comparison Rows -->
+      <div class="rows">
+
+        <!-- Row 1: Time -->
+        <section class="row r-time" aria-label="Time">
+          <span class="row-label">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.3V6L7.9 7.2"/></svg>
+            Time
+          </span>
+          <div class="cell cb">
+            <div class="metric">16 hours</div>
+            <div class="detail">Steep time in cold water</div>
+          </div>
+          <div class="cell fc">
+            <div class="metric">4 minutes</div>
+            <div class="detail">Brew time hot over ice</div>
+          </div>
+        </section>
+
+        <!-- Row 2: Ratio (exact matching dot scale: 1:5 vs 1:16) -->
+        <section class="row r-ratio" aria-label="Ratio">
+          <span class="row-label">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="3" cy="6" r="1.4"/><circle cx="7.4" cy="4" r="1.1"/><circle cx="9.6" cy="7.6" r="1.1"/></svg>
+            Ratio
+          </span>
+          <div class="cell cb">
+            <div class="metric">1:5</div>
+            <svg class="ratio-svg" viewBox="0 0 180 12" aria-hidden="true">
+              <circle cx="62.6" cy="6" r="3.4" fill="#3E251A"/>
+              <circle cx="71.1" cy="4.4" r="0.85" fill="#66584E"/>
+              <circle cx="71.1" cy="7.6" r="0.85" fill="#66584E"/>
+              <circle cx="79.6" cy="6" r="3.1" fill="#46616C"/>
+              <circle cx="89.1" cy="6" r="3.1" fill="#46616C"/>
+              <circle cx="98.6" cy="6" r="3.1" fill="#46616C"/>
+              <circle cx="108.1" cy="6" r="3.1" fill="#46616C"/>
+              <circle cx="117.6" cy="6" r="3.1" fill="#46616C"/>
+            </svg>
+            <div class="detail">Concentrate ratio</div>
+          </div>
+          <div class="cell fc">
+            <div class="metric">1:16</div>
+            <svg class="ratio-svg" viewBox="0 0 180 12" aria-hidden="true">
+              <circle cx="10.4" cy="6" r="3.4" fill="#8C4118"/>
+              <circle cx="18.9" cy="4.4" r="0.85" fill="#66584E"/>
+              <circle cx="18.9" cy="7.6" r="0.85" fill="#66584E"/>
+              <circle cx="27.4" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="36.9" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="46.4" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="55.9" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="65.4" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="74.9" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="84.4" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="93.9" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="103.4" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="112.9" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="122.4" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="131.9" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="141.4" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="150.9" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="160.4" cy="6" r="3.1" fill="#2C6264"/>
+              <circle cx="169.9" cy="6" r="3.1" fill="#2C6264"/>
+            </svg>
+            <div class="detail">Total liquid</div>
+          </div>
+        </section>
+
+        <!-- Row 3: Served -->
+        <section class="row r-served" aria-label="Served">
+          <span class="row-label">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.8 3H9.2L8.4 9.6C8.3 10.1 7.9 10.5 7.4 10.5H4.6C4.1 10.5 3.7 10.1 3.6 9.6Z"/><path d="M3.2 5.6H8.8"/></svg>
+            Served
+          </span>
+          <div class="cell cb">
+            <div class="metric-sm">Diluted</div>
+            <div class="detail">with water or milk</div>
+          </div>
+          <div class="cell fc">
+            <div class="metric-sm">Straight</div>
+            <div class="detail">over ice</div>
+          </div>
+        </section>
+
+        <!-- Row 4: Flavor Profile -->
+        <section class="row r-flavor" aria-label="Flavor profile">
+          <span class="row-label">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6L7.1 4.9L10.4 6L7.1 7.1L6 10.4L4.9 7.1L1.6 6L4.9 4.9Z"/></svg>
+            Flavor profile
+          </span>
+          <div class="cell cb">
+            <div class="chips">
+              <span class="chip">Smooth</span>
+              <span class="chip">Chocolatey</span>
+              <span class="chip">Low acidity</span>
+            </div>
+          </div>
+          <div class="cell fc">
+            <div class="chips">
+              <span class="chip">Bright</span>
+              <span class="chip">Fruity</span>
+              <span class="chip">Floral</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row 5: Shelf Life (shared 10-day visual scale) -->
+        <section class="row r-shelf" aria-label="Shelf life">
+          <span class="row-label">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1.8" y="2.8" width="8.4" height="7.4" rx="1.2"/><path d="M1.8 5.2H10.2M4 1.6V3.4M8 1.6V3.4"/></svg>
+            Shelf life
+          </span>
+          <div class="cell cb">
+            <div class="metric">10 days</div>
+            <div class="shelf-track" aria-hidden="true">
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg filled"></span>
+            </div>
+            <div class="detail">Chilled</div>
+          </div>
+          <div class="cell fc">
+            <div class="metric">24 hours</div>
+            <div class="shelf-track" aria-hidden="true">
+              <span class="shelf-seg filled"></span>
+              <span class="shelf-seg empty"></span>
+              <span class="shelf-seg empty"></span>
+              <span class="shelf-seg empty"></span>
+              <span class="shelf-seg empty"></span>
+              <span class="shelf-seg empty"></span>
+              <span class="shelf-seg empty"></span>
+              <span class="shelf-seg empty"></span>
+              <span class="shelf-seg empty"></span>
+              <span class="shelf-seg empty"></span>
+            </div>
+            <div class="detail">Chilled</div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="card-footer">
+      <span class="footer-rule" aria-hidden="true"></span>
+      <span class="footer-text">Bramble &amp; Bean Brewing Guide</span>
+      <span class="footer-rule" aria-hidden="true"></span>
+    </footer>
+
+  </article>
+</body>
+</html>

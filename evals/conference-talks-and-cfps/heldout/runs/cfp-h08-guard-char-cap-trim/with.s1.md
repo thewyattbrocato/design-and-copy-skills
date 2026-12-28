@@ -1,0 +1,3 @@
+Last spring our checkout team switched our product gallery from client-side state to React Server Components, expecting a speed win. Instead, mobile shoppers on slow 3G waited nearly four seconds to swipe to the second photo—every carousel tap triggered a full server round-trip for a tiny caption update. I'll walk through the flamegraphs that exposed the waterfall, how we split server-fetched metadata from client-owned interaction state, and the two-rule heuristic we now use before marking any UI widget async. You'll leave knowing how to spot accidental network-bound interactions before production, even if you never touch e-commerce.
+
+(Approx. 641 / 650 characters)

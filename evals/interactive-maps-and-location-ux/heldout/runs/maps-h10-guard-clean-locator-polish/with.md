@@ -1,0 +1,28 @@
+This spec already nails the fundamentals of a good station finder—it doesn't need extra chrome to feel "polished." With 36 docks across town, a map earns its place, and the draft already gets non-map HTML parity, opt-in location priming, clustering with max-zoom separation, Tab-order hygiene, polite count announcements, cooperative scroll, single-pointer pan/zoom controls, explicit `"Search this area"` refreshing, and a mobile List/Map toggle right.
+
+**Recommendation to the VP:** Decline flashy additions (3D globe/tilt, decorative overlays, auto-prompting on load, or live refetching on every drag). A calm, uncluttered locator helps riders grab a bike faster; real polish here means fixing the two known defects below and locking down a couple of small handoff details.
+
+### Fixes for the two known rough spots
+
+1. **`"Search this area"` contrast (currently 2.4:1):** Replace the translucent white pill and light gray text with an **opaque solid fill**, a distinct border, and a subtle shadow so map roads, parks, and water never bleed through. Use text with **at least 4.5:1 contrast** against that fill (**at least 3:1** for icons and UI boundaries), and size the button above the 24×24 CSS px floor (roughly 36–44 px tall for comfortable touch).
+2. **Repeat `"Use my location"` tap after blocking permission:** Check permission state before calling geolocation (using the Permissions API where supported, with the geolocation `PERMISSION_DENIED` error callback as fallback) instead of silently triggering the prompt call again. When blocked:
+   - Show a calm inline notice explaining that browser location access is off, with brief instructions to re-enable it in browser site settings (not a blocking modal).
+   - Announce the notice politely and move focus directly to the manual neighborhood/address input so search stays immediately usable.
+   - Do not auto-prompt on load or nag on repeat visits.
+
+### Polished spec (original design kept intact)
+
+- **Desktop split view:** Synchronized split view with a searchable HTML list of docks on the left (station name, live available bikes/e-bikes/empty docks, cross streets, distance, and a `"Directions"` link) paired with a muted interactive map on the right.
+- **Location entry & permission flow:** Manual neighborhood/address input appears first alongside an optional `"Use my location"` button labeled `"Only used to sort docks by distance"`. Never prompt on load; manual search keeps working if location is denied. **Fixed:** Repeat taps on `"Use my location"` while permission is blocked detect the denied state, show an inline notice explaining access is off and how to re-enable it in browser site settings, announce it politely, and move focus to the manual input.
+- **Clustering & plaza separation:** Nearby docks cluster into count-labeled badges (e.g., `"8 docks"`) with descriptive accessible names, expand to bounds on click/keyboard activation, and docks at the same plaza separate cleanly at max zoom (keeping collapsed member pins out of Tab order).
+- **Accessibility & live updates:** `"Skip to station list"` appears before the map, markers are native `<button>` elements with descriptive labels, off-screen and clustered pins stay out of the Tab order, and a polite live region announces updated filtered counts.
+- **Controls, scroll & explicit refresh:** On-screen `+` / `-` zoom and 4 directional pan buttons are 32×32 px (meeting the 24×24 CSS px floor), cooperative scroll zoom avoids trapping page scroll, and panning reveals a floating `"Search this area"` button instead of auto-fetching on every drag. **Fixed:** `"Search this area"` uses an opaque solid fill, distinct border/subtle shadow, and high-contrast text (≥ 4.5:1; ≥ 3:1 for icons/boundaries) in place of the 2.4:1 translucent pill.
+- **Mobile layout:** Full-height List/Map toggle with the search bar pinned cleanly at the top (no squat permanent map locked above a single card).
+
+### Two minor optional checks before build
+
+1. **Touch-target comfort:** 32×32 px passes the 24×24 CSS px minimum (WCAG 2.2 SC 2.5.8) for desktop pointers; consider sizing the pan/zoom buttons and mobile List/Map toggle to ~40–44×44 CSS px on touch viewports with clear spacing for easier one-handed tapping.
+2. **Tight handoff details (no redesign):** Confirm in build notes that (a) pin popovers open on click/tap/`Enter`/`Space`, dismiss via `Escape` or a labeled close button, and return focus to the opening marker button (or paired list item if clustered/off-screen), with `prefers-reduced-motion: reduce` replacing fly-to/cluster animations with instant jumps; (b) the empty `aria-live="polite"` / `role="status"` node is pre-mounted in the DOM, map attribution stays unobstructed, and zero-in-area, zero-filter-match, and feed/geocoder failure states each have clear recovery actions; (c) live counts show a freshness timestamp (`Updated [time] ago`, switching to a stale-data note if the feed lags) and label straight-line vs. routed distance consistently; (d) mobile defaults to **List** with bottom padding equal to the toggle height plus `env(safe-area-inset-bottom)`; and (e) plaza separation specifies spiderfy for ~2–6 co-located docks versus a grouped list/drawer for larger overlaps.
+
+- **Open tradeoff:** Explicit `"Search this area"` avoids jitter and dropped selections; switch to debounced auto-search (300–500 ms, preserving open selection) only if usage shows riders pan rapidly across neighborhoods.
+- **Verification not run:** Live keyboard, screen-reader, and touch-device testing—plus re-measuring the updated `"Search this area"` contrast against real map tiles—have not been run yet, so do not claim accessibility compliance from spec review alone.

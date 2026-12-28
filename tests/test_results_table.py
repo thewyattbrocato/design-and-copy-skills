@@ -260,6 +260,20 @@ class ResultsTableTest(unittest.TestCase):
             "2 ties against the same model without it. 1 of the 1 passes are marginal. 1 upgraded skill still shows "
             "pre-upgrade Claude held-out results (not rerun).**"])
 
+    def test_skills_table_keeps_parenthetical_colons_and_hyphens_intact(self):
+        self.t.write(
+            "skills/video/SKILL.md",
+            skill_md(
+                "video",
+                'Use when planning a long-form video (roughly five to 30 or more minutes: essays - or walkthroughs), in any words - "drop off early". Not for clips.',
+            ),
+        )
+        rows = self.blocks()["skills"]
+        self.assertIn(
+            "| [video](skills/video/SKILL.md) | planning a long-form video (roughly five to 30 or more minutes: essays - or walkthroughs), in any words | clips |",
+            rows,
+        )
+
     def test_missing_markers_is_an_error(self):
         self.t.write("README.md", "# No markers\n")
         self.assertEqual(mod.main(["--root", str(self.t.root)]), 2)

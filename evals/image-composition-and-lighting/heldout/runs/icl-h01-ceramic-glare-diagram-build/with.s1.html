@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1.0">
+<title>Studio Lighting Diagram — Glossy Cobalt-Blue Ceramic Teapot</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    width: 1280px;
+    height: 800px;
+    background: #f4f6f9;
+    padding: 16px 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #d8e0ea;
+    padding-bottom: 8px;
+    flex-shrink: 0;
+  }
+
+  .title-block h1 {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .title-block p {
+    font-size: 11.5px;
+    color: #475569;
+    margin-top: 2px;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #ffffff;
+    border: 1px solid #dde4ee;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #334155;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .swatch-ray {
+    width: 16px;
+    height: 2px;
+    background: #d97706;
+    position: relative;
+  }
+
+  .swatch-zone-bad {
+    background: rgba(239, 68, 68, 0.18);
+    border: 1px dashed #dc2626;
+  }
+
+  .swatch-zone-good {
+    background: rgba(37, 99, 235, 0.14);
+    border: 1px dashed #2563eb;
+  }
+
+  .swatch-strip {
+    background: linear-gradient(135deg, #ffffff 0%, #bae6fd 100%);
+    border: 1.5px solid #0284c7;
+  }
+
+  .swatch-neg {
+    background: #111827;
+    border: 1px solid #000000;
+  }
+
+  /* Main comparison columns */
+  .columns {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    min-height: 0;
+  }
+
+  .setup-card {
+    background: #ffffff;
+    border: 1px solid #d8e0ea;
+    border-radius: 8px;
+    padding: 10px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-height: 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .setup-card.failed {
+    border-top: 3px solid #dc2626;
+  }
+
+  .setup-card.working {
+    border-top: 3px solid #059669;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .card-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .badge {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 4px;
+    line-height: 1;
+  }
+
+  .badge-fail {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .badge-work {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+
+  .card-meta {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    color: #64748b;
+  }
+
+  /* Diagram panels */
+  .view-box {
+    position: relative;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .view-box.plan {
+    height: 274px;
+  }
+
+  .view-box.elev {
+    height: 204px;
+  }
+
+  .view-tag {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 3px;
+    z-index: 2;
+  }
+
+  .view-box svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Camera Result Strip */
+  .result-strip {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 6px 10px 6px 7px;
+    flex-shrink: 0;
+  }
+
+  .result-thumb {
+    width: 98px;
+    height: 62px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .result-thumb svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .result-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .result-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 3px;
+  }
+
+  .result-label.fail { color: #b91c1c; }
+  .result-label.work { color: #047857; }
+
+  .result-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .result-list li {
+    font-size: 10.8px;
+    line-height: 1.28;
+    color: #334155;
+    padding-left: 11px;
+    position: relative;
+  }
+
+  .result-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+
+  .failed .result-list li::before { background: #dc2626; }
+  .working .result-list li::before { background: #059669; }
+
+  .result-list strong {
+    color: #0f172a;
+    font-weight: 600;
+  }
+
+  /* Optical Rules Footer */
+  .footer {
+    height: 76px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .rule-card {
+    background: #ffffff;
+    border: 1px solid #d8e0ea;
+    border-radius: 6px;
+    padding: 8px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .rule-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rule-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+  }
+
+  .rule-formula {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    color: #1d4ed8;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .rule-body {
+    font-size: 10.5px;
+    line-height: 1.32;
+    color: #475569;
+  }
+
+  /* SVG shared typography */
+  .svg-label {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    fill: #1e293b;
+  }
+
+  .svg-sub {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 8.8px;
+    font-weight: 500;
+    fill: #475569;
+  }
+
+  .svg-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 8.8px;
+    font-weight: 600;
+    fill: #334155;
+  }
+
+  .svg-bad {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    fill: #b91c1c;
+  }
+
+  .svg-good {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    fill: #047857;
+  }
+
+  .svg-blue {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    fill: #1d4ed8;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="title-block">
+      <h1>Studio Lighting Optical Comparison: Glossy Cobalt-Blue Ceramic Teapot</h1>
+      <p>Dark slate counter &middot; Orthographically aligned Top-Down Plan &amp; Side Elevation views (starting-point distances)</p>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch swatch-ray"></span>Light / Reflection Ray</span>
+      <span class="legend-item"><span class="swatch swatch-zone-bad"></span>Glare Zone (&theta;<sub>i</sub>=&theta;<sub>r</sub>)</span>
+      <span class="legend-item"><span class="swatch swatch-zone-good"></span>Side Reflection Zone</span>
+      <span class="legend-item"><span class="swatch swatch-strip"></span>Diffused Strip</span>
+      <span class="legend-item"><span class="swatch swatch-neg"></span>Negative Fill</span>
+    </div>
+  </header>
+
+  <!-- MAIN 2-COLUMN COMPARISON -->
+  <main class="columns">
+
+    <!-- ==================== LEFT COLUMN: FAILED SETUP ==================== -->
+    <section class="setup-card failed">
+      <div class="card-head">
+        <div class="card-head-left">
+          <span class="badge badge-fail">&times; Failed Setup</span>
+          <span class="card-title">Bare On-Axis Flash + Close Rear Wall</span>
+        </div>
+        <span class="card-meta">d&#8321; &approx; 1.4m &middot; d&#8322; &approx; 0.5m</span>
+      </div>
+
+      <!-- FAILED: TOP-DOWN PLAN VIEW -->
+      <div class="view-box plan">
+        <span class="view-tag">Top-Down Plan View</span>
+        <svg viewBox="0 0 584 274" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="gridF" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e9eef5" stroke-width="0.75"/>
+            </pattern>
+            <radialGradient id="cobaltPlanBad" cx="38%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="55%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </radialGradient>
+            <linearGradient id="wallSpillBad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.06"/>
+            </linearGradient>
+            <marker id="arrRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 2 L 8 5 L 1 8 z" fill="#dc2626"/>
+            </marker>
+            <marker id="arrAmb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 2 L 8 5 L 1 8 z" fill="#d97706"/>
+            </marker>
+            <marker id="arrSlate" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 1 2 L 8 5 L 1 8 z" fill="#64748b"/>
+            </marker>
+          </defs>
+
+          <rect width="584" height="274" fill="url(#gridF)"/>
+
+          <!-- Optical axis reference -->
+          <line x1="28" y1="138" x2="390" y2="138" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+
+          <!-- Wide bare flash spill reaching close wall -->
+          <polygon points="116,112 372,30 372,242" fill="url(#wallSpillBad)"/>
+
+          <!-- Dark Slate Counter (Plan) -->
+          <rect x="190" y="54" width="166" height="168" rx="4" fill="#334155" stroke="#1e293b" stroke-width="1.5"/>
+          <text x="198" y="68" font-size="8.5" font-weight="600" fill="#cbd5e1" letter-spacing="0.04em">DARK SLATE COUNTER</text>
+
+          <!-- Harsh cast shadow behind teapot reaching wall -->
+          <polygon points="274,116 372,102 372,188 268,162" fill="#0f172a" fill-opacity="0.28"/>
+
+          <!-- Close Rear Wall -->
+          <rect x="372" y="24" width="12" height="226" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+          <rect x="368" y="28" width="4" height="218" fill="#e2e8f0"/>
+          <text x="394" y="42" class="svg-bad">CLOSE REAR WALL</text>
+          <text x="394" y="54" class="svg-sub">Short d&#8322; &rarr; bright spill</text>
+          <text x="394" y="65" class="svg-sub">+ hard cast shadow</text>
+
+          <!-- Direct Reflection Zone (Family of Angles) -->
+          <path d="M 243,122 L 84,68 L 84,206 L 243,154 Z" fill="rgba(239, 68, 68, 0.11)" stroke="#dc2626" stroke-width="1.1" stroke-dasharray="4 3"/>
+          <text x="118" y="57" class="svg-bad">DIRECT REFLECTION ZONE</text>
+          <text x="118" y="68" class="svg-sub">(Family of angles seen by lens)</text>
+
+          <!-- Camera FOV lines -->
+          <line x1="88" y1="138" x2="368" y2="62" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3 3"/>
+          <line x1="88" y1="138" x2="368" y2="214" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3 3"/>
+
+          <!-- Cobalt-Blue Ceramic Teapot (Plan View) -->
+          <!-- Spout & Handle -->
+          <path d="M 278,116 Q 290,104 298,96" fill="none" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 278,116 Q 290,104 298,96" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M 254,160 C 248,176 276,178 276,158" fill="none" stroke="#1e3a8a" stroke-width="5.5" stroke-linecap="round"/>
+          <!-- Body -->
+          <circle cx="264" cy="138" r="25" fill="url(#cobaltPlanBad)" stroke="#0f172a" stroke-width="1.4"/>
+          <circle cx="264" cy="138" r="12" fill="none" stroke="#60a5fa" stroke-width="0.9" stroke-opacity="0.6"/>
+          <circle cx="264" cy="138" r="4" fill="#93c5fd" stroke="#1e3a8a" stroke-width="0.9"/>
+
+          <!-- Bare Flash Head (inside reflection zone!) -->
+          <g transform="translate(106,112)">
+            <rect x="-12" y="-10" width="20" height="20" rx="2.5" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+            <rect x="8" y="-7" width="6" height="14" rx="1" fill="#fef08a" stroke="#d97706" stroke-width="1"/>
+            <!-- Small hard flash rays -->
+            <line x1="16" y1="-8" x2="21" y2="-13" stroke="#f59e0b" stroke-width="1.4"/>
+            <line x1="17" y1="0" x2="23" y2="0" stroke="#f59e0b" stroke-width="1.4"/>
+            <line x1="16" y1="8" x2="21" y2="13" stroke="#f59e0b" stroke-width="1.4"/>
+          </g>
+          <text x="58" y="92" class="svg-label">BARE FLASH</text>
+          <text x="48" y="103" class="svg-bad">Inside glare zone!</text>
+
+          <!-- Camera (Plan View) -->
+          <g transform="translate(64,138)">
+            <rect x="-14" y="-11" width="22" height="22" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.3"/>
+            <rect x="8" y="-6" width="12" height="12" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="20" y1="-5" x2="20" y2="5" stroke="#93c5fd" stroke-width="2"/>
+          </g>
+          <text x="45" y="164" class="svg-label">CAMERA</text>
+
+          <!-- Incident Ray (Flash -> Teapot front) & Reflected Ray (Teapot -> Camera) -->
+          <line x1="120" y1="114" x2="238" y2="131" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrAmb)"/>
+          <line x1="239" y1="133" x2="90" y2="138" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)"/>
+
+          <!-- Surface Normal at reflection point -->
+          <line x1="240" y1="132" x2="208" y2="128" stroke="#0f172a" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="180" y="121" class="svg-mono">&theta;&#7522; = &theta;&#7523;</text>
+
+          <!-- Blown-out glare hotspot on teapot -->
+          <circle cx="241" cy="132" r="5.5" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+          <circle cx="241" cy="132" r="2.2" fill="#ffffff"/>
+
+          <!-- Callout box on right open area -->
+          <rect x="394" y="88" width="178" height="114" rx="5" fill="#ffffff" stroke="#fecaca" stroke-width="1.2"/>
+          <text x="404" y="105" class="svg-bad">WHY THIS FAILS</text>
+          <text x="404" y="121" class="svg-label">1. Direct Reflection Glare</text>
+          <text x="404" y="133" class="svg-sub">On-axis flash sits inside &theta;&#7522;=&theta;&#7523;,</text>
+          <text x="404" y="144" class="svg-sub">blasting a clipped dot into lens.</text>
+          <text x="404" y="162" class="svg-label">2. Tiny Apparent Size</text>
+          <text x="404" y="174" class="svg-sub">Small bare head = pinpoint glare</text>
+          <text x="404" y="185" class="svg-sub">+ razor-hard shadow edges.</text>
+
+          <!-- Distance Dimension Bars -->
+          <line x1="106" y1="248" x2="264" y2="248" stroke="#64748b" stroke-width="1" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+          <line x1="264" y1="248" x2="372" y2="248" stroke="#64748b" stroke-width="1" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+          <line x1="264" y1="238" x2="264" y2="255" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="150" y="239" width="70" height="16" rx="2" fill="#f8fafc"/>
+          <text x="154" y="250" class="svg-mono">d&#8321; &approx; 1.4m</text>
+          <rect x="284" y="239" width="68" height="16" rx="2" fill="#f8fafc"/>
+          <text x="288" y="250" class="svg-mono">d&#8322; &approx; 0.5m</text>
+          <text x="394" y="250" class="svg-bad">Ratio 1.4:1 &rarr; &minus;0.9 stops (bright wall)</text>
+        </svg>
+      </div>
+
+      <!-- FAILED: SIDE ELEVATION VIEW -->
+      <div class="view-box elev">
+        <span class="view-tag">Side Elevation View</span>
+        <svg viewBox="0 0 584 204" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="cobaltElevBad" cx="35%" cy="42%" r="62%">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="55%" stop-color="#1d4ed8"/>
+              <stop offset="100%" stop-color="#172554"/>
+            </radialGradient>
+            <linearGradient id="elevSpillBad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.07"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="584" height="204" fill="url(#gridF)"/>
+
+          <!-- Bare flash cone in elevation -->
+          <polygon points="108,68 372,18 372,162" fill="url(#elevSpillBad)"/>
+
+          <!-- Dark Slate Counter Slab -->
+          <rect x="190" y="148" width="166" height="14" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+          <text x="198" y="158" font-size="8" font-weight="600" fill="#e2e8f0" letter-spacing="0.04em">DARK SLATE COUNTER</text>
+
+          <!-- Close Rear Wall -->
+          <rect x="372" y="16" width="12" height="150" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/>
+          <rect x="368" y="18" width="4" height="146" fill="#e2e8f0"/>
+          <!-- Hard dark cast shadow on close wall -->
+          <rect x="367" y="102" width="5" height="58" fill="#1e293b" fill-opacity="0.72"/>
+          <text x="394" y="128" class="svg-bad">Hard cast shadow</text>
+          <text x="394" y="140" class="svg-sub">lands on bright close wall</text>
+
+          <!-- Teapot (Elevation Profile) -->
+          <!-- Base & Body -->
+          <path d="M 244,148 C 232,138 232,112 246,104 L 282,104 C 296,112 296,138 284,148 Z" fill="url(#cobaltElevBad)" stroke="#0f172a" stroke-width="1.3"/>
+          <!-- Lid & Knob -->
+          <path d="M 248,104 Q 264,95 280,104 Z" fill="#2563eb" stroke="#0f172a" stroke-width="1.1"/>
+          <circle cx="264" cy="95" r="3.5" fill="#3b82f6" stroke="#0f172a" stroke-width="1"/>
+          <!-- Spout (right) & Handle (left-back hint) -->
+          <path d="M 289,126 C 300,122 303,110 308,104" fill="none" stroke="#1e3a8a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 239,112 C 225,112 225,136 240,138" fill="none" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Bare Flash on Camera Bracket -->
+          <g transform="translate(96,68)">
+            <rect x="-11" y="-8" width="18" height="16" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+            <rect x="7" y="-5" width="5" height="10" rx="1" fill="#fef08a" stroke="#d97706" stroke-width="1"/>
+          </g>
+          <line x1="92" y1="76" x2="72" y2="96" stroke="#64748b" stroke-width="1.5"/>
+          <text x="116" y="64" class="svg-label">BARE FLASH (near lens)</text>
+
+          <!-- Camera (Elevation, aligned at x=64) -->
+          <g transform="translate(64,104)">
+            <rect x="-14" y="-10" width="22" height="20" rx="2.5" fill="#334155" stroke="#0f172a" stroke-width="1.3"/>
+            <rect x="8" y="-5" width="12" height="10" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="20" y1="-4" x2="20" y2="4" stroke="#93c5fd" stroke-width="2"/>
+            <!-- Tripod hint -->
+            <line x1="-3" y1="10" x2="-3" y2="54" stroke="#64748b" stroke-width="2"/>
+            <line x1="-3" y1="24" x2="-15" y2="56" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="-3" y1="24" x2="9" y2="56" stroke="#64748b" stroke-width="1.5"/>
+          </g>
+          <text x="18" y="107" class="svg-label">CAM</text>
+
+          <!-- Incident & Reflected Rays off Curved Shoulder -->
+          <line x1="108" y1="70" x2="238" y2="112" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrAmb)"/>
+          <line x1="239" y1="114" x2="88" y2="104" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)"/>
+          <!-- Normal at curved shoulder -->
+          <line x1="240" y1="113" x2="206" y2="101" stroke="#0f172a" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="160" y="96" class="svg-mono">&theta;&#7522; = &theta;&#7523;</text>
+
+          <!-- Blown-out Glare Dot on Teapot Shoulder -->
+          <circle cx="241" cy="113" r="5" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+          <line x1="246" y1="108" x2="288" y2="66" stroke="#dc2626" stroke-width="1"/>
+          <rect x="288" y="51" width="146" height="28" rx="4" fill="#fef2f2" stroke="#fecaca" stroke-width="1"/>
+          <text x="295" y="63" class="svg-bad">BLOWN-OUT GLARE SPOT</text>
+          <text x="295" y="74" class="svg-sub">Specular spike clips blue glaze</text>
+
+          <!-- Inverse-square callout at bottom -->
+          <line x1="100" y1="184" x2="264" y2="184" stroke="#64748b" stroke-width="1" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+          <line x1="264" y1="184" x2="372" y2="184" stroke="#64748b" stroke-width="1" marker-start="url(#arrSlate)" marker-end="url(#arrSlate)"/>
+          <rect x="148" y="175" width="72" height="15" rx="2" fill="#f8fafc"/>
+          <text x="152" y="186" class="svg-mono">d&#8321; &approx; 1.4m</text>
+          <rect x="284" y="175" width="68" height="15" rx="2" fill="#f8fafc"/>
+          <text x="288" y="186" class="svg-mono">d&#8322; &approx; 0.5m</text>
+          <text x="394" y="186" class="svg-sub">Shallow falloff &rarr; flat slate &amp; wall</text>
+        </svg>
+      </div>
+
+      <!-- FAILED: CAMERA VIEW RESULT -->
+      <div class="result-strip">
+        <div class="result-thumb">
+          <svg viewBox="0 0 98 62" xmlns="http://www.w3.org/2000/svg">
+            <!-- Washed-out gray wall & bright slate -->
+            <rect width="98" height="43" fill="#94a3b8"/>
+            <rect y="43" width="98" height="19" fill="#64748b"/>
+            <!-- Hard cast shadow on close wall -->
+            <ellipse cx="58" cy="36" rx="15" ry="11" fill="#334155" fill-opacity="0.55"/>
+            <!-- Flat-lit cobalt teapot -->
+            <path d="M 38,48 C 31,42 31,26 39,21 L 57,21 C 65,26 65,42 58,48 Z" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/>
+            <path d="M 40,21 Q 48,16 56,21 Z" fill="#3b82f6" stroke="#1e3a8a" stroke-width="0.8"/>
+            <circle cx="48" cy="16" r="2.2" fill="#60a5fa"/>
+            <path d="M 61,35 C 68,33 70,25 73,21" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 35,26 C 27,26 27,40 35,41" fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Clipped white glare spot dead center-front -->
+            <circle cx="45" cy="31" r="4.5" fill="#ffffff"/>
+            <circle cx="45" cy="31" r="7" fill="#ffffff" fill-opacity="0.35"/>
+            <text x="4" y="9" font-size="6.5" font-weight="700" fill="#1e293b">CAMERA VIEW</text>
+          </svg>
+        </div>
+        <div class="result-copy">
+          <div class="result-label fail">Resulting Frame Defects</div>
+          <ul class="result-list">
+            <li><strong>Clipped white hotspot</strong> sits straight on the curved front belly; glaze looks flat and plastic.</li>
+            <li><strong>Washed-out slate &amp; wall</strong> merge mid-tones with a hard cast shadow directly behind the pot.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RIGHT COLUMN: WORKING SETUP ==================== -->
+    <section class="setup-card working">
+      <div class="card-head">
+        <div class="card-head-left">
+          <span class="badge badge-work">&check; Working Setup</span>
+          <span class="card-title">Side Diffused Strip + Negative Fill + Separation</span>
+        </div>
+        <span class="card-meta">d&#8321; &approx; 0.55m &middot; d&#8322; &approx; 2.4m</span>
+      </div>
+
+      <!-- WORKING: TOP-DOWN PLAN VIEW -->
+      <div class="view-box plan">
+        <span class="view-tag">Top-Down Plan View</span>
+        <svg viewBox="0 0 584 274" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="stripBeamPlan" x1="25%" y1="0%" x2="70%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+              <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+            </linearGradient>
+            <linearGradient id="falloffGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0f172a" stop-opacity="0.06"/>
+              <stop offset="50%" stop-color="#0f172a" stop-opacity="0.24"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.52"/>
+            </linearGradient>
+            <radialGradient id="cobaltPlanGood" cx="30%" cy="24%" r="72%">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="22%" stop-color="#60a5fa"/>
+              <stop offset="55%" stop-color="#1d4ed8"/>
+              <stop offset="88%" stop-color="#172554"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </radialGradient>
+            <marker id="arrBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 2 L 8 5 L 1 8 z" fill="#0284c7"/>
+            </marker>
+            <marker id="arrGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 2 L 8 5 L 1 8 z" fill="#059669"/>
+            </marker>
+          </defs>
+
+          <rect width="584" height="274" fill="url(#gridF)"/>
+
+          <!-- Background Distance Separation Falloff Zone -->
+          <rect x="356" y="24" width="196" height="214" fill="url(#falloffGrad)"/>
+
+          <!-- Optical axis reference -->
+          <line x1="28" y1="138" x2="552" y2="138" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4"/>
+
+          <!-- Dark Slate Counter (Plan) -->
+          <rect x="190" y="54" width="166" height="168" rx="4" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+          <text x="198" y="68" font-size="8.5" font-weight="600" fill="#94a3b8" letter-spacing="0.04em">DARK SLATE COUNTER</text>
+
+          <!-- Soft, wide penumbra shadow on slate -->
+          <ellipse cx="282" cy="158" rx="28" ry="20" fill="#020617" fill-opacity="0.45"/>
+
+          <!-- Distant Rear Wall (pushed far back!) -->
+          <rect x="552" y="24" width="12" height="214" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+          <text x="536" y="42" text-anchor="end" font-size="9" font-weight="700" fill="#f8fafc">DISTANT WALL</text>
+          <text x="536" y="54" text-anchor="end" font-size="8.5" fill="#e2e8f0">Drops off cleanly</text>
+          <text x="536" y="65" text-anchor="end" font-size="8.5" fill="#cbd5e1">by 1/d&sup2; falloff</text>
+
+          <!-- Wide soft beam from Diffused Strip -->
+          <polygon points="164,54 270,30 330,196 196,178" fill="url(#stripBeamPlan)"/>
+
+          <!-- Side Reflection Zone (mapped cleanly onto diffused strip) -->
+          <path d="M 244,122 L 166,56 L 268,32 L 266,113 Z" fill="rgba(37, 99, 235, 0.12)" stroke="#2563eb" stroke-width="1.1" stroke-dasharray="4 3"/>
+
+          <!-- Camera FOV lines -->
+          <line x1="88" y1="138" x2="548" y2="50" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3 3"/>
+          <line x1="88" y1="138" x2="548" y2="226" stroke="#94a3b8" stroke-width="0.9" stroke-dasharray="3 3"/>
+
+          <!-- Large Diffused Strip / Panel (angled ~60° off axis, close!) -->
+          <g transform="translate(216,42) rotate(-13)">
+            <!-- Softbox housing -->
+            <polygon points="-46,-14 46,-14 54,0 -54,0" fill="#334155" stroke="#0f172a" stroke-width="1.2"/>
+            <!-- Luminous diffuser face -->
+            <rect x="-54" y="0" width="108" height="7" rx="1.5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+          </g>
+          <text x="282" y="34" class="svg-blue">LARGE DIFFUSED STRIP</text>
+          <text x="282" y="45" class="svg-sub">Close &amp; wide apparent size &rarr;</text>
+          <text x="282" y="56" class="svg-sub">smooth curved gradient band</text>
+
+          <!-- Cobalt-Blue Ceramic Teapot (Plan View) -->
+          <path d="M 278,116 Q 290,104 298,96" fill="none" stroke="#1e3a8a" stroke-width="7" stroke-linecap="round"/>
+          <path d="M 278,116 Q 290,104 298,96" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M 254,160 C 248,176 276,178 276,158" fill="none" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="264" cy="138" r="25" fill="url(#cobaltPlanGood)" stroke="#0f172a" stroke-width="1.4"/>
+          <!-- Clean curved specular ribbon arc on upper-left shoulder -->
+          <path d="M 243,127 A 23,23 0 0 1 262,115" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.9"/>
+          <!-- Dark negative-fill edge carved on lower-right -->
+          <path d="M 254,160 A 23,23 0 0 0 286,143" fill="none" stroke="#020617" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="264" cy="138" r="4" fill="#60a5fa" stroke="#1e3a8a" stroke-width="0.9"/>
+
+          <!-- Camera (Plan View, aligned at x=64) -->
+          <g transform="translate(64,138)">
+            <rect x="-14" y="-11" width="22" height="22" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.3"/>
+            <rect x="8" y="-6" width="12" height="12" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="20" y1="-5" x2="20" y2="5" stroke="#93c5fd" stroke-width="2"/>
+          </g>
+          <text x="45" y="164" class="svg-label">CAMERA</text>
+
+          <!-- Reflection Rays from Diffused Strip -> Shoulder -> Camera -->
+          <line x1="204" y1="50" x2="246" y2="119" stroke="#0284c7" stroke-width="1.6" marker-end="url(#arrBlue)"/>
+          <line x1="246" y1="120" x2="90" y2="136" stroke="#059669" stroke-width="1.6" marker-end="url(#arrGreen)"/>
+          <line x1="246" y1="120" x2="224" y2="96" stroke="#0f172a" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="116" y="118" class="svg-mono">&theta;&#7522; = &theta;&#7523;</text>
+          <text x="102" y="106" class="svg-good">Clean curved highlight</text>
+
+          <!-- Dark Negative-Fill Card (Black Flag) on Opposite Side -->
+          <g transform="translate(260,214) rotate(8)">
+            <rect x="-54" y="-4" width="108" height="8" rx="1.5" fill="#090d16" stroke="#000000" stroke-width="1.2"/>
+          </g>
+          <!-- Absorption / dark-reflection dashed arrows -->
+          <line x1="264" y1="164" x2="262" y2="206" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+          <line x1="280" y1="158" x2="294" y2="209" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+          <text x="326" y="213" class="svg-label">NEGATIVE-FILL CARD (BLACK)</text>
+          <text x="326" y="224" class="svg-sub">Absorbs spill &middot; carves dark volume</text>
+
+          <!-- Falloff zone annotation -->
+          <rect x="374" y="114" width="162" height="50" rx="4" fill="rgba(15, 23, 42, 0.78)" stroke="#334155" stroke-width="1"/>
+          <text x="383" y="129" font-size="9" font-weight="700" fill="#6ee7b7">SEPARATION FALLOFF</text>
+          <text x="383" y="142" font-size="8.6" fill="#e2e8f0">Close d&#8321; + long d&#8322; &rarr; 5.4:1 ratio</text>
+          <text x="383" y="154" font-size="8.6" fill="#cbd5e1">Wall drops ~4.8 stops darker</text>
+
+          <!-- Distance Dimension Bars -->
+          <line x1="216" y1="248" x2="264" y2="248" stroke="#0284c7" stroke-width="1.1" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
+          <line x1="264" y1="248" x2="552" y2="248" stroke="#059669" stroke-width="1.1" marker-start="url(#arrGreen)" marker-end="url(#arrGreen)"/>
+          <line x1="264" y1="238" x2="264" y2="255" stroke="#94a3b8" stroke-width="1"/>
+          <rect x="128" y="239" width="84" height="16" rx="2" fill="#f8fafc"/>
+          <text x="132" y="250" class="svg-blue">d&#8321; &approx; 0.55m</text>
+          <rect x="368" y="239" width="76" height="16" rx="2" fill="#f8fafc"/>
+          <text x="372" y="250" class="svg-good">d&#8322; &approx; 2.4m</text>
+        </svg>
+      </div>
+
+      <!-- WORKING: SIDE ELEVATION VIEW -->
+      <div class="view-box elev">
+        <span class="view-tag">Side Elevation View</span>
+        <svg viewBox="0 0 584 204" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="stripBeamElev" x1="0%" y1="0%" x2="100%" y2="85%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+              <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+            </linearGradient>
+            <linearGradient id="cobaltElevGood" x1="0%" y1="15%" x2="100%" y2="85%">
+              <stop offset="0%" stop-color="#e0f2fe"/>
+              <stop offset="20%" stop-color="#60a5fa"/>
+              <stop offset="50%" stop-color="#1d4ed8"/>
+              <stop offset="82%" stop-color="#172554"/>
+              <stop offset="100%" stop-color="#090d16"/>
+            </linearGradient>
+          </defs>
+
+          <rect width="584" height="204" fill="url(#gridF)"/>
+
+          <!-- Exponential Falloff Shading toward distant wall -->
+          <rect x="356" y="16" width="196" height="148" fill="url(#falloffGrad)"/>
+
+          <!-- Dark Slate Counter Slab -->
+          <rect x="190" y="148" width="166" height="14" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+          <text x="198" y="158" font-size="8" font-weight="600" fill="#94a3b8" letter-spacing="0.04em">DARK SLATE COUNTER</text>
+
+          <!-- Distant Rear Wall -->
+          <rect x="552" y="16" width="12" height="148" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+          <text x="542" y="34" text-anchor="end" font-size="8.8" font-weight="700" fill="#f8fafc">DARK WALL</text>
+          <text x="542" y="45" text-anchor="end" font-size="8.2" fill="#cbd5e1">No cast shadow</text>
+
+          <!-- Tall Diffused Strip (Side plane, close & slightly elevated) -->
+          <polygon points="218,34 342,148 232,148 206,120" fill="url(#stripBeamElev)"/>
+          <g transform="translate(212,78) rotate(-14)">
+            <rect x="-12" y="-44" width="11" height="88" rx="2" fill="#334155" fill-opacity="0.88" stroke="#0f172a" stroke-width="1.1"/>
+            <rect x="-1" y="-44" width="6" height="88" rx="1" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.3"/>
+          </g>
+          <text x="108" y="30" class="svg-blue">TALL DIFFUSED STRIP</text>
+          <text x="108" y="41" class="svg-sub">(Side plane, close &amp; angled)</text>
+          <line x1="186" y1="36" x2="201" y2="48" stroke="#0284c7" stroke-width="1"/>
+
+          <!-- Opposite-side Negative-Fill Card (behind plane, dashed outline) -->
+          <rect x="278" y="64" width="18" height="82" rx="1.5" fill="#0f172a" fill-opacity="0.16" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3 2"/>
+          <text x="302" y="76" class="svg-label">BLACK CARD</text>
+          <text x="302" y="87" class="svg-sub">(Far side, behind pot)</text>
+
+          <!-- Teapot (Elevation Profile, aligned at x=264) -->
+          <path d="M 244,148 C 232,138 232,112 246,104 L 282,104 C 296,112 296,138 284,148 Z" fill="url(#cobaltElevGood)" stroke="#0f172a" stroke-width="1.3"/>
+          <!-- Smooth vertical curved highlight ribbon on left shoulder -->
+          <path d="M 247,108 C 238,116 238,134 246,143" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-opacity="0.88"/>
+          <path d="M 248,104 Q 264,95 280,104 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="1.1"/>
+          <circle cx="264" cy="95" r="3.5" fill="#3b82f6" stroke="#0f172a" stroke-width="1"/>
+          <path d="M 289,126 C 300,122 303,110 308,104" fill="none" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 239,112 C 225,112 225,136 240,138" fill="none" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Camera (Elevation, aligned at x=64) -->
+          <g transform="translate(64,104)">
+            <rect x="-14" y="-10" width="22" height="20" rx="2.5" fill="#334155" stroke="#0f172a" stroke-width="1.3"/>
+            <rect x="8" y="-5" width="12" height="10" rx="1.5" fill="#475569" stroke="#0f172a" stroke-width="1.2"/>
+            <line x1="20" y1="-4" x2="20" y2="4" stroke="#93c5fd" stroke-width="2"/>
+            <line x1="-3" y1="10" x2="-3" y2="54" stroke="#64748b" stroke-width="2"/>
+            <line x1="-3" y1="24" x2="-15" y2="56" stroke="#64748b" stroke-width="1.5"/>
+            <line x1="-3" y1="24" x2="9" y2="56" stroke="#64748b" stroke-width="1.5"/>
+          </g>
+          <text x="18" y="107" class="svg-label">CAM</text>
+
+          <!-- Vertical Reflection Angle Check -->
+          <line x1="216" y1="74" x2="240" y2="112" stroke="#0284c7" stroke-width="1.5" marker-end="url(#arrBlue)"/>
+          <line x1="240" y1="113" x2="88" y2="104" stroke="#059669" stroke-width="1.5" marker-end="url(#arrGreen)"/>
+          <text x="120" y="99" class="svg-mono">&theta;&#7522; = &theta;&#7523;</text>
+          <text x="104" y="123" class="svg-good">Tall ribbon wraps curve</text>
+
+          <!-- Falloff curve indicator -->
+          <path d="M 358,72 Q 410,128 546,144" fill="none" stroke="#6ee7b7" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <text x="380" y="122" font-size="8.8" font-weight="700" fill="#ecfdf5">1/d&sup2; Intensity Drop</text>
+          <text x="380" y="134" font-size="8.2" fill="#cbd5e1">Slate &amp; wall recede into dark</text>
+
+          <!-- Distance Dimension Bar -->
+          <line x1="212" y1="184" x2="264" y2="184" stroke="#0284c7" stroke-width="1.1" marker-start="url(#arrBlue)" marker-end="url(#arrBlue)"/>
+          <line x1="264" y1="184" x2="552" y2="184" stroke="#059669" stroke-width="1.1" marker-start="url(#arrGreen)" marker-end="url(#arrGreen)"/>
+          <rect x="128" y="175" width="80" height="15" rx="2" fill="#f8fafc"/>
+          <text x="132" y="186" class="svg-blue">d&#8321; &approx; 0.55m</text>
+          <rect x="366" y="175" width="80" height="15" rx="2" fill="#f8fafc"/>
+          <text x="370" y="186" class="svg-good">d&#8322; &approx; 2.4m</text>
+        </svg>
+      </div>
+
+      <!-- WORKING: CAMERA VIEW RESULT -->
+      <div class="result-strip">
+        <div class="result-thumb">
+          <svg viewBox="0 0 98 62" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="bgGoodThumb" cx="46%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#090d16"/>
+              </radialGradient>
+              <linearGradient id="potGoodThumb" x1="0%" y1="15%" x2="100%" y2="85%">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="18%" stop-color="#60a5fa"/>
+                <stop offset="48%" stop-color="#1d4ed8"/>
+                <stop offset="82%" stop-color="#172554"/>
+                <stop offset="100%" stop-color="#060b14"/>
+              </linearGradient>
+            </defs>
+            <!-- Clean dark falling-off wall & dark slate -->
+            <rect width="98" height="43" fill="url(#bgGoodThumb)"/>
+            <rect y="43" width="98" height="19" fill="#111827"/>
+            <line x1="0" y1="43" x2="98" y2="43" stroke="#1e293b" stroke-width="0.8"/>
+            <!-- Soft contact shadow under pot -->
+            <ellipse cx="50" cy="48.5" rx="16" ry="3.2" fill="#000000" fill-opacity="0.78"/>
+            <!-- Sculpted cobalt teapot -->
+            <path d="M 38,48 C 31,42 31,26 39,21 L 57,21 C 65,26 65,42 58,48 Z" fill="url(#potGoodThumb)" stroke="#090d16" stroke-width="0.9"/>
+            <!-- Sleek curved highlight gradient ribbon -->
+            <path d="M 40,23 C 34,29 34,40 39,45" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.88"/>
+            <path d="M 40,21 Q 48,16 56,21 Z" fill="#1e40af" stroke="#090d16" stroke-width="0.8"/>
+            <circle cx="48" cy="16" r="2.2" fill="#3b82f6"/>
+            <path d="M 61,35 C 68,33 70,25 73,21" fill="none" stroke="#172554" stroke-width="3" stroke-linecap="round"/>
+            <path d="M 35,26 C 27,26 27,40 35,41" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+            <text x="4" y="9" font-size="6.5" font-weight="700" fill="#94a3b8">CAMERA VIEW</text>
+          </svg>
+        </div>
+        <div class="result-copy">
+          <div class="result-label work">Resulting Frame Qualities</div>
+          <ul class="result-list">
+            <li><strong>Clean curved gradient ribbon</strong> defines the glossy cobalt form; black card carves a crisp dark right edge.</li>
+            <li><strong>Deep dark slate &amp; wall</strong> drop off smoothly behind the pot with zero distracting cast shadow.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- OPTICAL PRINCIPLES FOOTER -->
+  <footer class="footer">
+    <div class="rule-card">
+      <div class="rule-head">
+        <span class="rule-title">1. Reflection-Angle Rule (Family of Angles)</span>
+        <span class="rule-formula">&theta;&#7522; = &theta;&#7523;</span>
+      </div>
+      <p class="rule-body">Glossy ceramic acts like a curved mirror. Anything bright inside the lens&rsquo;s direct reflection zone reflects straight back&mdash;move bare heads out, or fill the side zone with an even diffuser.</p>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-head">
+        <span class="rule-title">2. Apparent Light Size (Angular Width)</span>
+        <span class="rule-formula">Width / d&#8321;</span>
+      </div>
+      <p class="rule-body">Softness and specular width depend on how big the source looks from the teapot. A small bare flash creates a clipped dot; a tall strip brought close paints a wide, tapering highlight.</p>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-head">
+        <span class="rule-title">3. Inverse-Square Distance Ratio</span>
+        <span class="rule-formula">I &prop; 1 / d&sup2;</span>
+      </div>
+      <p class="rule-body">Backdrop darkness follows the ratio <strong>(d&#8321;+d&#8322;) / d&#8321;</strong>. Bringing the strip close (0.55m) while pushing the wall back (2.4m) drops the wall ~4.8 stops darker than the properly exposed teapot.</p>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

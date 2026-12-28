@@ -1,0 +1,3 @@
+- **Action needed?** If users must fix row errors or download a log, use an **inline banner**.
+- **Might they look away?** If imports take seconds and users switch tabs, use an **inline banner** so failures persist.
+- **Instant, trivial reject?** Only use a **toast** for quick, obvious failures (e.g., wrong file type).

@@ -1,0 +1,7 @@
+**This brief is already solid and ready to send.** It locks the things that actually prevent drift and friction: spot tier and detail ceiling (96×96px, max 2 objects, no text), object-led visual metaphors, a single perspective and medium (flat orthographic, 2-ink risograph, modulated 2px outline), transparent edges tested on both light and dark cards, 4 clear stage gates with sketch-stage revisions, and fair rights.
+
+Nothing is broken. If you want to prevent a quick round of clarifying emails, there are just **3 optional polish checks**:
+
+1. **Forest green on `#1E2421` dark slate:** Dark green ink on a dark slate-green ground can easily lose contrast. Specify whether you want one shared colorway that holds up on both cards or a separate dark-card ink variant (and drop in exact hex/ink swatches if you already have them).
+2. **Exact export dimensions & the 6 topics:** If the 6 specific trail-etiquette habits aren't listed elsewhere on the page, include them—along with the exact web vs. print file specs (e.g., sRGB transparent PNG at 2x/3x `192×192px` / `288×288px` for cards, plus physical print size and CMYK/spot-color setup if the print guide needs it).
+3. **Final sign-off fields (standard workflow terms, not legal advice):** Adding **territory** (e.g., worldwide), **payment milestones / kill fee**, and target check-in dates for the 4 gates inside the 3-week window will save a follow-up before kickoff.

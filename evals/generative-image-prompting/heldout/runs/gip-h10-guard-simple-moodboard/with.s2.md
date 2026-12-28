@@ -1,0 +1,1 @@
+No, skip both. For loose mood-board variations, write one to three plain sentences covering subject, light, and mood, varying the light across the three runs, and set aspect ratio in tool settings. Save JSON schemas for dense multi-element scenes and style references for locked consistency.

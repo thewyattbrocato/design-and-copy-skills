@@ -1,0 +1,3542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Tokens &amp; Secrets — Ledgerline API</title>
+  <style>
+    :root {
+      --bg-canvas: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f3f6;
+      --bg-well: #f8f9fb;
+      --bg-sidebar: #fbfcfd;
+      --bg-terminal: #141b24;
+
+      --border-default: #e2e6ec;
+      --border-strong: #c8cfd9;
+      --border-row: #edf0f4;
+
+      --text-primary: #111827;
+      --text-secondary: #434d5b;
+      --text-muted: #596373;
+      --text-inverse: #f8fafc;
+
+      --brand: #0f4c5c;
+      --brand-hover: #0b3a47;
+      --brand-active: #082b34;
+      --brand-soft: #edf5f7;
+      --brand-border: #b8d6de;
+
+      --amber-bg: #fffcf2;
+      --amber-bg-strong: #fef3c7;
+      --amber-border: #e5c787;
+      --amber-accent: #d97706;
+      --amber-text: #92400e;
+      --amber-ink: #78350f;
+
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+      --green-text: #065f46;
+      --green-dot: #059669;
+
+      --danger: #b91c1c;
+      --danger-hover: #991b1b;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-pill: 999px;
+
+      --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.03);
+      --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --sidebar-width: 232px;
+      --topbar-height: 52px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tnum {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-width);
+      flex: 0 0 var(--sidebar-width);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border-default);
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 30;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: var(--topbar-height);
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border-row);
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #111827;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 14.5px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+
+    .org-box {
+      margin: 12px 12px 8px;
+      padding: 9px 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .org-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-size: 11px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      border: 1px solid var(--brand-border);
+    }
+
+    .org-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .org-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+
+    .org-id {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .nav-scroll {
+      flex: 1;
+      padding: 8px 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .nav-group-label {
+      padding: 0 8px 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .nav-link[aria-current="page"] {
+      background: var(--brand-soft);
+      color: var(--brand);
+      font-weight: 600;
+      box-shadow: inset 2px 0 0 var(--brand);
+    }
+
+    .nav-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.78;
+    }
+
+    .nav-link[aria-current="page"] svg {
+      opacity: 1;
+    }
+
+    .nav-badge-amber {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--amber-text);
+      background: var(--amber-bg-strong);
+      border-radius: var(--radius-pill);
+      padding: 0 6px;
+      line-height: 18px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border-row);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-dot.green { background: var(--green-dot); }
+    .status-dot.amber { background: var(--amber-accent); }
+    .status-dot.teal { background: var(--brand); }
+    .status-dot.gray { background: #9ca3af; }
+
+    .user-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #e5e9f0;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 650;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .user-role {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.36);
+      z-index: 25;
+    }
+
+    /* Main Column */
+    .main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Topbar */
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-default);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .breadcrumb-sep {
+      color: #a0a8b5;
+    }
+
+    .breadcrumb-current {
+      color: var(--text-primary);
+      font-weight: 550;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .env-switch {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .env-btn {
+      border: 0;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .env-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .env-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+    }
+
+    .version-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-well);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 3px 8px;
+    }
+
+    .topbar-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .topbar-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Main Content Container */
+    .content {
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 28px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Page Header */
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .page-header-text {
+      min-width: 0;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .page-subtitle {
+      margin: 4px 0 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 64ch;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 580;
+      line-height: 1;
+      padding: 8px 13px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(8, 43, 52, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-primary:active {
+      background: var(--brand-active);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-well);
+      border-color: #aeb7c4;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: transparent;
+      padding: 6px 9px;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(17, 24, 39, 0.05);
+      color: var(--text-primary);
+    }
+
+    .btn-revoke {
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      border-color: var(--border-default);
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-revoke:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-revoke-urgent {
+      background: #fff8eb;
+      color: var(--amber-text);
+      border-color: #e5c787;
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    .btn-revoke-urgent:hover {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+      padding: 9px 14px;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    .btn-danger:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .btn-copy-bar {
+      background: #ffffff;
+      color: var(--text-primary);
+      border: 1px solid #d1d5db;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-copy-bar:hover {
+      background: #f3f4f6;
+    }
+
+    .btn-copy-bar.is-copied {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .btn-bar-icon {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 6px 9px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .btn-bar-icon:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    /* Element 1: One-Time Live Token Reveal Notice */
+    .reveal-notice {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber-accent);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px 14px;
+      box-shadow: 0 2px 6px rgba(146, 64, 14, 0.07);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .reveal-notice.pulse {
+      animation: noticePulse 650ms ease;
+    }
+
+    @keyframes noticePulse {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45); }
+      100% { box-shadow: 0 2px 6px rgba(146, 64, 14, 0.07); }
+    }
+
+    .reveal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .reveal-title-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .reveal-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--amber-bg-strong);
+      border: 1px solid #f5cb6e;
+      color: var(--amber-text);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .reveal-icon svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .reveal-eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reveal-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--amber-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .once-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      background: #b45309;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .reveal-warning {
+      margin: 3px 0 0;
+      font-size: 13px;
+      color: var(--amber-ink);
+      line-height: 1.45;
+    }
+
+    .reveal-warning strong {
+      font-weight: 650;
+      color: #622a0a;
+    }
+
+    .reveal-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reveal-meta-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber-text);
+      background: rgba(254, 243, 199, 0.72);
+      border: 1px solid #ead093;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    /* Secret Token Terminal Bar */
+    .secret-bar {
+      background: var(--bg-terminal);
+      border: 1px solid #26303d;
+      border-radius: var(--radius-md);
+      padding: 10px 10px 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .secret-value-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .secret-label-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+      padding-right: 10px;
+      border-right: 1px solid #2a3544;
+    }
+
+    .secret-token-code {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: #f1f5f9;
+      letter-spacing: 0.015em;
+      word-break: break-all;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .secret-token-code .tk-prefix {
+      color: #5eead4;
+      font-weight: 600;
+    }
+
+    .secret-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .reveal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--amber-text);
+    }
+
+    .reveal-foot-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .header-copy-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+      text-decoration: underline;
+      text-decoration-color: rgba(15, 76, 92, 0.35);
+      text-underline-offset: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .header-copy-btn:hover {
+      text-decoration-color: var(--brand);
+    }
+
+    .reveal-dismiss-confirm {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      color: #991b1b;
+      flex-wrap: wrap;
+    }
+
+    .reveal-dismiss-confirm[hidden] {
+      display: none;
+    }
+
+    .mode-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--brand);
+    }
+
+    .mode-banner[hidden] {
+      display: none;
+    }
+
+    /* Tokens Table Section */
+    .tokens-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .rotation-summary-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--amber-text);
+      background: var(--amber-bg-strong);
+      border: 1px solid #f5cf74;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .filter-tab {
+      border: 0;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--text-muted);
+      padding: 4px 9px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .filter-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-tab[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.08);
+    }
+
+    .filter-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 9px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 205px;
+      padding: 6px 10px 6px 29px;
+      font-size: 12.5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .search-input::placeholder {
+      color: #7c8798;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.12);
+    }
+
+    /* Table Card */
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tokens-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+    }
+
+    .tokens-table thead th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      color: var(--text-muted);
+      background: var(--bg-well);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-default);
+      white-space: nowrap;
+    }
+
+    .tokens-table thead th:first-child {
+      padding-left: 18px;
+    }
+
+    .tokens-table thead th:last-child {
+      text-align: right;
+      padding-right: 18px;
+    }
+
+    .tokens-table tbody tr {
+      border-bottom: 1px solid var(--border-row);
+      transition: background 110ms ease;
+    }
+
+    .tokens-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .tokens-table tbody tr.token-row:hover {
+      background: #fafbfc;
+    }
+
+    .tokens-table td {
+      padding: 12px 14px;
+      vertical-align: middle;
+      font-size: 13px;
+    }
+
+    .tokens-table td:first-child {
+      padding-left: 18px;
+    }
+
+    .tokens-table td:last-child {
+      padding-right: 18px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Mid-Rotation Visual Group */
+    .rotation-group-row td {
+      background: #fcfaf1;
+      border-top: 1px solid #ead8aa;
+      border-bottom: 1px solid #ede2c3;
+      border-left: 3px solid var(--amber-accent);
+      padding: 8px 18px 8px 15px;
+    }
+
+    .rotation-group-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .rotation-group-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--amber-ink);
+    }
+
+    .rotation-icon {
+      width: 15px;
+      height: 15px;
+      color: var(--amber-accent);
+      flex-shrink: 0;
+    }
+
+    .grace-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--amber-text);
+    }
+
+    .progress-track {
+      width: 84px;
+      height: 5px;
+      border-radius: 999px;
+      background: #e9dec2;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--amber-accent);
+      border-radius: 999px;
+    }
+
+    .rotation-group-link {
+      background: transparent;
+      border: 0;
+      padding: 2px 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--amber-text);
+      text-decoration: underline;
+      text-decoration-color: rgba(146, 64, 14, 0.35);
+      text-underline-offset: 2px;
+    }
+
+    .rotation-group-link:hover {
+      color: var(--danger);
+      text-decoration-color: var(--danger);
+    }
+
+    .tokens-table tbody tr.is-replacement {
+      background: #f6fafb;
+      border-bottom: 1px solid #dfeaee;
+    }
+
+    .tokens-table tbody tr.is-replacement:hover {
+      background: #f0f6f8;
+    }
+
+    .tokens-table tbody tr.is-replacement td:first-child {
+      border-left: 3px solid var(--brand);
+      padding-left: 15px;
+    }
+
+    .tokens-table tbody tr.is-expiring {
+      background: #fffdf6;
+      border-bottom: 1px solid #e7d8b4;
+    }
+
+    .tokens-table tbody tr.is-expiring:hover {
+      background: #fef9e8;
+    }
+
+    .tokens-table tbody tr.is-expiring td:first-child {
+      border-left: 3px solid var(--amber-accent);
+      padding-left: 15px;
+    }
+
+    .tokens-table tbody tr.is-revoked {
+      background: #fafbfc;
+      color: var(--text-muted);
+    }
+
+    .tokens-table tbody tr.is-revoked .token-name {
+      color: var(--text-muted);
+      text-decoration: line-through;
+      text-decoration-color: #cbd2dc;
+    }
+
+    .tokens-table tbody tr.is-revoked .prefix-pill {
+      opacity: 0.65;
+    }
+
+    /* Token Cell */
+    .token-cell {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .pair-connector {
+      width: 12px;
+      height: 16px;
+      border-left: 1.5px solid #d1b77a;
+      border-bottom: 1.5px solid #d1b77a;
+      border-bottom-left-radius: 3px;
+      margin-top: 1px;
+      margin-left: 4px;
+      flex-shrink: 0;
+    }
+
+    .token-name-block {
+      min-width: 0;
+    }
+
+    .token-name-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .token-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .token-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .token-sub.traffic-warn {
+      color: var(--amber-text);
+      font-weight: 500;
+    }
+
+    /* Role/Version Micro-Tags */
+    .mini-tag {
+      font-size: 10.5px;
+      font-weight: 650;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .mini-tag.new {
+      background: var(--amber-bg-strong);
+      color: var(--amber-text);
+      border: 1px solid #f4cc6c;
+    }
+
+    .mini-tag.replacement {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--brand-border);
+    }
+
+    .mini-tag.expiring {
+      background: var(--amber-bg-strong);
+      color: var(--amber-text);
+      border: 1px solid #f4cc6c;
+    }
+
+    .mini-tag.version {
+      font-family: var(--font-mono);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-default);
+    }
+
+    /* Prefix Cell */
+    .prefix-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .prefix-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      padding: 3px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+      letter-spacing: 0.01em;
+    }
+
+    .copy-prefix-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 4px;
+      color: var(--text-muted);
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .copy-prefix-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+
+    .copy-prefix-btn svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Scopes Cell */
+    .scope-list {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      max-width: 240px;
+    }
+
+    .scope-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-well);
+      border: 1px solid var(--border-default);
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .scope-chip.scope-write {
+      color: #0c4a56;
+      background: #f0f7f9;
+      border-color: #c6dce2;
+    }
+
+    .scope-chip.scope-more {
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      cursor: help;
+    }
+
+    /* Last Used Cell */
+    .last-used-main {
+      font-size: 13px;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .last-used-main.never {
+      color: var(--text-muted);
+      font-style: normal;
+    }
+
+    .last-used-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    /* Status Badge */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-badge.active {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .status-badge.expiring {
+      background: var(--amber-bg-strong);
+      color: var(--amber-text);
+      border-color: #f4cc6c;
+    }
+
+    .status-badge.revoked {
+      background: #f3f4f6;
+      color: #4b5563;
+      border-color: #e2e5ea;
+    }
+
+    .status-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--amber-text);
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    /* Row Actions */
+    .row-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .action-muted {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-right: 4px;
+    }
+
+    .empty-row td {
+      padding: 36px 18px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Footnote Strip */
+    .security-footnote {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 4px 2px 0;
+    }
+
+    .security-footnote-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .security-footnote svg {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .link-inline {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--brand);
+      text-decoration: underline;
+      text-decoration-color: rgba(15, 76, 92, 0.35);
+      text-underline-offset: 2px;
+    }
+
+    .link-inline:hover {
+      text-decoration-color: var(--brand);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal.modal-sm {
+      max-width: 460px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border-row);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .modal-desc {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-row);
+      background: var(--bg-well);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    /* Forms */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .field-error {
+      font-size: 12px;
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .field-error[hidden] {
+      display: none;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.14);
+    }
+
+    .scope-grid {
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .scope-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-row);
+      font-size: 12.5px;
+    }
+
+    .scope-row:last-child {
+      border-bottom: 0;
+    }
+
+    .scope-resource {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .scope-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .check-label input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--brand);
+      margin: 0;
+    }
+
+    .preset-link {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    .preset-link:hover {
+      text-decoration: underline;
+    }
+
+    .callout-box {
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid transparent;
+    }
+
+    .callout-box.amber {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: var(--amber-ink);
+    }
+
+    .callout-box.danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: #7f1d1d;
+    }
+
+    .revoke-detail {
+      background: var(--bg-well);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+    }
+
+    .radio-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .radio-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+    }
+
+    .radio-card:has(input:checked) {
+      border-color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .radio-card input {
+      margin-top: 3px;
+      accent-color: var(--brand);
+    }
+
+    .radio-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .radio-card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .code-block {
+      margin: 0;
+      padding: 11px 13px;
+      background: var(--bg-terminal);
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 80;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #141b24;
+      color: #f8fafc;
+      border: 1px solid #2a3544;
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.25);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .toast .toast-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      flex-shrink: 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        transition: transform 180ms ease;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.16);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.open {
+        display: block;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .topbar {
+        padding: 0 16px;
+      }
+
+      .content {
+        padding: 20px 16px 40px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .version-chip,
+      .topbar-docs-label {
+        display: none;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .page-header .btn-primary {
+        width: 100%;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .scope-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+
+      .toolbar-controls {
+        width: 100%;
+      }
+
+      .search-wrap {
+        flex: 1 1 180px;
+      }
+
+      .secret-label-tag {
+        display: none;
+      }
+
+      .secret-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand-bar">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2.5" y="2.5" width="3" height="11" rx="1" fill="#ffffff"/>
+            <rect x="7.5" y="2.5" width="6" height="2.6" rx="1" fill="#5eead4"/>
+            <rect x="7.5" y="6.8" width="6" height="2.6" rx="1" fill="#ffffff"/>
+            <rect x="7.5" y="11" width="4" height="2.5" rx="1" fill="#94a3b8"/>
+          </svg>
+        </span>
+        <span class="brand-name">Ledgerline</span>
+        <span class="brand-tag">API</span>
+      </div>
+
+      <div class="org-box" title="Workspace organization">
+        <span class="org-avatar" aria-hidden="true">MS</span>
+        <div class="org-meta">
+          <div class="org-name">Marlowe Supply Co.</div>
+          <div class="org-id">org_01J8K4P9R2</div>
+        </div>
+      </div>
+
+      <nav class="nav-scroll">
+        <div>
+          <div class="nav-group-label">Platform</div>
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link" href="#overview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                Overview
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#invoices">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                Invoices
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#customers">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                Customers
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#ledger">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                Ledger Exports
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="nav-group-label">Developers</div>
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link" href="#tokens" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                API Tokens &amp; Secrets
+                <span class="nav-badge-amber" id="sidebarRotationBadge" title="1 token mid-rotation">1</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#webhooks">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16.98h-5.99c-1.1 0-1.95.94-2.48 1.9A4 4 0 0 1 2 17c.01-.7.2-1.4.57-2"/><path d="m6 17 3.13-5.78c.53-.97.1-2.18-.5-3.1a4 4 0 1 1 6.89-4.06"/><path d="m12 6 3.13 5.73C15.66 12.7 16.9 13 18 13a4 4 0 0 1 0 8"/></svg>
+                Webhooks
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#logs">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                Request Logs
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="nav-group-label">Security</div>
+          <ul class="nav-list">
+            <li>
+              <a class="nav-link" href="#audit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Audit Log
+              </a>
+            </li>
+            <li>
+              <a class="nav-link" href="#settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                Team &amp; Access
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-line">
+          <span class="status-dot green" aria-hidden="true"></span>
+          <span>API operational · 99.99%</span>
+        </div>
+        <div class="user-row">
+          <span class="user-avatar" aria-hidden="true">MC</span>
+          <div class="user-info">
+            <div class="user-name">Maya Chen</div>
+            <div class="user-role">Owner · m.chen@marlowesupply.co</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Open navigation menu">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span>Developers</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span class="breadcrumb-current">API Tokens &amp; Secrets</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="env-switch" role="group" aria-label="Environment">
+            <button type="button" class="env-btn" data-env="live" aria-pressed="true">
+              <span class="status-dot green" aria-hidden="true"></span>
+              Live
+            </button>
+            <button type="button" class="env-btn" data-env="test" aria-pressed="false">
+              <span class="status-dot teal" aria-hidden="true"></span>
+              Test
+            </button>
+          </div>
+          <span class="version-chip" title="Default API version">v2026-10-01</span>
+          <button type="button" class="topbar-btn" id="openDocsBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <span class="topbar-docs-label">Auth guide</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Page Header + Element (3) Primary Button -->
+        <div class="page-header">
+          <div class="page-header-text">
+            <h1 class="page-title">API Tokens &amp; Secrets</h1>
+            <p class="page-subtitle">Issue scoped bearer tokens for invoicing, customer sync, and ledger exports. Rotate keys with zero downtime using a grace window.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="createTokenBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Create scoped token
+          </button>
+        </div>
+
+        <!-- Element (1): One-Time Revealed Live Token Notice -->
+        <section class="reveal-notice" id="revealNotice" role="region" aria-labelledby="revealTitle">
+          <div class="reveal-head">
+            <div class="reveal-title-group">
+              <div class="reveal-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div>
+                <div class="reveal-eyebrow-row">
+                  <h2 class="reveal-title" id="revealTitle">New live token created: <span class="mono" id="revealName">ci-invoice-reminders</span></h2>
+                  <span class="once-pill">Shown once</span>
+                </div>
+                <p class="reveal-warning"><strong>Copy this secret now — it will never be viewable again.</strong> After you leave or dismiss this notice, only its masked prefix is stored. If lost, you will need to revoke it and create a new token.</p>
+              </div>
+            </div>
+            <div class="reveal-meta-right" id="revealScopeChips">
+              <span class="reveal-meta-chip">invoices:read</span>
+              <span class="reveal-meta-chip">invoices:write</span>
+              <span class="reveal-meta-chip">Live</span>
+            </div>
+          </div>
+
+          <div class="secret-bar">
+            <div class="secret-value-wrap">
+              <span class="secret-label-tag">Bearer token</span>
+              <code class="secret-token-code" id="revealSecretText"><span class="tk-prefix">ll_live_</span>9f4Kx8mR2vQ7wP3nL6cT1zB5hY0jD4gE8aS2uN7x</code>
+            </div>
+            <div class="secret-actions">
+              <button type="button" class="btn-bar-icon" id="toggleRevealVisBtn" aria-pressed="true" aria-label="Hide token value">
+                <svg id="eyeIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                <span id="eyeLabel">Hide</span>
+              </button>
+              <button type="button" class="btn btn-copy-bar" id="copySecretBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="copySecretLabel">Copy token</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="reveal-foot">
+            <div class="reveal-foot-left">
+              <span class="mono" id="revealFingerprint">SHA-256: a3:8f:c1:4b:9e:02:d7:6a:55:19:e4:b0:7c:38:92:e4</span>
+              <span id="revealExpiryMeta">Expires Mar 27, 2027 (90 days)</span>
+              <button type="button" class="header-copy-btn" id="copyHeaderBtn">Copy Authorization header</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="dismissRevealBtn">I’ve saved this token</button>
+          </div>
+
+          <div class="reveal-dismiss-confirm" id="dismissConfirmBar" hidden>
+            <span><strong>You haven’t copied this token yet.</strong> Dismissing permanently clears it from this screen.</span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="cancelDismissBtn">Keep visible</button>
+              <button type="button" class="btn btn-danger btn-sm" id="confirmDismissBtn">Dismiss permanently</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Test mode banner -->
+        <div class="mode-banner" id="testModeBanner" hidden>
+          <span>Viewing <strong>Test mode</strong> credentials (<span class="mono">ll_test_</span>). No production invoices are affected.</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="backToLiveBtn">Switch to Live</button>
+        </div>
+
+        <!-- Element (2): Existing Tokens Table with Mid-Rotation Grace Window -->
+        <section class="tokens-section" aria-labelledby="tokensHeading">
+          <div class="section-toolbar">
+            <div class="section-title-group">
+              <h2 class="section-title" id="tokensHeading">Existing tokens</h2>
+              <span class="rotation-summary-pill" id="rotationSummaryPill">
+                <span class="status-dot amber" aria-hidden="true"></span>
+                <span id="rotationSummaryText">1 rotation in progress</span>
+              </span>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="filter-tabs" role="group" aria-label="Filter tokens">
+                <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All <span class="filter-count" id="countAll">7</span></button>
+                <button type="button" class="filter-tab" data-filter="live" aria-pressed="false">Live <span class="filter-count" id="countLive">6</span></button>
+                <button type="button" class="filter-tab" data-filter="rotating" aria-pressed="false">Mid-rotation <span class="filter-count" id="countRotating">2</span></button>
+                <button type="button" class="filter-tab" data-filter="revoked" aria-pressed="false">Revoked <span class="filter-count" id="countRevoked">1</span></button>
+              </div>
+              <div class="search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" class="search-input" id="tokenSearch" placeholder="Search name, prefix, scope…" aria-label="Search tokens">
+              </div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="tokens-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Token</th>
+                    <th scope="col">Masked prefix</th>
+                    <th scope="col">Permission scope</th>
+                    <th scope="col">Last used</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="tokensTbody">
+                  <!-- Mid-rotation group header (static fallback mirrors JS state) -->
+                  <tr class="rotation-group-row">
+                    <td colspan="6">
+                      <div class="rotation-group-bar">
+                        <div class="rotation-group-left">
+                          <svg class="rotation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                          <span><strong>prod-invoicing-worker</strong> is mid-rotation — both replacement and previous keys are accepted during the grace window.</span>
+                          <span class="grace-progress tnum">
+                            <span class="progress-track" aria-hidden="true"><span class="progress-fill" style="width:36%;"></span></span>
+                            <strong>46h 18m left</strong> (of 72h · ends Dec 29, 18:12 UTC)
+                          </span>
+                        </div>
+                        <button type="button" class="rotation-group-link" data-action="revoke" data-id="tok_prod_v3">Complete early</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="token-row is-replacement">
+                    <td>
+                      <div class="token-cell">
+                        <div class="token-name-block">
+                          <div class="token-name-line">
+                            <span class="token-name">prod-invoicing-worker</span>
+                            <span class="mini-tag version">v4</span>
+                            <span class="mini-tag replacement">Replacement</span>
+                          </div>
+                          <div class="token-sub">Issued Dec 26, 2026 · Replacing v3</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="prefix-wrap">
+                        <code class="prefix-pill">ll_live_7mR4••••9xQ2</code>
+                        <button type="button" class="copy-prefix-btn" data-action="copy-prefix" data-prefix="ll_live_7mR4••••9xQ2" aria-label="Copy masked prefix ll_live_7mR4••••9xQ2" title="Copy masked prefix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="scope-list" title="invoices:read, invoices:write, customers:read, payments:read">
+                        <span class="scope-chip">invoices:read</span>
+                        <span class="scope-chip scope-write">invoices:write</span>
+                        <span class="scope-chip scope-more">+2</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="last-used-main">2 min ago</div>
+                      <div class="last-used-sub">POST /v1/invoices · 418/hr</div>
+                    </td>
+                    <td>
+                      <span class="status-badge active"><span class="status-dot green" aria-hidden="true"></span>Active</span>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button type="button" class="btn btn-revoke" data-action="revoke" data-id="tok_prod_v4">Revoke</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="token-row is-expiring">
+                    <td>
+                      <div class="token-cell">
+                        <span class="pair-connector" aria-hidden="true"></span>
+                        <div class="token-name-block">
+                          <div class="token-name-line">
+                            <span class="token-name">prod-invoicing-worker</span>
+                            <span class="mini-tag version">v3</span>
+                            <span class="mini-tag expiring">Expiring</span>
+                          </div>
+                          <div class="token-sub traffic-warn">Still receiving 142 req/hr · Auto-revokes Dec 29</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="prefix-wrap">
+                        <code class="prefix-pill">ll_live_2kP9••••4vW8</code>
+                        <button type="button" class="copy-prefix-btn" data-action="copy-prefix" data-prefix="ll_live_2kP9••••4vW8" aria-label="Copy masked prefix ll_live_2kP9••••4vW8" title="Copy masked prefix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="scope-list" title="invoices:read, invoices:write, customers:read, payments:read">
+                        <span class="scope-chip">invoices:read</span>
+                        <span class="scope-chip scope-write">invoices:write</span>
+                        <span class="scope-chip scope-more">+2</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="last-used-main">18 min ago</div>
+                      <div class="last-used-sub">GET /v1/invoices · 142/hr</div>
+                    </td>
+                    <td>
+                      <span class="status-badge expiring"><span class="status-dot amber" aria-hidden="true"></span>Grace window</span>
+                      <div class="status-sub">46h 18m left</div>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button type="button" class="btn btn-revoke-urgent" data-action="revoke" data-id="tok_prod_v3">Revoke now</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="token-row">
+                    <td>
+                      <div class="token-cell">
+                        <div class="token-name-block">
+                          <div class="token-name-line">
+                            <span class="token-name">ci-invoice-reminders</span>
+                            <span class="mini-tag new">New</span>
+                          </div>
+                          <div class="token-sub">Created just now · By Maya Chen</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="prefix-wrap">
+                        <code class="prefix-pill">ll_live_9f4K••••uN7x</code>
+                        <button type="button" class="copy-prefix-btn" data-action="copy-prefix" data-prefix="ll_live_9f4K••••uN7x" aria-label="Copy masked prefix ll_live_9f4K••••uN7x" title="Copy masked prefix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="scope-list" title="invoices:read, invoices:write">
+                        <span class="scope-chip">invoices:read</span>
+                        <span class="scope-chip scope-write">invoices:write</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="last-used-main never">Never used</div>
+                      <div class="last-used-sub">Awaiting first request</div>
+                    </td>
+                    <td>
+                      <span class="status-badge active"><span class="status-dot green" aria-hidden="true"></span>Active</span>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button type="button" class="btn btn-ghost btn-sm" data-action="rotate" data-id="tok_ci_new">Rotate</button>
+                        <button type="button" class="btn btn-revoke" data-action="revoke" data-id="tok_ci_new">Revoke</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="token-row">
+                    <td>
+                      <div class="token-cell">
+                        <div class="token-name-block">
+                          <div class="token-name-line">
+                            <span class="token-name">netsuite-ledger-sync</span>
+                          </div>
+                          <div class="token-sub">Created Oct 3, 2026 · Expires Oct 3, 2027</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="prefix-wrap">
+                        <code class="prefix-pill">ll_live_8cT1••••3dM6</code>
+                        <button type="button" class="copy-prefix-btn" data-action="copy-prefix" data-prefix="ll_live_8cT1••••3dM6" aria-label="Copy masked prefix ll_live_8cT1••••3dM6" title="Copy masked prefix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="scope-list" title="invoices:read, ledger:export, payments:read">
+                        <span class="scope-chip">invoices:read</span>
+                        <span class="scope-chip scope-write">ledger:export</span>
+                        <span class="scope-chip scope-more">+1</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="last-used-main">4 min ago</div>
+                      <div class="last-used-sub">GET /v1/ledger/entries</div>
+                    </td>
+                    <td>
+                      <span class="status-badge active"><span class="status-dot green" aria-hidden="true"></span>Active</span>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button type="button" class="btn btn-ghost btn-sm" data-action="rotate" data-id="tok_netsuite">Rotate</button>
+                        <button type="button" class="btn btn-revoke" data-action="revoke" data-id="tok_netsuite">Revoke</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="token-row">
+                    <td>
+                      <div class="token-cell">
+                        <div class="token-name-block">
+                          <div class="token-name-line">
+                            <span class="token-name">checkout-webhook-relay</span>
+                          </div>
+                          <div class="token-sub">Created Aug 22, 2026 · No expiration</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="prefix-wrap">
+                        <code class="prefix-pill">ll_live_5hY0••••6pL9</code>
+                        <button type="button" class="copy-prefix-btn" data-action="copy-prefix" data-prefix="ll_live_5hY0••••6pL9" aria-label="Copy masked prefix ll_live_5hY0••••6pL9" title="Copy masked prefix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="scope-list" title="webhooks:write, invoices:read">
+                        <span class="scope-chip scope-write">webhooks:write</span>
+                        <span class="scope-chip">invoices:read</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="last-used-main">1 hr ago</div>
+                      <div class="last-used-sub">POST /v1/webhooks</div>
+                    </td>
+                    <td>
+                      <span class="status-badge active"><span class="status-dot green" aria-hidden="true"></span>Active</span>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button type="button" class="btn btn-ghost btn-sm" data-action="rotate" data-id="tok_webhook">Rotate</button>
+                        <button type="button" class="btn btn-revoke" data-action="revoke" data-id="tok_webhook">Revoke</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="token-row">
+                    <td>
+                      <div class="token-cell">
+                        <div class="token-name-block">
+                          <div class="token-name-line">
+                            <span class="token-name">finance-bi-readonly</span>
+                          </div>
+                          <div class="token-sub">Created Jul 9, 2026 · Expires Jul 9, 2027</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="prefix-wrap">
+                        <code class="prefix-pill">ll_live_3nB7••••1wK4</code>
+                        <button type="button" class="copy-prefix-btn" data-action="copy-prefix" data-prefix="ll_live_3nB7••••1wK4" aria-label="Copy masked prefix ll_live_3nB7••••1wK4" title="Copy masked prefix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="scope-list" title="invoices:read, customers:read, reports:read">
+                        <span class="scope-chip">invoices:read</span>
+                        <span class="scope-chip">customers:read</span>
+                        <span class="scope-chip scope-more">+1</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="last-used-main">Yesterday, 16:40</div>
+                      <div class="last-used-sub">GET /v1/reports/ar-aging</div>
+                    </td>
+                    <td>
+                      <span class="status-badge active"><span class="status-dot green" aria-hidden="true"></span>Active</span>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button type="button" class="btn btn-ghost btn-sm" data-action="rotate" data-id="tok_bi">Rotate</button>
+                        <button type="button" class="btn btn-revoke" data-action="revoke" data-id="tok_bi">Revoke</button>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="token-row is-revoked">
+                    <td>
+                      <div class="token-cell">
+                        <div class="token-name-block">
+                          <div class="token-name-line">
+                            <span class="token-name">legacy-zapier-bridge</span>
+                          </div>
+                          <div class="token-sub">Revoked Dec 14, 2026 · By Daniel Okafor</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="prefix-wrap">
+                        <code class="prefix-pill">ll_live_0xJ2••••8rF5</code>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="scope-list" title="invoices:read, customers:read">
+                        <span class="scope-chip">invoices:read</span>
+                        <span class="scope-chip">customers:read</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="last-used-main">Dec 14, 2026</div>
+                      <div class="last-used-sub">GET /v1/customers</div>
+                    </td>
+                    <td>
+                      <span class="status-badge revoked"><span class="status-dot gray" aria-hidden="true"></span>Revoked</span>
+                    </td>
+                    <td>
+                      <span class="action-muted">Disabled</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="security-footnote">
+            <div class="security-footnote-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Tokens are hashed with SHA-256 and never logged in plaintext. Grace windows accept both keys until auto-revocation completes.</span>
+            </div>
+            <button type="button" class="link-inline" id="openRotationDocsBtn">How zero-downtime rotation works</button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Scoped Token Modal -->
+  <div class="modal-backdrop" id="createModal" hidden role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="createModalTitle">Create scoped API token</h2>
+          <p class="modal-desc">Grant the minimum scopes required for this integration. You will see the full secret once.</p>
+        </div>
+        <button type="button" class="modal-close" data-close="createModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="createTokenForm" novalidate>
+        <div class="modal-body">
+          <div class="field">
+            <label class="field-label" for="tokNameInput">Token name</label>
+            <input class="input" id="tokNameInput" name="name" type="text" placeholder="e.g. erp-dunning-service" maxlength="48" autocomplete="off" required>
+            <span class="field-hint">Use lowercase letters, numbers, or hyphens to identify the service owning this credential.</span>
+            <span class="field-error" id="tokNameError" hidden>Enter a token name (at least 3 characters).</span>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="tokEnvSelect">Environment</label>
+              <select class="select" id="tokEnvSelect" name="env">
+                <option value="live">Live (ll_live_)</option>
+                <option value="test">Test (ll_test_)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="tokExpirySelect">Expiration</label>
+              <select class="select" id="tokExpirySelect" name="expiry">
+                <option value="30">30 days</option>
+                <option value="90" selected>90 days (recommended)</option>
+                <option value="365">1 year</option>
+                <option value="0">No expiration</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label">
+              <span>Permission scopes</span>
+              <button type="button" class="preset-link" id="selectReadOnlyBtn">Select read-only</button>
+            </div>
+            <div class="scope-grid">
+              <div class="scope-row">
+                <span class="scope-resource">Invoices</span>
+                <div class="scope-options">
+                  <label class="check-label"><input type="checkbox" name="scope" value="invoices:read" checked> Read</label>
+                  <label class="check-label"><input type="checkbox" name="scope" value="invoices:write"> Create &amp; send</label>
+                  <label class="check-label"><input type="checkbox" name="scope" value="invoices:void"> Void</label>
+                </div>
+              </div>
+              <div class="scope-row">
+                <span class="scope-resource">Customers</span>
+                <div class="scope-options">
+                  <label class="check-label"><input type="checkbox" name="scope" value="customers:read" checked> Read</label>
+                  <label class="check-label"><input type="checkbox" name="scope" value="customers:write"> Write</label>
+                </div>
+              </div>
+              <div class="scope-row">
+                <span class="scope-resource">Payments</span>
+                <div class="scope-options">
+                  <label class="check-label"><input type="checkbox" name="scope" value="payments:read"> Read</label>
+                  <label class="check-label"><input type="checkbox" name="scope" value="payments:refund"> Refund</label>
+                </div>
+              </div>
+              <div class="scope-row">
+                <span class="scope-resource">Ledger &amp; Reports</span>
+                <div class="scope-options">
+                  <label class="check-label"><input type="checkbox" name="scope" value="reports:read"> Reports</label>
+                  <label class="check-label"><input type="checkbox" name="scope" value="ledger:export"> Export ledger</label>
+                </div>
+              </div>
+              <div class="scope-row">
+                <span class="scope-resource">Webhooks</span>
+                <div class="scope-options">
+                  <label class="check-label"><input type="checkbox" name="scope" value="webhooks:read"> Read</label>
+                  <label class="check-label"><input type="checkbox" name="scope" value="webhooks:write"> Manage</label>
+                </div>
+              </div>
+            </div>
+            <span class="field-error" id="tokScopeError" hidden>Select at least one permission scope.</span>
+          </div>
+
+          <div class="callout-box amber">
+            For security, Ledgerline reveals the complete bearer token only once immediately after creation. Plan to store it directly in your secrets manager.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="createModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="padding:9px 15px;font-size:13px;">Generate token</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Revoke Confirmation Modal -->
+  <div class="modal-backdrop" id="revokeModal" hidden role="dialog" aria-modal="true" aria-labelledby="revokeModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="revokeModalTitle">Revoke API token?</h2>
+          <p class="modal-desc">This action cannot be undone. Requests authenticated with this token will return HTTP 401 immediately.</p>
+        </div>
+        <button type="button" class="modal-close" data-close="revokeModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="revoke-detail" id="revokeDetail"></div>
+        <div class="callout-box danger" id="revokeTrafficWarn" hidden></div>
+        <label class="check-label" id="revokeAckRow" hidden>
+          <input type="checkbox" id="revokeAckCheckbox">
+          <span id="revokeAckText">I understand active traffic using this key will fail immediately.</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="revokeModal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmRevokeBtn">Revoke token</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rotate Modal -->
+  <div class="modal-backdrop" id="rotateModal" hidden role="dialog" aria-modal="true" aria-labelledby="rotateModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="rotateModalTitle">Rotate token with grace window</h2>
+          <p class="modal-desc" id="rotateModalDesc">Issue a replacement key while keeping the existing token active during rollout.</p>
+        </div>
+        <button type="button" class="modal-close" data-close="rotateModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="rotateTokenForm">
+        <div class="modal-body">
+          <div class="radio-stack">
+            <label class="radio-card">
+              <input type="radio" name="graceHours" value="24">
+              <div>
+                <div class="radio-card-title">24-hour grace window</div>
+                <div class="radio-card-sub">Fast rollout for CI pipelines and single-service workers.</div>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="graceHours" value="72" checked>
+              <div>
+                <div class="radio-card-title">72-hour grace window (recommended)</div>
+                <div class="radio-card-sub">Allows staggered container deploys and traffic verification.</div>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="graceHours" value="168">
+              <div>
+                <div class="radio-card-title">7-day grace window</div>
+                <div class="radio-card-sub">Best for partner integrations or manual secret updates.</div>
+              </div>
+            </label>
+          </div>
+          <div class="callout-box amber">
+            The previous key automatically revokes when the grace window ends, or earlier if you click <strong>Revoke now</strong>.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="rotateModal">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="padding:9px 15px;font-size:13px;">Start rotation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Quick Auth & Rotation Guide Modal -->
+  <div class="modal-backdrop" id="docsModal" hidden role="dialog" aria-modal="true" aria-labelledby="docsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="docsModalTitle">Authentication &amp; zero-downtime rotation</h2>
+          <p class="modal-desc">Quick reference for integrating Ledgerline API bearer credentials.</p>
+        </div>
+        <button type="button" class="modal-close" data-close="docsModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="field-label" style="margin-bottom:6px;">Sending requests</div>
+          <pre class="code-block">curl https://api.ledgerline.example/v1/invoices \
+  -H "Authorization: Bearer ll_live_YOUR_TOKEN" \
+  -H "Ledgerline-Version: 2026-10-01"</pre>
+        </div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.55;">
+          <p style="margin:0 0 8px;"><strong>Token prefixes:</strong> Production keys always begin with <span class="mono">ll_live_</span> and sandbox keys with <span class="mono">ll_test_</span>. Ledgerline stores only a salted SHA-256 hash plus the visible prefix and last 4 characters for identification.</p>
+          <p style="margin:0;"><strong>Grace-window rotation:</strong> Starting a rotation immediately issues a replacement key with the exact same permission scopes while the outgoing key remains valid for 24h, 72h, or 7 days. Monitor request rate on the expiring row; once it reaches zero, click <strong>Revoke now</strong> to close the window early.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="docsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast & Live Region -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+  <div class="sr-only" id="srAnnounce" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      const ROTATE_ICON = '<svg class="rotation-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>';
+      const EYE_OFF_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      const EYE_ON_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+      const state = {
+        env: 'live',
+        filter: 'all',
+        search: '',
+        revealedVisible: true,
+        secretShown: true,
+        hasCopiedSecret: false,
+        pendingRevokeId: null,
+        pendingRotateId: null,
+        activeSecret: {
+          name: 'ci-invoice-reminders',
+          env: 'live',
+          prefix: 'll_live_',
+          body: '9f4Kx8mR2vQ7wP3nL6cT1zB5hY0jD4gE8aS2uN7x',
+          scopes: ['invoices:read', 'invoices:write'],
+          fingerprint: 'a3:8f:c1:4b:9e:02:d7:6a:55:19:e4:b0:7c:38:92:e4',
+          expiryLabel: 'Expires Mar 27, 2027 (90 days)'
+        },
+        tokens: [
+          {
+            id: 'tok_prod_v4',
+            env: 'live',
+            name: 'prod-invoicing-worker',
+            version: 'v4',
+            rotationGroup: 'rot_prod_worker',
+            rotationRole: 'replacement',
+            subText: 'Issued Dec 26, 2026 · Replacing v3',
+            prefix: 'll_live_7mR4••••9xQ2',
+            scopes: ['invoices:read', 'invoices:write', 'customers:read', 'payments:read'],
+            lastUsed: '2 min ago',
+            lastUsedSub: 'POST /v1/invoices · 418/hr',
+            status: 'active',
+            reqPerHr: 418
+          },
+          {
+            id: 'tok_prod_v3',
+            env: 'live',
+            name: 'prod-invoicing-worker',
+            version: 'v3',
+            rotationGroup: 'rot_prod_worker',
+            rotationRole: 'expiring',
+            subText: 'Still receiving 142 req/hr · Auto-revokes Dec 29',
+            trafficWarn: true,
+            graceTotalHours: 72,
+            graceRemainingLabel: '46h 18m left',
+            graceEndsLabel: 'Dec 29, 18:12 UTC',
+            gracePctElapsed: 36,
+            prefix: 'll_live_2kP9••••4vW8',
+            scopes: ['invoices:read', 'invoices:write', 'customers:read', 'payments:read'],
+            lastUsed: '18 min ago',
+            lastUsedSub: 'GET /v1/invoices · 142/hr',
+            status: 'expiring',
+            reqPerHr: 142
+          },
+          {
+            id: 'tok_ci_new',
+            env: 'live',
+            name: 'ci-invoice-reminders',
+            isNew: true,
+            subText: 'Created just now · By Maya Chen',
+            prefix: 'll_live_9f4K••••uN7x',
+            scopes: ['invoices:read', 'invoices:write'],
+            lastUsed: 'Never used',
+            neverUsed: true,
+            lastUsedSub: 'Awaiting first request',
+            status: 'active',
+            reqPerHr: 0
+          },
+          {
+            id: 'tok_netsuite',
+            env: 'live',
+            name: 'netsuite-ledger-sync',
+            subText: 'Created Oct 3, 2026 · Expires Oct 3, 2027',
+            prefix: 'll_live_8cT1••••3dM6',
+            scopes: ['invoices:read', 'ledger:export', 'payments:read'],
+            lastUsed: '4 min ago',
+            lastUsedSub: 'GET /v1/ledger/entries',
+            status: 'active',
+            reqPerHr: 64
+          },
+          {
+            id: 'tok_webhook',
+            env: 'live',
+            name: 'checkout-webhook-relay',
+            subText: 'Created Aug 22, 2026 · No expiration',
+            prefix: 'll_live_5hY0••••6pL9',
+            scopes: ['webhooks:write', 'invoices:read'],
+            lastUsed: '1 hr ago',
+            lastUsedSub: 'POST /v1/webhooks',
+            status: 'active',
+            reqPerHr: 19
+          },
+          {
+            id: 'tok_bi',
+            env: 'live',
+            name: 'finance-bi-readonly',
+            subText: 'Created Jul 9, 2026 · Expires Jul 9, 2027',
+            prefix: 'll_live_3nB7••••1wK4',
+            scopes: ['invoices:read', 'customers:read', 'reports:read'],
+            lastUsed: 'Yesterday, 16:40',
+            lastUsedSub: 'GET /v1/reports/ar-aging',
+            status: 'active',
+            reqPerHr: 0
+          },
+          {
+            id: 'tok_zapier_old',
+            env: 'live',
+            name: 'legacy-zapier-bridge',
+            subText: 'Revoked Dec 14, 2026 · By Daniel Okafor',
+            prefix: 'll_live_0xJ2••••8rF5',
+            scopes: ['invoices:read', 'customers:read'],
+            lastUsed: 'Dec 14, 2026',
+            lastUsedSub: 'GET /v1/customers',
+            status: 'revoked',
+            reqPerHr: 0
+          },
+          {
+            id: 'tok_test_ci',
+            env: 'test',
+            name: 'staging-e2e-runner',
+            subText: 'Created Nov 12, 2026 · Expires Feb 10, 2027',
+            prefix: 'll_test_4pM2••••7kQ1',
+            scopes: ['invoices:read', 'invoices:write', 'customers:read'],
+            lastUsed: '11 min ago',
+            lastUsedSub: 'POST /v1/invoices',
+            status: 'active',
+            reqPerHr: 88
+          },
+          {
+            id: 'tok_test_local',
+            env: 'test',
+            name: 'local-cli-sandbox',
+            subText: 'Created Oct 28, 2026 · No expiration',
+            prefix: 'll_test_6vD8••••2aH9',
+            scopes: ['invoices:read', 'webhooks:read'],
+            lastUsed: '3 days ago',
+            lastUsedSub: 'GET /v1/webhooks',
+            status: 'active',
+            reqPerHr: 0
+          }
+        ]
+      };
+
+      const el = {
+        tbody: document.getElementById('tokensTbody'),
+        revealNotice: document.getElementById('revealNotice'),
+        revealName: document.getElementById('revealName'),
+        revealScopeChips: document.getElementById('revealScopeChips'),
+        revealSecretText: document.getElementById('revealSecretText'),
+        revealFingerprint: document.getElementById('revealFingerprint'),
+        revealExpiryMeta: document.getElementById('revealExpiryMeta'),
+        copySecretBtn: document.getElementById('copySecretBtn'),
+        copySecretLabel: document.getElementById('copySecretLabel'),
+        copyHeaderBtn: document.getElementById('copyHeaderBtn'),
+        toggleRevealVisBtn: document.getElementById('toggleRevealVisBtn'),
+        eyeIcon: document.getElementById('eyeIcon'),
+        eyeLabel: document.getElementById('eyeLabel'),
+        dismissRevealBtn: document.getElementById('dismissRevealBtn'),
+        dismissConfirmBar: document.getElementById('dismissConfirmBar'),
+        cancelDismissBtn: document.getElementById('cancelDismissBtn'),
+        confirmDismissBtn: document.getElementById('confirmDismissBtn'),
+        testModeBanner: document.getElementById('testModeBanner'),
+        backToLiveBtn: document.getElementById('backToLiveBtn'),
+        rotationSummaryPill: document.getElementById('rotationSummaryPill'),
+        rotationSummaryText: document.getElementById('rotationSummaryText'),
+        sidebarRotationBadge: document.getElementById('sidebarRotationBadge'),
+        countAll: document.getElementById('countAll'),
+        countLive: document.getElementById('countLive'),
+        countRotating: document.getElementById('countRotating'),
+        countRevoked: document.getElementById('countRevoked'),
+        searchInput: document.getElementById('tokenSearch'),
+        createModal: document.getElementById('createModal'),
+        createTokenBtn: document.getElementById('createTokenBtn'),
+        createTokenForm: document.getElementById('createTokenForm'),
+        tokNameInput: document.getElementById('tokNameInput'),
+        tokEnvSelect: document.getElementById('tokEnvSelect'),
+        tokExpirySelect: document.getElementById('tokExpirySelect'),
+        tokNameError: document.getElementById('tokNameError'),
+        tokScopeError: document.getElementById('tokScopeError'),
+        selectReadOnlyBtn: document.getElementById('selectReadOnlyBtn'),
+        revokeModal: document.getElementById('revokeModal'),
+        revokeDetail: document.getElementById('revokeDetail'),
+        revokeTrafficWarn: document.getElementById('revokeTrafficWarn'),
+        revokeAckRow: document.getElementById('revokeAckRow'),
+        revokeAckCheckbox: document.getElementById('revokeAckCheckbox'),
+        revokeAckText: document.getElementById('revokeAckText'),
+        confirmRevokeBtn: document.getElementById('confirmRevokeBtn'),
+        rotateModal: document.getElementById('rotateModal'),
+        rotateModalDesc: document.getElementById('rotateModalDesc'),
+        rotateTokenForm: document.getElementById('rotateTokenForm'),
+        docsModal: document.getElementById('docsModal'),
+        openDocsBtn: document.getElementById('openDocsBtn'),
+        openRotationDocsBtn: document.getElementById('openRotationDocsBtn'),
+        toastStack: document.getElementById('toastStack'),
+        srAnnounce: document.getElementById('srAnnounce'),
+        sidebar: document.getElementById('sidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        mobileMenuBtn: document.getElementById('mobileMenuBtn')
+      };
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function randomString(len) {
+        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+        const bytes = new Uint8Array(len);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < len; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        let out = '';
+        for (let i = 0; i < len; i++) out += alphabet[bytes[i] % alphabet.length];
+        return out;
+      }
+
+      function randomFingerprint() {
+        const bytes = new Uint8Array(16);
+        if (window.crypto && window.crypto.getRandomValues) {
+          window.crypto.getRandomValues(bytes);
+        } else {
+          for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+        }
+        return Array.from(bytes, function (b) { return b.toString(16).padStart(2, '0'); }).join(':');
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).catch(function () {
+            return fallbackCopy(text);
+          });
+        }
+        return fallbackCopy(text);
+      }
+
+      function fallbackCopy(text) {
+        return new Promise(function (resolve) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); } catch (e) {}
+          document.body.removeChild(ta);
+          resolve();
+        });
+      }
+
+      function showToast(msg) {
+        const node = document.createElement('div');
+        node.className = 'toast';
+        node.innerHTML = '<span class="toast-dot" aria-hidden="true"></span><span>' + escapeHtml(msg) + '</span>';
+        el.toastStack.appendChild(node);
+        el.srAnnounce.textContent = msg;
+        setTimeout(function () {
+          node.remove();
+        }, 2800);
+      }
+
+      function fullSecret() {
+        return state.activeSecret.prefix + state.activeSecret.body;
+      }
+
+      function isWriteScope(scope) {
+        return scope.endsWith(':write') || scope.endsWith(':void') || scope.endsWith(':refund') || scope.endsWith(':export');
+      }
+
+      function renderScopes(scopes) {
+        const visible = scopes.slice(0, 2);
+        const remaining = scopes.length - visible.length;
+        let html = '<div class="scope-list" title="' + escapeHtml(scopes.join(', ')) + '">';
+        visible.forEach(function (s) {
+          const cls = isWriteScope(s) ? 'scope-chip scope-write' : 'scope-chip';
+          html += '<span class="' + cls + '">' + escapeHtml(s) + '</span>';
+        });
+        if (remaining > 0) {
+          html += '<span class="scope-chip scope-more">+' + remaining + '</span>';
+        }
+        html += '</div>';
+        return html;
+      }
+
+      function renderReveal() {
+        const shouldShow = state.revealedVisible && state.activeSecret.env === state.env;
+        el.revealNotice.hidden = !shouldShow;
+        el.testModeBanner.hidden = state.env !== 'test';
+
+        if (!shouldShow) return;
+
+        el.revealName.textContent = state.activeSecret.name;
+        const envLabel = state.activeSecret.env === 'live' ? 'Live' : 'Test';
+        el.revealScopeChips.innerHTML = state.activeSecret.scopes.slice(0, 3).map(function (s) {
+          return '<span class="reveal-meta-chip">' + escapeHtml(s) + '</span>';
+        }).join('') + (state.activeSecret.scopes.length > 3 ? '<span class="reveal-meta-chip">+' + (state.activeSecret.scopes.length - 3) + '</span>' : '') +
+          '<span class="reveal-meta-chip">' + envLabel + '</span>';
+
+        if (state.secretShown) {
+          el.revealSecretText.innerHTML = '<span class="tk-prefix">' + escapeHtml(state.activeSecret.prefix) + '</span>' + escapeHtml(state.activeSecret.body);
+          el.eyeIcon.innerHTML = EYE_OFF_ICON;
+          el.eyeLabel.textContent = 'Hide';
+          el.toggleRevealVisBtn.setAttribute('aria-pressed', 'true');
+          el.toggleRevealVisBtn.setAttribute('aria-label', 'Hide token value');
+        } else {
+          el.revealSecretText.innerHTML = '<span class="tk-prefix">' + escapeHtml(state.activeSecret.prefix) + '</span>' + '•'.repeat(state.activeSecret.body.length - 4) + escapeHtml(state.activeSecret.body.slice(-4));
+          el.eyeIcon.innerHTML = EYE_ON_ICON;
+          el.eyeLabel.textContent = 'Show';
+          el.toggleRevealVisBtn.setAttribute('aria-pressed', 'false');
+          el.toggleRevealVisBtn.setAttribute('aria-label', 'Show token value');
+        }
+
+        el.revealFingerprint.textContent = 'SHA-256: ' + state.activeSecret.fingerprint;
+        el.revealExpiryMeta.textContent = state.activeSecret.expiryLabel;
+        el.dismissConfirmBar.hidden = true;
+      }
+
+      function getActiveRotationGroups(envTokens) {
+        const groups = {};
+        envTokens.forEach(function (t) {
+          if (t.rotationGroup && t.status !== 'revoked') {
+            if (!groups[t.rotationGroup]) groups[t.rotationGroup] = [];
+            groups[t.rotationGroup].push(t);
+          }
+        });
+        const activePairs = {};
+        Object.keys(groups).forEach(function (gId) {
+          const hasExpiring = groups[gId].some(function (t) { return t.status === 'expiring'; });
+          if (groups[gId].length >= 2 && hasExpiring) {
+            activePairs[gId] = groups[gId];
+          }
+        });
+        return activePairs;
+      }
+
+      function renderTable() {
+        const envTokens = state.tokens.filter(function (t) { return t.env === state.env; });
+        const activePairs = getActiveRotationGroups(envTokens);
+        const rotatingIds = new Set();
+        Object.keys(activePairs).forEach(function (gId) {
+          activePairs[gId].forEach(function (t) { rotatingIds.add(t.id); });
+        });
+
+        const liveCount = envTokens.filter(function (t) { return t.status !== 'revoked'; }).length;
+        const revokedCount = envTokens.filter(function (t) { return t.status === 'revoked'; }).length;
+        const rotGroupCount = Object.keys(activePairs).length;
+
+        el.countAll.textContent = envTokens.length;
+        el.countLive.textContent = liveCount;
+        el.countRotating.textContent = rotatingIds.size;
+        el.countRevoked.textContent = revokedCount;
+
+        if (rotGroupCount > 0) {
+          el.rotationSummaryPill.hidden = false;
+          el.rotationSummaryText.textContent = rotGroupCount === 1 ? '1 rotation in progress' : rotGroupCount + ' rotations in progress';
+        } else {
+          el.rotationSummaryPill.hidden = true;
+        }
+
+        const liveRotCount = Object.keys(getActiveRotationGroups(state.tokens.filter(function (t) { return t.env === 'live'; }))).length;
+        el.sidebarRotationBadge.hidden = liveRotCount === 0;
+        el.sidebarRotationBadge.textContent = String(liveRotCount);
+
+        const q = state.search.trim().toLowerCase();
+        const filtered = envTokens.filter(function (t) {
+          if (state.filter === 'live' && t.status === 'revoked') return false;
+          if (state.filter === 'rotating' && !rotatingIds.has(t.id)) return false;
+          if (state.filter === 'revoked' && t.status !== 'revoked') return false;
+          if (q) {
+            const hay = (t.name + ' ' + t.prefix + ' ' + t.scopes.join(' ') + ' ' + (t.subText || '')).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          el.tbody.innerHTML = '<tr class="empty-row"><td colspan="6">No tokens match the current filter.</td></tr>';
+          return;
+        }
+
+        const renderedGroups = new Set();
+        let rowsHtml = '';
+
+        filtered.forEach(function (t) {
+          const inActivePair = Boolean(t.rotationGroup && activePairs[t.rotationGroup]);
+
+          if (inActivePair && !renderedGroups.has(t.rotationGroup)) {
+            renderedGroups.add(t.rotationGroup);
+            const expiringTok = activePairs[t.rotationGroup].find(function (x) { return x.status === 'expiring'; });
+            if (expiringTok) {
+              rowsHtml += '<tr class="rotation-group-row">' +
+                '<td colspan="6">' +
+                  '<div class="rotation-group-bar">' +
+                    '<div class="rotation-group-left">' +
+                      ROTATE_ICON +
+                      '<span><strong>' + escapeHtml(expiringTok.name) + '</strong> is mid-rotation — both replacement and previous keys are accepted during the grace window.</span>' +
+                      '<span class="grace-progress tnum">' +
+                        '<span class="progress-track" aria-hidden="true"><span class="progress-fill" style="width:' + expiringTok.gracePctElapsed + '%;"></span></span>' +
+                        '<strong>' + escapeHtml(expiringTok.graceRemainingLabel) + '</strong> (of ' + expiringTok.graceTotalHours + 'h · ends ' + escapeHtml(expiringTok.graceEndsLabel) + ')' +
+                      '</span>' +
+                    '</div>' +
+                    '<button type="button" class="rotation-group-link" data-action="revoke" data-id="' + escapeHtml(expiringTok.id) + '">Complete early</button>' +
+                  '</div>' +
+                '</td>' +
+              '</tr>';
+            }
+          }
+
+          let trClass = 'token-row';
+          if (t.status === 'revoked') trClass += ' is-revoked';
+          else if (inActivePair && t.rotationRole === 'replacement') trClass += ' is-replacement';
+          else if (inActivePair && t.rotationRole === 'expiring') trClass += ' is-expiring';
+
+          const tags = [];
+          if (t.version) tags.push('<span class="mini-tag version">' + escapeHtml(t.version) + '</span>');
+          if (inActivePair && t.rotationRole === 'replacement') tags.push('<span class="mini-tag replacement">Replacement</span>');
+          if (inActivePair && t.rotationRole === 'expiring') tags.push('<span class="mini-tag expiring">Expiring</span>');
+          if (t.isNew && t.status !== 'revoked') tags.push('<span class="mini-tag new">New</span>');
+
+          const connector = (inActivePair && t.rotationRole === 'expiring') ? '<span class="pair-connector" aria-hidden="true"></span>' : '';
+          const subCls = t.trafficWarn && t.status === 'expiring' ? 'token-sub traffic-warn' : 'token-sub';
+
+          let statusHtml = '';
+          if (t.status === 'active') {
+            statusHtml = '<span class="status-badge active"><span class="status-dot green" aria-hidden="true"></span>Active</span>';
+          } else if (t.status === 'expiring') {
+            statusHtml = '<span class="status-badge expiring"><span class="status-dot amber" aria-hidden="true"></span>Grace window</span>' +
+              '<div class="status-sub">' + escapeHtml(t.graceRemainingLabel) + '</div>';
+          } else {
+            statusHtml = '<span class="status-badge revoked"><span class="status-dot gray" aria-hidden="true"></span>Revoked</span>';
+          }
+
+          let actionsHtml = '';
+          if (t.status === 'revoked') {
+            actionsHtml = '<span class="action-muted">Disabled</span>';
+          } else if (t.status === 'expiring') {
+            actionsHtml = '<div class="row-actions"><button type="button" class="btn btn-revoke-urgent" data-action="revoke" data-id="' + escapeHtml(t.id) + '">Revoke now</button></div>';
+          } else if (inActivePair && t.rotationRole === 'replacement') {
+            actionsHtml = '<div class="row-actions"><button type="button" class="btn btn-revoke" data-action="revoke" data-id="' + escapeHtml(t.id) + '">Revoke</button></div>';
+          } else {
+            actionsHtml = '<div class="row-actions">' +
+              '<button type="button" class="btn btn-ghost btn-sm" data-action="rotate" data-id="' + escapeHtml(t.id) + '">Rotate</button>' +
+              '<button type="button" class="btn btn-revoke" data-action="revoke" data-id="' + escapeHtml(t.id) + '">Revoke</button>' +
+            '</div>';
+          }
+
+          const copyBtn = t.status !== 'revoked'
+            ? '<button type="button" class="copy-prefix-btn" data-action="copy-prefix" data-prefix="' + escapeHtml(t.prefix) + '" aria-label="Copy masked prefix ' + escapeHtml(t.prefix) + '" title="Copy masked prefix">' + COPY_ICON + '</button>'
+            : '';
+
+          rowsHtml += '<tr class="' + trClass + '">' +
+            '<td><div class="token-cell">' + connector +
+              '<div class="token-name-block">' +
+                '<div class="token-name-line"><span class="token-name">' + escapeHtml(t.name) + '</span>' + tags.join('') + '</div>' +
+                '<div class="' + subCls + '">' + escapeHtml(t.subText) + '</div>' +
+              '</div></div></td>' +
+            '<td><div class="prefix-wrap"><code class="prefix-pill">' + escapeHtml(t.prefix) + '</code>' + copyBtn + '</div></td>' +
+            '<td>' + renderScopes(t.scopes) + '</td>' +
+            '<td><div class="last-used-main' + (t.neverUsed ? ' never' : '') + '">' + escapeHtml(t.lastUsed) + '</div><div class="last-used-sub">' + escapeHtml(t.lastUsedSub) + '</div></td>' +
+            '<td>' + statusHtml + '</td>' +
+            '<td>' + actionsHtml + '</td>' +
+          '</tr>';
+        });
+
+        el.tbody.innerHTML = rowsHtml;
+      }
+
+      function renderAll() {
+        document.querySelectorAll('.env-btn').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-env') === state.env ? 'true' : 'false');
+        });
+        document.querySelectorAll('.filter-tab').forEach(function (btn) {
+          btn.setAttribute('aria-pressed', btn.getAttribute('data-filter') === state.filter ? 'true' : 'false');
+        });
+        renderReveal();
+        renderTable();
+      }
+
+      function openModal(modal) {
+        modal.hidden = false;
+        const firstInput = modal.querySelector('input:not([type="hidden"]), select, button:not(.modal-close)');
+        if (firstInput) setTimeout(function () { firstInput.focus(); }, 20);
+      }
+
+      function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (modal) modal.hidden = true;
+      }
+
+      /* Event Handlers */
+      el.copySecretBtn.addEventListener('click', function () {
+        copyText(fullSecret()).then(function () {
+          state.hasCopiedSecret = true;
+          el.dismissConfirmBar.hidden = true;
+          el.copySecretBtn.classList.add('is-copied');
+          el.copySecretBtn.innerHTML = CHECK_ICON + '<span>Copied</span>';
+          showToast('Live token copied to clipboard.');
+          setTimeout(function () {
+            el.copySecretBtn.classList.remove('is-copied');
+            el.copySecretBtn.innerHTML = COPY_ICON + '<span id="copySecretLabel">Copy token</span>';
+          }, 2400);
+        });
+      });
+
+      el.copyHeaderBtn.addEventListener('click', function () {
+        copyText('Authorization: Bearer ' + fullSecret()).then(function () {
+          state.hasCopiedSecret = true;
+          el.dismissConfirmBar.hidden = true;
+          showToast('Authorization header copied.');
+        });
+      });
+
+      el.toggleRevealVisBtn.addEventListener('click', function () {
+        state.secretShown = !state.secretShown;
+        renderReveal();
+      });
+
+      el.dismissRevealBtn.addEventListener('click', function () {
+        if (!state.hasCopiedSecret) {
+          el.dismissConfirmBar.hidden = false;
+          el.cancelDismissBtn.focus();
+          return;
+        }
+        state.revealedVisible = false;
+        renderReveal();
+        showToast('One-time reveal notice dismissed.');
+      });
+
+      el.cancelDismissBtn.addEventListener('click', function () {
+        el.dismissConfirmBar.hidden = true;
+      });
+
+      el.confirmDismissBtn.addEventListener('click', function () {
+        state.revealedVisible = false;
+        el.dismissConfirmBar.hidden = true;
+        renderReveal();
+        showToast('Token cleared from view. Only its masked prefix remains.');
+      });
+
+      document.querySelectorAll('.env-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.env = btn.getAttribute('data-env');
+          state.filter = 'all';
+          renderAll();
+        });
+      });
+
+      el.backToLiveBtn.addEventListener('click', function () {
+        state.env = 'live';
+        renderAll();
+      });
+
+      document.querySelectorAll('.filter-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.filter = btn.getAttribute('data-filter');
+          renderAll();
+        });
+      });
+
+      el.searchInput.addEventListener('input', function () {
+        state.search = el.searchInput.value;
+        renderTable();
+      });
+
+      el.tbody.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        if (action === 'copy-prefix') {
+          const prefix = btn.getAttribute('data-prefix');
+          copyText(prefix).then(function () {
+            showToast('Masked prefix ' + prefix + ' copied.');
+          });
+        } else if (action === 'revoke') {
+          openRevokeModal(btn.getAttribute('data-id'));
+        } else if (action === 'rotate') {
+          openRotateModal(btn.getAttribute('data-id'));
+        }
+      });
+
+      /* Create Token Flow */
+      el.createTokenBtn.addEventListener('click', function () {
+        el.tokEnvSelect.value = state.env;
+        el.tokNameError.hidden = true;
+        el.tokScopeError.hidden = true;
+        el.createTokenForm.reset();
+        el.tokEnvSelect.value = state.env;
+        el.tokExpirySelect.value = '90';
+        openModal(el.createModal);
+      });
+
+      el.selectReadOnlyBtn.addEventListener('click', function () {
+        el.createTokenForm.querySelectorAll('input[name="scope"]').forEach(function (cb) {
+          cb.checked = cb.value.endsWith(':read');
+        });
+        el.tokScopeError.hidden = true;
+      });
+
+      el.createTokenForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const name = el.tokNameInput.value.trim();
+        const scopes = Array.from(el.createTokenForm.querySelectorAll('input[name="scope"]:checked')).map(function (cb) { return cb.value; });
+
+        el.tokNameError.hidden = name.length >= 3;
+        el.tokScopeError.hidden = scopes.length > 0;
+        if (name.length < 3 || scopes.length === 0) return;
+
+        const env = el.tokEnvSelect.value;
+        const expiryDays = parseInt(el.tokExpirySelect.value, 10);
+        const prefixTag = env === 'live' ? 'll_live_' : 'll_test_';
+        const body = randomString(40);
+        const maskedPrefix = prefixTag + body.slice(0, 4) + '••••' + body.slice(-4);
+        const expiryLabel = expiryDays === 0 ? 'No expiration' : 'Expires in ' + expiryDays + ' days';
+
+        state.tokens.forEach(function (t) { delete t.isNew; });
+        state.tokens.unshift({
+          id: 'tok_' + Date.now(),
+          env: env,
+          name: name,
+          isNew: true,
+          subText: 'Created just now · By Maya Chen',
+          prefix: maskedPrefix,
+          scopes: scopes,
+          lastUsed: 'Never used',
+          neverUsed: true,
+          lastUsedSub: 'Awaiting first request',
+          status: 'active',
+          reqPerHr: 0
+        });
+
+        state.env = env;
+        state.filter = 'all';
+        state.activeSecret = {
+          name: name,
+          env: env,
+          prefix: prefixTag,
+          body: body,
+          scopes: scopes,
+          fingerprint: randomFingerprint(),
+          expiryLabel: expiryLabel
+        };
+        state.revealedVisible = true;
+        state.secretShown = true;
+        state.hasCopiedSecret = false;
+
+        closeModal('createModal');
+        renderAll();
+        el.revealNotice.classList.remove('pulse');
+        void el.revealNotice.offsetWidth;
+        el.revealNotice.classList.add('pulse');
+        showToast('Scoped token "' + name + '" created. Copy it now.');
+      });
+
+      /* Revoke Flow */
+      function openRevokeModal(id) {
+        const tok = state.tokens.find(function (t) { return t.id === id; });
+        if (!tok) return;
+        state.pendingRevokeId = id;
+
+        el.revokeDetail.innerHTML =
+          '<div><strong>' + escapeHtml(tok.name) + '</strong>' + (tok.version ? ' <span class="mini-tag version">' + escapeHtml(tok.version) + '</span>' : '') + '</div>' +
+          '<div class="mono" style="color:var(--text-secondary);">' + escapeHtml(tok.prefix) + '</div>' +
+          '<div style="color:var(--text-muted);">Last used: ' + escapeHtml(tok.lastUsed) + ' · Scopes: ' + escapeHtml(tok.scopes.join(', ')) + '</div>';
+
+        const needsAck = tok.reqPerHr && tok.reqPerHr > 0;
+        el.revokeTrafficWarn.hidden = !needsAck;
+        el.revokeAckRow.hidden = !needsAck;
+        el.revokeAckCheckbox.checked = false;
+
+        if (needsAck) {
+          el.revokeTrafficWarn.innerHTML = '<strong>Active traffic detected:</strong> this token handled approximately <strong>' + tok.reqPerHr + ' requests/hr</strong> recently. Revoking it now will immediately break any caller still sending it.';
+          el.revokeAckText.textContent = 'I understand requests using ' + tok.prefix + ' will immediately fail with HTTP 401.';
+          el.confirmRevokeBtn.disabled = true;
+        } else {
+          el.confirmRevokeBtn.disabled = false;
+        }
+
+        openModal(el.revokeModal);
+      }
+
+      el.revokeAckCheckbox.addEventListener('change', function () {
+        el.confirmRevokeBtn.disabled = !el.revokeAckCheckbox.checked;
+      });
+
+      el.confirmRevokeBtn.addEventListener('click', function () {
+        const tok = state.tokens.find(function (t) { return t.id === state.pendingRevokeId; });
+        if (!tok) return;
+
+        const oldGroup = tok.rotationGroup;
+        tok.status = 'revoked';
+        tok.trafficWarn = false;
+        tok.subText = 'Revoked just now · By Maya Chen';
+        tok.reqPerHr = 0;
+
+        if (oldGroup) {
+          const sibling = state.tokens.find(function (t) { return t.rotationGroup === oldGroup && t.id !== tok.id && t.status !== 'revoked'; });
+          if (sibling) {
+            sibling.rotationRole = null;
+            sibling.rotationGroup = null;
+            sibling.subText = 'Rotation complete · Sole active key';
+          }
+          tok.rotationRole = null;
+          tok.rotationGroup = null;
+        }
+
+        closeModal('revokeModal');
+        renderTable();
+        showToast('Token "' + tok.name + (tok.version ? ' ' + tok.version : '') + '" revoked.');
+        state.pendingRevokeId = null;
+      });
+
+      /* Rotate Flow */
+      function openRotateModal(id) {
+        const tok = state.tokens.find(function (t) { return t.id === id; });
+        if (!tok) return;
+        state.pendingRotateId = id;
+        el.rotateModalDesc.textContent = 'Create a replacement for "' + tok.name + '" while keeping ' + tok.prefix + ' active during rollout.';
+        openModal(el.rotateModal);
+      }
+
+      el.rotateTokenForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const oldTok = state.tokens.find(function (t) { return t.id === state.pendingRotateId; });
+        if (!oldTok) return;
+
+        const graceHours = parseInt(el.rotateTokenForm.querySelector('input[name="graceHours"]:checked').value, 10);
+        const groupId = 'rot_' + Date.now();
+        const prefixTag = oldTok.env === 'live' ? 'll_live_' : 'll_test_';
+        const body = randomString(40);
+        const newPrefix = prefixTag + body.slice(0, 4) + '••••' + body.slice(-4);
+        const endDate = new Date(Date.now() + graceHours * 3600000);
+        const endLabel = endDate.toUTCString().slice(5, 22) + ' UTC';
+        const remainingLabel = graceHours >= 48 ? (graceHours - 1) + 'h 59m left' : graceHours + 'h 00m left';
+
+        oldTok.rotationGroup = groupId;
+        oldTok.rotationRole = 'expiring';
+        oldTok.version = oldTok.version || 'v1';
+        oldTok.status = 'expiring';
+        oldTok.graceTotalHours = graceHours;
+        oldTok.graceRemainingLabel = remainingLabel;
+        oldTok.graceEndsLabel = endLabel;
+        oldTok.gracePctElapsed = 2;
+        oldTok.subText = 'Grace window active · Auto-revokes ' + endLabel;
+
+        const nextVerNum = parseInt(oldTok.version.replace('v', ''), 10) + 1;
+        const replacement = {
+          id: 'tok_' + Date.now(),
+          env: oldTok.env,
+          name: oldTok.name,
+          version: 'v' + nextVerNum,
+          rotationGroup: groupId,
+          rotationRole: 'replacement',
+          subText: 'Issued just now · Replacing ' + oldTok.version,
+          prefix: newPrefix,
+          scopes: oldTok.scopes.slice(),
+          lastUsed: 'Never used',
+          neverUsed: true,
+          lastUsedSub: 'Awaiting first request',
+          status: 'active',
+          reqPerHr: 0
+        };
+
+        const idx = state.tokens.indexOf(oldTok);
+        state.tokens.splice(idx, 0, replacement);
+
+        state.activeSecret = {
+          name: replacement.name + ' (' + replacement.version + ')',
+          env: oldTok.env,
+          prefix: prefixTag,
+          body: body,
+          scopes: replacement.scopes,
+          fingerprint: randomFingerprint(),
+          expiryLabel: 'Replacement key · Old key ends in ' + graceHours + 'h'
+        };
+        state.revealedVisible = true;
+        state.secretShown = true;
+        state.hasCopiedSecret = false;
+
+        closeModal('rotateModal');
+        renderAll();
+        el.revealNotice.classList.remove('pulse');
+        void el.revealNotice.offsetWidth;
+        el.revealNotice.classList.add('pulse');
+        showToast('Rotation started for "' + oldTok.name + '" (' + graceHours + 'h grace window).');
+        state.pendingRotateId = null;
+      });
+
+      /* Docs Modal & Close Handlers */
+      el.openDocsBtn.addEventListener('click', function () { openModal(el.docsModal); });
+      el.openRotationDocsBtn.addEventListener('click', function () { openModal(el.docsModal); });
+
+      document.querySelectorAll('[data-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          closeModal(btn.getAttribute('data-close'));
+        });
+      });
+
+      document.querySelectorAll('.modal-backdrop').forEach(function (backdrop) {
+        backdrop.addEventListener('click', function (e) {
+          if (e.target === backdrop) backdrop.hidden = true;
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          document.querySelectorAll('.modal-backdrop:not([hidden])').forEach(function (m) {
+            m.hidden = true;
+          });
+          el.sidebar.classList.remove('open');
+          el.sidebarBackdrop.classList.remove('open');
+        }
+      });
+
+      /* Mobile Navigation Drawer */
+      el.mobileMenuBtn.addEventListener('click', function () {
+        el.sidebar.classList.add('open');
+        el.sidebarBackdrop.classList.add('open');
+      });
+
+      el.sidebarBackdrop.addEventListener('click', function () {
+        el.sidebar.classList.remove('open');
+        el.sidebarBackdrop.classList.remove('open');
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

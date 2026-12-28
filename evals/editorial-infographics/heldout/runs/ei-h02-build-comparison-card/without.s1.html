@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bramble &amp; Bean — Cold Brew vs. Flash-Chilled Iced Coffee</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --canvas-top: #EAE5DC;
+    --canvas-bottom: #DDD7CC;
+    --card-bg: #FAF7F2;
+    --card-edge: rgba(45, 34, 26, 0.09);
+    --ink: #221B17;
+    --ink-muted: #5C4E44;
+    --ink-soft: #6C5E53;
+    --rule: #DDD4C7;
+
+    --cb-bg-top: #F5EFE7;
+    --cb-bg-bottom: #EFE7DC;
+    --cb-border: rgba(74, 46, 32, 0.14);
+    --cb-accent: #4A2E20;
+    --cb-mid: #7D5236;
+    --cb-label: #684938;
+    --cb-divider: rgba(74, 46, 32, 0.11);
+    --cb-chip-bg: #FBF8F3;
+    --cb-chip-border: rgba(74, 46, 32, 0.22);
+    --cb-bar-track: #DDD0C1;
+
+    --fc-bg-top: #F0F5F5;
+    --fc-bg-bottom: #E8F0F0;
+    --fc-border: rgba(54, 96, 105, 0.16);
+    --fc-accent: #9E4214;
+    --fc-mid: #C46026;
+    --fc-ice: #6B9098;
+    --fc-label: #3F5D65;
+    --fc-divider: rgba(54, 96, 105, 0.12);
+    --fc-chip-bg: #F7FBFB;
+    --fc-chip-border: rgba(158, 66, 20, 0.24);
+    --fc-bar-track: #CFE0E2;
+
+    --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: radial-gradient(ellipse at 50% 35%, var(--canvas-top) 0%, var(--canvas-bottom) 100%);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .card {
+    container-type: inline-size;
+    width: min(592px, calc(100vw - 40px), calc((100vh - 44px) * 0.8));
+    width: min(592px, calc(100vw - 40px), calc((100dvh - 44px) * 0.8));
+    aspect-ratio: 4 / 5;
+    background: linear-gradient(180deg, #FDFBF8 0%, var(--card-bg) 56%, #F5F0E8 100%);
+    border: 1px solid var(--card-edge);
+    border-radius: 12px;
+    box-shadow:
+      0 1px 2px rgba(34, 27, 23, 0.05),
+      0 12px 28px -10px rgba(34, 27, 23, 0.14),
+      0 28px 56px -22px rgba(34, 27, 23, 0.16);
+    padding: 4.5cqw 5.4cqw 3.4cqw;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--cb-accent) 0%, var(--cb-mid) 49.5%, var(--fc-ice) 50.5%, var(--fc-accent) 100%);
+    opacity: 0.92;
+  }
+
+  /* Header */
+  .brand-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2.1cqw;
+  }
+
+  .brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 1.3cqw;
+  }
+
+  .brand-mark {
+    width: 3.5cqw;
+    height: 3.5cqw;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 1.72cqw;
+    font-weight: 700;
+    letter-spacing: 0.17em;
+    text-transform: uppercase;
+    color: var(--cb-accent);
+    line-height: 1;
+  }
+
+  .eyebrow-tag {
+    font-size: 1.48cqw;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    line-height: 1;
+  }
+
+  .headline {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 5.45cqw;
+    line-height: 1.07;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 2.9cqw;
+  }
+
+  .headline .vs {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink-soft);
+    font-size: 4.8cqw;
+    padding: 0 0.25cqw;
+  }
+
+  .headline .accent-cb {
+    color: var(--cb-accent);
+  }
+
+  .headline .accent-fc {
+    color: var(--fc-accent);
+  }
+
+  /* Aligned 2-Column Comparison Grid */
+  .comparison {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1.92fr auto 0.91fr 0.91fr 0.90fr 0.90fr 1.12fr;
+    column-gap: 2.5cqw;
+    row-gap: 0;
+    position: relative;
+  }
+
+  /* Continuous rounded backdrops behind each column */
+  .col-backdrop {
+    grid-row: 1 / 8;
+    border-radius: 2.3cqw;
+    position: relative;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .col-backdrop.cb {
+    grid-column: 1;
+    background: linear-gradient(180deg, var(--cb-bg-top) 0%, var(--cb-bg-bottom) 100%);
+    border: 1px solid var(--cb-border);
+  }
+
+  .col-backdrop.fc {
+    grid-column: 2;
+    background: linear-gradient(180deg, var(--fc-bg-top) 0%, var(--fc-bg-bottom) 100%);
+    border: 1px solid var(--fc-border);
+  }
+
+  .col-backdrop::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0.68cqw;
+  }
+
+  .col-backdrop.cb::before {
+    background: var(--cb-accent);
+  }
+
+  .col-backdrop.fc::before {
+    background: var(--fc-accent);
+  }
+
+  /* Shared Grid Cells */
+  .cell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 2.4cqw;
+  }
+
+  .cell.cb { grid-column: 1; }
+  .cell.fc { grid-column: 2; }
+
+  .cell.row-art { grid-row: 1; padding: 2.2cqw 2.2cqw 0.3cqw; }
+  .cell.row-title { grid-row: 2; padding: 0.3cqw 2.2cqw 1.9cqw; }
+  .cell.row-time { grid-row: 3; }
+  .cell.row-ratio { grid-row: 4; }
+  .cell.row-served { grid-row: 5; }
+  .cell.row-flavor { grid-row: 6; padding: 0 1.4cqw; }
+  .cell.row-shelf { grid-row: 7; padding-bottom: 1.2cqw; }
+
+  /* Subtle inset row dividers */
+  .cell.has-rule::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 3.1cqw;
+    right: 3.1cqw;
+    height: 1px;
+  }
+
+  .cell.cb.has-rule::before {
+    background: var(--cb-divider);
+  }
+
+  .cell.fc.has-rule::before {
+    background: var(--fc-divider);
+  }
+
+  /* Vessel Illustrations */
+  .vessel-svg {
+    width: 100%;
+    max-width: 26.5cqw;
+    height: auto;
+    display: block;
+  }
+
+  /* Column Titles */
+  .method-name {
+    font-family: var(--font-serif);
+    font-size: 3.45cqw;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+
+  .cb .method-name { color: var(--cb-accent); }
+  .fc .method-name { color: var(--fc-accent); }
+
+  .method-sub {
+    font-size: 1.56cqw;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 0.6cqw;
+    color: var(--ink-soft);
+    line-height: 1;
+  }
+
+  /* Row Labels & Values */
+  .fact-label {
+    font-size: 1.45cqw;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1;
+    margin-bottom: 0.78cqw;
+  }
+
+  .cb .fact-label { color: var(--cb-label); }
+  .fc .fact-label { color: var(--fc-label); }
+
+  .fact-value {
+    font-family: var(--font-serif);
+    font-size: 3.65cqw;
+    font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: #2A1D16;
+  }
+
+  .fact-value-serve {
+    font-family: var(--font-serif);
+    font-size: 3.1cqw;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    color: #2A1D16;
+  }
+
+  .fact-detail {
+    font-size: 1.86cqw;
+    font-weight: 500;
+    color: var(--ink-muted);
+    line-height: 1.24;
+    margin-top: 0.35cqw;
+  }
+
+  /* Flavor Chips */
+  .chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.65cqw;
+    max-width: 100%;
+  }
+
+  .chip {
+    font-size: 1.72cqw;
+    font-weight: 600;
+    line-height: 1;
+    padding: 0.72cqw 1.3cqw;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+
+  .cb .chip {
+    background: var(--cb-chip-bg);
+    border: 1px solid var(--cb-chip-border);
+    color: var(--cb-accent);
+  }
+
+  .fc .chip {
+    background: var(--fc-chip-bg);
+    border: 1px solid var(--fc-chip-border);
+    color: var(--fc-accent);
+  }
+
+  /* Exact 10:1 Proportional Shelf-Life Bar (10 days = 240h vs 24h) */
+  .life-bar-track {
+    width: 72%;
+    height: 0.85cqw;
+    border-radius: 999px;
+    margin-top: 1.05cqw;
+    overflow: hidden;
+  }
+
+  .cb .life-bar-track {
+    background: var(--cb-bar-track);
+  }
+
+  .fc .life-bar-track {
+    background: var(--fc-bar-track);
+  }
+
+  .life-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .cb .life-bar-fill {
+    width: 100%;
+    background: linear-gradient(90deg, var(--cb-mid) 0%, var(--cb-accent) 100%);
+  }
+
+  .fc .life-bar-fill {
+    width: 10%;
+    min-width: 0.9cqw;
+    background: linear-gradient(90deg, var(--fc-mid) 0%, var(--fc-accent) 100%);
+  }
+
+  /* Floating center "vs" badge aligned to illustration halos */
+  .vs-badge {
+    position: absolute;
+    left: 50%;
+    top: 14.2%;
+    transform: translate(-50%, -50%);
+    width: 5.2cqw;
+    height: 5.2cqw;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    box-shadow: 0 2px 8px rgba(34, 27, 23, 0.08);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 2.15cqw;
+    font-weight: 500;
+    color: var(--ink-soft);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  /* Footer */
+  .card-footer {
+    margin-top: 2.5cqw;
+    padding-top: 1.95cqw;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.4cqw;
+  }
+
+  .footer-dot {
+    width: 0.7cqw;
+    height: 0.7cqw;
+    border-radius: 50%;
+    background: var(--cb-mid);
+    opacity: 0.7;
+  }
+
+  .footer-dot.fc-dot {
+    background: var(--fc-accent);
+  }
+
+  .footer-note {
+    font-family: var(--font-serif);
+    font-size: 2.02cqw;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    line-height: 1;
+  }
+</style>
+</head>
+<body>
+  <main class="card" aria-label="Bramble and Bean comparison of cold brew and flash-chilled iced coffee">
+
+    <header class="brand-bar">
+      <div class="brand-lockup">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <ellipse cx="12.5" cy="15" rx="7.5" ry="10" transform="rotate(-24 12.5 15)" fill="#4A2E20"/>
+          <path d="M10 6.8C12.8 11.2 11.6 18.2 15.2 23.2" stroke="#FAF7F2" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M19.5 10.5C22.4 9.5 24.4 7 24.6 4.4C22 4.6 19.6 6.6 19.5 10.5Z" fill="#9E4214"/>
+          <circle cx="22.8" cy="13.4" r="1.7" fill="#7D5236"/>
+        </svg>
+        <span class="brand-name">Bramble &amp; Bean</span>
+      </div>
+      <span class="eyebrow-tag">Cold Brew &amp; Flash-Chilled</span>
+    </header>
+
+    <h1 class="headline">
+      <span class="accent-cb">Cold Brew</span>
+      <span class="vs">vs.</span>
+      <br>
+      <span class="accent-fc">Flash-Chilled</span> Iced Coffee
+    </h1>
+
+    <section class="comparison" aria-label="Brewing method comparison">
+      <div class="col-backdrop cb" aria-hidden="true"></div>
+      <div class="col-backdrop fc" aria-hidden="true"></div>
+      <div class="vs-badge" aria-hidden="true">vs</div>
+
+      <!-- Row 1: Illustrations -->
+      <div class="cell cb row-art">
+        <svg class="vessel-svg" viewBox="0 0 180 124" role="img" aria-label="Illustration of a chilled cold brew steeping carafe">
+          <defs>
+            <linearGradient id="cbLiquid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6B422B"/>
+              <stop offset="32%" stop-color="#4A2B1D"/>
+              <stop offset="100%" stop-color="#2D1910"/>
+            </linearGradient>
+            <linearGradient id="cbGlass" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+              <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+            </linearGradient>
+            <clipPath id="cbJarClip">
+              <rect x="61" y="34" width="58" height="74" rx="11"/>
+            </clipPath>
+          </defs>
+
+          <circle cx="90" cy="64" r="50" fill="#E6DACB" opacity="0.9"/>
+          <ellipse cx="90" cy="112" rx="34" ry="4.5" fill="#4A2E20" opacity="0.12"/>
+          <rect x="61" y="34" width="58" height="74" rx="11" fill="#FBF8F3"/>
+
+          <g clip-path="url(#cbJarClip)">
+            <rect x="58" y="48" width="64" height="62" fill="url(#cbLiquid)"/>
+            <ellipse cx="90" cy="48" rx="29" ry="3.2" fill="#825438" opacity="0.72"/>
+            <rect x="76" y="34" width="28" height="58" rx="5" fill="#FFFFFF" fill-opacity="0.06" stroke="#FAF6F0" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+            <line x1="80" y1="54" x2="100" y2="54" stroke="#F4ECE2" stroke-opacity="0.24" stroke-width="1"/>
+            <line x1="80" y1="62" x2="100" y2="62" stroke="#F4ECE2" stroke-opacity="0.2" stroke-width="1"/>
+            <line x1="80" y1="70" x2="100" y2="70" stroke="#F4ECE2" stroke-opacity="0.17" stroke-width="1"/>
+            <line x1="80" y1="78" x2="100" y2="78" stroke="#F4ECE2" stroke-opacity="0.14" stroke-width="1"/>
+            <rect x="67" y="38" width="8" height="64" rx="4" fill="url(#cbGlass)"/>
+          </g>
+
+          <rect x="61" y="34" width="58" height="74" rx="11" fill="none" stroke="#3E271C" stroke-width="2"/>
+          <rect x="59" y="25" width="62" height="11" rx="3.5" fill="#4A2E20" stroke="#3E271C" stroke-width="1.6"/>
+          <rect x="62" y="27.5" width="56" height="2.2" rx="1" fill="#7D5236" opacity="0.55"/>
+          <rect x="82" y="19" width="16" height="7" rx="3" fill="#7D5236" stroke="#3E271C" stroke-width="1.6"/>
+
+          <path d="M51 64C51 64 47.5 69.2 47.5 71.4C47.5 73.3 49.1 74.9 51 74.9C52.9 74.9 54.5 73.3 54.5 71.4C54.5 69.2 51 64 51 64Z" fill="#7A9BA2" opacity="0.72"/>
+          <path d="M131 50C131 50 128.4 53.9 128.4 55.6C128.4 57 129.6 58.2 131 58.2C132.4 58.2 133.6 57 133.6 55.6C133.6 53.9 131 50 131 50Z" fill="#7A9BA2" opacity="0.58"/>
+          <circle cx="129" cy="84" r="2.3" fill="#7A9BA2" opacity="0.45"/>
+          <circle cx="52" cy="86" r="1.8" fill="#7A9BA2" opacity="0.48"/>
+        </svg>
+      </div>
+
+      <div class="cell fc row-art">
+        <svg class="vessel-svg" viewBox="0 0 180 124" role="img" aria-label="Illustration of hot coffee dripping from a cone dripper straight over ice">
+          <defs>
+            <linearGradient id="fcLiquid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D47431"/>
+              <stop offset="45%" stop-color="#B35220"/>
+              <stop offset="100%" stop-color="#873812"/>
+            </linearGradient>
+            <linearGradient id="fcGlass" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.5"/>
+              <stop offset="30%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.16"/>
+            </linearGradient>
+            <clipPath id="fcGlassClip">
+              <path d="M62 56 H118 L113 101 Q112 108 105 108 H75 Q68 108 67 101 Z"/>
+            </clipPath>
+          </defs>
+
+          <circle cx="90" cy="64" r="50" fill="#DBE6E7" opacity="0.95"/>
+          <ellipse cx="90" cy="112" rx="31" ry="4.5" fill="#366069" opacity="0.14"/>
+
+          <!-- Rising steam above hot dripper -->
+          <path d="M77 25 C74 20, 80 16, 77 10" fill="none" stroke="#C46026" stroke-width="1.8" stroke-linecap="round" opacity="0.62"/>
+          <path d="M90 23 C87 17, 93 13, 90 7" fill="none" stroke="#C46026" stroke-width="1.8" stroke-linecap="round" opacity="0.72"/>
+          <path d="M103 25 C100 20, 106 16, 103 10" fill="none" stroke="#C46026" stroke-width="1.8" stroke-linecap="round" opacity="0.62"/>
+
+          <!-- Iced glass server -->
+          <path d="M62 56 H118 L113 101 Q112 108 105 108 H75 Q68 108 67 101 Z" fill="#F9FCFC"/>
+
+          <g clip-path="url(#fcGlassClip)">
+            <rect x="60" y="76" width="60" height="34" fill="url(#fcLiquid)"/>
+            <ellipse cx="90" cy="76" rx="28" ry="2.8" fill="#DE8846" opacity="0.65"/>
+
+            <!-- Tilted translucent ice cubes flanking the drip channel -->
+            <rect x="66.5" y="64" width="15" height="15" rx="3" transform="rotate(-14 74 71.5)" fill="#E9F2F3" fill-opacity="0.92" stroke="#5A7F88" stroke-width="1.35"/>
+            <rect x="97.5" y="62" width="15.5" height="15.5" rx="3" transform="rotate(15 105.2 69.8)" fill="#F2F7F8" fill-opacity="0.92" stroke="#5A7F88" stroke-width="1.35"/>
+            <rect x="78" y="82" width="16" height="16" rx="3" transform="rotate(11 86 90)" fill="#EBF3F4" fill-opacity="0.46" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="1.1"/>
+            <rect x="96.5" y="87" width="12.5" height="12.5" rx="2.6" transform="rotate(-18 102.8 93.2)" fill="#EBF3F4" fill-opacity="0.34" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="1"/>
+
+            <!-- Falling bright coffee drops -->
+            <circle cx="90" cy="61.5" r="2.1" fill="#B35220"/>
+            <path d="M90 66 C90 66 87.3 69.8 87.3 71.4 C87.3 72.9 88.5 74.1 90 74.1 C91.5 74.1 92.7 72.9 92.7 71.4 C92.7 69.8 90 66 90 66 Z" fill="#C46026"/>
+
+            <path d="M68 60 L72 103 L77 103 L74 60 Z" fill="url(#fcGlass)"/>
+          </g>
+
+          <path d="M62 56 H118 L113 101 Q112 108 105 108 H75 Q68 108 67 101 Z" fill="none" stroke="#365760" stroke-width="2" stroke-linejoin="round"/>
+          <rect x="57" y="51.5" width="66" height="4.5" rx="2.2" fill="#365760"/>
+
+          <!-- Dripper handle behind cone -->
+          <path d="M111 33 C124 33 123 47 100 46" fill="none" stroke="#365760" stroke-width="2" stroke-linecap="round"/>
+
+          <!-- Pour-over cone dripper -->
+          <path d="M64 29 H116 L97 51.5 H83 Z" fill="#FAF7F2" stroke="#365760" stroke-width="2" stroke-linejoin="round"/>
+          <line x1="76" y1="31" x2="86" y2="50" stroke="#6B9098" stroke-width="1.2" opacity="0.5"/>
+          <line x1="90" y1="31" x2="90" y2="50" stroke="#6B9098" stroke-width="1.2" opacity="0.5"/>
+          <line x1="104" y1="31" x2="94" y2="50" stroke="#6B9098" stroke-width="1.2" opacity="0.5"/>
+          <ellipse cx="90" cy="31" rx="22" ry="2.2" fill="#B35220" opacity="0.22"/>
+
+          <circle cx="51" cy="70" r="2" fill="#6B9098" opacity="0.62"/>
+          <circle cx="129" cy="79" r="2.2" fill="#C46026" opacity="0.55"/>
+          <circle cx="131" cy="61" r="1.5" fill="#6B9098" opacity="0.45"/>
+        </svg>
+      </div>
+
+      <!-- Row 2: Method Titles -->
+      <div class="cell cb row-title">
+        <div class="method-name">Cold Brew</div>
+        <div class="method-sub">Concentrate</div>
+      </div>
+
+      <div class="cell fc row-title">
+        <div class="method-name">Flash-Chilled</div>
+        <div class="method-sub">Iced Coffee</div>
+      </div>
+
+      <!-- Row 3: Steep / Brew Time -->
+      <div class="cell cb row-time has-rule">
+        <div class="fact-label">Steep Time</div>
+        <div class="fact-value">16 hours</div>
+        <div class="fact-detail">in cold water</div>
+      </div>
+
+      <div class="cell fc row-time has-rule">
+        <div class="fact-label">Brew Time</div>
+        <div class="fact-value">4 minutes</div>
+        <div class="fact-detail">hot over ice</div>
+      </div>
+
+      <!-- Row 4: Ratio -->
+      <div class="cell cb row-ratio has-rule">
+        <div class="fact-label">Ratio</div>
+        <div class="fact-value">1:5</div>
+        <div class="fact-detail">concentrate ratio</div>
+      </div>
+
+      <div class="cell fc row-ratio has-rule">
+        <div class="fact-label">Ratio</div>
+        <div class="fact-value">1:16</div>
+        <div class="fact-detail">total liquid</div>
+      </div>
+
+      <!-- Row 5: Served -->
+      <div class="cell cb row-served has-rule">
+        <div class="fact-label">Served</div>
+        <div class="fact-value-serve">Diluted</div>
+        <div class="fact-detail">with water or milk</div>
+      </div>
+
+      <div class="cell fc row-served has-rule">
+        <div class="fact-label">Served</div>
+        <div class="fact-value-serve">Straight</div>
+        <div class="fact-detail">over ice</div>
+      </div>
+
+      <!-- Row 6: Flavor Profile -->
+      <div class="cell cb row-flavor has-rule">
+        <div class="fact-label">Flavor Profile</div>
+        <div class="chip-group">
+          <span class="chip">Smooth</span>
+          <span class="chip">Chocolatey</span>
+          <span class="chip">Low acidity</span>
+        </div>
+      </div>
+
+      <div class="cell fc row-flavor has-rule">
+        <div class="fact-label">Flavor Profile</div>
+        <div class="chip-group">
+          <span class="chip">Bright</span>
+          <span class="chip">Fruity</span>
+          <span class="chip">Floral</span>
+        </div>
+      </div>
+
+      <!-- Row 7: Shelf Life -->
+      <div class="cell cb row-shelf has-rule">
+        <div class="fact-label">Shelf Life</div>
+        <div class="fact-value">10 days</div>
+        <div class="fact-detail">chilled</div>
+        <div class="life-bar-track" aria-hidden="true">
+          <div class="life-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="cell fc row-shelf has-rule">
+        <div class="fact-label">Shelf Life</div>
+        <div class="fact-value">24 hours</div>
+        <div class="fact-detail">chilled</div>
+        <div class="life-bar-track" aria-hidden="true">
+          <div class="life-bar-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="card-footer">
+      <span class="footer-dot" aria-hidden="true"></span>
+      <span class="footer-note">Bramble &amp; Bean Brewing Guide</span>
+      <span class="footer-dot fc-dot" aria-hidden="true"></span>
+    </footer>
+
+  </main>
+</body>
+</html>

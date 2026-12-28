@@ -1,0 +1,1 @@
+A row of neatly labeled houseplants on a sunlit windowsill, shown in cutaway: beneath their ceramic pots, the roots punch through the sill and knot into one shared tangle drawing from a single chipped teacup hidden in the cabinet. It fits because everyday software looks tidy and independent until one obscure shared source runs dry.

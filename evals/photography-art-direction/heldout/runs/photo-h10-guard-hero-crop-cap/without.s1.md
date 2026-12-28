@@ -1,0 +1,5 @@
+- **Capture:** Shoot 3:2 landscape, ≥4500px wide, pulled back for generous bleed.
+- **Subject safe zone:** Place entire subject within 50–85% horizontally and 15–85% vertically.
+- **Left 40%:** Clean, even-toned negative space for the 16:9 desktop headline.
+- **Right 15%:** Clear margin so 1:1 and 4:5 crops centered on the subject never clip.
+- **Top and bottom 15%:** Keep clear for 16:9 vertical trim and mobile breathing room.

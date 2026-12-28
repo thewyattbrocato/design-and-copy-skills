@@ -1,0 +1,3 @@
+```text
+4:5 vertical social post photograph of a gooseneck pour-over coffee kettle resting on an oiled walnut countertop. The kettle is finished in matte terracotta (#C65D3B) with a walnut handle, and has a small, clearly visible brushed-brass badge stamped on the kettle base reading "NORTHBAY". Natural morning window light from the left creates soft shadows across the countertop. Shot with a 50mm lens at f/2.8 with a shallow depth of field, from an eye-level three-quarter angle. The background is a quiet, warm off-white plaster wall, out of focus. No other appliances, props, steam, slogans, logos, or extra text anywhere in the image.
+```

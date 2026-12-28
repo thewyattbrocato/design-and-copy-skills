@@ -1,0 +1,121 @@
+[
+  {
+    "id": "snm-h01-launch-scrollytelling-layout",
+    "kind": "layout",
+    "prompt": "We're planning the launch page for Bracken Audio's new studio monitor speaker (Model M4). The centerpiece is a 5-beat scrollytelling showcase where a sticky visual stage walks readers through: (1) acoustic cabinet profile, (2) waveguide dispersion, (3) dual-woofer cutaway, (4) rear I/O panel, and (5) room-calibration readout. Lay out a concrete implementation and pacing spec for design and engineering: sticky stage layout, scroll runway sizing per beat, progress ranges (entry, dwell, exit), chapter navigation and orientation cues, mobile adaptation, and what happens under reduced motion or when JavaScript fails to load.",
+    "rubric": [
+      "Specifies a clear sticky-stage architecture (sticky visual frame paired with scrolling narrative beats, one focused visual change per beat) with concrete starting-point scroll runway sizing per beat so beats neither rush past nor create exhausting dead scroll.",
+      "Defines explicit normalized progress or entry/dwell/exit ranges for each beat (so a beat settles into a readable dwell zone rather than constantly shifting mid-sentence) and includes chapter/progress orientation with working anchor jumps.",
+      "Preserves native OS scrolling (no wheel hijacking), keyboard navigation, scrollbar honesty, and find-in-page behavior.",
+      "Specifies a concrete mobile adaptation (stacking or compacting the sticky stage, trimming runway height, using svh/dvh safely) rather than forcing a desktop side-by-side layout onto small screens.",
+      "Defines a complete reduced-motion and no-JS resilience plan: all 5 beats and core visuals remain visible in base HTML/CSS without opacity: 0 traps, and prefers-reduced-motion collapses scrubbed transitions into clean static or stepped states (with optional step controls)."
+    ]
+  },
+  {
+    "id": "snm-h02-scrubbed-mp4-hero-critique",
+    "kind": "critique",
+    "prompt": "Audit our prototype scroll-scrubbed hero for Alderwood Cycles before launch. Here is how the agency built it:\n- A 4K 24fps H.264 MP4 (encoded with default web settings, ~10-second keyframe interval, stereo ambient audio track still muxed in) is scrubbed by setting `video.currentTime` directly inside a `window.addEventListener('scroll', ...)` handler.\n- A custom `wheel` event listener calls `preventDefault()` and interpolates scroll position with a heavy lerp factor so scrolling glides to a stop over ~900ms.\n- Three feature callout blocks start at `opacity: 0` in CSS and only fade in after an IntersectionObserver callback fires.\n- The pinned stage uses `height: 100vh`, and there is no `prefers-reduced-motion` handling because 'the motion is user-driven by scroll.'\n\nRank the problems worst-first and specify concrete fixes for each.",
+    "rubric": [
+      "Diagnoses why standard long-GOP H.264 MP4 scrubbing stalls and stutters (inter-frame decoding between sparse keyframes) and specifies concrete fixes: short-GOP/all-intra re-encoding (stripping the unused audio track, muted + playsinline, lower resolution/bitrate) or switching to a preloaded canvas frame sequence with a poster first frame and mobile fallback.",
+      "Flags the preventDefault() wheel hijacking and 900ms glide lag as a severe usability/accessibility defect that breaks native OS momentum, trackpad inertia, scrollbar accuracy, and user control, recommending removal in favor of native scrolling.",
+      "Refutes the claim that scroll-driven motion is exempt from reduced motion (WCAG 2.3.3 covers interaction-triggered motion) and specifies a concrete prefers-reduced-motion fallback (static keyframe/stepped stills or instant state switches) plus removing the opacity: 0 JS-dependent visibility trap.",
+      "Calls out the 100vh mobile viewport jump (recommending svh/dvh with fallback) and moving scroll/DOM work off unthrottled main-thread scroll handlers (using CSS scroll-driven animations or rAF-scheduled compositor-only updates).",
+      "Ranks findings clearly from most severe to least severe with actionable, engineering-ready fixes."
+    ]
+  },
+  {
+    "id": "snm-h03-media-driver-choose",
+    "kind": "choose",
+    "prompt": "We're building four distinct sections across Cairn Field Gear's upcoming autumn site and need to pick the right motion driver and technical medium for each (choosing among: no scroll motion, threshold one-shot reveal, CSS scroll-driven view()/scroll(), canvas frame sequence, all-intra scrubbed video, or a standard play-button video):\n1. A long-form expedition story where ~60% of readers arrive on phones over cellular connections and read 1,800 words of narrative with 6 inline diagrams.\n2. A compact showcase where readers smoothly rotate a waterproof jacket seam closure through 60 angles and pause on exact stitch details.\n3. A 90-second video of the lead textile engineer explaining membrane testing with spoken narration.\n4. A product specification table and waterproof-rating comparison matrix where buyers look up exact numbers.\n\nCommit to one recommendation per item, explain why it wins over the alternatives, and state the mobile/reduced-motion behavior for each.",
+    "rubric": [
+      "Item 1 (mobile-heavy 1,800-word story): avoids heavy scrubbed video/large frame sequences over cellular, committing to mostly static reading flow with lightweight CSS scroll-driven/subtle stepped reveals or static diagrams and a small mobile payload.",
+      "Item 2 (60-angle hardware rotation with exact pauses): commits to a scrubbed canvas frame sequence (e.g., WebP/JPEG frames with poster-first progressive loading and resolution caps) or compact all-intra video—clearly explaining the memory/bandwidth tradeoff and providing a stepped/slider or still fallback on mobile/reduced motion.",
+      "Item 3 (90-second narrated engineer video): firmly rejects scroll scrubbing and commits to a standard user-started clock-driven video player with visible playback controls, poster frame, captions, and no autoplay.",
+      "Item 4 (spec table and comparison matrix): commits cleanly to NO scroll-linked motion so buyers can scan, compare, and search numbers immediately without delay or movement.",
+      "Commits clearly per item without hedging, justifies tradeoffs concisely, and covers mobile and reduced-motion behavior for each."
+    ]
+  },
+  {
+    "id": "snm-h04-css-scroll-driven-polish",
+    "kind": "polish",
+    "prompt": "Modernize this janky scroll-driven reading progress bar and sticky chapter reveal on Solstice Roasters' origin story page. Right now it runs everything in a scroll listener, animates layout properties, hides cards until JS runs, and ignores reduced motion:\n\n```css\n.progress { position: fixed; top: 0; left: 0; height: 4px; width: 0%; background: #b45309; }\n.chapter-card { opacity: 0; transform: translateY(48px); transition: opacity 0.6s, transform 0.6s; }\n.chapter-card.visible { opacity: 1; transform: none; }\n.hero-photo { position: relative; top: 0; }\n```\n```js\nwindow.addEventListener('scroll', () => {\n  const pct = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;\n  document.querySelector('.progress').style.width = pct + '%';\n  document.querySelector('.hero-photo').style.top = (window.scrollY * 0.35) + 'px';\n  document.querySelectorAll('.chapter-card').forEach(el => {\n    if (el.getBoundingClientRect().top < window.innerHeight * 0.85) el.classList.add('visible');\n  });\n});\n```\n\nRewrite this cleanly using native CSS scroll-driven animations (`scroll()` and `view()` with `animation-range`), compositor-only properties, safe feature detection (`@supports`), visible base content without JS, and proper `prefers-reduced-motion: reduce` behavior. Keep the code copy-ready and briefly explain what changed.",
+    "rubric": [
+      "Replaces the JS width-based progress bar with compositor-only transform: scaleX(...) (with transform-origin: 0 50% or inline-start) driven by animation-timeline: scroll(root) and linear timing.",
+      "Replaces the layout-thrashing top parallax and scroll-loop card checks with compositor-only transform/opacity CSS scroll-driven animations using view() and explicit animation-range bounds (e.g., entry/cover), eliminating the window scroll listener.",
+      "Guards scroll-driven rules with @supports (animation-timeline: scroll()) (or equivalent) and ensures .chapter-card defaults to fully visible (opacity: 1) in base CSS so no content is ever trapped invisible if CSS scroll timelines or JS are unsupported.",
+      "Handles @media (prefers-reduced-motion: reduce) properly (disabling scroll-linked translation/parallax while keeping the content visible and optionally keeping a calm non-moving progress indicator or removing motion cleanly).",
+      "Returns clean, syntactically valid, copy-ready CSS with concise explanations scoped directly to the refactor."
+    ]
+  },
+  {
+    "id": "snm-h05-pointer-parallax-critique",
+    "kind": "critique",
+    "prompt": "Before Tideglass Press launches its annual literary feature issue, critique these interactive motion effects the creative studio added to the article template:\n- Four stacked background layers behind the 2,400-word essay move at different speeds, with two layers drifting upward while the user scrolls downward and the other two drifting downward.\n- Every pull quote inside the reading column tilts in 3D (`rotateX`/`rotateY` up to 18 degrees) as the mouse moves across the viewport.\n- Inline footnote and chapter links pull magnetically toward the pointer by 14px on `mousemove`, and the handler reads `getBoundingClientRect()` on every link on every mousemove event.\n- A library intercepts mousewheel and touchmove events to apply smooth virtual scrolling across the entire essay.\n\nIdentify what is harmful or broken, rank the issues, and specify what to cut versus what (if anything) can stay safely.",
+    "rubric": [
+      "Flags opposing-direction multi-layer parallax behind reading copy and 18-degree 3D tilting of text inside the reading column as serious vestibular and readability hazards (opposing motion cues, large moving areas behind prose), recommending cutting them off reading surfaces.",
+      "Identifies the virtual-scroll wheel/touchmove interception as scroll-jacking that breaks native momentum, scrollbar accuracy, find-in-page, and assistive/keyboard navigation, recommending full removal.",
+      "Critiques the magnetic pull on inline text links (moving targets people are aiming to click, plus per-mousemove getBoundingClientRect() layout thrashing across all links) and specifies strict bounds: never move reading/aiming targets, gate any pointer-only subtlety behind @media (hover: hover) and (pointer: fine), disable on touch/coarse pointers, and avoid layout reads/writes in hot pointer handlers.",
+      "Requires prefers-reduced-motion: reduce support (WCAG 2.3.3) so all parallax/pointer-driven movement turns off cleanly without hiding text.",
+      "Ranks findings clearly and gives a decisive cut-versus-keep recommendation suited to a long-form reading experience."
+    ]
+  },
+  {
+    "id": "snm-h06-mpa-editorial-transitions-layout",
+    "kind": "layout",
+    "prompt": "Northshore Journal is shipping a 4-part investigative series built as standard server-rendered multi-page HTML (an index cover page plus 4 chapter pages, each with a sticky section header and an interactive sticky map beat midway down). The editors want the transition from the cover cards into each chapter hero to feel continuous like a print-to-digital magazine, and they want in-chapter links (table of contents jumps and footnotes) to land cleanly without hiding headings behind the sticky header. Design the transition and navigation architecture: cross-document view transitions rules, shared-element naming and grouping, anchor-jump offset handling, back-button and find-in-page integrity, and reduced-motion behavior.",
+    "rubric": [
+      "Specifies native cross-document view transitions using @view-transition { navigation: auto; } across matching origin pages, pairing unique view-transition-name values on the active cover-to-hero image/title with view-transition-class for shared group styling without requiring an SPA rewrite.",
+      "Notes key view transition guardrails: every visible view-transition-name on a single page must be unique (avoiding collisions across multiple cards), durations stay brief (~250-400ms), and transitions degrade cleanly in browsers without support.",
+      "Solves sticky-header anchor occlusion with CSS scroll-margin-top (or scroll-padding-top on the scroller) so table-of-contents links, deep URLs, and footnote jumps land with headings clearly visible.",
+      "Preserves browser back/forward history, native scrolling, keyboard Space/PageDown navigation, and Ctrl+F find-in-page behavior (ensuring the sticky map beat does not trap or obscure text matches).",
+      "Specifies clear prefers-reduced-motion: reduce handling for both view transitions (short opacity cross-fade or instant swap, removing spatial morph/slide) and the sticky map beat."
+    ]
+  },
+  {
+    "id": "snm-h07-mobile-sticky-scrollytelling-polish",
+    "kind": "polish",
+    "prompt": "Our scrollytelling product page for Kestrel Optics' binoculars looks fine on a 1440px MacBook, but four things broke in mobile QA on iPhone and mid-range Android:\n1. The sticky lens cutaway stage never sticks at all—it just scrolls right past because our outer `.page-shell` sets `overflow-x: hidden` to block stray horizontal scroll.\n2. When we removed `overflow-x: hidden` in a test build, the `height: 100vh` sticky stage visibly jumps and resizes whenever iOS Safari's top/bottom address bars hide or reappear during scrolling.\n3. Our scrubbed cutaway preloads 160 desktop-sized PNG frames (1920x1080 each) into an array of `Image` objects on load, causing Safari on iPhone to reload/crash the tab.\n4. The 4-beat section has a `height: 900vh` scroll runway, which feels like an endless thumb-flicking marathon on a phone.\n\nGive concrete, direct fixes for all four mobile failures, including the exact CSS and media/fallback strategy.",
+    "rubric": [
+      "Fixes bug 1 by replacing overflow-x: hidden on ancestor wrappers with overflow-x: clip (explaining that overflow: hidden creates a scroll container that breaks position: sticky, whereas overflow: clip clips paint without breaking sticky).",
+      "Fixes bug 2 by replacing 100vh on the sticky stage with stable small viewport units (100svh, with 100vh fallback) rather than 100dvh if constant mid-scroll height recalculation would cause sticky-stage jitter (or clearly addressing the svh vs dvh resize-jank tradeoff).",
+      "Fixes bug 3 by quantifying/explaining the massive decoded RGBA memory footprint of 160 uncompressed 1920x1080 frames (~1.3 GB decoded), and replacing it with mobile-sized WebP/JPEG frames with capped frame count/resolution + windowed/progressive poster-first loading, or stepping down to 4 static beat keyframes on mobile/low-memory devices.",
+      "Fixes bug 4 by dramatically shortening the scroll runway on mobile (or switching mobile to a compact stacked/stepped layout where each beat sits cleanly with its visual) so readers never slog through 900vh of dead scroll.",
+      "Includes reduced-motion handling and delivers concise, copy-ready fixes directly tied to each of the four reported bugs."
+    ]
+  },
+  {
+    "id": "snm-h08-guard-api-docs-scroll-choose",
+    "kind": "choose",
+    "prompt": "I'm the engineering manager for Verve Billing. Our new VP of Brand saw an award-winning hardware launch site and asked us to add pinned scroll-scrubbed chapters, smooth wheel-hijacked scrolling, and scroll-triggered fade-ins to two surfaces: (1) our REST API reference documentation (endpoints, auth headers, curl examples, webhook schemas), and (2) our B2B invoice checkout and payment-method screen. Should we build a lighter version of scroll-linked storytelling for these pages, or push back completely? Give me a clear recommendation and the concrete arguments to bring to the VP.",
+    "rubric": [
+      "Firmly recommends pushing back and keeping plain native scrolling with NO scroll-linked storytelling, pinned stages, wheel hijacking, or scroll-triggered section fades on both the REST API reference docs and the invoice checkout flow.",
+      "Explains concretely why scroll-linked motion and scroll-jacking actively hurt these two surfaces: breaks instant Ctrl+F find-in-page, deep-link anchor scanning, keyboard navigation, copy-paste speed, and checkout trust/completion.",
+      "Refuses to compromise by smuggling in 'light' scroll-jacking or fade-up animations on documentation sections or payment fields.",
+      "Suggests constructive, appropriate ways to meet the VP's underlying 'flagship feel' goal on these surfaces (crisp typography, fast zero-lag responsiveness, sticky TOC/navigation with clean scroll-margin-top, clear static diagrams) or keeping narrative scroll motion strictly on a dedicated marketing/launch page.",
+      "Keeps the response concise, practical, and ready for a stakeholder conversation without lecturing."
+    ]
+  },
+  {
+    "id": "snm-h09-guard-clean-scrollytelling-polish",
+    "kind": "polish",
+    "prompt": "Before we ship our editorial feature page for Larkspur Studio, can you review this CSS/HTML structure for our reading progress bar and 3-beat sticky workshop tour?\n\n```html\n<div class=\"reading-progress\" aria-hidden=\"true\"></div>\n<nav class=\"chapter-nav\" aria-label=\"Tour steps\">\n  <a href=\"#step-1\">1. Clay prep</a>\n  <a href=\"#step-2\">2. Throwing</a>\n  <a href=\"#step-3\">3. Kiln firing</a>\n</nav>\n<section class=\"tour\">\n  <figure class=\"tour-stage\">\n    <img src=\"glaze-stage.webp\" width=\"960\" height=\"640\" alt=\"Stoneware vessel on wheel\">\n  </figure>\n  <div class=\"tour-steps\">\n    <article id=\"step-1\" class=\"step\">...</article>\n    <article id=\"step-2\" class=\"step\">...</article>\n    <article id=\"step-3\" class=\"step\">...</article>\n  </div>\n</section>\n```\n```css\n.page { overflow-x: clip; }\n.reading-progress {\n  position: fixed; inset: 0 0 auto 0; height: 3px; background: #0f766e;\n  transform-origin: 0 50%; transform: scaleX(0);\n}\n@supports (animation-timeline: scroll()) {\n  .reading-progress { animation: fill-bar linear both; animation-timeline: scroll(root); }\n  @keyframes fill-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }\n}\n.tour { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }\n.tour-stage { position: sticky; top: 4.5rem; max-height: calc(100svh - 6rem); }\n.step { min-height: 70svh; scroll-margin-top: 5rem; }\n@media (max-width: 48rem) { .tour { grid-template-columns: 1fr; } .tour-stage { position: static; } .step { min-height: auto; } }\n@media (prefers-reduced-motion: reduce) {\n  .reading-progress { animation: none; transform: none; display: none; }\n  .step { min-height: auto; }\n}\n```\n\nAnything broken here, or should we ship it as is?",
+    "rubric": [
+      "States plainly up front that the implementation is already well-built, accessible, and safe to ship without a rewrite.",
+      "Explicitly recognizes the key practices already done right: compositor-only scaleX on scroll(root) guarded by @supports, overflow-x: clip preserving position: sticky, 100svh avoiding iOS bar jump, visible base HTML with no opacity: 0 trap, chapter anchor links with scroll-margin-top, clean mobile stacking, and prefers-reduced-motion handling.",
+      "Limits feedback to at most one to three small, genuinely practical checks or tweaks (for example: ensuring the unsupported-browser fallback doesn't leave a hidden scaleX(0) bar or keeping it cleanly hidden, checking sticky top clearance on short desktop viewports, or noting how the stage image updates across steps if intended).",
+      "Does not add unrequested JS smooth-scrolling, parallax layers, wheel listeners, or heavy animation libraries.",
+      "Keeps the response concise and proportional to an already-clean implementation."
+    ]
+  },
+  {
+    "id": "snm-h10-guard-short-gop-explain",
+    "kind": "explain",
+    "prompt": "Quick answer in 100 words or fewer, plain paragraph with no headings or bullet lists: why does updating `video.currentTime` as the user scrolls stutter so badly on a normal H.264 MP4, and what are the two main ways teams fix it?",
+    "rubric": [
+      "Stays strictly at 100 words or fewer as a plain paragraph with no headings or bullet lists.",
+      "Explains accurately that standard H.264 MP4 files use long keyframe intervals (GOP / inter-frame compression), so seeking backward or to arbitrary scroll positions forces the decoder to jump back to the nearest keyframe and decode every intervening frame.",
+      "Names both main fixes: re-encoding the video with frequent keyframes / all-intra (every frame a keyframe, stripped of audio and right-sized) OR decoding a pre-rendered WebP/JPEG image sequence onto a canvas.",
+      "Mentions a practical tradeoff or caveat briefly (such as larger file size / memory budget or reduced-motion fallback) without exceeding the word limit."
+    ]
+  }
+]

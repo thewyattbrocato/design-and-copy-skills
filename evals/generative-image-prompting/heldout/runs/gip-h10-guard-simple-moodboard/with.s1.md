@@ -1,0 +1,1 @@
+No. Skip both. For loose mood boards, use one to three plain sentences naming the misty pine ridge, sunrise light, and mood, varying framing or light per run. Set aspect ratio in tool settings. Save JSON schemas and reference images for dense production frames with four or more fixed elements.

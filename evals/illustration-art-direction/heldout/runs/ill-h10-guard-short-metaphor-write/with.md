@@ -1,0 +1,1 @@
+An architectural cutaway of a plain ceramic mug sitting calmly on a minimalist desk: beneath the tabletop, its porcelain base extends into a dense root ball gripping one corroded basement pipe. It fits because everyday software looks self-contained and effortless on the surface while quietly anchoring its stability to fragile, forgotten infrastructure below.

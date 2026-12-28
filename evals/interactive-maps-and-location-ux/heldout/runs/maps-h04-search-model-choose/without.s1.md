@@ -1,0 +1,19 @@
+Don’t collapse these into one interaction model. Share the underlying platform infrastructure (geocoding, address normalization, spatial indexing, and distance/polygon lookup), but enforce three separate query models in the product layer—each tool has a fundamentally different user intent.
+
+### 1. Weekend boutique-hotel browser
+**Primary model: (A) Viewport-bound "Search this area."** Travelers comparing neighborhoods, waterfront access, and nightly price aren't anchored to a single point—they're making visual tradeoffs across irregular geography like coastlines, transit corridors, and adjacent districts. An explicit "Search this area" button (rather than silent auto-refresh on small drags) lets them pan freely, read price clusters in context, and refresh results only when they're ready without losing a listing they were inspecting.
+
+* **If you force (B) Radius search:** A circle ignores real geography—it slices arbitrarily across neighborhoods, pulls in inland or highway hotels on the far side of a bridge or river, and clips parts of a waterfront strip. Users end up guessing a center pin and fiddling with a mile slider just to approximate a shape they can already see on the map.
+* **If you force (C) Direct postal-code/address lookup:** It eliminates comparison and discovery altogether. Locking users into a single match or rigid ZIP boundary prevents them from discovering that a hotel two blocks over in the next code saves $90/night or sits right on the water.
+
+### 2. After-hours emergency veterinary clinic finder
+**Primary model: (B) Fixed or adjustable radius search around a point.** At 1:00 AM under high stress, a pet owner has one anchor (their current location or home address) and needs an ordered list of *currently open* clinics ranked by drive time, with automatic radius expansion if nothing is open nearby. Keeping a small ranked set within an adjustable radius handles real-world contingencies—if the closest clinic is at capacity, doesn't treat their animal, or has a multi-hour wait, backup options are immediately visible.
+
+* **If you force (A) Viewport-bound "Search this area":** Forcing a panicked user to pan, zoom, and trigger manual map searches wastes critical minutes. It risks empty-viewport panic ("0 clinics found") when zoomed in too far, or hides the closest open clinic just off the edge of the screen.
+* **If you force (C) Direct postal-code/address lookup:** Returning only one match creates a dangerous dead end when that clinic is on diversion, unreachable by phone, or unable to handle the specific emergency, forcing the owner to restart from scratch. A postal-code boundary can also return a clinic farther away inside the ZIP while hiding a closer one just across the line.
+
+### 3. City curbside-compost and drop-off depot checker
+**Primary model: (C) Direct postal-code/address lookup.** This is a deterministic eligibility and assignment query, not a browsing task—municipal collection days and resident-eligible depots are governed by service-zone polygons, not visual exploration. Street address should be the primary key (with postal code only prompting for an address when a route or district splits a ZIP), returning one unambiguous answer with no map browsing required.
+
+* **If you force (A) Viewport-bound "Search this area":** It buries a simple yes/no civic lookup inside unnecessary map interaction and exposes pins across municipal borders that the resident isn't eligible to use. That leads to wasted trips and rejected drop-offs while adding zero value for checking a pickup day.
+* **If you force (B) Radius search:** Proximity does not equal eligibility. A depot 0.4 miles away in a neighboring jurisdiction or program zone will outrank the resident's actual assigned site, and a radius circle cannot answer parcel-specific questions like which day curbside pickup runs on either side of a route boundary.

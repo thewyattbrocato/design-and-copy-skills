@@ -1,0 +1,2706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notification settings — Bramble Docs</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F7F6F2;
+      --surface: #FFFFFF;
+      --surface-sunken: #F1EFE9;
+      --surface-hover: #F9F8F4;
+      --border: #DFDBD0;
+      --border-subtle: #ECE8DF;
+      --ink: #1D211D;
+      --ink-secondary: #3E433D;
+      --ink-muted: #5C615A;
+      --accent: #2B5B45;
+      --accent-hover: #214836;
+      --accent-soft: #EAF1ED;
+      --accent-border: #C2D5CA;
+      --accent-ink: #214836;
+      --on-accent: #FFFFFF;
+      --switch-off-bg: #E5E2D9;
+      --switch-off-border: #7C786F;
+      --switch-knob: #FFFFFF;
+      --switch-knob-on: #FFFFFF;
+      --quiet-band: #3D5C4E;
+      --quiet-stripe: rgba(255, 255, 255, 0.14);
+      --active-band: #DDE3DD;
+      --now-marker: #B54B2A;
+      --warn-bg: #FBF7EE;
+      --warn-border: #E0D0AB;
+      --warn-rule: #9B6E1D;
+      --warn-ink: #5A3E0E;
+      --warn-body: #524328;
+      --warn-badge-bg: #F1E6CC;
+      --danger-text: #8E341A;
+      --danger-bg: #FBF0EC;
+      --danger-border: #E8C5B9;
+      --shadow-sm: 0 1px 2px rgba(29, 33, 29, 0.045);
+      --shadow-knob: 0 1px 2px rgba(29, 33, 29, 0.22);
+      --shadow-toast: 0 8px 26px rgba(29, 33, 29, 0.16);
+      --focus: rgba(43, 91, 69, 0.28);
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, Cambria, serif;
+      --radius-lg: 12px;
+      --radius-md: 8px;
+      --radius-sm: 6px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #151815;
+        --surface: #1D211D;
+        --surface-sunken: #252A25;
+        --surface-hover: #222622;
+        --border: #323832;
+        --border-subtle: #282E28;
+        --ink: #ECEAE3;
+        --ink-secondary: #CBD0C8;
+        --ink-muted: #9BA198;
+        --accent: #63A685;
+        --accent-hover: #75B696;
+        --accent-soft: #1B2D24;
+        --accent-border: #2E4F3E;
+        --accent-ink: #9AD0B4;
+        --on-accent: #0E1B14;
+        --switch-off-bg: #2B302B;
+        --switch-off-border: #747B72;
+        --switch-knob: #EAE8E1;
+        --switch-knob-on: #0E1B14;
+        --quiet-band: #5E9E7F;
+        --quiet-stripe: rgba(14, 27, 20, 0.22);
+        --active-band: #2E352E;
+        --now-marker: #E58867;
+        --warn-bg: #241F15;
+        --warn-border: #4D4128;
+        --warn-rule: #C99A3B;
+        --warn-ink: #EDD297;
+        --warn-body: #D2C3A3;
+        --warn-badge-bg: #382F1C;
+        --danger-text: #F0A187;
+        --danger-bg: #2E1F1A;
+        --danger-border: #59352B;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-knob: 0 1px 2px rgba(0, 0, 0, 0.45);
+        --shadow-toast: 0 10px 28px rgba(0, 0, 0, 0.5);
+        --focus: rgba(99, 166, 133, 0.36);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: 16px;
+      top: -64px;
+      z-index: 100;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: top 140ms var(--ease);
+    }
+
+    .skip-link:focus {
+      top: 12px;
+      outline: 2px solid var(--accent-ink);
+      outline-offset: 2px;
+    }
+
+    /* Top app bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1064px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 4px 6px 4px 2px;
+      margin-left: -2px;
+    }
+
+    .brand-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+
+    .breadcrumb-sep {
+      color: var(--ink-muted);
+      font-size: 0.875rem;
+      user-select: none;
+    }
+
+    .breadcrumb-text {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .breadcrumb-current {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      padding: 3px 10px 3px 3px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+      border: 1px solid var(--accent-border);
+      display: grid;
+      place-items: center;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    /* Main shell */
+    .shell {
+      max-width: 1064px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+      display: grid;
+      grid-template-columns: 204px minmax(0, 1fr);
+      gap: 44px;
+      align-items: start;
+    }
+
+    /* Left settings rail */
+    .settings-nav {
+      position: sticky;
+      top: 88px;
+      min-width: 0;
+    }
+
+    .nav-group-label {
+      margin: 0 0 8px 10px;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 450;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .nav-link svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      color: var(--ink-muted);
+    }
+
+    .nav-link:hover {
+      background: var(--surface-sunken);
+      color: var(--ink);
+    }
+
+    .nav-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .nav-link[aria-current="page"] {
+      background: var(--surface);
+      color: var(--accent-ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border);
+    }
+
+    .nav-link[aria-current="page"] svg {
+      color: var(--accent);
+    }
+
+    .nav-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 10px;
+    }
+
+    /* Main content column */
+    .content {
+      min-width: 0;
+      max-width: 760px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      margin: 0 0 6px;
+      font-size: 1.625rem;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--ink-muted);
+      max-width: 54ch;
+    }
+
+    .save-status {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease), border-color 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .save-status.is-saving {
+      color: var(--ink-muted);
+    }
+
+    .save-status.is-saved {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-ink);
+    }
+
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .save-status.is-saving .save-dot {
+      background: var(--ink-muted);
+    }
+
+    /* Preset toolbar */
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-right: 2px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: var(--radius-md);
+      background: var(--surface-sunken);
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease);
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .custom-indicator {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-sunken);
+    }
+
+    .custom-indicator[hidden] {
+      display: none;
+    }
+
+    .reset-btn {
+      border: 0;
+      background: transparent;
+      color: var(--accent-ink);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 5px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 140ms var(--ease), opacity 140ms var(--ease);
+    }
+
+    .reset-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .reset-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+    }
+
+    .reset-btn:disabled {
+      color: var(--ink-muted);
+      cursor: default;
+      opacity: 0.65;
+    }
+
+    .reset-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Section cards */
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 20px 24px 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .card-title {
+      margin: 0 0 3px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title svg {
+      width: 17px;
+      height: 17px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.84375rem;
+      color: var(--ink-muted);
+      max-width: 56ch;
+    }
+
+    .active-tally {
+      flex-shrink: 0;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    /* Channel matrix table */
+    .matrix-wrap {
+      width: 100%;
+    }
+
+    .matrix {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .matrix thead th {
+      padding: 11px 12px;
+      background: var(--surface-hover);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: bottom;
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--ink-secondary);
+      text-align: center;
+    }
+
+    .matrix thead th:first-child {
+      text-align: left;
+      padding-left: 24px;
+      width: auto;
+      font-size: 0.75rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .matrix thead th.col-channel {
+      width: 118px;
+    }
+
+    .matrix thead th:last-child {
+      padding-right: 18px;
+      width: 124px;
+    }
+
+    .ch-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .ch-head-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .ch-head-label svg {
+      width: 14px;
+      height: 14px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .ch-head-sub {
+      font-size: 0.71875rem;
+      font-weight: 450;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .matrix tbody tr {
+      transition: background-color 120ms var(--ease);
+    }
+
+    .matrix tbody tr + tr th,
+    .matrix tbody tr + tr td {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .matrix tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    .matrix tbody th[scope="row"] {
+      padding: 16px 16px 16px 24px;
+      text-align: left;
+      font-weight: 400;
+      vertical-align: middle;
+    }
+
+    .cat-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .cat-title {
+      font-size: 0.9375rem;
+      font-weight: 560;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .cat-tag {
+      font-size: 0.6875rem;
+      font-weight: 550;
+      color: var(--ink-muted);
+      background: var(--surface-sunken);
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .cat-tag.is-priority {
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+    }
+
+    .cat-desc {
+      margin: 0;
+      font-size: 0.8125rem;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .matrix tbody td {
+      padding: 8px 12px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .matrix tbody td:last-child {
+      padding-right: 18px;
+    }
+
+    .mobile-ch-label {
+      display: none;
+    }
+
+    /* Tactile accessible switch */
+    .switch-target {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      min-height: 44px;
+      cursor: pointer;
+      border-radius: var(--radius-md);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .switch-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      margin: 0;
+    }
+
+    .switch-track {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--switch-off-bg);
+      border: 1.5px solid var(--switch-off-border);
+      transition: background-color 170ms var(--ease), border-color 170ms var(--ease);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--switch-knob);
+      box-shadow: var(--shadow-knob);
+      transform: translate(0, -50%);
+      transition: transform 170ms var(--ease), background-color 170ms var(--ease);
+    }
+
+    .switch-input:checked + .switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch-input:checked + .switch-track .switch-thumb {
+      background: var(--switch-knob-on);
+      transform: translate(18px, -50%);
+    }
+
+    .switch-target:hover .switch-track {
+      border-color: var(--ink-secondary);
+    }
+
+    .switch-target:hover .switch-input:checked + .switch-track {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .switch-input:focus-visible + .switch-track {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 5px var(--focus);
+    }
+
+    .switch-input:disabled + .switch-track {
+      opacity: 0.45;
+    }
+
+    .switch-target:has(.switch-input:disabled) {
+      cursor: not-allowed;
+    }
+
+    /* Digest footer inside matrix card */
+    .digest-row {
+      padding: 15px 24px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--surface-hover);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+
+    .digest-info {
+      min-width: 0;
+      flex: 1 1 260px;
+    }
+
+    .digest-title {
+      font-size: 0.84375rem;
+      font-weight: 560;
+      color: var(--ink);
+      margin: 0 0 1px;
+    }
+
+    .digest-note {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .digest-control {
+      flex-shrink: 0;
+      min-width: 210px;
+    }
+
+    /* Form controls */
+    .select-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+    }
+
+    .field-select,
+    .field-time {
+      width: 100%;
+      height: 38px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease), background-color 140ms var(--ease);
+    }
+
+    .field-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0 34px 0 12px;
+      cursor: pointer;
+    }
+
+    .field-time {
+      padding: 0 10px 0 12px;
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 11px;
+      top: 50%;
+      width: 15px;
+      height: 15px;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .field-select:hover:not(:disabled),
+    .field-time:hover:not(:disabled) {
+      border-color: var(--switch-off-border);
+    }
+
+    .field-select:focus-visible,
+    .field-time:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus);
+    }
+
+    .field-select:disabled,
+    .field-time:disabled {
+      background: var(--surface-sunken);
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+
+    /* Quiet hours card */
+    .quiet-header {
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 18px;
+    }
+
+    .quiet-fieldset {
+      margin: 0;
+      padding: 20px 24px 22px;
+      border: 0;
+      min-width: 0;
+      transition: opacity 180ms var(--ease);
+    }
+
+    .quiet-fieldset:disabled {
+      opacity: 0.56;
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: minmax(128px, 152px) minmax(128px, 152px) minmax(0, 1fr);
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    .field {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 560;
+      color: var(--ink-secondary);
+    }
+
+    .days-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-bottom: 18px;
+    }
+
+    .days-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .day-shortcuts {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .text-action {
+      border: 0;
+      background: transparent;
+      padding: 2px 4px;
+      margin: 0;
+      font-family: inherit;
+      font-size: 0.78125rem;
+      font-weight: 500;
+      color: var(--accent-ink);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .text-action:hover:not(:disabled) {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .text-action:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .text-action:disabled {
+      color: var(--ink-muted);
+      cursor: not-allowed;
+    }
+
+    .days-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .day-pill {
+      position: relative;
+      display: inline-flex;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .day-pill input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      margin: 0;
+    }
+
+    .day-pill span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 550;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .day-pill:hover input:not(:disabled) + span {
+      border-color: var(--switch-off-border);
+      color: var(--ink);
+    }
+
+    .day-pill input:checked + span {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .day-pill input:focus-visible + span {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--focus);
+    }
+
+    .day-pill input:disabled + span {
+      cursor: not-allowed;
+    }
+
+    /* Custom checkbox for breakthrough */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      font-size: 0.875rem;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .check-row input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      border-radius: 5px;
+      border: 1.5px solid var(--switch-off-border);
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .check-row input[type="checkbox"]::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid var(--switch-knob-on);
+      border-bottom: 2px solid var(--switch-knob-on);
+      transform: translateY(-1px) rotate(-45deg) scale(0);
+      transition: transform 130ms var(--ease);
+    }
+
+    .check-row input[type="checkbox"]:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .check-row input[type="checkbox"]:checked::after {
+      transform: translateY(-1px) rotate(-45deg) scale(1);
+    }
+
+    .check-row input[type="checkbox"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--focus);
+    }
+
+    .check-row input[type="checkbox"]:disabled {
+      cursor: not-allowed;
+    }
+
+    .check-label-sub {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* Timeline preview strip */
+    .timeline-box {
+      background: var(--surface-sunken);
+      border-radius: var(--radius-md);
+      padding: 14px 16px 12px;
+    }
+
+    .timeline-box.has-warning {
+      background: var(--danger-bg);
+      box-shadow: inset 0 0 0 1px var(--danger-border);
+    }
+
+    .timeline-summary-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-bottom: 11px;
+    }
+
+    .timeline-summary {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-box.has-warning .timeline-summary {
+      color: var(--danger-text);
+      font-weight: 500;
+    }
+
+    .now-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 550;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .now-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--now-marker);
+      flex-shrink: 0;
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--active-band);
+      overflow: visible;
+    }
+
+    .timeline-clip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .quiet-seg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background-color: var(--quiet-band);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 5px,
+        var(--quiet-stripe) 5px,
+        var(--quiet-stripe) 8px
+      );
+    }
+
+    .now-pin {
+      position: absolute;
+      top: -4px;
+      width: 2px;
+      height: 18px;
+      background: var(--now-marker);
+      border-radius: 2px;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .now-pin::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--now-marker);
+      transform: translateX(-50%);
+    }
+
+    .timeline-ticks {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 7px;
+      font-size: 0.6875rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timeline-legend {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 8px;
+      border-radius: 3px;
+      background: var(--active-band);
+      display: inline-block;
+    }
+
+    .legend-swatch.is-quiet {
+      background-color: var(--quiet-band);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 3px,
+        var(--quiet-stripe) 3px,
+        var(--quiet-stripe) 5px
+      );
+    }
+
+    .legend-swatch.is-now {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--now-marker);
+    }
+
+    /* Separated mandatory notice */
+    .mandatory-section {
+      margin-top: 36px;
+      padding-top: 28px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .mandatory-card {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn-rule);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+    }
+
+    .mandatory-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-bottom: 10px;
+    }
+
+    .mandatory-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .mandatory-icon {
+      width: 19px;
+      height: 19px;
+      color: var(--warn-rule);
+      flex-shrink: 0;
+    }
+
+    .mandatory-title {
+      margin: 0;
+      font-size: 0.96875rem;
+      font-weight: 650;
+      color: var(--warn-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .locked-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--warn-badge-bg);
+      color: var(--warn-ink);
+      font-size: 0.71875rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .locked-badge svg {
+      width: 12px;
+      height: 12px;
+    }
+
+    .mandatory-copy {
+      margin: 0 0 16px;
+      font-size: 0.875rem;
+      color: var(--warn-body);
+      max-width: 62ch;
+    }
+
+    .mandatory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--warn-border);
+    }
+
+    .mandatory-group-title {
+      margin: 0 0 5px;
+      font-size: 0.8125rem;
+      font-weight: 650;
+      color: var(--warn-ink);
+    }
+
+    .mandatory-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      color: var(--warn-body);
+    }
+
+    .mandatory-list li + li {
+      margin-top: 2px;
+    }
+
+    .mandatory-meta {
+      margin: 12px 0 0;
+      font-size: 0.78125rem;
+      color: var(--warn-body);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+
+    .mandatory-email {
+      font-weight: 600;
+      color: var(--warn-ink);
+    }
+
+    /* Footer note */
+    .page-foot {
+      margin-top: 20px;
+      font-size: 0.78125rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      z-index: 60;
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: min(92vw, 440px);
+      padding: 10px 14px 10px 16px;
+      border-radius: var(--radius-md);
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 0.84375rem;
+      box-shadow: var(--shadow-toast);
+      transition: opacity 180ms var(--ease), transform 200ms var(--ease);
+    }
+
+    .toast.is-open {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+
+    .toast-undo {
+      border: 0;
+      background: transparent;
+      color: var(--accent-border);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      font-weight: 650;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .toast-undo {
+        color: var(--on-accent);
+        background: var(--accent);
+      }
+    }
+
+    .toast-undo:hover {
+      text-decoration: underline;
+    }
+
+    .toast-undo:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 860px) {
+      .shell {
+        grid-template-columns: 1fr;
+        gap: 20px;
+        padding-top: 20px;
+      }
+
+      .settings-nav {
+        position: static;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+        margin: 0 -24px;
+        padding-left: 24px;
+        padding-right: 24px;
+        overflow-x: auto;
+      }
+
+      .nav-group-label,
+      .nav-divider {
+        display: none;
+      }
+
+      .nav-list {
+        flex-direction: row;
+        gap: 6px;
+        width: max-content;
+      }
+
+      .nav-link {
+        width: auto;
+        white-space: nowrap;
+        padding: 7px 12px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar-inner {
+        padding: 0 16px;
+      }
+
+      .user-name {
+        display: none;
+      }
+
+      .user-chip {
+        padding: 3px;
+      }
+
+      .shell {
+        padding: 20px 16px 56px;
+      }
+
+      .settings-nav {
+        margin: 0 -16px;
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .page-header {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .card-header {
+        padding: 18px 18px 14px;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .quiet-header {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      /* Reflow 4x3 table into clean stacked cards without horizontal scroll */
+      .matrix,
+      .matrix tbody {
+        display: block;
+        width: 100%;
+      }
+
+      .matrix thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+
+      .matrix tbody tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px 6px;
+        padding: 16px 18px;
+        border-top: 1px solid var(--border-subtle);
+      }
+
+      .matrix tbody tr + tr th,
+      .matrix tbody tr + tr td {
+        border-top: 0;
+      }
+
+      .matrix tbody th[scope="row"] {
+        grid-column: 1 / -1;
+        padding: 0 0 8px;
+      }
+
+      .matrix tbody td,
+      .matrix tbody td:last-child {
+        padding: 8px 4px 2px;
+        background: var(--surface-hover);
+        border-radius: var(--radius-md);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+      }
+
+      .mobile-ch-label {
+        display: block;
+        font-size: 0.71875rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        line-height: 1.2;
+        padding-top: 2px;
+      }
+
+      .digest-row {
+        padding: 14px 18px;
+      }
+
+      .digest-control {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .quiet-fieldset {
+        padding: 18px;
+      }
+
+      .schedule-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .field-timezone {
+        grid-column: 1 / -1;
+      }
+
+      .mandatory-card {
+        padding: 18px;
+      }
+
+      .mandatory-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .breadcrumb-sep,
+      .breadcrumb-text {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to notification settings</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="#top" class="brand-link" data-demo-link="Workspace home">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="var(--accent)"></rect>
+            <path d="M8.5 19.5C8.5 13 13 8.5 19.5 8.5C19.5 15 15 19.5 8.5 19.5Z" stroke="var(--on-accent)" stroke-width="1.75" stroke-linejoin="round"></path>
+            <path d="M8.5 19.5L15.2 12.8" stroke="var(--on-accent)" stroke-width="1.6" stroke-linecap="round"></path>
+          </svg>
+          <span class="brand-name">Bramble Docs</span>
+        </a>
+        <span class="breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="breadcrumb-text">Settings <span aria-hidden="true">/</span> <span class="breadcrumb-current">Notifications</span></span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="user-chip" title="Maya Chen — Editorial Lead">
+          <span class="user-avatar" aria-hidden="true">MC</span>
+          <span class="user-name">Maya Chen</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell" id="top">
+    <nav class="settings-nav" aria-label="Settings">
+      <p class="nav-group-label">Personal</p>
+      <ul class="nav-list">
+        <li>
+          <button type="button" class="nav-link" data-demo-link="Profile">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="6.75" r="3" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M4.25 16.25c.75-2.6 2.95-4.25 5.75-4.25s5 1.65 5.75 4.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+            Profile
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-link" aria-current="page">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 3a4.5 4.5 0 0 0-4.5 4.5v2.7l-1.2 2.1a.6.6 0 0 0 .52.9h10.36a.6.6 0 0 0 .52-.9l-1.2-2.1V7.5A4.5 4.5 0 0 0 10 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+              <path d="M8.3 15.2a1.85 1.85 0 0 0 3.4 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+            Notifications
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-link" data-demo-link="Reading &amp; editor">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M4.5 4.5h4.25A1.75 1.75 0 0 1 10.5 6.25v9.5a1.5 1.5 0 0 0-1.5-1.5H4.5v-9.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+              <path d="M15.5 4.5h-4.25A1.75 1.75 0 0 0 9.5 6.25v9.5a1.5 1.5 0 0 1 1.5-1.5h4.5v-9.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+            </svg>
+            Editor
+          </button>
+        </li>
+      </ul>
+      <div class="nav-divider" aria-hidden="true"></div>
+      <p class="nav-group-label">Workspace</p>
+      <ul class="nav-list">
+        <li>
+          <button type="button" class="nav-link" data-demo-link="Members &amp; roles">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="7.5" cy="7.5" r="2.5" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M3.25 15.5c.6-2 2.25-3.25 4.25-3.25s3.65 1.25 4.25 3.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+              <path d="M13 6.25a2.1 2.1 0 0 1 0 4.05M14.5 12.6c1.25.55 2.1 1.6 2.4 2.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+            </svg>
+            Members
+          </button>
+        </li>
+        <li>
+          <button type="button" class="nav-link" data-demo-link="Security &amp; billing">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M10 2.75l6 2.35v4.4c0 3.7-2.45 6.45-6 7.75-3.55-1.3-6-4.05-6-7.75V5.1l6-2.35Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+              <path d="M7.6 10.1l1.65 1.65L12.6 8.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            Security &amp; billing
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <main id="main-content" class="content">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Notifications</h1>
+          <p class="page-subtitle">Decide which activity reaches you and where. Bramble Docs starts with calm, low-noise defaults so writing and review stay uninterrupted.</p>
+        </div>
+        <div class="save-status is-saved" id="save-status" role="status" aria-live="polite">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span id="save-status-text">All changes saved</span>
+        </div>
+      </div>
+
+      <!-- Focus presets bar -->
+      <div class="preset-bar">
+        <div class="preset-group">
+          <span class="preset-label" id="preset-label">Presets</span>
+          <div class="segmented" role="group" aria-labelledby="preset-label">
+            <button type="button" class="seg-btn" data-preset="low-noise" aria-pressed="true">Low-noise</button>
+            <button type="button" class="seg-btn" data-preset="focused" aria-pressed="false">Mentions only</button>
+            <button type="button" class="seg-btn" data-preset="all" aria-pressed="false">All activity</button>
+          </div>
+          <span class="custom-indicator" id="custom-indicator" hidden>Custom</span>
+        </div>
+        <button type="button" class="reset-btn" id="reset-defaults" disabled>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8a5 5 0 1 0 1.45-3.55L3 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M3 2.8V6h3.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          Reset to defaults
+        </button>
+      </div>
+
+      <!-- Section 1: Activity & Channels matrix -->
+      <section class="section" aria-labelledby="matrix-heading">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="matrix-heading">Activity &amp; channels</h2>
+              <p class="card-desc">Choose how each type of update arrives. Changes apply right away.</p>
+            </div>
+            <span class="active-tally" id="active-tally">6 of 12 active</span>
+          </div>
+
+          <div class="matrix-wrap">
+            <table class="matrix">
+              <thead>
+                <tr>
+                  <th scope="col">Activity</th>
+                  <th scope="col" class="col-channel">
+                    <div class="ch-head">
+                      <span class="ch-head-label">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <path d="M2.5 8.5h2.6l1 1.6h3.8l1-1.6h2.6v4.2a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V8.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path>
+                          <path d="M3.2 8.5L4.5 3.6a1 1 0 0 1 .97-.75h5.06a1 1 0 0 1 .97.75l1.3 4.9" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"></path>
+                        </svg>
+                        In-app
+                      </span>
+                      <span class="ch-head-sub" id="count-inApp">3 of 4 on</span>
+                    </div>
+                  </th>
+                  <th scope="col" class="col-channel">
+                    <div class="ch-head">
+                      <span class="ch-head-label">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <rect x="4.5" y="1.75" width="7" height="12.5" rx="1.6" stroke="currentColor" stroke-width="1.4"></rect>
+                          <path d="M7.25 11.9h1.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"></path>
+                        </svg>
+                        Mobile push
+                      </span>
+                      <span class="ch-head-sub" id="count-push">1 of 4 on</span>
+                    </div>
+                  </th>
+                  <th scope="col" class="col-channel">
+                    <div class="ch-head">
+                      <span class="ch-head-label">
+                        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                          <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" stroke="currentColor" stroke-width="1.4"></rect>
+                          <path d="M2.25 4.25L8 8.75l5.75-4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                        Email digest
+                      </span>
+                      <span class="ch-head-sub" id="count-email">2 of 4 on</span>
+                    </div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody id="matrix-body">
+                <tr data-category="mentions">
+                  <th scope="row">
+                    <div class="cat-title-row">
+                      <span class="cat-title">Direct mentions &amp; review requests</span>
+                      <span class="cat-tag is-priority">Action needed</span>
+                    </div>
+                    <p class="cat-desc">When someone @mentions you, assigns a thread, or requests your review on a document.</p>
+                  </th>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">In-app</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="mentions" data-ch="inApp" aria-label="In-app notifications for Direct mentions &amp; review requests" checked>
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">Mobile push</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="mentions" data-ch="push" aria-label="Mobile push notifications for Direct mentions &amp; review requests" checked>
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">Email digest</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="mentions" data-ch="email" aria-label="Email digest for Direct mentions &amp; review requests" checked>
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-category="comments">
+                  <th scope="row">
+                    <div class="cat-title-row">
+                      <span class="cat-title">Comments on docs you follow</span>
+                      <span class="cat-tag">Batched</span>
+                    </div>
+                    <p class="cat-desc">New replies, resolved threads, and suggested edits on documents you’ve starred or joined.</p>
+                  </th>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">In-app</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="comments" data-ch="inApp" aria-label="In-app notifications for Comments on docs you follow" checked>
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">Mobile push</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="comments" data-ch="push" aria-label="Mobile push notifications for Comments on docs you follow">
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">Email digest</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="comments" data-ch="email" aria-label="Email digest for Comments on docs you follow" checked>
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-category="exports">
+                  <th scope="row">
+                    <div class="cat-title-row">
+                      <span class="cat-title">Exports &amp; background jobs</span>
+                    </div>
+                    <p class="cat-desc">Status notices when PDF/DOCX exports, bulk imports, or version snapshots finish or fail.</p>
+                  </th>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">In-app</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="exports" data-ch="inApp" aria-label="In-app notifications for Exports &amp; background jobs" checked>
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">Mobile push</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="exports" data-ch="push" aria-label="Mobile push notifications for Exports &amp; background jobs">
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">Email digest</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="exports" data-ch="email" aria-label="Email digest for Exports &amp; background jobs">
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                </tr>
+
+                <tr data-category="updates">
+                  <th scope="row">
+                    <div class="cat-title-row">
+                      <span class="cat-title">Product updates</span>
+                      <span class="cat-tag">Optional</span>
+                    </div>
+                    <p class="cat-desc">Monthly release notes, editor shortcuts, and new review workflows from the Bramble team.</p>
+                  </th>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">In-app</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="updates" data-ch="inApp" aria-label="In-app notifications for Product updates">
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">Mobile push</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="updates" data-ch="push" aria-label="Mobile push notifications for Product updates">
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                  <td>
+                    <span class="mobile-ch-label" aria-hidden="true">Email digest</span>
+                    <label class="switch-target">
+                      <input class="switch-input" type="checkbox" role="switch" data-cat="updates" data-ch="email" aria-label="Email digest for Product updates">
+                      <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                    </label>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="digest-row">
+            <div class="digest-info">
+              <p class="digest-title">Email digest delivery</p>
+              <p class="digest-note" id="digest-note">Bundling 2 categories into one calm email — sent in your quiet-hours timezone.</p>
+            </div>
+            <div class="digest-control">
+              <label for="digest-cadence" class="sr-only">Email digest delivery cadence</label>
+              <div class="select-wrap">
+                <select id="digest-cadence" class="field-select">
+                  <option value="daily" selected>Daily at 9:00 AM</option>
+                  <option value="twice">Twice daily (9 AM &amp; 5 PM)</option>
+                  <option value="weekly">Weekly on Mondays (9:00 AM)</option>
+                </select>
+                <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M4.25 6.25L8 10l3.75-3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Quiet hours -->
+      <section class="section" aria-labelledby="quiet-heading">
+        <div class="card">
+          <div class="card-header quiet-header">
+            <div>
+              <h2 class="card-title" id="quiet-heading">
+                <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                  <path d="M14.6 10.65A5.85 5.85 0 0 1 7.35 3.4a6.25 6.25 0 1 0 7.25 7.25Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+                </svg>
+                Quiet hours
+              </h2>
+              <p class="card-desc">Pause mobile push notifications and hold email digests outside your working hours. Activity stays waiting in your in-app inbox.</p>
+            </div>
+            <label class="switch-target" title="Enable or disable quiet hours">
+              <input class="switch-input" type="checkbox" role="switch" id="quiet-enabled" aria-label="Enable quiet hours" checked>
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+            </label>
+          </div>
+
+          <fieldset class="quiet-fieldset" id="quiet-fieldset">
+            <legend class="sr-only">Quiet hours schedule</legend>
+
+            <div class="schedule-grid">
+              <div class="field">
+                <label class="field-label" for="quiet-start">Start time</label>
+                <input type="time" id="quiet-start" class="field-time" value="20:00">
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="quiet-end">End time</label>
+                <input type="time" id="quiet-end" class="field-time" value="08:00">
+              </div>
+
+              <div class="field field-timezone">
+                <label class="field-label" for="quiet-timezone">Timezone</label>
+                <div class="select-wrap">
+                  <select id="quiet-timezone" class="field-select"></select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M4.25 6.25L8 10l3.75-3.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div class="days-header">
+              <span class="field-label" id="days-label">Active days</span>
+              <div class="day-shortcuts">
+                <button type="button" class="text-action" data-days="all">Every day</button>
+                <button type="button" class="text-action" data-days="weekdays">Weekdays</button>
+                <button type="button" class="text-action" data-days="weekends">Weekends</button>
+              </div>
+            </div>
+
+            <div class="days-group" role="group" aria-labelledby="days-label" id="days-group">
+              <label class="day-pill"><input type="checkbox" value="1" checked><span>Mon</span></label>
+              <label class="day-pill"><input type="checkbox" value="2" checked><span>Tue</span></label>
+              <label class="day-pill"><input type="checkbox" value="3" checked><span>Wed</span></label>
+              <label class="day-pill"><input type="checkbox" value="4" checked><span>Thu</span></label>
+              <label class="day-pill"><input type="checkbox" value="5" checked><span>Fri</span></label>
+              <label class="day-pill"><input type="checkbox" value="6" checked><span>Sat</span></label>
+              <label class="day-pill"><input type="checkbox" value="0" checked><span>Sun</span></label>
+            </div>
+
+            <label class="check-row" for="quiet-allow-mentions">
+              <input type="checkbox" id="quiet-allow-mentions">
+              <span>
+                Allow direct mentions &amp; review requests to break through
+                <span class="check-label-sub">Keep off for fully silent evenings. Mandatory security and billing alerts always send immediately.</span>
+              </span>
+            </label>
+
+            <div class="timeline-box" id="timeline-box">
+              <div class="timeline-summary-row">
+                <p class="timeline-summary" id="timeline-summary"></p>
+                <span class="now-badge" id="now-badge">
+                  <span class="now-dot" aria-hidden="true"></span>
+                  <span id="now-text"></span>
+                </span>
+              </div>
+
+              <div class="timeline-track" role="img" id="timeline-bar" aria-label="24-hour quiet hours schedule preview">
+                <div class="timeline-clip" id="timeline-clip"></div>
+                <div class="now-pin" id="now-pin" aria-hidden="true"></div>
+              </div>
+
+              <div class="timeline-ticks" aria-hidden="true">
+                <span>12 AM</span>
+                <span>6 AM</span>
+                <span>12 PM</span>
+                <span>6 PM</span>
+                <span>12 AM</span>
+              </div>
+
+              <div class="timeline-legend" aria-hidden="true">
+                <span class="legend-item"><span class="legend-swatch is-quiet"></span>Quiet hours</span>
+                <span class="legend-item"><span class="legend-swatch"></span>Active delivery</span>
+                <span class="legend-item"><span class="legend-swatch is-now"></span>Current time</span>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </section>
+
+      <!-- Section 3: Clearly separated mandatory notice -->
+      <section class="mandatory-section" aria-labelledby="mandatory-heading">
+        <div class="mandatory-card">
+          <div class="mandatory-head">
+            <div class="mandatory-title-wrap">
+              <svg class="mandatory-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 2.5l6.25 2.45v4.6c0 3.85-2.6 6.7-6.25 7.95-3.65-1.25-6.25-4.1-6.25-7.95v-4.6L10 2.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path>
+                <rect x="7.5" y="9.25" width="5" height="3.9" rx="0.9" stroke="currentColor" stroke-width="1.45"></rect>
+                <path d="M8.5 9.25V8a1.5 1.5 0 0 1 3 0v1.25" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"></path>
+              </svg>
+              <h2 class="mandatory-title" id="mandatory-heading">Mandatory security and billing alerts</h2>
+            </div>
+            <span class="locked-badge">
+              <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <rect x="2.75" y="6.25" width="8.5" height="5.75" rx="1.2" stroke="currentColor" stroke-width="1.35"></rect>
+                <path d="M4.5 6.25V4.5a2.5 2.5 0 0 1 5 0v1.75" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>
+              </svg>
+              Always on
+            </span>
+          </div>
+
+          <p class="mandatory-copy">These notices protect your account and workspace subscription and <strong>cannot be turned off</strong>. They bypass your preferences and quiet-hours schedule so critical issues reach you right away.</p>
+
+          <div class="mandatory-grid">
+            <div>
+              <h3 class="mandatory-group-title">Account security</h3>
+              <ul class="mandatory-list">
+                <li>Sign-ins from new devices or locations</li>
+                <li>Password, email, or 2FA changes</li>
+                <li>API token revocation and suspicious activity</li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="mandatory-group-title">Billing &amp; workspace</h3>
+              <ul class="mandatory-list">
+                <li>Invoices, payment receipts, and failed charges</li>
+                <li>Plan renewals, seat adjustments, and trials</li>
+                <li>Workspace ownership or retention-policy changes</li>
+              </ul>
+            </div>
+          </div>
+
+          <p class="mandatory-meta">
+            <span>Sent via email and in-app to <span class="mandatory-email">maya.chen@brambledocs.example</span></span>
+            <span>Update your address in Profile settings.</span>
+          </p>
+        </div>
+      </section>
+
+      <footer class="page-foot">
+        <span>Preferences save automatically on this device.</span>
+        <span>Bramble Docs · Low-noise defaults applied</span>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span id="toast-message"></span>
+    <button type="button" class="toast-undo" id="toast-undo" hidden>Undo</button>
+  </div>
+
+  <div class="sr-only" id="a11y-announcer" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "bramble_docs_notification_settings_v1";
+
+      const TIMEZONES = [
+        { id: "Pacific/Honolulu", label: "Honolulu (HT)" },
+        { id: "America/Anchorage", label: "Anchorage (AKT)" },
+        { id: "America/Los_Angeles", label: "Los Angeles (PT)" },
+        { id: "America/Phoenix", label: "Phoenix (MST)" },
+        { id: "America/Denver", label: "Denver (MT)" },
+        { id: "America/Chicago", label: "Chicago (CT)" },
+        { id: "America/New_York", label: "New York (ET)" },
+        { id: "America/Sao_Paulo", label: "São Paulo (BRT)" },
+        { id: "UTC", label: "Coordinated Universal Time (UTC)" },
+        { id: "Europe/London", label: "London (GMT/BST)" },
+        { id: "Europe/Paris", label: "Paris / Berlin (CET)" },
+        { id: "Asia/Dubai", label: "Dubai (GST)" },
+        { id: "Asia/Kolkata", label: "Mumbai / Bengaluru (IST)" },
+        { id: "Asia/Singapore", label: "Singapore (SGT)" },
+        { id: "Asia/Tokyo", label: "Tokyo (JST)" },
+        { id: "Australia/Sydney", label: "Sydney (AET)" },
+        { id: "Pacific/Auckland", label: "Auckland (NZT)" }
+      ];
+
+      const CATEGORIES = [
+        { id: "mentions", name: "Direct mentions & review requests" },
+        { id: "comments", name: "Comments on docs you follow" },
+        { id: "exports", name: "Exports & background jobs" },
+        { id: "updates", name: "Product updates" }
+      ];
+
+      const CHANNELS = [
+        { id: "inApp", name: "In-app" },
+        { id: "push", name: "Mobile push" },
+        { id: "email", name: "Email digest" }
+      ];
+
+      const PRESETS = {
+        "low-noise": {
+          mentions: { inApp: true, push: true, email: true },
+          comments: { inApp: true, push: false, email: true },
+          exports: { inApp: true, push: false, email: false },
+          updates: { inApp: false, push: false, email: false }
+        },
+        "focused": {
+          mentions: { inApp: true, push: true, email: false },
+          comments: { inApp: true, push: false, email: false },
+          exports: { inApp: false, push: false, email: false },
+          updates: { inApp: false, push: false, email: false }
+        },
+        "all": {
+          mentions: { inApp: true, push: true, email: true },
+          comments: { inApp: true, push: true, email: true },
+          exports: { inApp: true, push: true, email: true },
+          updates: { inApp: true, push: true, email: true }
+        }
+      };
+
+      const DAY_NAMES = {
+        0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat"
+      };
+      const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
+
+      function detectTimezone() {
+        try {
+          const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (TIMEZONES.some(t => t.id === tz)) return tz;
+        } catch (_) {}
+        return "America/Chicago";
+      }
+
+      const detectedTimezone = detectTimezone();
+
+      function createDefaultState(timezone = detectedTimezone) {
+        return {
+          channels: clone(PRESETS["low-noise"]),
+          digestCadence: "daily",
+          quietHours: {
+            enabled: true,
+            start: "20:00",
+            end: "08:00",
+            timezone,
+            days: [0, 1, 2, 3, 4, 5, 6],
+            allowMentions: false
+          }
+        };
+      }
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        const base = createDefaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return base;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return base;
+
+          CATEGORIES.forEach(({ id }) => {
+            CHANNELS.forEach(({ id: ch }) => {
+              if (parsed.channels && parsed.channels[id] && typeof parsed.channels[id][ch] === "boolean") {
+                base.channels[id][ch] = parsed.channels[id][ch];
+              }
+            });
+          });
+
+          if (["daily", "twice", "weekly"].includes(parsed.digestCadence)) {
+            base.digestCadence = parsed.digestCadence;
+          }
+
+          if (parsed.quietHours && typeof parsed.quietHours === "object") {
+            const q = parsed.quietHours;
+            if (typeof q.enabled === "boolean") base.quietHours.enabled = q.enabled;
+            if (typeof q.start === "string" && /^\d{2}:\d{2}$/.test(q.start)) base.quietHours.start = q.start;
+            if (typeof q.end === "string" && /^\d{2}:\d{2}$/.test(q.end)) base.quietHours.end = q.end;
+            if (typeof q.timezone === "string" && TIMEZONES.some(t => t.id === q.timezone)) {
+              base.quietHours.timezone = q.timezone;
+            }
+            if (Array.isArray(q.days)) {
+              base.quietHours.days = [...new Set(q.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6))];
+            }
+            if (typeof q.allowMentions === "boolean") base.quietHours.allowMentions = q.allowMentions;
+          }
+        } catch (_) {}
+        return base;
+      }
+
+      function saveStateToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      // DOM refs
+      const switchInputs = Array.from(document.querySelectorAll('#matrix-body .switch-input'));
+      const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
+      const customIndicator = document.getElementById("custom-indicator");
+      const resetBtn = document.getElementById("reset-defaults");
+      const activeTally = document.getElementById("active-tally");
+      const digestSelect = document.getElementById("digest-cadence");
+      const digestNote = document.getElementById("digest-note");
+      const quietEnabledInput = document.getElementById("quiet-enabled");
+      const quietFieldset = document.getElementById("quiet-fieldset");
+      const quietStartInput = document.getElementById("quiet-start");
+      const quietEndInput = document.getElementById("quiet-end");
+      const quietTzSelect = document.getElementById("quiet-timezone");
+      const dayCheckboxes = Array.from(document.querySelectorAll('#days-group input[type="checkbox"]'));
+      const dayShortcutBtns = Array.from(document.querySelectorAll('[data-days]'));
+      const allowMentionsInput = document.getElementById("quiet-allow-mentions");
+      const timelineBox = document.getElementById("timeline-box");
+      const timelineSummary = document.getElementById("timeline-summary");
+      const timelineBar = document.getElementById("timeline-bar");
+      const timelineClip = document.getElementById("timeline-clip");
+      const nowPin = document.getElementById("now-pin");
+      const nowBadge = document.getElementById("now-badge");
+      const nowText = document.getElementById("now-text");
+      const saveStatus = document.getElementById("save-status");
+      const saveStatusText = document.getElementById("save-status-text");
+      const toastEl = document.getElementById("toast");
+      const toastMsg = document.getElementById("toast-message");
+      const toastUndo = document.getElementById("toast-undo");
+      const announcer = document.getElementById("a11y-announcer");
+
+      let state = loadState();
+      let saveTimer = null;
+      let toastTimer = null;
+      let undoSnapshot = null;
+
+      // Populate timezone selector with live UTC offset labels
+      function getOffsetLabel(timeZone) {
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            timeZoneName: "shortOffset"
+          }).formatToParts(new Date());
+          const found = parts.find(p => p.type === "timeZoneName");
+          if (!found) return "";
+          return found.value.replace("GMT", "UTC").replace("-", "\u2212");
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function populateTimezones() {
+        const frag = document.createDocumentFragment();
+        TIMEZONES.forEach(tz => {
+          const opt = document.createElement("option");
+          opt.value = tz.id;
+          const offset = getOffsetLabel(tz.id);
+          opt.textContent = offset ? `${tz.label} — ${offset}` : tz.label;
+          frag.appendChild(opt);
+        });
+        quietTzSelect.appendChild(frag);
+      }
+
+      // Utility helpers
+      function parseMinutes(hhmm) {
+        if (!/^\d{2}:\d{2}$/.test(hhmm)) return 0;
+        const [h, m] = hhmm.split(":").map(Number);
+        return h * 60 + m;
+      }
+
+      function formatTime12(hhmm) {
+        const total = parseMinutes(hhmm);
+        const h24 = Math.floor(total / 60) % 24;
+        const m = total % 60;
+        const period = h24 >= 12 ? "PM" : "AM";
+        const h12 = h24 % 12 || 12;
+        return `${h12}:${String(m).padStart(2, "0")} ${period}`;
+      }
+
+      function formatDuration(mins) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h === 0) return `${m} min`;
+        if (m === 0) return `${h} ${h === 1 ? "hour" : "hours"}`;
+        return `${h} hr ${m} min`;
+      }
+
+      function formatDays(days) {
+        const set = new Set(days);
+        if (set.size === 0) return "No days";
+        if (set.size === 7) return "Every day";
+        const weekdays = [1, 2, 3, 4, 5];
+        if (set.size === 5 && weekdays.every(d => set.has(d))) return "Weekdays";
+        if (set.size === 2 && set.has(0) && set.has(6)) return "Weekends";
+        return DAY_ORDER.filter(d => set.has(d)).map(d => DAY_NAMES[d]).join(", ");
+      }
+
+      function channelsMatch(a, b) {
+        return CATEGORIES.every(({ id }) =>
+          CHANNELS.every(({ id: ch }) => a[id][ch] === b[id][ch])
+        );
+      }
+
+      function getMatchingPreset() {
+        for (const [key, preset] of Object.entries(PRESETS)) {
+          if (channelsMatch(state.channels, preset)) return key;
+        }
+        return null;
+      }
+
+      function isAtDefault() {
+        const def = createDefaultState(state.quietHours.timezone);
+        return (
+          channelsMatch(state.channels, def.channels) &&
+          state.digestCadence === def.digestCadence &&
+          state.quietHours.enabled === def.quietHours.enabled &&
+          state.quietHours.start === def.quietHours.start &&
+          state.quietHours.end === def.quietHours.end &&
+          state.quietHours.allowMentions === def.quietHours.allowMentions &&
+          state.quietHours.days.length === 7
+        );
+      }
+
+      function getNowInTimezone(timeZone) {
+        const map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+        try {
+          const parts = new Intl.DateTimeFormat("en-US", {
+            timeZone,
+            weekday: "short",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23"
+          }).formatToParts(new Date());
+          const get = t => parts.find(p => p.type === t)?.value;
+          let hour = parseInt(get("hour"), 10);
+          if (hour === 24) hour = 0;
+          const minute = parseInt(get("minute"), 10);
+          const day = map[get("weekday")] ?? new Date().getDay();
+          return { day, hour, minute, totalMin: hour * 60 + minute };
+        } catch (_) {
+          const d = new Date();
+          return { day: d.getDay(), hour: d.getHours(), minute: d.getMinutes(), totalMin: d.getHours() * 60 + d.getMinutes() };
+        }
+      }
+
+      function isQuietNow(q, now) {
+        if (!q.enabled || q.days.length === 0) return false;
+        const start = parseMinutes(q.start);
+        const end = parseMinutes(q.end);
+        if (start === end) return false;
+        const daySet = new Set(q.days);
+        if (start < end) {
+          return daySet.has(now.day) && now.totalMin >= start && now.totalMin < end;
+        }
+        // Overnight window: evening belongs to today; early morning carried over from yesterday
+        const yesterday = (now.day + 6) % 7;
+        return (now.totalMin >= start && daySet.has(now.day)) || (now.totalMin < end && daySet.has(yesterday));
+      }
+
+      function render() {
+        // Matrix switches
+        let totalOn = 0;
+        const chCounts = { inApp: 0, push: 0, email: 0 };
+
+        switchInputs.forEach(input => {
+          const cat = input.dataset.cat;
+          const ch = input.dataset.ch;
+          const checked = Boolean(state.channels[cat][ch]);
+          input.checked = checked;
+          if (checked) {
+            totalOn += 1;
+            chCounts[ch] += 1;
+          }
+        });
+
+        activeTally.textContent = `${totalOn} of ${CATEGORIES.length * CHANNELS.length} active`;
+        CHANNELS.forEach(({ id }) => {
+          const el = document.getElementById(`count-${id}`);
+          if (el) el.textContent = `${chCounts[id]} of ${CATEGORIES.length} on`;
+        });
+
+        // Presets & Reset
+        const activePreset = getMatchingPreset();
+        presetButtons.forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.preset === activePreset));
+        });
+        customIndicator.hidden = activePreset !== null;
+        resetBtn.disabled = isAtDefault();
+
+        // Digest cadence row
+        digestSelect.value = state.digestCadence;
+        if (chCounts.email === 0) {
+          digestSelect.disabled = true;
+          digestNote.textContent = "No categories send to your email digest right now. Turn on an Email digest channel above to schedule delivery.";
+        } else {
+          digestSelect.disabled = false;
+          const word = chCounts.email === 1 ? "category" : "categories";
+          const holdNote = state.quietHours.enabled ? "held during quiet hours." : "sent in your selected timezone.";
+          digestNote.textContent = `Bundling ${chCounts.email} ${word} into one calm email — ${holdNote}`;
+        }
+
+        // Quiet hours controls
+        const q = state.quietHours;
+        quietEnabledInput.checked = q.enabled;
+        quietFieldset.disabled = !q.enabled;
+        quietStartInput.value = q.start;
+        quietEndInput.value = q.end;
+        quietTzSelect.value = q.timezone;
+        allowMentionsInput.checked = q.allowMentions;
+
+        const daySet = new Set(q.days);
+        dayCheckboxes.forEach(cb => {
+          cb.checked = daySet.has(Number(cb.value));
+        });
+
+        renderTimeline();
+      }
+
+      function renderTimeline() {
+        const q = state.quietHours;
+        const start = parseMinutes(q.start);
+        const end = parseMinutes(q.end);
+        const now = getNowInTimezone(q.timezone);
+        const tzEntry = TIMEZONES.find(t => t.id === q.timezone);
+        const tzShort = tzEntry ? tzEntry.label : q.timezone;
+        const nowHHMM = `${String(now.hour).padStart(2, "0")}:${String(now.minute).padStart(2, "0")}`;
+
+        // Now marker pin
+        nowPin.style.left = `${(now.totalMin / 1440) * 100}%`;
+
+        // Clear segments
+        timelineClip.innerHTML = "";
+        timelineBox.classList.remove("has-warning");
+
+        const addSeg = (fromMin, toMin) => {
+          if (toMin <= fromMin) return;
+          const seg = document.createElement("span");
+          seg.className = "quiet-seg";
+          seg.style.left = `${(fromMin / 1440) * 100}%`;
+          seg.style.width = `${((toMin - fromMin) / 1440) * 100}%`;
+          timelineClip.appendChild(seg);
+        };
+
+        if (!q.enabled) {
+          timelineSummary.textContent = "Quiet hours are turned off. Notifications deliver on your channel settings around the clock.";
+          nowText.textContent = `${formatTime12(nowHHMM)} · Active`;
+          timelineBar.setAttribute("aria-label", "Quiet hours disabled; delivery active 24 hours a day.");
+          return;
+        }
+
+        if (q.days.length === 0) {
+          timelineBox.classList.add("has-warning");
+          timelineSummary.textContent = "Select at least one active day above to turn on this quiet-hours schedule.";
+          nowText.textContent = `${formatTime12(nowHHMM)} · Inactive`;
+          timelineBar.setAttribute("aria-label", "No active days selected for quiet hours.");
+          return;
+        }
+
+        if (start === end) {
+          timelineBox.classList.add("has-warning");
+          timelineSummary.textContent = "Start and end times are identical. Choose different times to schedule quiet hours.";
+          nowText.textContent = `${formatTime12(nowHHMM)} · Needs range`;
+          timelineBar.setAttribute("aria-label", "Start and end times are the same.");
+          return;
+        }
+
+        let durationMin;
+        if (start < end) {
+          durationMin = end - start;
+          addSeg(start, end);
+        } else {
+          durationMin = (1440 - start) + end;
+          addSeg(0, end);
+          addSeg(start, 1440);
+        }
+
+        const daysText = formatDays(q.days);
+        const startText = formatTime12(q.start);
+        const endText = formatTime12(q.end);
+        const durationText = formatDuration(durationMin);
+        const exceptionText = q.allowMentions
+          ? "Direct mentions & review requests can still break through."
+          : "All mobile push is paused; nothing breaks through.";
+
+        const summary = `${daysText}, ${startText} – ${endText} (${durationText}) · ${tzShort}. ${exceptionText}`;
+        timelineSummary.textContent = summary;
+        timelineBar.setAttribute("aria-label", `24-hour preview: quiet ${daysText.toLowerCase()} from ${startText} to ${endText} in ${tzShort}.`);
+
+        const activeNow = isQuietNow(q, now);
+        nowText.textContent = `${formatTime12(nowHHMM)} · ${activeNow ? "Quiet now" : "Active now"}`;
+        nowBadge.setAttribute("title", activeNow ? "Currently inside quiet hours in selected timezone" : "Currently outside quiet hours in selected timezone");
+      }
+
+      function markSaved(announcement) {
+        saveStateToStorage();
+        if (saveTimer) clearTimeout(saveTimer);
+        saveStatus.classList.remove("is-saved");
+        saveStatus.classList.add("is-saving");
+        saveStatusText.textContent = "Saving…";
+
+        saveTimer = setTimeout(() => {
+          saveStatus.classList.remove("is-saving");
+          saveStatus.classList.add("is-saved");
+          saveStatusText.textContent = "Saved";
+        }, 220);
+
+        if (announcement) {
+          announcer.textContent = "";
+          requestAnimationFrame(() => {
+            announcer.textContent = `${announcement} Saved.`;
+          });
+        }
+      }
+
+      function showToast(message, snapshot = null) {
+        if (toastTimer) clearTimeout(toastTimer);
+        undoSnapshot = snapshot;
+        toastMsg.textContent = message;
+        toastUndo.hidden = !snapshot;
+        toastEl.classList.add("is-open");
+
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("is-open");
+          undoSnapshot = null;
+        }, snapshot ? 5200 : 3200);
+      }
+
+      // Event bindings
+      switchInputs.forEach(input => {
+        input.addEventListener("change", () => {
+          const catId = input.dataset.cat;
+          const chId = input.dataset.ch;
+          state.channels[catId][chId] = input.checked;
+          const catName = CATEGORIES.find(c => c.id === catId)?.name || catId;
+          const chName = CHANNELS.find(c => c.id === chId)?.name || chId;
+          render();
+          markSaved(`${chName} turned ${input.checked ? "on" : "off"} for ${catName}.`);
+        });
+      });
+
+      presetButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.preset;
+          if (!PRESETS[key]) return;
+          const snapshot = clone(state);
+          state.channels = clone(PRESETS[key]);
+          render();
+          markSaved(`Applied ${btn.textContent} preset.`);
+          showToast(`Applied “${btn.textContent}” preset`, snapshot);
+        });
+      });
+
+      resetBtn.addEventListener("click", () => {
+        const snapshot = clone(state);
+        state = createDefaultState(state.quietHours.timezone);
+        render();
+        markSaved("Reset to low-noise defaults.");
+        showToast("Reset to low-noise defaults", snapshot);
+      });
+
+      digestSelect.addEventListener("change", () => {
+        state.digestCadence = digestSelect.value;
+        const label = digestSelect.options[digestSelect.selectedIndex]?.text || digestSelect.value;
+        render();
+        markSaved(`Email digest set to ${label}.`);
+      });
+
+      quietEnabledInput.addEventListener("change", () => {
+        state.quietHours.enabled = quietEnabledInput.checked;
+        render();
+        markSaved(`Quiet hours turned ${state.quietHours.enabled ? "on" : "off"}.`);
+      });
+
+      quietStartInput.addEventListener("input", () => {
+        if (!/^\d{2}:\d{2}$/.test(quietStartInput.value)) return;
+        state.quietHours.start = quietStartInput.value;
+        render();
+        markSaved(`Quiet hours start set to ${formatTime12(state.quietHours.start)}.`);
+      });
+
+      quietEndInput.addEventListener("input", () => {
+        if (!/^\d{2}:\d{2}$/.test(quietEndInput.value)) return;
+        state.quietHours.end = quietEndInput.value;
+        render();
+        markSaved(`Quiet hours end set to ${formatTime12(state.quietHours.end)}.`);
+      });
+
+      quietTzSelect.addEventListener("change", () => {
+        state.quietHours.timezone = quietTzSelect.value;
+        render();
+        markSaved(`Quiet hours timezone set to ${quietTzSelect.value}.`);
+      });
+
+      dayCheckboxes.forEach(cb => {
+        cb.addEventListener("change", () => {
+          state.quietHours.days = dayCheckboxes
+            .filter(c => c.checked)
+            .map(c => Number(c.value));
+          render();
+          markSaved(`Quiet hours days updated to ${formatDays(state.quietHours.days)}.`);
+        });
+      });
+
+      dayShortcutBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const mode = btn.dataset.days;
+          if (mode === "all") state.quietHours.days = [0, 1, 2, 3, 4, 5, 6];
+          if (mode === "weekdays") state.quietHours.days = [1, 2, 3, 4, 5];
+          if (mode === "weekends") state.quietHours.days = [0, 6];
+          render();
+          markSaved(`Quiet hours set to ${formatDays(state.quietHours.days)}.`);
+        });
+      });
+
+      allowMentionsInput.addEventListener("change", () => {
+        state.quietHours.allowMentions = allowMentionsInput.checked;
+        render();
+        markSaved(
+          state.quietHours.allowMentions
+            ? "Direct mentions allowed during quiet hours."
+            : "All mobile push paused during quiet hours."
+        );
+      });
+
+      toastUndo.addEventListener("click", () => {
+        if (!undoSnapshot) return;
+        state = undoSnapshot;
+        undoSnapshot = null;
+        toastEl.classList.remove("is-open");
+        if (toastTimer) clearTimeout(toastTimer);
+        render();
+        markSaved("Previous notification settings restored.");
+      });
+
+      document.querySelectorAll("[data-demo-link]").forEach(el => {
+        el.addEventListener("click", e => {
+          e.preventDefault();
+          const name = el.getAttribute("data-demo-link");
+          showToast(`Preview screen — only Notifications is interactive (${name}).`);
+        });
+      });
+
+      // Boot
+      populateTimezones();
+      render();
+
+      // Keep "current time" indicator accurate once a minute
+      setInterval(renderTimeline, 60000);
+    })();
+  </script>
+</body>
+</html>

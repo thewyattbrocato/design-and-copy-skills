@@ -1,0 +1,2823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rowan Roasters — Wholesale Catalog (Conflict &amp; Version History)</title>
+<style>
+  :root {
+    --canvas: #f5f2ed;
+    --surface: #ffffff;
+    --surface-subtle: #faf8f5;
+    --surface-muted: #f0ece5;
+    --border: #e2dcd3;
+    --border-strong: #cfc7ba;
+
+    --ink: #1d1916;
+    --ink-secondary: #504a43;
+    --ink-muted: #655e56;
+
+    /* Collaborator accents — restrained, AA+ accessible */
+    --hannah: #165a54;
+    --hannah-mid: #1f6f68;
+    --hannah-bg: #edf6f4;
+    --hannah-border: #a7d1cb;
+
+    --omar: #244880;
+    --omar-mid: #355c9c;
+    --omar-bg: #eef3fb;
+    --omar-border: #b2c5e3;
+
+    --priya: #693664;
+    --priya-bg: #f7eef6;
+
+    --viewer: #4f5761;
+    --viewer-bg: #eff1f4;
+
+    /* Semantic conflict & read-only preview */
+    --conflict: #7d4906;
+    --conflict-mid: #b47412;
+    --conflict-bg: #fdf5e4;
+    --conflict-row: #fefaf1;
+    --conflict-border: #e3c283;
+
+    --preview-bar: #1f2933;
+    --preview-bar-ink: #f7f6f3;
+    --preview-bar-muted: #cbd2d9;
+    --preview-bg: #f4f6f9;
+    --preview-border: #c5ced9;
+
+    --synced: #1c5c43;
+    --synced-bg: #eef7f2;
+    --synced-border: #b8dac9;
+
+    --danger: #9c2b23;
+
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --radius: 8px;
+    --radius-sm: 5px;
+    --radius-pill: 999px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button { cursor: pointer; }
+
+  button:focus-visible,
+  input:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--hannah-mid);
+    outline-offset: 2px;
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* App shell */
+  .app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top header */
+  .topbar {
+    height: 52px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: relative;
+    z-index: 20;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    background: #2c221b;
+    display: grid;
+    place-items: center;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-size: 13.5px;
+  }
+
+  .breadcrumb .org {
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .breadcrumb .sep {
+    color: var(--border-strong);
+  }
+
+  .breadcrumb .doc {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .sheet-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  /* Ambient sync pill */
+  .sync-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--conflict-border);
+    background: var(--conflict-bg);
+    color: var(--conflict);
+    white-space: nowrap;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+  }
+
+  .sync-pill.is-synced {
+    background: var(--synced-bg);
+    border-color: var(--synced-border);
+    color: var(--synced);
+  }
+
+  .sync-pill .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  /* Capped avatar presence */
+  .presence-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .avatar-stack {
+    display: flex;
+    align-items: center;
+    padding-right: 4px;
+  }
+
+  .avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--surface);
+    margin-left: -6px;
+    position: relative;
+  }
+
+  .avatar:first-child { margin-left: 0; }
+  .avatar.hannah { background: var(--hannah-bg); color: var(--hannah); box-shadow: inset 0 0 0 1.5px var(--hannah-mid); }
+  .avatar.omar { background: var(--omar-bg); color: var(--omar); box-shadow: inset 0 0 0 1.5px var(--omar-mid); }
+  .avatar.priya { background: var(--priya-bg); color: var(--priya); box-shadow: inset 0 0 0 1px #c39ac0; }
+  .avatar.viewer { background: var(--viewer-bg); color: var(--viewer); box-shadow: inset 0 0 0 1px #cbd2d9; }
+
+  .avatar-overflow {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    border-radius: 50%;
+    margin-left: -6px;
+    border: 2px solid var(--surface);
+    background: var(--surface-muted);
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px var(--border-strong);
+  }
+
+  .avatar-overflow:hover {
+    background: #e6dfd5;
+    color: var(--ink);
+  }
+
+  .presence-popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 274px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 24px rgba(29, 25, 22, 0.12);
+    padding: 10px;
+    z-index: 40;
+  }
+
+  .presence-popover[hidden] { display: none; }
+
+  .popover-title {
+    font-size: 11px;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    padding: 2px 6px 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .member-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px;
+    border-radius: 6px;
+  }
+
+  .member-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .member-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .member-status {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .role-chip {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border);
+  }
+
+  .role-chip.ro {
+    background: var(--viewer-bg);
+    color: var(--viewer);
+    border-color: #d0d7df;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+  }
+
+  .btn-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .btn-top:hover { background: var(--surface-subtle); }
+  .btn-top[aria-pressed="true"] {
+    background: var(--surface-muted);
+    border-color: #b7aea0;
+  }
+
+  .btn-share {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .btn-share:hover { background: #312a25; }
+
+  /* Main split workspace */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 456px;
+    min-height: 0;
+  }
+
+  @media (min-width: 1080px) {
+    .workspace {
+      height: calc(100vh - 52px);
+      min-height: 748px;
+    }
+  }
+
+  @media (max-width: 1079px) {
+    .workspace { grid-template-columns: 1fr; }
+    .history-pane { border-left: 0; border-top: 1px solid var(--border); }
+  }
+
+  /* Left live catalog pane */
+  .sheet-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--canvas);
+  }
+
+  .sheet-toolbar {
+    height: 40px;
+    flex-shrink: 0;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .toolbar-left, .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .filter-pill:hover { background: var(--surface-muted); }
+  .filter-pill.is-active {
+    background: var(--surface);
+    border-color: var(--border-strong);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .concurrency-note {
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .btn-undo {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 25px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .btn-undo:hover:not(:disabled) { background: var(--surface-muted); }
+  .btn-undo:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .sheet-body {
+    flex: 1;
+    padding: 12px 18px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .section-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--synced);
+  }
+
+  .caption-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .swatch.hannah { background: var(--hannah-mid); }
+  .swatch.omar { background: var(--omar-mid); }
+
+  /* Catalog table */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .catalog-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .catalog-table th {
+    height: 30px;
+    padding: 0 12px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-align: left;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .catalog-table th.num,
+  .catalog-table td.num {
+    text-align: right;
+  }
+
+  .catalog-table td {
+    height: 33px;
+    padding: 4px 12px;
+    border-bottom: 1px solid #ede9e2;
+    font-size: 12.5px;
+    vertical-align: middle;
+    color: var(--ink);
+  }
+
+  .catalog-table tr:last-child td { border-bottom: 0; }
+
+  .col-product { width: 34%; }
+  .col-price { width: 15%; }
+  .col-moq { width: 14%; }
+  .col-format { width: 16%; }
+  .col-status { width: 21%; }
+
+  .prod-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .prod-name {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sku {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .catalog-table tr.is-conflict td {
+    height: 49px;
+    background: var(--conflict-row);
+    border-top: 1px solid var(--conflict-border);
+    border-bottom: 1px solid var(--conflict-border);
+  }
+
+  .catalog-table tr.is-conflict td:first-child {
+    box-shadow: inset 3px 0 0 var(--conflict-mid);
+  }
+
+  .catalog-table tr.is-conflict .prod-name {
+    font-weight: 650;
+  }
+
+  .catalog-table tr.is-resolved td {
+    background: #f5fbf8;
+    border-top: 1px solid var(--synced-border);
+    border-bottom: 1px solid var(--synced-border);
+  }
+  .catalog-table tr.is-resolved td:first-child {
+    box-shadow: inset 3px 0 0 var(--hannah-mid);
+  }
+
+  .cell-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    line-height: 1.25;
+  }
+
+  .stack-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .stack-line.hannah { color: var(--hannah); }
+  .stack-line.omar { color: var(--omar); }
+
+  .tag-mini {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    opacity: 0.85;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .status-badge.synced {
+    color: var(--ink-muted);
+    background: transparent;
+    padding-left: 0;
+    font-weight: 500;
+  }
+
+  .status-badge.autosynced {
+    color: var(--hannah);
+    background: var(--hannah-bg);
+    border: 1px solid var(--hannah-border);
+  }
+
+  .status-badge.conflict {
+    color: var(--conflict);
+    background: var(--conflict-bg);
+    border: 1px solid var(--conflict-border);
+  }
+
+  .status-badge.resolved {
+    color: var(--synced);
+    background: var(--synced-bg);
+    border: 1px solid var(--synced-border);
+  }
+
+  .presence-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    color: var(--omar);
+    font-weight: 500;
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  .status-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Calm badges mode hides non-essential inline color badges */
+  body.calm-badges .presence-inline,
+  body.calm-badges .caption-legend,
+  body.calm-badges .status-badge.autosynced {
+    opacity: 0.35;
+  }
+
+  .catalog-table tr.is-hidden { display: none; }
+
+  /* Conflict resolution workbench card */
+  .conflict-card {
+    background: var(--surface);
+    border: 1px solid var(--conflict-border);
+    border-radius: var(--radius);
+    box-shadow: 0 2px 8px rgba(125, 73, 6, 0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .conflict-card.is-resolved {
+    border-color: var(--synced-border);
+    box-shadow: 0 1px 4px rgba(28, 92, 67, 0.06);
+  }
+
+  .conflict-header {
+    padding: 11px 16px;
+    background: var(--conflict-bg);
+    border-bottom: 1px solid var(--conflict-border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .conflict-card.is-resolved .conflict-header {
+    background: var(--synced-bg);
+    border-bottom-color: var(--synced-border);
+  }
+
+  .conflict-title-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .conflict-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--conflict-border);
+    color: var(--conflict);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .conflict-card.is-resolved .conflict-icon {
+    border-color: var(--synced-border);
+    color: var(--synced);
+  }
+
+  .conflict-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .conflict-sub {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+
+  .pill-count {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--conflict);
+    background: var(--surface);
+    border: 1px solid var(--conflict-border);
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .conflict-card.is-resolved .pill-count {
+    color: var(--synced);
+    border-color: var(--synced-border);
+  }
+
+  /* Tight conflict scope notice */
+  .autosync-strip {
+    padding: 7px 16px;
+    background: #f3f8f6;
+    border-bottom: 1px solid #d5e6df;
+    font-size: 11.5px;
+    color: #214e44;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .autosync-strip strong { font-weight: 600; }
+
+  .autosync-list {
+    color: var(--ink-secondary);
+    font-size: 11px;
+  }
+
+  /* Diff comparison grid */
+  .diff-grid {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .diff-grid th {
+    padding: 7px 14px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--ink-secondary);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .diff-grid th.col-hannah {
+    background: var(--hannah-bg);
+    color: var(--hannah);
+    border-left: 2px solid var(--hannah-mid);
+  }
+
+  .diff-grid th.col-omar {
+    background: var(--omar-bg);
+    color: var(--omar);
+    border-left: 2px solid var(--omar-mid);
+  }
+
+  .th-sub {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-top: 1px;
+  }
+
+  .diff-grid th.col-hannah .th-sub { color: #2d6863; }
+  .diff-grid th.col-omar .th-sub { color: #365686; }
+
+  .diff-grid td {
+    padding: 11px 14px;
+    border-bottom: 1px solid #ede9e2;
+    vertical-align: middle;
+  }
+
+  .diff-grid tr.unchanged td {
+    padding: 7px 14px;
+    background: var(--surface-subtle);
+    border-bottom: 0;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .diff-grid td.cell-field {
+    width: 19%;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .diff-grid td.cell-base {
+    width: 21%;
+    color: var(--ink-secondary);
+  }
+
+  .diff-grid td.cell-hannah {
+    width: 30%;
+    background: #f5faf9;
+    border-left: 2px solid var(--hannah-mid);
+  }
+
+  .diff-grid td.cell-omar {
+    width: 30%;
+    background: #f4f7fc;
+    border-left: 2px solid var(--omar-mid);
+  }
+
+  .field-hint {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .val-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .val-lg {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .val-base {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .val-hannah { color: var(--hannah); }
+  .val-omar { color: var(--omar); }
+
+  .delta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .delta-chip.hannah {
+    background: var(--hannah-bg);
+    color: var(--hannah);
+    border: 1px solid var(--hannah-border);
+  }
+
+  .delta-chip.omar {
+    background: var(--omar-bg);
+    color: var(--omar);
+    border: 1px solid var(--omar-border);
+  }
+
+  .delta-chip.neutral {
+    background: var(--surface-muted);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border);
+  }
+
+  .val-meta {
+    margin-top: 3px;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .val-meta del {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+  }
+
+  /* Combined edit inline controls */
+  .combined-panel {
+    padding: 12px 16px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .combined-panel[hidden] { display: none; }
+
+  .combined-row {
+    display: grid;
+    grid-template-columns: 145px 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .combined-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .choice-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .choice-btn {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .choice-btn.is-selected.hannah {
+    background: var(--hannah-bg);
+    border-color: var(--hannah-mid);
+    color: var(--hannah);
+  }
+
+  .choice-btn.is-selected.omar {
+    background: var(--omar-bg);
+    border-color: var(--omar-mid);
+    color: var(--omar);
+  }
+
+  .choice-btn.is-selected.custom {
+    background: var(--surface-muted);
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .custom-input-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .custom-input {
+    width: 82px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .combined-error {
+    font-size: 11.5px;
+    color: var(--danger);
+    font-weight: 500;
+  }
+
+  .combined-error[hidden] { display: none; }
+
+  /* Resolved summary box inside card */
+  .resolved-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .resolved-body[hidden] { display: none; }
+
+  .resolved-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .resolved-stat {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    background: var(--surface-subtle);
+  }
+
+  .resolved-stat.active {
+    background: var(--synced-bg);
+    border-color: var(--synced-border);
+  }
+
+  .resolved-stat .lbl {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .resolved-stat .big {
+    font-size: 18px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--ink);
+  }
+
+  .resolved-stat .sub {
+    font-size: 11px;
+    color: var(--ink-secondary);
+    margin-top: 2px;
+  }
+
+  /* Conflict action footer */
+  .conflict-footer {
+    margin-top: auto;
+    padding: 11px 16px;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    height: 33px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .btn-hannah {
+    background: var(--hannah);
+    color: #fff;
+    border-color: var(--hannah);
+  }
+  .btn-hannah:hover { background: #104540; }
+
+  .btn-omar {
+    background: var(--omar-bg);
+    color: var(--omar);
+    border-color: var(--omar-mid);
+  }
+  .btn-omar:hover { background: #e1eaf8; }
+
+  .btn-outline {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border-strong);
+  }
+  .btn-outline:hover { background: var(--surface-muted); }
+
+  .btn-sub {
+    font-weight: 500;
+    opacity: 0.88;
+    font-size: 11px;
+  }
+
+  .footer-hint {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Bottom quiet status strip */
+  .status-bar {
+    height: 30px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-muted);
+    gap: 12px;
+  }
+
+  .status-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-bar strong {
+    color: var(--ink-secondary);
+    font-weight: 600;
+  }
+
+  /* Right Version History & Preview pane */
+  .history-pane {
+    background: var(--surface);
+    border-left: 1px solid var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .history-header {
+    height: 40px;
+    flex-shrink: 0;
+    padding: 0 15px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .history-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .chip-soft {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-muted);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border);
+  }
+
+  /* Unmistakable read-only snapshot preview top bar */
+  .preview-banner {
+    padding: 11px 15px 12px;
+    background: var(--preview-bar);
+    color: var(--preview-bar-ink);
+    border-bottom: 1px solid #131a21;
+    flex-shrink: 0;
+  }
+
+  .preview-banner.is-current {
+    background: #f1f4f8;
+    color: var(--ink);
+    border-bottom-color: var(--border);
+  }
+
+  .banner-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .banner-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #f4d38c;
+  }
+
+  .preview-banner.is-current .banner-kicker {
+    color: var(--synced);
+  }
+
+  .banner-pill {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .preview-banner.is-current .banner-pill {
+    background: var(--surface);
+    color: var(--ink-secondary);
+    border-color: var(--border-strong);
+  }
+
+  .banner-title {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    font-weight: 650;
+    line-height: 1.3;
+  }
+
+  .banner-meta {
+    font-size: 11.5px;
+    color: var(--preview-bar-muted);
+    margin-top: 1px;
+  }
+
+  .preview-banner.is-current .banner-meta {
+    color: var(--ink-secondary);
+  }
+
+  .banner-actions {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-restore {
+    height: 28px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    background: #f8f6f2;
+    color: #1a2128;
+    border: 1px solid #f8f6f2;
+    font-size: 11.5px;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-restore:hover { background: #e8e2d8; }
+
+  .btn-back {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: #f4f6f8;
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  .btn-back:hover { background: rgba(255, 255, 255, 0.1); }
+
+  /* Read-only snapshot diff preview box */
+  .preview-card {
+    margin: 10px 14px 8px;
+    background: var(--preview-bg);
+    border: 1px dashed #9aa7b8;
+    border-radius: var(--radius);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .preview-card.is-current {
+    background: var(--surface-subtle);
+    border-style: solid;
+    border-color: var(--border);
+  }
+
+  .preview-card-head {
+    padding: 7px 11px;
+    background: #e9eef5;
+    border-bottom: 1px solid #d4dde8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .preview-card.is-current .preview-card-head {
+    background: var(--surface-muted);
+    border-bottom-color: var(--border);
+  }
+
+  .pc-row-name {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ro-lock {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #36475a;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .preview-field {
+    padding: 8px 11px;
+    border-bottom: 1px solid #dde4ec;
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .preview-field-lbl {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .preview-field-val {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .preview-diffs {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+  }
+
+  .diff-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid #dce2ea;
+    border-radius: 4px;
+    padding: 2px 7px;
+  }
+
+  .diff-line .who {
+    color: var(--ink-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .diff-line .change {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .diff-line .change del {
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  .diff-line.hannah .change { color: var(--hannah); }
+  .diff-line.omar .change { color: var(--omar); }
+
+  .preview-other {
+    padding: 6px 11px;
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+    border-bottom: 1px solid #dde4ec;
+    background: #eff2f6;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .preview-reassure {
+    padding: 6px 11px;
+    font-size: 11px;
+    color: #314254;
+    background: #e6ecf4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Timeline list */
+  .timeline-head {
+    padding: 4px 15px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .timeline-list {
+    flex: 1;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .checkpoint {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 0;
+    border-bottom: 1px solid #ede9e2;
+    padding: 8px 14px 8px 12px;
+    display: grid;
+    grid-template-columns: 16px 1fr auto;
+    gap: 9px;
+    align-items: start;
+    position: relative;
+  }
+
+  .checkpoint:hover { background: var(--surface-subtle); }
+
+  .checkpoint.is-selected {
+    background: #eef3f8;
+    box-shadow: inset 3px 0 0 #26384b;
+  }
+
+  .checkpoint-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 4px;
+    position: relative;
+  }
+
+  .cp-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--border-strong);
+  }
+
+  .cp-dot.milestone {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    transform: rotate(45deg);
+    background: #26384b;
+    box-shadow: none;
+    border: 1px solid #26384b;
+  }
+
+  .cp-dot.hannah { background: var(--hannah-mid); box-shadow: 0 0 0 1px var(--hannah); }
+  .cp-dot.omar { background: var(--omar-mid); box-shadow: 0 0 0 1px var(--omar); }
+  .cp-dot.priya { background: var(--priya); box-shadow: 0 0 0 1px var(--priya); }
+  .cp-dot.conflict { background: var(--conflict-mid); box-shadow: 0 0 0 1px var(--conflict); }
+  .cp-dot.restored { background: var(--synced); box-shadow: 0 0 0 1px var(--synced); }
+
+  .cp-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.3;
+    flex-wrap: wrap;
+  }
+
+  .cp-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    line-height: 1.3;
+  }
+
+  .cp-badges {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .cp-tag {
+    font-size: 10px;
+    font-weight: 650;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+
+  .cp-tag.milestone {
+    background: #e5ecf3;
+    color: #21354a;
+    border: 1px solid #bcc8d6;
+  }
+
+  .cp-tag.viewing {
+    background: #26384b;
+    color: #fff;
+  }
+
+  .cp-tag.conflict {
+    background: var(--conflict-bg);
+    color: var(--conflict);
+    border: 1px solid var(--conflict-border);
+  }
+
+  .cp-tag.restored {
+    background: var(--synced-bg);
+    color: var(--synced);
+    border: 1px solid var(--synced-border);
+  }
+
+  .cp-tag.grouped {
+    color: var(--ink-muted);
+    background: var(--surface-muted);
+    font-weight: 500;
+  }
+
+  .cp-time {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Subtle toast notification */
+  .toast {
+    position: fixed;
+    left: 20px;
+    bottom: 40px;
+    background: #1f2933;
+    color: #f7f6f3;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 8px 13px;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 50;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .toast.is-open {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Polite live region: sparse collaboration state changes only -->
+  <div id="live-status" class="sr-only" role="status" aria-live="polite"></div>
+
+  <!-- Global Top Bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <ellipse cx="12" cy="12" rx="7.5" ry="9.5" transform="rotate(-24 12 12)" stroke="#f6e7d4" stroke-width="2"/>
+          <path d="M9.6 4.6C12.2 8.7 11.8 14.5 14.4 19.4" stroke="#d9aa55" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="breadcrumb">
+        <span class="org">Rowan Roasters</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span class="doc">Wholesale Catalog</span>
+      </div>
+      <span class="sheet-tag">Q1 2027 Sheet</span>
+      <button type="button" id="sync-pill" class="sync-pill" title="Jump to unresolved row collision">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="sync-pill-text">Sync conflict (1)</span>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <div class="presence-wrap">
+        <div class="avatar-stack" aria-label="Collaborators in this sheet">
+          <span class="avatar hannah" title="Hannah Reyes (You) — Editor, reconnected">H</span>
+          <span class="avatar omar" title="Omar Hassan — Editor, online now">O</span>
+          <span class="avatar priya" title="Priya Nair — Editor, idle 12m">P</span>
+          <button type="button" id="overflow-btn" class="avatar-overflow" aria-expanded="false" aria-controls="presence-popover" aria-label="Show all 4 collaborators">+1</button>
+        </div>
+        <div id="presence-popover" class="presence-popover" hidden>
+          <div class="popover-title">
+            <span>Sheet Access &amp; Presence</span>
+            <span>4 members</span>
+          </div>
+          <div class="member-row">
+            <span class="avatar hannah" style="margin-left:0">H</span>
+            <div class="member-meta">
+              <div class="member-name">Hannah Reyes <span class="role-chip">You</span></div>
+              <div class="member-status">Editor · Reconnected · 1 conflict</div>
+            </div>
+          </div>
+          <div class="member-row">
+            <span class="avatar omar" style="margin-left:0">O</span>
+            <div class="member-meta">
+              <div class="member-name">Omar Hassan</div>
+              <div class="member-status">Editor · Online · viewing Row 2</div>
+            </div>
+          </div>
+          <div class="member-row">
+            <span class="avatar priya" style="margin-left:0">P</span>
+            <div class="member-meta">
+              <div class="member-name">Priya Nair</div>
+              <div class="member-status">Editor · Idle 12m</div>
+            </div>
+          </div>
+          <div class="member-row">
+            <span class="avatar viewer" style="margin-left:0">E</span>
+            <div class="member-meta">
+              <div class="member-name">Elena Morales <span class="role-chip ro">Viewer</span></div>
+              <div class="member-status">Read-only · edit controls hidden</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <span class="divider-v" aria-hidden="true"></span>
+
+      <button type="button" id="focus-toggle" class="btn-top" aria-pressed="false" title="Dim collaborator presence badges to focus on values">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span id="focus-toggle-label">Hide badges</span>
+      </button>
+
+      <button type="button" class="btn-top btn-share" id="share-btn" title="Manage durable sharing permissions (separate from live presence)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Share
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Column: Live Sheet + Explicit Conflict Resolution -->
+    <main class="sheet-pane" aria-label="Live wholesale catalog and conflict resolution">
+      <div class="sheet-toolbar">
+        <div class="toolbar-left">
+          <button type="button" class="filter-pill is-active" data-filter="all">All rows <span class="tabular">(6)</span></button>
+          <button type="button" class="filter-pill" data-filter="conflict" id="filter-conflict-btn">Conflicts <span class="tabular" id="filter-conflict-count">(1)</span></button>
+          <span class="divider-v" aria-hidden="true" style="height:16px"></span>
+          <button type="button" id="undo-btn" class="btn-undo" disabled title="Local-only undo: reverses only your edits, never Omar's">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+            </svg>
+            Undo (yours)
+          </button>
+        </div>
+        <div class="toolbar-right">
+          <span class="concurrency-note" title="No live half-typed values are broadcast on pricing fields">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            Structured pricing · edits held until saved
+          </span>
+        </div>
+      </div>
+
+      <div class="sheet-body">
+        <!-- Live Catalog Sheet -->
+        <section aria-label="Wholesale SKU table">
+          <div class="section-caption">
+            <span class="eyebrow"><span class="live-dot" aria-hidden="true"></span> Live Catalog Sheet</span>
+            <div class="caption-legend" aria-hidden="true">
+              <span class="legend-item"><span class="swatch hannah"></span> Hannah (offline edit)</span>
+              <span class="legend-item"><span class="swatch omar"></span> Omar (online live)</span>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table class="catalog-table">
+              <colgroup>
+                <col class="col-product">
+                <col class="col-price">
+                <col class="col-moq">
+                <col class="col-format">
+                <col class="col-status">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col">Product / SKU</th>
+                  <th scope="col" class="num">Wholesale</th>
+                  <th scope="col" class="num">Min order</th>
+                  <th scope="col">Format / Lead</th>
+                  <th scope="col">Sync status</th>
+                </tr>
+              </thead>
+              <tbody id="catalog-tbody">
+                <tr data-row="hb">
+                  <td>
+                    <div class="prod-cell">
+                      <span class="prod-name">House Blend 5 lb Bag</span>
+                      <span class="sku">RR-HB-5LB</span>
+                    </div>
+                  </td>
+                  <td class="num tabular">$44.00</td>
+                  <td class="num tabular">20 bags</td>
+                  <td>Whole bean · 2d</td>
+                  <td><span class="status-badge synced">● Synced</span></td>
+                </tr>
+
+                <tr id="row-single-origin" data-row="so" class="is-conflict">
+                  <td>
+                    <div class="prod-cell">
+                      <span class="prod-name">Single-Origin 5 lb Bag</span>
+                      <span class="sku">RR-SO-5LB</span>
+                    </div>
+                  </td>
+                  <td class="num tabular" id="so-price-cell">
+                    <div class="cell-stack">
+                      <span class="stack-line hannah">$58.50 <span class="tag-mini">You</span></span>
+                      <span class="stack-line omar">$61.00 <span class="tag-mini">Omar</span></span>
+                    </div>
+                  </td>
+                  <td class="num tabular" id="so-moq-cell">
+                    <div class="cell-stack">
+                      <span class="stack-line hannah">24 bags <span class="tag-mini">You</span></span>
+                      <span class="stack-line omar">18 bags <span class="tag-mini">Omar</span></span>
+                    </div>
+                  </td>
+                  <td>Whole bean · 2d</td>
+                  <td>
+                    <div class="status-stack" id="so-status-cell">
+                      <span class="status-badge conflict">⚠ Conflict · 2 fields</span>
+                      <span class="presence-inline">Omar online on this row</span>
+                    </div>
+                  </td>
+                </tr>
+
+                <tr data-row="er">
+                  <td>
+                    <div class="prod-cell">
+                      <span class="prod-name">Espresso Roast 5 lb Bag</span>
+                      <span class="sku">RR-ER-5LB</span>
+                    </div>
+                  </td>
+                  <td class="num tabular">$48.50</td>
+                  <td class="num tabular">12 bags</td>
+                  <td>Whole bean · 3d</td>
+                  <td><span class="status-badge autosynced">✓ Auto-synced</span></td>
+                </tr>
+
+                <tr data-row="dc">
+                  <td>
+                    <div class="prod-cell">
+                      <span class="prod-name">Decaf Swiss Water 5 lb Bag</span>
+                      <span class="sku">RR-DC-5LB</span>
+                    </div>
+                  </td>
+                  <td class="num tabular">$51.00</td>
+                  <td class="num tabular">16 bags</td>
+                  <td>Whole bean · 3d</td>
+                  <td><span class="status-badge autosynced">✓ Auto-synced</span></td>
+                </tr>
+
+                <tr data-row="ml">
+                  <td>
+                    <div class="prod-cell">
+                      <span class="prod-name">Seasonal Micro-Lot 2 lb Bag</span>
+                      <span class="sku">RR-ML-2LB</span>
+                    </div>
+                  </td>
+                  <td class="num tabular">$34.00</td>
+                  <td class="num tabular">24 bags</td>
+                  <td>Whole bean · 4d</td>
+                  <td><span class="status-badge synced">● Synced</span></td>
+                </tr>
+
+                <tr data-row="cb">
+                  <td>
+                    <div class="prod-cell">
+                      <span class="prod-name">Cold Brew Coarse 5 lb Bag</span>
+                      <span class="sku">RR-CB-5LB</span>
+                    </div>
+                  </td>
+                  <td class="num tabular">$46.00</td>
+                  <td class="num tabular">15 bags</td>
+                  <td>Coarse grind · 2d</td>
+                  <td><span class="status-badge synced">● Synced</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Explicit Conflict Resolution Card -->
+        <section id="conflict-card" class="conflict-card" aria-labelledby="conflict-heading" tabindex="-1">
+          <div class="conflict-header">
+            <div class="conflict-title-wrap">
+              <div class="conflict-icon" id="conflict-icon" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+              </div>
+              <div>
+                <h1 id="conflict-heading" class="conflict-title">
+                  Resolve row collision: Single-Origin 5 lb Bag
+                  <span class="sku">RR-SO-5LB</span>
+                </h1>
+                <p id="conflict-sub" class="conflict-sub">
+                  Both editors updated this row while Hannah was offline. Choose which values win — no silent overwrite.
+                </p>
+              </div>
+            </div>
+            <span class="pill-count" id="conflict-pill-count">2 fields collide</span>
+          </div>
+
+          <div class="autosync-strip" id="autosync-strip">
+            <span><strong>✓ 2 non-conflicting offline edits synced automatically</strong></span>
+            <span class="autosync-list">Espresso Roast (lead → 3d) · Decaf Swiss Water (note → “New lot”)</span>
+          </div>
+
+          <!-- Standard Side-by-Side Diff View -->
+          <div id="diff-view">
+            <table class="diff-grid" aria-label="Conflicting field comparison">
+              <thead>
+                <tr>
+                  <th scope="col">Field</th>
+                  <th scope="col">Dec 26 milestone<span class="th-sub">Sat, 4:30 PM · base</span></th>
+                  <th scope="col" class="col-hannah">Hannah · offline<span class="th-sub">Today, 1:48 PM · queued</span></th>
+                  <th scope="col" class="col-omar">Omar · online<span class="th-sub">Today, 1:54 PM · live</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cell-field">
+                    Wholesale price
+                    <span class="field-hint">USD / 5 lb bag</span>
+                  </td>
+                  <td class="cell-base tabular">
+                    <span class="val-base">$56.00</span>
+                    <span class="field-hint">Prior saved baseline</span>
+                  </td>
+                  <td class="cell-hannah tabular">
+                    <div class="val-row">
+                      <span class="val-lg val-hannah">$58.50</span>
+                      <span class="delta-chip hannah">▲ +$2.50</span>
+                    </div>
+                    <div class="val-meta">from <del>$56.00</del> · $2.50 below Omar</div>
+                  </td>
+                  <td class="cell-omar tabular">
+                    <div class="val-row">
+                      <span class="val-lg val-omar">$61.00</span>
+                      <span class="delta-chip omar">▲ +$5.00</span>
+                    </div>
+                    <div class="val-meta">from <del>$56.00</del> · $2.50 above yours</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="cell-field">
+                    Minimum order
+                    <span class="field-hint">Bags per PO</span>
+                  </td>
+                  <td class="cell-base tabular">
+                    <span class="val-base">20 bags</span>
+                    <span class="field-hint">Prior saved baseline</span>
+                  </td>
+                  <td class="cell-hannah tabular">
+                    <div class="val-row">
+                      <span class="val-lg val-hannah">24 bags</span>
+                      <span class="delta-chip hannah">▲ +4 bags</span>
+                    </div>
+                    <div class="val-meta">from <del>20</del> · 6 more than Omar</div>
+                  </td>
+                  <td class="cell-omar tabular">
+                    <div class="val-row">
+                      <span class="val-lg val-omar">18 bags</span>
+                      <span class="delta-chip omar">▼ −2 bags</span>
+                    </div>
+                    <div class="val-meta">from <del>20</del> · 6 fewer than yours</div>
+                  </td>
+                </tr>
+                <tr class="unchanged">
+                  <td class="cell-field" style="font-weight:600;color:var(--ink-secondary)">Format / Roast</td>
+                  <td colspan="3">Whole bean · Light–Medium · 2-day lead time — <strong>unchanged</strong> in both edits</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Inline Edit Combined Result Mode -->
+          <div id="combined-panel" class="combined-panel" hidden>
+            <div style="font-size:12px;color:var(--ink-secondary);">
+              Pick one value per field or enter a custom figure. Nothing saves until you confirm below.
+            </div>
+            <div class="combined-row">
+              <span class="combined-label">Wholesale price ($)</span>
+              <div class="choice-group">
+                <button type="button" class="choice-btn is-selected hannah tabular" data-pick="price" data-src="hannah">Hannah: $58.50</button>
+                <button type="button" class="choice-btn omar tabular" data-pick="price" data-src="omar">Omar: $61.00</button>
+                <button type="button" class="choice-btn custom" data-pick="price" data-src="custom">Custom</button>
+                <span class="custom-input-wrap" id="custom-price-wrap" hidden>
+                  <span>$</span>
+                  <input type="number" id="custom-price-input" class="custom-input" step="0.25" min="1" value="59.75" aria-label="Custom wholesale price">
+                </span>
+              </div>
+            </div>
+            <div class="combined-row">
+              <span class="combined-label">Minimum order (bags)</span>
+              <div class="choice-group">
+                <button type="button" class="choice-btn hannah tabular" data-pick="moq" data-src="hannah">Hannah: 24 bags</button>
+                <button type="button" class="choice-btn is-selected omar tabular" data-pick="moq" data-src="omar">Omar: 18 bags</button>
+                <button type="button" class="choice-btn custom" data-pick="moq" data-src="custom">Custom</button>
+                <span class="custom-input-wrap" id="custom-moq-wrap" hidden>
+                  <input type="number" id="custom-moq-input" class="custom-input" step="1" min="1" value="20" aria-label="Custom minimum order bags">
+                  <span>bags</span>
+                </span>
+              </div>
+            </div>
+            <div class="combined-error" id="combined-error" hidden></div>
+          </div>
+
+          <!-- Post-Resolution State -->
+          <div id="resolved-body" class="resolved-body" hidden>
+            <div class="resolved-grid">
+              <div class="resolved-stat active">
+                <div class="lbl">Live wholesale price</div>
+                <div class="big tabular" id="res-price">$58.50</div>
+                <div class="sub tabular" id="res-price-delta">▲ +$2.50 vs Dec 26 ($56.00)</div>
+              </div>
+              <div class="resolved-stat active">
+                <div class="lbl">Live minimum order</div>
+                <div class="big tabular" id="res-moq">24 bags</div>
+                <div class="sub tabular" id="res-moq-delta">▲ +4 vs Dec 26 (20 bags)</div>
+              </div>
+              <div class="resolved-stat">
+                <div class="lbl">Resolution recorded</div>
+                <div class="big" style="font-size:14px;line-height:1.3;margin-top:5px" id="res-method">Kept Hannah’s version</div>
+                <div class="sub">Logged to history · reversible</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Clear Unambiguous Actions -->
+          <div class="conflict-footer">
+            <div class="action-group" id="action-group-default">
+              <button type="button" class="btn btn-hannah" id="btn-keep-mine">
+                Keep my version <span class="btn-sub tabular">($58.50 · 24)</span>
+              </button>
+              <button type="button" class="btn btn-omar" id="btn-accept-omar">
+                Accept Omar’s version <span class="btn-sub tabular">($61.00 · 18)</span>
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-edit-combined">
+                Edit combined result
+              </button>
+            </div>
+
+            <div class="action-group" id="action-group-combined" hidden>
+              <button type="button" class="btn btn-hannah" id="btn-apply-combined">
+                Save combined result <span class="btn-sub tabular" id="combined-summary">($58.50 · 18)</span>
+              </button>
+              <button type="button" class="btn btn-outline" id="btn-cancel-combined">Cancel</button>
+            </div>
+
+            <div class="action-group" id="action-group-resolved" hidden>
+              <button type="button" class="btn btn-outline" id="btn-reopen-compare">Re-compare versions</button>
+            </div>
+
+            <span class="footer-hint" id="conflict-footer-hint">Appends decision to version history</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-bar-left">
+          <span id="status-persistence"><strong>Local queue:</strong> persisted on device · tab-close warning active until resolved</span>
+          <span>·</span>
+          <span>Undo scoped strictly to Hannah’s edits</span>
+        </div>
+        <span class="tabular" id="status-clock">Reconnected Today, 2:16 PM</span>
+      </div>
+    </main>
+
+    <!-- Right Column: Version History & Read-Only Snapshot Preview -->
+    <aside class="history-pane" aria-label="Version history and snapshot preview">
+      <div class="history-header">
+        <h2 class="history-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l3 2"/>
+          </svg>
+          Version history
+        </h2>
+        <span class="chip-soft">Autosaves grouped</span>
+      </div>
+
+      <!-- Persistent Read-Only Preview Banner -->
+      <div id="preview-banner" class="preview-banner">
+        <div class="banner-top">
+          <span class="banner-kicker" id="banner-kicker">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+            Viewing read-only snapshot
+          </span>
+          <span class="banner-pill" id="banner-pill">Milestone</span>
+        </div>
+        <div class="banner-title" id="banner-title">Q1 distributor baseline</div>
+        <div class="banner-meta" id="banner-meta">Yesterday (Sat, Dec 26) · 4:30 PM · Hannah, Omar</div>
+        <div class="banner-actions" id="banner-actions">
+          <button type="button" class="btn-restore" id="btn-restore-snapshot">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+            </svg>
+            Restore as new version
+          </button>
+          <button type="button" class="btn-back" id="btn-back-current">Back to current</button>
+        </div>
+      </div>
+
+      <!-- Read-Only Snapshot Diff Preview Card -->
+      <div id="preview-card" class="preview-card">
+        <div class="preview-card-head">
+          <span class="pc-row-name">
+            Single-Origin 5 lb Bag
+            <span class="sku">RR-SO-5LB</span>
+          </span>
+          <span class="ro-lock" id="preview-lock-label">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Read-only
+          </span>
+        </div>
+
+        <div class="preview-field">
+          <div>
+            <div class="preview-field-lbl">Wholesale</div>
+            <div class="preview-field-val tabular" id="pv-price">$56.00</div>
+          </div>
+          <div class="preview-diffs" id="pv-price-diffs"></div>
+        </div>
+
+        <div class="preview-field">
+          <div>
+            <div class="preview-field-lbl">Min order</div>
+            <div class="preview-field-val tabular" id="pv-moq">20 bags</div>
+          </div>
+          <div class="preview-diffs" id="pv-moq-diffs"></div>
+        </div>
+
+        <div class="preview-other">
+          <span id="pv-other-note">Other 5 rows unchanged vs current sheet</span>
+          <span class="tabular" id="pv-other-meta">House $44 · Esp $48.50</span>
+        </div>
+
+        <div class="preview-reassure" id="pv-reassure">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span>Restore creates a new top version — intervening edits stay intact.</span>
+        </div>
+      </div>
+
+      <!-- Grouped Checkpoint Timeline -->
+      <div class="timeline-head">
+        <span class="eyebrow" style="font-size:10.5px">Checkpoints</span>
+        <span style="font-size:10.5px;color:var(--ink-muted)" id="timeline-count">6 entries · rapid saves grouped</span>
+      </div>
+      <div class="timeline-list" id="timeline-list" role="listbox" aria-label="Saved checkpoints and milestones"></div>
+    </aside>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const BASE = { price: 56.00, moq: 20 };
+  const HANNAH_EDIT = { price: 58.50, moq: 24 };
+  const OMAR_EDIT = { price: 61.00, moq: 18 };
+
+  let state = {
+    conflictResolved: false,
+    filter: 'all',
+    liveRow: null, // null while colliding, else { price, moq, method }
+    selectedId: 'v-dec26',
+    combined: { priceSrc: 'hannah', moqSrc: 'omar', customPrice: 59.75, customMoq: 20 },
+    undoStack: [],
+    nextSeq: 1,
+    versions: [
+      {
+        id: 'v-live',
+        title: 'Current live state',
+        time: 'Today, 2:16 PM',
+        author: 'Hannah, Omar',
+        summary: '1 row collision pending review · 2 offline edits synced',
+        kind: 'conflict',
+        isCurrent: true,
+        price: null,
+        moq: null,
+        otherNote: 'Espresso (3d) and Decaf (“New lot”) synced automatically',
+        otherMeta: '6 rows total',
+        tag: 'Conflict (1)',
+        tagClass: 'conflict'
+      },
+      {
+        id: 'v-omar-154',
+        title: 'Online price adjustment',
+        time: 'Today, 1:54 PM',
+        author: 'Omar Hassan',
+        summary: 'Single-Origin 5 lb Bag → $61.00 · 18 bags',
+        kind: 'omar',
+        price: 61.00,
+        moq: 18,
+        otherNote: 'Other 5 rows unchanged',
+        otherMeta: '1 edit session',
+        tag: '2 saves',
+        tagClass: 'grouped'
+      },
+      {
+        id: 'v-hannah-148',
+        title: 'Offline edit queue',
+        time: 'Today, 1:48 PM',
+        author: 'Hannah Reyes',
+        summary: '3 rows edited offline · 2 auto-synced on reconnect',
+        kind: 'hannah',
+        price: 58.50,
+        moq: 24,
+        otherNote: 'Includes Espresso lead → 3d & Decaf note update',
+        otherMeta: '3 rows queued',
+        tag: 'Queued',
+        tagClass: 'grouped'
+      },
+      {
+        id: 'v-dec26',
+        title: 'Q1 distributor baseline',
+        time: 'Yesterday (Sat, Dec 26), 4:30 PM',
+        author: 'Hannah, Omar',
+        summary: 'Named milestone · 6 autosaves grouped before weekend send',
+        kind: 'milestone',
+        price: 56.00,
+        moq: 20,
+        otherNote: 'Other 5 rows match baseline prices',
+        otherMeta: 'House $44 · Esp $48.50',
+        tag: 'Milestone',
+        tagClass: 'milestone'
+      },
+      {
+        id: 'v-dec25',
+        title: 'Holiday stock check',
+        time: 'Fri, Dec 25, 11:10 AM',
+        author: 'Priya Nair',
+        summary: 'Single-Origin $55.50 · 20 bags · 4 autosaves grouped',
+        kind: 'priya',
+        price: 55.50,
+        moq: 20,
+        otherNote: 'Micro-Lot switched to pre-order status',
+        otherMeta: '4 saves',
+        tag: 'Session',
+        tagClass: 'grouped'
+      },
+      {
+        id: 'v-dec24',
+        title: 'Roaster cost update',
+        time: 'Thu, Dec 24, 5:02 PM',
+        author: 'Omar Hassan',
+        summary: 'Named milestone · green bean Q1 cost pass-through',
+        kind: 'milestone',
+        price: 54.00,
+        moq: 20,
+        otherNote: 'House Blend was $42.50 · Decaf was $49.50',
+        otherMeta: '4 rows changed',
+        tag: 'Milestone',
+        tagClass: 'milestone'
+      }
+    ]
+  };
+
+  // DOM refs
+  const el = (id) => document.getElementById(id);
+  const syncPill = el('sync-pill');
+  const syncPillText = el('sync-pill-text');
+  const undoBtn = el('undo-btn');
+  const filterConflictCount = el('filter-conflict-count');
+  const rowSO = el('row-single-origin');
+  const soPriceCell = el('so-price-cell');
+  const soMoqCell = el('so-moq-cell');
+  const soStatusCell = el('so-status-cell');
+  const conflictCard = el('conflict-card');
+  const conflictHeading = el('conflict-heading');
+  const conflictSub = el('conflict-sub');
+  const conflictPillCount = el('conflict-pill-count');
+  const autosyncStrip = el('autosync-strip');
+  const diffView = el('diff-view');
+  const combinedPanel = el('combined-panel');
+  const resolvedBody = el('resolved-body');
+  const actionDefault = el('action-group-default');
+  const actionCombined = el('action-group-combined');
+  const actionResolved = el('action-group-resolved');
+  const conflictFooterHint = el('conflict-footer-hint');
+  const statusPersistence = el('status-persistence');
+  const liveStatus = el('live-status');
+  const toastEl = el('toast');
+  const timelineList = el('timeline-list');
+  const timelineCount = el('timeline-count');
+
+  const fmtMoney = (n) => '$' + n.toFixed(2);
+  const fmtSignedMoney = (d) => (d > 0 ? '▲ +$' : d < 0 ? '▼ −$' : '=') + (d === 0 ? '$0.00' : Math.abs(d).toFixed(2));
+  const fmtSignedBags = (d) => (d > 0 ? '▲ +' : d < 0 ? '▼ −' : '=') + (d === 0 ? '0' : Math.abs(d) + ' bags');
+
+  let toastTimer = null;
+  function notify(msg) {
+    liveStatus.textContent = msg;
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-open');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('is-open'), 3200);
+  }
+
+  function snapshotForUndo() {
+    state.undoStack.push(JSON.parse(JSON.stringify({
+      conflictResolved: state.conflictResolved,
+      liveRow: state.liveRow,
+      selectedId: state.selectedId,
+      versions: state.versions
+    })));
+  }
+
+  // Warn on tab close ONLY while unresolved local collision remains
+  window.addEventListener('beforeunload', (e) => {
+    if (!state.conflictResolved) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  function applyResolution(price, moq, method, checkpointTitle, tagLabel, tagClass, dotKind) {
+    snapshotForUndo();
+    state.conflictResolved = true;
+    state.liveRow = { price, moq, method };
+
+    // Keep all intervening history intact: clear "isCurrent" flags and append new top checkpoint
+    state.versions.forEach((v) => {
+      if (v.isCurrent) {
+        v.isCurrent = false;
+        if (v.id === 'v-live') {
+          v.title = 'Superseded conflict state';
+          v.summary = 'Resolved via ' + method.toLowerCase();
+          v.tag = 'Superseded';
+          v.tagClass = 'grouped';
+          v.kind = 'grouped';
+        }
+      }
+    });
+
+    const id = 'v-top-' + (state.nextSeq++);
+    state.versions.unshift({
+      id,
+      title: checkpointTitle,
+      time: 'Just now · Today, 2:17 PM',
+      author: 'Hannah Reyes',
+      summary: `Single-Origin → ${fmtMoney(price)} · ${moq} bags`,
+      kind: dotKind || 'restored',
+      isCurrent: true,
+      price,
+      moq,
+      otherNote: 'All 5 other rows synced and intact',
+      otherMeta: 'Current live',
+      tag: tagLabel || 'Current',
+      tagClass: tagClass || 'restored'
+    });
+
+    renderAll();
+    notify(`${checkpointTitle}. All changes synced — intervening history preserved.`);
+  }
+
+  function renderHeaderAndRow() {
+    undoBtn.disabled = state.undoStack.length === 0;
+    filterConflictCount.textContent = state.conflictResolved ? '(0)' : '(1)';
+
+    if (!state.conflictResolved) {
+      syncPill.classList.remove('is-synced');
+      syncPillText.textContent = 'Sync conflict (1)';
+      rowSO.className = 'is-conflict';
+      soPriceCell.innerHTML =
+        '<div class="cell-stack">' +
+          '<span class="stack-line hannah">$58.50 <span class="tag-mini">You</span></span>' +
+          '<span class="stack-line omar">$61.00 <span class="tag-mini">Omar</span></span>' +
+        '</div>';
+      soMoqCell.innerHTML =
+        '<div class="cell-stack">' +
+          '<span class="stack-line hannah">24 bags <span class="tag-mini">You</span></span>' +
+          '<span class="stack-line omar">18 bags <span class="tag-mini">Omar</span></span>' +
+        '</div>';
+      soStatusCell.innerHTML =
+        '<span class="status-badge conflict">⚠ Conflict · 2 fields</span>' +
+        '<span class="presence-inline">Omar online on this row</span>';
+      statusPersistence.innerHTML = '<strong>Local queue:</strong> persisted on device · tab-close warning active until resolved';
+    } else {
+      const { price, moq } = state.liveRow;
+      syncPill.classList.add('is-synced');
+      syncPillText.textContent = 'All changes synced';
+      rowSO.className = 'is-resolved';
+      soPriceCell.textContent = fmtMoney(price);
+      soMoqCell.textContent = moq + ' bags';
+      soStatusCell.innerHTML = '<span class="status-badge resolved">✓ Synced · resolved</span>';
+      statusPersistence.innerHTML = '<strong>Synced:</strong> all changes saved to sheet · safe to close tab';
+    }
+
+    // Filter rows
+    document.querySelectorAll('#catalog-tbody tr').forEach((tr) => {
+      const show = state.filter === 'all' || tr.classList.contains('is-conflict');
+      tr.classList.toggle('is-hidden', !show);
+    });
+  }
+
+  function renderConflictCard() {
+    if (!state.conflictResolved) {
+      conflictCard.classList.remove('is-resolved');
+      conflictHeading.innerHTML = 'Resolve row collision: Single-Origin 5 lb Bag <span class="sku">RR-SO-5LB</span>';
+      conflictSub.textContent = 'Both editors updated this row while Hannah was offline. Choose which values win — no silent overwrite.';
+      conflictPillCount.textContent = '2 fields collide';
+      autosyncStrip.hidden = false;
+      resolvedBody.hidden = true;
+      actionResolved.hidden = true;
+      if (combinedPanel.hidden) {
+        diffView.hidden = false;
+        actionDefault.hidden = false;
+        actionCombined.hidden = true;
+        conflictFooterHint.textContent = 'Appends decision to version history';
+      } else {
+        diffView.hidden = true;
+        actionDefault.hidden = true;
+        actionCombined.hidden = false;
+        conflictFooterHint.textContent = 'Custom result logs as a new top version';
+      }
+      el('conflict-icon').innerHTML =
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>' +
+          '<line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>' +
+        '</svg>';
+    } else {
+      const { price, moq, method } = state.liveRow;
+      conflictCard.classList.add('is-resolved');
+      conflictHeading.innerHTML = 'Row collision resolved: Single-Origin 5 lb Bag <span class="sku">RR-SO-5LB</span>';
+      conflictSub.textContent = 'All intervening versions remain intact in version history and can be inspected or restored anytime.';
+      conflictPillCount.textContent = 'Synced ✓';
+      autosyncStrip.hidden = false;
+      diffView.hidden = true;
+      combinedPanel.hidden = true;
+      resolvedBody.hidden = false;
+      actionDefault.hidden = true;
+      actionCombined.hidden = true;
+      actionResolved.hidden = false;
+      conflictFooterHint.textContent = 'Use Undo (yours) to revert only your action';
+
+      el('res-price').textContent = fmtMoney(price);
+      el('res-price-delta').textContent = `${fmtSignedMoney(price - BASE.price)} vs Dec 26 ($56.00)`;
+      el('res-moq').textContent = moq + ' bags';
+      el('res-moq-delta').textContent = `${fmtSignedBags(moq - BASE.moq)} vs Dec 26 (20 bags)`;
+      el('res-method').textContent = method;
+      el('conflict-icon').innerHTML =
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">' +
+          '<polyline points="20 6 9 17 4 12"/>' +
+        '</svg>';
+    }
+  }
+
+  function renderPreview() {
+    const v = state.versions.find((x) => x.id === state.selectedId) || state.versions[0];
+    const banner = el('preview-banner');
+    const card = el('preview-card');
+    const kicker = el('banner-kicker');
+    const pill = el('banner-pill');
+    const title = el('banner-title');
+    const meta = el('banner-meta');
+    const actions = el('banner-actions');
+    const lockLabel = el('preview-lock-label');
+    const reassure = el('pv-reassure');
+
+    const isCurrent = !!v.isCurrent;
+    banner.classList.toggle('is-current', isCurrent);
+    card.classList.toggle('is-current', isCurrent);
+
+    if (isCurrent) {
+      kicker.innerHTML =
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<polyline points="20 6 9 17 4 12"/>' +
+        '</svg>' +
+        'Viewing current live version';
+      pill.textContent = 'Live';
+      title.textContent = v.title;
+      meta.textContent = `${v.time} · ${v.author}`;
+      actions.hidden = true;
+      lockLabel.textContent = state.conflictResolved ? 'Synced' : 'Unresolved';
+      reassure.innerHTML =
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' +
+        '<span>Select any older checkpoint below to preview read-only before restoring.</span>';
+    } else {
+      kicker.innerHTML =
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+          '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>' +
+        '</svg>' +
+        'Viewing read-only snapshot';
+      pill.textContent = v.kind === 'milestone' ? 'Milestone' : 'Snapshot';
+      title.textContent = v.title;
+      meta.textContent = `${v.time} · ${v.author}`;
+      actions.hidden = false;
+      lockLabel.innerHTML =
+        '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+        'Read-only';
+      reassure.innerHTML =
+        '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>' +
+        '<span>Restore creates a new top version — intervening edits stay intact.</span>';
+    }
+
+    const priceDiffsEl = el('pv-price-diffs');
+    const moqDiffsEl = el('pv-moq-diffs');
+
+    if (v.price === null) {
+      el('pv-price').textContent = 'Conflict';
+      el('pv-moq').textContent = 'Conflict';
+      priceDiffsEl.innerHTML =
+        `<div class="diff-line hannah"><span class="who">Hannah (offline)</span><span class="change tabular">${fmtMoney(HANNAH_EDIT.price)}</span></div>` +
+        `<div class="diff-line omar"><span class="who">Omar (online)</span><span class="change tabular">${fmtMoney(OMAR_EDIT.price)}</span></div>`;
+      moqDiffsEl.innerHTML =
+        `<div class="diff-line hannah"><span class="who">Hannah (offline)</span><span class="change tabular">${HANNAH_EDIT.moq} bags</span></div>` +
+        `<div class="diff-line omar"><span class="who">Omar (online)</span><span class="change tabular">${OMAR_EDIT.moq} bags</span></div>`;
+    } else {
+      el('pv-price').textContent = fmtMoney(v.price);
+      el('pv-moq').textContent = v.moq + ' bags';
+
+      if (state.conflictResolved && !isCurrent) {
+        const dp = v.price - state.liveRow.price;
+        const dm = v.moq - state.liveRow.moq;
+        priceDiffsEl.innerHTML =
+          `<div class="diff-line hannah"><span class="who">vs current live</span><span class="change tabular"><del>${fmtMoney(state.liveRow.price)}</del> → ${dp === 0 ? 'same' : (dp > 0 ? '+$' : '−$') + Math.abs(dp).toFixed(2)}</span></div>`;
+        moqDiffsEl.innerHTML =
+          `<div class="diff-line hannah"><span class="who">vs current live</span><span class="change tabular"><del>${state.liveRow.moq}</del> → ${dm === 0 ? 'same' : (dm > 0 ? '+' : '−') + Math.abs(dm) + ' bags'}</span></div>`;
+      } else if (!state.conflictResolved) {
+        const dpO = v.price - OMAR_EDIT.price;
+        const dpH = v.price - HANNAH_EDIT.price;
+        const dmO = v.moq - OMAR_EDIT.moq;
+        const dmH = v.moq - HANNAH_EDIT.moq;
+        priceDiffsEl.innerHTML =
+          `<div class="diff-line omar"><span class="who">vs Omar live</span><span class="change tabular"><del>${fmtMoney(OMAR_EDIT.price)}</del> → ${dpO === 0 ? 'match' : (dpO > 0 ? '+$' : '−$') + Math.abs(dpO).toFixed(2)}</span></div>` +
+          `<div class="diff-line hannah"><span class="who">vs your offline</span><span class="change tabular"><del>${fmtMoney(HANNAH_EDIT.price)}</del> → ${dpH === 0 ? 'match' : (dpH > 0 ? '+$' : '−$') + Math.abs(dpH).toFixed(2)}</span></div>`;
+        moqDiffsEl.innerHTML =
+          `<div class="diff-line omar"><span class="who">vs Omar live</span><span class="change tabular"><del>${OMAR_EDIT.moq}</del> → ${dmO === 0 ? 'match' : (dmO > 0 ? '+' : '−') + Math.abs(dmO) + ' bags'}</span></div>` +
+          `<div class="diff-line hannah"><span class="who">vs your offline</span><span class="change tabular"><del>${HANNAH_EDIT.moq}</del> → ${dmH === 0 ? 'match' : (dmH > 0 ? '+' : '−') + Math.abs(dmH) + ' bags'}</span></div>`;
+      } else {
+        const dpB = v.price - BASE.price;
+        const dmB = v.moq - BASE.moq;
+        priceDiffsEl.innerHTML =
+          `<div class="diff-line"><span class="who">vs Dec 26 base</span><span class="change tabular">${fmtSignedMoney(dpB)}</span></div>`;
+        moqDiffsEl.innerHTML =
+          `<div class="diff-line"><span class="who">vs Dec 26 base</span><span class="change tabular">${fmtSignedBags(dmB)}</span></div>`;
+      }
+    }
+
+    el('pv-other-note').textContent = v.otherNote;
+    el('pv-other-meta').textContent = v.otherMeta;
+  }
+
+  function renderTimeline() {
+    timelineCount.textContent = `${state.versions.length} entries · rapid saves grouped`;
+    timelineList.innerHTML = state.versions.map((v) => {
+      const selected = v.id === state.selectedId;
+      const dotClass = v.kind === 'milestone' ? 'milestone'
+        : v.kind === 'hannah' ? 'hannah'
+        : v.kind === 'omar' ? 'omar'
+        : v.kind === 'priya' ? 'priya'
+        : v.kind === 'conflict' ? 'conflict'
+        : v.kind === 'restored' ? 'restored' : '';
+
+      const badges = [];
+      if (selected && !v.isCurrent) badges.push('<span class="cp-tag viewing">Previewing</span>');
+      else if (v.tag) badges.push(`<span class="cp-tag ${v.tagClass}">${v.tag}</span>`);
+      if (v.kind === 'milestone' && selected) badges.push('<span class="cp-tag milestone">Milestone</span>');
+
+      return `
+        <button type="button" class="checkpoint ${selected ? 'is-selected' : ''}" role="option" aria-selected="${selected}" data-vid="${v.id}">
+          <span class="checkpoint-rail" aria-hidden="true"><span class="cp-dot ${dotClass}"></span></span>
+          <span>
+            <span class="cp-title">${v.title}</span>
+            <span class="cp-sub" style="display:block">${v.time} · ${v.author}</span>
+            <span class="cp-sub" style="display:block;color:var(--ink-secondary)">${v.summary}</span>
+          </span>
+          <span class="cp-badges">${badges.join('')}</span>
+        </button>`;
+    }).join('');
+
+    timelineList.querySelectorAll('.checkpoint').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.selectedId = btn.dataset.vid;
+        renderPreview();
+        renderTimeline();
+      });
+    });
+  }
+
+  function renderAll() {
+    renderHeaderAndRow();
+    renderConflictCard();
+    renderPreview();
+    renderTimeline();
+  }
+
+  // Combined editor helpers
+  function getCombinedValues() {
+    const price = state.combined.priceSrc === 'hannah' ? HANNAH_EDIT.price
+      : state.combined.priceSrc === 'omar' ? OMAR_EDIT.price
+      : parseFloat(el('custom-price-input').value);
+    const moq = state.combined.moqSrc === 'hannah' ? HANNAH_EDIT.moq
+      : state.combined.moqSrc === 'omar' ? OMAR_EDIT.moq
+      : Number(el('custom-moq-input').value);
+    return { price, moq };
+  }
+
+  function refreshCombinedUI() {
+    combinedPanel.querySelectorAll('.choice-btn').forEach((b) => {
+      const field = b.dataset.pick;
+      const src = b.dataset.src;
+      const active = (field === 'price' ? state.combined.priceSrc : state.combined.moqSrc) === src;
+      b.classList.toggle('is-selected', active);
+    });
+    el('custom-price-wrap').hidden = state.combined.priceSrc !== 'custom';
+    el('custom-moq-wrap').hidden = state.combined.moqSrc !== 'custom';
+    const { price, moq } = getCombinedValues();
+    const ok = Number.isFinite(price) && price > 0 && Number.isInteger(moq) && moq >= 1;
+    el('combined-summary').textContent = ok ? `(${fmtMoney(price)} · ${moq})` : '(check input)';
+  }
+
+  // Wire buttons
+  el('btn-keep-mine').addEventListener('click', () => {
+    applyResolution(
+      HANNAH_EDIT.price,
+      HANNAH_EDIT.moq,
+      'Kept Hannah’s offline version',
+      'Resolved collision · kept Hannah’s edits',
+      'Resolved',
+      'restored',
+      'hannah'
+    );
+  });
+
+  el('btn-accept-omar').addEventListener('click', () => {
+    applyResolution(
+      OMAR_EDIT.price,
+      OMAR_EDIT.moq,
+      'Accepted Omar’s online version',
+      'Resolved collision · accepted Omar’s edits',
+      'Resolved',
+      'restored',
+      'omar'
+    );
+  });
+
+  el('btn-edit-combined').addEventListener('click', () => {
+    combinedPanel.hidden = false;
+    el('combined-error').hidden = true;
+    refreshCombinedUI();
+    renderConflictCard();
+  });
+
+  el('btn-cancel-combined').addEventListener('click', () => {
+    combinedPanel.hidden = true;
+    el('combined-error').hidden = true;
+    renderConflictCard();
+  });
+
+  combinedPanel.querySelectorAll('.choice-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.pick === 'price') state.combined.priceSrc = btn.dataset.src;
+      else state.combined.moqSrc = btn.dataset.src;
+      el('combined-error').hidden = true;
+      refreshCombinedUI();
+    });
+  });
+
+  el('custom-price-input').addEventListener('input', refreshCombinedUI);
+  el('custom-moq-input').addEventListener('input', refreshCombinedUI);
+
+  el('btn-apply-combined').addEventListener('click', () => {
+    const { price, moq } = getCombinedValues();
+    const err = el('combined-error');
+    if (!Number.isFinite(price) || price <= 0) {
+      err.textContent = 'Enter a valid wholesale price above $0.00.';
+      err.hidden = false;
+      return;
+    }
+    if (!Number.isInteger(moq) || moq < 1) {
+      err.textContent = 'Enter a whole number of bags (at least 1).';
+      err.hidden = false;
+      return;
+    }
+    err.hidden = true;
+    combinedPanel.hidden = true;
+    applyResolution(
+      Math.round(price * 100) / 100,
+      moq,
+      'Saved combined result',
+      'Resolved collision · combined result',
+      'Combined',
+      'restored',
+      'restored'
+    );
+  });
+
+  el('btn-reopen-compare').addEventListener('click', () => {
+    snapshotForUndo();
+    state.conflictResolved = false;
+    state.liveRow = null;
+    renderAll();
+    notify('Re-opened row comparison. Local draft restored.');
+  });
+
+  el('btn-restore-snapshot').addEventListener('click', () => {
+    const v = state.versions.find((x) => x.id === state.selectedId);
+    if (!v || v.price === null) return;
+    applyResolution(
+      v.price,
+      v.moq,
+      `Restored “${v.title}”`,
+      `Restored “${v.title}” as new top version`,
+      'Restored',
+      'restored',
+      'restored'
+    );
+    state.selectedId = state.versions[0].id;
+    renderPreview();
+    renderTimeline();
+  });
+
+  el('btn-back-current').addEventListener('click', () => {
+    const current = state.versions.find((v) => v.isCurrent) || state.versions[0];
+    state.selectedId = current.id;
+    renderPreview();
+    renderTimeline();
+    notify('Returned to current live version.');
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (state.undoStack.length === 0) return;
+    const prev = state.undoStack.pop();
+    state.conflictResolved = prev.conflictResolved;
+    state.liveRow = prev.liveRow;
+    state.selectedId = prev.selectedId;
+    state.versions = prev.versions;
+    renderAll();
+    notify('Undid Hannah’s last local action. Omar’s edits untouched.');
+  });
+
+  // Toolbar filter buttons
+  document.querySelectorAll('.filter-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.filter = btn.dataset.filter;
+      document.querySelectorAll('.filter-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderHeaderAndRow();
+    });
+  });
+
+  // Sync pill jumps focus cleanly to conflict card
+  syncPill.addEventListener('click', () => {
+    conflictCard.focus();
+  });
+
+  // Focus toggle dims non-essential presence badges
+  el('focus-toggle').addEventListener('click', (e) => {
+    const active = document.body.classList.toggle('calm-badges');
+    const btn = e.currentTarget;
+    btn.setAttribute('aria-pressed', String(active));
+    el('focus-toggle-label').textContent = active ? 'Show badges' : 'Hide badges';
+  });
+
+  // Capped collaborator overflow popover
+  const overflowBtn = el('overflow-btn');
+  const popover = el('presence-popover');
+  overflowBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = popover.hidden;
+    popover.hidden = !open;
+    overflowBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!popover.hidden && !popover.contains(e.target) && e.target !== overflowBtn) {
+      popover.hidden = true;
+      overflowBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !popover.hidden) {
+      popover.hidden = true;
+      overflowBtn.setAttribute('aria-expanded', 'false');
+      overflowBtn.focus();
+    }
+  });
+
+  el('share-btn').addEventListener('click', () => {
+    notify('Access managed separately from presence: 3 editors, 1 read-only viewer.');
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

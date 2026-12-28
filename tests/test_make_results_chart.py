@@ -276,6 +276,39 @@ class ResultsChartTest(unittest.TestCase):
         self.assertIn("gemini-flash-next (2 skills)", note)
         self.assertNotIn("agy:gemini-flash-next", note)
 
+    def test_many_distinct_judges_and_long_tokens_wrap_within_128_chars(self):
+        judges = [
+            "agy:auto", "agy:Gemini Pro Next", "agy:gemini-4-neon-2-medium", "agy:gemini-4-neon-high",
+            "agy:gemini-4-neon-medium", "agy:gemini-helium-high", "agy:gemini-helium-medium",
+            "agy:gemini-pro-next", "agy:gpt-6.2-sol-medium", "agy:gpt-6.3-astra-medium", "claude:opus",
+        ]
+        for i, judge in enumerate(judges):
+            name = f"s{i:02d}"
+            self.t.write(f"skills/{name}/SKILL.md", skill_md(name, f"Use when testing {name}. Not for others."))
+            d = json.loads(protocol2(7, 2, 1, 4.6, 4.1, tasks=10))
+            d["summary"].update(judge=judge, model="agy:gemini-flash-next")
+            self.t.write(f"evals/{name}/heldout/results.json", json.dumps(d))
+        rows, pending = self.stats()
+        svg = mod.draw(rows, pending)
+        root = ET.fromstring(svg)
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        note_lines = [e.text or "" for e in root.iterfind(".//s:text[@class='note']", ns)]
+        self.assertTrue(all(len(ln) <= 128 for ln in note_lines), note_lines)
+        joined = " ".join(note_lines)
+        for judge in judges:
+            self.assertIn(judge.split(":")[-1].capitalize(), joined)
+        long_tok = "/".join(f"model-{i:02d}-variant" for i in range(15))
+        wrapped = mod.wrap_note(f"judge {long_tok}.", 128)
+        self.assertTrue(all(len(ln) <= 128 for ln in wrapped), wrapped)
+        self.assertEqual(wrapped[0], "judge")
+        self.assertEqual("".join(wrapped[1:]), f"{long_tok}.")
+        self.assertGreater(len(wrapped), 2)
+        for sep in ("/", ",", "-"):
+            edge_tok = "a" * 128 + sep + "b"
+            chunks = mod.wrap_note(edge_tok, 128)
+            self.assertTrue(all(len(c) <= 128 for c in chunks), (sep, [len(c) for c in chunks]))
+            self.assertEqual("".join(chunks), edge_tok)
+
 
 if __name__ == "__main__":
     unittest.main()

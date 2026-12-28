@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alderhaven Thermal Loop</title>
+<style>
+  :root {
+    --page-bg: #e7e4dc;
+    --card-bg: #fbfaf7;
+    --surface-tint: #f3f1eb;
+    --ink: #1a1f23;
+    --ink-secondary: #4d565e;
+    --ink-muted: #59636b;
+    --rule: #d5d1c7;
+    --accent-heat: #a83f1e;
+    --accent-heat-dark: #883116;
+    --accent-heat-soft: #f5e6e0;
+    --accent-cool: #2f5d6b;
+    --accent-cool-soft: #dce7ea;
+    --slate-housing: #2a333b;
+    --slate-school: #64727d;
+    --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .card {
+    width: 1200px;
+    max-width: calc(100vw - 40px);
+    background: var(--card-bg);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 24px 40px 18px;
+    border-top: 4px solid var(--accent-heat);
+  }
+
+  .header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .kicker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 6px;
+  }
+
+  .kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent-heat-dark);
+  }
+
+  .started-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: var(--surface-tint);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 2px 9px;
+    white-space: nowrap;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  h1 {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .takeaway {
+    margin: 0;
+    font-size: 15.5px;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+  }
+
+  .takeaway strong {
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .flow-section {
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+
+  .section-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 6px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .diagram-note {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  svg.flow-svg,
+  svg.bar-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    font-family: var(--font-sans);
+  }
+
+  .evidence-grid {
+    display: grid;
+    grid-template-columns: 1.24fr 1.12fr 0.94fr;
+    border-top: 1px solid var(--rule);
+    padding-top: 16px;
+    padding-bottom: 14px;
+  }
+
+  .col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .col-heat {
+    padding-right: 28px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .col-buildings {
+    padding: 0 28px;
+    border-right: 1px solid var(--rule);
+  }
+
+  .col-co2 {
+    padding-left: 28px;
+  }
+
+  .metric-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+    margin-bottom: 10px;
+    min-height: 40px;
+  }
+
+  .hero-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .hero-num {
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--ink);
+  }
+
+  .hero-num-heat {
+    color: var(--accent-heat);
+  }
+
+  .hero-unit {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+
+  .secondary-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .secondary-num {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--ink-secondary);
+  }
+
+  .secondary-unit {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .bar-wrap {
+    margin-bottom: 11px;
+  }
+
+  .legend-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .legend-stack li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--ink-secondary);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .legend-stack li strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .swatch {
+    width: 11px;
+    height: 11px;
+    flex: 0 0 11px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .swatch-heat {
+    background: var(--accent-heat);
+  }
+
+  .swatch-backup {
+    background: repeating-linear-gradient(
+      -45deg,
+      #e8e4da,
+      #e8e4da 2.5px,
+      #9d978c 2.5px,
+      #9d978c 3.8px
+    );
+    border: 1px solid #8a8478;
+  }
+
+  .swatch-housing {
+    background: var(--slate-housing);
+  }
+
+  .swatch-school {
+    background: var(--slate-school);
+  }
+
+  .swatch-clinic {
+    background: repeating-linear-gradient(
+      90deg,
+      #eeece6,
+      #eeece6 2.5px,
+      #9ba3a9 2.5px,
+      #9ba3a9 3.6px
+    );
+    border: 1px solid #59636b;
+  }
+
+  .building-key {
+    display: grid;
+    grid-template-columns: 1.25fr 0.85fr 0.85fr;
+    gap: 10px;
+  }
+
+  .bkey-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .bkey-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .bkey-label {
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--ink-secondary);
+    padding-left: 17px;
+  }
+
+  .estimate-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    background: var(--surface-tint);
+    border: 1px dashed #8f8a7f;
+    border-radius: 4px;
+    padding: 10px 12px;
+  }
+
+  .estimate-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .estimate-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: var(--card-bg);
+    border: 1px solid #8f8a7f;
+    border-radius: 2px;
+    padding: 1px 6px;
+    line-height: 1.25;
+  }
+
+  .estimate-base {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .estimate-meta {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    line-height: 1.3;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .footer strong {
+    color: var(--ink-secondary);
+    font-weight: 600;
+  }
+
+  sub {
+    font-size: 0.72em;
+    line-height: 0;
+    vertical-align: -0.18em;
+  }
+
+  @media (max-width: 900px) {
+    body {
+      padding: 12px;
+    }
+    .card {
+      padding: 20px;
+      max-width: calc(100vw - 24px);
+    }
+    .evidence-grid {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .col-heat,
+    .col-buildings,
+    .col-co2 {
+      padding: 0 0 18px;
+      border-right: none;
+      border-bottom: 1px solid var(--rule);
+    }
+    .col-co2 {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .kicker-row,
+    .section-bar,
+    .footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+  }
+
+  @media print {
+    body {
+      background: #ffffff;
+      padding: 0;
+      display: block;
+    }
+    .card {
+      width: 100%;
+      max-width: none;
+      border: 1px solid #bbb6ab;
+      border-top: 4px solid var(--accent-heat);
+    }
+  }
+</style>
+</head>
+<body>
+  <main class="card" aria-label="Alderhaven Thermal Loop visual explainer card">
+    <header class="header">
+      <div class="kicker-row">
+        <span class="kicker">Alderhaven Civic Newsletter &middot; Annual Town-Hall Packet</span>
+        <span class="started-tag">Service started 2024</span>
+      </div>
+      <h1>Alderhaven Thermal Loop</h1>
+      <p class="takeaway">Heat recovered from wastewater and bakery exhaust supplies <strong>68%</strong> of heat for <strong>42</strong> connected buildings.</p>
+    </header>
+
+    <section class="flow-section" aria-labelledby="flow-heading">
+      <div class="section-bar">
+        <span class="section-label" id="flow-heading">Four-stage district heating cycle</span>
+        <span class="diagram-note">Conceptual cycle diagram &middot; not to physical scale</span>
+      </div>
+
+      <svg class="flow-svg" viewBox="0 0 1120 272" role="img" aria-label="Four-stage closed loop: 1. Capture waste heat from sewer main and bakery vents. 2. Boost temperature at central heat-pump plant. 3. Pump hot water through insulated loop to buildings. 4. Return cooled water to repeat the cycle back to stage 1.">
+        <defs>
+          <marker id="arrow-hot" viewBox="0 0 11 11" refX="8" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 1 1.5 L 9.5 5.5 L 1 9.5 Z" fill="#a83f1e"/>
+          </marker>
+          <marker id="arrow-neutral" viewBox="0 0 11 11" refX="8" refY="5.5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+            <path d="M 1 1.5 L 9.5 5.5 L 1 9.5 Z" fill="#59636b"/>
+          </marker>
+          <clipPath id="clip-s1">
+            <rect x="4" y="26" width="242" height="190" rx="5"/>
+          </clipPath>
+          <clipPath id="clip-s2">
+            <rect x="294" y="26" width="242" height="190" rx="5"/>
+          </clipPath>
+          <clipPath id="clip-s3">
+            <rect x="584" y="26" width="242" height="190" rx="5"/>
+          </clipPath>
+          <clipPath id="clip-s4">
+            <rect x="874" y="26" width="242" height="190" rx="5"/>
+          </clipPath>
+        </defs>
+
+        <g id="brackets">
+          <path d="M 4 19 V 13 H 826 V 19" fill="none" stroke="#c89483" stroke-width="1.2"/>
+          <rect x="275" y="4" width="280" height="18" fill="#fbfaf7"/>
+          <text x="415" y="16.5" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="0.7" fill="#883116">HEAT CAPTURE &amp; HOT WATER SUPPLY</text>
+
+          <path d="M 874 19 V 13 H 1116 V 19" fill="none" stroke="#7c9ea8" stroke-width="1.2"/>
+          <rect x="936" y="4" width="118" height="18" fill="#fbfaf7"/>
+          <text x="995" y="16.5" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="0.7" fill="#2f5d6b">RETURN PATH</text>
+        </g>
+
+        <g id="connectors">
+          <line x1="252" y1="121" x2="286" y2="121" stroke="#a83f1e" stroke-width="2.5" marker-end="url(#arrow-hot)"/>
+          <line x1="542" y1="121" x2="576" y2="121" stroke="#a83f1e" stroke-width="2.5" marker-end="url(#arrow-hot)"/>
+          <line x1="832" y1="121" x2="866" y2="121" stroke="#59636b" stroke-width="2.5" marker-end="url(#arrow-neutral)"/>
+
+          <path d="M 995 216 V 236 Q 995 250 981 250 H 139 Q 125 250 125 236 V 225" fill="none" stroke="#2f5d6b" stroke-width="2.4" stroke-dasharray="7 5" stroke-linecap="round"/>
+          <polygon points="125,218.5 119.5,227.5 130.5,227.5" fill="#2f5d6b"/>
+          <polygon points="274,250 283,244.5 283,255.5" fill="#2f5d6b"/>
+          <polygon points="837,250 846,244.5 846,255.5" fill="#2f5d6b"/>
+
+          <rect x="372" y="238" width="376" height="24" rx="12" fill="#fbfaf7" stroke="#7c9ea8" stroke-width="1.2"/>
+          <text x="560" y="254" text-anchor="middle" font-size="11" font-weight="700" letter-spacing="0.65" fill="#2f5d6b">COOLED WATER RETURN &middot; REPEATS AT STAGE 1</text>
+        </g>
+
+        <g id="stage-1">
+          <rect x="4" y="26" width="242" height="190" rx="5" fill="#f3f1eb" stroke="#d5d1c7" stroke-width="1"/>
+          <rect x="4" y="26" width="242" height="4" fill="#a83f1e" clip-path="url(#clip-s1)"/>
+          <circle cx="32" cy="54" r="13" fill="#a83f1e"/>
+          <text x="32" y="58.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">1</text>
+          <text x="53" y="58.5" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#883116">CAPTURE</text>
+
+          <g id="icon-capture">
+            <rect x="44" y="103" width="60" height="24" rx="2" fill="#dce7ea" stroke="#2f5d6b" stroke-width="1.8"/>
+            <ellipse cx="44" cy="115" rx="5" ry="12" fill="#c7d8dd" stroke="#2f5d6b" stroke-width="1.8"/>
+            <ellipse cx="104" cy="115" rx="4" ry="12" fill="#eef4f6" stroke="#2f5d6b" stroke-width="1.8"/>
+            <path d="M 54 111.5 Q 61 107.5 68 111.5 T 82 111.5 T 95 111.5" fill="none" stroke="#2f5d6b" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M 54 118.5 Q 61 114.5 68 118.5 T 82 118.5 T 95 118.5" fill="none" stroke="#2f5d6b" stroke-width="1.5" stroke-linecap="round"/>
+
+            <line x1="120" y1="115" x2="130" y2="115" stroke="#883116" stroke-width="2" stroke-linecap="round"/>
+            <line x1="125" y1="110" x2="125" y2="120" stroke="#883116" stroke-width="2" stroke-linecap="round"/>
+
+            <rect x="148" y="108" width="52" height="19" fill="#f5e6e0" stroke="#a83f1e" stroke-width="1.8"/>
+            <path d="M 143 108 L 156 97 H 192 L 205 108 Z" fill="#ebd3c9" stroke="#a83f1e" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="169" y="88" width="10" height="9" fill="#f5e6e0" stroke="#a83f1e" stroke-width="1.8"/>
+            <rect x="167" y="116" width="14" height="11" fill="#fbfaf7" stroke="#a83f1e" stroke-width="1.4"/>
+            <path d="M 169 84 C 167 80 171 78 169 74" fill="none" stroke="#a83f1e" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M 174 84 C 172 79 176 77 174 72" fill="none" stroke="#a83f1e" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M 179 84 C 177 80 181 78 179 74" fill="none" stroke="#a83f1e" stroke-width="1.7" stroke-linecap="round"/>
+
+            <text x="74" y="144" text-anchor="middle" font-size="11" fill="#4d565e">sewer main</text>
+            <text x="174" y="144" text-anchor="middle" font-size="11" fill="#4d565e">bakery vents</text>
+          </g>
+
+          <text x="125" y="176" text-anchor="middle" font-size="13.5" font-weight="500" fill="#1a1f23">Capture waste heat from</text>
+          <text x="125" y="195" text-anchor="middle" font-size="13.5" font-weight="500" fill="#1a1f23">sewer main &amp; bakery vents</text>
+        </g>
+
+        <g id="stage-2">
+          <rect x="294" y="26" width="242" height="190" rx="5" fill="#f3f1eb" stroke="#d5d1c7" stroke-width="1"/>
+          <rect x="294" y="26" width="242" height="4" fill="#a83f1e" clip-path="url(#clip-s2)"/>
+          <circle cx="322" cy="54" r="13" fill="#a83f1e"/>
+          <text x="322" y="58.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">2</text>
+          <text x="343" y="58.5" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#883116">BOOST</text>
+
+          <g id="icon-boost">
+            <rect x="357" y="86" width="116" height="42" rx="3" fill="#fbfaf7" stroke="#4d565e" stroke-width="1.8"/>
+            <rect x="353" y="82" width="124" height="5" rx="1" fill="#d5d1c7" stroke="#4d565e" stroke-width="1.2"/>
+
+            <path d="M 364 111 H 372 L 376 99 L 382 117 L 387 107 H 396" fill="none" stroke="#2f5d6b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+
+            <circle cx="415" cy="107" r="14" fill="#f5e6e0" stroke="#a83f1e" stroke-width="2"/>
+            <path d="M 409.5 112.5 L 415 107 L 420.5 112.5" fill="none" stroke="#a83f1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 409.5 105.5 L 415 100 L 420.5 105.5" fill="none" stroke="#a83f1e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <rect x="438" y="112" width="7" height="9" rx="1" fill="#dfb09f"/>
+            <rect x="448" y="104" width="7" height="17" rx="1" fill="#c97151"/>
+            <rect x="458" y="95" width="7" height="26" rx="1" fill="#a83f1e"/>
+
+            <text x="415" y="144" text-anchor="middle" font-size="11" fill="#4d565e">heat-pump plant</text>
+          </g>
+
+          <text x="415" y="176" text-anchor="middle" font-size="13.5" font-weight="500" fill="#1a1f23">Boost temperature at</text>
+          <text x="415" y="195" text-anchor="middle" font-size="13.5" font-weight="500" fill="#1a1f23">central heat-pump plant</text>
+        </g>
+
+        <g id="stage-3">
+          <rect x="584" y="26" width="242" height="190" rx="5" fill="#f3f1eb" stroke="#d5d1c7" stroke-width="1"/>
+          <rect x="584" y="26" width="242" height="4" fill="#a83f1e" clip-path="url(#clip-s3)"/>
+          <circle cx="612" cy="54" r="13" fill="#a83f1e"/>
+          <text x="612" y="58.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">3</text>
+          <text x="633" y="58.5" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#883116">PUMP</text>
+
+          <g id="icon-pump">
+            <rect x="618" y="104" width="52" height="20" rx="2" fill="#e5e1d7" stroke="#6f6a60" stroke-width="1.6"/>
+            <rect x="618" y="110" width="52" height="8" fill="#a83f1e"/>
+            <path d="M 639 111.5 L 644 114 L 639 116.5" fill="none" stroke="#fbfaf7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M 651 111.5 L 656 114 L 651 116.5" fill="none" stroke="#fbfaf7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+            <line x1="670" y1="128" x2="792" y2="128" stroke="#b9b4a8" stroke-width="1.4"/>
+
+            <rect x="676" y="82" width="32" height="46" fill="#2a333b"/>
+            <rect x="682" y="89" width="6" height="6" fill="#eef1f3"/>
+            <rect x="696" y="89" width="6" height="6" fill="#eef1f3"/>
+            <rect x="682" y="100" width="6" height="6" fill="#eef1f3"/>
+            <rect x="696" y="100" width="6" height="6" fill="#eef1f3"/>
+            <rect x="682" y="111" width="6" height="6" fill="#eef1f3"/>
+            <rect x="696" y="111" width="6" height="6" fill="#eef1f3"/>
+
+            <rect x="717" y="99" width="34" height="29" fill="#64727d"/>
+            <path d="M 714 99 L 734 86 L 754 99 Z" fill="#4d565e"/>
+            <rect x="730" y="116" width="8" height="12" fill="#fbfaf7"/>
+            <rect x="722" y="105" width="5" height="6" fill="#eef1f3"/>
+            <rect x="741" y="105" width="5" height="6" fill="#eef1f3"/>
+
+            <rect x="760" y="99" width="27" height="29" fill="#fbfaf7" stroke="#2a333b" stroke-width="1.8"/>
+            <line x1="773.5" y1="106.5" x2="773.5" y2="117.5" stroke="#a83f1e" stroke-width="3"/>
+            <line x1="768" y1="112" x2="779" y2="112" stroke="#a83f1e" stroke-width="3"/>
+
+            <text x="705" y="144" text-anchor="middle" font-size="11" fill="#4d565e">insulated pipe &middot; buildings</text>
+          </g>
+
+          <text x="705" y="176" text-anchor="middle" font-size="13.5" font-weight="500" fill="#1a1f23">Pump hot water through</text>
+          <text x="705" y="195" text-anchor="middle" font-size="13.5" font-weight="500" fill="#1a1f23">insulated loop to buildings</text>
+        </g>
+
+        <g id="stage-4">
+          <rect x="874" y="26" width="242" height="190" rx="5" fill="#f3f1eb" stroke="#d5d1c7" stroke-width="1"/>
+          <rect x="874" y="26" width="242" height="4" fill="#2f5d6b" clip-path="url(#clip-s4)"/>
+          <circle cx="902" cy="54" r="13" fill="#2f5d6b"/>
+          <text x="902" y="58.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">4</text>
+          <text x="923" y="58.5" font-size="11.5" font-weight="700" letter-spacing="0.8" fill="#2f5d6b">RETURN</text>
+
+          <g id="icon-return">
+            <rect x="928" y="84" width="28" height="44" fill="#e5e1d7" stroke="#59636b" stroke-width="1.6"/>
+            <rect x="934" y="92" width="6" height="6" fill="#fbfaf7" stroke="#8f8a7f" stroke-width="0.9"/>
+            <rect x="944" y="92" width="6" height="6" fill="#fbfaf7" stroke="#8f8a7f" stroke-width="0.9"/>
+            <rect x="934" y="104" width="6" height="6" fill="#fbfaf7" stroke="#8f8a7f" stroke-width="0.9"/>
+            <rect x="944" y="104" width="6" height="6" fill="#fbfaf7" stroke="#8f8a7f" stroke-width="0.9"/>
+
+            <path d="M 956 93 H 1020 A 14.5 14.5 0 0 1 1020 122 H 967" fill="none" stroke="#dce7ea" stroke-width="13" stroke-linecap="butt"/>
+            <path d="M 956 93 H 1020 A 14.5 14.5 0 0 1 1020 122 H 969" fill="none" stroke="#2f5d6b" stroke-width="3.2" stroke-linecap="butt"/>
+            <polygon points="959,122 970,116 970,128" fill="#2f5d6b"/>
+            <path d="M 956 93 H 988" fill="none" stroke="#a83f1e" stroke-width="3.2"/>
+            <path d="M 988 93 H 1004" fill="none" stroke="#7e6c69" stroke-width="3.2"/>
+
+            <text x="995" y="144" text-anchor="middle" font-size="11" fill="#4d565e">cooled water return</text>
+          </g>
+
+          <text x="995" y="176" text-anchor="middle" font-size="13.5" font-weight="500" fill="#1a1f23">Return cooled water to</text>
+          <text x="995" y="195" text-anchor="middle" font-size="13.5" font-weight="500" fill="#1a1f23">repeat the cycle</text>
+        </g>
+      </svg>
+    </section>
+
+    <section class="evidence-grid" aria-label="Alderhaven Thermal Loop key figures">
+      <div class="col col-heat">
+        <span class="section-label">Heat source share</span>
+        <div class="metric-head">
+          <div class="hero-stat">
+            <span class="hero-num hero-num-heat">68%</span>
+            <span class="hero-unit">heat recovery</span>
+          </div>
+          <div class="secondary-stat">
+            <span class="secondary-num">32%</span>
+            <span class="secondary-unit">backup</span>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <svg class="bar-svg" viewBox="0 0 388 32" role="img" aria-label="100 percent stacked bar: 68 percent heat recovery from wastewater and bakery exhaust, 32 percent remaining heat from backup electric boilers">
+            <defs>
+              <pattern id="hatch-backup" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="7" height="7" fill="#e8e4da"/>
+                <line x1="0" y1="0" x2="0" y2="7" stroke="#9d978c" stroke-width="2.1"/>
+              </pattern>
+              <clipPath id="clip-heat">
+                <rect x="0" y="0" width="388" height="32" rx="3"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#clip-heat)">
+              <rect x="0" y="0" width="262.8" height="32" fill="#a83f1e"/>
+              <rect x="262.8" y="0" width="2" height="32" fill="#fbfaf7"/>
+              <rect x="264.8" y="0" width="123.2" height="32" fill="url(#hatch-backup)"/>
+              <rect x="265.3" y="0.5" width="122.2" height="31" fill="none" stroke="#8a8478" stroke-width="1"/>
+            </g>
+            <text x="131.4" y="20.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">68%</text>
+            <rect x="306.5" y="6.5" width="40" height="19" rx="2" fill="#efeae0"/>
+            <text x="326.5" y="20.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1f23">32%</text>
+          </svg>
+        </div>
+
+        <ul class="legend-stack">
+          <li>
+            <span class="swatch swatch-heat" aria-hidden="true"></span>
+            <span><strong>68%</strong> from wastewater and bakery exhaust</span>
+          </li>
+          <li>
+            <span class="swatch swatch-backup" aria-hidden="true"></span>
+            <span><strong>32%</strong> from backup electric boilers</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="col col-buildings">
+        <span class="section-label">Buildings connected</span>
+        <div class="metric-head">
+          <div class="hero-stat">
+            <span class="hero-num">42</span>
+            <span class="hero-unit">buildings total</span>
+          </div>
+        </div>
+
+        <div class="bar-wrap">
+          <svg class="bar-svg" viewBox="0 0 322 32" role="img" aria-label="Proportional bar totaling 42 buildings: 31 housing blocks, 7 schools, and 4 clinics">
+            <defs>
+              <pattern id="hatch-clinic" width="6" height="6" patternUnits="userSpaceOnUse">
+                <rect width="6" height="6" fill="#eeece6"/>
+                <line x1="0" y1="0" x2="0" y2="6" stroke="#9ba3a9" stroke-width="1.8"/>
+              </pattern>
+              <clipPath id="clip-bldg">
+                <rect x="0" y="0" width="322" height="32" rx="3"/>
+              </clipPath>
+            </defs>
+            <g clip-path="url(#clip-bldg)">
+              <rect x="0" y="0" width="236.7" height="32" fill="#2a333b"/>
+              <rect x="236.7" y="0" width="2" height="32" fill="#fbfaf7"/>
+              <rect x="238.7" y="0" width="51.7" height="32" fill="#64727d"/>
+              <rect x="290.4" y="0" width="2" height="32" fill="#fbfaf7"/>
+              <rect x="292.4" y="0" width="29.6" height="32" fill="url(#hatch-clinic)"/>
+              <rect x="292.9" y="0.5" width="28.6" height="31" fill="none" stroke="#59636b" stroke-width="1"/>
+            </g>
+            <text x="118.3" y="20.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">31</text>
+            <text x="264.5" y="20.5" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">7</text>
+            <rect x="300.2" y="7" width="14" height="18" rx="2" fill="#eeece6"/>
+            <text x="307.2" y="20.5" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1f23">4</text>
+          </svg>
+        </div>
+
+        <div class="building-key">
+          <div class="bkey-item">
+            <span class="bkey-top"><span class="swatch swatch-housing" aria-hidden="true"></span>31</span>
+            <span class="bkey-label">housing blocks</span>
+          </div>
+          <div class="bkey-item">
+            <span class="bkey-top"><span class="swatch swatch-school" aria-hidden="true"></span>7</span>
+            <span class="bkey-label">schools</span>
+          </div>
+          <div class="bkey-item">
+            <span class="bkey-top"><span class="swatch swatch-clinic" aria-hidden="true"></span>4</span>
+            <span class="bkey-label">clinics</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col col-co2">
+        <span class="section-label">Reported annual CO<sub>2</sub> reduction</span>
+        <div class="metric-head">
+          <div class="hero-stat">
+            <span class="hero-num">1,900</span>
+            <span class="hero-unit">metric tons</span>
+          </div>
+        </div>
+
+        <div class="estimate-box">
+          <div class="estimate-row">
+            <span class="estimate-badge">Estimate</span>
+            <span class="estimate-base">vs. prior oil boilers</span>
+          </div>
+          <span class="estimate-meta">City energy office estimate, 2025</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span><strong>Source:</strong> Alderhaven Office of Energy, 2025 Annual Report</span>
+      <span>Annual CO<sub>2</sub> figure is an office estimate compared with prior oil boilers (2025).</span>
+    </footer>
+  </main>
+</body>
+</html>

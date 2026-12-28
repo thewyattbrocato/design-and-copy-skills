@@ -1,0 +1,1 @@
+Render at 60fps—scrolling, cursor movements, and UI transitions look noticeably smoother and sharper than at 24fps, which can make crisp vector interfaces judder. Only drop to 24fps (or 30fps) if you're mixing in live-action footage shot at that frame rate or need to minimize file size and render time.

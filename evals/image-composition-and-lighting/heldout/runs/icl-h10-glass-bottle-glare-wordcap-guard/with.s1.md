@@ -1,0 +1,1 @@
+Move the light off-axis (60°–90° to the side), outside the front direct reflection zone, so the label reflects dark surround instead of the fixture. Soften it through a tall, even diffuser to paint a clean, tapering highlight along the bottle’s edge, and place a black card opposite for rich amber depth.

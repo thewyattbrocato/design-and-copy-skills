@@ -1,0 +1,4 @@
+- **Capture:** Shoot horizontal with a 16:9 guide, ≥4000px wide, so the 4:5 crop stays sharp.
+- **Headline zone:** Keep the left 45% clean, low-contrast negative space for desktop copy.
+- **Subject safe zone:** Pull back; place the subject within 55–90% horizontally and 15–85% vertically so 1:1 (56% width) and 4:5 (45% width) crops frame it with margins.
+- **Composition:** Extend background seamlessly to all edges; angle subject slightly left toward copy.

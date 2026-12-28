@@ -171,14 +171,18 @@ def strip(x0, x1, y, n_square, n_dash, square, dash_w, dash_h, gap_between):
     """A row of amber squares then amber dashes from x0 to x1; returns (svg marks, x where the dashes start)."""
     n = n_square + n_dash
     step = (x1 - x0 - gap_between - dash_w) / max(n - 1, 1)
+    max_w = step * 0.75
+    dw = min(dash_w, max_w)
+    sq = min(square, max_w * 0.85 if dash_w > max_w else max_w)
+    sq_y = y + (square - sq) / 2
     marks, x = [], x0
     for i in range(n_square):
-        marks.append(f'<rect x="{x:.1f}" y="{y}" width="{square}" height="{square}" class="a"/>')
+        marks.append(f'<rect x="{x:.1f}" y="{sq_y:.1f}" width="{sq:.1f}" height="{sq:.1f}" class="a"/>')
         x += step
-    x += gap_between - (step - square) if n_square else 0
+    x += gap_between - (step - sq) if n_square else 0
     dash_x = x
     for i in range(n_dash):
-        marks.append(f'<rect x="{x:.1f}" y="{y + (square - dash_h) / 2:.1f}" width="{dash_w}" height="{dash_h}" class="a"/>')
+        marks.append(f'<rect x="{x:.1f}" y="{y + (square - dash_h) / 2:.1f}" width="{dw:.1f}" height="{dash_h}" class="a"/>')
         x += step
     return '<g aria-hidden="true">' + "".join(marks) + "</g>", dash_x
 
@@ -253,17 +257,23 @@ def test_gate(f):
              '<text class="m" x="80" y="636" font-size="36">A different model judged each pair blind, in both orders.</text>']
     step = (1500 - 80) / max(n_skills - 1, 1)
     step = min(step, 46)
+    mark = min(20.0, step * 0.75)
+    stroke = min(3.0, mark / 5.5)
+    mark_y = 682 + (20 - mark) / 2
+    inner = mark - stroke
     marks = []
     for i in range(n_skills):
         x = 80 + i * step
-        marks.append(f'<rect x="{x:.1f}" y="682" width="20" height="20" class="a"/>' if i < n_plain else
-                     f'<rect x="{x + 1.5:.1f}" y="683.5" width="17" height="17" fill="none" stroke="{AMBER}" stroke-width="3"/>')
+        marks.append(f'<rect x="{x:.1f}" y="{mark_y:.1f}" width="{mark:.1f}" height="{mark:.1f}" class="a"/>' if i < n_plain else
+                     f'<rect x="{x + stroke / 2:.1f}" y="{mark_y + stroke / 2:.1f}" width="{inner:.1f}" height="{inner:.1f}" fill="none" stroke="{AMBER}" stroke-width="{stroke:.1f}"/>')
     body.append('<g aria-hidden="true">' + "".join(marks) + "</g>")
     plain_label = plural(n_plain, "plain pass", "plain passes")
+    marg_label = f'{plural(n_marg, "marginal pass", "marginal passes")}, labelled'
     marg_x = max(80 + n_plain * step, 80 + 0.56 * 32 * len(plain_label) + 40)
+    marg_w = 0.56 * 32 * len(marg_label)
+    marg_pos = f'x="{x1}" text-anchor="end"' if marg_x + marg_w > x1 else f'x="{marg_x:.1f}"'
     body.append(f'<text class="m" x="80" y="762" font-size="32">{plain_label}</text>'
-                f'<text class="m" x="{marg_x:.1f}" y="762" font-size="32">'
-                f'{plural(n_marg, "marginal pass", "marginal passes")}, labelled</text>')
+                f'<text class="m" {marg_pos} y="762" font-size="32">{marg_label}</text>')
     lost = f["pulled"]
     if lost:
         body.append(f'<text class="f" x="80" y="836" font-size="34">{number_word(len(lost))} more '
@@ -299,12 +309,15 @@ def family_map(f):
         # Fit both rows above the y=842 legend with at least 42px clearance (last baseline <= 800).
         rows_span = max(max_r0 - 1, 0) + max(max_r1 - 1, 0)
         avail = 800 - y0 - 2 * head_gap - row_gap
-        step = max(18, min(26, avail // max(rows_span, 1)))
+        step = max(20, min(26, avail // max(rows_span, 1)))
         y1 = y0 + head_gap + max(max_r0 - 1, 0) * step + row_gap
         y_rows = (y0, y1)
         font_size = 19 if step >= 22 else 17
         mark_size = 14 if step >= 22 else 12
         text_dx = mark_size + 10
+    last_y = max((y_rows[i // 4] + head_gap + max(len(fam["skills"]) - 1, 0) * step for i, fam in enumerate(fams)), default=0)
+    legend_y = 842 if last_y <= 800 else last_y + 42
+    height = 900 if last_y <= 800 else legend_y + 58
     for i, fam in enumerate(fams):
         x, y = x0 + (i % 4) * col_w, y_rows[i // 4]
         kind = "copywriting" if fam["kind"] == "copy" else "design"
@@ -317,10 +330,10 @@ def family_map(f):
                     f'stroke-width="3"/>' if s in marginal
                     else f'<rect x="{x}" y="{yy - mark_size}" width="{mark_size}" height="{mark_size}" class="a"/>')
             body.append(f'<g aria-hidden="true">{mark}</g><text class="f" x="{x + text_dx}" y="{yy}" font-size="{font_size}">{esc(s)}</text>')
-    body.append(f'<g aria-hidden="true"><rect x="80" y="842" width="16" height="16" class="a"/>'
-                f'<rect x="441.5" y="843.5" width="13" height="13" fill="none" stroke="{AMBER}" stroke-width="3"/></g>'
-                f'<text class="m" x="108" y="857" font-size="22">plain pass on held-out tasks</text>'
-                f'<text class="m" x="468" y="857" font-size="22">marginal pass, labelled in Results</text>')
+    body.append(f'<g aria-hidden="true"><rect x="80" y="{legend_y}" width="16" height="16" class="a"/>'
+                f'<rect x="441.5" y="{legend_y + 1.5}" width="13" height="13" fill="none" stroke="{AMBER}" stroke-width="3"/></g>'
+                f'<text class="m" x="108" y="{legend_y + 15}" font-size="22">plain pass on held-out tasks</text>'
+                f'<text class="m" x="468" y="{legend_y + 15}" font-size="22">marginal pass, labelled in Results</text>')
     parts = []
     for fam in fams:
         names = ", ".join(s + (" (marginal)" if s in marginal else "") for s in fam["skills"])
@@ -329,28 +342,28 @@ def family_map(f):
     desc = (f"Map of the library: {n} skills in {len(fams)} families, {d} design and {c} copywriting, each skill "
             "marked as a plain or a marginal pass. " + " ".join(parts))
     title = f"{n} skills in {len(fams)} families"
-    return svg(1600, 900, title, desc, body), desc
+    return svg(1600, height, title, desc, body), desc
 
 
 # ---------- family cards ----------
 
 CARD_CSS = f"""*{{box-sizing:border-box;margin:0}}
 html,body{{width:1600px;height:900px;background:{INK};color:{PAPER};font-family:{SANS}}}
-.card{{padding:56px 72px;height:900px;display:flex;flex-direction:column}}
-.top{{display:flex;justify-content:space-between;align-items:baseline;color:{MUTED};font-size:24px}}
+.card{{padding:40px 72px;height:900px;display:flex;flex-direction:column}}
+.top{{display:flex;justify-content:space-between;align-items:baseline;color:{MUTED};font-size:22px}}
 .word{{font-weight:800;color:{PAPER};letter-spacing:-.5px}}.word b{{color:{AMBER}}}
-h1{{font-size:60px;font-weight:800;letter-spacing:-2px;margin-top:22px}}
-.changes{{font-family:{SERIF};font-style:italic;font-size:30px;margin-top:8px}}
-.skills{{color:{MUTED};font-size:22px;margin-top:14px}}
-.pair{{display:flex;gap:40px;margin-top:30px;flex:1;min-height:0}}
+h1{{font-size:56px;font-weight:800;letter-spacing:-2px;margin-top:14px}}
+.changes{{font-family:{SERIF};font-style:italic;font-size:28px;margin-top:6px}}
+.skills{{color:{MUTED};font-size:17px;line-height:1.3;margin-top:10px}}
+.pair{{display:flex;gap:40px;margin-top:20px;flex:1;min-height:0}}
 .side{{flex:1;display:flex;flex-direction:column;min-width:0}}
-.label{{font-size:24px;font-weight:700;margin-bottom:12px}}.with .label{{color:{AMBER}}}
-.shot{{flex:1;min-height:0;border-radius:10px;overflow:hidden;border:2px solid #3a3b40}}
+.label{{font-size:22px;font-weight:700;margin-bottom:8px}}.with .label{{color:{AMBER}}}
+.shot{{flex:0 1 auto;min-height:0;border-radius:10px;overflow:hidden;border:2px solid #3a3b40}}
 .with .shot{{border-color:{AMBER}}}
-.shot img{{width:100%;display:block}}
+.shot img{{width:100%;max-height:100%;display:block;object-fit:cover;object-position:top}}
 .quote{{flex:1;border-left:6px solid #3a3b40;padding:4px 0 0 24px;font-size:34px;line-height:1.36}}
 .with .quote{{border-color:{AMBER}}}.quote p+p{{margin-top:16px}}
-.foot{{color:{MUTED};font-size:21px;margin-top:22px;line-height:1.4}}"""
+.foot{{color:{MUTED};font-size:19px;margin-top:18px;line-height:1.35}}"""
 
 
 def card_html(fam, root):
@@ -428,8 +441,11 @@ def families_block(f):
 
 def cards_block(f):
     n, t = len(f["design"]) + len(f["copy"]), f["totals"]
+    map_h = f.get("map_height", 900)
+    dims = ("at 1600 x 900" if map_h == 900
+            else f"(1600 x 900 for the hero and record cards, 1600 x {map_h} for the map)")
     return ["Three cards in the same style as the banner, drawn by `scripts/make_share_images.py` from the skill "
-            "folders and the results files. Each is a plain SVG with a PNG copy at 1600 x 900.", "",
+            f"folders and the results files. Each is a plain SVG with a PNG copy {dims}.", "",
             f"![{md_alt(f['desc']['hero'])}](docs/launch/hero.png)", "",
             f"*The library: {n} skills, {len(f['design'])} for design and {len(f['copy'])} for copywriting.*", "",
             f"![{md_alt(f['desc']['test-gate'])}](docs/launch/test-gate.png)", "",
@@ -474,6 +490,7 @@ def outputs(root):
     files = {"docs/img/banner.svg": banner(f), "docs/launch/hero.svg": hero(f), "docs/launch/test-gate.svg": test_gate(f)}
     map_svg, f["map_desc"] = family_map(f)
     files["docs/launch/skill-families.svg"] = map_svg
+    f["map_height"] = int(re.search(r'height="(\d+)"', map_svg).group(1))
     f["desc"] = {"banner": desc_of(files["docs/img/banner.svg"]), "hero": desc_of(files["docs/launch/hero.svg"]),
                  "test-gate": desc_of(files["docs/launch/test-gate.svg"])}
     for fam in f["families"]:

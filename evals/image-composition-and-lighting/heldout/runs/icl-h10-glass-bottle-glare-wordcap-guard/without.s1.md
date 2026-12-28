@@ -1,0 +1,1 @@
+Move the light off-axis to the side (60°–90°) behind a tall diffusion scrim or strip box. That pushes the vertical highlight cleanly onto the bottle's edge instead of the label. Keep the front dark to block center glare, and backlight behind the bottle to make the amber glass glow.

@@ -1,0 +1,4 @@
+- **Master frame:** Shoot horizontal (3:2 or 16:9), loose, ≥4000px wide so crops stay sharp.
+- **Headline zone:** Keep the left 40% clean, low-contrast negative space for desktop copy.
+- **Subject safe zone:** Center the subject ~70% from left, within 55–85% width and middle 80% height (10% top/bottom margin for 16:9 trim).
+- **Crop check:** Subject must read cleanly inside right-shifted 1:1 (56% width) and 4:5 (45% width) crops.

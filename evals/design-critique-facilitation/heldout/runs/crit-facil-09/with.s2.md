@@ -1,0 +1,3 @@
+- **Recovery needed:** Must users read error details, download failed rows, or retry? Use an inline banner; toasts vanish too fast.
+- **Table state:** Does failure leave rows partial or stale? Anchor an inline banner to the table so context stays visible.
+- **Safe to miss:** Choose a dismissible toast only if missing it causes zero confusion.

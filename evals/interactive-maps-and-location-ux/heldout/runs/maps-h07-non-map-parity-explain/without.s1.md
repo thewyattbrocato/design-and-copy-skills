@@ -1,0 +1,3 @@
+No. Without a role, screen readers may ignore that label, and even when read it only names the map. A `<canvas>` draws flat pixels, so screen readers cannot read depot pins, addresses, hours, or popups. It also fails keyboard, voice-control, and limited-mobility visitors who cannot drag, pinch, or click small pins accurately.
+
+Provide a plain HTML list or table of every depot alongside the map with name, address, hours, accepted materials, a directions link, and search. Keep the map as a visual aid, making controls and popups keyboard accessible with visible focus, adding buttons instead of drag or pinch gestures, and never identifying depots by color alone.

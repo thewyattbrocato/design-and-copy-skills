@@ -1,0 +1,1 @@
+An architectural cutaway of a sleek, sunlit storefront whose spotless facade balances entirely on one tarnished cast-iron water valve hidden in the dark crawlspace below. The calm, analytical contrast between everyday polish and a single forgotten load-bearer captures how modern software quietly relies on obscure, aging infrastructure, reading cleanly at thumbnail scale.

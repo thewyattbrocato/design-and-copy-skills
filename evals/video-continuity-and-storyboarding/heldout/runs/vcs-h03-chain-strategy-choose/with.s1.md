@@ -1,0 +1,12 @@
+**Choose C.** Treat Shot 1 (3s pre-sunrise exterior) as an `independent` cut anchored only by shared palette/style references, and break the 12s kitchen sequence into three ~4s single-beat clips (pull pan from oven → walk across kitchen → set pan on cooling rack). Use `last-frame` chaining or `start/end` keyframe anchors only inside the kitchen moves where exact physical continuity (same room, angle, lighting, and pan position) is exposed—and cut on action where you change angle or shot size.
+
+### Why the other options fail
+
+- **Why A fails (one 15s continuous prompt):** Packing four beats, a hard outdoor-to-indoor location and lighting shift (dark pre-sunrise street → warm lit kitchen), and stacked camera moves into one call far exceeds the ~3–5s single-beat window where video models stay stable (even calm single actions start straining past ~6s). The model will smear or skip beats, hallucinate a melting transition from storefront to oven, drift on the baker's appearance, kitchen layout, and sheet pan state, and force you to re-roll all 15 seconds whenever one moment (like hands gripping the pan) breaks.
+- **Why B fails (blind last-frame chaining on every cut):** Feeding the final frame of the dark exterior street shot into the indoor oven shot forces the model to morph bricks, streetlights, and sky into an oven door instead of cutting cleanly between locations and lighting setups. Chaining every clip sequentially also blocks clean editorial angle changes (≥30° shifts or shot-size jumps) and compounds image degradation and exposure/color creep from clip tail to clip tail.
+
+### One risk to watch for with C
+
+- **Mid-clip drift between pinned frames:** When using `start/end` keyframe anchors on the ~4s kitchen clips, the model can still warp high-risk elements—hands, oven mitts, or the rigid sheet pan—into rubbery or misshapen forms midway between two clean compositions (or jump subtly in exposure right at the stitch). Keep each clip short (~3–5s), change only one major variable per clip (one primary action, one simple camera move), and inspect the midpoint frame in a low-cost pilot before running full resolution; if the same drift shows up twice, stop re-rolling and simplify the shot.
+
+*Immediate gate before rendering:* Approve static reference stills (exterior storefront, baker + wardrobe, sheet pan, and fixed kitchen/oven/cooling-rack plates) and paste identical verbatim anchor descriptions into every kitchen shot prompt—video models retain no memory between calls.

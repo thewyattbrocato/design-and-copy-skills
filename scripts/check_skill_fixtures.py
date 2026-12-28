@@ -35,8 +35,8 @@ from roots import SKILL_ROOTS  # noqa: E402
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".html", ".css", ".js", ".yml", ".yaml", ".py", ".svg"}
 
 COMMON_COUNTS = set(range(0, 13)) | {16, 20, 24, 30, 32, 48, 50, 64, 100}
-COMMON_WIDTHS = {320, 360, 375, 390, 414, 480, 600, 640, 720, 768, 800, 900, 960, 1024, 1080, 1100, 1200, 1280,
-                 1366, 1440, 1536, 1600, 1920, 2560}
+COMMON_WIDTHS = {160, 320, 360, 375, 390, 414, 480, 600, 640, 720, 768, 800, 900, 960, 1024, 1080, 1100, 1200, 1280,
+                 1366, 1440, 1536, 1600, 1920, 2560, 3000}
 COUNT_NOUNS = ("rows|row|columns|weeks|days|months|years|hours|minutes|people|users|customers|orders|items|fields|"
                "steps|tasks|tickets|products|employees|patients|members|records|points|seats|nodes|stocks|"
                "invoices|sections|pages|screens|cards|tiles|charts|lines|bars|pieces|"
@@ -120,7 +120,10 @@ def extract(text):
         found.add(m.group(0).rstrip(".,"))
     for pat in NUMBER_PATTERNS:
         for m in pat.finditer(text):
-            found.add(clean(m.group(0)))
+            val = clean(m.group(0))
+            if re.fullmatch(r"0?0:00(?::00)?", val):
+                continue
+            found.add(val)
     for m in PERCENT.finditer(text):
         if int(m.group(1)) >= 10 and int(m.group(1)) % 5:
             found.add(clean(m.group(0)))
@@ -195,15 +198,27 @@ def pattern_for(fixture):
     return re.compile(rf"(?<![\w$]){body}(?![\w])", re.I if re.search(r"[\"'“ ]", fixture) and fixture == fixture.lower() else 0)
 
 
+def skill_name_of(rel):
+    """Return the skill folder name for a relative path under skills/, copy-skills/, withdrawn/ or evals/."""
+    parts = Path(rel).parts
+    return parts[1] if len(parts) >= 2 else ""
+
+
 def find_hits(root, table=None):
     """Return a list of (file, line, fixture, origins) for every fixture found in the skill folders."""
     table = fixtures(root) if table is None else table
     compiled = {f: pattern_for(f) for f in table}
     hits = []
     for rel, n, line in skill_lines(root):
+        file_skill = skill_name_of(rel)
         for f, pat in compiled.items():
             if pat.search(line):
-                hits.append((rel, n, f, table[f]))
+                origins = table[f]
+                if PERCENT.fullmatch(f):
+                    origins = [o for o in origins if skill_name_of(o[1]) == file_skill]
+                    if not origins:
+                        continue
+                hits.append((rel, n, f, origins))
     return hits
 
 

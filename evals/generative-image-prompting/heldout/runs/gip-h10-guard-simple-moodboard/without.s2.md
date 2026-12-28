@@ -1,0 +1,1 @@
+No. For three fast, loose internal mood boards, skip the schema. Use a short plain prompt and vary one cue (palette, fog, or framing) per shot. Add style references only if you already have a specific look to match; save structured schemas for later, when you need repeatable consistency.

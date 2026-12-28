@@ -1,0 +1,13 @@
+**Option C.** Treat Shot 1 (3s pre-sunrise exterior) as an `independent` cut, and split the 12-second kitchen sequence into three ~4s single-beat clips (pull pan from oven → walk across kitchen → set pan on cooling rack). Use `last-frame` chaining or `start/end` keyframe anchors only where physical continuity across a cut is exposed inside the same lighting and layout; otherwise cut independently using shared approved reference stills and verbatim anchor descriptions (baker, wardrobe, sheet pan, kitchen layout, light direction/color temp) pasted into every prompt.
+
+### Why Option A fails (one 15-second continuous prompt)
+- **Overloads one call with a hard scene change and multiple beats.** Generative video models carry no reliable physical continuity across 15 seconds containing an exterior-to-interior lighting/location jump, three distinct actions, and stacked camera moves.
+- **Unstable motion and broken prop/hand physics.** Beyond ~5–6 seconds, multi-beat clips typically drop or warp room layout, swap hands or lose grip on the sheet pan between the pull and set-down, or smudge the walk into a drifting middle.
+- **All-or-nothing retry cost.** If the baker's hands deform while setting the pan down at second 13, you have to regenerate the entire 15 seconds instead of re-rolling one ~4s clip.
+
+### Why Option B fails (blind last-frame chaining on every cut)
+- **Exterior → oven becomes a morph, not a cut.** Feeding the pre-sunrise street tail frame into the indoor oven prompt forces the model to hallucinate a transition—melting storefront glass, pavement, and blue dawn light into kitchen walls and oven glow—instead of giving you a clean editorial hard cut.
+- **Compounds errors across the kitchen shots.** Even inside the same room, chaining every tail frame unconditionally carries forward any minor softness, hand/pan glitch, or lighting shift from the previous clip, while pinning you to the outgoing camera angle instead of letting you cut cleanly to a distinct angle (30°+ change or clear shot-size step) on action.
+
+### One risk to watch for with Option C
+- **Subtle exposure/color creep and degradation across the chained kitchen clips.** Three consecutive shots (pull → walk → rack) sit right at the 2–3-clip ceiling where reusing rendered tail frames compounds minor softness, color-temperature drift, and small hand/pan artifacts at the stitch points—and if you use `start/end` keyframe anchors to bridge the walk, watch the middle of the clip for rubbery warping between the two frames. **Guard:** keep each clip to one short action, cap consecutive `last-frame` chains at 2–3 clips, inspect the cut seams and midpoint frame, and re-anchor on a clean approved still/plate with verbatim anchors if drift shows up.

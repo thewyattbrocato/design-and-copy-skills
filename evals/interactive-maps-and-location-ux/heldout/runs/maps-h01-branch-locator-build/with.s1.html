@@ -1,0 +1,2890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alderbrook County Library — Branch &amp; Pickup-Locker Finder</title>
+<style>
+  :root {
+    --bg-shell: #f5f6f3;
+    --surface: #ffffff;
+    --surface-subtle: #f8f9f7;
+    --border: #d9ddd7;
+    --border-strong: #b9c1b9;
+    --ink: #172026;
+    --ink-muted: #4b5759;
+    --ink-faint: #616d6d;
+
+    --brand: #0f5c59;
+    --brand-hover: #0a4644;
+    --brand-soft: #e8f3f1;
+    --brand-ring: rgba(15, 92, 89, 0.24);
+
+    --locker: #284b6e;
+    --locker-soft: #ebf1f7;
+    --cluster: #1d3540;
+    --open-ink: #165e3d;
+    --open-bg: #e8f5ee;
+    --open-dot: #1f7a4f;
+    --amber-ink: #7a4b00;
+    --amber-bg: #fdf3e1;
+    --focus: #0a58ca;
+
+    --map-land: #eff1ec;
+    --shadow-sm: 0 1px 2px rgba(23, 32, 38, 0.06), 0 1px 3px rgba(23, 32, 38, 0.05);
+    --shadow-md: 0 6px 20px rgba(23, 32, 38, 0.14), 0 1px 4px rgba(23, 32, 38, 0.08);
+    --shadow-pin: 0 3px 10px rgba(15, 32, 34, 0.24);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 12px;
+    --radius-pill: 999px;
+
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font);
+    color: var(--ink);
+    background: var(--bg-shell);
+    -webkit-font-smoothing: antialiased;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: -100px;
+    left: 12px;
+    z-index: 2000;
+    padding: 10px 14px;
+    background: var(--ink);
+    color: #ffffff;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-md);
+  }
+  .skip-link:focus {
+    top: 10px;
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  button, input, a {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .site-header {
+    height: 56px;
+    flex: 0 0 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 8px;
+    background: var(--brand);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+  }
+
+  .brand-text {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: nowrap;
+  }
+
+  .brand-name {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .brand-divider {
+    width: 1px;
+    height: 15px;
+    background: var(--border-strong);
+    align-self: center;
+    flex: 0 0 1px;
+  }
+
+  .brand-sub {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    color: var(--ink-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .meta-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-sep {
+    color: var(--border-strong);
+  }
+
+  /* Split view */
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 472px minmax(0, 1fr);
+    position: relative;
+  }
+
+  /* Left pane: search, filters, count, scrollable semantic list */
+  .list-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    z-index: 10;
+  }
+
+  .controls-header {
+    flex: 0 0 auto;
+    padding: 12px 16px 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .search-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .input-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-icon {
+    position: absolute;
+    left: 11px;
+    color: var(--ink-faint);
+    pointer-events: none;
+    display: flex;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 34px 0 34px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .search-input:hover {
+    border-color: var(--ink-faint);
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px var(--brand-ring);
+  }
+
+  .clear-btn {
+    position: absolute;
+    right: 5px;
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .clear-btn:hover {
+    background: var(--bg-shell);
+    color: var(--ink);
+  }
+
+  .btn-search {
+    height: 38px;
+    padding: 0 15px;
+    border: 1px solid var(--brand);
+    border-radius: var(--radius-sm);
+    background: var(--brand);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s ease;
+  }
+  .btn-search:hover {
+    background: var(--brand-hover);
+  }
+
+  /* Opt-in geolocation entry */
+  .geo-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 8px;
+    min-height: 28px;
+  }
+
+  .btn-geo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-geo:hover {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+
+  .geo-hint {
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .geo-notice {
+    margin-top: 6px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--amber-bg);
+    border: 1px solid #e7d0a3;
+    color: var(--amber-ink);
+    font-size: 12px;
+    line-height: 1.35;
+    display: none;
+  }
+  .geo-notice.is-visible {
+    display: block;
+  }
+
+  /* Filter chips */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    padding-bottom: 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .chip:hover {
+    background: var(--bg-shell);
+    border-color: var(--ink-faint);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .chip[aria-pressed="true"]:hover {
+    background: var(--brand-hover);
+  }
+
+  .chip-clear {
+    border: 0;
+    background: transparent;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    border-radius: var(--radius-sm);
+    margin-left: auto;
+    flex: 0 0 auto;
+  }
+  .chip-clear:hover {
+    color: var(--brand-hover);
+    background: var(--brand-soft);
+  }
+  .chip-clear[hidden] {
+    display: none;
+  }
+
+  /* Results bar */
+  .results-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 0 10px;
+    border-top: 1px solid #eceee9;
+  }
+
+  .results-count {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .results-count .count-sub {
+    font-weight: 500;
+    color: var(--ink-muted);
+    font-size: 12px;
+  }
+
+  .results-sort {
+    font-size: 11.5px;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+
+  /* Scrollable list */
+  .list-scroll {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 14px 18px 16px;
+    background: var(--bg-shell);
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .list-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+  .list-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .list-scroll::-webkit-scrollbar-thumb {
+    background: #bcc4bd;
+    border-radius: 999px;
+    border: 2px solid var(--bg-shell);
+  }
+  .list-scroll::-webkit-scrollbar-thumb:hover {
+    background: #929c93;
+  }
+
+  .location-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .loc-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px 13px 10px 14px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  }
+  .loc-card:hover,
+  .loc-card.is-linked-hover {
+    border-color: #7ca7a1;
+    box-shadow: var(--shadow-sm);
+  }
+  .loc-card.is-selected {
+    background: #f2f8f7;
+    border-color: var(--brand);
+    box-shadow: inset 4px 0 0 var(--brand), 0 0 0 1px var(--brand), 0 4px 14px rgba(15, 92, 89, 0.11);
+  }
+
+  .loc-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .loc-title-group {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .loc-name-btn {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    text-align: left;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink);
+    cursor: pointer;
+    display: inline;
+  }
+  .loc-name-btn:hover {
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .loc-card.is-selected .loc-name-btn {
+    color: var(--brand-hover);
+  }
+
+  .selected-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 7px;
+    padding: 1.5px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--brand);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    vertical-align: 1px;
+  }
+
+  .loc-kind {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .kind-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    display: inline-block;
+  }
+  .kind-dot--branch {
+    border-radius: 50%;
+    background: var(--brand);
+  }
+  .kind-dot--locker {
+    border-radius: 2px;
+    background: var(--locker);
+  }
+
+  .loc-distance {
+    flex: 0 0 auto;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    padding-top: 1px;
+  }
+
+  .loc-address {
+    margin: 5px 0 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .loc-status {
+    margin: 5px 0 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--open-bg);
+    color: var(--open-ink);
+    font-weight: 600;
+    font-size: 11.5px;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--open-dot);
+    flex: 0 0 6px;
+  }
+
+  .loc-footer {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid #edf0ec;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .loc-card.is-selected .loc-footer {
+    border-top-color: #cde1de;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6.5px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-shell);
+    border: 1px solid #dfe3dd;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .loc-card.is-selected .tag {
+    background: #ffffff;
+    border-color: #c2dad6;
+  }
+  .tag--locker {
+    background: var(--locker-soft);
+    border-color: #c6d6e6;
+    color: var(--locker);
+    font-weight: 600;
+  }
+  .loc-card.is-selected .tag--locker {
+    background: #e5eff8;
+    border-color: #aac3dc;
+  }
+
+  .dir-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex: 0 0 auto;
+    padding: 4px 7px;
+    border-radius: var(--radius-sm);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    min-height: 28px;
+    transition: background 0.14s ease;
+  }
+  .dir-link:hover {
+    background: var(--brand-soft);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .list-footnote {
+    margin: 14px 2px 4px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.4;
+  }
+
+  .empty-state {
+    margin: 18px 0;
+    padding: 20px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  .empty-state h2 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .empty-state p {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .btn-secondary {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-secondary:hover {
+    background: var(--bg-shell);
+  }
+
+  /* Right pane: quiet inline-SVG map */
+  .map-pane {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    background: var(--map-land);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .map-viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+  }
+  .map-viewport.is-dragging {
+    cursor: grabbing;
+  }
+
+  .map-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    will-change: transform;
+  }
+  .map-layer.is-animated {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .map-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .marker-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .map-centroid {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    z-index: 2;
+  }
+  .centroid-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #356764;
+    box-shadow: 0 0 0 3px rgba(53, 103, 100, 0.16);
+    display: grid;
+    place-items: center;
+  }
+  .centroid-dot::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #356764;
+  }
+  .centroid-label {
+    padding: 0 4px;
+    border-radius: 3px;
+    background: rgba(239, 241, 236, 0.90);
+    color: #2c5250;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .map-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    border: 2.5px solid #ffffff;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-pin);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    z-index: 4;
+  }
+  .map-marker:hover,
+  .map-marker.is-linked-hover {
+    transform: translate(-50%, -50%) scale(1.12);
+    z-index: 12;
+    box-shadow: 0 0 0 4px rgba(15, 92, 89, 0.22), 0 6px 16px rgba(15, 32, 34, 0.30);
+  }
+  .map-marker:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    z-index: 15;
+  }
+
+  /* Branch marker: circle */
+  .map-marker--branch {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: #ffffff;
+  }
+
+  /* 24-hr locker marker: rounded square */
+  .map-marker--locker {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--locker);
+    color: #ffffff;
+  }
+
+  /* Cluster marker */
+  .map-marker--cluster {
+    background: var(--cluster);
+    color: #ffffff;
+    border: 3px solid #ffffff;
+    border-radius: 50%;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    box-shadow: 0 0 0 5px rgba(29, 53, 64, 0.18), 0 4px 12px rgba(15, 32, 34, 0.28);
+    z-index: 6;
+  }
+  .map-marker--cluster:hover {
+    background: #10242d;
+    transform: translate(-50%, -50%) scale(1.09);
+    box-shadow: 0 0 0 6px rgba(29, 53, 64, 0.24), 0 7px 18px rgba(15, 32, 34, 0.34);
+  }
+  .cluster-lg {
+    width: 46px;
+    height: 46px;
+    font-size: 16px;
+  }
+  .cluster-md {
+    width: 40px;
+    height: 40px;
+    font-size: 14.5px;
+  }
+
+  /* Selected marker */
+  .map-marker.is-selected {
+    width: 40px;
+    height: 40px;
+    z-index: 20;
+    border: 3px solid #ffffff;
+    background: var(--brand);
+    box-shadow: 0 0 0 4px rgba(15, 92, 89, 0.36), 0 0 0 9px rgba(15, 92, 89, 0.13), 0 8px 20px rgba(10, 42, 40, 0.34);
+  }
+  .map-marker.is-selected.map-marker--locker {
+    background: var(--locker);
+    box-shadow: 0 0 0 4px rgba(40, 75, 110, 0.36), 0 0 0 9px rgba(40, 75, 110, 0.13), 0 8px 20px rgba(18, 34, 52, 0.34);
+  }
+
+  .marker-pill {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 6px);
+    transform: translateX(-50%);
+    padding: 2px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    line-height: 1.25;
+  }
+  .marker-pill--selected {
+    background: var(--ink);
+    color: #ffffff;
+    border-color: #ffffff;
+    top: auto;
+    bottom: calc(100% + 10px);
+    padding: 3px 9px;
+    font-size: 11.5px;
+    box-shadow: var(--shadow-md);
+  }
+
+  /* Viewport refresh pill */
+  .viewport-refresh-wrap {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  .btn-refresh {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px 0 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: var(--shadow-md);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+  .btn-refresh:hover {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+    color: var(--brand-hover);
+  }
+  .btn-refresh[hidden] {
+    display: none;
+  }
+
+  .refresh-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 8px;
+    border-left: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .refresh-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c27803;
+  }
+
+  /* Compact details callout card paired with selected marker */
+  .callout {
+    position: absolute;
+    width: 296px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 13px 14px 12px;
+    z-index: 22;
+    color: var(--ink);
+  }
+  .callout[hidden] {
+    display: none;
+  }
+  .callout::before,
+  .callout::after {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    pointer-events: none;
+  }
+  .callout[data-side="right"]::before {
+    left: -10px;
+    top: var(--arrow-y, 50%);
+    transform: translateY(-50%);
+    border-width: 9px 10px 9px 0;
+    border-color: transparent var(--border-strong) transparent transparent;
+  }
+  .callout[data-side="right"]::after {
+    left: -8.5px;
+    top: var(--arrow-y, 50%);
+    transform: translateY(-50%);
+    border-width: 8px 9px 8px 0;
+    border-color: transparent var(--surface) transparent transparent;
+  }
+  .callout[data-side="left"]::before {
+    right: -10px;
+    top: var(--arrow-y, 50%);
+    transform: translateY(-50%);
+    border-width: 9px 0 9px 10px;
+    border-color: transparent transparent transparent var(--border-strong);
+  }
+  .callout[data-side="left"]::after {
+    right: -8.5px;
+    top: var(--arrow-y, 50%);
+    transform: translateY(-50%);
+    border-width: 8px 0 8px 9px;
+    border-color: transparent transparent transparent var(--surface);
+  }
+
+  .callout-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .callout-eyebrow {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 2px;
+  }
+
+  .callout-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .callout-close {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .callout-close:hover {
+    background: var(--bg-shell);
+    border-color: var(--border);
+    color: var(--ink);
+  }
+
+  .callout-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .callout-addr {
+    margin: 7px 0 0;
+    font-size: 12.5px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .callout-notes {
+    margin: 5px 0 0;
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.38;
+  }
+
+  .callout-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 9px;
+  }
+
+  .callout-meta-row {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .callout-actions {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eceee9;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary-sm {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    background: var(--brand);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--brand);
+    white-space: nowrap;
+  }
+  .btn-primary-sm:hover {
+    background: var(--brand-hover);
+  }
+
+  .btn-outline-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border-strong);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-outline-sm:hover {
+    background: var(--bg-shell);
+  }
+
+  /* On-screen single-pointer zoom controls (>= 36x36px) */
+  .zoom-controls {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .nav-btn {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    background: var(--surface);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .nav-btn:hover {
+    background: var(--brand-soft);
+    color: var(--brand-hover);
+  }
+  .nav-btn:active {
+    background: #d8ebe8;
+  }
+  .nav-btn + .nav-btn {
+    border-top: 1px solid var(--border);
+  }
+
+  .zoom-level {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-align: center;
+    padding: 3px 0;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Directional pan compass pad + reset (>= 32x32px, above 24x24px floor) */
+  .pan-pad {
+    position: absolute;
+    bottom: 18px;
+    right: 16px;
+    z-index: 25;
+    display: grid;
+    grid-template-columns: repeat(3, 32px);
+    grid-template-rows: repeat(3, 32px);
+    gap: 2px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-md);
+  }
+  .pan-pad .nav-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+  }
+  .pan-pad .nav-btn:hover {
+    border-color: #b4d2ce;
+  }
+  .pan-n { grid-column: 2; grid-row: 1; }
+  .pan-w { grid-column: 1; grid-row: 2; }
+  .pan-reset {
+    grid-column: 2;
+    grid-row: 2;
+    background: var(--surface-subtle);
+    color: var(--brand);
+    border-color: var(--border) !important;
+  }
+  .pan-e { grid-column: 3; grid-row: 2; }
+  .pan-s { grid-column: 2; grid-row: 3; }
+
+  /* Legend, scale bar, and honest attribution */
+  .map-footer {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 24;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .legend-bar {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .lg-branch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--brand);
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 0 1px var(--brand);
+  }
+  .lg-locker {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    background: var(--locker);
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 0 0 1px var(--locker);
+  }
+  .lg-cluster {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--cluster);
+    color: #ffffff;
+    font-size: 8.5px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+  }
+  .lg-area {
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1.5px dashed #356764;
+    background: rgba(15, 92, 89, 0.08);
+  }
+
+  .attribution-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 3px 9px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.93);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--ink-muted);
+    pointer-events: auto;
+  }
+
+  .scale-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .scale-line {
+    width: 75px;
+    height: 6px;
+    border-left: 1.5px solid var(--ink);
+    border-right: 1.5px solid var(--ink);
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  .map-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 35;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(23, 32, 38, 0.93);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+    white-space: nowrap;
+  }
+  .map-toast.is-visible {
+    opacity: 1;
+  }
+
+  .mobile-toggle {
+    display: none;
+  }
+
+  /* Responsive mobile fallback: full-height List / Map toggle */
+  @media (max-width: 880px) {
+    .brand-divider, .brand-sub, .meta-time {
+      display: none;
+    }
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .app[data-mobile-view="list"] .map-pane {
+      display: none;
+    }
+    .app[data-mobile-view="map"] .list-pane {
+      display: none;
+    }
+    .list-scroll {
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+    .mobile-toggle {
+      display: inline-flex;
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      z-index: 100;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+    }
+    .map-footer {
+      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    }
+    .pan-pad {
+      bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    }
+    .callout {
+      left: 12px !important;
+      right: 12px !important;
+      width: auto;
+      top: auto !important;
+      bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+    }
+    .callout::before, .callout::after {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app" data-mobile-view="list">
+  <a class="skip-link" href="#branch-list">Skip to matching locations list</a>
+  <a class="skip-link" href="#map-region">Skip to interactive map</a>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v18H4.5A2.5 2.5 0 0 0 2 21V5.5z"/>
+          <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v18h7.5a2.5 2.5 0 0 1 2.5 2.5V5.5z"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-name">Alderbrook County Library</h1>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-sub">Branch &amp; 24-Hour Pickup-Locker Finder</span>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="meta-time">
+        <span>Sun, 1:50 PM</span>
+        <span class="meta-sep" aria-hidden="true">&middot;</span>
+        <span>42 county locations</span>
+      </span>
+      <span class="meta-pill" title="Addresses, phone numbers, and map geometry are illustrative">Sample data</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Pane: controls + full semantic HTML list (precedes map in DOM order) -->
+    <section class="list-pane" aria-label="Search and matching library locations">
+      <div class="controls-header">
+        <form id="search-form" novalidate>
+          <label class="search-label" for="location-input">Search by ZIP code, city, or neighborhood</label>
+          <div class="search-row">
+            <div class="input-wrap">
+              <span class="input-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7.5"/>
+                  <path d="m20 20-3.8-3.8"/>
+                </svg>
+              </span>
+              <input
+                id="location-input"
+                class="search-input"
+                type="text"
+                inputmode="search"
+                autocomplete="postal-code"
+                value="97401"
+                placeholder="Enter ZIP or neighborhood"
+                aria-describedby="geo-hint"
+              >
+              <button type="button" class="clear-btn" id="clear-input-btn" aria-label="Clear search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+            <button type="submit" class="btn-search">Search</button>
+          </div>
+        </form>
+
+        <div class="geo-row">
+          <button type="button" class="btn-geo" id="geo-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+            </svg>
+            Use my location
+          </button>
+          <span class="geo-hint" id="geo-hint">Sorts by distance only when you ask</span>
+        </div>
+
+        <div class="geo-notice" id="geo-notice" role="note">
+          Location access is off. Enter a ZIP code or neighborhood above to sort results. To allow location access later, update permissions in your browser’s site settings.
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filter locations">
+          <button type="button" class="chip" id="filter-open" data-filter="openNow" aria-pressed="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            Open now
+          </button>
+          <button type="button" class="chip" id="filter-locker" data-filter="hasLocker" aria-pressed="false">24-hr locker</button>
+          <button type="button" class="chip" id="filter-parking" data-filter="freeParking" aria-pressed="false">Free parking</button>
+          <button type="button" class="chip" id="filter-branch" data-filter="isBranch" aria-pressed="false">Full branch</button>
+          <button type="button" class="chip-clear" id="clear-filters-btn">Clear</button>
+        </div>
+
+        <div class="results-bar">
+          <p class="results-count" id="results-count">
+            14 matching locations <span class="count-sub">of 42 &middot; Open now</span>
+          </p>
+          <span class="results-sort">Straight-line from 97401</span>
+        </div>
+      </div>
+
+      <div id="live-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+      <div class="list-scroll" id="list-scroll" tabindex="-1">
+        <ul class="location-list" id="branch-list" aria-label="Matching Alderbrook County Library locations"></ul>
+        <div class="empty-state" id="empty-state" hidden>
+          <h2 id="empty-title">No matching locations</h2>
+          <p id="empty-body">Try clearing one or more filters or searching ZIP 97401.</p>
+          <button type="button" class="btn-secondary" id="empty-clear-btn">Reset to 97401 &amp; Open now</button>
+        </div>
+        <p class="list-footnote" id="list-footnote">
+          <strong>28 other county locations</strong> are currently closed for Sunday afternoon hours or outside this view. Distances are straight-line estimates from the <strong>97401</strong> postal centroid. Phone numbers and street addresses are sample data.
+        </p>
+      </div>
+    </section>
+
+    <!-- Right Pane: quiet inline-SVG basemap + interactive marker buttons + callout -->
+    <section class="map-pane" id="map-region" aria-label="Map of matching Alderbrook County Library locations">
+      <a class="skip-link" href="#branch-list">Skip map back to locations list</a>
+
+      <div class="viewport-refresh-wrap">
+        <button type="button" class="btn-refresh" id="refresh-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <path d="M21 3v6h-6"/>
+          </svg>
+          Search this area
+          <span class="refresh-state" id="refresh-state">
+            <span class="refresh-dot" aria-hidden="true"></span>
+            Map moved
+          </span>
+        </button>
+      </div>
+
+      <div class="zoom-controls" role="group" aria-label="Map zoom controls">
+        <button type="button" class="nav-btn" id="zoom-in-btn" aria-label="Zoom in">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+        <button type="button" class="nav-btn" id="zoom-out-btn" aria-label="Zoom out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <path d="M5 12h14"/>
+          </svg>
+        </button>
+        <div class="zoom-level" id="zoom-level" aria-hidden="true">100%</div>
+      </div>
+
+      <div class="map-viewport" id="map-viewport">
+        <div class="map-layer" id="map-layer">
+          <svg class="map-svg" id="basemap-svg" viewBox="0 0 808 744" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect x="-400" y="-400" width="1608" height="1544" fill="#eff1ec"/>
+
+            <!-- Soft topographic contours in South Hills -->
+            <path d="M -80 560 C 40 535, 130 575, 225 635 C 315 692, 410 735, 520 790 L -80 790 Z" fill="#e8ece4"/>
+            <path d="M -80 615 C 30 595, 110 625, 195 678 C 260 720, 320 755, 390 790 L -80 790 Z" fill="#e2e7dc"/>
+
+            <!-- Quiet parks and greenways -->
+            <path d="M 332 340 C 350 322, 384 318, 410 335 C 430 348, 434 388, 414 408 C 392 430, 355 432, 336 410 C 318 389, 316 356, 332 340 Z" fill="#dde7da" stroke="#cad8c6" stroke-width="1"/>
+            <path d="M 284 95 C 335 76, 405 90, 428 128 C 446 158, 414 198, 376 204 C 330 212, 286 196, 268 158 C 254 128, 260 105, 284 95 Z" fill="#dde7da" stroke="#cad8c6" stroke-width="1"/>
+            <path d="M 556 382 C 605 368, 672 374, 706 412 C 728 437, 728 485, 704 510 C 668 548, 608 544, 572 512 C 542 486, 534 406, 556 382 Z" fill="#e1eade" stroke="#ccd9c8" stroke-width="1"/>
+            <path d="M 28 242 C 68 232, 110 248, 118 286 C 125 322, 92 348, 52 342 C 16 336, 4 298, 8 268 C 11 252, 18 245, 28 242 Z" fill="#e1eade" stroke="#ccd9c8" stroke-width="1"/>
+            <path d="M 102 530 C 142 516, 192 528, 206 562 C 218 594, 192 634, 148 638 C 106 642, 76 610, 78 574 C 80 550, 86 536, 102 530 Z" fill="#dce6d8" stroke="#cad8c6" stroke-width="1"/>
+            <path d="M 510 568 C 562 548, 616 566, 636 604 C 652 634, 622 680, 568 686 C 516 692, 482 652, 486 608 C 488 588, 496 574, 510 568 Z" fill="#e1eade" stroke="#ccd9c8" stroke-width="1"/>
+
+            <!-- Dashed approximate 97401 postal boundary -->
+            <path d="M 148 164 C 215 112, 345 116, 428 148 C 515 182, 578 246, 594 340 C 608 424, 672 442, 672 500 C 672 562, 578 580, 488 564 C 398 548, 342 508, 266 490 C 188 472, 134 416, 128 332 C 122 252, 110 194, 148 164 Z"
+                  fill="rgba(15, 92, 89, 0.035)" stroke="#3f726e" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.72"/>
+
+            <!-- Secondary street grid -->
+            <g stroke="#e0e3dc" stroke-width="1.2" fill="none">
+              <path d="M 164 236 L 314 236 M 156 260 L 320 260 M 152 284 L 322 284 M 152 332 L 318 332 M 156 356 L 312 356 M 162 380 L 304 380 M 170 404 L 298 404"/>
+              <path d="M 178 220 L 178 416 M 202 216 L 202 424 M 226 214 L 226 430 M 250 214 L 250 434 M 274 220 L 274 428 M 298 226 L 298 418"/>
+              <path d="M 358 240 L 538 240 M 358 274 L 542 274 M 362 342 L 544 342 M 368 446 L 540 446 M 372 480 L 538 480 M 382 514 L 522 514"/>
+              <path d="M 384 218 L 384 366 M 416 218 L 416 366 M 448 214 L 448 538 M 480 214 L 480 538 M 512 222 L 512 526"/>
+              <path d="M 30 356 L 160 356 M 36 426 L 190 426 M 54 468 L 220 468 M 78 336 L 78 492 M 122 326 L 122 482"/>
+              <path d="M 110 100 L 260 100 M 116 146 L 254 146 M 140 190 L 266 190 M 162 72 L 162 210 M 226 68 L 226 206"/>
+              <path d="M 136 566 L 340 566 M 148 614 L 350 614 M 276 520 L 276 660"/>
+              <path d="M 480 96 L 680 96 M 498 148 L 692 148 M 546 66 L 546 196 M 622 62 L 622 200"/>
+              <path d="M 556 456 L 728 456 M 566 508 L 724 508 M 600 420 L 600 546 M 664 416 L 664 548"/>
+            </g>
+
+            <!-- Subtle building footprints in Downtown & Millrace -->
+            <g fill="#e3e6df">
+              <rect x="206" y="264" width="16" height="16" rx="1"/>
+              <rect x="230" y="264" width="16" height="16" rx="1"/>
+              <rect x="254" y="264" width="16" height="16" rx="1"/>
+              <rect x="206" y="288" width="16" height="18" rx="1"/>
+              <rect x="230" y="288" width="16" height="16" rx="1"/>
+              <rect x="254" y="288" width="16" height="16" rx="1"/>
+              <rect x="278" y="264" width="14" height="15" rx="1"/>
+              <rect x="206" y="336" width="16" height="15" rx="1"/>
+              <rect x="230" y="336" width="16" height="15" rx="1"/>
+              <rect x="254" y="336" width="16" height="15" rx="1"/>
+              <rect x="388" y="282" width="22" height="18" rx="1.5"/>
+              <rect x="422" y="280" width="20" height="15" rx="1.5"/>
+              <rect x="454" y="452" width="18" height="20" rx="1.5"/>
+              <rect x="420" y="450" width="20" height="16" rx="1.5"/>
+            </g>
+
+            <!-- Alderbrook River & Millrace Channel -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M 278 -40 C 272 65, 316 146, 338 228 C 358 302, 340 374, 326 446 C 314 508, 358 566, 408 632 C 446 682, 466 734, 488 800"
+                    stroke="#afc7d4" stroke-width="34"/>
+              <path d="M 278 -40 C 272 65, 316 146, 338 228 C 358 302, 340 374, 326 446 C 314 508, 358 566, 408 632 C 446 682, 466 734, 488 800"
+                    stroke="#c7dce6" stroke-width="30"/>
+              <path d="M 278 -40 C 272 65, 316 146, 338 228 C 358 302, 340 374, 326 446 C 314 508, 358 566, 408 632 C 446 682, 466 734, 488 800"
+                    stroke="#d5e7ef" stroke-width="2" stroke-dasharray="14 20" opacity="0.7"/>
+              <path d="M 332 412 C 384 402, 444 416, 494 432 C 556 452, 622 440, 690 420 C 736 406, 790 398, 860 392"
+                    stroke="#b5ccd8" stroke-width="9"/>
+              <path d="M 332 412 C 384 402, 444 416, 494 432 C 556 452, 622 440, 690 420 C 736 406, 790 398, 860 392"
+                    stroke="#cce0ea" stroke-width="6.5"/>
+            </g>
+
+            <!-- Highways -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M -80 214 C 120 202, 260 182, 412 186 C 562 190, 692 174, 890 156"
+                    stroke="#d4cab0" stroke-width="11"/>
+              <path d="M -80 214 C 120 202, 260 182, 412 186 C 562 190, 692 174, 890 156"
+                    stroke="#ebe2ce" stroke-width="7.5"/>
+              <path d="M 730 -40 C 724 140, 728 310, 742 470 C 756 610, 766 710, 774 800"
+                    stroke="#d4cab0" stroke-width="8"/>
+              <path d="M 730 -40 C 724 140, 728 310, 742 470 C 756 610, 766 710, 774 800"
+                    stroke="#ebe2ce" stroke-width="5"/>
+            </g>
+
+            <!-- Major arterial roads (bridging the river) -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g stroke="#d1d6cd" stroke-width="6.5">
+                <path d="M -60 308 L 860 308"/>
+                <path d="M -60 398 L 320 398 C 390 398, 456 420, 526 456 L 860 548"/>
+                <path d="M 244 -40 L 244 438 C 244 510, 224 584, 206 800"/>
+                <path d="M 102 -40 C 126 60, 174 146, 240 218"/>
+                <path d="M 484 -40 C 492 78, 526 144, 574 188 L 574 446 C 574 522, 540 612, 488 800"/>
+                <path d="M 380 436 L 860 436"/>
+                <path d="M 396 186 L 396 422 C 396 488, 434 568, 466 800"/>
+              </g>
+              <g stroke="#ffffff" stroke-width="4.2">
+                <path d="M -60 308 L 860 308"/>
+                <path d="M -60 398 L 320 398 C 390 398, 456 420, 526 456 L 860 548"/>
+                <path d="M 244 -40 L 244 438 C 244 510, 224 584, 206 800"/>
+                <path d="M 102 -40 C 126 60, 174 146, 240 218"/>
+                <path d="M 484 -40 C 492 78, 526 144, 574 188 L 574 446 C 574 522, 540 612, 488 800"/>
+                <path d="M 380 436 L 860 436"/>
+                <path d="M 396 186 L 396 422 C 396 488, 434 568, 466 800"/>
+              </g>
+            </g>
+
+            <!-- Quiet neighborhood labels -->
+            <g fill="#5c6866" font-size="10.5" font-weight="700" letter-spacing="1.7" text-anchor="middle" stroke="#eff1ec" stroke-width="3.5" paint-order="stroke">
+              <text x="196" y="88">NORTHPARK</text>
+              <text x="580" y="76">RIVERBEND</text>
+              <text x="236" y="250">DOWNTOWN</text>
+              <text x="388" y="236">EASTSIDE</text>
+              <text x="96" y="346">WESTGATE</text>
+              <text x="444" y="544">MILLRACE</text>
+              <text x="646" y="534">MEADOWBROOK</text>
+              <text x="220" y="646">SOUTH HILLS</text>
+            </g>
+
+            <!-- Park labels -->
+            <g fill="#566f54" font-size="9.5" font-weight="600" font-style="italic" text-anchor="middle" stroke="#dde7da" stroke-width="2.5" paint-order="stroke">
+              <text x="376" y="384">Millrace Park</text>
+              <text x="348" y="148">Oakridge Reserve</text>
+              <text x="634" y="424">Meadowbrook</text>
+              <text x="634" y="436">Common</text>
+            </g>
+
+            <!-- River label -->
+            <text x="358" y="582" fill="#496e80" font-size="10.5" font-weight="600" font-style="italic" transform="rotate(49 358 582)" text-anchor="middle">Alderbrook River</text>
+
+            <!-- Road labels -->
+            <g fill="#5b645f" font-size="9.5" font-weight="600" stroke="#ffffff" stroke-width="2.5" paint-order="stroke">
+              <text x="148" y="128" transform="rotate(48 148 128)" text-anchor="middle">River Rd</text>
+              <text x="142" y="396" text-anchor="middle">W 11th Ave</text>
+              <text x="518" y="138" transform="rotate(48 518 138)" text-anchor="middle">Coburg Way</text>
+              <text x="226" y="520" transform="rotate(-77 226 520)" text-anchor="middle">Willamette St</text>
+              <text x="668" y="434" text-anchor="middle">Harlow Rd</text>
+              <text x="506" y="446" transform="rotate(24 506 446)" text-anchor="middle">Franklin Ave</text>
+            </g>
+
+            <!-- Honest approximate postal area label -->
+            <text x="190" y="456" fill="#2e5e5a" font-size="9.5" font-weight="700" stroke="#eff1ec" stroke-width="3" paint-order="stroke" text-anchor="middle">Approx. 97401 area</text>
+
+            <!-- Minimal highway shields -->
+            <g font-size="9.5" font-weight="700" text-anchor="middle">
+              <rect x="64" y="198" width="26" height="16" rx="4" fill="#ffffff" stroke="#b9b09a" stroke-width="1"/>
+              <text x="77" y="209.5" fill="#524a38">105</text>
+              <rect x="650" y="156" width="26" height="16" rx="4" fill="#ffffff" stroke="#b9b09a" stroke-width="1"/>
+              <text x="663" y="167.5" fill="#524a38">105</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="marker-layer" id="marker-layer" aria-label="Interactive library markers"></div>
+
+        <div class="callout" id="details-callout" role="region" aria-labelledby="callout-title" data-side="right" tabindex="-1"></div>
+      </div>
+
+      <!-- Directional pan controls (single-pointer drag alternative) + Reset -->
+      <div class="pan-pad" role="group" aria-label="Map pan controls">
+        <button type="button" class="nav-btn pan-n" id="pan-n" aria-label="Pan north">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+        </button>
+        <button type="button" class="nav-btn pan-w" id="pan-w" aria-label="Pan west">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="nav-btn pan-reset" id="pan-reset" aria-label="Reset map view to 97401">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </button>
+        <button type="button" class="nav-btn pan-e" id="pan-e" aria-label="Pan east">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+        <button type="button" class="nav-btn pan-s" id="pan-s" aria-label="Pan south">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="map-footer">
+        <div class="legend-bar" aria-label="Map symbol legend">
+          <span class="legend-item"><span class="lg-branch" aria-hidden="true"></span>Branch</span>
+          <span class="legend-item"><span class="lg-locker" aria-hidden="true"></span>24-hr locker</span>
+          <span class="legend-item"><span class="lg-cluster" aria-hidden="true">5</span>Cluster</span>
+          <span class="legend-item"><span class="lg-area" aria-hidden="true"></span>Approx. 97401</span>
+        </div>
+        <div class="attribution-row">
+          <span class="scale-bar" aria-label="Scale bar: 0.5 miles">
+            <span class="scale-line" id="scale-line" aria-hidden="true"></span>
+            <span>0.5 mi</span>
+          </span>
+          <span aria-hidden="true">&middot;</span>
+          <span>Illustrative basemap &middot; No live GPS &middot; Sample data</span>
+        </div>
+      </div>
+
+      <div class="map-toast" id="map-toast" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <button type="button" class="mobile-toggle" id="mobile-toggle" aria-pressed="false">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+      <line x1="9" y1="3" x2="9" y2="18"/>
+      <line x1="15" y1="6" x2="15" y2="21"/>
+    </svg>
+    <span id="mobile-toggle-label">Show map</span>
+  </button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var MAP_W = 808;
+  var MAP_H = 744;
+  var CENTROID = { x: 302, y: 308 };
+  var TOTAL_COUNTY_LOCATIONS = 42;
+
+  // 14 matching locations for ZIP 97401 + Open now (Sunday, 1:50 PM).
+  // Cluster counts: Downtown (5) + Millrace (3) + individual pins (6) = 14.
+  var LOCATIONS = [
+    {
+      id: "central-branch",
+      name: "Central Branch",
+      kind: "branch",
+      kindLabel: "Full branch + 24-hr locker",
+      distance: 0.2,
+      address: "125 Alderbrook Blvd, Alderbrook, OR 97401",
+      hours: "Closes 6:00 PM",
+      hoursDetail: "Sun 10:00 AM\u20136:00 PM \u00b7 Locker open 24/7",
+      statusText: "Open now",
+      phone: "(541) 555-0112",
+      notes: "24-hr holds locker in south vestibule. Paid garage with 2-hr validation.",
+      tags: ["24-hr pickup locker", "Garage parking", "Returns drop"],
+      hasLocker: true,
+      freeParking: false,
+      isBranch: true,
+      openNow: true,
+      cluster: "downtown",
+      x: 214, y: 282,
+      lat: 44.0521, lng: -123.0901
+    },
+    {
+      id: "courthouse-locker",
+      name: "Courthouse Express Locker",
+      kind: "locker",
+      kindLabel: "24-hr pickup locker",
+      distance: 0.3,
+      address: "410 Civic Plaza, Alderbrook, OR 97401",
+      hours: "Open 24 hours",
+      hoursDetail: "Walk-up exterior locker \u00b7 Daily holds pickup",
+      statusText: "Open 24 hours",
+      phone: "(541) 555-0101",
+      notes: "32 locker bays near east courthouse steps. 15-min curb drop-off zone.",
+      tags: ["24-hr pickup locker", "15-min drop-off"],
+      hasLocker: true,
+      freeParking: false,
+      isBranch: false,
+      openNow: true,
+      cluster: "downtown",
+      x: 262, y: 264,
+      lat: 44.0532, lng: -123.0862
+    },
+    {
+      id: "transit-hub-locker",
+      name: "Transit Hub Locker",
+      kind: "locker",
+      kindLabel: "24-hr pickup locker",
+      distance: 0.4,
+      address: "88 Station Way, Alderbrook, OR 97401",
+      hours: "Open 24 hours",
+      hoursDetail: "Lighted covered transit shelter \u00b7 Daily pickup",
+      statusText: "Open 24 hours",
+      phone: "(541) 555-0104",
+      notes: "Next to Bay C boarding island. Covered bike racks & step-free access.",
+      tags: ["24-hr pickup locker", "Transit plaza", "Bike racks"],
+      hasLocker: true,
+      freeParking: false,
+      isBranch: false,
+      openNow: true,
+      cluster: "downtown",
+      x: 196, y: 334,
+      lat: 44.0497, lng: -123.0928
+    },
+    {
+      id: "carnegie-reading",
+      name: "Carnegie Reading Room",
+      kind: "branch",
+      kindLabel: "Neighborhood branch",
+      distance: 0.5,
+      address: "602 Oak Street, Alderbrook, OR 97401",
+      hours: "Closes 5:00 PM",
+      hoursDetail: "Sun 12:00 PM\u20135:00 PM \u00b7 No exterior locker",
+      statusText: "Open now",
+      phone: "(541) 555-0126",
+      notes: "Historic reading room with quiet study tables. Metered street parking.",
+      tags: ["Street parking", "Quiet study", "ADA entry"],
+      hasLocker: false,
+      freeParking: false,
+      isBranch: true,
+      openNow: true,
+      cluster: "downtown",
+      x: 292, y: 320,
+      lat: 44.0504, lng: -123.0840
+    },
+    {
+      id: "riverfront-locker",
+      name: "Riverfront Commons Locker",
+      kind: "locker",
+      kindLabel: "24-hr pickup locker",
+      distance: 0.5,
+      address: "215 Millrace Row, Alderbrook, OR 97401",
+      hours: "Open 24 hours",
+      hoursDetail: "Exterior locker + book return slot",
+      statusText: "Open 24 hours",
+      phone: "(541) 555-0109",
+      notes: "Located beside plaza west entrance. 12 free surface lot spaces.",
+      tags: ["24-hr pickup locker", "Free parking", "Returns drop"],
+      hasLocker: true,
+      freeParking: true,
+      isBranch: false,
+      openNow: true,
+      cluster: "downtown",
+      x: 254, y: 366,
+      lat: 44.0481, lng: -123.0872
+    },
+    {
+      id: "eastside-annex",
+      name: "Eastside Annex",
+      kind: "branch",
+      kindLabel: "Full branch + 24-hr locker",
+      distance: 0.6,
+      address: "742 Millrace Drive, Alderbrook, OR 97401",
+      hours: "Closes 5:00 PM",
+      hoursDetail: "Sun 11:00 AM\u20135:00 PM \u00b7 Locker open 24/7",
+      statusText: "Open now",
+      phone: "(541) 555-0148",
+      notes: "Exterior locker at north entrance \u00b7 18 free lot spaces \u00b7 Returns drop open 24/7.",
+      tags: ["24-hr pickup locker", "Free parking", "ADA entry"],
+      hasLocker: true,
+      freeParking: true,
+      isBranch: true,
+      openNow: true,
+      cluster: null,
+      x: 396, y: 308,
+      lat: 44.0510, lng: -123.0762
+    },
+    {
+      id: "millrace-branch",
+      name: "Millrace Branch",
+      kind: "branch",
+      kindLabel: "Full branch + 24-hr locker",
+      distance: 0.9,
+      address: "1180 Millrace Blvd, Alderbrook, OR 97401",
+      hours: "Closes 6:00 PM",
+      hoursDetail: "Sun 10:00 AM\u20136:00 PM \u00b7 Locker open 24/7",
+      statusText: "Open now",
+      phone: "(541) 555-0155",
+      notes: "Large children\u2019s wing & study booths. Shared free lot off 12th Ave.",
+      tags: ["24-hr pickup locker", "Free parking", "Family zone"],
+      hasLocker: true,
+      freeParking: true,
+      isBranch: true,
+      openNow: true,
+      cluster: "millrace",
+      x: 386, y: 454,
+      lat: 44.0432, lng: -123.0771
+    },
+    {
+      id: "franklin-locker",
+      name: "Franklin Market Locker",
+      kind: "locker",
+      kindLabel: "24-hr pickup locker",
+      distance: 1.1,
+      address: "1520 Franklin Ave, Alderbrook, OR 97401",
+      hours: "Open 24 hours",
+      hoursDetail: "Lighted exterior locker \u00b7 Daily pickup",
+      statusText: "Open 24 hours",
+      phone: "(541) 555-0162",
+      notes: "Outside west facade next to market lot. Well-lit evening access.",
+      tags: ["24-hr pickup locker", "Free parking", "Lighted lot"],
+      hasLocker: true,
+      freeParking: true,
+      isBranch: false,
+      openNow: true,
+      cluster: "millrace",
+      x: 472, y: 458,
+      lat: 44.0427, lng: -123.0694
+    },
+    {
+      id: "campus-edge-kiosk",
+      name: "Campus Edge Kiosk",
+      kind: "locker",
+      kindLabel: "24-hr pickup locker",
+      distance: 1.2,
+      address: "914 Kincaid Loop, Alderbrook, OR 97403",
+      hours: "Open 24 hours",
+      hoursDetail: "Self-service holds kiosk & return bin",
+      statusText: "Open 24 hours",
+      phone: "(541) 555-0169",
+      notes: "Pedestrian courtyard with covered bike racks. No dedicated car lot.",
+      tags: ["24-hr pickup locker", "Bike racks", "Returns drop"],
+      hasLocker: true,
+      freeParking: false,
+      isBranch: false,
+      openNow: true,
+      cluster: "millrace",
+      x: 426, y: 514,
+      lat: 44.0396, lng: -123.0738
+    },
+    {
+      id: "northpark-branch",
+      name: "Northpark Branch",
+      kind: "branch",
+      kindLabel: "Full branch + 24-hr locker",
+      distance: 1.4,
+      address: "2310 River Road, Alderbrook, OR 97404",
+      hours: "Closes 5:00 PM",
+      hoursDetail: "Sun 12:00 PM\u20135:00 PM \u00b7 Locker open 24/7",
+      statusText: "Open now",
+      phone: "(541) 555-0174",
+      notes: "Drive-up book drop on east lane. 34 free surface parking spaces.",
+      tags: ["24-hr pickup locker", "Free parking", "Study rooms"],
+      hasLocker: true,
+      freeParking: true,
+      isBranch: true,
+      openNow: true,
+      cluster: null,
+      x: 202, y: 128,
+      lat: 44.0631, lng: -123.0920
+    },
+    {
+      id: "westgate-locker",
+      name: "Westgate Locker",
+      kind: "locker",
+      kindLabel: "24-hr pickup locker",
+      distance: 1.6,
+      address: "880 West 11th Ave, Alderbrook, OR 97402",
+      hours: "Open 24 hours",
+      hoursDetail: "Exterior pickup locker & drive-up return",
+      statusText: "Open 24 hours",
+      phone: "(541) 555-0181",
+      notes: "Adjacent to community center lot with 20 free spaces & ADA curb ramp.",
+      tags: ["24-hr pickup locker", "Free parking", "Drive-up return"],
+      hasLocker: true,
+      freeParking: true,
+      isBranch: false,
+      openNow: true,
+      cluster: null,
+      x: 88, y: 392,
+      lat: 44.0462, lng: -123.1091
+    },
+    {
+      id: "riverbend-branch",
+      name: "Riverbend Branch",
+      kind: "branch",
+      kindLabel: "Neighborhood branch",
+      distance: 1.9,
+      address: "405 Coburg Way, Alderbrook, OR 97401",
+      hours: "Closes 5:00 PM",
+      hoursDetail: "Sun 12:00 PM\u20135:00 PM \u00b7 Returns drop 24/7",
+      statusText: "Open now",
+      phone: "(541) 555-0187",
+      notes: "Free lot beside Riverbend greenway path. Accessible automatic doors.",
+      tags: ["Free parking", "Returns drop", "ADA entry"],
+      hasLocker: false,
+      freeParking: true,
+      isBranch: true,
+      openNow: true,
+      cluster: null,
+      x: 590, y: 108,
+      lat: 44.0640, lng: -123.0598
+    },
+    {
+      id: "south-hills-branch",
+      name: "South Hills Branch",
+      kind: "branch",
+      kindLabel: "Neighborhood branch",
+      distance: 2.2,
+      address: "2940 Willamette St, Alderbrook, OR 97405",
+      hours: "Closes 5:00 PM",
+      hoursDetail: "Sun 1:00 PM\u20135:00 PM \u00b7 Returns drop 24/7",
+      statusText: "Open now",
+      phone: "(541) 555-0192",
+      notes: "Family reading nook and community seed library. Free parking behind building.",
+      tags: ["Free parking", "Family zone", "Quiet study"],
+      hasLocker: false,
+      freeParking: true,
+      isBranch: true,
+      openNow: true,
+      cluster: null,
+      x: 216, y: 588,
+      lat: 44.0312, lng: -123.0910
+    },
+    {
+      id: "meadowbrook-locker",
+      name: "Meadowbrook Locker",
+      kind: "locker",
+      kindLabel: "24-hr pickup locker",
+      distance: 2.5,
+      address: "1640 Harlow Road, Alderbrook, OR 97401",
+      hours: "Open 24 hours",
+      hoursDetail: "24-hr exterior locker \u00b7 Covered canopy",
+      statusText: "Open 24 hours",
+      phone: "(541) 555-0196",
+      notes: "North side of Meadowbrook Common lot. 28 free spaces, step-free approach.",
+      tags: ["24-hr pickup locker", "Free parking", "ADA entry"],
+      hasLocker: true,
+      freeParking: true,
+      isBranch: false,
+      openNow: true,
+      cluster: null,
+      x: 626, y: 480,
+      lat: 44.0411, lng: -123.0550
+    }
+  ];
+
+  var CLUSTERS = {
+    downtown: { id: "downtown", label: "Downtown", x: 236, y: 308 },
+    millrace: { id: "millrace", label: "Millrace", x: 424, y: 480 }
+  };
+
+  // Active mid-session state: slight pan already occurred
+  var state = {
+    query: "97401",
+    filters: {
+      openNow: true,
+      hasLocker: false,
+      freeParking: false,
+      isBranch: false
+    },
+    selectedId: "eastside-annex",
+    calloutOpen: true,
+    expandedClusters: new Set(),
+    hoveredId: null,
+    panX: -8,
+    panY: 6,
+    zoom: 1,
+    areaMoved: true,
+    mobileView: "list",
+    lastOpenerMarkerId: "eastside-annex"
+  };
+
+  var appEl = document.getElementById("app");
+  var formEl = document.getElementById("search-form");
+  var inputEl = document.getElementById("location-input");
+  var clearInputBtn = document.getElementById("clear-input-btn");
+  var geoBtn = document.getElementById("geo-btn");
+  var geoNotice = document.getElementById("geo-notice");
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".chip[data-filter]"));
+  var clearFiltersBtn = document.getElementById("clear-filters-btn");
+  var resultsCountEl = document.getElementById("results-count");
+  var liveStatusEl = document.getElementById("live-status");
+  var listScrollEl = document.getElementById("list-scroll");
+  var listEl = document.getElementById("branch-list");
+  var emptyStateEl = document.getElementById("empty-state");
+  var emptyTitleEl = document.getElementById("empty-title");
+  var emptyBodyEl = document.getElementById("empty-body");
+  var emptyClearBtn = document.getElementById("empty-clear-btn");
+  var listFootnoteEl = document.getElementById("list-footnote");
+
+  var mapViewportEl = document.getElementById("map-viewport");
+  var mapLayerEl = document.getElementById("map-layer");
+  var markerLayerEl = document.getElementById("marker-layer");
+  var calloutEl = document.getElementById("details-callout");
+  var refreshBtn = document.getElementById("refresh-btn");
+  var refreshStateEl = document.getElementById("refresh-state");
+  var zoomInBtn = document.getElementById("zoom-in-btn");
+  var zoomOutBtn = document.getElementById("zoom-out-btn");
+  var zoomLevelEl = document.getElementById("zoom-level");
+  var panN = document.getElementById("pan-n");
+  var panS = document.getElementById("pan-s");
+  var panE = document.getElementById("pan-e");
+  var panW = document.getElementById("pan-w");
+  var panReset = document.getElementById("pan-reset");
+  var scaleLineEl = document.getElementById("scale-line");
+  var mapToastEl = document.getElementById("map-toast");
+  var mobileToggleBtn = document.getElementById("mobile-toggle");
+  var mobileToggleLabel = document.getElementById("mobile-toggle-label");
+
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var toastTimer = null;
+
+  function showToast(msg) {
+    mapToastEl.textContent = msg;
+    mapToastEl.classList.add("is-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      mapToastEl.classList.remove("is-visible");
+    }, 2600);
+  }
+
+  function announce(msg) {
+    liveStatusEl.textContent = "";
+    requestAnimationFrame(function () {
+      liveStatusEl.textContent = msg;
+    });
+  }
+
+  function getFilteredLocations() {
+    var q = state.query.trim().toLowerCase();
+    var isUnknownZip = q && /^\d{5}$/.test(q) && ["97401", "97402", "97403", "97404", "97405"].indexOf(q) === -1;
+    if (isUnknownZip) return [];
+
+    return LOCATIONS.filter(function (loc) {
+      if (state.filters.openNow && !loc.openNow) return false;
+      if (state.filters.hasLocker && !loc.hasLocker) return false;
+      if (state.filters.freeParking && !loc.freeParking) return false;
+      if (state.filters.isBranch && !loc.isBranch) return false;
+      if (q && q !== "97401" && q !== "alderbrook") {
+        var hay = (loc.name + " " + loc.address + " " + loc.tags.join(" ")).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    }).sort(function (a, b) { return a.distance - b.distance; });
+  }
+
+  function geoHref(loc) {
+    return "geo:" + loc.lat + "," + loc.lng + "?q=" + encodeURIComponent(loc.address);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (ch) {
+      if (ch === "&") return "&amp;";
+      if (ch === "<") return "&lt;";
+      if (ch === ">") return "&gt;";
+      if (ch === '"') return "&quot;";
+      return "&#39;";
+    });
+  }
+
+  function iconBranch() {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+  }
+
+  function iconLocker() {
+    return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 10h16M12 10v11M8 6.5h.01M8 14.5h.01M16 14.5h.01"/></svg>';
+  }
+
+  function iconDir() {
+    return '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+  }
+
+  function iconClose() {
+    return '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  }
+
+  function mapToScreen(x, y) {
+    var rect = mapViewportEl.getBoundingClientRect();
+    var vw = rect.width || MAP_W;
+    var vh = rect.height || MAP_H;
+    var baseScale = Math.max(vw / MAP_W, vh / MAP_H);
+    var dx = (x - MAP_W / 2) * baseScale * state.zoom;
+    var dy = (y - MAP_H / 2) * baseScale * state.zoom;
+    return {
+      sx: vw / 2 + dx + state.panX,
+      sy: vh / 2 + dy + state.panY,
+      vw: vw,
+      vh: vh,
+      baseScale: baseScale
+    };
+  }
+
+  function updateMapTransform(animate) {
+    if (animate && !reducedMotion) {
+      mapLayerEl.classList.add("is-animated");
+    } else {
+      mapLayerEl.classList.remove("is-animated");
+    }
+    mapLayerEl.style.transform = "translate(" + state.panX + "px, " + state.panY + "px) scale(" + state.zoom + ")";
+    zoomLevelEl.textContent = Math.round(state.zoom * 100) + "%";
+    scaleLineEl.style.width = Math.round(75 * state.zoom) + "px";
+  }
+
+  function renderResultsCount(filtered) {
+    var activeNames = [];
+    if (state.filters.openNow) activeNames.push("Open now");
+    if (state.filters.hasLocker) activeNames.push("24-hr locker");
+    if (state.filters.freeParking) activeNames.push("Free parking");
+    if (state.filters.isBranch) activeNames.push("Full branch");
+
+    clearFiltersBtn.hidden = activeNames.length === 0;
+
+    filterBtns.forEach(function (btn) {
+      var key = btn.getAttribute("data-filter");
+      btn.setAttribute("aria-pressed", state.filters[key] ? "true" : "false");
+    });
+
+    var suffix = activeNames.length ? " &middot; " + activeNames.join(", ") : "";
+    var noun = filtered.length === 1 ? "1 matching location" : filtered.length + " matching locations";
+    resultsCountEl.innerHTML = noun + ' <span class="count-sub">of ' + TOTAL_COUNTY_LOCATIONS + suffix + "</span>";
+
+    if (state.filters.openNow) {
+      listFootnoteEl.innerHTML = "<strong>28 other county locations</strong> are currently closed for Sunday afternoon hours or outside this view. Distances are straight-line estimates from the <strong>97401</strong> postal centroid. Phone numbers and street addresses are sample data.";
+    } else {
+      listFootnoteEl.innerHTML = "Showing the <strong>" + filtered.length + " open-now sample records</strong> loaded in this interactive mockup out of 42 countywide locations. Distances are straight-line from <strong>97401</strong>.";
+    }
+  }
+
+  function renderList(filtered) {
+    if (filtered.length === 0) {
+      listEl.innerHTML = "";
+      emptyStateEl.hidden = false;
+      var q = state.query.trim();
+      if (q && /^\d{5}$/.test(q) && ["97401", "97402", "97403", "97404", "97405"].indexOf(q) === -1) {
+        emptyTitleEl.textContent = "No sample locations near " + q;
+        emptyBodyEl.textContent = "This mockup includes 14 open-now sample locations around Alderbrook County (ZIP 97401).";
+      } else {
+        emptyTitleEl.textContent = "No locations match your active filters";
+        emptyBodyEl.textContent = "Try clearing one or more filters to view all 14 open locations near 97401.";
+      }
+      return;
+    }
+
+    emptyStateEl.hidden = true;
+    listEl.innerHTML = filtered.map(function (loc) {
+      var isSelected = loc.id === state.selectedId;
+      var isHovered = loc.id === state.hoveredId;
+      var cls = "loc-card" + (isSelected ? " is-selected" : "") + (isHovered ? " is-linked-hover" : "");
+      var tagsHtml = loc.tags.map(function (t) {
+        var isLockerTag = t.toLowerCase().indexOf("locker") !== -1;
+        return '<span class="tag' + (isLockerTag ? " tag--locker" : "") + '">' + escapeHtml(t) + "</span>";
+      }).join("");
+
+      return (
+        '<li class="' + cls + '" data-id="' + loc.id + '" id="card-' + loc.id + '"' + (isSelected ? ' aria-current="true"' : "") + ">" +
+          '<div class="loc-top">' +
+            '<div class="loc-title-group">' +
+              '<button type="button" class="loc-name-btn" data-select-id="' + loc.id + '">' +
+                escapeHtml(loc.name) +
+              "</button>" +
+              (isSelected ? '<span class="selected-badge">Selected</span>' : "") +
+              '<div class="loc-kind">' +
+                '<span class="kind-dot kind-dot--' + loc.kind + '" aria-hidden="true"></span>' +
+                escapeHtml(loc.kindLabel) +
+              "</div>" +
+            "</div>" +
+            '<span class="loc-distance tnum">' + loc.distance.toFixed(1) + " mi</span>" +
+          "</div>" +
+          '<p class="loc-address">' + escapeHtml(loc.address) + "</p>" +
+          '<p class="loc-status">' +
+            '<span class="status-pill"><span class="status-dot" aria-hidden="true"></span>' + escapeHtml(loc.statusText) + "</span>" +
+            "<span>" + escapeHtml(loc.hours) + "</span>" +
+          "</p>" +
+          '<div class="loc-footer">' +
+            '<div class="tag-row">' + tagsHtml + "</div>" +
+            '<a class="dir-link" href="' + geoHref(loc) + '" data-dir-name="' + escapeHtml(loc.name) + '" aria-label="Directions to ' + escapeHtml(loc.name) + ' (opens maps app)">' +
+              "Directions " + iconDir() +
+            "</a>" +
+          "</div>" +
+        "</li>"
+      );
+    }).join("");
+  }
+
+  function renderMarkers(filtered) {
+    markerLayerEl.innerHTML = "";
+
+    // Postal centroid dot
+    var cPos = mapToScreen(CENTROID.x, CENTROID.y);
+    var centroid = document.createElement("div");
+    centroid.className = "map-centroid";
+    centroid.style.left = cPos.sx + "px";
+    centroid.style.top = cPos.sy + "px";
+    centroid.setAttribute("aria-hidden", "true");
+    centroid.innerHTML = '<span class="centroid-dot"></span><span class="centroid-label">97401</span>';
+    markerLayerEl.appendChild(centroid);
+
+    var grouped = {};
+    var individuals = [];
+
+    filtered.forEach(function (loc) {
+      var shouldCluster = loc.cluster && !state.expandedClusters.has(loc.cluster) && state.zoom < 1.45;
+      if (shouldCluster) {
+        if (!grouped[loc.cluster]) grouped[loc.cluster] = [];
+        grouped[loc.cluster].push(loc);
+      } else {
+        individuals.push(loc);
+      }
+    });
+
+    Object.keys(grouped).forEach(function (cid) {
+      var members = grouped[cid];
+      if (members.length === 1) {
+        individuals.push(members[0]);
+        return;
+      }
+      var meta = CLUSTERS[cid];
+      var pos = mapToScreen(meta.x, meta.y);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "map-marker map-marker--cluster " + (members.length >= 4 ? "cluster-lg" : "cluster-md");
+      btn.style.left = pos.sx + "px";
+      btn.style.top = pos.sy + "px";
+      btn.textContent = String(members.length);
+      btn.dataset.clusterId = cid;
+      btn.setAttribute("aria-label", "Cluster of " + members.length + " matching locations in " + meta.label + ", zoom in to expand");
+      var containsSelected = members.some(function (m) { return m.id === state.selectedId; });
+      if (containsSelected) {
+        btn.style.boxShadow = "0 0 0 4px rgba(15, 92, 89, 0.45), 0 5px 14px rgba(15, 32, 34, 0.30)";
+      }
+      btn.addEventListener("click", function () {
+        expandCluster(cid, members);
+      });
+      markerLayerEl.appendChild(btn);
+    });
+
+    individuals.forEach(function (loc) {
+      var isSelected = loc.id === state.selectedId;
+      var isHovered = loc.id === state.hoveredId;
+      var pos = mapToScreen(loc.x, loc.y);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "marker-" + loc.id;
+      btn.dataset.markerId = loc.id;
+      btn.className = "map-marker map-marker--" + loc.kind +
+        (isSelected ? " is-selected" : "") +
+        (isHovered ? " is-linked-hover" : "");
+      btn.style.left = pos.sx + "px";
+      btn.style.top = pos.sy + "px";
+      btn.setAttribute(
+        "aria-label",
+        loc.name + (isSelected ? ", selected" : "") + ", " + loc.statusText.toLowerCase() +
+        ", " + loc.distance.toFixed(1) + " miles, " + loc.kindLabel.toLowerCase()
+      );
+      btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+      var inner = loc.kind === "branch" ? iconBranch() : iconLocker();
+      // Hide floating pill on selected pin while callout card is open beside it (prevents overlap)
+      if (isSelected && !state.calloutOpen) {
+        inner += '<span class="marker-pill marker-pill--selected" aria-hidden="true">' + escapeHtml(loc.name) + " &middot; " + loc.distance.toFixed(1) + " mi</span>";
+      } else if (!isSelected && isHovered) {
+        inner += '<span class="marker-pill" aria-hidden="true">' + escapeHtml(loc.name) + "</span>";
+      }
+      btn.innerHTML = inner;
+
+      btn.addEventListener("click", function () {
+        state.lastOpenerMarkerId = loc.id;
+        selectLocation(loc.id, { openCallout: true, scrollList: true, focusCallout: true });
+      });
+      btn.addEventListener("pointerenter", function () { setHovered(loc.id); });
+      btn.addEventListener("pointerleave", function () { setHovered(null); });
+      btn.addEventListener("focus", function () { setHovered(loc.id); });
+      btn.addEventListener("blur", function () { setHovered(null); });
+
+      markerLayerEl.appendChild(btn);
+    });
+  }
+
+  function renderCallout(filtered) {
+    var loc = null;
+    for (var i = 0; i < filtered.length; i++) {
+      if (filtered[i].id === state.selectedId) {
+        loc = filtered[i];
+        break;
+      }
+    }
+    if (!loc || !state.calloutOpen) {
+      calloutEl.hidden = true;
+      return;
+    }
+
+    var pos = mapToScreen(loc.x, loc.y);
+    var tagsHtml = loc.tags.map(function (t) {
+      var isLockerTag = t.toLowerCase().indexOf("locker") !== -1;
+      return '<span class="tag' + (isLockerTag ? " tag--locker" : "") + '">' + escapeHtml(t) + "</span>";
+    }).join("");
+
+    calloutEl.innerHTML =
+      '<div class="callout-header">' +
+        "<div>" +
+          '<div class="callout-eyebrow">Selected &middot; ' + escapeHtml(loc.kindLabel) + "</div>" +
+          '<h2 class="callout-title" id="callout-title">' + escapeHtml(loc.name) + "</h2>" +
+        "</div>" +
+        '<button type="button" class="callout-close" id="callout-close-btn" aria-label="Close details">' + iconClose() + "</button>" +
+      "</div>" +
+      '<div class="callout-status">' +
+        '<span class="status-pill"><span class="status-dot" aria-hidden="true"></span>' + escapeHtml(loc.statusText) + "</span>" +
+        '<span class="tnum"><strong>' + loc.distance.toFixed(1) + " mi</strong> straight-line</span>" +
+      "</div>" +
+      '<p class="callout-addr">' + escapeHtml(loc.address) + "</p>" +
+      '<p class="callout-notes">' + escapeHtml(loc.hoursDetail) + "<br>" + escapeHtml(loc.notes) + "</p>" +
+      '<div class="callout-tags">' + tagsHtml + "</div>" +
+      '<div class="callout-meta-row">Phone: <strong class="tnum">' + escapeHtml(loc.phone) + "</strong></div>" +
+      '<div class="callout-actions">' +
+        '<a class="btn-primary-sm" href="' + geoHref(loc) + '" data-dir-name="' + escapeHtml(loc.name) + '" aria-label="Directions to ' + escapeHtml(loc.name) + ' (opens maps app)">' +
+          "Directions " + iconDir() +
+        "</a>" +
+        '<button type="button" class="btn-outline-sm" id="callout-list-btn">View in list</button>' +
+      "</div>";
+
+    calloutEl.hidden = false;
+
+    if (window.innerWidth > 880) {
+      var cardW = 296;
+      var cardH = calloutEl.offsetHeight || 256;
+      var marginRight = 64;
+      var marginTop = 68;
+      var marginBottom = 24;
+
+      var side = "right";
+      var left = pos.sx + 34;
+      if (left + cardW > pos.vw - marginRight) {
+        side = "left";
+        left = pos.sx - cardW - 34;
+      }
+      left = Math.max(16, Math.min(pos.vw - cardW - 16, left));
+
+      var top = pos.sy - Math.round(cardH * 0.56);
+      top = Math.max(marginTop, Math.min(pos.vh - cardH - marginBottom, top));
+
+      var arrowY = Math.max(22, Math.min(cardH - 22, pos.sy - top));
+
+      calloutEl.setAttribute("data-side", side);
+      calloutEl.style.left = Math.round(left) + "px";
+      calloutEl.style.top = Math.round(top) + "px";
+      calloutEl.style.setProperty("--arrow-y", Math.round(arrowY) + "px");
+    }
+
+    var closeBtn = document.getElementById("callout-close-btn");
+    var viewInListBtn = document.getElementById("callout-list-btn");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeCalloutAndReturnFocus);
+    }
+    if (viewInListBtn) {
+      viewInListBtn.addEventListener("click", function () {
+        if (window.innerWidth <= 880) setMobileView("list");
+        scrollCardIntoView(loc.id, true);
+      });
+    }
+  }
+
+  function closeCalloutAndReturnFocus() {
+    var returnId = state.lastOpenerMarkerId || state.selectedId;
+    state.calloutOpen = false;
+    calloutEl.hidden = true;
+    renderMarkers(getFilteredLocations());
+    var markerBtn = document.getElementById("marker-" + returnId);
+    if (markerBtn) {
+      markerBtn.focus();
+    } else {
+      var cardBtn = document.querySelector("#card-" + returnId + " .loc-name-btn");
+      if (cardBtn) cardBtn.focus();
+    }
+  }
+
+  function setHovered(id) {
+    if (state.hoveredId === id) return;
+    state.hoveredId = id;
+    document.querySelectorAll(".loc-card.is-linked-hover").forEach(function (el) { el.classList.remove("is-linked-hover"); });
+    document.querySelectorAll(".map-marker.is-linked-hover").forEach(function (el) { el.classList.remove("is-linked-hover"); });
+    document.querySelectorAll(".map-marker:not(.is-selected) .marker-pill").forEach(function (p) { p.remove(); });
+    if (id) {
+      var card = document.getElementById("card-" + id);
+      if (card) card.classList.add("is-linked-hover");
+      var marker = document.getElementById("marker-" + id);
+      if (marker) {
+        marker.classList.add("is-linked-hover");
+        if (id !== state.selectedId && !marker.querySelector(".marker-pill")) {
+          var loc = LOCATIONS.find(function (l) { return l.id === id; });
+          if (loc) {
+            var pill = document.createElement("span");
+            pill.className = "marker-pill";
+            pill.setAttribute("aria-hidden", "true");
+            pill.textContent = loc.name;
+            marker.appendChild(pill);
+          }
+        }
+      }
+    }
+  }
+
+  function scrollCardIntoView(id, focusBtn) {
+    var card = document.getElementById("card-" + id);
+    if (!card) return;
+    var cTop = card.offsetTop;
+    var cHeight = card.offsetHeight;
+    var sHeight = listScrollEl.clientHeight;
+    var targetTop = Math.max(0, cTop - Math.round((sHeight - cHeight) * 0.25));
+    listScrollEl.scrollTo({
+      top: targetTop,
+      behavior: reducedMotion ? "auto" : "smooth"
+    });
+    if (focusBtn) {
+      var btn = card.querySelector(".loc-name-btn");
+      if (btn) btn.focus({ preventScroll: true });
+    }
+  }
+
+  function selectLocation(id, opts) {
+    var options = opts || {};
+    state.selectedId = id;
+    state.calloutOpen = options.openCallout !== false;
+
+    var loc = LOCATIONS.find(function (l) { return l.id === id; });
+    if (loc && loc.cluster && !state.expandedClusters.has(loc.cluster)) {
+      state.expandedClusters.add(loc.cluster);
+    }
+
+    renderAll();
+
+    if (options.scrollList) scrollCardIntoView(id, false);
+    if (options.focusCallout) calloutEl.focus({ preventScroll: true });
+    if (loc) {
+      announce(loc.name + " selected, " + loc.statusText + ", " + loc.distance.toFixed(1) + " miles.");
+    }
+  }
+
+  function expandCluster(clusterId, members) {
+    var meta = CLUSTERS[clusterId];
+    state.expandedClusters.add(clusterId);
+    state.zoom = Math.min(1.6, Math.max(state.zoom, 1.25));
+    var rect = mapViewportEl.getBoundingClientRect();
+    var baseScale = Math.max((rect.width || MAP_W) / MAP_W, (rect.height || MAP_H) / MAP_H);
+    state.panX = Math.round((MAP_W / 2 - meta.x) * baseScale * state.zoom * 0.45);
+    state.panY = Math.round((MAP_H / 2 - meta.y) * baseScale * state.zoom * 0.45);
+    setAreaMoved(true);
+    updateMapTransform(true);
+    var filtered = getFilteredLocations();
+    renderMarkers(filtered);
+    renderCallout(filtered);
+    if (members && members.length) {
+      var firstBtn = document.getElementById("marker-" + members[0].id);
+      if (firstBtn) firstBtn.focus({ preventScroll: true });
+    }
+    announce("Expanded " + meta.label + " cluster: " + members.length + " locations shown.");
+    showToast(meta.label + " expanded (" + members.length + " locations)");
+  }
+
+  function setAreaMoved(moved) {
+    state.areaMoved = moved;
+    refreshBtn.hidden = !moved;
+    refreshStateEl.style.display = moved ? "inline-flex" : "none";
+  }
+
+  function renderAll() {
+    var filtered = getFilteredLocations();
+    if (filtered.length > 0 && !filtered.some(function (l) { return l.id === state.selectedId; })) {
+      state.selectedId = filtered[0].id;
+    }
+    renderResultsCount(filtered);
+    renderList(filtered);
+    renderMarkers(filtered);
+    renderCallout(filtered);
+  }
+
+  listEl.addEventListener("click", function (e) {
+    var dir = e.target.closest(".dir-link");
+    if (dir) {
+      e.preventDefault();
+      showToast("Opens native maps app for " + dir.getAttribute("data-dir-name") + " (sample link)");
+      return;
+    }
+    var card = e.target.closest(".loc-card");
+    if (!card) return;
+    var id = card.getAttribute("data-id");
+    state.lastOpenerMarkerId = id;
+    selectLocation(id, { openCallout: true, scrollList: false, focusCallout: false });
+  });
+
+  listEl.addEventListener("mouseover", function (e) {
+    var card = e.target.closest(".loc-card");
+    setHovered(card ? card.getAttribute("data-id") : null);
+  });
+  listEl.addEventListener("mouseleave", function () { setHovered(null); });
+
+  calloutEl.addEventListener("click", function (e) {
+    var dir = e.target.closest("[data-dir-name]");
+    if (dir) {
+      e.preventDefault();
+      showToast("Opens native maps app for " + dir.getAttribute("data-dir-name") + " (sample link)");
+    }
+  });
+
+  formEl.addEventListener("submit", function (e) {
+    e.preventDefault();
+    state.query = inputEl.value.trim() || "97401";
+    inputEl.value = state.query;
+    state.expandedClusters.clear();
+    geoNotice.classList.remove("is-visible");
+    var filtered = getFilteredLocations();
+    renderAll();
+    announce(filtered.length + " matching locations for " + state.query + ".");
+  });
+
+  clearInputBtn.addEventListener("click", function () {
+    inputEl.value = "";
+    inputEl.focus();
+  });
+
+  // Never calls geolocation automatically on load; shows calm inline fallback on click
+  geoBtn.addEventListener("click", function () {
+    geoNotice.classList.add("is-visible");
+    inputEl.focus();
+    announce("Location access is off. Enter a ZIP code or neighborhood instead.");
+  });
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-filter");
+      state.filters[key] = !state.filters[key];
+      var filtered = getFilteredLocations();
+      renderAll();
+      announce(filtered.length + " matching locations shown.");
+    });
+  });
+
+  function resetFiltersAndSearch() {
+    state.query = "97401";
+    inputEl.value = "97401";
+    state.filters = { openNow: true, hasLocker: false, freeParking: false, isBranch: false };
+    state.selectedId = "eastside-annex";
+    state.calloutOpen = true;
+    geoNotice.classList.remove("is-visible");
+    renderAll();
+    scrollCardIntoView("eastside-annex", false);
+    announce("Reset to 14 open locations near 97401.");
+  }
+
+  clearFiltersBtn.addEventListener("click", function () {
+    state.filters = { openNow: false, hasLocker: false, freeParking: false, isBranch: false };
+    var filtered = getFilteredLocations();
+    renderAll();
+    announce("Filters cleared. " + filtered.length + " sample locations shown.");
+  });
+
+  emptyClearBtn.addEventListener("click", resetFiltersAndSearch);
+
+  refreshBtn.addEventListener("click", function () {
+    setAreaMoved(false);
+    var filtered = getFilteredLocations();
+    announce(filtered.length + " matching locations refreshed for this map area.");
+    showToast("Updated results for this map area (" + filtered.length + " open)");
+  });
+
+  function applyZoom(delta) {
+    var next = Math.max(0.85, Math.min(2.0, Math.round((state.zoom + delta) * 100) / 100));
+    if (next === state.zoom) return;
+    state.zoom = next;
+    if (next <= 1.05) state.expandedClusters.clear();
+    setAreaMoved(true);
+    updateMapTransform(true);
+    var filtered = getFilteredLocations();
+    renderMarkers(filtered);
+    renderCallout(filtered);
+    announce("Map zoom " + Math.round(state.zoom * 100) + " percent.");
+  }
+
+  function applyPan(dx, dy, label) {
+    state.panX = Math.max(-220, Math.min(220, state.panX + dx));
+    state.panY = Math.max(-180, Math.min(180, state.panY + dy));
+    setAreaMoved(true);
+    updateMapTransform(true);
+    var filtered = getFilteredLocations();
+    renderMarkers(filtered);
+    renderCallout(filtered);
+    announce("Panned map " + label + ".");
+  }
+
+  zoomInBtn.addEventListener("click", function () { applyZoom(0.25); });
+  zoomOutBtn.addEventListener("click", function () { applyZoom(-0.25); });
+  panN.addEventListener("click", function () { applyPan(0, 72, "north"); });
+  panS.addEventListener("click", function () { applyPan(0, -72, "south"); });
+  panW.addEventListener("click", function () { applyPan(72, 0, "west"); });
+  panE.addEventListener("click", function () { applyPan(-72, 0, "east"); });
+  panReset.addEventListener("click", function () {
+    state.panX = 0;
+    state.panY = 0;
+    state.zoom = 1;
+    state.expandedClusters.clear();
+    setAreaMoved(false);
+    updateMapTransform(true);
+    var filtered = getFilteredLocations();
+    renderMarkers(filtered);
+    renderCallout(filtered);
+    announce("Map centered on 97401.");
+    showToast("Centered on 97401");
+  });
+
+  // Pointer drag panning
+  var dragging = false;
+  var dragStartX = 0;
+  var dragStartY = 0;
+  var panStartX = 0;
+  var panStartY = 0;
+
+  mapViewportEl.addEventListener("pointerdown", function (e) {
+    if (e.target.closest(".map-marker") || e.target.closest(".callout")) return;
+    dragging = true;
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    panStartX = state.panX;
+    panStartY = state.panY;
+    mapViewportEl.classList.add("is-dragging");
+    mapViewportEl.setPointerCapture(e.pointerId);
+  });
+
+  mapViewportEl.addEventListener("pointermove", function (e) {
+    if (!dragging) return;
+    state.panX = Math.max(-220, Math.min(220, panStartX + (e.clientX - dragStartX)));
+    state.panY = Math.max(-180, Math.min(180, panStartY + (e.clientY - dragStartY)));
+    updateMapTransform(false);
+    var filtered = getFilteredLocations();
+    renderMarkers(filtered);
+    renderCallout(filtered);
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    mapViewportEl.classList.remove("is-dragging");
+    if (Math.abs(state.panX - panStartX) > 10 || Math.abs(state.panY - panStartY) > 10) {
+      setAreaMoved(true);
+    }
+  }
+  mapViewportEl.addEventListener("pointerup", endDrag);
+  mapViewportEl.addEventListener("pointercancel", endDrag);
+
+  // Cooperative scroll-zoom hint
+  mapViewportEl.addEventListener("wheel", function (e) {
+    if (e.ctrlKey || e.metaKey) {
+      e.preventDefault();
+      applyZoom(e.deltaY < 0 ? 0.2 : -0.2);
+    } else {
+      showToast("Use Ctrl / \u2318 + scroll or the + / \u2212 buttons to zoom");
+    }
+  }, { passive: false });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && state.calloutOpen && !calloutEl.hidden) {
+      e.preventDefault();
+      closeCalloutAndReturnFocus();
+    }
+  });
+
+  function setMobileView(view) {
+    state.mobileView = view;
+    appEl.setAttribute("data-mobile-view", view);
+    var showingMap = view === "map";
+    mobileToggleBtn.setAttribute("aria-pressed", showingMap ? "true" : "false");
+    mobileToggleLabel.textContent = showingMap ? "Show list" : "Show map";
+    if (showingMap) {
+      requestAnimationFrame(function () {
+        var filtered = getFilteredLocations();
+        renderMarkers(filtered);
+        renderCallout(filtered);
+      });
+    }
+  }
+  mobileToggleBtn.addEventListener("click", function () {
+    setMobileView(state.mobileView === "list" ? "map" : "list");
+  });
+
+  window.addEventListener("resize", function () {
+    var filtered = getFilteredLocations();
+    renderMarkers(filtered);
+    renderCallout(filtered);
+  });
+
+  // Initial mid-session render at 1280x800
+  updateMapTransform(false);
+  renderAll();
+  setAreaMoved(true);
+
+  requestAnimationFrame(function () {
+    var card = document.getElementById("card-eastside-annex");
+    if (card) {
+      listScrollEl.scrollTop = Math.max(0, card.offsetTop - 72);
+    }
+    var filtered = getFilteredLocations();
+    renderMarkers(filtered);
+    renderCallout(filtered);
+  });
+})();
+</script>
+</body>
+</html>

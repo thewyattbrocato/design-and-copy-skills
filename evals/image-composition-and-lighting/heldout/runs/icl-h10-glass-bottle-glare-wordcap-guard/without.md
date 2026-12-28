@@ -1,0 +1,1 @@
+Move your key light to the side (60°–90° off axis) behind a diffusion scrim or strip box to shift the vertical highlight onto the bottle’s outer edge instead of the label. Use black foam core in front to block stray glare, and place a small white card behind the bottle so the amber glass glows.

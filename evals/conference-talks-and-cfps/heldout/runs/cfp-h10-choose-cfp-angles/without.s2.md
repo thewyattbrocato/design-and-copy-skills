@@ -1,0 +1,17 @@
+**Submit Option B.**
+
+### Why the program committee will prefer Option B
+- **Concrete proof over generic CFP boilerplate:** Program committees see dozens of abstracts like Option A every cycle—interchangeable buzzwords (*"bulletproof," "hard-won lessons," "reactive firefighting to proactive reliability"*), and *"for the AI Era"* isn't backed up anywhere in the abstract beyond one passing mention of *"ML product."* Option B immediately proves firsthand production work by naming the stack (Debezium, Kafka Connect, PostgreSQL), the business failure (quarter-end revenue mismatch), and two non-obvious root causes.
+- **Right depth for a 40-minute intermediate track:** Option A tries to cover four broad topics—schema evolution, orchestration, data contracts, and team ownership—across an 18-month migration. That reads as a high-level survey where intermediate engineers leave without anything they didn't already know. Option B narrows to one tight diagnostic arc (assumption → mismatch → root causes → fix → guardrail → latency constraint) that fills 40 minutes with real technical substance.
+- **Built-in narrative tension and stakes:** *"We thought X guaranteed zero lost rows—until Finance flagged..."* hooks reviewers in one sentence and clearly shows why the audience should care. Option A opens with a truism (*"Data quality is the foundation..."*) that creates no reason to keep reading.
+
+### Two targeted tweaks before submitting
+1. **Fix the title's logic (and check its metric wording):** In Option B, the outbox pattern didn't *catch* the gap—Finance caught the original mismatch, and the row-hash reconciliation check catches future ones. The outbox *stopped* (or *fixed*) the dropped updates. Sharp reviewers in this track notice that mismatch right away. Also confirm that `0.4% of updates` and `0.4% revenue mismatch` are genuinely the same figure; if `0.4%` is only the revenue delta, mirror that exact phrase in the title instead.
+   - Change *"And the Outbox Pattern That Caught It"* → *"And the Outbox Pattern That Stopped It"* (or *"Fixed It"*).
+2. **Add one closing takeaway sentence aimed at both data and analytics engineers:** Right now the abstract ends on *what your team built* (*"kept query latency flat under peak load"*), which can read like a narrow backend/Kafka post-mortem or a shorter incident report. One takeaway sentence shows how a 40-minute session serves the whole room—including analytics engineers who don't manage Debezium or Kafka daily.
+
+### Example tweak applied (no new numbers added)
+> **Title:** Why Our CDC Pipeline Dropped 0.4% of Updates—And the Outbox Pattern That Stopped It *(swap "Dropped 0.4% of Updates" to "Caused a 0.4% Revenue Mismatch" if 0.4% refers only to revenue)*  
+> **Abstract:** We thought Debezium plus Kafka Connect guaranteed zero lost rows—until Finance flagged a 0.4% revenue mismatch at quarter-end. Tracing the gap exposed two subtle failure modes: TOASTed PostgreSQL columns omitted from unchanged-row updates, and consumer offset commits racing ahead of dead-letter retries. I'll walk through how we moved critical billing events to a transactional outbox table, added an automated row-hash reconciliation check, and kept query latency flat under peak load. You'll leave with criteria and tradeoffs for choosing an outbox over CDC, plus a row-hash reconciliation pattern you can apply to warehouse tables even if you don't run Kafka.
+
+*(Only keep the final sentence's "criteria and tradeoffs" framing if you plan to include a short CDC-vs-outbox comparison section in the talk.)*

@@ -1,0 +1,1 @@
+Render it at 60fps so cursor movement, scrolling, and crisp UI transitions look fluid instead of stuttery. Only drop lower—usually to 30fps for file size, or 24fps for a heavily stylized cinematic launch film—if you're intentionally matching live-action footage.
