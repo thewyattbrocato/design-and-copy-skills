@@ -266,12 +266,23 @@ class ShareImagesTest(unittest.TestCase):
 
         self.t.write("evals/beta/heldout/results.json", auto_results(4, 3, 0))
         self.t.write("evals/gamma/heldout/results.json", auto_results(5, 0, 1, same_model_judge=True))
-        self.assertEqual(mod.totals(self.t.root)["unverified_judges"], ["agy:auto", "agy:auto"])
-        svg_two = self.outputs()[0]["docs/launch/test-gate.svg"]
-        self.assertIn("Judged blind in both orders; 2 skills used agy:auto (model not recorded).", svg_two)
-        self.assertIn("Below: judged blind in both orders; 2 skills used agy:auto (model not recorded).", svg_two)
-        self.assertNotIn("A different model judged each pair", svg_two)
-        self.assertNotIn("a different model judged each pair", svg_two)
+        self.assertEqual(mod.totals(self.t.root)["unverified_judges"], ["agy:auto", "agy:auto", "agy:auto"])
+        svg_three = self.outputs()[0]["docs/launch/test-gate.svg"]
+        self.assertIn("Judged blind in both orders; 3 skills used agy:auto (model not recorded).", svg_three)
+        self.assertIn("Below: judged blind in both orders; 3 skills used agy:auto (model not recorded).", svg_three)
+        self.assertNotIn("A different model judged each pair", svg_three)
+        self.assertNotIn("a different model judged each pair", svg_three)
+
+    def test_test_gate_flags_same_model_judge_without_auto(self):
+        data = json.loads(results(6, 1, 3, 4.5, 4.0))
+        data["summary"].update(judge="claude:sonnet", same_model_judge=True)
+        self.t.write("evals/alpha/heldout/results.json", json.dumps(data))
+        self.assertEqual(mod.totals(self.t.root)["same_model_judges"], 1)
+        svg = self.outputs()[0]["docs/launch/test-gate.svg"]
+        self.assertIn("Judged blind in both orders; 1 skill used the same model.", svg)
+        self.assertIn("Below: judged blind in both orders; 1 skill used the same model.", svg)
+        self.assertNotIn("A different model judged each pair", svg)
+        self.assertNotIn("a different model judged each pair", svg)
 
     def test_mark_strips_keep_distinct_gaps_at_77_skills(self):
         import xml.etree.ElementTree as ET

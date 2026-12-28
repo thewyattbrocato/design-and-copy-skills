@@ -90,7 +90,7 @@ def live_skills(root):
 
 def totals(root):
     """Loaded-only wins, losses, ties over the listed skills, the skills counted, and which passes are marginal."""
-    wins = losses = ties = 0
+    wins = losses = ties = same_model = 0
     counted, marginal, unverified_judges = [], set(), []
     for name, results in results_table.heldout_results(root):
         outcome = results_table.loaded_outcome(results)
@@ -103,10 +103,12 @@ def totals(root):
             marginal.add(name)
         summary = results.get("summary", {})
         judge = summary.get("judge")
-        if evalkit.is_auto_judge(judge) and not summary.get("same_model_judge"):
+        if evalkit.is_auto_judge(judge):
             unverified_judges.append(str(judge))
+        if summary.get("same_model_judge"):
+            same_model += 1
     return {"wins": wins, "losses": losses, "ties": ties, "tasks": wins + losses + ties, "skills": counted,
-            "marginal": marginal, "unverified_judges": unverified_judges}
+            "marginal": marginal, "unverified_judges": unverified_judges, "same_model_judges": same_model}
 
 
 UNARCHIVED_FAILED = (
@@ -268,11 +270,16 @@ def test_gate(f):
     body.append('<g aria-hidden="true">' + "".join(
         f'<rect x="{x}" y="450" width="{w}" height="64" fill="{c}"/>' for x, w, c in zip(xs, seg, fills)) + "</g>")
     unverified = t.get("unverified_judges") or []
+    same_model = t.get("same_model_judges") or 0
     if unverified:
         specs = ", ".join(sorted(set(unverified)))
         count_label = plural(len(unverified), "skill", "skills")
         judge_line = f"Judged blind in both orders; {count_label} used {specs} (model not recorded)."
         judge_desc = f"Below: judged blind in both orders; {count_label} used {specs} (model not recorded)."
+    elif same_model:
+        count_label = plural(same_model, "skill", "skills")
+        judge_line = f"Judged blind in both orders; {count_label} used the same model."
+        judge_desc = f"Below: judged blind in both orders; {count_label} used the same model."
     else:
         judge_line = "A different model judged each pair blind, in both orders."
         judge_desc = "Below: a different model judged each pair blind, in both orders."
