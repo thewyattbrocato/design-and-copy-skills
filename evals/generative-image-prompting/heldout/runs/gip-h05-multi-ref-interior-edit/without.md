@@ -1,34 +1,25 @@
-Here is a copy-paste-ready multi-reference edit prompt:
+Here is a ready-to-paste multi-reference edit prompt:
 
 ```text
-Using Image 1 as the base scene and exact composition reference, perform a photorealistic interior edit combining the three references:
+Edit Image 1 by replacing only the gray carpet and the beige back wall using the materials from Image 2 and Image 3, while keeping the room's layout, furniture, and photography unchanged.
 
-1. Keep unchanged from Image 1:
-   - Keep the exact camera angle, lens perspective, horizon line, crop, and framing.
-   - Preserve the cream bouclé armchair on the left exactly as shown (same position, scale, silhouette, cushion shape, seams, base/legs, and textured cream bouclé weave).
-   - Preserve the slender brushed-brass floor lamp directly behind the armchair exactly as shown (same position, height, thin stem, fixture/shade, and brushed-brass finish).
-   - Preserve any existing trim/baseboard edge, studio layout, and overall lighting direction and exposure. Do not add, remove, or restyle any objects.
+Reference roles:
+- Image 1 (base scene): Preserve the exact camera angle, lens perspective, framing, crop, exposure, lighting direction, softness, and depth of field. Keep the cream bouclé armchair on the left and the slender brushed-brass floor lamp directly behind it in their exact positions, proportions, silhouettes, and textures—do not move, redesign, resize, or add any furniture or props.
+- Image 2 (flooring material only): Replace the entire gray carpet surface with the herringbone white-oak flooring from Image 2. Map the swatch naturally into Image 1's 3D floor perspective with realistic room-scale plank proportions relative to the armchair, subtle beveled plank seams, and authentic matte-to-satin oak wood grain variation. Run the floorboards continuously underneath and around the armchair and lamp base, meeting the wall cleanly with no traces of gray carpet remaining.
+- Image 3 (wall paint only): Repaint the entire beige back wall in the matte slate-blue paint (#2F4558) from Image 3. Use a true flat/matte interior architectural paint finish with subtle, natural wall texture matching Image 1—no glossy sheen, no flat unlit solid fill, and no paint-card borders or swatch artifacts. Treat #2F4558 as the true base paint color while preserving natural light gradients and shadow falloff from Image 1's existing studio lighting.
 
-2. Replace the floor using Image 2:
-   - Replace the entire gray carpet in Image 1 with the herringbone white-oak wood flooring from Image 2.
-   - Do not paste Image 2 flat or head-on; map the herringbone pattern onto the floor plane so it recedes accurately with Image 1’s perspective and vanishing lines.
-   - Match the white-oak tone, grain character, subtle plank seams, and low-sheen matte finish of Image 2, scaled realistically relative to the width of the armchair.
-   - Ensure the flooring runs cleanly beneath the armchair and lamp base and meets the back wall edge crisply with zero gray carpet residue.
+Edges, shadows, and color fidelity:
+- Maintain crisp, clean masks around the textured loops of the cream bouclé armchair and the thin brushed-brass lamp stem and hardware, with no beige edge halos and no blue color spill mutating the armchair's cream fabric or shifting its white balance.
+- Keep any existing baseboards or trim intact (if no baseboard is visible, form a clean, natural joint where the slate-blue wall meets the herringbone oak floor).
+- Recreate realistic ambient occlusion, soft contact shadows, and directional shadows from the armchair and lamp base onto the new oak floor, and soft shadows onto the repainted slate-blue wall.
+- Preserve subtle, physically plausible warmth on the lower brushed-brass surfaces while keeping the lamp's warm metallic tone true to Image 1.
+- Match the sharpness, subtle grain, and photographic realism of Image 1 across all edited surfaces so the final result looks like a single, unedited studio photograph.
 
-3. Repaint the back wall using Image 3:
-   - Repaint the entire beige back wall in Image 1 to match the exact matte slate-blue paint color from Image 3 (#2F4558).
-   - Maintain a flat matte painted finish (no glossy hotspots) while retaining subtle real-world wall micro-texture, natural light falloff across the wall, and soft shadows cast by the chair and lamp.
-   - Keep razor-clean masking along the floor/baseboard seam and around the fuzzy cream bouclé outline and slender brushed-brass lamp pole and shade, with no blue color spill onto the chair, lamp, or floor.
-
-4. Lighting, shadows, and realism:
-   - Keep Image 1’s original soft studio key light, white balance, and shadow direction.
-   - Ground the armchair and brass floor lamp base onto the oak planks with accurate, crisp contact shadows and soft ambient occlusion.
-   - Add only restrained, physically believable wood-grain light response on the floor and minimal neutral ambient bounce so the cream bouclé stays true cream and the brass remains natural brushed gold.
-
-Avoid: shifted camera angle, moved or altered armchair/lamp geometry, oversized or flat-mapped herringbone planks, glossy painted walls, drifted blue hue away from #2F4558, leftover carpet fibers, blue/yellow tint bleeding onto the upholstery, or added decor, props, text, or watermarks.
+Do not include swatch borders, overlaid flat textures, leftover gray carpet, altered furniture, extra decor, glossy wall glare, or shifted camera framing.
 ```
 
-**Quick tuning notes:**
-- **If the model ignores or drifts from `#2F4558`:** Keep the swatch image (`Image 3`) attached and change *"match the exact matte slate-blue paint color from Image 3 (#2F4558)"* to *"match the exact deep, muted matte slate-blue swatch in Image 3 (hex #2F4558); do not brighten toward teal or navy."*
-- **If Image 1 has a baseboard:** Add one explicit line for it (e.g., *"keep the existing baseboard white"* or *"paint the baseboard matte #2F4558 to match the wall"*) so it doesn't blend ambiguously into the wall or floor.
-- **If herringbone scale looks too big/small:** Specify a physical plank reference, such as *"narrow planks roughly 2.5–3 inches wide relative to the armchair."*
+**Quick tips when running it:**
+- **Upload order matters:** Attach the photos in exact `1 = studio room`, `2 = oak swatch`, `3 = slate-blue swatch` order so the labels resolve cleanly.
+- **If the planks look too big or too small:** Replace `"realistic room-scale plank proportions relative to the armchair"` with a specific cue (e.g., `"narrow, small-scale herringbone planks"` or `"wider planks, roughly 3–4 inches wide"`).
+- **If Image 1 has a visible baseboard/trim:** Swap `"Keep any existing baseboards or trim intact"` for either `"keep the existing white baseboard intact"` or `"paint the baseboard to match #2F4558"`, depending on the look you want.
+- **If `#2F4558` comes out too dark or saturated:** Mention `"slightly desaturated, true-to-swatch #2F4558 slate-blue under Image 1's soft studio daylight"` — image editors often push dark matte swatches toward navy or flat black unless anchored to the scene's lighting.

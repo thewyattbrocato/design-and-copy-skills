@@ -1,83 +1,62 @@
-Your prompt packs competing instructions into a single run-on sentence, which causes attention to leak between text, color, and spatial layout. Three specific issues drive the failures you're seeing:
+Your prompt packs layout, typography, style, and bare hex codes into a single flat comma-separated list, leaving the model to resolve ambiguities by guessing. Each failure maps to a specific structural issue:
+
+---
 
 ### 1. Why the text gets garbled
-- **Unquoted and duplicated copy:** `Autumn Night Market` appears twice—once as the theme and once as `title text AUTUMN NIGHT MARKET`—and neither the title nor `OCT 18 6PM` is in quotes. Generators blur instruction words with literal text or echo words twice.
-- **No reserved text zones or hierarchy:** There's no header/footer band separating the text from the scene, no font style/weight, and no separator in `OCT 18 6PM`. The warm bulbs and stalls crowd right behind the letters.
-- **Style conflicts with letterforms:** `vintage screenprint style` cues distressed ink, rough edges, and misregistration. Applied globally, it chews into thin glyph strokes—especially digits like `18` and `6PM`.
+- **Unquoted, duplicated words:** `Autumn Night Market` appears both as a theme at the start and unquoted as `AUTUMN NIGHT MARKET` near the end. Without quotation marks, models blend instruction words (`title text`, `date`) with literal glyphs or drop/duplicate characters.
+- **No reserved negative space:** You didn't define solid bands or margins behind the lettering, so string bulbs, roof edges, and sky texture run right through the text and distort the letterforms.
+- **Weak typographic spec + late placement:** Burying text instructions after dense scene details starves them of attention, and skipping weight/alignment/separator cues makes `OCT 18 6PM` run together.
+- **Distressed style conflict:** Asking for `vintage screenprint` without exempting the lettering encourages worn edges, ink bleed, and misregistration directly on small text.
 
-### 2. Why the colors bleed onto the wrong objects
-- **Unassigned trailing hex codes:** Dumping `#D95D39, #2E4057, #F4D35E, #1B1B1E` at the end gives the model no color-to-object mapping, and most image models handle bare hex strings weakly unless paired with plain-English color names.
-- **Competing lighting cues + print bleed:** `warm bulbs overhead` washes golden-orange light across neighboring faces and wood. Vintage screenprint also implies translucent ink overprinting, which blends adjacent colors onto the wrong shapes.
+### 2. Why colors bleed onto the wrong objects
+- **Unanchored hex dump:** `#D95D39, #2E4057, #F4D35E, #1B1B1E` sit at the end with no plain-language color names and no mapping to objects. Most image generators parse raw hex codes poorly—they treat them as vague global mood cues (or occasionally try to print them as text) and swap them freely between shapes.
+- **Soft lighting overrides flat ink:** `"a string of warm bulbs overhead"` tells the model to cast radial amber glow gradients across surrounding stalls and faces, muddying what should be flat, discrete color layers.
+- **No boundary/finish rules:** Saying `vintage screenprint` without specifying hard-edged solid fills and crisp registration lets the model blend colors together like watercolor or risograph overprint.
 
-### 3. Why the people overlap awkwardly
-- **A count mismatch:** You ask for **`4 vendors at wooden stalls`** but only describe **3 people** (chef, florist, musician). The model has to invent or clone an unspecified 4th vendor—often merging a silhouette into the florist or chef—and it's ambiguous whether the musician counts as a vendor.
-- **No aspect ratio, framing, or separation rules:** On a typical vertical flyer, putting 3–4 stalls with wide props (`flipping dumplings`, `sunflowers`, `acoustic guitar`) in a single row forces them to collide. There is no camera distance, no stall dividers/gaps, and no foreground/background layering.
-
----
-
-### How to restructure the prompt
-
-Split it into labeled blocks in this order:
-1. **Format & aspect ratio** (e.g., `2:3 vertical event poster`)
-2. **Layout grid & safe zones** (flat top header band, middle scene with explicit lanes/gaps, flat bottom footer band)
-3. **Subjects, each bound to its own slot and color** (resolve the 4-vs-3 mismatch, crop waist-up or framed inside each stall opening, specify clean separation)
-4. **Palette legend** (plain-English color name + hex + approximate role/objects; high-contrast pairing for text—`#F4D35E` marigold on `#1B1B1E` charcoal is ~11:1 contrast, whereas `#D95D39` burnt orange on `#2E4057` slate navy is muddy for small dates)
-5. **Style & registration rules** (solid flat fills, crisp dark outlines, **zero ink misregistration**, texture confined away from text and faces)
-6. **Exact quoted typography** (or leave blank bands to typeset outside)
-7. **Avoid list** (extra people, overlapping silhouettes, extra colors, gradients, misprint blur, duplicate text)
+### 3. Why people overlap awkwardly
+- **Vendor count contradiction:** You ask for **`4 vendors at wooden stalls`** *and* list **3 named people** (`chef`, `florist`, `musician`). Models can't tell whether that means 3 of the 4 vendors plus 1 unnamed stall, or 3 foreground characters plus 4 background stalls (7 people total)—so they cram extra bodies into the same plane.
+- **Missing aspect ratio & depth plan:** `"poster"` without a vertical ratio (e.g., `2:3`) often renders too narrow or square. Without specifying camera view (flat front-facing), framing (waist-up behind counters), and clear gaps between booths, wide props—a wok, a bouquet, an acoustic guitar—collide across the center.
+- **No spatial hierarchy:** `left / center / right` only sets rough X positions; it doesn't separate people, stalls, overhead bulbs, and text into distinct non-overlapping zones (header band, midground stall row, footer band).
 
 ---
 
-### Option A: Restructured all-in-one prompt (with text)
+### How to restructure it
 
-This resolves the mismatch to **3 distinct stalls** matching your 3 named figures (the widest layout that fits cleanly side-by-side on a vertical poster; see the note below if you need 4):
+Order the prompt from **macro layout → locked text zones → isolated subjects → color-to-object mapping → style guardrails**:
+
+1. **Set canvas & layout zones first** (aspect ratio, flat front-on composition, vertical header/middle/footer bands).
+2. **Resolve the vendor count** (either commit to 3 named stalls in one row for breathing room, or name all 4 and use a 2×2 grid so they don't squish sideways).
+3. **Quote exact text** and assign each line a clean, high-contrast solid band, font weight, and alignment.
+4. **Map every hex code with a plain-English color name** directly to specific elements/layers.
+5. **Constrain the screenprint style** (solid flat spot-color fills, crisp sharp edges, no gradients/glow halos, no distress over text or faces).
+
+### Rewritten prompt (3-stall version — swap in a 2×2 grid if you need a 4th)
 
 ```text
-FORMAT:
-Vertical 2:3 illustrated event poster with flat, hard-edged screenprint vector illustration style. Clean spot-color separation with solid unshaded fills, crisp charcoal outlines, and zero ink misregistration.
+Vertical 2:3 illustrated event poster in a clean flat-layered screenprint layout, divided into three distinct non-overlapping horizontal bands with generous padding and margins.
 
-COLOR PALETTE (use ONLY these 4 colors, no gradients or extra colors):
-- Deep charcoal-black (#1B1B1E): poster background, top and bottom text bands, stall interiors, bold outlines.
-- Slate navy blue (#2E4057): night sky, lower booth panels, musician's jacket, shadows.
-- Burnt terracotta orange (#D95D39): wooden stall counters and striped roof awnings, chef's apron, thin divider lines.
-- Marigold golden yellow (#F4D35E): glowing string bulbs, sunflowers, acoustic guitar body, headline and date lettering.
+TOP HEADER BAND (solid #2E4057 deep slate navy background, zero background clutter):
+Centered bold condensed sans-serif headline in #F4D35E warm golden yellow: "AUTUMN NIGHT MARKET".
 
-LAYOUT & ZONES (strict top-to-bottom bands, flat front view):
-1. Top Header Band (top 18%): Solid deep charcoal-black (#1B1B1E) background, completely empty behind the title text. No bulbs or stalls overlapping this band.
-2. String Light Band (upper edge of scene): One single horizontal catenary wire spanning edge to edge across the slate navy (#2E4057) sky, hung with small round marigold yellow (#F4D35E) bulbs with flat circular shapes (no hazy light bloom).
-3. Main Scene (middle 58%): Three evenly spaced, identical wooden market stalls arranged side by side across the frame, separated by clearly visible empty slate navy/charcoal vertical gaps between each booth. Each person stands alone behind their own stall counter, framed waist-up, facing slightly forward, strictly contained inside their stall opening with zero overlapping bodies or props:
-   - Left stall: A chef in a burnt terracotta (#D95D39) apron tossing dumplings in a dark charcoal (#1B1B1E) wok over a simple flat flame accent.
-   - Center stall: A florist in a slate navy (#2E4057) shirt holding a neat upright bouquet of marigold yellow (#F4D35E) sunflowers with charcoal (#1B1B1E) centers.
-   - Right stall: A musician in a slate navy (#2E4057) jacket playing a marigold yellow (#F4D35E) acoustic guitar, held fully inside the right booth width.
-4. Bottom Footer Band (bottom 14%): Solid deep charcoal-black (#1B1B1E) background with a thin horizontal burnt terracotta (#D95D39) rule above it.
+MIDDLE SCENE (flat front-facing view, clear vertical gaps between every stall, no overlapping limbs or props):
+Three evenly spaced wooden market stalls arranged side by side across the frame on a #1B1B1E charcoal ground plane, each with its own narrow roof awning and clear empty space between booths. One simple festoon string of round glowing bulbs drapes cleanly across the upper edge strictly above the stall roofs, staying out of the header text.
+- Left stall: waist-up view of a chef behind the counter, tossing dumplings in a wok tilted slightly inward toward their stall only.
+- Center stall: waist-up view of a florist standing straight behind the counter, holding a compact bouquet of sunflowers centered in front of their chest.
+- Right stall: waist-up view of a musician seated on a stool beside the right booth frame, playing an acoustic guitar angled within the booth boundaries.
 
-TYPOGRAPHY (exact text, crisp edges, no distress):
-- Top band, centered, two lines max: "AUTUMN NIGHT MARKET" in large, bold, condensed uppercase sans-serif, marigold yellow (#F4D35E), generous letter spacing.
-- Bottom band, centered, single line: "OCT 18 · 6PM" in clean medium-bold uppercase sans-serif, marigold yellow (#F4D35E).
+BOTTOM FOOTER BAND (solid #1B1B1E charcoal ink strip, clean and unobstructed):
+Centered bold geometric sans-serif text in #F4D35E warm golden yellow: "OCT 18 • 6 PM".
 
-STYLE & FINISH:
-Bold mid-century editorial screenprint poster feel. Subtle dry grain texture restricted ONLY to the large solid sky and header/footer fills. Keep lettering, faces, hands, and color edges sharp.
+COLOR PALETTE & STRICT ASSIGNMENTS (use only these 4 flat spot colors, zero gradients or color bleeding):
+- Deep slate navy (#2E4057): night sky, header band, stall roof shadows, aprons/clothing accents.
+- Burnt terracotta orange (#D95D39): stall awnings, counter panels, jacket/guitar body accents, sunflower centers.
+- Warm golden yellow (#F4D35E): bulb interiors, sunflower petals, dumplings/steam accents, all headline and date text.
+- Near-black charcoal (#1B1B1E): crisp outlines, stall structural beams, hair, foreground ground strip, footer band.
 
-AVOID:
-Extra people, a fourth vendor, overlapping figures or props, text outside the header/footer bands, duplicate words, misspellings, fuzzy glow halos, watercolor bleed, gradients, halftone dots on text, brown/green/white/extra colors, skewed perspective, 3D shading.
+STYLE & CONSTRAINTS:
+Mid-century modern screenprint poster illustration, hard-edged flat shapes, uniform crisp registration, subtle uniform paper grain only—no soft lighting glows, no watercolor washes, no halftone distress over faces or lettering, no extra background crowd, no overlapping characters, no unrequested text or hex codes printed on the image.
 ```
 
-> **If you genuinely need 4 vendors:** don't force 4 booths into one horizontal row on a vertical flyer—switch Section 3 to a **2×2 grid** (two stalls top row, two stalls bottom row) and explicitly define the 4th vendor (e.g., `Bottom-right stall: a ceramicist in a terracotta apron holding a mug`), leaving the musician out of the stall row or replacing them.
-
----
-
-### Option B: Most reliable workflow for a real flyer (text-free art)
-
-Because date/time typos ruin flyers, the cleanest production approach is to keep Option A's layout/palette/scene blocks but swap the header, footer, and typography instructions to:
-
-```text
-1. Top Header Band (top 18%): Completely blank solid charcoal-black (#1B1B1E) rectangle reserved for later typesetting.
-4. Bottom Footer Band (bottom 14%): Completely blank solid charcoal-black (#1B1B1E) rectangle with a thin terracotta (#D95D39) top border.
-TYPOGRAPHY: No text, no letters, no numbers, no signage anywhere in the image.
-```
-
-Then drop `AUTUMN NIGHT MARKET` and `OCT 18 · 6PM` directly in Figma, Canva, or Illustrator using `#F4D35E` and `#D95D39`—guaranteed crisp edges, zero misspellings, and easy updates if the date changes.
-
-### Two quick parameter notes
-- If your generator has a **dedicated aspect ratio flag** (e.g., `2:3`) and **negative prompt box**, move `2:3` and the `AVOID` items into those fields rather than leaving them in the main prompt.
-- If a model still drifts off your exact hex values (common with diffusion/mid-tier models), treat the plain-English color names as the primary driver for generation and run a quick 4-color palette snap/recolor pass afterward in Illustrator/Figma/Photoshop.
+> **Quick note on the 4th vendor:** If you truly need **4** stalls, add a fourth named vendor (e.g., a baker or ceramicist) and explicitly specify a **2×2 grid of four equally sized rectangular panels/booths** rather than squeezing four stalls shoulder-to-shoulder across one row.
+>
+> **Practical tip:** Most image generators still approximate hex codes slightly and occasionally glitch small typography. If you need exact `#D95D39` / `#2E4057` / `#F4D35E` / `#1B1B1E` fidelity and razor-sharp dates, swap the header/footer lines for *"solid empty #2E4057 top band with no text"* and *"solid empty #1B1B1E bottom band with no text"*, then drop the text in afterward using Figma, Canva, or Illustrator.

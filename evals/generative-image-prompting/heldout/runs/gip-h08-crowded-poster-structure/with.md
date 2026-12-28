@@ -1,39 +1,48 @@
-*Assuming a vertical event flyer built in a modern text-to-image model.*
+*Assumed:* unspecified image generator, vertical `3:4` portrait event flyer, keeping all four vendors, both text strings, and all four supplied hex colors.
 
-### What’s causing the failures
+### What's causing the failures
 
-- **Text garbling:** `AUTUMN NIGHT MARKET` and `OCT 18 6PM` are **unquoted**, placed **near the end** after five competing scene subjects, and given **no lettering style, ink color, or quiet surface** behind them. `"at the top"` collides directly with `"a string of warm bulbs overhead"`, and `"at the bottom"` collides with the stalls and figures. Asking one pass for two separate strings—including a compact date/time (`OCT 18 6PM`)—also exceeds the reliable short-headline ceiling.
-- **Color bleed:** `#D95D39, #2E4057, #F4D35E, #1B1B1E` sit as a **bare, unattached list at the end**. With no surface assigned to each hex code, the model spreads those colors unpredictably across clothes, stalls, sky, and lettering—and drifts into unrequested hues (such as green foliage or extra wood tones) that break the four-ink screenprint separation.
-- **Awkward overlap & layout collisions:**
-  - *Count mismatch:* `"4 vendors at wooden stalls"` conflicts with the **three** people actually described (`chef`, `florist`, `musician`), forcing the model to invent and jam in an undefined fourth person (and guess whether the musician counts as a vendor).
-  - *Un-zoned run-on phrasing:* Every element shares one comma-separated sentence with no depth planes, horizontal thirds, scale cues, or reserved header/footer bands—making arms, guitars, flowers, and stall posts collide, especially if your tool defaults to a square `1:1` frame.
-
----
+- **Text garbling**
+  - `AUTUMN NIGHT MARKET` and `OCT 18 6PM` are unquoted, so the model treats them as loose topic words rather than verbatim strings.
+  - Neither string specifies a font style, weight, ink color, or clear background band—so the title collides with the overhead bulbs and the date fights the foreground floor.
+  - Asking the generator to render both a headline and a smaller alphanumeric date/time (`OCT 18 6PM`) in one pass pushes past what image models render reliably at small sizes.
+- **Color bleed**
+  - `#D95D39, #2E4057, #F4D35E, #1B1B1E` sit unattached in a trailing bare list. With no surface or object bound to each hex code, the model distributes all four inks unpredictably across sky, stalls, garments, and lettering.
+- **Layout and people collisions**
+  - `4 vendors at wooden stalls` conflicts with naming only **3** specific figures (`chef`, `florist`, `musician`). Models try to reconcile the count mismatch by spawning an extra figure in the foreground or merging figures together.
+  - Everything runs together in a single flat sentence with no camera angle, shot framing, depth planes, horizontal spacing gaps, or vertical margin bands—and `vintage screenprint style` is buried near the end instead of establishing the visual rules up front.
+  - Without specifying a vertical portrait aspect ratio in tool settings, generators often default to square (`1:1`), squeezing left/center/right bays together.
 
 ### Restructured prompt
 
-This uses explicit spatial zones and object-bound colors (which also map straight into JSON keys like `style`, `zones`, and `typography` if your tool supports structured prompts):
+When 4+ elements, text blocks, and color locks collide in one frame, a compact structured JSON layout isolates each zone, string, and ink assignment cleanly:
 
-```text
-Flat, eye-level vintage screenprint illustration of an evening outdoor market poster, rendered in four flat ink layers with crisp charcoal #1B1B1E keyline outlines, fine halftone grain, and subtle matte paper texture showing through the inks.
-
-Top header band: A solid horizontal charcoal #1B1B1E band occupies the top fifth of the frame with an uninterrupted straight bottom edge and calm open margins. Centered inside it, large bold condensed uppercase sans-serif title lettering reads "AUTUMN NIGHT MARKET" in warm yellow #F4D35E.
-
-Sky and overhead lights: Directly beneath the header band sits a solid slate-navy #2E4057 night sky with subtle charcoal #1B1B1E halftone shading in the upper corners. A single gently sagging string of round glowing warm-yellow #F4D35E bulbs hangs on a thin charcoal #1B1B1E wire horizontally from left edge to right edge, positioned clearly below the header band and well above the figures' heads.
-
-Midground — four wooden stalls: Four distinct wooden market stalls stand behind the foreground figures, built with burnt-orange #D95D39 timber posts and counters, charcoal #1B1B1E wood-grain linework, alternating burnt-orange #D95D39 and slate-navy #2E4057 striped awnings, and recessed charcoal #1B1B1E interior shadows. Three stalls align directly behind the left, center, and right figures; the fourth stall sits slightly smaller and further back in the rear gap between the chef and florist, lit by a soft warm-yellow #F4D35E interior glow that silhouettes a small fourth vendor figure in charcoal #1B1B1E behind its counter.
-
-Foreground — three separated figures (waist-up scale, generous open background gaps between each person):
-- Left third: A chef angled slightly inward at the left stall counter, wearing a burnt-orange #D95D39 shirt and slate-navy #2E4057 apron, holding a charcoal #1B1B1E pan mid-toss with warm-yellow #F4D35E dumplings arcing upward against the slate-navy #2E4057 sky.
-- Center third: A florist standing upright facing forward at the center stall, wearing a slate-navy #2E4057 shirt and burnt-orange #D95D39 apron, holding a bouquet of sunflowers with warm-yellow #F4D35E petals, charcoal #1B1B1E seed centers, and slate-navy #2E4057 stems and leaves.
-- Right third: A musician angled slightly inward in front of the right stall, wearing a warm-yellow #F4D35E shirt, playing an acoustic guitar with a burnt-orange #D95D39 body and charcoal #1B1B1E neck and soundhole.
-
-Bottom footer band: A solid horizontal charcoal #1B1B1E band occupies the bottom eighth of the frame with a straight clean top edge positioned cleanly below the counters and foreground figures. Centered inside it, bold evenly spaced uppercase sans-serif lettering reads "OCT 18 6PM" in warm yellow #F4D35E.
+```json
+{
+  "scene": "Flat straight-on vertical event poster illustration in vintage four-color screenprint style, with crisp bold charcoal ink outlines (#1B1B1E), solid matte spot-ink fills, subtle halftone texture, and figures rendered in simplified graphic shapes using the four specified inks.",
+  "zones": {
+    "top_header_band": "Upper fifth of the frame filled with solid deep slate blue sky (#2E4057), clean and completely clear around the centered headline.",
+    "overhead_canopy_band": "Single horizontal sagging cord in charcoal ink (#1B1B1E) spanning below the header band, holding evenly spaced glowing round bulbs in warm golden yellow (#F4D35E) with small halftone halo rings.",
+    "midground": "One smaller recessed fourth wooden stall with a silhouetted fourth vendor, drawn flatter and slightly muted in deep slate blue (#2E4057) with thin charcoal ink outlines (#1B1B1E), centered well behind the gap between the foreground stalls for clear depth separation.",
+    "foreground_left_bay": "Wooden stall framed in charcoal ink posts (#1B1B1E) with a terracotta front counter and sloped awning (#D95D39) and a deep slate blue interior (#2E4057). Inside, a chef in a warm golden yellow jacket and apron (#F4D35E) flips golden yellow dumplings (#F4D35E) shaded in terracotta (#D95D39) inside a charcoal pan (#1B1B1E).",
+    "foreground_center_bay": "Wooden stall framed in charcoal ink posts (#1B1B1E) with a deep slate blue front counter and awning (#2E4057) and a charcoal interior (#1B1B1E), separated by wide open spacing from the left and right stalls. Inside, a florist in a terracotta apron (#D95D39) holds a bouquet of warm golden yellow sunflowers (#F4D35E) with charcoal seed centers (#1B1B1E).",
+    "foreground_right_bay": "Wooden stall framed in charcoal ink posts (#1B1B1E) with a warm terracotta back panel and sloped awning (#D95D39) and a deep slate blue counter (#2E4057), separated cleanly on the left by open space. In front of the counter stands a musician in a charcoal jacket (#1B1B1E) holding an acoustic guitar with a warm golden yellow face (#F4D35E) and charcoal fretboard (#1B1B1E).",
+    "bottom_footer_band": "Lower sixth of the frame filled with a solid flat charcoal-black ground banner (#1B1B1E) with ample even padding on every side of the date text."
+  },
+  "typography": {
+    "headline": "Exact text \"AUTUMN NIGHT MARKET\" centered in the top header band, rendered in large bold condensed display capital letters in warm golden yellow (#F4D35E) against solid deep slate blue (#2E4057).",
+    "date": "Exact text \"OCT 18 6PM\" centered in the bottom footer band, rendered in crisp bold geometric sans-serif capital letters in warm golden yellow (#F4D35E) against solid charcoal-black (#1B1B1E)."
+  },
+  "color_palette": {
+    "#2E4057": "Solid evening sky, top header backdrop, receding midground stall and vendor, left stall interior, center stall counter and awning, right stall counter.",
+    "#D95D39": "Left stall counter and awning, dumpling shading, florist apron, right stall back panel and awning.",
+    "#F4D35E": "Overhead string bulbs and halos, headline text, date text, chef jacket and dumplings, sunflower petals, acoustic guitar face.",
+    "#1B1B1E": "Screenprint outlines, stall posts and framing, bulb cord, pan, center stall interior, sunflower centers, musician jacket, guitar fretboard, bottom footer banner."
+  }
+}
 ```
-
----
 
 ### Practical notes
 
-1. **Set parameters outside the prompt:** Configure a vertical poster aspect ratio (e.g., `2:3` or `3:4`) and your tool’s highest layout/reasoning tier in UI or API settings instead of prose. If your engine provides a dedicated negative-prompt field, put `overlapping limbs, duplicate people, extra text, gibberish, watermarks, soft gradients` there rather than in the main prompt.
-2. **Text & fourth-vendor fallback:** If `"OCT 18 6PM"` still garbles alongside the main title, remove that copy line so the model renders an empty solid `#1B1B1E` footer band and typeset `"OCT 18 6PM"` afterward in layout software; likewise, if you only wanted the three named characters, drop the rear fourth stall/vendor clause (or specify that vendor’s exact role and prop).
+- **Tool settings & small-text fallback:** Pass aspect ratio `3:4` (or `4:5`) and `PNG` output through your tool's settings (and select a higher planning/reasoning tier if available, since multi-zone layouts benefit from it). If `"OCT 18 6PM"` still warps, drop the `date` entry so the `#1B1B1E` footer band stays solid and blank, then typeset the date in layout software (Figma, Canva, or InDesign).
+- **Count check & plain-text alternative:** To avoid a generic silhouetted fourth stall, either name the fourth vendor's role or reduce the brief to three vendors. If your generator responds poorly to JSON keys, paste the same sections as labeled lines (`Scene:`, `Top:`, `Midground:`, `Foreground left:`, etc.) in the same order, then verify character accuracy and ink assignment before print.

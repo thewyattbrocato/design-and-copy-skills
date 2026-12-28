@@ -1,16 +1,25 @@
-Here is a copy-paste-ready prompt designed for multi-reference image editors (Gemini/Nano Banana, GPT Image, Flux Kontext, etc.) that separates each image's role, locks the geometry and lighting of Image 1, and prevents flat-swatch pasting or color bleed:
+Here is a copy-pasteable multi-reference edit prompt built for instruction-based image editors (attach your images in the exact order listed):
 
 ```text
-Edit Image 1 using Image 2 and Image 3 strictly as material and color references:
+Edit Image 1 using Image 2 and Image 3 strictly as material and color references. Keep Image 1's exact camera angle, focal length, framing, perspective, and studio lighting setup unchanged.
 
-- Base scene (Image 1): Preserve the exact camera angle, lens perspective, framing, crop, aspect ratio, studio lighting direction, and overall composition. Keep the cream bouclé armchair on the left and the slender brushed-brass floor lamp directly behind it completely unchanged in position, scale, silhouette, details, material texture, and color.
-- Floor swap (use Image 2): Replace only the gray carpet in Image 1 with the herringbone white-oak flooring from Image 2. Project the herringbone pattern realistically onto the floor plane in true 3D perspective receding away from the camera, scaled proportionally to the armchair so the plank dimensions look natural in the room. Match the white-oak tone, subtle wood grain, plank seams, and low-sheen finish from Image 2. Ground the armchair legs and lamp base solidly on the wood with accurate contact shadows, directional cast shadows matching Image 1's lighting, and very soft, diffused reflections on the oak surface.
-- Wall repaint (use Image 3): Repaint only the beige back wall in Image 1 with the matte slate-blue color from Image 3 (hex #2F4558). Preserve the wall's subtle flat drywall/plaster texture and natural light-to-shadow gradient from Image 1's studio lighting—showing true #2F4558 in the midtones, slightly lifted in lit areas and deeper in shadows behind the chair and lamp. Maintain crisp, clean edges around the textured cream bouclé silhouette, the thin brushed-brass lamp stem and shade, and along the floor junction (and existing baseboard/trim, if present).
+Keep intact from Image 1:
+- The cream bouclé armchair on the left, preserving its exact shape, proportions, position, base/legs, and tactile cream bouclé fabric texture.
+- The slender brushed-brass floor lamp directly behind the armchair, preserving its exact placement, height, silhouette, thin stem, warm brushed-brass finish, and crisp edge separation against the new darker wall.
+- Any existing room geometry, trim, or baseboard.
 
-Photorealistic interior studio photograph. Do not shift the camera, alter the chair or lamp, tint the cream bouclé blue, add extra furniture, rugs, or decor, or paste Image 2 or Image 3 flat onto the frame. No swatch borders, seams, labels, or artifacts.
+Apply only these two surface replacements:
+1. Floor (Image 2): Replace the entire gray carpet in Image 1 with the herringbone white-oak flooring from Image 2. Match Image 2's wood tone, grain, plank proportions, and sheen, laid seamlessly across the full floor in true perspective aligned to Image 1's camera angle and scaled realistically relative to the armchair. Do not paste the swatch flat or show seams/borders. Preserve realistic contact shadows and ambient occlusion beneath the armchair and floor lamp base, with subtle natural light reflection across the oak surface.
+2. Back wall (Image 3): Repaint the entire beige back wall in Image 1 in the matte slate-blue paint color (#2F4558) from Image 3. Keep the flat, matte, non-reflective finish while preserving Image 1's subtle wall texture, natural studio light falloff, and soft shadows cast by the armchair and lamp. Maintain clean, precise edges along the wall-to-floor boundary (or existing baseboard) and around the bouclé texture and slender lamp stem.
+
+Consistency constraints:
+- Remove all traces of the original gray carpet and beige wall paint.
+- Keep the cream bouclé neutral cream, the brushed brass warm and metallic, and the white oak faithful to Image 2 without unintended blue color cast on the furniture or floor.
+- Do not add, remove, resize, or reposition any objects, decor, shadows, or architectural details.
+- Do not include swatch cards, borders, text, or collage framing. Output a single clean studio photograph.
 ```
 
-### Quick tuning notes (if the first pass drifts)
-- **Plank scale/orientation:** If the herringbone looks oversized or too busy, add `medium-scale narrow planks with the chevron points running straight toward the back wall`.
-- **Baseboards/trim:** If Image 1 has beige baseboards and you want them crisp white instead of slate-blue, add `Keep/paint the baseboard crisp matte white` (otherwise specify `match the baseboard to Image 1` or `#2F4558`).
-- **Wall/chair separation:** If the model tints the cream bouclé slightly cool, reinforce `Keep the bouclé upholstery neutral warm cream with zero blue color cast`.
+**Quick tips before running:**
+- **Image order:** Upload them in order as `Image 1` (room), `Image 2` (oak swatch), `Image 3` (slate-blue swatch) so the references map cleanly.
+- **Baseboards:** If Image 1 has a baseboard and you want it painted `#2F4558` too (or kept white), swap `"Any existing room geometry, trim, or baseboard"` for an explicit instruction so the model doesn't guess.
+- **Exact hue:** Most editors anchor color primarily to `Image 3` rather than interpreting the hex code literally, so keeping both together helps lock in the matte `#2F4558` value and finish.

@@ -175,6 +175,64 @@ class ValidateSkillsTest(unittest.TestCase):
             t.write("skills/demo/notes.md", "x")
             self.assertEqual(self.run_root(t)[0], 1)
 
+    def test_dangling_neighbor_slug_in_description_fails(self):
+        with TempRoot() as t:
+            desc = "Use when testing. Not for auditing finished renders (generated-media-review)."
+            t.write("skills/demo/SKILL.md", skill_md(description=desc))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 1, out)
+            self.assertIn("description references unknown neighbor skill 'generated-media-review'", out)
+
+    def test_dangling_neighbor_slug_in_when_not_to_use_fails(self):
+        with TempRoot() as t:
+            body = (
+                "# Demo\n\n## When not to use\n\n"
+                "- Prompt syntax: `image-prompt-direction`, if installed.\n"
+                "- Another workflow: use `missing-helper` instead.\n"
+            )
+            t.write("skills/demo/SKILL.md", skill_md(body=body))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 1, out)
+            self.assertIn("references unknown neighbor skill 'image-prompt-direction'", out)
+            self.assertIn("references unknown neighbor skill 'missing-helper'", out)
+
+    def test_live_neighbor_slug_passes_across_live_roots_and_ignores_non_slug_text(self):
+        with TempRoot() as t:
+            desc = "Use for pages (fast-loading views). Not for copy (copy-neighbor) or grids (layout-grid)."
+            body = (
+                "# Demo\n\n## When not to use\n\n"
+                "- CSS `aspect-ratio` / `object-fit`: `layout-grid`, if installed.\n"
+                "- Copy work: `copy-neighbor`, if installed.\n"
+            )
+            t.write("skills/demo/SKILL.md", skill_md(description=desc, body=body))
+            t.write("skills/layout-grid/SKILL.md", skill_md("layout-grid"))
+            t.write("copy-skills/copy-neighbor/SKILL.md", skill_md("copy-neighbor"))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 0, out)
+
+    def test_live_skill_referencing_withdrawn_skill_fails(self):
+        with TempRoot() as t:
+            t.write("skills/demo/SKILL.md", skill_md(description="Use when demoing. Not for old stuff (retired-skill)."))
+            t.write("withdrawn/retired-skill/SKILL.md", skill_md("retired-skill"))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 1, out)
+            self.assertIn("description references unknown neighbor skill 'retired-skill'", out)
+
+    def test_deferred_neighbor_slug_allowlist_is_scoped_to_one_pair(self):
+        with TempRoot() as t:
+            desc = "Use for lighting. Not for AI prompt syntax (image-prompt-direction)."
+            body = "# I\n\n## When not to use\n\n- Prompt syntax: `image-prompt-direction`, if installed.\n"
+            t.write("skills/image-composition-and-lighting/SKILL.md",
+                    skill_md("image-composition-and-lighting", description=desc, body=body))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 0, out)
+            t.write("skills/image-composition-and-lighting/SKILL.md",
+                    skill_md("image-composition-and-lighting",
+                             description="Use for lighting. Not for other stuff (some-other-missing).", body=body))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 1, out)
+            self.assertIn("description references unknown neighbor skill 'some-other-missing'", out)
+
 
 if __name__ == "__main__":
     unittest.main()

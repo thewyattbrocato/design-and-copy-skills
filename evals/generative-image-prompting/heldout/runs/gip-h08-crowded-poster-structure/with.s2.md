@@ -1,49 +1,52 @@
-### What's breaking the prompt
+### What’s causing the failures
 
-- **Text garbling (`title text AUTUMN NIGHT MARKET at the top, date OCT 18 6PM at the bottom`)**: Both strings are unquoted, placed near the end after the whole scene is already built, and given no lettering style, color, or clear margin—so the model blends them into nearby stall details and confuses them with the opening phrase `Autumn Night Market`. Putting a smaller secondary date (`OCT 18 6PM`) in the same raster pass also raises letter-warping risk.
-- **Color bleed (`#D95D39, #2E4057, #F4D35E, #1B1B1E`)**: Four bare hex codes appended at the end are unattached to any object or ink layer, so the model spreads all four pigments freely across clothing, skin, sky, wood, and text. Naming only `vintage screenprint style` without flat-ink separation also invites blended gradients.
-- **Awkward overlaps (`4 vendors at wooden stalls` vs. 3 named roles)**: Asking for `4 vendors` and then describing only a chef, a florist, and a musician forces the model to hallucinate a fourth person in the same shallow row. Listing left/center/right without clear gaps, bounding zones, or depth planes lets arms, sunflowers, and the guitar neck collide.
-- **Missing layout settings**: Poster orientation is unspecified in tool settings, leaving the model to pack a tall flyer layout and overhead bulbs into an arbitrary frame.
-
-*Assumption: vertical print/digital event flyer (`3:4` aspect ratio), keeping a smaller recessed fourth stall so `"4 vendors"` stays accurate without inventing an unnamed character profession.*
-
----
+- **Text garbling:** `AUTUMN NIGHT MARKET` and `OCT 18 6PM` are unquoted, sit near the end of a long comma list, and specify no font style, weight, ink color, or clean backing surface. The model merges the title tokens with `Autumn Night Market` mentioned earlier in the prompt and drops glyphs onto busy stall/bulb edges. Asking the generator to render both a three-word headline and a smaller alphanumeric date/time (`OCT 18 6PM`) also pushes past reliable in-image text density.
+- **Color bleed:** `#D95D39, #2E4057, #F4D35E, #1B1B1E` float unattached at the very end, while competing color cues (`warm bulbs`, `wooden stalls`, `sunflowers`) aren’t bound to any swatch. With no object-to-ink assignments, the model spreads all four colors arbitrarily across faces, props, background, and type.
+- **People overlapping and layout collisions:**
+  - *Headcount mismatch:* `4 vendors at wooden stalls` followed by `a chef`, `a florist`, and `a musician` never clarifies whether those three are part of the four vendors or extras (4 vs. 7 people), and leaves the fourth vendor undefined.
+  - *No depth or lane separation:* `left`, `center`, and `right` sit in one flat tag list with no back-to-front ordering, no stall-to-person pairing, and no reserved bands separating the title, bulbs, figures, and date.
+  - *Buried framing and medium cues:* `Illustrated poster` omits a flat straight-on poster angle, and `vintage screenprint style` arrives at the end without concrete print cues (flat ink layers, crisp outlines, halftone grain, matte paper).
 
 ### Restructured prompt
 
-Because four stalls, two text blocks, and four locked hex colors compete in one frame, use structured JSON separating zones, typography, and object-bound inks:
+With four stalls, four figures, two text blocks, and four locked hex colors competing in one frame, a compact JSON layout separates the spatial planes, literal typography, and ink bindings cleanly:
 
 ```json
 {
-  "scene": {
-    "format": "Flat vintage screenprint event poster illustration, matte paper grain, crisp opaque spot-color ink layers, bold registration-aligned outlines in #1B1B1E",
-    "composition": "Three stacked horizontal bands with generous breathing room: a clear top title band, a wide central market row, and a solid bottom date bar"
-  },
-  "color_palette": {
-    "#2E4057": "Flat night sky backdrop, top title header ground, and visible vertical spacing gaps between stalls",
-    "#D95D39": "Wooden stall canopies, stall front panels, chef apron, and florist apron",
-    "#F4D35E": "Overhead bulb globes, sunflower petals, title lettering, date lettering, and small highlight shapes",
-    "#1B1B1E": "All ink outlines, stall timber shadows, bulb cord, musician clothing silhouette, acoustic guitar contour, and solid bottom footer bar"
-  },
+  "format": "Flat straight-on vintage screenprint event poster illustration, matte paper texture, crisp four-ink flat color separation, subtle halftone grain",
+  "scene": "An outdoor evening market divided into clear horizontal bands and separated vertical lanes: a solid top header band for the title, a single row of overhead bulbs, four wooden stalls with four clearly separated vendors (chef, florist, fourth vendor, and musician), and a solid bottom footer band for the date",
   "zones": {
-    "top_header": "Solid flat #2E4057 night sky occupying the upper 22 percent of the frame, completely clear around the title",
-    "overhead_bulbs": "Single gentle arc of round warm bulbs in #F4D35E hung along a thin #1B1B1E cord spanning below the title band, visibly separated from the letters above",
-    "background_midground": "One smaller fourth wooden stall in #D95D39 and #1B1B1E set further back in the open gap behind the left and center foreground stalls, holding one distant simplified vendor silhouette in #1B1B1E at half the scale of the foreground figures",
-    "foreground_left": "First wooden stall framed in #D95D39 and #1B1B1E, containing a chef wearing a #D95D39 apron flipping dumplings in a pan, entire pose and elbows contained inside the left third",
-    "foreground_center": "Second wooden stall in #D95D39 and #1B1B1E, separated from both neighbors by clear vertical strips of flat #2E4057 background, containing a florist wearing a #D95D39 apron holding a compact bunch of sunflowers with #F4D35E petals and #1B1B1E centers facing forward",
-    "foreground_right": "Third wooden stall in #D95D39 and #1B1B1E, separated from the center stall by a clear vertical strip of flat #2E4057 background, containing a musician in a #1B1B1E jacket holding an acoustic guitar angled upright inside the right third",
-    "bottom_footer": "Full-width solid horizontal ink band in #1B1B1E occupying the lower 14 percent of the frame"
+    "top_band": "Solid unadorned #2E4057 header band across the top fifth of the frame, reserved exclusively for the title lettering",
+    "overhead": "One single curved string of round glowing #F4D35E bulbs on a thin #1B1B1E cord spanning left to right beneath the top header band and above the stall roofs",
+    "midground_stalls": "Four distinct flat wooden stalls in #D95D39 with crisp #1B1B1E structural outlines and flat #2E4057 interior recesses, arranged in a staggered shallow row with clear open #2E4057 space between stall roofs and bulb cord",
+    "foreground_left": "Chef standing cleanly inside the left third at the first wooden stall, flipping dumplings, silhouette framed inside its own vertical lane with clear separation from the center",
+    "foreground_center": "Florist standing straight-on inside the center third at the second wooden stall, holding sunflowers with #F4D35E petals and #1B1B1E centers, framed with open #2E4057 gaps on both left and right sides",
+    "midground_gap": "Fourth vendor standing upright as a smaller, uncrowded figure behind the counter of a third wooden stall set further back in the open gap between the center and right lanes",
+    "foreground_right": "Musician standing cleanly inside the right third at the fourth wooden stall, holding an acoustic guitar in #D95D39 with #1B1B1E neck, strings, and sound hole, clearly spaced apart from the neighboring figures",
+    "bottom_band": "Solid unadorned #1B1B1E footer band across the bottom sixth of the frame, reserved exclusively for the date lettering"
   },
   "typography": {
-    "title": "Exact text \"AUTUMN NIGHT MARKET\" centered in the top_header band, bold condensed uppercase woodtype sans-serif in #F4D35E with thin #1B1B1E outline, generous #2E4057 margin on all sides",
-    "date": "Exact text \"OCT 18 6PM\" centered inside the bottom_footer #1B1B1E band, clean bold uppercase sans-serif in #F4D35E, widely tracked and single-line"
+    "title": {
+      "text": "AUTUMN NIGHT MARKET",
+      "placement": "Centered inside the solid top #2E4057 header band across two balanced stacked lines",
+      "style": "Large bold condensed block sans-serif screenprint caps in #F4D35E, crisp flat ink edges, generous tracking"
+    },
+    "date": {
+      "text": "OCT 18 6PM",
+      "placement": "Centered inside the solid bottom #1B1B1E footer band on one clean line",
+      "style": "Medium bold condensed sans-serif caps in #F4D35E, wide even letter spacing, flat ink fill"
+    }
+  },
+  "color_palette": {
+    "#D95D39": "Wooden stall frames and roofs, the acoustic guitar body, dumplings, and flat primary clothing accents on the vendors",
+    "#2E4057": "Night sky backdrop, solid top header band, stall interior recesses, and flat secondary clothing fills",
+    "#F4D35E": "Overhead string bulbs, sunflower petals, subtle warm edge highlights, and both title and date lettering",
+    "#1B1B1E": "Solid bottom footer band, foreground ground plane, crisp screenprint outlines, bulb cord, guitar neck and sound hole, sunflower centers, hair, and deep shadow blocks"
   }
 }
 ```
 
----
-
 ### Practical notes
 
-1. **Tool parameters (keep out of prompt prose):** Set a vertical aspect ratio (`3:4` or `2:3`) and `PNG` output in your generator's settings; if your tool exposes a planning/reasoning tier, pick the higher tier because dense multi-stall layouts need stronger spatial placement.
-2. **Fallback check for small text & headcount:** Inspect `OCT 18 6PM` closely—if small characters warp, regenerate with the `#1B1B1E` footer band solid and blank, then typeset `OCT 18 6PM` in layout software; likewise, if you only want the three named people, change `"4 vendors"` to three stalls and remove the `background_midground` entry.
+- **Tool settings (assuming a vertical print/digital flyer):** Set a portrait aspect ratio (`3:4` or `4:5`, PNG output) in your generator’s settings rather than inside the prompt prose; if your tool exposes a reasoning/planning tier, pick a higher tier for this dense multi-zone layout.
+- **Text & headcount check:** If `OCT 18 6PM` still misrenders, omit the `date` entry from `typography` (keeping the empty `#1B1B1E` footer band) and typeset the date cleanly in layout software afterward. Also define what the fourth vendor is tending—or change `4` to `3` to give the three named figures wider horizontal breathing room.

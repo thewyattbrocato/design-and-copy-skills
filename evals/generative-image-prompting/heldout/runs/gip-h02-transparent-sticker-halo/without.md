@@ -1,85 +1,57 @@
 ### Why this happened
 
-1. **You told the model to draw a checkerboard.** Image generators treat background wording as visual content, not file metadata. Because editing tools display transparency as a white-and-gray grid, `white and gray checkerboard transparent background` literally prompts the model to paint gray and white squares. Even with transparency mode turned on, residual squares get blended into the edge pixels and baked into the PNG.
-2. **`png` reinforces the fake-transparency look.** Generators don't use the word `png` to choose a file format; in training data, "png" frequently co-occurs with stock "cutout" images that have baked-in checkerboards and messy knockouts.
-3. **The baked drop shadow turns muddy on navy.** `soft drop shadow underneath` creates a cloud of semi-transparent gray pixels that look soft on white but read as a dull smudge over dark navy—and confuse automatic background-removal passes into keeping extra gray haze around the border.
-4. **Light edge fringing (alpha halo).** When anti-aliased edges blend against a white/gray backdrop before being knocked out to alpha, the border keeps partially transparent light-gray/off-white pixels. Put over dark navy, that thin mixed band shows up as a muddy gray rim around the sticker.
+Three phrases in your prompt worked directly against clean transparency:
 
-*(Also note: `flat vector` produces a flat-shaded **style** in raster pixels, not an actual SVG, so edges are still anti-aliased pixels unless traced.)*
+1. **`"white and gray checkerboard transparent background"`** — Image models don't treat that phrase as a file-format instruction; they interpret *"white and gray checkerboard"* as a literal visual pattern to paint. Because stock-preview thumbnails on the web often bake checkerboards into "transparent PNG" images, models strongly associate those words with drawing gray-and-white squares, and the transparency pass fails to cleanly remove the pattern around detailed edges.
+2. **`"soft drop shadow underneath"`** — A soft shadow is made of semi-transparent gray pixels fading into whatever background the model generates. When the tool extracts the alpha channel (or cuts out the subject), those partially transparent shadow pixels retain traces of white/gray matte color—creating a muddy halo that jumps out immediately on a dark navy header.
+3. **`"png"`** — File format belongs in the export settings, not the prompt. Including `"png"` reinforces the model's training associations with fake-transparent "PNG clipart" previews (checkerboards, white boxes, and drop shadows).
+
+Even with native transparency enabled, many generators create the scene on a light/neutral canvas internally and then run a cutout/matting step. Any feathered edge or soft shadow gets premultiplied with light gray, which looks fine on white but muddy on dark navy.
 
 ---
 
 ### How to rewrite the prompt
 
-#### 1. Main prompt (with the tool's transparency toggle ON)
-Remove `white and gray checkerboard`, `soft drop shadow underneath`, and `png`, and ask for crisp, opaque, hard-edged art with padding:
+Drop the checkerboard description, the shadow, and `"png"`. Keep the transparency toggle enabled in your tool's settings, and describe **only the crisp sticker edges** in the positive prompt.
 
-```text
-cute fox mechanic mascot holding a wrench, flat 2D vector-style illustration, bold dark outlines, solid flat colors, thick solid white die-cut sticker border with crisp hard edges, centered with generous margin on all sides, isolated on a plain transparent background
-```
+**Classic die-cut sticker (with a clean white vinyl border — recommended on dark navy):**
+> `cute fox mechanic holding a wrench, flat vector illustration, die-cut sticker with a thick solid white border, crisp hard vector edges, flat solid colors, isolated subject, transparent background`
 
-- Remove `thick solid white die-cut sticker border` if you want the fox silhouette directly against the navy header with no white rim.
-- **If the checkerboard still appears**, drop `isolated on a plain transparent background` completely and rely *only* on the tool's transparency toggle (some models still hallucinate a grid from the word `transparent`).
+*(If you want the mascot directly on dark navy with no white sticker border, replace `die-cut sticker with a thick solid white border` with `no border, silhouette cutout, sharp crisp edges` — or better yet, put exclusions in the negative prompt box if your tool supports one.)*
 
-#### 2. Negative prompt field (only if your tool has a separate box)
-Don't put "no X" clauses inside the main prompt—many generators ignore negation and end up drawing the thing you named. Put exclusions in a dedicated **Negative Prompt** field if available:
+**Negative prompt (only if your tool has a dedicated negative-prompt field):**
+> `checkerboard, transparency grid, drop shadow, cast shadow, soft shadow, glow, gray halo, feathered edges, blurry outline, gradient background, textured background`
 
-```text
-checkerboard, transparency grid, drop shadow, cast shadow, soft shadow, outer glow, halo, feathered edges, gray border, textured background, cropped edges
-```
+> **Tip:** If your tool does *not* have a separate negative-prompt field, avoid writing phrases like `"no checkerboard"` or `"no drop shadow"` in the main prompt—many models still latch onto the nouns and draw them anyway. Simply describe what *should* be there (crisp hard edges, flat solid colors).
 
-#### 3. Add the shadow in CSS, not in the image
-Apply the shadow directly in the browser so it composites cleanly against dark navy without baking gray pixels into the PNG. Use `filter: drop-shadow(...)` (not `box-shadow`, which draws a rectangle):
-
+**Handling the drop shadow instead:** Add it in CSS on the site header so it blends naturally with dark navy and never leaves a gray fringe:
 ```css
 .mascot-sticker {
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
 }
 ```
+(`filter: drop-shadow` follows the PNG's alpha contour, unlike `box-shadow`.)
 
-#### 4. Fallback if native transparency keeps leaving halos
-Turn **off** transparency generation and ask for a flat, uniform solid backdrop color that does *not* appear anywhere in the fox, wrench, or sticker border (for example, solid `#00FF00` green or `#FF00FF` magenta—avoid white if you have a white die-cut border, and avoid gray near a metal wrench). Then key out that single flat color with a 1–2 px choke/defringe pass—or trace the flat art to SVG for zero raster fringe at any size. *(If the sticker will only ever sit on your exact header, matching the header's navy hex also eliminates halos, though it won't be reusable on other backgrounds.)*
+**Alternative if your tool still creates halos:** Turn transparency *off*, generate on a flat solid high-contrast background color that doesn't appear in the fox (for example, `#00ff00` chroma green or solid `#0f172a` matching your exact dark navy header), and remove the background cleanly yourself. Matching your actual header color eliminates visible edge mismatch entirely.
 
 ---
 
 ### How to check the output
 
-1. **Test on three contrasting backgrounds at 200–400% zoom:**
-   - **Your actual dark navy header hex** — exposes light-gray fringing, residual white pixels, and muddy shadow haze.
-   - **Pure white (`#FFFFFF`)** — exposes dark halos and leftover shadow smudges.
-   - **Bright magenta (`#FF00FF`)** — exposes faint checkerboard squares and stray semi-transparent pixels immediately.
-   - Check *enclosed gaps* (between the wrench, ears, tail, and legs), where background-removal passes most often miss patches.
+1. **Confirm the file actually has an alpha channel**
+   - In Terminal on macOS/Linux, run `file mascot.png` and look for `RGBA` (not `RGB` or `colormap` without alpha). If you have ImageMagick, `identify -format "%[channels]\n" mascot.png` should include `a` (e.g., `srgba`).
+   - Don't rely on your viewer's built-in checkerboard to confirm transparency—some editors draw their own grid behind transparent areas, which makes it hard to spot baked-in gray squares.
 
-2. **Verify true RGBA transparency and inspect the alpha channel.**
-   First confirm the file actually has an alpha channel (`RGBA`, not `RGB`):
-   ```bash
-   file sticker.png
-   ```
-   Then check for hidden low-alpha residue (faint grid/shadow pixels) and export the alpha mask to inspect it visually:
-   ```python
-   from PIL import Image
+2. **Test on 3 solid background layers**
+   Drop the PNG onto three separate solid fills in Figma, Photoshop, Photopea, or a quick HTML page:
+   - **Your exact dark navy header color** (shows white/gray halos and shadow mud immediately).
+   - **Bright magenta (`#ff00ff`) or neon green** (instantly exposes faint leftover checkerboard squares or wispy alpha dust).
+   - **Pure white** (exposes dark fringe artifacts).
 
-   img = Image.open("sticker.png")
-   assert img.mode == "RGBA", f"Expected RGBA, got {img.mode}"
-   alpha = img.getchannel("A")
-   w, h = img.size
+3. **Inspect edges at 200–400% zoom (and view the alpha mask)**
+   - In your image editor, open the **Channels** panel (or view the layer mask alone). The empty background should be pure black (`0`), the solid sticker pure white (`255`), with only a crisp 1–2 px transition on curves—no gray fog around ears, fur, wrench teeth, or underneath the paws.
+   - Check the corners with an eyedropper: alpha should be exactly `0`.
 
-   print("size:", (w, h))
-   print("alpha extrema:", alpha.getextrema())  # Expect (0, 255)
-   print("corners:", [alpha.getpixel(p) for p in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]])  # Expect all 0
-
-   nz_bbox = alpha.point(lambda a: 255 if a > 0 else 0).getbbox()
-   solid_bbox = alpha.point(lambda a: 255 if a > 200 else 0).getbbox()
-   print("nonzero bbox:", nz_bbox)
-   print("solid bbox:  ", solid_bbox)
-
-   hist = alpha.histogram()
-   print("low-alpha pixels (1..40):", sum(hist[1:41]))
-   alpha.save("alpha_mask.png")
-   ```
-   - **What you want:** corners all `0`; `nonzero bbox` only ~1–3 px larger than `solid bbox` (normal anti-aliasing); minimal `1..40` pixels; and a clean, solid-white silhouette on a pure-black background when you open `alpha_mask.png` (no faint gray apron or faint squares).
-   - **Red flag:** if `nonzero bbox` extends far past `solid bbox`—especially downward—there is still a shadow or checkerboard residue baked in.
-
-3. **Check padding and resolution:** confirm the bbox doesn't touch `0`, `w`, or `h` (nothing clipped), and make sure the asset is at least **2×** its rendered CSS pixel size for sharp Retina display (or convert to SVG if it's truly flat color).
-
-4. **If you already love the generated fox** and don't want to regenerate, salvage it by contracting ("choking") the alpha mask inward by 1–2 px, applying a color-decontamination/defringe pass on the border pixels (in Photoshop/Affinity/GIMP), or running it through a clean vector tracer.
+4. **Quick fix if a tiny gray halo remains**
+   - Run **Defringe** / **Remove White Matte** (Photoshop/Photopea), or contract the alpha selection by 1 px and tighten the alpha mask with Levels/Curves to push near-zero gray dust (`1–15%`) all the way to pure `0%` transparency.
+   - For a flat vector-style mascot on a website header, consider running the clean output through an SVG tracer afterward so the final logo scales sharply on Retina screens with zero bitmap fringe.

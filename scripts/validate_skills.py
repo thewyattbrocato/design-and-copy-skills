@@ -7,12 +7,25 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mdlinks import broken_links, relative_links, resolve  # noqa: E402
-from roots import SKILL_ROOTS, skill_dirs  # noqa: E402
+from roots import LIVE_ROOTS, SKILL_ROOTS, skill_dirs  # noqa: E402
 
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+SLUG = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+")
 MAX_NAME, MAX_DESCRIPTION, MAX_BODY_LINES = 64, 1024, 500
 KEY = re.compile(r"^([A-Za-z_][\w-]*):\s*(.*)$")
 HEADING = re.compile(r"^#{1,6}\s+(.*)$")
+NOT_FOR_CLAUSE = re.compile(r"(?<=[.;:])\s+not for\s", re.IGNORECASE)
+PAREN_GROUP = re.compile(r"\(([^)]+)\)")
+GROUP_SEP = re.compile(r"[,;/]|\band\b|\bor\b")
+BACKTICK_SLUG = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`")
+IF_INSTALLED_SLUG = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`(?=,?\s+if\s+(?:installed|available))", re.IGNORECASE)
+USE_SLUG = re.compile(r"\buse\s+`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`", re.IGNORECASE)
+# Deferred dangling neighbor slugs whose SKILL.md edits could not be re-evaluated yet because the original
+# held-out model/judge hit quota limits (agy:gemini-4-neon-medium and agy:gpt-6.3-astra-medium, 429 on 2026-12-27).
+# Remove each entry as soon as the slug is updated and its held-out suite is rerun under the same judge.
+DEFERRED_NEIGHBOR_SLUGS = {
+    ("image-composition-and-lighting", "image-prompt-direction"),
+}
 
 
 def parse_frontmatter(text):
@@ -63,16 +76,58 @@ def unquote(value):
     return value
 
 
-def validate_skill(skill_dir):
+def dangling_neighbor_slugs(text, live_names, skill_name=None):
+    """Return error strings for neighbor skill slugs referenced in `text` that are not in `live_names`.
+
+    Checks parenthesized slug lists in the description's `Not for ...` clause and routing slugs in the
+    `When not to use` body section (backticked slugs after `: `, before `if installed/available`, or after `use `)."""
+    fields, body = parse_frontmatter(text)
+    if fields is None:
+        return []
+    errors = []
+    desc = unquote(fields.get("description", ""))
+    m = NOT_FOR_CLAUSE.search(desc)
+    if m:
+        clause = desc[m.end():]
+        seen = set()
+        for grp in PAREN_GROUP.findall(clause):
+            parts = [p.strip() for p in GROUP_SEP.split(grp) if p.strip()]
+            if parts and all(SLUG.fullmatch(p) for p in parts):
+                for tok in parts:
+                    if tok not in live_names and (skill_name, tok) not in DEFERRED_NEIGHBOR_SLUGS and tok not in seen:
+                        seen.add(tok)
+                        errors.append(f"description references unknown neighbor skill '{tok}'")
+    body_start = len(text.splitlines()) - len(body) + 1
+    in_wntu = False
+    for line_no, line in enumerate(body, body_start):
+        hm = HEADING.match(line)
+        if hm:
+            in_wntu = "when not to use" in hm.group(1).lower()
+            continue
+        if not in_wntu:
+            continue
+        found = set()
+        if ": " in line:
+            found.update(BACKTICK_SLUG.findall(line.split(": ", 1)[1]))
+        found.update(IF_INSTALLED_SLUG.findall(line))
+        found.update(USE_SLUG.findall(line))
+        for tok in sorted(found):
+            if tok not in live_names and (skill_name, tok) not in DEFERRED_NEIGHBOR_SLUGS:
+                errors.append(f"SKILL.md:{line_no}: references unknown neighbor skill '{tok}'")
+    return errors
+
+
+def validate_skill(skill_dir, live_names=None):
     errors = []
     skill_md = skill_dir / "SKILL.md"
     if not skill_md.is_file():
         return ["SKILL.md is missing"]
-    fields, rest = parse_frontmatter(skill_md.read_text(encoding="utf-8"))
+    text = skill_md.read_text(encoding="utf-8")
+    fields, rest = parse_frontmatter(text)
     if fields is None:
         return [rest]
 
-    for key in plain_scalar_problems(skill_md.read_text(encoding="utf-8")):
+    for key in plain_scalar_problems(text):
         errors.append(
             f"frontmatter '{key}' is unquoted and contains a colon followed by a space, which strict YAML "
             f"parsers reject; use the folded form ('{key}: >-' then the text indented two spaces)"
@@ -114,6 +169,8 @@ def validate_skill(skill_dir):
             if ref.suffix == ".md":
                 for line, target in broken_links(ref):
                     errors.append(f"{rel}:{line}: broken link: {target}")
+    if live_names is not None:
+        errors.extend(dangling_neighbor_slugs(text, live_names, skill_name=skill_dir.name))
     return errors
 
 
@@ -124,9 +181,11 @@ def main(argv=None):
     failed = 0
     counts = {sub: 0 for sub in SKILL_ROOTS}
     owners = {}
-    for sub, d in skill_dirs(args.root):
+    found = skill_dirs(args.root)
+    live_names = {d.name for sub, d in found if sub in LIVE_ROOTS}
+    for sub, d in found:
         counts[sub] += 1
-        for err in validate_skill(d):
+        for err in validate_skill(d, live_names=live_names if sub in LIVE_ROOTS else None):
             print(f"{sub}/{d.name}: {err}")
             failed += 1
         # validate_skill checks name == directory; here the same name must not appear in two folders.

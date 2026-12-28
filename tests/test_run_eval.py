@@ -1,6 +1,7 @@
 import json
 import os
 import shlex
+import stat
 import sys
 import unittest
 from pathlib import Path
@@ -493,6 +494,160 @@ class ExtractHtmlTest(unittest.TestCase):
             settings = json.loads(seen["cmd"][seen["cmd"].index("--settings") + 1])
             self.assertIn("write_file(*)", settings["permissions"]["deny"])
             self.assertIn("command(*)", settings["permissions"]["deny"])
+            real_home = os.path.expanduser("~")
+            self.assertIn(f"read_file({real_home}/.gemini/config/skills.json)", settings["permissions"]["deny"])
+
+
+class AgyIsolationTest(unittest.TestCase):
+    def _make_real_home(self, t):
+        home = t.root / "real-home"
+        t.write("real-home/.gemini/config/skills.json", json.dumps({"entries": [{"path": "~/.claude/skills"}]}))
+        t.write("real-home/.claude/skills/secret/SKILL.md", skill_md("secret"))
+        t.write("real-home/.gemini/antigravity-cli/skills/hidden/SKILL.md", skill_md("hidden"))
+        (home / "Library" / "Keychains").mkdir(parents=True, exist_ok=True)
+        return home
+
+    def _install_fake_agy(self, t, log_path):
+        bin_dir = t.root / "bin"
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        agy = bin_dir / "agy"
+        agy.write_text(
+            "#!/usr/bin/env python3\n"
+            "import json, os, sys\n"
+            "from pathlib import Path\n"
+            "args = sys.argv[1:]\n"
+            "settings = json.loads(args[args.index('--settings') + 1]) if '--settings' in args else {}\n"
+            "home = Path(os.environ['HOME'])\n"
+            "cwd = Path(os.getcwd())\n"
+            "keychains = home / 'Library' / 'Keychains'\n"
+            "rec = {\n"
+            "    'home': str(home),\n"
+            "    'userprofile': os.environ.get('USERPROFILE'),\n"
+            "    'xdg_config': os.environ.get('XDG_CONFIG_HOME'),\n"
+            "    'has_skills_json': (home / '.gemini' / 'config' / 'skills.json').exists(),\n"
+            "    'has_claude_skills': (home / '.claude' / 'skills').exists(),\n"
+            "    'has_cli_skills': (home / '.gemini' / 'antigravity-cli' / 'skills').exists(),\n"
+            "    'keychains_target': os.path.realpath(keychains) if keychains.exists() else None,\n"
+            "    'ws_skills': sorted(p.name for p in (cwd / '.agents' / 'skills').iterdir()) if (cwd / '.agents' / 'skills').is_dir() else [],\n"
+            "    'settings': settings,\n"
+            "}\n"
+            "with open(os.environ['FAKE_AGY_LOG'], 'a', encoding='utf-8') as f:\n"
+            "    f.write(json.dumps(rec) + '\\n')\n"
+            "print(json.dumps({'event': 'init', 'init': {'model': 'gemini-flash-next'}}))\n"
+            "print(json.dumps({'event': 'result', 'result': {'status': 'SUCCESS', 'response': 'ok'}}))\n",
+            encoding="utf-8",
+        )
+        agy.chmod(agy.stat().st_mode | stat.S_IXUSR)
+        return bin_dir
+
+    def _patch_env(self, updates):
+        saved = {k: os.environ.get(k) for k in updates}
+        for k, v in updates.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+        def restore():
+            for k, v in saved.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        self.addCleanup(restore)
+
+    def test_isolated_agy_home_hides_global_skills_and_cleans_up(self):
+        with TempRoot() as t:
+            real_home = self._make_real_home(t)
+            self._patch_env({
+                "HOME": str(real_home),
+                "USERPROFILE": str(real_home),
+                "XDG_CONFIG_HOME": str(real_home / ".config"),
+                "XDG_DATA_HOME": str(real_home / ".local" / "share"),
+                "XDG_CACHE_HOME": str(real_home / ".cache"),
+            })
+            with ek.isolated_agy_home() as (fake_home, env, seen_real):
+                fh = Path(fake_home)
+                self.assertEqual(seen_real, str(real_home))
+                self.assertNotEqual(fake_home, str(real_home))
+                self.assertEqual(env["HOME"], fake_home)
+                self.assertEqual(env["USERPROFILE"], fake_home)
+                for var in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
+                    self.assertNotIn(var, env)
+                self.assertTrue((fh / ".gemini" / "config").is_dir())
+                self.assertTrue((fh / ".gemini" / "antigravity-cli").is_dir())
+                self.assertFalse((fh / ".gemini" / "config" / "skills.json").exists())
+                self.assertFalse((fh / ".claude").exists())
+                self.assertTrue((fh / "Library" / "Keychains").is_symlink())
+                self.assertEqual(os.path.realpath(fh / "Library" / "Keychains"),
+                                 os.path.realpath(real_home / "Library" / "Keychains"))
+            self.assertFalse(Path(fake_home).exists())
+
+    def test_isolated_agy_home_skips_missing_keychains(self):
+        with TempRoot() as t:
+            real_home = t.root / "linux-home"
+            real_home.mkdir()
+            self._patch_env({"HOME": str(real_home), "USERPROFILE": None})
+            with ek.isolated_agy_home() as (fake_home, env, _):
+                self.assertFalse((Path(fake_home) / "Library").exists())
+                self.assertNotIn("USERPROFILE", env)
+
+    def test_agy_generate_and_judge_subprocesses_cannot_see_installed_skills(self):
+        with TempRoot() as t:
+            real_home = self._make_real_home(t)
+            t.write("skills/demo/SKILL.md", skill_md("demo"))
+            log_path = t.root / "agy.jsonl"
+            bin_dir = self._install_fake_agy(t, log_path)
+            self._patch_env({
+                "HOME": str(real_home),
+                "PATH": f"{bin_dir}{os.pathsep}{os.environ.get('PATH', '')}",
+                "XDG_CONFIG_HOME": str(real_home / ".config"),
+                "FAKE_AGY_LOG": str(log_path),
+                "EVAL_GENERATOR_CMD": None,
+                "EVAL_JUDGE_CMD": None,
+            })
+            ek.agy_generate("Prompt", None, None, "installed", "agy:gemini-flash-next", None, 30)
+            ek.agy_generate("Prompt", "demo", t.root / "skills/demo", "installed", "agy:gemini-flash-next", None, 30)
+            ek.call_judge("agy:gemini-flash-next", "Judge this", {}, timeout=30)
+            recs = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(recs), 3)
+            without_rec, with_rec, judge_rec = recs
+            self.assertEqual(without_rec["ws_skills"], [])
+            self.assertEqual(with_rec["ws_skills"], ["demo"])
+            self.assertEqual(judge_rec["ws_skills"], [])
+            for rec in recs:
+                self.assertNotEqual(rec["home"], str(real_home))
+                self.assertFalse(rec["has_skills_json"])
+                self.assertFalse(rec["has_claude_skills"])
+                self.assertFalse(rec["has_cli_skills"])
+                self.assertIsNone(rec["xdg_config"])
+                self.assertEqual(rec["keychains_target"], os.path.realpath(real_home / "Library" / "Keychains"))
+                deny = rec["settings"]["permissions"]["deny"]
+                for suffix in ("/.claude/skills", "/.agents/skills", "/.gemini/config/skills",
+                               "/.gemini/config/skills.json", "/.gemini/antigravity-cli/skills"):
+                    self.assertIn(f"read_file({real_home}{suffix})", deny)
+
+    def test_agy_probe_enforces_exact_arm_isolation(self):
+        with TempRoot() as t:
+            t.write("skills/demo/SKILL.md", skill_md("demo"))
+            replies = {"with": "agy-customizations, demo", "without": "agy-customizations"}
+
+            def fake_gen(prompt, skill, skill_dir, mode, model, effort, timeout):
+                return replies["with" if skill else "without"], {}
+
+            original = ek.agy_generate
+            ek.agy_generate = fake_gen
+            self.addCleanup(setattr, ek, "agy_generate", original)
+            self._patch_env({"EVAL_GENERATOR_CMD": None})
+            info = ek.probe_skill("demo", t.root / "skills/demo", "installed", "agy:gemini-flash-next")
+            self.assertEqual(info, {"mode": "installed", "with": ["agy-customizations", "demo"],
+                                    "without": ["agy-customizations"], "reproducible": True})
+            replies["without"] = "agy-customizations, demo"
+            with self.assertRaisesRegex(ek.EvalError, "visible in the WITHOUT run"):
+                ek.probe_skill("demo", t.root / "skills/demo", "installed", "agy:gemini-flash-next")
+            replies["without"] = "agy-customizations, leaked-neighbor"
+            with self.assertRaisesRegex(ek.EvalError, "differ by more than the skill under test"):
+                ek.probe_skill("demo", t.root / "skills/demo", "installed", "agy:gemini-flash-next")
 
 
 class JudgeSeparationTest(unittest.TestCase):
