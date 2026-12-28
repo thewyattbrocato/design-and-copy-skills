@@ -171,14 +171,18 @@ def strip(x0, x1, y, n_square, n_dash, square, dash_w, dash_h, gap_between):
     """A row of amber squares then amber dashes from x0 to x1; returns (svg marks, x where the dashes start)."""
     n = n_square + n_dash
     step = (x1 - x0 - gap_between - dash_w) / max(n - 1, 1)
+    max_w = step * 0.75
+    dw = min(dash_w, max_w)
+    sq = min(square, max_w * 0.85 if dash_w > max_w else max_w)
+    sq_y = y + (square - sq) / 2
     marks, x = [], x0
     for i in range(n_square):
-        marks.append(f'<rect x="{x:.1f}" y="{y}" width="{square}" height="{square}" class="a"/>')
+        marks.append(f'<rect x="{x:.1f}" y="{sq_y:.1f}" width="{sq:.1f}" height="{sq:.1f}" class="a"/>')
         x += step
-    x += gap_between - (step - square) if n_square else 0
+    x += gap_between - (step - sq) if n_square else 0
     dash_x = x
     for i in range(n_dash):
-        marks.append(f'<rect x="{x:.1f}" y="{y + (square - dash_h) / 2:.1f}" width="{dash_w}" height="{dash_h}" class="a"/>')
+        marks.append(f'<rect x="{x:.1f}" y="{y + (square - dash_h) / 2:.1f}" width="{dw:.1f}" height="{dash_h}" class="a"/>')
         x += step
     return '<g aria-hidden="true">' + "".join(marks) + "</g>", dash_x
 
@@ -253,11 +257,15 @@ def test_gate(f):
              '<text class="m" x="80" y="636" font-size="36">A different model judged each pair blind, in both orders.</text>']
     step = (1500 - 80) / max(n_skills - 1, 1)
     step = min(step, 46)
+    mark = min(20.0, step * 0.75)
+    stroke = min(3.0, mark / 5.5)
+    mark_y = 682 + (20 - mark) / 2
+    inner = mark - stroke
     marks = []
     for i in range(n_skills):
         x = 80 + i * step
-        marks.append(f'<rect x="{x:.1f}" y="682" width="20" height="20" class="a"/>' if i < n_plain else
-                     f'<rect x="{x + 1.5:.1f}" y="683.5" width="17" height="17" fill="none" stroke="{AMBER}" stroke-width="3"/>')
+        marks.append(f'<rect x="{x:.1f}" y="{mark_y:.1f}" width="{mark:.1f}" height="{mark:.1f}" class="a"/>' if i < n_plain else
+                     f'<rect x="{x + stroke / 2:.1f}" y="{mark_y + stroke / 2:.1f}" width="{inner:.1f}" height="{inner:.1f}" fill="none" stroke="{AMBER}" stroke-width="{stroke:.1f}"/>')
     body.append('<g aria-hidden="true">' + "".join(marks) + "</g>")
     plain_label = plural(n_plain, "plain pass", "plain passes")
     marg_label = f'{plural(n_marg, "marginal pass", "marginal passes")}, labelled'

@@ -218,9 +218,9 @@ def replace_block(text, lines, where):
 def _split_long_token(token, limit):
     parts = []
     while len(token) > limit:
-        cut = max(token.rfind("/", 0, limit + 1), token.rfind(",", 0, limit + 1))
+        cut = max(token.rfind("/", 0, limit), token.rfind(",", 0, limit))
         if cut <= 0:
-            cut = token.rfind("-", 0, limit + 1)
+            cut = token.rfind("-", 0, limit)
         cut = cut + 1 if cut > 0 else limit
         parts.append(token[:cut])
         token = token[cut:]

@@ -248,6 +248,36 @@ class ShareImagesTest(unittest.TestCase):
         self.assertEqual(marg.get("text-anchor"), "end")
         self.assertLessEqual(int(float(marg.get("x"))), 1520)
 
+    def test_mark_strips_keep_distinct_gaps_at_77_skills(self):
+        import xml.etree.ElementTree as ET
+        f = {
+            "design": [f"d{i}" for i in range(55)],
+            "copy": [f"c{i}" for i in range(22)],
+            "totals": {"wins": 481, "losses": 94, "ties": 124, "tasks": 699,
+                       "skills": [f"s{i}" for i in range(77)], "marginal": {f"s{i}" for i in range(15)}},
+            "pulled": [],
+        }
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        for name, svg, limit_x in (
+            ("banner", mod.banner(f), 1234),
+            ("hero", mod.hero(f), 1500),
+            ("test_gate", mod.test_gate(f), 1520),
+        ):
+            root = ET.fromstring(svg)
+            groups = root.findall(".//s:g[@aria-hidden='true']", ns)
+            rects = groups[-1].findall("s:rect", ns)
+            self.assertEqual(len(rects), 77, name)
+            bounds = []
+            for r in rects:
+                sw = float(r.get("stroke-width") or 0)
+                left = float(r.get("x")) - sw / 2
+                right = float(r.get("x")) + float(r.get("width")) + sw / 2
+                self.assertGreater(right - left, 0, name)
+                bounds.append((left, right))
+            for (l1, r1), (l2, r2) in zip(bounds, bounds[1:]):
+                self.assertGreater(l2 - r1, 2.0, f"{name}: gap too small ({l2 - r1:.2f}px)")
+            self.assertLessEqual(bounds[-1][1], limit_x, name)
+
 
 if __name__ == "__main__":
     unittest.main()

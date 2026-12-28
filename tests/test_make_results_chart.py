@@ -303,6 +303,11 @@ class ResultsChartTest(unittest.TestCase):
         self.assertEqual(wrapped[0], "judge")
         self.assertEqual("".join(wrapped[1:]), f"{long_tok}.")
         self.assertGreater(len(wrapped), 2)
+        for sep in ("/", ",", "-"):
+            edge_tok = "a" * 128 + sep + "b"
+            chunks = mod.wrap_note(edge_tok, 128)
+            self.assertTrue(all(len(c) <= 128 for c in chunks), (sep, [len(c) for c in chunks]))
+            self.assertEqual("".join(chunks), edge_tok)
 
 
 if __name__ == "__main__":
