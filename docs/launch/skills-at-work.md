@@ -6,7 +6,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 
 ## Captions, in order
 
-- 0:00 78 skills for AI coding agents, shown at work in eight moves
+- 0:00 77 skills for AI coding agents, shown at work in eight moves
 - 0:03 Move 1: a request arrives
 - 0:05 Word for word from the repo's activation check
 - 0:08 Move 2: the agent matches it to a skill
@@ -36,8 +36,8 @@ Everything shown is saved material from this repository's test runs: screenshots
 - 1:06 Without the skill: buttons named just “Edit” and “Delete”
 - 1:09 With the skill: each button names its order; focus moves
 - 1:12 ui-polish-pass: 8 wins, 0 losses, 1 tie.
-- 1:14 78 skills, 709 held-out tasks where the skill loaded
-- 1:17 15 of the 78 passes are marginal
+- 1:14 77 skills, 699 held-out tasks where the skill loaded
+- 1:17 15 of the 77 passes are marginal
 - 1:20 Earlier round: 12 shelved; later: email-design & 1 edit pulled
 - 1:22 user-research-basics & data-tables later passed plainly
 - 1:25 Saved output from the repo's test runs. Source: scripts/make_film.py
@@ -45,7 +45,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 ## What each move shows
 
 1. **A request arrives.** The request typed is word for word from `evals/visual-hierarchy/activation.json`; the repo's activation check routed it to that skill.
-2. **The skill loads.** An illustrative drawing of the 78 skill names, the one chosen, and its own description text and reference file names.
+2. **The skill loads.** An illustrative drawing of the 77 skill names, the one chosen, and its own description text and reference file names.
 3. **A form.** Skill `form-design`, task `fd-h08` ([run files](../../evals/form-design/heldout/runs/fd-h08/)). Request, shortened: “Our contact form for Kestrel Bike Repair is live and working fine, but my business partner says we should 'make it more professional'. Can you polish it? Here it is:” On its tasks where it loaded, form-design has 5 wins, 1 loss, 3 ties. On this task the judge scored 4.80 with the skill and 2.90 without, on a 5-point rubric, and the answer with the skill won 3 of 3 samples. Picked as its biggest gap in this skill's set.
 4. **A chart.** Skill `chart-design`, task `cd3-h08-donations-toward-goal` ([run files](../../evals/chart-design/heldout/runs/cd3-h08-donations-toward-goal/)). Request, shortened: “Larder Lane Food Bank is trying to raise $300k this year and it's the end of September. Donations by month in $ thousands, as individuals / businesses / events: Jan 14/8/0 […]” On its tasks where it loaded, chart-design has 9 wins, 1 loss, 0 ties. On this task the judge scored 3.92 with the skill and 3.64 without, on a 5-point rubric, and the answer with the skill won 2 of 3 samples, without won 1. Picked as its biggest gap among the tasks that produced a page.
 5. **A table.** Skill `data-tables`, task `dt2-11-lumber-rack` ([run files](../../evals/data-tables/heldout/runs/dt2-11-lumber-rack/)). Request, shortened: “I just measured everything on the lumber rack in my garage before I order more. Could you turn this into a tidy HTML page where I can easily compare the boards? One […]” On its tasks where it loaded, data-tables has 5 wins, 1 loss, 2 ties. On this task the judge scored 5.00 with the skill and 3.69 without, on a 5-point rubric, and the answer with the skill won 3 of 3 samples. Picked as its biggest gap among the tasks that produced a page.
@@ -55,7 +55,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 
 ## The record
 
-Across 78 skills, counting only the held-out tasks where the skill loaded (709 in all): 487 wins, 96 losses and 126 ties against the same model without it. 15 of the 78 passes are marginal.
+Across 77 skills, counting only the held-out tasks where the skill loaded (699 in all): 481 wins, 94 losses and 124 ties against the same model without it. 15 of the 77 passes are marginal.
 
 In an earlier round of updates, 12 proposed updates were tried and shelved because they missed the bar. In the December 2026 round, `email-design` failed its blind held-out gate (3 wins, 4 losses, 3 ties) and a candidate edit to `agent-interface-design` failed its fresh blind set (1 win, 2 losses, 5 ties) and was reverted. None of them is in the library.
 

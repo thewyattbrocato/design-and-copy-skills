@@ -80,6 +80,12 @@ def agy_model_name(model):
     return name.strip()
 
 
+def is_auto_judge(judge):
+    """True when a judge spec uses the unpinned `auto` alias (`<provider>:auto`)."""
+    kind, sep, model = (judge or "").strip().partition(":")
+    return bool(sep) and kind.strip().lower() in ("claude", "agy", "grok") and model.strip().lower() == "auto"
+
+
 def same_model_judge(judge, generator):
     """True when the judge spec would be the generator's own model (or the same family).
 

@@ -40,6 +40,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import evalkit  # noqa: E402
 import results_table  # noqa: E402
 
 START, END = "<!-- before-after:start -->", "<!-- before-after:end -->"
@@ -307,8 +308,12 @@ def featured_lines(root):
     winners = [s["winner"] for s in verdict.get("samples") or [verdict]]
     side = verdict["winner"]
     judge = results["summary"]["judge"]
-    other = "a different model from the one that wrote the answers" if not results["summary"].get("same_model_judge") \
-        else "the same model as the one that wrote the answers"
+    if results["summary"].get("same_model_judge"):
+        other = "the same model as the one that wrote the answers"
+    elif evalkit.is_auto_judge(judge):
+        other = "whose underlying model is not recorded"
+    else:
+        other = "a different model from the one that wrote the answers"
     outcome = {"with": "The answer with the skill won this task",
                "without": "The answer without the skill won this task",
                "tie": "This task was a tie"}[side]

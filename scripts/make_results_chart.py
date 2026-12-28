@@ -26,6 +26,7 @@ from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import before_after_gallery as gallery  # noqa: E402
+import evalkit  # noqa: E402
 import pngstamp  # noqa: E402
 import render  # noqa: E402
 import results_table as rt  # noqa: E402
@@ -129,12 +130,15 @@ def antigravity_note(rows):
     for r in agy:
         key = (str(r.get("model") or "unrecorded"), str(r.get("judge") or "unrecorded"))
         groups.setdefault(key, []).append(r["name"])
+    def judge_label(judge):
+        return f"{judge} (underlying model not recorded)" if evalkit.is_auto_judge(judge) else judge
+
     if len(groups) == 1:
         (gen, judge), names = next(iter(groups.items()))
-        return (f"Antigravity-tested ({', '.join(sorted(names))}; generator {gen}, judge {judge}): "
+        return (f"Antigravity-tested ({', '.join(sorted(names))}; generator {gen}, judge {judge_label(judge)}): "
                 "different runner and judge, not directly compared with Claude-tested scores.")
     ordered = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
-    parts = [f"{', '.join(sorted(names))} (generator {gen}, judge {judge})" for (gen, judge), names in ordered]
+    parts = [f"{', '.join(sorted(names))} (generator {gen}, judge {judge_label(judge)})" for (gen, judge), names in ordered]
     return ("Antigravity-tested: " + "; ".join(parts) + ". "
             "Different runners and judges; scores are not directly compared across judges.")
 

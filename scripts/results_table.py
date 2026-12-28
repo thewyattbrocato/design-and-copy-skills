@@ -242,6 +242,10 @@ def judge_text(summary):
     if same:
         return f"`{judge}`, same model as the generator" + (" (Antigravity-tested)" if agy else "")
     if isinstance(judge, str) and judge != NOT_RECORDED:
+        if evalkit.is_auto_judge(judge):
+            gen_note = f"; generator `{gen}`" if agy and gen else ""
+            tag = " (Antigravity-tested)" if agy else ""
+            return f"`{judge}`, underlying model not recorded{gen_note}{tag}"
         if agy:
             gen_note = f" `{gen}`" if gen else ""
             return f"`{judge}`, a different model from the generator{gen_note} (Antigravity-tested)"

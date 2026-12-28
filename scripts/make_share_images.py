@@ -7,7 +7,8 @@ Every number and name on these images is read from the files they describe, so t
   (copywriting);
 - docs/launch/test-gate.svg: the loaded-only wins, losses and ties summed over the held-out results and the plain
   and marginal passes, through the functions of scripts/results_table.py that write the README headline, and the
-  skills that were built, tested and pulled (withdrawn/<name>-pulled-evidence/ with no live skill of that name);
+  skills that were built, tested and did not pass (withdrawn/<name>-pulled-evidence/ plus UNARCHIVED_FAILED, with no
+  live skill of that name);
 - docs/launch/skill-families.svg: the library map, every listed skill in the family docs/launch/families.json puts
   it in, with a solid mark for a plain pass and an outlined mark for a marginal one;
 - docs/launch/families/<slug>.html: one card per family, showing one example from the before-and-after gallery
@@ -40,6 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import before_after_gallery as gallery  # noqa: E402
+import evalkit  # noqa: E402
 import pngstamp  # noqa: E402
 import render  # noqa: E402
 import results_table  # noqa: E402
@@ -89,7 +91,7 @@ def live_skills(root):
 def totals(root):
     """Loaded-only wins, losses, ties over the listed skills, the skills counted, and which passes are marginal."""
     wins = losses = ties = 0
-    counted, marginal = [], set()
+    counted, marginal, unverified_judges = [], set(), []
     for name, results in results_table.heldout_results(root):
         outcome = results_table.loaded_outcome(results)
         if outcome is None:
@@ -99,15 +101,27 @@ def totals(root):
         counted.append(name)
         if results_table.marginal_reasons(results):
             marginal.add(name)
+        summary = results.get("summary", {})
+        judge = summary.get("judge")
+        if evalkit.is_auto_judge(judge) and not summary.get("same_model_judge"):
+            unverified_judges.append(str(judge))
     return {"wins": wins, "losses": losses, "ties": ties, "tasks": wins + losses + ties, "skills": counted,
-            "marginal": marginal}
+            "marginal": marginal, "unverified_judges": unverified_judges}
+
+
+UNARCHIVED_FAILED = (
+    "image-series-consistency",
+    "product-onboarding-and-activation",
+    "video-captions",
+)
 
 
 def pulled(root, live):
-    """Skills built and tested but not shipped: withdrawn/<name>-pulled-evidence/ with no live skill of that name."""
+    """Skills built and tested but not shipped: withdrawn/<name>-pulled-evidence/ plus UNARCHIVED_FAILED with no live skill of that name."""
     base = Path(root) / "withdrawn"
-    names = sorted(d.name.removesuffix("-pulled-evidence") for d in base.glob("*-pulled-evidence") if d.is_dir()) \
-        if base.is_dir() else []
+    archived = {d.name.removesuffix("-pulled-evidence") for d in base.glob("*-pulled-evidence") if d.is_dir()} \
+        if base.is_dir() else set()
+    names = sorted(archived | set(UNARCHIVED_FAILED))
     everyone = set(live["design"]) | set(live["copy"])
     return [n for n in names if n not in everyone]
 
@@ -253,8 +267,16 @@ def test_gate(f):
     fills = (AMBER, PAPER, BAR_TIE)
     body.append('<g aria-hidden="true">' + "".join(
         f'<rect x="{x}" y="450" width="{w}" height="64" fill="{c}"/>' for x, w, c in zip(xs, seg, fills)) + "</g>")
+    unverified = t.get("unverified_judges") or []
+    if unverified:
+        specs = ", ".join(sorted(set(unverified)))
+        judge_line = f"Judged blind in both orders; {len(unverified)} used {specs} (model not recorded)."
+        judge_desc = f"Below: judged blind in both orders; {len(unverified)} used {specs} (model not recorded)."
+    else:
+        judge_line = "A different model judged each pair blind, in both orders."
+        judge_desc = "Below: a different model judged each pair blind, in both orders."
     body += [f'<text class="f" x="80" y="590" font-size="36">{t["tasks"]} held-out tasks where the skill loaded.</text>',
-             '<text class="m" x="80" y="636" font-size="36">A different model judged each pair blind, in both orders.</text>']
+             f'<text class="m" x="80" y="636" font-size="36">{esc(judge_line)}</text>']
     step = (1500 - 80) / max(n_skills - 1, 1)
     step = min(step, 46)
     mark = min(20.0, step * 0.75)
@@ -283,8 +305,8 @@ def test_gate(f):
              f"{t['ties']} ties")
     desc = (f"Dark card. The {NAME} wordmark with amber hyphens, an italic serif line, then three large numbers over a "
             f"proportional bar of {t['tasks']} held-out tasks where the skill loaded: {t['wins']} wins with the skill "
-            f"in amber, {t['losses']} losses in off-white, {t['ties']} ties in grey. Below: a different model judged "
-            f"each pair blind, in both orders. A strip of {n_skills} marks: {n_plain} solid amber for plain passes and "
+            f"in amber, {t['losses']} losses in off-white, {t['ties']} ties in grey. {judge_desc} "
+            f"A strip of {n_skills} marks: {n_plain} solid amber for plain passes and "
             f"{n_marg} outlined for marginal passes."
             + (f" A last line says {number_word(len(lost)).lower()} more "
                f"{'skill did not pass and is' if len(lost) == 1 else 'skills did not pass and are'} not in the library."

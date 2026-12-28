@@ -247,6 +247,18 @@ class ResultsTableTest(unittest.TestCase):
         self.assertEqual(
             mod.judge_text({"judge": "claude:opus", "model": "agy:opus-5.6-high"}),
             "`claude:opus`, same model as the generator (Antigravity-tested)")
+        self.assertEqual(
+            mod.judge_text({"judge": "agy:auto", "model": "agy:gemini-flash-next", "same_model_judge": False}),
+            "`agy:auto`, underlying model not recorded; generator `agy:gemini-flash-next` (Antigravity-tested)")
+        self.assertEqual(
+            mod.judge_text({"judge": "agy:auto", "model": "agy:gemini-flash-next"}),
+            "`agy:auto`, underlying model not recorded; generator `agy:gemini-flash-next` (Antigravity-tested)")
+        self.assertEqual(
+            mod.judge_text({"judge": "agy:auto", "model": "agy:gemini-flash-next", "same_model_judge": True}),
+            "`agy:auto`, same model as the generator (Antigravity-tested)")
+        self.assertEqual(
+            mod.judge_text({"judge": "claude:auto", "model": "sonnet", "same_model_judge": False}),
+            "`claude:auto`, underlying model not recorded")
 
     def test_pre_upgrade_skills_are_marked_in_heldout_table_and_headline(self):
         self.t.write("evals/pre-upgrade-heldout.json", json.dumps({"skills": ["beta", "alpha"]}))

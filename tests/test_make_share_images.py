@@ -30,6 +30,8 @@ class ShareImagesTest(unittest.TestCase):
     def setUp(self):
         self.t = TempRoot().__enter__()
         self.addCleanup(self.t.__exit__, None, None, None)
+        self.addCleanup(setattr, mod, "UNARCHIVED_FAILED", mod.UNARCHIVED_FAILED)
+        mod.UNARCHIVED_FAILED = ()
         self.t.write("README.md", README)
         self.t.write("docs/img/ALT.md", ALT)
         self.skill("skills", "alpha", results(6, 1, 3, 4.5, 4.0))
@@ -248,6 +250,18 @@ class ShareImagesTest(unittest.TestCase):
         self.assertEqual(marg.get("text-anchor"), "end")
         self.assertLessEqual(int(float(marg.get("x"))), 1520)
 
+    def test_test_gate_flags_unrecorded_auto_judge(self):
+        f = {"totals": {"wins": 481, "losses": 94, "ties": 124, "tasks": 699,
+                        "skills": [f"s{i}" for i in range(77)], "marginal": {f"s{i}" for i in range(15)},
+                        "unverified_judges": ["agy:auto", "agy:auto", "agy:auto"]},
+             "pulled": [f"p{i}" for i in range(6)]}
+        svg = mod.test_gate(f)
+        self.assertIn("Judged blind in both orders; 3 used agy:auto (model not recorded).", svg)
+        self.assertNotIn("A different model judged each pair", svg)
+        self.assertNotIn("a different model judged each pair", svg)
+        self.assertIn("Six more skills did not pass and are not in the library.", svg)
+        self.assertIn("six more skills did not pass and are not in the library.", svg)
+
     def test_mark_strips_keep_distinct_gaps_at_77_skills(self):
         import xml.etree.ElementTree as ET
         f = {
@@ -277,6 +291,23 @@ class ShareImagesTest(unittest.TestCase):
             for (l1, r1), (l2, r2) in zip(bounds, bounds[1:]):
                 self.assertGreater(l2 - r1, 2.0, f"{name}: gap too small ({l2 - r1:.2f}px)")
             self.assertLessEqual(bounds[-1][1], limit_x, name)
+
+
+class RepoPulledTest(unittest.TestCase):
+    def test_repo_pulled_counts_all_six_failed_unshipped_skills(self):
+        from pathlib import Path
+        repo = Path(__file__).resolve().parent.parent
+        live = mod.live_skills(repo)
+        got = mod.pulled(repo, live)
+        self.assertEqual(got, [
+            "accessible-components",
+            "dashboard-design",
+            "email-design",
+            "image-series-consistency",
+            "product-onboarding-and-activation",
+            "video-captions",
+        ])
+        self.assertNotIn("video-and-motion-sound", got)
 
 
 if __name__ == "__main__":
