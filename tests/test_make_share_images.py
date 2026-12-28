@@ -266,10 +266,13 @@ class ShareImagesTest(unittest.TestCase):
 
         self.t.write("evals/beta/heldout/results.json", auto_results(4, 3, 0))
         self.t.write("evals/gamma/heldout/results.json", auto_results(5, 0, 1, same_model_judge=True))
-        self.assertEqual(mod.totals(self.t.root)["unverified_judges"], ["agy:auto", "agy:auto", "agy:auto"])
+        got_totals = mod.totals(self.t.root)
+        self.assertEqual(got_totals["unverified_judges"], ["agy:auto", "agy:auto", "agy:auto"])
+        self.assertEqual(got_totals["same_model_judges"], 1)
         svg_three = self.outputs()[0]["docs/launch/test-gate.svg"]
-        self.assertIn("Judged blind in both orders; 3 skills used agy:auto (model not recorded).", svg_three)
-        self.assertIn("Below: judged blind in both orders; 3 skills used agy:auto (model not recorded).", svg_three)
+        self.assertIn("Judged blind in both orders; 3 skills used agy:auto (model not recorded);", svg_three)
+        self.assertIn("1 skill used the same model.", svg_three)
+        self.assertIn("Below: judged blind in both orders; 3 skills used agy:auto (model not recorded); 1 skill used the same model.", svg_three)
         self.assertNotIn("A different model judged each pair", svg_three)
         self.assertNotIn("a different model judged each pair", svg_three)
 

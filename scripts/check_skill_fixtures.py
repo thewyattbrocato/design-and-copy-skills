@@ -79,7 +79,6 @@ NUMBER_PATTERNS = (
     re.compile(r"(?<![\d:])\d{1,2}:\d{2}(?::\d{2})?(?![\d:])(?:\s?[ap]m\b)?", re.I),
 )
 PERCENT = re.compile(r"(?<![\d.])(\d+)\s?%")
-SHORT_TIMESTAMP = re.compile(r"0:[0-5]\d")
 COUNT = re.compile(rf"(?<![\d,.$])(\d[\d,]*)\s+(?:{COUNT_NOUNS})\b", re.I)
 PIXELS = re.compile(r"(?<![\d.])(\d{3,5})\s?px\b")
 SERIES = re.compile(r"(?<![\d.])\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?){2,}")
@@ -215,7 +214,7 @@ def find_hits(root, table=None):
         for f, pat in compiled.items():
             if pat.search(line):
                 origins = table[f]
-                if PERCENT.fullmatch(f) or SHORT_TIMESTAMP.fullmatch(f):
+                if PERCENT.fullmatch(f):
                     origins = [o for o in origins if skill_name_of(o[1]) == file_skill]
                     if not origins:
                         continue

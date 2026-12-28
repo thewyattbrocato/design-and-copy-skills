@@ -271,20 +271,27 @@ def test_gate(f):
         f'<rect x="{x}" y="450" width="{w}" height="64" fill="{c}"/>' for x, w, c in zip(xs, seg, fills)) + "</g>")
     unverified = t.get("unverified_judges") or []
     same_model = t.get("same_model_judges") or 0
+    caveats = []
     if unverified:
         specs = ", ".join(sorted(set(unverified)))
-        count_label = plural(len(unverified), "skill", "skills")
-        judge_line = f"Judged blind in both orders; {count_label} used {specs} (model not recorded)."
-        judge_desc = f"Below: judged blind in both orders; {count_label} used {specs} (model not recorded)."
-    elif same_model:
-        count_label = plural(same_model, "skill", "skills")
-        judge_line = f"Judged blind in both orders; {count_label} used the same model."
-        judge_desc = f"Below: judged blind in both orders; {count_label} used the same model."
+        caveats.append(f"{plural(len(unverified), 'skill', 'skills')} used {specs} (model not recorded)")
+    if same_model:
+        caveats.append(f"{plural(same_model, 'skill', 'skills')} used the same model")
+    if len(caveats) == 2:
+        judge_lines = [f"Judged blind in both orders; {caveats[0]};", f"{caveats[1]}."]
+        judge_desc = f"Below: judged blind in both orders; {caveats[0]}; {caveats[1]}."
+    elif caveats:
+        judge_lines = [f"Judged blind in both orders; {caveats[0]}."]
+        judge_desc = f"Below: judged blind in both orders; {caveats[0]}."
     else:
-        judge_line = "A different model judged each pair blind, in both orders."
+        judge_lines = ["A different model judged each pair blind, in both orders."]
         judge_desc = "Below: a different model judged each pair blind, in both orders."
-    body += [f'<text class="f" x="80" y="590" font-size="36">{t["tasks"]} held-out tasks where the skill loaded.</text>',
-             f'<text class="m" x="80" y="636" font-size="36">{esc(judge_line)}</text>']
+    body.append(f'<text class="f" x="80" y="590" font-size="36">{t["tasks"]} held-out tasks where the skill loaded.</text>')
+    if len(judge_lines) == 1:
+        body.append(f'<text class="m" x="80" y="636" font-size="36">{esc(judge_lines[0])}</text>')
+    else:
+        body.append(f'<text class="m" x="80" y="628" font-size="28">{esc(judge_lines[0])}</text>')
+        body.append(f'<text class="m" x="80" y="662" font-size="28">{esc(judge_lines[1])}</text>')
     step = (1500 - 80) / max(n_skills - 1, 1)
     step = min(step, 46)
     mark = min(20.0, step * 0.75)

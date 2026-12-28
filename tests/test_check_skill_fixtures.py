@@ -116,23 +116,6 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("error: skills/demo/SKILL.md:1: '23%'", out)
 
-    def test_short_zero_minute_timestamp_only_flags_same_skill(self):
-        self.write_tasks("heldout", [task("Trim the dead air between 0:03 and 0:18, or 00:18 and 0:65.", tid="held-ts")])
-        self.t.write("skills/other/SKILL.md", "Cue lands at 0:03 and settles by 0:18.\n")
-        self.assertEqual(self.check()[0], 0)
-        self.t.write("skills/demo/SKILL.md", "Cut straight to 0:18.\n")
-        code, out = self.check()
-        self.assertEqual(code, 1)
-        self.assertIn("error: skills/demo/SKILL.md:1: '0:18'", out)
-        self.t.write("skills/other/SKILL.md", "Cue lands at 00:18.\n")
-        code, out = self.check()
-        self.assertEqual(code, 1)
-        self.assertIn("error: skills/other/SKILL.md:1: '00:18'", out)
-        self.t.write("skills/other/SKILL.md", "Cue lands at 0:65.\n")
-        code, out = self.check()
-        self.assertEqual(code, 1)
-        self.assertIn("error: skills/other/SKILL.md:1: '0:65'", out)
-
     def test_list_prints_fixtures(self):
         self.write_tasks("heldout", [task("A tool called Tidewell.")])
         code, out = self.check("--list")
