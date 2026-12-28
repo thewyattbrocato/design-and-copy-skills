@@ -90,8 +90,9 @@ python3 scripts/run_eval.py <skill-name> [--suite dev|heldout] [--model sonnet] 
 - `--suite dev|heldout`: which task set to run. Held-out when `evals/<skill>/heldout/tasks.json` exists, else dev.
   Answers, judgments and results stay inside the chosen suite's folder.
 - `--judge claude:<model>`, `--judge grok:<model>` or `--judge agy:<model>`. Generation uses `claude` by default, or
-  the Antigravity CLI when `--model agy:<model>` is passed (which installs the skill under `.agents/skills/` and
-  restricts headless permissions to reading inside the temporary workspace). Model names are whatever the CLI accepts.
+  the Antigravity CLI when `--model agy:<model>` is passed (which installs the skill under `.agents/skills/`). Headless
+  `agy` generation and judging run inside a temporary `HOME` with session deny rules so global `skills.json` and personal
+  skills are not loaded. Model names are whatever the CLI accepts.
   The default is `claude:opus` (`claude:sonnet` when the generator is an opus model, or a different `agy:` model when
   the generator is `agy:<model>`). The runner refuses to start,
   exit code 2 and before any model call, when the judge is the generator's own model: provider prefixes (`claude:`,
@@ -190,7 +191,7 @@ used by two skills, or when the summary is out of date. File formats are in [SCH
 
 ## Headless CLI usage
 
-The exact `claude`, `grok` and `agy` command lines are built in `scripts/evalkit.py` (`CLAUDE_BASE`, `claude_generate`, `agy_generate`, the judge call); the comments there say why `--strict-mcp-config` (for `claude`) and session deny rules (for `agy`) are required and why both arms get the same tools. `--safe-mode` breaks JSON output and is never used. Tests never call a live model: see `tests/mock_eval_cmd.py`.
+The exact `claude`, `grok` and `agy` command lines are built in `scripts/evalkit.py` (`CLAUDE_BASE`, `claude_generate`, `isolated_agy_home`, `agy_generate`, the judge call); the comments there say why `--strict-mcp-config` (for `claude`) and a temporary `HOME` plus session deny rules (for `agy`) are required and why both arms get the same tools. `--safe-mode` breaks JSON output and is never used. Tests never call a live model: see `tests/mock_eval_cmd.py`.
 
 ## Honest limits
 

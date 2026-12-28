@@ -1,20 +1,24 @@
-### Why those words failed
+### Why your prompt failed
 
-Modern image-editing models encode your whole prompt as text tokens rather than running Boolean logic over `"no"` and `"don't"`. Negation barely suppresses the word sitting next to it, so naming an unwanted object or effect puts it straight into attention:
+Modern image models parse prompts as natural descriptions of what **should** appear in the frame, from front to back. Most have no negation logic inside the main prompt, so they attend straight to the nouns and verbs you mention:
 
-- **`"No people in the background"` and `"no cars"`** activate the tokens `"people"` and `"cars"`, making the model *more* likely to populate the street with pedestrians and vehicles.
-- **`"don't blur the storefronts"`** injects `"blur"` right next to `"storefronts"`, softening the background anyway.
-- **`"don't change her face or bike"`** uses negative phrasing, sits at the very end (after the model has already planned the edit), and omits camera geometry, pose, lighting, and exposure. Because no reference index (`Image 1`) or upfront preservation lock defines what must stay fixed, clearing the street triggers a wider re-render that shifts the bike frame.
+- **`No people in the background` / `no cars`** — Naming `"people"` and `"cars"` activates those exact concepts and pulls extra pedestrians and traffic into the street.
+- **`don't blur the storefronts`** — Mentioning `"blur"` pushes the model toward shallow, softened depth of field instead of crisp background focus.
+- **`don't change her face or bike`** — Uses a negative verb rather than a positive preservation lock, and sits at the end after the edit instruction. It also **omits** camera angle, framing, lighting, exposure, posture, and jacket texture, leaving nearby geometry like the bike frame free to shift while the street re-renders.
 
-### Fixed prompt
+---
 
-*(Assuming you pass your original photo as `Image 1` in an edit tool without a separate negative-prompt box.)*
+### Rewritten prompt
 
-> Using Image 1 as the base photo, keep the cyclist's face, expression, hair, posture, remaining clothing, and the bicycle's exact frame geometry and components unchanged, along with the original camera angle, framing, exposure, and lighting direction. Change only her jacket to olive green, preserving its original fit, fabric folds, surface texture, and shadows. In the background, keep the existing street layout from Image 1 as an empty, clear roadway and open sidewalks with bare pavement beside unobstructed storefronts. Render the storefront facades, windows, and background buildings in sharp, crisp deep focus with f/8 optical clarity from foreground to distant buildings.
+*(Assumes you want the existing street cleared of traffic and pedestrians while matching the original photo's photographic style and framing; `Image 1` is your original street portrait.)*
 
-Every forbidden word (`people`, `cars`, `blur`, `no`, `don't`) is removed and replaced with positive visible states (`empty, clear roadway`, `bare pavement`, `sharp, crisp deep focus`), and the preservation lock leads before the edit.
+```text
+Keep the cyclist from Image 1 unchanged, preserving her exact face, expression, hair, posture, other clothing, and the exact geometry, finish, and details of her bicycle. Maintain the original camera angle, framing, exposure, lighting direction, color temperature, and shadows. Recolor only her jacket to olive green, retaining its original fabric texture, folds, seams, and natural shading. Show the street behind her as an empty roadway with open sidewalks lined by the existing storefronts, keeping sharp focus from the cyclist in the foreground through the storefront facades and windows in the background.
+```
 
-### Practical notes
+---
 
-1. **Isolate the edits if the bike still shifts:** Recoloring the jacket and clearing the street in one pass encourages whole-frame drift. Do the jacket color swap first (a crisp binary mask locks the bike and face—check your tool's polarity, e.g., transparent = edit on OpenAI's edit endpoint vs. white = edit on Nano Banana hard masks), then clear the street in a second turn.
-2. **Keep exclusions and settings out of the prose:** Only use exclusions like `pedestrians, cars, background blur` if your tool exposes a dedicated negative-prompt field or `--no` flag, and set aspect ratio and output format in tool parameters rather than inside the prompt text.
+### Two quick notes
+
+1. **Split the edit or use a mask if the bike still drifts:** Recoloring the jacket and clearing the street are two separate changes; run them in two passes or supply a crisp binary mask (transparent = edit for alpha-based APIs like OpenAI; white = edit for brightness-based tools like Nano Banana) so bike pixels stay untouched.
+2. **Separate parameters and exclusions:** Keep aspect ratio and output format in the tool settings rather than inside the prompt, and only put bare exclusion nouns (`pedestrians, cars, bokeh`) in a dedicated negative-prompt field or `--no` flag if your generator supports one.

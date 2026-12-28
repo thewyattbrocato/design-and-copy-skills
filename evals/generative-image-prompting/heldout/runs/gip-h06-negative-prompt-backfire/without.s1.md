@@ -1,43 +1,44 @@
-### Why "no" and "don't" prompts backfire
+### Why "no" and "don't" fail in image edits
 
-Image-editing models don't process negation the way a human editor does. Four things stacked against your prompt:
+1. **Negation still activates the concept (the "pink elephant" effect).**
+   Image models map words to visual features through text encoders and attention layers. Phrases like *"no people"*, *"no cars"*, and *"don't blur"* still push the visual concepts **people**, **cars**, and **blur** into the prompt representation. Models are much better at rendering what you name than subtracting it—especially when several negations are stacked together.
+   *(Even newer instruction-following / multimodal editors handle single negations better than older CLIP-based diffusion models, but still leak unwanted concepts when you pile on multiple constraints.)*
 
-1. **Mentioning an object summons it.** Text conditioning and attention layers respond strongly to concrete nouns and visual concepts (`people`, `cars`, `blur`). Weak modifiers like `no` and `don't` don't reliably suppress them—so listing `people` and `cars` in a single instruction stream actually raises the odds the model paints them in.
-2. **There's no separate negative channel.** Unless your tool has a dedicated Negative Prompt field (used for Classifier-Free Guidance subtraction), everything sits in one positive instruction. Putting exclusions in the main prompt puts those exact concepts *inside* what the model conditions on.
-3. **"Street portrait" biases the model toward bokeh.** Saying `don't blur the storefronts` introduces the concept of blur while fighting a strong prior: photos described as portraits usually have soft, shallow-depth-of-field backgrounds. You have to explicitly specify *deep focus and sharp detail* to override it.
-4. **Broad edits cause structural drift.** Asking the model to clear the street, hold sharpness, and recolor clothing in one pass forces it to regenerate a large share of the canvas. Naming `face` and `bike` alongside `change` also draws extra denoising attention to fine geometry—which is why thin tubes like bicycle frames warp and drift.
+2. **Naming an area pulls it into the edit.**
+   Every noun you mention draws attention—and often regeneration—to that region. Saying *"don't change her face or bike"* tells the model to pay attention to the face and bike while resampling, which invites subtle geometry drift (like a shifted bike frame).
 
----
+3. **Competing constraints dilute the main edit.**
+   Combining a color change, object removal, sharpness constraint, and preservation rules into one pass spreads the edit across the whole frame. The model compromises, which often triggers common photo-editing priors like "street portrait = soft blurred background."
 
-### Fixed prompts
-
-#### If the street actually needs clearing (single-pass)
-Describe only what **should** appear and stay sharp—zero `no`, `don't`, `people`, `cars`, or `blur`:
-
-```text
-Recolor only the cyclist's jacket to matte olive green, keeping the original fabric texture, folds, details, and natural lighting. Show an empty, deserted sidewalk and a completely open, vacant asphalt street. Keep every storefront facade, window, and sign in crisp, sharp, edge-to-edge focus with deep depth of field matching the original photo. Keep the cyclist's face, hair, expression, pose, and the exact bicycle frame geometry, wheels, spokes, and handlebars identical to the original image.
-```
-
-#### If the street was already empty and sharp (defensive phrasing only)
-Don't mention the background clutter or sharpness at all—every extra constraint gives the model a reason to repaint pixels it didn't need to touch:
-
-```text
-Recolor only the cyclist's jacket to matte olive green, keeping the original fabric texture, folds, details, and natural lighting. Keep the cyclist, the entire bicycle, and the entire street background identical to the original image.
-```
+4. **Positive prompts aren't negative prompt fields.**
+   In CFG-based pipelines, true suppression happens in a separate **Negative Prompt** field (or via a pixel mask), not by putting *"no"* inside the main instruction.
 
 ---
 
-### Quick translation guide
+### How to fix the prompt
 
-| Avoid (negative framing) | Write instead (desired visual state) |
-| :--- | :--- |
-| `No people in the background` | `An empty, deserted sidewalk` |
-| `No cars` | `A completely open, vacant asphalt street` |
-| `Don't blur the storefronts` | `Storefronts in crisp, sharp focus with deep depth of field` |
-| `Don't change her face or bike` | `Keep her face and exact bicycle frame geometry identical to the original` |
+Flip each negation into **what you want to see**, and drop any mention of things you aren't trying to change.
 
-### Three habits that keep geometry intact
+#### Case 1: The photo is already clean — you only want to recolor the jacket
+Don't mention people, cars, or blur at all:
+> `Change the cyclist's jacket to matte olive green, keeping the existing folds, texture, stitching, and lighting. Keep everything else in the image exactly the same, including her face, the bike, and the sharp storefronts in the background.`
 
-- **Split big edits into two passes:** First clear the street/sidewalk, inspect the result, then recolor the jacket in a second edit. Fewer simultaneous instructions means less drift.
-- **Mask when you can:** If your editor supports inpainting or brushing a selection, paint *only* over the jacket for the color change. Masked edits physically lock the face, bike frame, and storefront pixels.
-- **Use the dedicated Negative Prompt field if available:** Put bare nouns there (`pedestrians, cars, traffic, blur, bokeh, shallow depth of field`) instead of putting `no`/`don't` sentences in the main prompt.
+#### Case 2: The background actually has people/cars you want removed
+Describe the empty state positively, and describe sharpness directly:
+> `Recolor the cyclist's jacket to matte olive green with matching natural lighting and fabric texture. Replace background pedestrians and cars with an empty, quiet street and clear roadway. Keep the storefronts in sharp, crisp focus with deep depth of field. Preserve the cyclist's face, pose, expression, and exact bicycle frame geometry unchanged.`
+
+#### Better yet: split it into two passes
+1. **Pass 1 (jacket only):** `Change her jacket to olive green while keeping the exact folds, lighting, and everything else in the photo unchanged.`
+2. **Pass 2 (cleanup only):** `Remove background pedestrians and cars, revealing empty pavement and roadway. Keep the storefronts in sharp focus and match the existing lighting.`
+
+Splitting complex edits into single-purpose steps sharply reduces bike-frame drift and accidental softening.
+
+---
+
+### Tool-level fixes (even more reliable than wording)
+- **Use an inpainting/edit mask:** Brush over *only* the jacket. That guarantees her face, bike frame, and storefront sharpness remain pixel-for-pixel identical.
+- **Move exclusions to the Negative Prompt field** (if your tool has one): `extra people, pedestrians, crowd, cars, traffic, background blur, bokeh, shallow depth of field`.
+- **Keep the edit strength moderate** when doing recolors so the model modifies hue/tone instead of regenerating geometry.
+
+### Rule of thumb
+> State **one** positive change, describe empty/sharp states by what is **there** (not what's missing), and use a mask—not prose—to lock down parts you don't want touched.

@@ -1,37 +1,36 @@
-### Why that happened
+### Why it happened
 
-Four phrases in your prompt fought the tool's transparency layer:
+Three parts of the original prompt fought the transparency output directly:
 
-- **`white and gray checkerboard transparent background`** — Naming `"white"`, `"gray"`, and `"checkerboard"` tells the model to *paint* pale grid squares and gray pixels into the image and its semi-transparent edge pixels instead of leaving the alpha channel empty.
-- **`soft drop shadow underneath`** — Drop shadows rely on semi-transparent dark and gray pixels. On a light canvas they look soft; over dark navy they bake into a muddy gray halo around the border.
-- **`png`** (inside the prompt text) — Output format, aspect ratio, and transparency belong in the tool's API/UI settings, not in scene prose where they waste prompt weight without controlling the file export.
-- **Vague tag-salad order** — Phrases like `"flat vector sticker"` and `"clean edges"` sit detached from concrete visual states (framing, solid opaque edge geometry, flat even lighting), giving the model room to soften or feather the perimeter.
+- **`"white and gray checkerboard transparent background"`** — Image models read scene words literally. Mentioning `"white"`, `"gray"`, and `"checkerboard"` tells the model to paint pale squares and gray pixels into the artwork and along semi-transparent border pixels, which bakes faint grid fragments into the PNG edge.
+- **`"soft drop shadow underneath"`** — Drop shadows rely on semi-transparent dark and gray pixels feathering outward. Placed over a dark navy header (especially mixed with anti-aliased pale edge pixels), those pixels render as a muddy gray halo.
+- **`"png"` (and tag-list phrasing)** — Putting output format inside the prompt spends prompt attention on format words instead of using the tool's transparency and framing settings, while comma-separated keywords leave edge hardness, framing, and lighting loose.
 
 ---
 
 ### Rewritten prompt
 
-*Assumption: 1:1 square decorative sticker asset, with no shop hex colors or literal text requested.*
+*Assumed `1:1` square asset for a web header sticker with a classic opaque vinyl die-cut border; drop the border sentence below if you want the fox outline directly on the navy bar.*
 
-```text
-Centered full-body spot illustration of a friendly fox mechanic standing upright and holding a steel wrench, styled as a flat 2D die-cut sticker. Bold, uniform dark ink outlines, simple geometric shapes, solid flat color fills, and even front lighting. Isolated subject surrounded by an even margin, finished with a crisp, clean solid outer edge and a uniform opaque die-cut border.
-```
+> Centered front-facing cute fox mechanic holding a wrench, rendered as a flat 2D illustration for a die-cut sticker. Crisp, bold ink outlines and solid flat color fills define the fox and wrench with clean geometric shapes and flat, even illumination. A uniform, fully opaque white die-cut border hugs the entire silhouette with sharp, hard outer edges, surrounded by generous empty margin on every side of the frame.
 
-*(If you want exact shop colors or a specific border tint, bind each hex code directly to its owner—for example, `"a uniform opaque die-cut border in #F5F1E8"` or `"holding a wrench in #64748B"`—instead of appending a loose palette list.)*
+*(For a rimless cutout directly on dark navy, replace the last sentence with: `Crisp, solid outer outlines trace the entire silhouette cleanly, surrounded by generous empty margin on every side of the frame.`)*
 
-**Tool / API settings (outside the prompt):**
-- **Background:** `transparent` (enable the tool's native transparency flag)
-- **Format:** `PNG` (or `WebP` with RGBA alpha)
+**Pair with tool/API settings (keep these out of the prompt text):**
+- **Background:** `transparent` (enable the tool's native transparency toggle/parameter)
+- **Format:** RGBA `PNG` (or `WebP` with alpha)
 - **Aspect ratio:** `1:1`
-- **Dedicated negative-prompt field** *(only if your tool provides a separate one)*: `checkerboard, grid, scenery, drop shadow, cast shadow, glow, feathered edges`
 
 ---
 
 ### How to check the output
 
-1. **Test on opposite grounds:** Drop the exported PNG over both a light surface (white or cream) and your actual dark navy header background, zoomed to 200–400% along the border. Pale gray fringes and baked grid squares that disappear on light backgrounds show up immediately on navy.
-2. **Verify true alpha:** Confirm the area outside the sticker edge is 0% opacity (fully transparent pixels, not pale gray RGB pixels) and that the outer edge itself is opaque and hard rather than softly feathered.
+1. **Test on opposite backgrounds.** Place the exported PNG over both a **light surface** (white or cream) and your **actual dark navy header** (or charcoal) at 100% and zoomed to 200–400%. Semi-transparent fringes and leftover grid pixels that disappear on light backgrounds jump out immediately on dark navy.
+2. **Verify true alpha and edge pixels.** Open the PNG in an image editor (or inspect its channels) to confirm it is RGBA with fully transparent (`alpha = 0`) corners, no clipped border on any side, and a crisp edge transition rather than feathered gray pixels. If a 1 px halo remains from the tool's automatic matting, apply a light defringe/decontaminate pass or tighten the alpha mask slightly, then re-test on both light and dark grounds.
 
-**Two quick notes:**
-- Add any depth afterward with CSS (`filter: drop-shadow(...)`) or layout software so the shadow blends cleanly against navy without baking halos into the PNG.
-- If this mascot will double as your primary scalable shop logo or a 16px favicon—or if your generator still feathers raster edges—rebuild the final mark as a flat vector SVG instead of relying on a generated PNG.
+---
+
+### Two quick notes
+
+- **Add the shadow in CSS, not in the prompt:** Once the clean PNG is on the header, use `filter: drop-shadow(...)` so the shadow follows the alpha silhouette cleanly against the navy bar (avoid `box-shadow`, which draws a rectangle).
+- **Raster vs. vector:** A transparent PNG works well for a decorative mascot sticker, but if you reuse this mark as a scalable primary logo, favicon (16 px), or single-color UI icon, recreate it as a flat SVG instead.

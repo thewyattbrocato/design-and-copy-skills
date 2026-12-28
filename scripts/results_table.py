@@ -116,6 +116,32 @@ def is_antigravity_tested(results):
     return any(str(s.get(k) or "").strip().lower().startswith("agy:") for k in ("model", "judge"))
 
 
+def agy_without_leaks(evals_dir, results):
+    """Sorted list of skills invoked by the no-skill arm in committed Antigravity meta files."""
+    if not is_antigravity_tested(results):
+        return []
+    runs_dir = Path(evals_dir) / "runs"
+    if not runs_dir.is_dir():
+        return []
+    leaked = set()
+    for path in runs_dir.glob("*/without*.meta.json"):
+        meta = load_json(path)
+        if isinstance(meta, dict):
+            for skill in meta.get("skills_invoked") or []:
+                if isinstance(skill, str) and skill:
+                    leaked.add(skill)
+    return sorted(leaked)
+
+
+def row_label(label, evals_dir, results, is_pre_upgrade=False):
+    tags = []
+    if is_pre_upgrade:
+        tags.append("pre-upgrade")
+    if agy_without_leaks(evals_dir, results):
+        tags.append("unverified: no-skill arm recorded reading other installed skills")
+    return f"{label} *({'; '.join(tags)})*" if tags else label
+
+
 def skill_label(root, folder, name):
     """Markdown link to SKILL.md, tagged as Antigravity-tested when its held-out results used `agy:`."""
     link = f"[{name}]({folder}/{name}/SKILL.md)"
@@ -302,9 +328,10 @@ def heldout_table(root):
     pre_upgrade = pre_upgrade_skills(root)
     lines = table_head()
     for name, _, _ in live_rows(root):
-        results = load_json(Path(root) / "evals" / name / "heldout" / "results.json")
+        evals_dir = Path(root) / "evals" / name / "heldout"
+        results = load_json(evals_dir / "results.json")
         if isinstance(results, dict) and isinstance(results.get("summary"), dict):
-            label = f"{name} *(pre-upgrade)*" if name in pre_upgrade else name
+            label = row_label(name, evals_dir, results, is_pre_upgrade=name in pre_upgrade)
             lines.append(f"| {label} | " + " | ".join(result_cells(results, mark_marginal=True)) + " |")
         else:
             lines.append(pending_row(name))
@@ -348,16 +375,19 @@ def evidence_results(folder):
 def withdrawn_table(root):
     lines = table_head()
     for name, _, _ in skill_rows(root, "withdrawn"):
-        results = load_json(Path(root) / "evals" / name / "heldout" / "results.json")
+        evals_dir = Path(root) / "evals" / name / "heldout"
+        results = load_json(evals_dir / "results.json")
         if isinstance(results, dict) and isinstance(results.get("summary"), dict):
-            lines.append(f"| [{name}](withdrawn/{name}/SKILL.md) | " + " | ".join(result_cells(results)) + " |")
+            label = row_label(f"[{name}](withdrawn/{name}/SKILL.md)", evals_dir, results)
+            lines.append(f"| {label} | " + " | ".join(result_cells(results)) + " |")
         else:
             lines.append(pending_row(f"[{name}](withdrawn/{name}/SKILL.md)", "no held-out results"))
     base = Path(root) / "withdrawn"
     for d in sorted(p for p in base.iterdir() if p.is_dir() and not (p / "SKILL.md").is_file()) if base.is_dir() else []:
         results = evidence_results(d)
         if results:
-            lines.append(f"| {d.name} | " + " | ".join(result_cells(results)) + " |")
+            ev_dir = d / "heldout" if (d / "heldout" / "results.json").is_file() else d
+            lines.append(f"| {row_label(d.name, ev_dir, results)} | " + " | ".join(result_cells(results)) + " |")
     return lines
 
 
@@ -374,7 +404,7 @@ def heldout_results(root):
 def headline_lines(root):
     """One line: the loaded-only wins, losses and ties summed over the listed skills, and how many passes are marginal."""
     pre_upgrade = pre_upgrade_skills(root)
-    wins = losses = ties = skills = marginal = pre_count = 0
+    wins = losses = ties = skills = marginal = pre_count = unverified_count = 0
     for name, results in heldout_results(root):
         outcome = loaded_outcome(results)
         if outcome is None:
@@ -384,13 +414,20 @@ def headline_lines(root):
         wins, losses, ties = wins + tally["with_wins"], losses + tally["without_wins"], ties + tally["ties"]
         marginal += bool(marginal_reasons(results))
         pre_count += name in pre_upgrade
+        unverified_count += bool(agy_without_leaks(Path(root) / "evals" / name / "heldout", results))
     if not skills:
         return [NONE_YET]
     pre_note = (f" {pre_count} upgraded {'skill still shows' if pre_count == 1 else 'skills still show'} "
                 "pre-upgrade Claude held-out results (not rerun)." if pre_count else "")
+    unverified_note = (
+        f" {unverified_count} Antigravity-tested {'run' if unverified_count == 1 else 'runs'} recorded the "
+        "no-skill arm reading other installed skills (unverified). Earlier Antigravity runs generally predate "
+        "the isolation fix, so they rely on their recorded `skills_invoked` only."
+        if unverified_count else ""
+    )
     return [f"**Across {skills} skills, counting only the held-out tasks where the skill loaded ({wins + losses + ties} in all): "
             f"{wins} wins, {losses} losses and {ties} ties against the same model without it. {marginal} of the {skills} "
-            f"passes are marginal.{pre_note}**"]
+            f"passes are marginal.{pre_note}{unverified_note}**"]
 
 
 def marginal_lines(root):

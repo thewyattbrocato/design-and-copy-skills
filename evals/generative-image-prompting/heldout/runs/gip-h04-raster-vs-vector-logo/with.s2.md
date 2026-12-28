@@ -1,20 +1,12 @@
-**Have a designer craft the final CedarPay logo and 16px favicon as flat vector SVG.** Do not use FLUX or GPT Image for the final production mark.
+**Have a designer craft the final logo and 16px favicon as flat vector SVG.**
 
-### Why flat vector SVG wins here
+Why flat vector SVG wins for CedarPay's primary mark and favicon:
 
-- **It survives at 16px and scales infinitely:** A 16px browser favicon is unforgiving. Raster outputs from image generators rely on shading, subtle gradients, and anti-aliased pixels that collapse into a muddy blur when shrunk down. A designer can build the primary mark with clean geometry and craft a dedicated, simplified **16px favicon variant** aligned to the pixel grid—using the same master system that scales cleanly up to web headers, PDF pay stubs, slide decks, and booth signage.
-- **Exact one-color, reversed, and transparent variants:** A B2B product logo has to live on light backgrounds, dark navigation bars, monochrome invoices, partner badge strips, and email footers. Flat vector SVG gives you exact hex colors, crisp alpha transparency with no muddy edge halos, and clean one-color and reversed-white lockups. AI raster renders bake in inconsistent lighting, off-palette shifts, and messy fringes that auto-tracing rarely cleans up reliably.
-- **Precision typography and B2B trust:** Payroll buyers are handing you tax compliance, bank accounts, and employee data—credibility matters immediately. Image generators still introduce subtle letterform flaws, uneven kerning, and uneditable glyphs that signal low polish. A designer builds properly spaced, optically balanced wordmark geometry paired with a tight icon.
-- **Cleaner authorship and ownership:** Relying on AI-generated output for your flagship company mark creates authorship and ownership ambiguity (and makes exclusive IP provenance harder to establish as the company grows). A human-crafted original vector gives you clean source files and clear provenance. *(Treat **legal trademark clearance** and **press-accurate CMYK/Pantone print specs** as separate dedicated steps alongside the design work—neither SVG nor AI solves those automatically.)*
+- **Sharpness at 16px and at any scale:** SVGs are resolution-independent geometry, so the mark stays crisp from a 16×16 browser favicon to a high-DPI dashboard header or trade-show banner. Raster outputs from FLUX or GPT Image bake in pixels, soft shading, and stray micro-detail that blur into mud at 16px. A designer can also produce a dedicated, optically simplified icon cut specifically snapped to a 16px grid (rather than shrinking a full wordmark).
+- **Clean color, transparency, and variant control:** A B2B payroll product needs exact one-color, reversed (white-on-dark), dark-mode, and locked-hex variants across web apps, PDF pay stubs, invoices, email signatures, and partner directories. Flat vector paths give you clean transparent backgrounds and exact single-color fills immediately; generated rasters tend to introduce subtle gradients, color drift, and edge halos that break monochrome and cutout exports.
+- **Editable geometry and real typography:** Human-built vector curves give you precise spacing, balanced proportions, and real typographic kerning in the "CedarPay" wordmark—plus an editable master file you can refine later. AI-generated marks often have slightly warped symmetry or inconsistent letterforms, meaning you typically have to redraw them as vectors before shipping anyway.
+- **Clear authorship and ownership:** For a company's core identity—especially in payroll, where brand trust and defensible IP matter—purely AI-generated images introduce authorship and copyright-protection ambiguity in many jurisdictions. Commissioning a designer gives you clean, traceable ownership and assignment rights.
 
-### Where AI image generators still fit
+**Where AI image generators still fit:** Use FLUX or GPT Image for early, throwaway mood-board exploration or supporting brand assets (campaign photography, editorial illustrations, or web hero visuals)—never as the final shipped logo or favicon.
 
-FLUX or GPT Image are useful earlier and elsewhere in your launch:
-- **Rough mood-board exploration** to align internally on tone or broad visual direction before briefing the designer.
-- **Supporting brand imagery** later—marketing hero photography, editorial textures, or campaign visuals—never as the final logo, wordmark, or favicon.
-
-### What to ask the designer to deliver
-
-- Primary lockup (mark + `CedarPay` wordmark), standalone icon, and a simplified **16px favicon** (plus 32px/180px app/tab exports)
-- Full-color, single-color dark, and reversed-white versions
-- Clean flat SVG masters (plus PNG/ICO exports where needed), separate from trademark clearance and any CMYK/Pantone print specification work
+**Separate steps to plan for:** Delivering a clean flat vector SVG does not replace **legal trademark clearance** (run a proper search before launch) or **press-accurate CMYK/Pantone print specs** (if you need physical print collateral alongside your digital RGB/hex files).

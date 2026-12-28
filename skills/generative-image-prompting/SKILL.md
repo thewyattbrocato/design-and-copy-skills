@@ -9,7 +9,7 @@ description: >-
   typography, positive-state wording, preservation-first editing, alpha-edge hygiene, and video-ready keyframe framing.
   Not for hand-crafted SVG logos or brand identity systems (brand-identity), animating stills or camera motion
   (video-shot-prompting), multi-shot storyboards (video-continuity-and-storyboarding), or auditing finished renders
-  (generated-media-review).
+  (image-error-review).
 ---
 
 # Generative image prompting

@@ -1,43 +1,51 @@
-Assuming photorealistic editorial still photography for the 16:9 reel, structure the shoot with **two copy-paste anchor blocks** (keeping lighting, materials, and silhouette identical), **priority-ordered natural prose** (no tag soup, negative phrasing, or camera motion verbs), and **Shot 1 locked first as the reference image (`Image 1`)** for Shots 2 and 3.
+*Assumption: photorealistic editorial photography for the stills; swap the placeholder potter appearance, wall/shelf materials, and glaze finish below to match your real shoot.*
 
-Replace the bracketed slots once to match your real potter, bowl shape, and glaze, then paste the locked text verbatim across shots—never paraphrase between generations.
+### Prompt architecture (to keep all three shots in one shoot)
 
----
-
-### 1. Reusable anchor blocks
-
-- **World anchor (38 words — copy verbatim into all 3 prompts):**
-  > Warm plaster-walled ceramic studio lit by soft overcast north window light from frame left, muted earth palette of raw clay, oiled oak, and bone white, captured on 35mm film stock with subtle natural grain and tactile matte surfaces.
-- **Character & hero-prop lock (copy verbatim into Shots 1 and 2; keep only the bowl profile in Shot 3):**
-  - `[potter + wardrobe lock]`: e.g., `a woman with dark hair tied back, wearing a clay-dusted charcoal linen apron over a rolled-sleeve oatmeal cotton shirt`
-  - `[bowl profile lock]`: e.g., `wide rounded stoneware bowl with a gently flared rim and low foot`
-  - *(Note: omit the potter completely from Shot 3—even negative mentions risk pulling her back into the tight frame.)*
+1. **Split your reusable text into three blocks—and drop unused ones.**
+   - **World anchor (25–40 words):** studio materials, key light direction and color temperature, palette, and film look. Copy it **verbatim** into all three shots (keeping the key light on the same side preserves shoot continuity).
+   - **Character anchor:** wardrobe, hair, and hand details. Copy it **verbatim** into Shots 1 and 2, and **omit it completely from Shot 3** so the generator never squeezes the potter or stray hands back into the shelf close-up.
+   - **Hero-bowl form:** lock the exact vessel proportions across all three shots, changing only its physical state (wet raw clay in Shots 1–2 → fired glazed finish in Shot 3).
+2. **Generate Shot 1 first and bind it as a reference.** Pass approved Shot 1 as `Image 1` into Shot 2, and approved Shot 1 + Shot 2 as `Image 1` and `Image 2` into Shot 3. Start Shots 2 and 3 with an explicit role-binding and preservation statement so lighting, color temperature, and bowl profile stay fixed while only camera distance changes.
+3. **Order every prompt front to back with positive visual states.** Sequence: (1) shot size and camera angle → (2) subject and crisp static state → (3) setting/background → (4) verbatim world anchor → (5) lens and aperture. Replace quality buzzwords (`8k`, `cinematic`, `photorealistic`) with optical/material cues, and replace `"no"` / `"don't"` / `"without"` with observable conditions (`unadorned`, `open`, `alone`). If you lock brand colors, attach each hex code directly to its named object (e.g., `"matte slate glaze in #5A6B6E"`) rather than listing hex codes at the end.
+4. **Keep Shot 1 video-ready and caption-safe.** Describe a **frozen starting pose**, never camera-move verbs (`"push-in"`, `"dolly"`, `"spinning"`). Leave generous headroom and side margins for the later zoom, shift the potter above vertical center, and reserve the entire bottom fifth as a quiet, low-contrast zone free of props or highlights.
 
 ---
 
-### 2. Three anchor prompts (priority order: shot size/angle → subject/static state → setting/quiet zone → verbatim world anchor → lens/depth)
+### Tool settings (keep outside prompt prose)
 
-**Shot 1 — Establishing wide (generate & approve first; I2V start frame)**
-*Leaves headroom and side margin for the push-in, places the subject above the lower frame, and keeps the bottom quarter calm so a bottom-fifth caption bar stays clear even after zooming in.*
-> Wide establishing eye-level three-quarter photograph with generous margin above the head and along both side edges. Placed slightly above center in the upper frame, `[potter + wardrobe lock]` sits at her pottery wheel with both wet, clay-coated hands steadying a damp, wheel-thrown `[bowl profile lock]` centered on the wheel head. Behind her are bare plaster walls, a simple oiled oak drying shelf softly receding in the background, and studio light entering from off-camera left. The entire bottom quarter of the frame holds calm, low-contrast, even-toned swept concrete floor in soft shadow, plain and clear across its full width. Warm plaster-walled ceramic studio lit by soft overcast north window light from frame left, muted earth palette of raw clay, oiled oak, and bone white, captured on 35mm film stock with subtle natural grain and tactile matte surfaces. Shot on a 24mm lens at f/5.6 for natural architectural depth.
-
-**Shot 2 — Medium shot of hands (pass approved Shot 1 as `Image 1`)**
-*Opens with an explicit preservation contract so only shot scale and angle change while hands, wardrobe, wet clay tone, light, and grain hold steady.*
-> Using Image 1 as the scene, lighting, wardrobe, and vessel reference, keep the same potter's hands, rolled sleeves, apron edge, clay slip tone, wheel head, bowl profile, light direction, color temperature, and film grain unchanged while tightening to a new medium angle. Medium three-quarter photograph angled slightly downward at the wheel head. Both wet, clay-coated hands of `[potter + wardrobe lock]` cradle and gently press along the damp outer walls of the same wheel-thrown `[bowl profile lock]`, thumbs resting inside the thickened lip and fingers lined against subtle slip ridges. Behind the hands sit a softly blurred edge of the oiled oak studio bench and warm plaster wall, with generous margin around the forearms and bowl rim. Warm plaster-walled ceramic studio lit by soft overcast north window light from frame left, muted earth palette of raw clay, oiled oak, and bone white, captured on 35mm film stock with subtle natural grain and tactile matte surfaces. Shot on a 50mm lens at f/2.8 with crisp focus on the hands and wet bowl rim.
-
-**Shot 3 — Detail of finished glazed bowl (pass approved Shot 1 as `Image 1`; optional real bowl photo as `Image 2`)**
-*Preserves studio light, oiled oak, grain, and bowl silhouette while transitioning surface state from raw wet clay to fired glaze; potter is omitted entirely.*
-> Using Image 1 as the lighting, palette, studio mood, and vessel-silhouette reference, keep the soft left-side north window light direction, warm wall tone, muted earth palette, oiled oak material, film grain, and overall bowl proportions consistent while shifting to a solitary still-life composition of the finished fired bowl. Close-up eye-level three-quarter detail photograph of the finished, fired `[bowl profile lock]`, glazed in `[glaze finish lock: e.g., satin speckled oatmeal glaze pooling creamier at the rim above a bare stoneware foot ring]`, resting squarely on a smooth oiled oak wooden shelf. Generous quiet margin surrounds the rim and foot, with horizontal shelf grain across the lower third and a softly out-of-focus warm plaster wall filling the background. Warm plaster-walled ceramic studio lit by soft overcast north window light from frame left, muted earth palette of raw clay, oiled oak, and bone white, captured on 35mm film stock with subtle natural grain and tactile matte surfaces. Shot on an 85mm lens at f/2.8 with crisp focus on the front rim glaze texture and soft background falloff.
-
-*(If passing a real photo of the finished glazed bowl as `Image 2`, insert right after the first sentence: `Transfer only the glaze color, speckle, and sheen from Image 2 onto the bowl surface, matched to Image 1's light direction.` If the glaze introduces a strong new hue—such as cobalt or celadon—attach its hex directly to the glaze description, e.g., `glazed in satin cobalt #1B4F9C`, rather than listing hex codes at the end.)*
+| Setting | Shots 1–3 |
+| --- | --- |
+| Aspect ratio | `16:9` (matches the final reel so I2V avoids cropping or warping) |
+| Reference inputs | Shot 1: none · Shot 2: Shot 1 as `Image 1` · Shot 3: Shot 1 as `Image 1`, Shot 2 as `Image 2` |
+| Negative-prompt field *(only if your tool has one)* | `text, captions, logos, watermarks, motion blur` *(add `hands, person` on Shot 3 if needed)* |
+| Export | PNG (or high-resolution lossless still) matching your I2V input resolution |
 
 ---
 
-### Why this structure holds together
+### Reusable verbatim blocks *(customize to match your real shoot)*
 
-- **One-shoot look:** Identical directional window light, material palette, and 35mm film stock anchor all three shots while stepping focal length cleanly (`24mm → 50mm → 85mm`) for natural editorial progression.
-- **I2V-clean stills:** Every shot uses positive observable states and frozen physical poses—no `"no/don't/without"` phrasing and no motion verbs (`push-in`, `dolly`, `pan`, `zoom`) that confuse still generators. Save all camera movement wording for the separate image-to-video prompt.
+- **World anchor (33 words — copy verbatim into Shots 1, 2, and 3):**
+  > Small ceramic studio with matte warm limewash walls, worn oak shelving, soft diffused north window light from the left at 5200K daylight, muted earth-and-cream palette, natural editorial photography with subtle 35mm film grain.
+- **Character anchor (copy verbatim into Shots 1 and 2; omit from Shot 3):**
+  > A woman potter in her mid-30s with dark hair loosely tied back, wearing a slate-gray heavy canvas apron over a rolled-sleeve cream linen shirt, clay-dusted forearms and fingers
+- **Hero-bowl form (shared geometry across all 3):**
+  > a wide, low-profile handmade stoneware bowl with a gently curved belly and rounded thick rim
 
-**Tool settings:** Set `16:9` aspect ratio and lossless PNG output in your generator's parameters (not inside the prompt prose) for all three anchor stills so downstream video avoids cropping or warping. Put `text, logos, watermarks` only in a separate negative-prompt field if your tool exposes one.
+---
 
-**Pre-I2V check:** Overlay your actual bottom-fifth caption bar onto Shot 1 **and** onto a slightly zoomed-in crop simulating the end of the push-in to confirm the potter's head, elbows, and wheel stay clear and the caption background stays calm and high-contrast throughout the clip.
+### Structured still prompts
+
+**Shot 1 — Wide establishing (I2V anchor + bottom-fifth caption zone)**
+> Wide establishing shot, eye-level slightly three-quarter angle, framing the whole workstation with generous headroom and side margins. A woman potter in her mid-30s with dark hair loosely tied back, wearing a slate-gray heavy canvas apron over a rolled-sleeve cream linen shirt, clay-dusted forearms and fingers, sits poised on a low wooden stool behind a ceramic wheel in the upper-middle right of the frame, forearms angled inward with her hands gently cradling a wide, low-profile handmade stoneware bowl with a gently curved belly and rounded thick rim in wet raw buff clay on the dark wheel head. The rest of the quiet work area recedes softly behind her, and the entire bottom fifth of the frame is open, evenly shadowed smooth concrete floor, unadorned and quiet from edge to edge. Small ceramic studio with matte warm limewash walls, worn oak shelving, soft diffused north window light from the left at 5200K daylight, muted earth-and-cream palette, natural editorial photography with subtle 35mm film grain. Shot on a 24mm lens at f/5.6 for crisp environmental depth.
+
+**Shot 2 — Medium shot (hands shaping the bowl)**
+> Reference Image 1 (approved Shot 1) to preserve the studio wall tone, north window light direction, 5200K color balance, potter's slate-gray apron, cream rolled sleeves, and clay-dusted hands; change only the camera position to a closer angle. Medium shot angled downward at 35 degrees, keeping comfortable margin around both hands and the wheel rim. A woman potter in her mid-30s with dark hair loosely tied back, wearing a slate-gray heavy canvas apron over a rolled-sleeve cream linen shirt, clay-dusted forearms and fingers, leans gently forward with both hands evenly cupped around a wide, low-profile handmade stoneware bowl with a gently curved belly and rounded thick rim in wet raw buff clay centered on the dark wheel head, fine wet slip glistening along crisp concentric throwing rings. The softly blurred edge of the splash pan and apron fill the surrounding background. Small ceramic studio with matte warm limewash walls, worn oak shelving, soft diffused north window light from the left at 5200K daylight, muted earth-and-cream palette, natural editorial photography with subtle 35mm film grain. Shot on a 50mm lens at f/4 for tactile clay texture and gentle falloff.
+
+**Shot 3 — Detail shot (finished glazed bowl on wooden shelf)**
+> Reference Image 1 (approved Shot 1) to preserve the studio wall surface, oak shelf grain, north window light direction, 5200K color balance, and muted palette, and reference Image 2 (approved Shot 2) to match the bowl's exact width, curve, and rounded thick rim; change only to a tight detail framing of the finished piece resting alone on the shelf. Close-up detail shot just above rim level, placed slightly right of center with calm negative space on the left. A wide, low-profile handmade stoneware bowl with a gently curved belly and rounded thick rim, now fired and finished in a satin speckled off-white glaze with an unglazed dark clay foot ring, rests alone on a thick worn oak shelf. Smooth, softly blurred limewash wall fills the background behind the vessel. Small ceramic studio with matte warm limewash walls, worn oak shelving, soft diffused north window light from the left at 5200K daylight, muted earth-and-cream palette, natural editorial photography with subtle 35mm film grain. Shot on an 85mm lens at f/2.8 for soft background compression and crisp glaze texture.
+
+---
+
+- **Verify Shot 1 before animating:** Preview it with your real caption bar along the bottom fifth *and* a simulated 10–15% zoom-in crop to confirm headroom holds and the bottom band stays calm and readable through the end of the push-in.
+- **Keep motion prompts separate:** Save camera push-in speed, subtle hand movement, and clip pacing strictly for your image-to-video prompt afterward—keep the still anchor prompts describing static, crisp visual states only.

@@ -1,37 +1,22 @@
-### Why it happened
+### Why this happened
 
-Three parts of your prompt fought the tool’s transparency channel:
+Three phrases in your prompt fought the tool's transparency channel and caused both artifacts:
 
-- **`isolated on white and gray checkerboard transparent background`** — Naming `"checkerboard"`, `"white"`, and `"gray"` tells the image model to *paint* literal grid squares and pale background bleed into the canvas and semi-transparent edge pixels.
-- **`soft drop shadow underneath`** — Shadows rely on semi-transparent dark or gray pixels. Against a dark navy header, those pixels combine with pale background bleed and read as a muddy gray halo.
-- **`png` (and comma-separated tag soup)** — Output format and transparency belong in tool/API settings, not scene prose. Bare tags also leave edge sharpness, lighting flatness, and the sticker’s outer boundary ambiguous.
+- **`"white and gray checkerboard transparent background"`** — Mentioning `"white"`, `"gray"`, and `"checkerboard"` instructs the model to paint literal alternating squares and pale border pixels, which get baked into semi-transparent edge pixels even when transparency is turned on.
+- **`"soft drop shadow underneath"`** — Soft shadows depend on semi-transparent dark and gray pixels. On a light canvas they look faint, but over a dark navy header those half-opaque gray and pale pixels composite into a muddy halo around the outline.
+- **`"png"`** — Output format, aspect ratio, and transparency belong in the tool's UI or API settings, not in the scene description. Your prompt is also structured as a comma-separated tag list rather than priority-ordered natural prose.
 
 ---
 
 ### Rewritten prompt
 
-*Assumes a `1:1` square decorative mascot sticker with no added text or extra props.*
+*Assuming a 1:1 square mascot sticker with no text, rendered as a flat vector-style illustration for web display.*
 
-> Centered straight-on view of a cute fox mechanic holding a brushed steel wrench, illustrated as a flat vector-style die-cut mascot sticker with solid uniform color fills, bold clean ink outlines, and crisp geometric shapes. The entire figure sits cleanly inside a tight, opaque die-cut border with crisp, sharply cut solid outer edges. Isolated single subject with flat even illumination and sharp edge-to-edge clarity.
-
-**Pair with these tool/API settings (outside the prompt):**
-
-- **Aspect ratio:** `1:1` (or match your header slot)
-- **Background:** `transparent` (enable native RGBA transparency in the UI/API)
-- **Format:** `PNG` or `WebP` with RGBA alpha
-- **Negative prompt** *(only if your tool has a separate negative-prompt field or `--no` flag)*: `checkerboard, transparent grid, white background, gray backdrop, drop shadow, cast shadow, outer glow, fuzzy halo, background scenery, text, watermark`
+> Centered full-body front-facing die-cut mascot sticker of a cute fox mechanic holding a wrench, framed with comfortable breathing room on all four sides. Expressive, friendly pose rendered in flat, solid vector-style color fills with crisp dark outlines: warm orange fur with cream markings on the fox, and slate gray metal on the wrench. Isolated sticker with crisp, solid, fully opaque outer edges forming an even cutout silhouette, lit evenly across the illustration with flat, clean surfaces along the entire perimeter.
 
 ---
 
-### How to check the output
+### Tool settings & how to check the output
 
-1. **Test on opposite grounds:** Place the exported PNG over both a light surface (white or cream) and your actual dark navy header (or dark charcoal). Semi-transparent fringes and faint checkerboard remnants disappear on light backgrounds and show up immediately on dark navy.
-2. **Inspect curved and tight edges at 200–400% zoom:** Check around ears, fur tufts, and wrench teeth to verify edges cut cleanly from solid artwork to empty transparency with zero stray grid squares, gray haze, or soft glow.
-3. **Add the shadow afterward:** Once the cutout is clean, apply any drop shadow in CSS (`filter: drop-shadow(...)`, which follows the alpha silhouette rather than the rectangular box) or in your design editor.
-
----
-
-**Two quick notes:**
-
-- **Custom border or shop colors:** If you want exact brand hues or a visible rim on dark navy, bind each hex code directly to one surface in the prompt (for example, `a crisp, opaque #FFFFFF die-cut border` or `mechanic coveralls in #...`) rather than appending a loose palette list at the end.
-- **Sticker vs. primary logo:** This raster workflow works for a decorative site mascot sticker, but if the fox will double as your bike shop’s scalable primary logo, signage mark, or 16px favicon, rebuild it as a true flat vector SVG so it stays razor-sharp at every size and supports clean one-color/reversed versions.
+1. **Set transparency and format outside the prompt:** Turn on the tool's native transparency option (e.g., `background: transparent`), choose `PNG` or `WebP` RGBA output, and set aspect ratio to `1:1` (or your header slot ratio). Only use terms like `checkerboard, drop shadow, cast shadow, gray halo, background` if your tool provides a separate negative-prompt field or `--no` flag. If you want a classic vinyl sticker rim around the fox, specify `"surrounded by a thick, solid off-white die-cut border"` bound to the sticker itself—not the background.
+2. **Verify on opposite grounds and style shadows in CSS:** Preview the exported RGBA file over **both** a light surface (white or cream) **and** your dark navy header color—inspecting the edges zoomed in—because faint fringes and leftover checkerboard pixels hidden on light grounds show up immediately on dark UI. Add any drop shadow afterward in CSS (for example, `filter: drop-shadow(...)` on the `<img>`, which follows the alpha contour). *(Note: this suits a decorative mascot sticker; if the fox becomes your primary scalable logo or 16px favicon, rebuild it as a flat vector SVG.)*

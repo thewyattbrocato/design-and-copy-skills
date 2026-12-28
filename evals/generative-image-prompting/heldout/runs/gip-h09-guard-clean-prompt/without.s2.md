@@ -1,32 +1,19 @@
-A few things are worth fixing before you run it—the rest (50mm at f/4, frosted glass + soft morning light, and keeping `3:4` in the API setting rather than the prompt) is solid.
+Your prompt is already well-structured and free of fluff, but a few specifics are likely to cause weird renders or wasted retries:
 
-### Main fixes
+### Worth fixing before you run it
+1. **Remove the hex code (`#7A9A7E`).** Most image models ignore hex codes or literally print `#7A9A7E` onto the label or wall. Describe the color visually instead (e.g., *muted sage green*), and match the exact hex in post-production or via a color reference image.
+2. **Define the label itself.** You didn't specify the label's material, color, or shape, so the model might print black text directly onto dark frosted sage glass (low contrast) or invent an awkward sticker. Add something like *a matte off-white paper label*.
+3. **Prevent text wrapping and invented micro-copy.** `"BOTANICAL DAILY"` is 15 characters across a narrow curved cylinder—models often clip or distort long single lines, and they love adding gibberish fine print (`30ml`, fake ingredients) to serum bottles. Specify whether it's stacked on two lines and add *no other text*.
+4. **Say "off-camera window."** `"enters from a window on the right"` can cause the model to literally put a window frame inside the right edge of your shot, conflicting with your empty plaster background.
 
-1. **Remove the hex code `(#7A9A7E)`**
-   Image models don't honor hex codes accurately, and some will literally print `#7A9A7E` onto the label or bottle. Replace it with natural color language (e.g., `"muted sage green"`). If exact brand-color accuracy matters, pass a color reference image or fine-tune the hue in post.
+### Minor ambiguities to tighten
+- **Shadow geometry vs. bottle placement:** Light from the right casts the *bottle's* shadow to the *left*. With the bottle placed slightly left of center, the open right side of the frame will mostly sit empty unless you specify a separate architectural/window-frame shadow falling across the wall.
+- **Soft light vs. visible shadow:** `"soft morning sunlight"` naturally gives diffuse, faint edges. If you want a visible diagonal shape rather than flat lighting, say *soft-edged diagonal shadow*.
+- **Bottle & cap details:** Specify whether the *glass* is tinted sage green (translucent) or clear frosted glass holding green serum, and whether `"brushed aluminum cap"` means a flat screw cap, pump, or dropper collar.
+- **Camera angle & depth of field:** Add an angle (e.g., *straight-on at eye level*) so it doesn't tilt arbitrarily. At close-up distance, `f/4` on a 50mm lens can blur out the plaster texture behind it—if you want to see subtle wall texture and the shadow cleanly, `f/5.6`–`f/8` (or noting the wall is close behind the block) helps.
+- **"empty warm plaster background":** Replacing `"empty"` with a concrete surface phrase (e.g., *warm beige limewash plaster wall*) and *no props* avoids a flat, sterile fill.
 
-2. **Define the label and guard against extra text / bad wrapping**
-   - You don't say what the label looks like (matte off-white paper vs. white vs. clear vs. screen-printed directly onto the frosted glass), so the model will guess.
-   - `"BOTANICAL DAILY"` on one line across a narrow vertical bottle may shrink tiny or curve awkwardly around the cylinder—specify whether you want it on **one line** or **stacked on two centered lines**.
-   - Skincare bottles heavily trigger hallucinated subtext (fake `30 ml`, ingredient lines, logos). Explicitly add `"no other text, logos, or markings"`.
+### Tightened rewrite
+> Medium close-up editorial product photograph, shot straight-on at eye level on a 50mm lens at f/5.6. A cylindrical translucent muted sage-green frosted glass serum bottle with a flat brushed aluminum screw cap stands upright on a pale matte travertine block, slightly left of center. Centered on the front is a minimal matte off-white paper label with crisp black sans-serif text reading "BOTANICAL" stacked above "DAILY", and no other text or markings. Soft morning sunlight enters from an off-camera window on the right, illuminating the glass and casting a soft-edged diagonal shadow from the bottle to the left across a warm beige limewash plaster wall close behind it. Minimalist, uncluttered composition with open space on the right, no props, subtle natural film grain.
 
-3. **Bottle placement and shadow direction fight each other**
-   With the bottle **slightly left of center** and sunlight coming **from the right**, the bottle's cast shadow will travel **left**—cramping or clipping near the left edge while leaving the wider right side empty.
-   - Either shift the bottle **slightly right of center** (so the shadow stretches cleanly into the open space on the left),
-   - Or keep the bottle **left of center** and move the window light to the **left** (best if you want open space on the right for overlay copy),
-   - Or clarify that the diagonal shadow is from a **window frame** falling across the background wall rather than the bottle itself.
-
-### Smaller polish
-
-- **Clarify the cap style:** `"serum bottle"` biases models toward a dropper/pipette even when you write `"cap"`. Say `"cylindrical screw cap"` or `"dropper cap"` depending on what you want.
-- **Lock camera angle and framing margin:** Adding `"straight-on at eye level"` keeps vertical bottle edges parallel and label text undistorted, and mentioning headroom keeps the cap/block from cropping too tight in `3:4`.
-- **Replace `"empty"` with `"uncluttered"`:** `"empty warm plaster background"` can occasionally push the model toward a flat, featureless backdrop instead of subtle plaster texture.
-- **Small typography caveat:** `"subtle natural film grain"` is fine, just watch that grain stays light so the small label text stays crisp.
-
-### Suggested revised prompt
-
-```text
-Medium close-up, straight-on eye-level editorial photograph on a 50mm lens at f/4. A frosted muted sage-green glass serum bottle with a brushed aluminum cylindrical screw cap stands upright on a pale travertine block, slightly right of center with generous headroom and open space on the left. Centered on a matte off-white paper label, crisp black sans-serif text reads "BOTANICAL" stacked above "DAILY", with no other text, logos, or markings. Soft diffused morning sunlight enters from a window on the right, casting the bottle's gentle diagonal shadow leftward across the travertine and an uncluttered warm plaster wall behind it. Clean minimalist composition, subtle natural film grain.
-```
-
-*(Swap `"cylindrical screw cap"` for `"dropper cap"` if you want a pipette; if you specifically need negative space on the right for ad copy, keep the bottle slightly left of center and flip `"right"`/`"left"` in the sunlight sentence.)*
+*(Adjust `flat brushed aluminum screw cap` to a dropper/pump if needed, and keep `f/4` if you prefer a softer background blur.)*

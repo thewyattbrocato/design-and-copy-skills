@@ -1,21 +1,27 @@
+Use the exact camera angle, framing, and studio lighting from Image 1 as the base scene, making only the two material swaps below while keeping the foreground furniture unchanged.
+
+### Edit Prompt
+
 ```text
-Edit Image 1 using Image 2 only as the flooring material reference and Image 3 only as the wall paint color reference. Keep Image 1's exact camera angle, lens perspective, framing, crop, room geometry, and soft studio lighting unchanged.
+Edit Image 1 using Image 2 and Image 3 as material references only. Keep Image 1’s exact camera angle, lens perspective, framing, studio lighting direction, and composition unchanged.
 
-Preserve from Image 1 exactly as-is—same design, proportions, position, orientation, and texture:
-- The cream bouclé armchair on the left (keep the fabric true to its original warm cream tone, without shifting it gray or blue).
-- The slender brushed-brass floor lamp directly behind the armchair (keep its thin silhouette, brushed finish, and exact placement).
-- Any existing wall-to-floor transition or trim details from Image 1.
+Preserve intact from Image 1:
+- The cream bouclé armchair on the left, keeping its exact position, proportions, silhouette, fabric texture, seams, legs, and natural cream color.
+- The slender brushed-brass floor lamp directly behind the armchair, keeping its exact position, height, proportions, metallic finish, and design details.
+- Any existing baseboard or architectural edge trim, kept cleanly aligned at the wall–floor junction.
 
-Make only these two replacements:
-1. Floor (from Image 2): Completely replace all visible gray carpet with the herringbone white-oak flooring from Image 2. Map the herringbone pattern accurately onto the floor plane in Image 1's perspective, scaled to realistic full-size room planks relative to the armchair rather than the macro scale of the close-up swatch. Match Image 2's natural white-oak color, grain variation, plank seams, and matte/low-sheen wood finish. Keep the transition clean along the back wall and render grounded contact shadows beneath the armchair and lamp base matching Image 1's lighting softness.
-2. Back wall (from Image 3): Repaint the entire beige back wall in the matte slate-blue color from Image 3 (`#2F4558`). Keep a uniform matte, non-glossy painted-wall finish with natural studio light falloff and soft shadows cast by the armchair and floor lamp across the wall—do not render it as a flat, unlit solid fill. Keep edges crisp and clean along the cream bouclé outline and the slender brass lamp stem, with no beige haloing or blue color bleed onto the fabric.
+Edits to apply:
+1. Floor: Completely replace the gray carpet across the entire floor plane of Image 1 with the herringbone white-oak wood flooring from Image 2. Project the herringbone pattern realistically across the floor plane with correct perspective foreshortening matching Image 1’s camera angle. Scale the oak planks naturally relative to the armchair and lamp (do not enlarge the close-up swatch scale or paste it flat). Match Image 2’s oak grain, warm pale tone, subtle plank seams, and low-sheen finish. Ground the armchair and brass lamp base firmly on the wood surface with accurate hard-floor contact shadows, soft ambient occlusion, and subtle reflections consistent with Image 1’s lighting. Remove all traces of the original gray carpet, including beneath the chair, between its legs, and around the lamp base.
+2. Back wall: Completely repaint the beige back wall in Image 1 with the matte slate-blue color from Image 3 (#2F4558). Match the exact hue and value of Image 3 with a smooth, flat, non-reflective matte painted wall finish. Preserve realistic studio light falloff across the wall, along with the natural soft shadows cast by the armchair and floor lamp onto the painted surface. Remove all remnants of the original beige wall color.
 
-Integrate lighting naturally: maintain Image 1's light direction and softness, allowing only subtle warm bounce from the white-oak floor on the lowest edges and faint slate-blue reflections along the brushed-brass stem while preserving its warm brass tone.
+Color and lighting integration:
+Maintain natural photorealistic interaction between the new surfaces and existing subjects—subtle warm bounce light from the oak floor onto the lower edges of the chair and brass base, and restrained slate-blue ambient influence in the deepest shadow areas behind the armchair and lamp—without shifting the cream bouclé hue or the brushed-brass tone.
 
-Do not paste Image 2 or Image 3 as floating swatches, borders, or overlays. Do not leave any residual gray carpet or beige wall patches. Do not add furniture, rugs, baseboards, wall art, props, text, or extra shadows, and do not alter the armchair, lamp, framing, or camera angle.
+Constraints:
+Do not alter the camera angle, crop, aspect ratio, armchair, or floor lamp. Do not include any swatch borders, card edges, lighting artifacts, or text from Image 2 or Image 3. Maintain the realistic studio photograph aesthetic of Image 1.
 ```
 
-**Quick tweaks if your tool needs them:**
-- **Image labels:** Replace `Image 1` / `Image 2` / `Image 3` with your editor's syntax (e.g., `@img1`, `[1]`, or `the first image`).
-- **Baseboards:** If Image 1 has a visible beige baseboard and you want it matched rather than left untouched, add *"and paint the baseboard to match `#2F4558`"* (or *"keep the baseboard crisp white"*).
-- **Floor plank scale:** If the herringbone looks too large on the first pass, add *"narrower planks, roughly 3–4 inches wide in real-world scale"* to the floor line.
+### Quick Tips
+- **Cropping the swatches:** Crop Image 2 and Image 3 tightly so they show only the oak flooring and `#2F4558` paint color (no white margins, swatch numbers, or printed labels) to prevent edge or text bleed.
+- **Plank scale:** If the herringbone boards render too large on the first pass, add one short line under edit #1 specifying a realistic plank width (e.g., *“Use standard residential herringbone planks roughly 3–4 inches wide relative to the armchair’s seat width.”*).
+- **Hex accuracy:** Many image-edit models rely more heavily on Image 3 visually than on the hex string, so keeping `#2F4558` alongside the explicit visual reference gives the most reliable match.

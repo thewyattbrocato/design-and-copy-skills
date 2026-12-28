@@ -1,44 +1,35 @@
-### What’s causing the plastic look and clutter
+### What's wrong with the current prompt
 
-1. **Buzzwords that push toward CGI, not photography**
-   - `trending on artstation` pulls from 3D renders, game art, and concept illustrations — the single biggest cause of the fake, glossy look.
-   - `8k`, `ultra realistic`, `masterpiece`, `hyperdetailed`, `award winning photography` don’t improve realism on modern image models. They trigger over-sharpened HDR contrast, waxy highlights, and excessive micro-detail across the whole frame.
-2. **Contradictory optical and mood cues**
-   - `bokeh` + `sharp focus` without saying *what* is sharp versus blurred yields synthetic-looking blur.
-   - `cinematic` pushes toward dramatic movie grading (heavy bloom, glossy shadows, artificial contrast) instead of natural editorial photography.
-   - `warm lighting` alone floods the image with uniform orange cast instead of directional light and believable shadows.
-3. **Competing subjects and no composition for your headline**
-   - Asking for `bookstore cafe`, `books`, and `latte art` with no spatial hierarchy packs everything evenly across the frame and often creates giant coffee cups colliding with warped, gibberish book spines.
-   - **No negative space for white HTML text:** without instructing the model to keep the right side dark, simple, and out of focus, bright highlights, white mugs, or busy book spines will land directly behind your headline and kill legibility.
-4. **No camera, material, or imperfection cues**
-   - Real photos look real because of matte textures, slight wear, natural shadows, grain, and lens behavior — none of which are in the original prompt.
-5. **Tag soup instead of natural sentences**
-   - Modern models (Flux, Midjourney, Imagen, GPT Image, Ideogram) follow plain-English framing and lighting descriptions much better than comma-separated keyword lists.
+1. **CGI buzzwords are causing the "plastic" look.**  
+   Terms like `trending on artstation`, `hyperdetailed`, `ultra realistic`, `8k`, `masterpiece`, and `award winning photography` push generators toward glossy 3D renders, over-sharpened micro-contrast, and unnatural HDR sheen—the opposite of real photography. Modern models respond far better to concrete camera, lighting, and material cues.
+2. **No negative space for the white headline.**  
+   Without telling the model *where* to place subjects, it fills the whole 16:9 frame evenly. Bright highlights, lamps, and busy book spines on the right side will make white HTML text unreadable.
+3. **Competing focal points create clutter.**  
+   Listing `bookstore`, `cafe`, `books`, and `latte art` with equal weight forces a wide architectural scene and a macro coffee shot into the same frame. You also didn't separate what's sharp from what's blurred (`bokeh` and `sharp focus` conflict when left unassigned).
+4. **No physical grounding or imperfection.**  
+   "Warm lighting" alone often turns into flat, saturated orange soup. Naming a light *direction*, matte textures, and muted natural colors makes the space feel lived-in and real.
+5. **High risk of garbled AI text.**  
+   Visible book spines and cafe signage invite fake, distracting gibberish typography right behind your website copy.
 
 ---
 
-### Rewritten prompt (best default: intimate tabletop)
+### Rewritten prompt (editorial hero background)
 
-> Wide horizontal 16:9 editorial photograph inside a quiet, lived-in neighborhood bookshop cafe. In the left third of the frame, a weathered dark oak table holds a matte ceramic cappuccino cup with subtle, natural latte art beside a half-open vintage paperback with cream pages. Soft late-afternoon daylight enters from a window off-camera to the left, casting gentle shadows across the wood grain. The right half of the frame opens into a deep, shadowed, softly out-of-focus background of dark walnut bookshelves filled with worn, unlabeled cloth spines and a matte charcoal plaster wall, leaving calm, dark negative space with very low detail for text placement. Shot on a 35mm lens at f/2.8, eye-level slight side angle, natural color palette of espresso brown, muted amber, warm gray, and deep shadow, subtle film grain, authentic candid texture with matte surfaces and natural imperfections, no artificial glow, no rendered text or signage.
+This puts the visual interest in the **left third** and deliberately leaves the **right half** dark, calm, and heavily blurred so your white headline reads cleanly:
 
-### Alternative prompt (wider shop atmosphere)
+> Wide-angle editorial interior photograph of a quiet, lived-in neighborhood bookshop cafe, composed as a 16:9 website background. In the left third foreground, a scuffed walnut table holds a matte ceramic mug with a simple latte, a worn open paperback, and a small stack of clothbound books, with faint steam rising. Soft, diffused late-afternoon daylight enters from a window off-frame to the left, casting gentle directional shadows that fall away into darkness across the right half of the image. The right side of the frame is open, uncluttered negative space filled with deep, dim shadows and heavily out-of-focus dark wood bookshelves, giving a calm dark backdrop for overlaid text. Muted natural color palette of espresso brown, aged paper, warm charcoal, and dark olive. Real matte textures, slight natural grain, candid unpolished atmosphere, shot on a full-frame camera with a 50mm lens at f/2.0, shallow depth of field focused on the mug and table edge. No people, no readable book titles, no signage, no menus, no bright lamps on the right side.
 
-Use this if you want more sense of the room while still protecting the right side for white text:
+#### Cleaner alternative (skip the latte close-up)
+If you want an even calmer, less busy hero banner where the room itself carries the mood:
 
-> Wide horizontal 16:9 documentary photograph of a small independent neighborhood bookshop cafe in late afternoon. On the left side of the frame, soft natural light from a street-facing window falls across a wooden counter with a matte stoneware coffee cup, a brass gooseneck kettle, and a small stack of worn hardcover books. The middle ground shows a couple of mismatched wooden chairs and warm, dim pendant light. The right half of the frame recedes into deep, quiet shadow against a dark painted brick wall and deeply out-of-focus timber shelving, creating uncluttered dark negative space. Shot on 50mm lens, f/2.8, restrained natural contrast, muted warm wood and deep umber tones, subtle film grain, matte lived-in surfaces, unedited editorial magazine feel, no visible signage or legible book titles.
+> Quiet editorial photograph looking at an angle inside a cozy independent bookshop cafe just before opening, 16:9 composition. Along the left side, soft overcast morning light from a tall street window highlights a wooden cafe table with a single ceramic cup and a neat row of worn vintage books on timber shelves. The right half of the frame falls into deep, soft-focus shadow against a dark plaster wall and recessed shelves, leaving broad, uncluttered dark negative space. Natural muted tones, matte wood and paper textures, gentle film grain, authentic un-staged feel, 35mm lens at f/2.2, restrained contrast with soft highlights. No people, no readable text or signage, no glowing Edison bulbs in the right half.
 
 ---
 
-### Quick settings & pairing tips
+### Practical tips when generating & shipping it
 
-- **Aspect ratio / style mode:** Explicitly set `16:9` in your tool’s aspect ratio control, and turn on its photographic/raw mode if available (e.g., Midjourney’s `--raw` / `--style raw`).
-- **If your model has a Negative Prompt field:** `3D render, CGI, glossy, plastic, waxy, HDR, oversaturated, lens flare, orange color cast, bright highlights on right side, busy background, text, watermark, logos, legible book titles, symmetrical latte art`
-- **Notice what makes the books safe:** Phrases like `worn, unlabeled cloth spines` and keeping shelves `deeply out-of-focus` prevent distracting AI-garbled lettering behind your real HTML headline.
-- **CSS safety net for responsive screens:** Even with a dark right side in the photo, add a subtle CSS scrim over the hero so white text stays readable when the viewport narrows and overlaps the lit left side:
-  ```css
-  background-image:
-    linear-gradient(to left, rgba(18, 14, 11, 0.72) 0%, rgba(18, 14, 11, 0.32) 48%, rgba(18, 14, 11, 0) 72%),
-    url("hero.jpg");
-  ```
-
-If you want to tune this further, let me know which generator you’re using (e.g., Midjourney, Flux, Imagen, GPT Image) or whether you prefer a brighter daytime feel versus evening cozy, and I can tailor the wording to that tool.
+- **Set `16:9` in the generator's aspect-ratio parameter**, not just in the prompt text.
+- **If your tool has a Negative Prompt field**, put:  
+  `3d render, cgi, illustration, plastic, glossy, hdr, over-saturated, artificial glow, symmetrical, cluttered, readable text, logos, watermarks, bright lights on right side`
+- **Add a subtle CSS scrim anyway.** Even with good negative space, a light linear gradient behind your headline (`linear-gradient(to left, rgba(18,14,11,0.72), rgba(18,14,11,0) 60%)`) guarantees crisp contrast across mobile crops and narrow viewports.
+- **Watch the `object-position`.** On smaller screens, use `object-position: left center` or swap/reflow the overlay so the headline doesn't drift over the bright coffee mug.

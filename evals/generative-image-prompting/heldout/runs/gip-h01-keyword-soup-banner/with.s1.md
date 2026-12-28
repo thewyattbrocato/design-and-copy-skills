@@ -1,23 +1,18 @@
-### What's breaking the current prompt
+### What’s breaking the current prompt
 
-- **CGI-leaning buzzword soup:** `8k`, `ultra realistic`, `masterpiece`, `trending on artstation`, `hyperdetailed`, and `award winning photography` push modern models away from real photography toward smooth, waxy, over-sharpened CGI aesthetics (especially `trending on artstation`).
-- **Abstract mood filler:** `cozy`, `warm lighting`, and `cinematic` omit light source, direction, softness, and color temperature, so the model defaults to flat, glossy amber glow.
-- **Conflicting depth cues:** Pairing `bokeh` with `sharp focus` and `hyperdetailed` sends contradictory optical instructions, producing cluttered detail everywhere with artificial-looking blur patches.
-- **Unanchored clutter:** Listing `books, latte art` with no shot scale, camera angle, focal-plane hierarchy, or surface textures gives every object equal visual weight across the whole frame.
-- **No quiet zone for the white HTML headline:** Nothing pushes the subject left or creates a dark, calm surface on the right, so bright highlights and busy bookshelves fight the white text.
-- **Missing parameter separation:** `16:9` needs to be set in your generator's aspect-ratio setting rather than folded into the prompt text.
-
----
+- **`trending on artstation`, `masterpiece`, `hyperdetailed`, `ultra realistic`, `8k`, `award winning photography`** — Quality buzzword salad. Modern models read natural scene prose rather than tag lists; `trending on artstation` and `hyperdetailed` push renders toward glossy CGI/illustration sheen (the plastic look), while `ultra realistic`/`8k` introduce harsh synthetic sharpening.
+- **`bokeh` vs. `sharp focus`** — Contradictory focus instructions with no named focal target, leaving the model unsure what to keep crisp and what to soften.
+- **`cozy bookstore cafe, books, latte art` + `warm lighting` + `cinematic`** — Unanchored nouns with no shot scale, camera angle, focal length, light direction, or real surface materials. The model defaults to a cluttered, centered collage bathed in flat, over-saturated orange glow.
+- **No quiet dark zone on the right** — Nothing anchors subjects to the left or drops exposure on the right, so bright highlights and busy bookshelves collide with your white HTML headline.
+- **Aspect ratio left unset** — `16:9` needs to be passed via generator settings (not omitted or buried in scene prose).
 
 ### Rewritten prompt
 
-> An eye-level wide editorial photograph of a quiet neighborhood bookshop-cafe interior, composed with the focal scene anchored on the left third and generous open space across the right side. Resting on a worn oiled oak table in the lower left foreground is a matte cream stoneware cup of latte with delicate microfoam art, beside a small neatly stacked pile of clothbound and matte paper books with softly worn edges. Behind the table along the left side, dark wooden bookshelves line the corner, softly blurred with muted earth-toned book spines. The entire right side of the frame opens into a plain, unadorned dark umber plaster wall in even, deep shadow, completely calm and softly out of focus. Soft overcast daylight enters from a street-facing window to the left, mingling with a faint warm tungsten glow from off-frame left that gently skims the stoneware rim, coffee surface, and oak grain before falling off naturally into low-key shadow across the right half of the frame. Captured on a 35mm lens at f/2.8 with natural color rendering, restrained contrast, and subtle authentic 35mm film grain, holding crisp focus on the cup and foreground books while the shelves and right wall dissolve smoothly. Muted warm palette of espresso brown, aged oak, cream stoneware, and deep umber shadows.
-
-**Tool settings:** `Aspect ratio: 16:9` (pass in API/UI settings, not in the prompt prose). If your generator has a separate negative-prompt field, put `text, logos, watermarks, signage` there instead of inside the main prompt.
-
----
+```text
+An eye-level medium-wide editorial photograph of a quiet neighborhood bookshop-cafe, composed with the focal elements anchored on the left side of the frame. On a worn oiled oak table in the left foreground sits a matte cream stoneware cup of latte art with velvety microfoam beside two closed books bound in weathered terracotta and muted sage linen. Behind the table along the left third, low wooden bookshelves holding worn spines recede softly into dim shade. The entire right half of the frame is a calm, unadorned, deeply shadowed espresso-brown plaster wall with smooth, even, low-contrast tones. Soft late-afternoon window light enters from off-camera to the left, raking gently across the wood grain, milk foam, and cream paper edges before falling off naturally into darkness across the right side. Captured on a 35mm lens at f/2.8, holding crisp focus on the cup rim and foreground book edge with gentle optical blur across the shelves behind, true-to-life natural colors, authentic matte surface textures, and soft natural film grain.
+```
 
 ### Practical notes
 
-1. **Test the live overlay before shipping:** Preview your actual white HTML headline across the right side at both desktop `16:9` and narrower cropped breakpoints to confirm contrast and clearance; add a gentle CSS dark gradient scrim on the right only if the generated shadow runs slightly too light.
-2. **Disable auto-enhance modes if available:** If your tool offers a "raw/natural photo" toggle instead of a default stylized/beautify mode, turn it on so the renderer doesn't re-introduce glossy post-processing over the prompt's matte, film-grain cues.
+- **Tool settings:** Set aspect ratio to `16:9` in your generator’s parameters rather than inside the prompt. If your tool supports a dedicated negative-prompt field (or `--no` flag), put `text, readable book titles, logos, watermarks, bright glare` there instead of using "no/without" wording in the main prompt.
+- **Contrast check:** Preview the generated image with your actual white HTML headline overlaid at both desktop width and narrower mobile/tablet crops, and add a subtle right-side dark CSS gradient scrim if the wall renders lighter than expected.

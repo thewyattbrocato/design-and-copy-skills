@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -67,7 +68,7 @@ def resolve_suite(skill_evals_dir, suite=None):
 
 EFFORT_SUFFIX = re.compile(r"-(?:low|medium|high|xhigh|max)$")
 AGY_SKILL_MARKERS = ("/.agents/skills/", "/.claude/skills/", "/.gemini/config/skills/",
-                     "/.gemini/antigravity-cli/builtin/skills/")
+                     "/.gemini/antigravity-cli/skills/", "/.gemini/antigravity-cli/builtin/skills/")
 
 
 def is_agy_model(model):
@@ -276,13 +277,38 @@ def parse_agy_stream(stdout):
     return answer, {"cost_usd": None, "model_id": model_id, "skills_invoked": skills, "files_read": files_read}
 
 
-def agy_settings_json(tmp_dir):
+@contextmanager
+def isolated_agy_home():
+    """Run agy with a temporary HOME so ~/.gemini/config/skills.json and personal skills are never loaded.
+
+    On macOS, symlink ~/Library/Keychains so agy can reuse the existing login token without touching ~/.gemini or
+    ~/.claude. Yields (fake_home, env, real_home)."""
+    real_home = os.path.expanduser("~")
+    with tempfile.TemporaryDirectory(prefix="eval-agy-home-") as fake_home:
+        fh = Path(fake_home)
+        (fh / ".gemini" / "config").mkdir(parents=True)
+        (fh / ".gemini" / "antigravity-cli").mkdir(parents=True)
+        keychains = Path(real_home) / "Library" / "Keychains"
+        if keychains.exists():
+            dst = fh / "Library" / "Keychains"
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.symlink_to(keychains)
+        env = {**os.environ, "HOME": fake_home}
+        if "USERPROFILE" in env:
+            env["USERPROFILE"] = fake_home
+        for xdg in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME"):
+            env.pop(xdg, None)
+        yield fake_home, env, real_home
+
+
+def agy_settings_json(tmp_dir, home=None):
     """Session-only permission rules for headless agy runs: read inside tmp only; no writes, shell, MCP, web, or personal skills."""
     real_tmp = os.path.realpath(tmp_dir)
-    home = os.path.expanduser("~")
+    real_home = os.path.realpath(os.path.expanduser("~") if home is None else home)
     deny = ["write_file(*)", "command(*)", "mcp(*)", "read_url(*)", "execute_url(*)", "download_url(*)",
-            f"read_file({home}/.claude/skills)", f"read_file({home}/.agents/skills)",
-            f"read_file({home}/.gemini/config/skills)"]
+            f"read_file({real_home}/.claude/skills)", f"read_file({real_home}/.agents/skills)",
+            f"read_file({real_home}/.gemini/config/skills)", f"read_file({real_home}/.gemini/config/skills.json)",
+            f"read_file({real_home}/.gemini/antigravity-cli/skills)"]
     return json.dumps({"permissions": {"allow": [f"read_file({real_tmp})"], "deny": deny}})
 
 
@@ -292,20 +318,20 @@ def agy_generate(prompt, skill, skill_dir, mode, model, effort, timeout):
     text = prompt
     if mode == "injected" and skill:
         text = f"Follow these skill instructions for this task:\n\n{skill_body(skill_dir)}\n\n---\n\n{prompt}"
-    with tempfile.TemporaryDirectory(prefix="eval-gen-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="eval-gen-") as tmp, isolated_agy_home() as (_, agy_env, real_home):
         # Make tmp its own git root so agy stops workspace discovery here.
         run_cmd(["git", "init", "-q"], cwd=tmp, timeout=30)
         if mode == "installed" and skill:
             shutil.copytree(skill_dir, Path(tmp) / ".agents" / "skills" / skill)
         cmd = ["agy", "-p", text, "--output-format", "stream-json", "--no-server",
-               "--settings", agy_settings_json(tmp), "--print-timeout", f"{timeout}s"]
+               "--settings", agy_settings_json(tmp, real_home), "--print-timeout", f"{timeout}s"]
         if agy_model:
             cmd += ["--model", agy_model]
         if effort:
             cmd += ["--effort", effort]
         if mode == "injected":
             cmd += ["--disable-slash-commands"]
-        proc = run_cmd(cmd, cwd=tmp, timeout=timeout)
+        proc = run_cmd(cmd, cwd=tmp, timeout=timeout, env=agy_env)
     if proc.returncode != 0:
         raise EvalError(f"agy exited {proc.returncode}: {(proc.stderr or proc.stdout).strip()[:300]}")
     answer, meta = parse_agy_stream(proc.stdout)
@@ -376,9 +402,6 @@ def probe_skill(skill, skill_dir, mode, model, effort=None, timeout=300):
         raise EvalError(f"probe: skill '{skill}' is not visible in the WITH run")
     if any(skill in r for r in without_runs):
         raise EvalError(f"probe: skill '{skill}' is visible in the WITHOUT run")
-    if is_agy_model(model):
-        return {"mode": mode, "skill_visible_with": True, "skill_absent_without": True, "reproducible": True,
-                "note": "agy has no --setting-sources project flag; personal skill reads are denied via --settings"}
     if with_runs[0] - {skill} != without_runs[0] or with_runs[1] - {skill} != without_runs[1]:
         raise EvalError("probe: the two arms differ by more than the skill under test")
     return {"mode": mode, "with": sorted(with_runs[0]), "without": sorted(without_runs[0]), "reproducible": True}
@@ -458,19 +481,22 @@ def call_judge(spec, prompt, image_files, timeout=600):
             return out
         if kind == "claude":
             cmd = ["claude", "-p", prompt, "--model", model or "opus", "--tools", "Read", *CLAUDE_BASE]
+            proc = run_cmd(cmd, cwd=tmp, timeout=timeout)
         elif kind == "grok":
             cmd = ["grok", "-p", prompt, "--output-format", "plain", "--cwd", tmp]
             if model:
                 cmd += ["-m", model]
+            proc = run_cmd(cmd, cwd=tmp, timeout=timeout)
         elif kind == "agy":
             run_cmd(["git", "init", "-q"], cwd=tmp, timeout=30)
-            cmd = ["agy", "-p", prompt, "--output-format", "stream-json", "--no-server", "--disable-slash-commands",
-                   "--settings", agy_settings_json(tmp), "--print-timeout", f"{timeout}s"]
-            if model:
-                cmd += ["--model", model]
+            with isolated_agy_home() as (_, agy_env, real_home):
+                cmd = ["agy", "-p", prompt, "--output-format", "stream-json", "--no-server", "--disable-slash-commands",
+                       "--settings", agy_settings_json(tmp, real_home), "--print-timeout", f"{timeout}s"]
+                if model:
+                    cmd += ["--model", model]
+                proc = run_cmd(cmd, cwd=tmp, timeout=timeout, env=agy_env)
         else:
             raise EvalError(f"unknown judge '{spec}' (use claude:<model>, grok:<model> or agy:<model>)")
-        proc = run_cmd(cmd, cwd=tmp, timeout=timeout)
         if proc.returncode != 0:
             raise EvalError(f"{kind} judge exited {proc.returncode}: {(proc.stderr or proc.stdout).strip()[:300]}")
         return parse_agy_stream(proc.stdout)[0] if kind == "agy" else proc.stdout

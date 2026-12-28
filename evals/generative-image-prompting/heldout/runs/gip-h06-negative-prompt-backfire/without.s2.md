@@ -1,47 +1,32 @@
 ### Why "no" and "don't" prompts backfire
 
-Image-editing models don't process logical negation the way humans (or chat LLMs reading instructions) do. In your prompt, five competing rules worked against you:
+1. **Negation binds weakly in visual models (the "pink elephant" effect).**
+   Image models are trained mostly on captions describing what *is* in a scene ("empty sidewalk," "crisp storefront"), not what *isn't* ("no cars," "don't blur"). When you write `no people`, `no cars`, or `don't blur`, the visual encoder still strongly activates the tokens **people**, **cars**, and **blur**—often pulling extra pedestrians or background softening into the output.
 
-1. **You activated the exact concepts you wanted gone ("pink elephant" effect).** Text encoders and cross-attention layers latch onto nouns and adjectives—*people*, *blur*, *cars*—much more strongly than the words *no* and *don't*. Writing `"no people"` and `"don't blur"` injects those visual concepts into the prompt with weak suppression, which is why pedestrians showed up and the background softened.
-2. **Negation leaves a visual vacuum.** Telling the model what *not* to draw doesn't tell it what should occupy those pixels. In a "street portrait," the model's default training prior fills open space with pedestrians, traffic, and portrait bokeh (background blur).
-3. **Training data describes what's present, not what's absent.** Models are overwhelmingly trained on captions describing visible content (*"empty sidewalk, sharp brick storefronts"*), not checklists of missing objects, so affirmative descriptions get much stronger adherence.
-4. **Edit sprawl pulled attention onto the bike.** Bundling five separate directives—recolor, two removals, focus control, and two preservation checks—makes the model more likely to re-render the whole scene instead of making a localized edit. Mentioning `"bike"` puts thin, rigid geometry (tubes, spokes, fork angles) under active re-generation, which is why the frame shifted.
+2. **Mentioning untouched areas draws edits to them.**
+   Listing `don't change her face or bike` still directs attention to her face and bicycle during generation. On instruction-based editors that re-render the whole image, more constraints mean more competing instructions and higher risk of drift (like a warped bike frame).
 
----
-
-### Translate each constraint into what *should* be there
-
-| Original (negative) | Rewrite (positive target) |
-| :--- | :--- |
-| `No people in the background` | `The sidewalks and crosswalks are completely empty.` |
-| `no cars` | `The asphalt street is completely empty, showing only open pavement and lane markings.` |
-| `don't blur the storefronts` | `Keep all storefronts, signage, and window details crisp and in sharp focus with deep depth of field.` |
-| `don't change her face or bike` | `Preserve her exact face, hair, pose, and the exact bicycle frame geometry and wheels from the original photo.` *(Better yet: omit extra subjects if you aren't editing them—see below.)* |
+3. **Too many simultaneous edits dilute precision.**
+   Mixing a local color change (jacket), object removal (people/cars), depth-of-field control (sharp background), and identity/geometry preservation in one prompt gives the model too many targets at once, so small details slip.
 
 ---
 
-### Fixed prompts you can paste
+### How to fix the prompt
 
-#### Option 1: Single-pass rewrite (all in one prompt)
-Use this if your editor doesn't support masking or you want to try one pass first:
+First, don't name things you don't want—describe the **visual state you do want** instead.
 
-> `Change only the color of the cyclist's jacket to olive green, matching the original fabric texture, folds, seams, and lighting. The asphalt street and sidewalks are completely empty, showing only open pavement. Render the entire scene with deep depth of field so all storefronts, awnings, signage, and window details are crisp and in sharp focus. Preserve the original photo's exact composition, the cyclist's face, expression, hair, and pose, and the exact bicycle frame geometry, handlebars, and wheels.`
+**If the background is already empty and sharp** (you just wanted to protect it):
+> `Recolor only her jacket to matte olive green. Keep everything else identical to the original photo, preserving her face, pose, bicycle geometry, empty street, and sharp storefronts.`
 
-#### Option 2: Two-pass edit (most reliable for protecting the bike frame)
-Splitting unrelated edits prevents the model from re-synthesizing the whole photo at once:
+*(Notice: zero mention of people, cars, or blur.)*
 
-- **Pass 1 (jacket only):**
-  > `Change only the color of the cyclist's jacket to olive green, matching the existing fabric texture, folds, shadows, and lighting. Leave everything else in the photo completely unchanged.`
-- **Pass 2 (only if the original photo already has people/cars you want removed):**
-  > `Fill the background roadway and sidewalks with empty, open asphalt and clear concrete pavement. Keep every storefront, window, and sign crisp and in sharp focus from edge to edge.`
-
-*(If those people and cars were only mentioned defensively because you didn't want the model to invent them, skip Pass 2 completely—naming them triggers them.)*
+**If the original photo actually has people/cars or softness to remove:**
+> `Recolor her jacket to olive green. Replace background pedestrians and vehicles with empty pavement and clear, unobstructed storefronts. Keep the storefronts crisp and in sharp focus, with everything about her face, pose, and bicycle frame identical to the original.`
 
 ---
 
-### Two extra tools that beat wording alone
+### Extra tips if it still drifts
 
-- **Use a mask / inpainting brush if your tool has one.** Brush only over the jacket for Pass 1 (and only over existing pedestrians/cars for Pass 2). Hard pixel masking is the most reliable way to keep rigid details like bike frames, spokes, faces, and storefront text from drifting.
-- **Put exclusions in the dedicated Negative Prompt field (if available).** Unlike the main prompt, a separate negative-prompt field actively steers sampling *away* from those tokens:
-  `pedestrians, crowd, people in background, cars, traffic, blur, bokeh, shallow depth of field, altered bike frame, distorted bicycle`
-  If your editor only has a single instruction box, stick to positive descriptions only.
+- **Split into two passes:** Do the jacket recolor first, then run a second edit on the output to clear the street. Fewer instructions per pass means far less warping.
+- **Use a mask / inpainting tool if available:** Masking just the jacket (and separately the background people/cars) guarantees the face and bicycle pixels aren't touched at all.
+- **Use the dedicated Negative Prompt box (if your tool has one):** Put bare terms there—`pedestrians, crowd, cars, traffic, blur, bokeh, shallow depth of field`—without the words `no` or `don't`.
