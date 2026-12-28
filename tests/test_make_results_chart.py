@@ -288,8 +288,19 @@ class ResultsChartTest(unittest.TestCase):
         note_lines = re.findall(r'<text class="note"[^>]*>([^<]+)</text>', svg)
         self.assertTrue(all(len(ln) <= 128 for ln in note_lines), note_lines)
         for text in (" ".join(note_lines), alt):
-            self.assertIn("Unverified (1 skill: alpha): run predates the Antigravity eval-isolation fix;", text)
-            self.assertIn("no-skill arm could read other installed skills.", text)
+            self.assertIn("Unverified (1 skill: alpha): the run recorded the no-skill arm reading other installed skills.", text)
+            self.assertIn("Earlier Antigravity runs generally predate the isolation fix, so they rely on their recorded skills_invoked only.", text)
+        d2 = json.loads(protocol2(6, 1, 1, 4.7, 4.2))
+        d2["summary"].update(model="agy:gemini-flash-next", model_id="gemini-flash-next", judge="agy:gpt-6.3-astra-medium")
+        self.t.write("evals/beta/heldout/results.json", json.dumps(d2))
+        self.t.write("evals/beta/heldout/runs/t0/without.meta.json", json.dumps({"skills_invoked": ["editing-and-cutting"]}))
+        rows2, pending2 = self.stats()
+        svg2 = mod.draw(rows2, pending2)
+        alt2 = mod.alt_text(rows2, pending2)
+        note_lines2 = re.findall(r'<text class="note"[^>]*>([^<]+)</text>', svg2)
+        self.assertTrue(all(len(ln) <= 128 for ln in note_lines2), note_lines2)
+        for text in (" ".join(note_lines2), alt2):
+            self.assertIn("Unverified (2 skills: alpha, beta): these runs recorded the no-skill arm reading other installed skills.", text)
 
     def test_generator_versions_note_strips_runner_prefix(self):
         d1 = json.loads(protocol2(6, 1, 1, 4.9, 3.9))

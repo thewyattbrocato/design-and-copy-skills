@@ -286,12 +286,13 @@ class ResultsTableTest(unittest.TestCase):
         omega = next(r for r in blocks["heldout"] if r.startswith("| omega"))
         beta = next(r for r in blocks["heldout"] if r.startswith("| beta"))
         archived = next(r for r in blocks["withdrawn"] if r.startswith("| omega-v1-evidence"))
-        tag = "*(unverified: predates Antigravity eval-isolation fix; no-skill arm could read other installed skills)*"
+        tag = "*(unverified: no-skill arm recorded reading other installed skills)*"
         self.assertIn(tag, omega)
         self.assertIn(tag, archived)
         self.assertNotIn("unverified", beta)
         self.assertIn(
-            "1 Antigravity-tested run predates the eval-isolation fix and the no-skill arm could read other installed skills (unverified).",
+            "1 Antigravity-tested run recorded the no-skill arm reading other installed skills (unverified). "
+            "Earlier Antigravity runs generally predate the isolation fix, so they rely on their recorded `skills_invoked` only.",
             blocks["headline"][0],
         )
 

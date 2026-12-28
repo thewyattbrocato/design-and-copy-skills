@@ -138,7 +138,7 @@ def row_label(label, evals_dir, results, is_pre_upgrade=False):
     if is_pre_upgrade:
         tags.append("pre-upgrade")
     if agy_without_leaks(evals_dir, results):
-        tags.append("unverified: predates Antigravity eval-isolation fix; no-skill arm could read other installed skills")
+        tags.append("unverified: no-skill arm recorded reading other installed skills")
     return f"{label} *({'; '.join(tags)})*" if tags else label
 
 
@@ -420,8 +420,9 @@ def headline_lines(root):
     pre_note = (f" {pre_count} upgraded {'skill still shows' if pre_count == 1 else 'skills still show'} "
                 "pre-upgrade Claude held-out results (not rerun)." if pre_count else "")
     unverified_note = (
-        f" {unverified_count} Antigravity-tested {'run predates' if unverified_count == 1 else 'runs predate'} "
-        "the eval-isolation fix and the no-skill arm could read other installed skills (unverified)."
+        f" {unverified_count} Antigravity-tested {'run' if unverified_count == 1 else 'runs'} recorded the "
+        "no-skill arm reading other installed skills (unverified). Earlier Antigravity runs generally predate "
+        "the isolation fix, so they rely on their recorded `skills_invoked` only."
         if unverified_count else ""
     )
     return [f"**Across {skills} skills, counting only the held-out tasks where the skill loaded ({wins + losses + ties} in all): "

@@ -643,7 +643,7 @@ class AgyIsolationTest(unittest.TestCase):
             for suffix in ("/.claude/skills", "/.agents/skills", "/.gemini/config/skills",
                            "/.gemini/config/skills.json", "/.gemini/antigravity-cli/skills"):
                 self.assertIn(f"read_file({canonical}{suffix})", deny)
-                self.assertNotIn(f"read_file({link_home}/{suffix})", deny)
+                self.assertNotIn(f"read_file({link_home}{suffix})", deny)
 
     def test_agy_probe_enforces_exact_arm_isolation(self):
         with TempRoot() as t:

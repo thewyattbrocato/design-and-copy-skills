@@ -160,9 +160,10 @@ def unverified_isolation_note(rows):
     flagged = sorted(r["name"] for r in rows if r.get("unverified_isolation"))
     if not flagged:
         return None
-    verb = "predates" if len(flagged) == 1 else "predate"
+    subj = "the run" if len(flagged) == 1 else "these runs"
     return (f"Unverified ({len(flagged)} {'skill' if len(flagged) == 1 else 'skills'}: {', '.join(flagged)}): "
-            f"run {verb} the Antigravity eval-isolation fix; the no-skill arm could read other installed skills.")
+            f"{subj} recorded the no-skill arm reading other installed skills. "
+            "Earlier Antigravity runs generally predate the isolation fix, so they rely on their recorded skills_invoked only.")
 
 
 def suite_label(rows):
@@ -249,7 +250,7 @@ def _split_long_token(token, limit):
 
 
 def wrap_note(text, limit=128):
-    """Split a long footnote so no line exceeds `limit` characters or clips past the right edge of the 960px SVG."""
+    """Split a long footnote so no line exceeds `limit` characters or clips past the right edge of the 1040px SVG."""
     if len(text) <= limit:
         return [text]
     lines, cur = [], ""
