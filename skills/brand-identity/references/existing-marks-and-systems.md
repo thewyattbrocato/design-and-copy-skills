@@ -17,7 +17,8 @@ Cover the mark: if the organization is still recognizable, the system works. Com
 - **Color roles.** One lead, a few supporting, an action color, neutrals; named roles with screen and print values (see color-palette if installed).
 - **Type.** One family or pair that complements the wordmark, with a licensed fallback for documents and email (see typeface-selection if installed).
 - **A graphic device.** A pattern, shape, crop or frame drawn from the mark's own geometry, used consistently.
-- **Image and icon style.** One treatment, one icon grid and line weight; icons for navigation and steps, not decoration.
+- **Icon style.** One grid, stroke weight, corner treatment, and fill rule; icons serve navigation, status, and steps, not decoration (see ui-iconography if installed).
+- **Brand imagery constants.** Separate photography and illustration rules from logo lockups, and define the few repeatable traits that keep visuals recognizable with the mark covered: subject focus, lighting mood, color grade, and illustration grammar (medium, line weight, palette limits, flat versus dimensional). Leave individual compositions free to fit the story, and hand full shoot briefs, illustration systems, or generative prompts to photography-art-direction, illustration-art-direction, or generative-image-prompting if installed.
 - **Layout constants.** Margins, alignment, a recurring structure, so a new format needs no new decisions.
 - **Voice.** One voice across headlines, buttons, support lines; vary tone by audience, not voice.
 - **Architecture.** One master brand, endorsed sub-brands, or separate brands; decide before naming sub-brands, and write how a new branch, program or format derives from the fixed parts.

@@ -29,6 +29,14 @@ Load this for state changes, overlays and page transitions. The transition is th
 - Exiting elements stay in the document until their exit finishes; make sure they stop receiving focus and clicks once they start leaving.
 - Build the start and end styles in the same layer. Do not hide the end state in the base stylesheet and rely on script to reveal it; if the animation never runs, the content is missing.
 
+## Multi-element choreography and micro-transitions
+
+- **Assign roles before timing:** give every element one role — a **focal subject** that leads, **supporting context** that follows quietly, and **static anchors** (persistent headers, navigation, chrome) that stay still.
+- **Together, overlap or sequence:** default to **together** (related parts move on one clock, fastest and clearest). Use **overlap** (a brief 20 to 40 ms offset, capped) only when entry order clarifies hierarchy. Use **sequence** (wait for one step to finish before the next starts) sparingly, only when the second step needs the space the first step cleared. Sync secondary cues (such as a helper line or badge) to the decisive moment of the main move.
+- **Proportional entry scale:** when pairing scale with opacity on arrival, start close to full size in proportion to area — roughly `0.92` to `0.96` for small popovers, tooltips and menus, and `0.97` to `0.99` for larger modals or panels. Never scale interface surfaces in from `0`.
+- **Skip state animation on initial mount:** render initial checked, expanded, selected or active-tab-indicator states in their resting place on first paint; animate only after a live state change.
+- **Contextual icon swaps:** when an icon changes meaning in place (copy to checkmark, play to pause, menu to close), cross-fade with a tiny scale change (around 120 to 180 ms, entering from roughly `0.85` to `0.9`) rather than popping hard or spinning a full turn.
+
 ## Modern CSS entry, exit and disclosure primitives
 
 - **Native `<dialog>` and `popover` enter/exit:** animate directly in CSS without a JS animation library by pairing `@starting-style` (the opening start values) with `transition-behavior: allow-discrete` and explicitly listing `display` and `overlay` in `transition` / `transition-property` so exit transitions run before the element leaves the top layer. Always keep the steady-state styles in the base layer so browsers without `@starting-style` still open and close cleanly.
@@ -38,14 +46,13 @@ Load this for state changes, overlays and page transitions. The transition is th
 ## Page and view transitions
 
 - Prefer a short crossfade of the changed region with a shared element carried across. Keep persistent chrome (header, navigation) still.
-- Progressively enhance with the browser's view-transition API where supported; under `prefers-reduced-motion: reduce`, swap spatial morphs for a quick crossfade or instant update, and fall back to an instant change where unsupported.
-- Back navigation reverses the forward motion.
+- Progressively enhance with `document.startViewTransition` where supported: give each visible shared element a unique `view-transition-name` (duplicate names abort the transition), group shared styling under `view-transition-class`, and tag navigation direction (such as forward vs. back transition types or a root attribute) so back reverses forward cleanly. Preserve keyboard focus across the swap. Under `prefers-reduced-motion: reduce`, swap spatial morphs for a quick crossfade or instant update, and fall back to an instant change where unsupported.
 - If a page is heavy, show the new page quickly and let nothing wait on the transition.
 - A transition that makes the person wait before they can read has failed, however good it looks.
 
 ## Layout and list changes
 
-- Reordering, inserting and removing items: animate position with transform, about 200 to 300 ms, so the eye follows what moved.
+- Reordering, inserting and removing items: animate position with transform, about 200 to 300 ms, so the eye follows what moved, and keep one active shared-element identity per moving item.
 - Expanding a section: animate with the platform's height or grid-row technique, or a clip and fade, rather than an unmeasured fixed height; keep it short.
-- Removing an item: collapse its space after a quick fade; offer undo for destructive removal.
+- Removing an item: choose explicitly between popping the leaving item out of flow (overlay exit) so neighbors glide immediately into place, or fading quickly before collapsing its space; offer undo for destructive removal.
 - Reflow at another breakpoint: opacity, color and blur survive; position paths often do not, so re-plan or drop them.

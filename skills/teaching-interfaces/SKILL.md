@@ -16,8 +16,10 @@ Any surface whose job includes getting someone to do or understand something new
 - Question banks, scenarios, drills, course or curriculum design: practice-and-assessment if installed.
 - A screen that only needs clear labels, such as a settings or preferences page. Do not add tours, overlays or tutorials to it; helper text only where a label cannot carry the meaning.
 - Marketing pages, dashboards, animation timing: use ordinary judgment or the matching skill if installed. General interface strings go to `ux-microcopy`: this skill decides what a screen teaches and how it is built, that one words single strings.
+- Post-purchase confirmation state, shipping or migration timelines, and behavior-gated follow-ups: `interface-behavior` if installed.
 - Expert tools: experts pull help when they want it. Offer optional, targeted help (what differs from tools they know) and a short reference; never a mandatory tutorial.
-- Text or a flow that already teaches well. Say so and change at most a word.
+- Already-lean flows and single-use utilities: when one or two steps already take someone safely to a real result, or the product is a public calculator or instant lookup tool, leave the path unobstructed and change at most one small in-place detail. Keep instant utilities ungated; offer any optional save or share as one quiet post-result step.
+- Text that already teaches well. Say so and change at most a word.
 
 ## Rules that change the output
 
@@ -25,6 +27,7 @@ Any surface whose job includes getting someone to do or understand something new
 - **Name the one thing.** Write the sentence "afterwards they can ___" and keep every element in service of it. Anything that would become the memory instead (mascot, joke, decoration) is cut or demoted.
 - **A few new things at a time.** Introduce about two or three before the person acts. Keep the instruction and their earlier choices on screen while they work, so nothing has to be remembered.
 - **Teach by doing.** One sentence of context so the steps make sense, a short worked example or finished sample, then the real task in the real product, then feedback. Prefer a guided first task to a tour. A tour is acceptable only as three to five steps tied to the first real success, never an inventory of controls.
+- **Keep lean flows and instant tools unobstructed.** When one or two steps already reach a safe first outcome, defend that flow instead of bolting on a welcome carousel, checklist or tour. Keep single-use calculators and public utilities ungated so people see the answer before any optional one-field save or share prompt; reserve mandatory guided setup for flows where skipping causes silent failure or operational harm. Details in [first run and help](references/first-run-and-help.md).
 - **Explain the arbitrary, not the universal.** Your icons, terms and concepts need explaining; scrolling and dragging do not. Introduce the names and parts before the process that uses them.
 - **Starting points beat blank canvases.** Offer a template, sample content or a partly finished item. Label sample data as sample, make it replaceable in one action, and never show plausible-looking numbers that could be taken for the person's own.
 - **Novices guided, experts free.** A default path for newcomers, with an obvious skip and a way back to help later. Important examples and practice default on; people overrate what they know. Let people control pace (continue, back), not the syllabus.
@@ -52,6 +55,7 @@ If the product, audience or steps are not given, assume the simplest case, say s
 - A help article as one wall of text, or steps that hide two actions in one number.
 - Streaks, guilt notifications or night-time nudges for a learning feature.
 - A mandatory tutorial for experts, or any sequence with no skip.
+- A welcome carousel, setup checklist or tooltip tour bolted onto an already-lean 1–2 step flow, or a signup or survey gate blocking a single-use utility before its first result.
 
 ## Output discipline
 
@@ -65,6 +69,7 @@ Deliver the requested thing first (the screen, the card, the outline, the verdic
 - Labels sit on parts; a diagram reads from its heading and labels alone and has a text alternative; no full script duplicated; captions available.
 - Empty state has purpose, one action, no dead controls.
 - No invented fact, number or label; count and length cap met.
+- Lean flows and single-use utilities kept unobstructed, with guided steps reserved for real complexity or safety risk.
 
 ## References
 

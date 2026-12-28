@@ -246,6 +246,18 @@ class ResultsChartTest(unittest.TestCase):
             self.assertIn("beta (generator gemini-4-neon-medium, judge agy:gpt-6.2-sol-medium)", text)
             self.assertIn("not directly compared across judges", text)
 
+    def test_auto_judge_discloses_unrecorded_underlying_model(self):
+        d = json.loads(protocol2(6, 1, 1, 4.8, 4.2))
+        d["summary"].update(model="agy:gemini-flash-next", model_id="gemini-flash-next", judge="agy:auto")
+        self.t.write("evals/alpha/heldout/results.json", json.dumps(d))
+        rows, pending = self.stats()
+        svg = mod.draw(rows, pending)
+        alt = mod.alt_text(rows, pending)
+        note_lines = re.findall(r'<text class="note"[^>]*>([^<]+)</text>', svg)
+        self.assertTrue(all(len(ln) <= 128 for ln in note_lines), note_lines)
+        for text in (" ".join(note_lines), alt):
+            self.assertIn("judge agy:auto (underlying model not recorded)", text)
+
     def test_pre_upgrade_rows_are_tagged_and_disclosed(self):
         self.t.write("evals/pre-upgrade-heldout.json", json.dumps({"skills": ["alpha", "beta"]}))
         rows, pending = self.stats()

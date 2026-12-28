@@ -4,7 +4,7 @@ Summary of the blind A/B upgrade gate run on 2026-12-27 against the existing des
 
 - **Setup:** upgraded candidate vs. current `main` version in `installed` mode on each skill's held-out suite; 1 sample per arm per task; 2-pass position-swap-controlled blind judging; Protocol 2 gate.
 - **Models:** generator `agy:gemini-flash-next`, judge `agy:gemini-4-neon-medium`; 0 Claude calls.
-- **Disclosure and limits:** All 2026-12-27 upgrade A/B results — and `user-research-basics`'s Protocol 2 with-vs-without held-out rerun — are **Antigravity-only and unconfirmed on Claude**. The other 13 upgraded skills did **not** have their original Claude held-out suites (`evals/<name>/heldout/results.json`) rerun under their original judge (`claude:opus`) because no Claude calls are allowed; those 13 rows are marked `pre-upgrade` in the README results table and results chart. Raw A/B run artifacts are not committed.
+- **Disclosure and limits:** All 2026-12-27 upgrade A/B results — and `user-research-basics`'s Protocol 2 with-vs-without held-out rerun — are **Antigravity-only and unconfirmed on Claude**. The other 13 upgraded skills did **not** have their original Claude held-out suites (`evals/<name>/heldout/results.json`) rerun under their original judge (`claude:opus`) because no Claude calls are allowed; those 13 rows were marked `pre-upgrade` in round 1 (16 total after round 2; see below). Raw A/B run artifacts are not committed.
 
 ## Passed and shipped (14 skills)
 
@@ -40,3 +40,23 @@ Summary of the blind A/B upgrade gate run on 2026-12-27 against the existing des
 | `journey-and-service-mapping` | `skills/` | 2 / 6 / 2 | 10/10 | 4.658 vs 4.840 | -0.182 | Left unchanged |
 | `teaching-interfaces` | `skills/` | 1 / 2 / 7 | 10/10 | 4.748 vs 4.810 | -0.062 | Left unchanged |
 | `typesetting` | `skills/` | 2 / 3 / 5 | 10/10 | 4.855 vs 4.798 | +0.057 | Left unchanged |
+
+## Round 2 upgrades (2026-12-27, Antigravity-only)
+
+A second round of targeted upgrades ran blind old-versus-new A/B testing on Antigravity (0 Claude calls; scores from different judges are never compared directly). All five passing upgrades below shipped with their original Claude `evals/<name>/heldout/results.json` rows marked `pre-upgrade` (16 pre-upgrade skills total in `evals/pre-upgrade-heldout.json`, including `pricing-and-packaging` and `ui-motion` which received follow-up upgrades on top of round 1).
+
+| Skill | Suite | Samples/arm | Generator / Judge | Wins / losses / ties | Loaded | Mean rubric (new vs. old) | Delta | Notes |
+|---|---|---:|---|---|---|---|---:|---|
+| `brand-identity` | Committed held-out (`10` tasks) | 1 | `agy:gemini-flash-next` / `agy:auto` | 5 / 2 / 3 | 10/10 | 4.338 vs 4.180 | +0.158 | `p = 0.23` (7 decisive); `agy:auto` underlying model not recorded. Separate pre-quota single-judge run (`agy:gemini-4-neon-medium`): 5 / 2 / 3, 4.455 vs 4.367 (+0.088). |
+| `brand-identity` | Fresh imagery-constants (`8` tasks) | 1 | `agy:gemini-flash-next` / `agy:auto` | 6 / 0 / 2 | 8/8 | 4.979 vs 4.438 | +0.541 | `p = 0.02` (6 decisive); `agy:auto` underlying model not recorded. Description untouched. |
+| `interface-behavior` | Fresh blind (`10` tasks) | 3 | `agy:gemini-flash-next` / `agy:Gemini Pro Next` | 5 / 1 / 4 | 30/30 | 4.840 vs 4.586 | +0.254 | `p = 0.11` (6 decisive); distinct higher-tier judge in same Gemini family (`same_model_judge: false`). Description updated; 78-skill activation (before `video-and-motion-sound` was dropped) `5/6` recall, `0/4` false picks (`agy:gemini-flash-next`). |
+| `pricing-and-packaging` | Fresh value & structure (`10` tasks) | 1 | `agy:gemini-flash-next` / `agy:gemini-4-neon-medium` | 5 / 1 / 4 | 10/10 | 4.875 vs 4.550 | +0.325 | Layered on round 1. Suite committed at `evals/pricing-and-packaging/fresh-value-and-structure/tasks.json`. |
+| `pricing-and-packaging` | Committed held-out (`10` tasks) | 1 | `agy:gemini-flash-next` / `agy:Gemini Pro Next` | 6 / 1 / 3 | 10/10 | 4.595 vs 4.530 | +0.065 | **Narrow rubric edge** (`p = 0.06`, 7 decisive, 1 sample/arm); rotated cleanly across all 10 tasks after `agy:gemini-4-neon-medium` hit quota on task 10. Description untouched. |
+| `teaching-interfaces` | Fresh blind (`10` tasks) | 3 | `agy:gemini-4-neon-medium` / `agy:gpt-6.3-astra-medium` | 4 / 2 / 4 | 30/30 | 4.696 vs 4.645 | +0.051 | **Weak / noise-floor result** (`p = 0.34`, 6 decisive, inside 95% chance range `[1, 5]`); cross-vendor judge. Description untouched. |
+| `ui-motion` | Committed held-out (`10` tasks) | 3 | `agy:gemini-flash-next` / `agy:auto` | 5 / 2 / 3 | 30/30 | 4.098 vs 3.958 | +0.140 | **Weak / noise-floor result** (`p = 0.23`, 7 decisive); layered on round 1; `agy:auto` judge (underlying model not recorded). Description updated; 78-skill activation (before `video-and-motion-sound` was dropped) `6/6` recall, `0/4` false picks (`agy:gemini-flash-next`). |
+| `ui-motion` | Fresh capability & guard (`8` tasks) | 3 | `agy:gemini-flash-next` / `agy:auto` | 4 / 3 / 1 | 24/24 | 4.691 vs 4.547 | +0.144 | **Weak / noise-floor result** (`p = 0.50`, 7 decisive; combined with held-out under `agy:auto`, underlying model not recorded: 9 / 5 / 4, 4.362 vs 4.220, +0.142, `p = 0.21` over 14 decisive tasks). |
+
+### Held back in round 2
+
+- **`layout-structure`** (pre-production handoff draft): passed targeted suite (6 / 2 / 0, +0.416) but failed the committed held-out regression gate (3 / 3 / 4, 4.360 vs 4.380, -0.020, `agy:auto`, underlying model not recorded). Left unchanged.
+- **`ui-motion` (separate earlier direct-manipulation feel attempt)**: passed a 4-task targeted suite (2 / 0 / 2, +0.188, `agy:gemini-4-neon-medium`) but failed the committed held-out regression gate (1 / 4 / 5, 4.050 vs 4.073, -0.023, `agy:auto`, underlying model not recorded). Left out; the separate `ui-motion` upgrade listed in the table above is the only `ui-motion` change included.

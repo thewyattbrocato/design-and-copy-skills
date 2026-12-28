@@ -1,6 +1,6 @@
 ---
 name: ui-motion
-description: Use when someone wants an interface to feel smooth, responsive, alive, polished, premium or less janky, or asks what motion to add and in what order, or to add, fix, cut, time, specify or review animation - transitions, hover and press feedback, modals, sheets, menus, page and state changes, list reordering, scroll effects, loaders and skeletons, stagger, easing, springs, shake on error, micro-interactions - in a product UI, web app or interface-like page. Also reduced-motion handling and motion handoff specs, in any language or request length. Not for video, film or character animation, detailed chart animation, print or static deliverables, or carousel semantics.
+description: Use when someone wants an interface to feel smooth, responsive, alive, polished, premium or less janky, or asks what motion to add and in what order, or to add, fix, cut, time, specify or review animation - transitions, hover and press feedback, drag and gestures, modals, sheets, menus, icon swaps, page and state changes, list reordering, scroll effects, loaders and skeletons, celebrations, sound and haptics, stagger, easing, springs, shake on error, micro-interactions - in a product UI, web app or interface-like page. Also reduced-motion handling and motion handoff specs, in any language or request length. Not for video, film or character animation, detailed chart animation, print or static deliverables, or carousel semantics.
 ---
 
 # UI motion
@@ -56,7 +56,7 @@ Deliver the thing asked for first, with no preamble. If they ask for a number of
 7. **Choreograph sparingly.** One primary motion at a time; related items share easing; stagger offsets about 20 to 40 ms with the total capped near 200 to 300 ms.
 8. **Cover waits and results.** Acknowledge input within about 100 ms; show an inline loader after about 300 ms (it then stays about 400 ms) and progress with text past about a second; put it inside the control that started it. See [feedback and loading](references/feedback-and-loading.md).
 9. **Make it safe.** Provide reduced-motion behavior, keep flashing under the limit, give anything self-moving a pause. See [reduced motion and safety](references/reduced-motion-and-safety.md).
-10. **Keep it cheap, then write it down.** Animate transform and opacity first. Record the result as numbers: duration, easing, delay, trigger, interruption, reduced-motion variant.
+10. **Keep it cheap, then write it down.** Animate transform and opacity first. Record the result as numbers: duration, easing, delay, trigger, interruption, reduced-motion variant. Verify in slow motion and under reduced motion before shipping.
 
 Scale to the task. A single hover state needs steps 1, 3, 4 and 9. A fix to one stylesheet needs only what that stylesheet breaks.
 
@@ -68,7 +68,7 @@ Scale to the task. A single hover state needs steps 1, 3, 4 and 9. A fix to one 
 
 **Whether to animate at all.** Default: a state change that is obvious in place needs nothing; a change that could confuse, such as an item moving, a panel appearing from elsewhere or content replacing content, gets short motion that explains it. Change when the brand brief names a motion trait, or the moment is rare and meant to be remembered. See [purpose and budget](references/purpose-and-budget.md).
 
-**Springs or curves.** Default: cubic-bezier curves for enter, exit and state changes; a critically damped or lightly bouncy spring only for drag release, sheets and anything that follows a finger. Change to springs everywhere when the platform already does so; keep overshoot small and rare in product UI.
+**Springs or curves.** Default: cubic-bezier curves for enter, exit and state changes; a critically damped or lightly bouncy spring only for drag release, sheets and anything that follows a finger. Keep springs on spatial properties (movement, size, shape), not color or opacity where overshoot flashes past target. Change to springs everywhere when the platform already does so; keep overshoot small and rare in product UI.
 
 **Brand temperament.** Default: one of quiet, crisp or lively, applied everywhere, with the numbers in [reduced motion and safety](references/reduced-motion-and-safety.md). Change when the brand has measured values already; use those.
 
@@ -104,14 +104,15 @@ Scale to the task. A single hover state needs steps 1, 3, 4 and 9. A fix to one 
 - Nothing flashes more than three times in a second; anything self-moving for over about five seconds can be paused.
 - Only transform and opacity animate on large elements; no `transition: all`.
 - The result is written as numbers (duration, easing, delay, trigger, interruption), not adjectives.
+- Handoff rows agree with the global reduced-motion rule, and both slow-motion and reduced-motion passes were checked.
 - Counts, such as option or item totals, were verified, and any stated length cap holds.
 - Existing design system, platform and brief constraints are followed; working motion was left alone.
 
 ## References
 
 - [purpose-and-budget.md](references/purpose-and-budget.md): load before adding motion; the jobs list, the frequency rule and motion to cut.
-- [timing-and-easing.md](references/timing-and-easing.md): load when choosing values; duration ranges, starting curves, springs, two-phase gesture physics, exits and stagger arithmetic.
-- [transitions-and-continuity.md](references/transitions-and-continuity.md): load for state, overlay and page transitions; CSS-first `<dialog>`/`popover` (`@starting-style`), height disclosures, view transitions, container resize and interruption.
+- [timing-and-easing.md](references/timing-and-easing.md): load when choosing values; duration ranges, starting curves, spatial vs. effects springs, CSS `linear()`, two-phase gesture physics, exits and stagger arithmetic.
+- [transitions-and-continuity.md](references/transitions-and-continuity.md): load for state, overlay, choreography and page transitions; element casting, proportional entry scale, icon swaps, CSS-first `<dialog>`/`popover` (`@starting-style`), height disclosures, view transitions, container resize and interruption.
 - [audit-and-priorities.md](references/audit-and-priorities.md): load when asked what motion to add, cut or leave out in an existing product; zero-motion list, removal triage, ranking and skip list.
-- [feedback-and-loading.md](references/feedback-and-loading.md): load for waits and confirmations; loading order, off-focus changes, optimistic updates, errors, toasts, sound and vibration.
-- [reduced-motion-and-safety.md](references/reduced-motion-and-safety.md): load whenever motion ships; what to remove and keep, pause controls, flashing, performance, handoff specs.
+- [feedback-and-loading.md](references/feedback-and-loading.md): load for waits, confirmations and rare celebrations; loading order, off-focus changes, optimistic updates, errors, toasts, sound and vibration.
+- [reduced-motion-and-safety.md](references/reduced-motion-and-safety.md): load whenever motion ships; what to remove and keep, pause controls, flashing, performance, handoff specs, change governance and pre-ship verification.
