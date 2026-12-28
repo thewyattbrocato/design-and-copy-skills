@@ -43,10 +43,13 @@ Duration and easing are separate choices. The same 200 ms feels different with a
 ## Springs and two-phase gesture physics
 
 - Use springs for drag release, sheets, and anything that tracks a finger; velocity carries over, so interruption is smooth.
-- Separate **track phase** from **release phase**. While the pointer is down, follow it one-to-one with zero CSS transition lag (disable transitions while dragging) and apply gentle rubber-band resistance only past the edge. On release, project the exit using release velocity into a critically damped spring or momentum settle, always interruptible if the person grabs it again mid-flight.
-- Keep press-and-hold feedback asymmetric: a crisp, fast press-in (around 80 to 120 ms) and a slightly gentler ease-out release settle (around 120 to 180 ms) with no sluggish lag.
+- **Spatial vs. effects springs:** keep springs with subtle overshoot on spatial properties (position, scale, shape) only. For effects (color, opacity, shadow, elevation), stay critically damped with zero overshoot or use a clean ease-out curve so hues and opacity never flash past their target.
+- **Specify and approximate springs cleanly:** express springs as stiffness, damping and mass, or as perceptual duration and bounce, and cap settle time inside the duration bands above. Where a web project has no JS spring runtime, approximate a damped spring with CSS `linear()` and place a standard cubic-bezier `transition-timing-function` ahead of it as a fallback.
+- **Track phase (while pointer is down):** use a small movement deadzone (around 4 to 8 px) and lock to the dominant axis before committing so a horizontal swipe does not fight page scrolling; declare `touch-action` explicitly (`pan-y` for horizontal swipes, `none` for free drag). Follow the pointer one-to-one with transitions disabled, link companion visuals (such as scrim opacity or background scale) directly to drag progress, and apply progressive non-linear rubber-banding past bounds instead of a hard stop. Clip drag containers with `overflow: clip` rather than `overflow: hidden` so they do not silently become scroll containers.
+- **Release phase (when pointer lifts):** inherit release velocity and project where the surface would coast to pick the nearest detent, snap point or dismiss threshold — a quick flick can dismiss before halfway, while a slow drag commits only past the threshold. Keep every settle interruptible if the person grabs the surface mid-flight.
+- **Asymmetric press and long-press:** keep tap feedback crisp (around 80 to 120 ms press-in, 120 to 180 ms ease-out release). For hold-to-confirm gestures, pair a steady, deliberate fill ramp while held with a fast snap-back (around 120 to 180 ms) on early release.
+- **Single-pointer and keyboard parity:** every drag, swipe or long-press needs an accessible tap, button or keyboard alternative so the action never depends on dragging.
 - Product-grade defaults: near critical damping, tiny or no overshoot. A spring with visible bounce is a brand choice and rarely belongs on frequent controls.
-- Specify springs as stiffness, damping and mass (or the library's bounce and duration), and cap the settle time so it matches the duration bands above.
 
 ## Stagger arithmetic
 

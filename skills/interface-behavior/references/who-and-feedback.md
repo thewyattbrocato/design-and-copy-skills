@@ -46,3 +46,13 @@ Anything that looks pressable shows hover, focus and pressed states and does wha
 - Which of these screens would still work for the least practiced realistic user, and for the most practiced?
 - What does the person see within a second of acting, and after ten?
 - What happens offline, on failure, and when two people edit at once?
+
+## Right after purchase
+
+Applies when a customer has just paid for a subscription, hardware-plus-software bundle or system migration. For an instant single-artifact purchase with no shipping, setup or ongoing service (such as a standalone downloadable file), deliver the download directly and omit multi-day timelines and check-ins.
+
+- **Calm, upsell-free confirmation first:** State plainly what was purchased (using only supplied order and billing facts—never invent refund policies or guarantees), separate what works right now from what waits on delivery or provisioning, and give one clear next step. Cut immediate upgrade pitches, countdown banners, referral pushes and multi-question questionnaires.
+- **Honest timeline and switching safety:** When shipping, provisioning or migration introduces a wait, show a plain 2 to 4 milestone timeline (a starting structure) with honest timing from supplied facts rather than vague reassurances or misleading progress bars. When migrating off a live system, state upfront that the customer's existing workflow stays untouched until cutover, and keep buyer prep to one safe, reversible step (such as a roster check or parallel practice item).
+- **One fast day-1 win before bulk setup:** Point the customer to one concrete, fast action in the part that already works instead of a long setup checklist, full data import or teammate-invite gate.
+- **Visible human help and state-gated check-in:** Put a direct, reachable human support option prominently on the confirmation view rather than hiding a tiny FAQ link in the footer. Condition any follow-up message (commonly around 24 to 48 hours as a starting window) strictly on live workspace state: send one calm, helpful check-in offering that single first step or human help only if it is still incomplete, and suppress setup reminders (updating hub status quietly) once completed.
+- **Single-viewport confirmation hub:** For HTML post-purchase screens, keep the order summary, timeline, single immediate step and support card cleanly inside a 1280×800 view without modal walls or cramped wrapping.

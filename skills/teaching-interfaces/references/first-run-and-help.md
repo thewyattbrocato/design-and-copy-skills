@@ -13,6 +13,13 @@ Load for first-run flows, tours, sample data, empty states, what's-new notes, an
 - Keep a way back: a help entry, a replay link, and the tip reappearing when the person reaches the feature for real.
 - Prompts the person set themselves, or that vary, last longer than identical ones.
 
+## Already-lean flows and instant tools
+
+- **Defend a working 1–2 step flow:** When a product already drops newcomers into a real task in one or two necessary steps and produces a working outcome quickly, name what makes it work and keep the core path intact. Push back against copying bloated competitor checklists, welcome carousels or tours; propose at most one small in-place improvement (such as clarifying an input cue or keeping secondary setup like branding or custom rules out of the way until needed).
+- **Keep single-use utilities ungated:** Free calculators, converters, checkers and lookup tools must deliver their working answer right away from direct inputs or sensible defaults—never behind account creation, passwords or multi-question surveys. Proving accuracy first avoids drop-off and fake entries.
+- **Offer at most a result-tied follow-up:** Replace generic "Sign up to save" footers with an optional, single-step action tied directly to the output just produced (emailing that result, copying a clean link or viewing related local options), placed alongside or after the answer without blocking it.
+- **Keep mandatory steps where skipping harms:** Do not drop newcomers straight into an unconfigured live screen when skipping setup causes silent failure, calibration error, compliance gaps or irreversible damage. Limit mandatory setup strictly to genuine safety or verification prerequisites, with sensible defaults and clear setup-versus-live status.
+
 ## Sample data
 
 - Use sample content when a blank screen has no visible shape. Mark it as sample, make it removable in one action, and keep numbers obviously illustrative.

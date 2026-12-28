@@ -50,7 +50,7 @@ Load this for waits, confirmations and errors. Feedback should arrive on time, b
 
 - Quiet confirmation for small things: a check mark, a brief highlight on the changed value, a toast.
 - Toast: enter about 200 to 300 ms, exit faster, announce it to assistive technology. A plain notice stays about 4 to 8 s (longer for more text). A toast carrying an action stays at least 6 to 10 s, pauses on hover and focus, and the action stays reachable afterwards (history, trash).
-- A bigger win (completed task, first success) may carry a richer, rare moment. Keep it skippable.
+- A bigger win (completed task, first success, rare milestone) may carry a richer celebration. Keep it bounded (play once and settle cleanly, never loop), keep the headline, metric and dismiss or continue control readable and clickable from the first frame (never start on a blank frame or hide the result while an effect runs), avoid rapid or high-contrast full-screen flashes, and provide a calm static version under `prefers-reduced-motion: reduce`.
 
 ## Errors
 

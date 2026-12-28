@@ -74,6 +74,13 @@ For every motion, write one row:
 
 Keep the vocabulary small: three or four durations, three easings, one stagger value, recorded as values rather than adjectives. Name presets by role in the team's own words ("enter-overlay", "dismiss-toast"), each with its numbers and one purpose line, so squads reuse them instead of inventing their own. A video or prototype alone is not a spec; it must list the numbers too. When the system has tokens, use their names; do not invent a new set.
 
+Check every row's **Reduced motion** column against the global reduced-motion rule before handing off so no individual pattern keeps a slide, bounce or shake that the system rule removes. State plainly in the docs that the numbers are starting points to test in use, and include a short change rule (what job a proposed preset must name, who reviews it, and retiring unused curves instead of letting components spawn one-off timings).
+
+## Pre-ship verification
+
+- Inspect motion in slow motion (using a DevTools speed multiplier or `playbackRate` on `document.getAnimations()`) to catch off-origin scales, mismatched scrim clocks, clipped masks or layout jitter that hide at full speed.
+- Run a dual-pass check under normal motion and `prefers-reduced-motion: reduce`: confirm movement drops cleanly, focus rings and state labels stay visible, controls remain interactive mid-transition, and no looping animations keep running in reduced mode.
+
 ## Temperament as numbers
 
 | Word | Travel | Overshoot | Duration against the baseline |

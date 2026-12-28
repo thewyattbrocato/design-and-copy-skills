@@ -11,6 +11,7 @@ Margin per sale is the price minus the costs each extra sale carries (materials,
 Default: before backing it, state the extra sales it needs to earn the same profit: the cut divided by the margin left after the cut. A mug sells at 40 and carries 22 of cost, so margin is 18. A 10% cut is 4, leaving 14; sales must rise by 4 / 14, about 29%, just to stand still. Give units as well as the percentage, then say whether the expected response clears it.
 - A cut as large as the margin cannot pay back at any volume. Say so in one line.
 - If costs change with the price move, use the change in margin, not the change in price.
+- **Incremental fixed costs:** when a cut or promotion triggers new fixed spending (an ad campaign, photography, tooling, or a step up in capacity), add `extra fixed cost / new unit margin` to the extra units required. If the mug baseline is 1,000 units and the 10% cut adds 2,800 in campaign spend, breaking even takes 286 extra mugs for the lower margin plus 2,800 / 14 = 200 more mugs for the campaign—486 extra mugs (+49%), not 29%. Also check whether spending that same fixed budget at the full price needs far less lift (here 2,800 / 18 = 156 mugs, about 16%).
 - Compare with what would sell if nothing changed, not with today, when demand is growing or shrinking.
 - "Volume stays the same" is a fair working assumption only for small moves; for a large one, estimate the response or test it on a slice first.
 
@@ -18,7 +19,7 @@ Change to the profit table in level-and-changes.md when the user supplies volume
 
 ## A rise
 
-The same check reversed: a rise can lose sales equal to the rise divided by (margin plus rise) before profit falls. Raising the mug by 5 on a margin of 18 can lose about a fifth of sales (5 in 23) and break even. Ask whether buyers would really leave in that number.
+The same check reversed: a rise can lose sales equal to the rise divided by (margin plus rise) before profit falls. Raising the mug by 5 on a margin of 18 can lose about a fifth of sales (5 in 23) and break even. If the rise requires added fixed spend (such as a relaunch campaign), subtract `extra fixed cost / new unit margin` from the affordable unit loss. Ask whether buyers would really leave in that number.
 
 ## Which cost counts
 

@@ -1,0 +1,54 @@
+Your instinct is right: the current cut sounds exhausting and cheap because it piles loud, genre-mismatched hype over every moment instead of protecting the narrator and grounding Batten in the physical weight of a real jobsite.
+
+## Ranked critique: what is breaking the spot
+
+1. **Voice erasure from mid-range crowding (`00.0–37.0`)**  
+   The biggest failure is that the narrator is fighting for the exact same frequency space as everything else. Busy hi-hats, bright brass stabs, a bright lead synth, two looping chime motifs, long wind whooshes, metallic dings, a stadium siren, and a crash cymbal all pile into the speech-clarity band (`1–4 kHz`) and the harsh upper-mid zone (`2.5–5 kHz`). That is why the narrator sounds thin and pinched—pushing the voice louder will only make the mix feel harsher. Competing mid-range elements have to be stripped so vocal warmth (`150–400 Hz`) and consonant clarity come forward naturally, with any steady bed sitting roughly `15–20 dB` underneath speech and dipping slightly further during phrases.
+
+2. **Stacked, novelty sound effects destroying credibility (`08.0–19.0`, `29.5–37.0`)**  
+   Stacking four effects on every floorplan pin—laser swoosh, metallic ding, sub-bass thump, and glossy cartoon pop—creates **16 competing hits in 6.6 seconds** while the narrator explains *missed subcontractor rework*. Adding a stadium siren sweep, crash cymbal, and cash-register bell on "Send to Sub" compounds the mismatch. Contractors buying a tool to prevent expensive punch-list errors read arcade clicks and casino bells as cheap consumer-app gimmickry, not reliable jobsite software.
+
+3. **Flat, wall-to-wall intensity with zero perspective or contrast (`00.0–42.0`)**  
+   Slamming full-volume synth-pop at `00.0s` frame 1 over an aerial timber-framing shot startles sound-on viewers and ignores camera distance (wide outdoor air vs. close hands-on tablet). Running at maximum energy straight into a calm blueprint summary (`29.5–37.0`) flattens dynamics—when every tap gets a siren or sub-drop, *nothing* feels weighty, and the calm resolution loses all payoff.
+
+4. **Repetitive transient spam blurring motion (`08.0–29.5`)**  
+   Firing an identical four-part stack every `2.2s` (`09.2s`, `11.4s`, `13.6s`, `15.8s`) sounds like a stamped robot loop. Firing six long wind whooshes across `10.5s` (`19.0–29.5`) creates overlapping white-noise rush that smears the card swipes and muddies the voiceover.
+
+5. **Small-speaker collapse and a broken ending (`08.0–19.0`, `37.0–42.0`)**  
+   Sub-bass thumps and the heavy end-card sub-drop rely on deep bass below `150–200 Hz` that phone and tablet speakers barely reproduce—leaving contractors hearing mostly the shrill pops, dings, chimes, and upper-mid glare (made worse when phones sum stereo to mono). Worse, chopping a full-band drum fill dead at `42.0s` reads like a bad export or cut-off stream, not a confident launch.
+
+### Music posture call
+* **Reject upbeat synth-pop hype:** It tells viewers how to feel, clashes with speech, and makes Batten feel like a flashy gadget rather than a dependable trade tool.
+* **Choose sparse, grounded counterpoint (not zero music for the whole cut):** A completely dry, natural-sound-only cut could work through the hands-on middle (`08.0–29.5`), but risks feeling abruptly bare across the wide aerial drop (`00.0–08.0`) and logo hold (`37.0–42.0`) unless outdoor-to-interior ambience is crafted very carefully. Use **understated rhythmic counterpoint** instead: a stripped-back, low, dry pulse with no bright lead melody, no busy hi-hats, and no brass stabs—leaving the speech pocket wide open and yielding completely to stillness at the blueprint summary. *(Keep total foreground focus to 2–3 layers max at any moment.)*
+
+---
+
+## Cut-or-replace direction by section (`42.0s` total)
+
+| Window (Dur) | Cut | Replace with | Sync, perspective & handoff |
+| --- | --- | --- | --- |
+| **`00.0–08.0`** (`8.0s`)<br>Aerial timber shot dropping onto tablet | Frame-1 full-volume synth-pop slam, busy hi-hats, bright brass stabs. | Start in **wide outdoor morning jobsite ambience** with close highs gently softened—open air, faint breeze through framing, subtle distant wood presence—keeping frame 1 clear and unstartling for the narrator. Land the tablet drop with **one** damped, physical low-mid contact settle (`150–400 Hz` upper-bass body supporting low weight so phones feel mass). Introduce any sparse low underscore *only after* the opening line settles, `15–20 dB` under speech. | Match wide-to-close perspective as the camera drops: outdoor air pulls softly back into dry, hands-on tablet stillness. Lock the settle within ±1 frame of impact (at most a short `150–250 ms` air gather ahead of arrival—skip decorative whooshes). Let the receding air bridge smoothly across `08.0s`. |
+| **`08.0–19.0`** (`11.0s`)<br>Four pins (`09.2`, `11.4`, `13.6`, `15.8`) over rework narration | All 4 laser swooshes, metallic dings, sub-bass thumps, and cartoon pops. | **One** dry, heightened physical cue per pin—think a firm matte drafting pin or stylus-on-rugged-glass tap with light damped wooden/table body (`20–60 ms` crisp attack, minimal tail, no hall reverb). Foreground stays at just 2 layers: narrator + pin taps over a quiet floor. | Lock each tap within ±1 frame. Break the robotic `2.2s` repetition with subtle timbre, tiny pitch variation, and gentle left-right placement shifts—staying grounded rather than escalating into hype during the rework explanation. Pull any pin tap slightly back if it lands directly on a key spoken word. |
+| **`19.0–29.5`** (`10.5s`)<br>Six photo-markup card swipes | Both looping chime motifs, the bright lead synth, and the six long wind whooshes. | Let removing the mid-range clutter restore natural vocal warmth and clean diction first; smooth out quiet phrase endings so words stay legible on noisy jobsites, and soften sharp "s/t" edges so social re-encoding stays smooth. For the six swipes, **leave 3–4 swipes silent** and give only 2–3 key anchor cards a very short, dry matte-cardboard/fingertip slide (no billowing tail). | Short decays prevent rush from piling up across `10.5s`. Thin the quiet pulse slightly around `28.5–29.5s` so the cut into the next beat feels deliberate rather than ambushed. |
+| **`29.5–37.0`** (`7.5s`)<br>"Send to Sub" into calm blueprint summary | Stadium siren sweep, crash cymbal, and cash-register bell. | Give "Send to Sub" **one** assured, dry tactile latch/detent click with modest low-mid confirmation weight—no chime, no ring, no hype swell. Then drop cleanly into **engineered quiet contrast**: a faint, living ambient floor (soft drafting-room or quiet truck-cab air, roughly `35–45 dB` below peak) beneath the calm blueprint summary. | Leave a tiny `100–250 ms` breath right before the tap so it lands with authority. **Do not drop to pure digital zero (`-inf dB`)**—dead zero sounds like a stalled stream or muted player. Exit the underscore smoothly by letting its natural decay fade into the living room floor and carry across `37.0s`. |
+| **`37.0–42.0`** (`5.0s`)<br>Logo lockup | Heavy sub-drop, delayed chime shimmer, and full-band drum fill cut off at `42.0s`. | Land the lockup with **one** short, dry architectural weight settle—damped timber/rugged-case thud carrying `150–400 Hz` warmth for phone speakers (plus a single dry, un-shimmery low tonal brand resolve *only* if Batten already has one; otherwise end clean on texture and stillness). | Lock the settle within ±1 frame of the visual lock. Finish all decay tails cleanly around `40.8–41.3s` and glide the faint room floor gently down to silence before `42.0s` so the end feels finished, never chopped. |
+
+*Duration check: `8.0 + 11.0 + 10.5 + 7.5 + 5.0 = 42.0s`.*
+
+---
+
+## How to answer your PM's retention concern
+
+Push back on the *mechanism* (noise), not the *goal* (stopping the scroll and keeping contractors watching):
+
+* **Noise does not stop a muted scroll:** On social feeds, 70–80%+ of viewers start muted. A loud frame-1 brass hit and siren do zero work for muted scrollers—visual clarity (timber-to-tablet reveal, crisp floorplan pins, clear on-screen callouts) stops the scroll. Sound only kicks in *after* someone unmutes, and blasting their ear on frame 1 gets them to mute or swipe away faster.
+* **Mixing louder actually loses punch on feeds:** Web and social platforms turn hot, brick-walled mixes down anyway, while leaving dynamic mixes room to breathe (aiming around `-14` to `-15 LUFS` integrated with `-1.0` to `-1.5 dBTP` true-peak headroom—checking both full-program and dialogue-only levels so the calm blueprint section does not create an awkward jump). A crushed "gaming trailer" mix ends up sounding *smaller, thinner, and more tiring* after platform normalization than a controlled mix with real contrast.
+* **Contrast holds attention; hype triggers skepticism:** Even great trailers hold attention by withholding energy until a beat earns it. Contractors sniff out consumer-app gimmickry instantly—Batten should sound like a well-built jobsite tool (solid, calm, accurate), not a mobile game ad.
+
+### Short reply you can share with the PM
+> "Totally aligned that we need strong retention in the first two seconds and through the close. Most contractors will start muted, so our frame-1 picture drop has to stop the scroll either way—and once they unmute, blasting synth-pop, lasers, and sirens over the narrator makes them tune out and undercuts the trust of a rework-tracking tool. Plus, social feeds normalize loud mixes down, which leaves constant hype sounding flat and harsh on phone speakers. Let's cut a clean, tactile version on the exact same picture and voiceover—real jobsite weight, legible narration, and one calm payoff moment at 'Send to Sub'—and compare both side by side at matched volume before deciding."
+
+### Settling it fast without arguing taste
+1. **Run a level-matched blind A/B:** Compare the current noisy cut against the stripped-back revision at equal perceived loudness (so "louder" doesn't trick the ear into preferring clutter). If the team is split on the closing `29.5–42.0`, blind-test *sparse low bed* vs. *living quiet air only* right there.
+2. **Test where contractors actually listen:** Watch once muted to confirm the story holds silently, then listen picture-off in mono on an actual phone speaker at modest volume in a lightly noisy room (truck cab or busy office). Verify zero harsh upper-mid glare, intact pin/logo weight, clear phrase endings, and clean heads/tails.
+3. **Check an unlisted upload (or split-test paid social):** Upload both privately to the target feed so you hear real platform normalization and lossy compression. If you're running paid ads and still deadlocked, split-test 3-second hold rate and completion/click rate on identical creative and let contractor behavior settle it.
