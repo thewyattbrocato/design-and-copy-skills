@@ -1,0 +1,3 @@
+Social media re-encoding, messaging apps, image optimizers, and screenshots silently strip embedded C2PA metadata, wiping out standalone Content Credentials. An invisible pixel watermark like SynthID survives cropping, resizing, lossy recompression, and screenshots, and soft bindings can recover off-chain C2PA manifests.
+
+Teams still keep C2PA because pixel watermarks lack rich edit history and often rely on proprietary detection. C2PA provides an open, cryptographically verifiable chain of custody with tool, model, and edit assertions, while the watermark preserves detectability when metadata disappears.

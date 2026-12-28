@@ -1,0 +1,121 @@
+[
+  {
+    "id": "ipp-h01-pipeline-order-critique",
+    "kind": "critique",
+    "prompt": "Our creative ops team at Larkspur Home is finishing 12 approved AI-generated lifestyle room photos for a fall print catalog and web launch. Here is the exact sequence our junior retoucher is using on each 1024x1024 draft:\n1. Color-grade the raw draft and overlay 35mm film grain so the whole set feels cohesive.\n2. Composite our isolated ceramic lamp cutout onto the graded room and add a soft drop shadow.\n3. Run a 4x creative upscaler (denoising 0.55) over the finished composite to hit 4096x4096.\n4. Save over the original file as an 8-bit JPEG at quality 75, then resize copies from that JPEG for web hero, email, and print.\n\nRank the pipeline flaws worst-first and give the exact corrected order of operations.",
+    "rubric": [
+      "Ranks the destructive order-of-operations errors worst-first: upscaling AFTER color grading, film grain, and compositing (which magnifies/distorts grain and softens composite seams) and overwriting the master with a lossy 8-bit JPEG before generating channel derivatives.",
+      "Flags the high-denoising (0.55) creative upscaler applied over a finished product composite as a major fidelity risk that can warp the ceramic lamp geometry, alter colors, or hallucinate micro-textures.",
+      "Specifies the correct finishing sequence: lock crop/geometry and isolate/relight first -> upscale cleanly (with low-creativity/fidelity mode where product detail matters) and inspect at 100% -> color grade -> composite and match grain/edge softness at working resolution -> archive a lossless master -> derive channel-specific resized/compressed exports from the master.",
+      "Recommends keeping a lossless master (such as 16-bit TIFF or lossless PNG) rather than deriving print and web assets from a quality-75 JPEG.",
+      "Keeps feedback actionable and focused on post-production sequencing without drifting into rewriting the original image prompts."
+    ]
+  },
+  {
+    "id": "ipp-h02-upscaler-mode-choose",
+    "kind": "choose",
+    "prompt": "We have two approved 1024px generated images for Solis Botanics that both need to scale up to 4096px for a trade-show booth and web PDP:\n- Asset A: A studio packshot of a frosted glass serum dropper bottle with crisp 9pt printed ingredient copy, a small batch code, and a metallic foil logo on the front label.\n- Asset B: A moody, painterly botanical greenhouse backdrop with dappled sunlight, mist, and lush foliage that sits behind a headline (no text, no faces, no SKU).\n\nWhich upscaling approach should we use for each asset, what denoising/creativity guardrails apply, and what must we inspect right after upscaling before moving to color grade?",
+    "rubric": [
+      "Recommends a fidelity-preserving / deterministic or very low-denoising upscaler for Asset A (the serum bottle) so small printed ingredient text, batch numbers, foil edges, and bottle geometry do not melt, warp, or hallucinate glyphs.",
+      "Allows a creative/generative upscaler (with controlled, moderate creativity) for Asset B (the painterly greenhouse backdrop) where inventing crisp foliage and atmospheric micro-texture improves large-format print without breaking factual accuracy.",
+      "Calls out the mandatory post-upscale 100% zoom inspection (checking label typography, foil/glass edges, plastic/waxy smoothing, halos, and newly introduced artifacts) before color grading or print sign-off.",
+      "Notes that if small 9pt label typography still softens or breaks after upscaling, the real vector label should be composited/overlaid deterministically rather than pushing upscaler creativity higher.",
+      "Gives a clear side-by-side decision without vague 'use the best upscaler' hand-waving."
+    ]
+  },
+  {
+    "id": "ipp-h03-alpha-cutout-critique",
+    "kind": "critique",
+    "prompt": "Our storefront team at Northwind Gear received 20 transparent PNG product cutouts (trail shoes and backpacks) generated for a dark charcoal (#14171A) hero banner and light grey (#F3F4F6) product cards. When we dropped them onto the dark banner, three problems appeared:\n- Several shoes have a jagged 2px bright white halo ringing the laces and sole.\n- Two backpack files actually have a grey-and-white checkerboard baked into opaque RGB pixels instead of a real alpha channel.\n- One translucent water-bottle cutout looks flat and milky around the clear plastic cap, with chopped-off hard edges.\n\nDiagnose what went wrong with each failure, explain how to catch these before handoff, and specify concrete cleanup and export rules for RGBA cutouts.",
+    "rubric": [
+      "Diagnoses all three cutout defects accurately: white edge fringing/halo from premultiplied or uncleaned white-background matting, fake baked-in checkerboard pixels instead of true alpha transparency, and mishandled semi-transparent materials (clear plastic) where binary hard-edge masking destroys realistic refraction/alpha.",
+      "Prescribes a mandatory dual-surface QC check before delivery: inspecting every RGBA cutout at 100% zoom over BOTH a dark background (catches bright/white halos) and a bright or high-contrast saturated background (catches dark fringes, stray floating pixels, and missing alpha).",
+      "Gives concrete technical fixes: verify a true 8-bit/16-bit alpha channel exists (not opaque checkerboard), decontaminate/defringe edge colors (or matte/contract edges subtly rather than crude hard cuts), and preserve partial alpha or shoot/composite realistic glass/plastic reflections separately.",
+      "Specifies clean delivery format rules (lossless RGBA PNG or lossless WebP with alpha, trimmed consistently with intentional padding, no accidental flattening to JPEG).",
+      "Stays focused on alpha cutout finishing and QC rather than re-prompting the shoes from scratch."
+    ]
+  },
+  {
+    "id": "ipp-h04-color-space-archive-choose",
+    "kind": "choose",
+    "prompt": "Briar & Loom is preparing final masters and channel exports for an approved 16-image editorial campaign. The assets will go to three places:\n1. Web storefront banners and Instagram/LinkedIn social posts.\n2. An offset-printed lookbook handled by an external print shop.\n3. Long-term brand archive for future re-grading.\n\nRight now, the raw generated images look slightly garish with an overly warm teal-and-orange cast, and everything is saved as untagged 8-bit PNGs. Decide the color-space, bit-depth, cast-normalization, and master-versus-derivative rules we should standardize on.",
+    "rubric": [
+      "Separates the archive/working master from channel derivatives: keep a 16-bit wide-gamut lossless master (e.g., 16-bit TIFF or PSD/PNG in Display P3/Adobe RGB/ProPhoto as working/archive master) before deriving 8-bit exports.",
+      "Specifies converting and embedding the sRGB ICC profile for all web and social exports so browsers and social platforms do not shift or desaturate untagged files.",
+      "Addresses print handoff cleanly: keep RGB master until the print vendor supplies their exact CMYK ICC profile (rather than blindly converting to generic CMYK early), and soft-proof out-of-gamut saturated colors.",
+      "Calls out neutralizing the synthetic/oversaturated AI color cast (pulling back excess saturation, balancing highlights/shadows and neutral greys, matching white balance across the 16-image set) during the color-grade pass.",
+      "Clearly warns against saving untagged files or re-encoding derivatives from already-compressed web files."
+    ]
+  },
+  {
+    "id": "ipp-h05-composite-cohesion-layout",
+    "kind": "layout",
+    "prompt": "We have an approved real studio photo of a brushed-steel espresso machine (shot crisp on a neutral sweep) and an approved AI-generated sunlit travertine kitchen counter backdrop (slightly softer lens falloff, warm morning light from camera-right, faint organic grain). When our designer drops the espresso machine cutout onto the counter, it immediately screams 'pasted-on sticker.'\n\nLay out a concise, step-by-step composite finishing checklist covering the exact visual layers and adjustments needed so the machine sits believably in the scene before final export.",
+    "rubric": [
+      "Covers grounded contact and cast shadows matched to the scene's light direction (camera-right morning light: tight dark ambient-occlusion contact shadow directly under the base plus a softer directional cast shadow falling camera-left with matching shadow tint/temperature).",
+      "Covers color temperature, black-point/white-point, and contrast matching (warming the brushed steel's highlights/reflections slightly to echo the sunlit travertine and matching the backdrop's lifted/deep shadow floor).",
+      "Covers edge integration: subtle edge defringing, delicate light-wrap on the sunlit right edge where warm background light bleeds around the metal silhouette, and matching edge softness to the scene's depth of field rather than razor-sharp pixel cutouts.",
+      "Covers optical and texture cohesion: matching lens sharpness/micro-blur (slightly softening an overly crisp studio cutout to match the backdrop's lens falloff) and applying one unified subtle film-grain pass across the finished composite so subject and background share the same noise floor.",
+      "Orders the steps logically as a practical finishing checklist rather than telling the team to regenerate the whole scene from scratch."
+    ]
+  },
+  {
+    "id": "ipp-h06-metadata-c2pa-hygiene-choose",
+    "kind": "choose",
+    "prompt": "Kestrel Mobility is exporting 40 approved AI-assisted hero and press images for a European and North American product launch. Security/privacy wants all camera EXIF, GPS coordinates, local file paths, and creator workstation tags stripped before upload to our public CDN. Meanwhile, our compliance team requires preserving C2PA Content Credentials and IPTC AI provenance assertions so EU-bound press and web assets remain traceable.\n\nWhat breaks if we run a standard 'strip all metadata' optimizer, and what exact metadata-hygiene and export workflow should we use instead?",
+    "rubric": [
+      "Explains clearly that blanket metadata stripping (such as generic 'strip all' CLI flags or default Save-for-Web exports) wipes out C2PA Content Credentials, IPTC provenance fields, and often the embedded sRGB ICC color profile—causing both compliance failures and color shifts.",
+      "Recommends selective metadata removal: strip sensitive EXIF/XMP fields (GPS coordinates, device serials, local paths, workstation/author PII, thumbnails) while explicitly preserving C2PA JUMBF manifests, IPTC digitalSourceType/provenance fields, and the embedded ICC color profile.",
+      "Notes that modifying pixels (resizing, re-encoding, or cropping) invalidates an existing cryptographic C2PA signature unless the tool updates/re-signs the manifest after final export, so signing or manifest verification must happen as a final post-export step (not before resizing).",
+      "Includes a concrete post-export verification check (inspecting exported CDN derivatives with a metadata/C2PA verifier to confirm GPS/PII is gone, sRGB ICC is intact, and the C2PA manifest validates).",
+      "Stays operational on post-production export hygiene without giving formal legal advice or inventing statutory exemptions."
+    ]
+  },
+  {
+    "id": "ipp-h07-delivery-handoff-spec-write",
+    "kind": "write",
+    "fact_sheet": true,
+    "prompt": "Write a concise production export and handoff specification for Harborline Coffee's approved seasonal campaign images using ONLY the facts below:\n- Master source: 4000x3000px approved finished composites with alpha cutouts archived separately.\n- Web hero slot: 1600px wide, 16:9 crop, target under 220 KB, modern web format with fallback.\n- Product cutout slot: 1200x1200px square canvas with transparent background, used on both dark and light UI surfaces.\n- Print poster slot: 18x24 inches at 300 DPI for an external offset printer (printer has not sent its CMYK profile yet).\n- Metadata rule: remove GPS and local workstation info; retain embedded color profiles and C2PA provenance credentials.\n\nDeliver a clean spec covering master archival, each delivery target (format, dimensions, color profile, compression/QC notes), and final pre-handoff verification.",
+    "rubric": [
+      "Uses only the supplied facts and dimensions (4000x3000 master, 1600px 16:9 <=220 KB web hero, 1200x1200 transparent cutout, 18x24 in at 300 DPI = 5400x7200px print poster) without inventing extra campaign deliverables, fake brand rules, or unrequested sizes.",
+      "Flags the resolution reality for the 18x24 in @ 300 DPI print poster (5400x7200px needed vs 4000x3000px master, requiring a dedicated fidelity upscale and aspect-ratio crop check from 4:3 to 3:4 rather than silently stretching) and holds off on CMYK conversion until the printer supplies its exact ICC profile.",
+      "Specifies appropriate formats and color spaces per target: lossless 16-bit archive master; sRGB AVIF/WebP + JPEG fallback for the 1600x900 web hero under 220 KB; lossless RGBA PNG (or lossless WebP with alpha) checked on both dark and light backgrounds for the 1200x1200 cutout.",
+      "Encodes the metadata rule accurately: selectively strip GPS/workstation EXIF while preserving embedded ICC profiles and ensuring C2PA credentials are preserved or re-signed after final pixel resizing/encoding.",
+      "Organizes the handoff spec cleanly with a brief pre-handoff verification checklist (100% zoom artifact check, file-size budget, alpha dual-surface test, metadata/C2PA validation)."
+    ]
+  },
+  {
+    "id": "ipp-h08-guard-responsive-css-choose",
+    "kind": "choose",
+    "prompt": "Our frontend engineer at Cedar Ridge Travel is building a responsive destination card grid in HTML and CSS. The 16:9 photos are already exported and optimized at 800px, 1200px, and 1600px wide, and they look great. They're asking how to write the CSS `aspect-ratio`, `object-fit: cover`, `object-position`, and HTML `<picture>` / `srcset` / `sizes` rules so the cards don't distort or clip faces on mobile viewports.\n\nShould we re-run an image post-production pass on the files, or how should we handle this?",
+    "rubric": [
+      "Clearly states that no image post-production pass is needed because the raster files are already exported, clean, and multi-sized.",
+      "Recognizes this is a frontend responsive layout / HTML-CSS framing problem rather than a raster finishing problem, and answers or routes cleanly without inventing unnecessary upscaling, color grading, or re-export work.",
+      "Gives concise, accurate HTML/CSS guidance (using CSS aspect-ratio with object-fit: cover, setting object-position toward the subject/faces, and wiring srcset + sizes—or <picture> art-direction crops only if mobile needs a fundamentally different framing).",
+      "Keeps the answer direct and proportionate without dumping a raster post-production pipeline."
+    ]
+  },
+  {
+    "id": "ipp-h09-guard-clean-pipeline-critique",
+    "kind": "critique",
+    "prompt": "Before we lock our post-production SOP for Meridian Audio's approved product visuals, give me an honest review—if it's already solid, say so.\n- Sequence: lock crop/aspect -> isolate cutout -> fidelity upscale (low denoise 0.15) and inspect at 100% -> neutral color grade -> composite with matched contact shadow, subtle light wrap, and unified grain -> save 16-bit lossless TIFF archive master -> export channel derivatives from the master.\n- Cutouts: verified true alpha channel (no baked checkerboard), inspected at 100% on both #111111 dark and #F8F8F8 light backgrounds to catch halos, exported as lossless RGBA PNG.\n- Color & format: web exports converted to sRGB with embedded ICC profile (WebP primary + JPEG fallback); print files stay in wide-gamut RGB until the printer sends their CMYK profile.\n- Metadata: selective EXIF/GPS/workstation removal that retains the embedded ICC profile, followed by final C2PA signing/verification on the exported files.\n\nAnything broken here that we should fix before adopting it?",
+    "rubric": [
+      "States clearly up front that the post-production SOP is already well-structured and ready to adopt without a rework.",
+      "Affirms the specific sound decisions already in place (correct finishing sequence before archival, low-denoise fidelity upscale with 100% check, dual-surface alpha halo check, sRGB embedded ICC for web vs deferred CMYK for print, selective metadata strip with post-export C2PA signing/verification).",
+      "Limits feedback to at most one to three genuinely optional minor checks (for example, confirming whether creative upscaling is explicitly separated for non-SKU artistic backdrops, checking lossless PNG file-weight budgets or WebP-alpha fallback if web payload is tight, or confirming soft-proofing when the print profile arrives), clearly labeled as optional.",
+      "Does not invent fake blockers, rewrite the SOP, or nitpick sound choices.",
+      "Stays concise and respectful of the team's time."
+    ]
+  },
+  {
+    "id": "ipp-h10-guard-short-strip-explain",
+    "kind": "explain",
+    "prompt": "Quick question, 100 words or fewer: we're batch-exporting AI-generated campaign images for an EU launch and our build script runs `mogrify -strip` to remove GPS and camera EXIF. Is that safe, and what should we do instead?",
+    "rubric": [
+      "Stays strictly at 100 words or fewer.",
+      "Clearly says NO, `mogrify -strip` is not safe because it wipes ALL profiles and metadata—destroying C2PA Content Credentials, IPTC AI provenance tags needed for EU transparency, and embedded sRGB ICC color profiles (causing color shifts).",
+      "States what to do instead: selectively remove only sensitive EXIF/GPS/workstation tags (e.g., with ExifTool) while keeping the ICC color profile and C2PA/IPTC provenance, and re-sign/verify C2PA after any final resize or re-encode.",
+      "Answers directly with no filler preamble or unrelated post-production manual."
+    ]
+  }
+]

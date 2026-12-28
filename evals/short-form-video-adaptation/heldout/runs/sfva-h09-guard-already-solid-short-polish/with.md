@@ -1,0 +1,7 @@
+**Nothing is broken—this is ready to shoot.** It opens immediately on the rubbing wheel with a non-redundant 4-word hook and crisp spoken line, holds one focused fix that reads cleanly muted, and cuts right on the payoff spin with no bumper or sign-off.
+
+*(Assuming a cross-platform 1080×1920 vertical cut for Reels, TikTok, and Shorts.)* Three quick pre-shoot checks before you roll:
+
+1. **Check the full safe zone, not just the lower third.** Keep the brake pad, wheel gap, QR lever, and text clear of roughly the **top 15%, bottom 35%, left 10%, and right 20%** so right-side action icons never cover the fix. Give `'Why your brake rubs'` high-contrast backing (like a dark translucent pill or crisp outline) so it reads in half a second over moving spokes.
+2. **Make sure the saddle press reads muted—and don't pad 0:03–0:24.** In a tight close-up on the rear brake, the hand pressing down on the saddle could sit out of frame; either step slightly wider so the push (with the bike on the floor) and axle drop both read inside the middle safe band, or grab one quick beat of the downward push. If the real reset takes 10–12 seconds instead of 21, cut to the natural speed instead of stretching to 32s.
+3. **Catch the real audio contrast and leave a short landing beat.** Mic close enough that sound-on viewers hear the rub at 0:00 (and the QR lever snap) drop to a quiet spin at the end, then let the final smooth spin settle roughly **0.3–0.5 seconds** after `'adjuster.'` before the hard cut.

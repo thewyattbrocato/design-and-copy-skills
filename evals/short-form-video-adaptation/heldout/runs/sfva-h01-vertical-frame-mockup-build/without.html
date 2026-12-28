@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alder &amp; Loom — Horizontal to Vertical Feed Adaptation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-outer: #E5DED1;
+    --bg-canvas: #F4EFE6;
+    --ink: #1F1A16;
+    --ink-2: #574C43;
+    --ink-3: #7A6E63;
+    --rule: #D8CFC0;
+    --bad: #B8422F;
+    --bad-soft: #F5E3DF;
+    --bad-border: #D98E80;
+    --good: #26694D;
+    --good-soft: #DFEDE6;
+    --good-border: #80B89E;
+    --brass: #B88635;
+    --walnut: #4A3022;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Monaco, "Cascadia Mono", monospace;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg-outer);
+    font-family: var(--sans);
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .canvas {
+    width: 1280px;
+    height: 800px;
+    background: var(--bg-canvas);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 24px 64px rgba(31, 26, 22, 0.16), 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  }
+
+  .canvas::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(90, 76, 62, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(90, 76, 62, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────── */
+  .header {
+    position: absolute;
+    top: 16px;
+    left: 28px;
+    right: 28px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2;
+  }
+
+  .header-left { max-width: 790px; }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+
+  .eyebrow .brand-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brass);
+    display: inline-block;
+  }
+
+  .title {
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .subtitle {
+    font-size: 12.5px;
+    line-height: 1.3;
+    color: var(--ink-2);
+  }
+
+  .source-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px 5px 12px;
+    background: rgba(255, 252, 246, 0.72);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+  }
+
+  .source-meta {
+    text-align: right;
+    line-height: 1.32;
+  }
+
+  .source-meta .src-kicker {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--walnut);
+  }
+
+  .source-meta .src-stat {
+    font-size: 10.5px;
+    color: var(--ink-2);
+  }
+
+  .source-meta .src-stat strong {
+    color: var(--bad);
+    font-weight: 700;
+  }
+
+  .source-thumb {
+    width: 112px;
+    height: 63px; /* Exact 16:9 */
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #3A2A20;
+    flex-shrink: 0;
+  }
+
+  .header-rule {
+    position: absolute;
+    top: 99px;
+    left: 28px;
+    right: 28px;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* ── COLUMN LABELS ──────────────────────────────────── */
+  .col-label {
+    position: absolute;
+    top: 110px;
+    width: 344px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    z-index: 3;
+  }
+
+  .col-label.before { left: 214px; }
+  .col-label.after  { left: 722px; }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 4px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .pill.bad {
+    background: var(--bad-soft);
+    color: var(--bad);
+    border: 1px solid var(--bad-border);
+  }
+
+  .pill.good {
+    background: var(--good-soft);
+    color: var(--good);
+    border: 1px solid var(--good-border);
+  }
+
+  .col-label-text {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* ── PHONE MOCKUPS ──────────────────────────────────── */
+  .phone-wrap {
+    position: absolute;
+    top: 148px;
+    width: 344px;
+    height: 596px;
+    z-index: 4;
+  }
+
+  .phone-wrap.before { left: 214px; }
+  .phone-wrap.after  { left: 722px; }
+
+  .phone {
+    position: relative;
+    width: 344px;
+    height: 596px;
+    border-radius: 38px;
+    padding: 10px;
+    background: linear-gradient(160deg, #3A3633 0%, #1C1917 48%, #282421 100%);
+    box-shadow:
+      0 22px 44px rgba(31, 24, 18, 0.24),
+      0 4px 12px rgba(31, 24, 18, 0.14),
+      0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+      0 0 0 2px #0D0B0A;
+  }
+
+  .phone::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: 118px;
+    width: 3px;
+    height: 36px;
+    background: #2C2825;
+    border-radius: 2px 0 0 2px;
+    box-shadow: 0 48px 0 #2C2825;
+  }
+
+  .phone::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: 152px;
+    width: 3px;
+    height: 54px;
+    background: #2C2825;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Exact 9:16 screen: 324 x 576 */
+  .screen {
+    position: relative;
+    width: 324px;
+    height: 576px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #1A130F;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+  }
+
+  .screen-svg {
+    position: absolute;
+    inset: 0;
+    width: 324px;
+    height: 576px;
+    display: block;
+  }
+
+  /* Ghost bleed flaps showing clipped hand & blade outside phone bezel */
+  .clip-ghost {
+    position: absolute;
+    top: 222px;
+    width: 24px;
+    height: 112px;
+    pointer-events: none;
+    z-index: 7;
+    opacity: 0.94;
+  }
+  .clip-ghost.left  { left: -12px; }
+  .clip-ghost.right { right: -12px; }
+
+  .clip-edge-line {
+    position: absolute;
+    top: 204px;
+    bottom: 228px;
+    width: 0;
+    border-left: 2px dashed rgba(235, 96, 70, 0.92);
+    z-index: 18;
+    pointer-events: none;
+  }
+  .clip-edge-line.left  { left: 0; }
+  .clip-edge-line.right { right: 0; }
+
+  /* Dynamic Island + status bar */
+  .status-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  .status-time {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .island {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78px;
+    height: 19px;
+    border-radius: 12px;
+    background: #090807;
+    z-index: 26;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 7px;
+  }
+
+  .island::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2D3F5A, #0D1117 65%);
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0.9;
+  }
+
+  .home-bar {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 104px;
+    height: 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.72);
+    z-index: 28;
+  }
+
+  /* ── IN-FEED PLATFORM CHROME ────────────────────────── */
+  .feed-top {
+    position: absolute;
+    top: 32px;
+    left: 14px;
+    right: 14px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  }
+
+  .feed-tabs {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 0 auto;
+    padding-left: 16px;
+  }
+
+  .feed-tabs .muted-tab { opacity: 0.62; }
+  .feed-tabs .active-tab {
+    position: relative;
+    opacity: 1;
+    font-weight: 700;
+  }
+  .feed-tabs .active-tab::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    transform: translateX(-50%);
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: #FFFFFF;
+  }
+
+  .mute-chip {
+    position: absolute;
+    top: 40px;
+    left: 14px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(15, 12, 10, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 21;
+  }
+
+  /* Right-side social action stack (identical coordinates on both phones) */
+  .action-rail {
+    position: absolute;
+    right: 8px;
+    top: 230px;
+    width: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    z-index: 20;
+    color: #FFFFFF;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.72));
+  }
+
+  .action-rail.dimmed { opacity: 0.72; }
+
+  .action-avatar {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid #FFFFFF;
+    background: linear-gradient(135deg, #5A3A26, #2A1911);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--serif);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #F4DFBC;
+    margin-bottom: 4px;
+  }
+
+  .action-avatar .plus-badge {
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #E0483B;
+    color: #FFFFFF;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 14px;
+    text-align: center;
+    border: 1.5px solid #FFFFFF;
+  }
+
+  .act-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .act-count {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .audio-disc {
+    position: absolute;
+    right: 14px;
+    bottom: 24px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, #E3BC78 0 4.5px, #1D1A18 5px 8px, #35302D 8.5px 9.5px, #161412 10px 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    z-index: 20;
+  }
+
+  .feed-bottom-grad {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 132px;
+    background: linear-gradient(to top, rgba(14, 11, 9, 0.90) 0%, rgba(14, 11, 9, 0.68) 54%, rgba(14, 11, 9, 0) 100%);
+    z-index: 14;
+    pointer-events: none;
+  }
+
+  .feed-desc {
+    position: absolute;
+    left: 13px;
+    right: 58px;
+    bottom: 26px;
+    z-index: 17;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+  }
+
+  .feed-handle {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    margin-bottom: 3px;
+  }
+
+  .feed-text {
+    font-size: 10px;
+    line-height: 1.32;
+    color: rgba(255, 255, 255, 0.84);
+    margin-bottom: 5px;
+  }
+
+  .feed-audio {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    color: rgba(255, 255, 255, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .scrubber {
+    position: absolute;
+    left: 13px;
+    right: 13px;
+    bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 20;
+  }
+
+  .scrubber-track {
+    flex: 1;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .scrubber-fill {
+    width: 40%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 2px;
+  }
+
+  .scrubber-time {
+    font-family: var(--mono);
+    font-size: 8px;
+    color: rgba(255, 255, 255, 0.72);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── BEFORE-SPECIFIC DEFECTS ────────────────────────── */
+  /* On-screen label covered by the right-side Comment & Save icon stack */
+  .covered-label {
+    position: absolute;
+    right: 5px;
+    top: 326px;
+    width: 136px;
+    padding: 6px 8px 6px 9px;
+    background: rgba(242, 200, 92, 0.95);
+    color: #1F1812;
+    border-radius: 4px;
+    border-left: 3px solid #9A4A1C;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.36);
+    z-index: 12; /* Intentionally BELOW .action-rail (z: 20) */
+    line-height: 1.2;
+  }
+
+  .covered-label .cl-kicker {
+    font-family: var(--mono);
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #5E3418;
+    display: block;
+    margin-bottom: 1px;
+  }
+
+  .covered-label .cl-val {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: block;
+    white-space: nowrap;
+  }
+
+  /* Long 14-word caption buried inside the bottom feed-description overlay */
+  .bad-caption {
+    position: absolute;
+    left: 13px;
+    right: 54px;
+    bottom: 46px; /* Collides directly across @alderandloom & description overlay */
+    z-index: 19; /* Semi-transparent so both collision and all 14 words stay unmistakable */
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #FFFFFF;
+    padding: 4px 6px;
+    border-radius: 4px;
+    background: rgba(18, 14, 11, 0.72);
+    border: 1.5px dashed rgba(238, 108, 84, 0.92);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+  }
+
+  .bad-caption .cap-tag {
+    display: block;
+    font-family: var(--mono);
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #F4A190;
+    margin-bottom: 2px;
+  }
+
+  .feed-desc.collided {
+    opacity: 0.88;
+  }
+
+  .bad-frame-outline {
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    box-shadow: 0 0 0 1.5px rgba(184, 66, 47, 0.25) inset;
+    pointer-events: none;
+    z-index: 27;
+  }
+
+  /* ── AFTER-SPECIFIC SAFE ZONES & HOOK ───────────────── */
+  .safe-shade {
+    position: absolute;
+    pointer-events: none;
+    z-index: 15;
+    background-color: rgba(15, 22, 26, 0.34);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.065) 0,
+      rgba(255, 255, 255, 0.065) 3px,
+      transparent 3px,
+      transparent 9px
+    );
+  }
+
+  .safe-shade.top {
+    top: 0; left: 0; right: 0; height: 72px;
+    border-bottom: 1px dashed rgba(145, 225, 185, 0.65);
+  }
+
+  .safe-shade.right {
+    top: 72px; right: 0; bottom: 112px; width: 64px;
+    border-left: 1px dashed rgba(145, 225, 185, 0.65);
+  }
+
+  .safe-shade.bottom {
+    left: 0; right: 0; bottom: 0; height: 112px;
+    border-top: 1px dashed rgba(145, 225, 185, 0.65);
+  }
+
+  .safe-box {
+    position: absolute;
+    top: 75px;
+    left: 10px;
+    width: 247px;
+    height: 386px;
+    pointer-events: none;
+    z-index: 17;
+  }
+
+  .safe-box .corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgba(156, 232, 194, 0.85);
+    border-style: solid;
+    border-width: 0;
+  }
+  .safe-box .corner.tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+  .safe-box .corner.tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+  .safe-box .corner.bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+  .safe-box .corner.br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+  .safe-micro-label {
+    position: absolute;
+    top: 4px;
+    left: 14px;
+    font-family: var(--mono);
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(190, 242, 214, 0.9);
+    background: rgba(15, 26, 22, 0.56);
+    padding: 1.5px 5px;
+    border-radius: 3px;
+  }
+
+  .panel-chip {
+    position: absolute;
+    top: 79px;
+    right: 72px;
+    font-family: var(--mono);
+    font-size: 7px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 248, 234, 0.88);
+    background: rgba(20, 15, 12, 0.52);
+    padding: 2px 5px;
+    border-radius: 3px;
+    z-index: 18;
+  }
+
+  /* Short 4-word complementary visual hook inside the unobstructed safe area */
+  .visual-hook {
+    position: absolute;
+    top: 277px;
+    left: 15px;
+    z-index: 22;
+    padding: 6px 10px 6px 9px;
+    background: rgba(22, 16, 12, 0.78);
+    border-left: 3px solid #E2B86B;
+    border-radius: 3px 7px 7px 3px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    backdrop-filter: blur(2px);
+  }
+
+  .visual-hook .hk-top {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.12;
+    color: #F2CD82;
+    text-transform: uppercase;
+    margin-bottom: 1px;
+  }
+
+  .visual-hook .hk-bot {
+    display: block;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.04;
+    color: #FFFBF4;
+    text-transform: uppercase;
+  }
+
+  .good-spec-chip {
+    position: absolute;
+    top: 432px;
+    left: 15px;
+    z-index: 22;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    background: rgba(22, 16, 12, 0.78);
+    border: 1px solid rgba(226, 184, 107, 0.58);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #F5DCA4;
+  }
+
+  .good-spec-chip .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #8BE0B5;
+  }
+
+  /* ── ANNOTATIONS & LEADER LINES ─────────────────────── */
+  .ann {
+    position: absolute;
+    z-index: 6;
+    font-size: 11px;
+    line-height: 1.32;
+    color: var(--ink-2);
+  }
+
+  .ann-card {
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--rule);
+    background: rgba(255, 252, 246, 0.88);
+    box-shadow: 0 2px 6px rgba(31, 24, 18, 0.04);
+  }
+
+  .ann-card.bad {
+    border-left: 3px solid var(--bad);
+    background: rgba(252, 244, 242, 0.94);
+    border-color: #E7C8C1;
+  }
+
+  .ann-card.good {
+    border-left: 3px solid var(--good);
+    background: rgba(242, 249, 245, 0.94);
+    border-color: #BDD8C9;
+  }
+
+  .ann-kicker {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+    display: block;
+  }
+
+  .ann-card.bad .ann-kicker  { color: var(--bad); }
+  .ann-card.good .ann-kicker { color: var(--good); }
+
+  .ann-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.22;
+    margin-bottom: 2px;
+  }
+
+  .ann-body {
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--ink-2);
+  }
+
+  .transform-bridge {
+    position: absolute;
+    left: 576px;
+    top: 230px;
+    width: 128px;
+    text-align: center;
+    z-index: 6;
+  }
+
+  .transform-arrow {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin: 0 auto 6px;
+    background: var(--ink);
+    color: #F4EFE6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 14px rgba(31, 24, 18, 0.16);
+  }
+
+  .transform-label {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    line-height: 1.3;
+  }
+
+  .transform-sub {
+    font-size: 9.5px;
+    color: var(--ink-3);
+    margin-top: 2px;
+  }
+
+  .leaders {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 800px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* ── FOOTER ─────────────────────────────────────────── */
+  .footer-rule {
+    position: absolute;
+    bottom: 40px;
+    left: 28px;
+    right: 28px;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  .footer {
+    position: absolute;
+    bottom: 10px;
+    left: 28px;
+    right: 28px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--ink-2);
+    z-index: 2;
+  }
+
+  .footer-test strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--ink-3);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .swatch {
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+
+  .swatch.sw-clip {
+    border: 1.5px dashed var(--bad);
+    background: rgba(184, 66, 47, 0.12);
+  }
+
+  .swatch.sw-shade {
+    background: repeating-linear-gradient(-45deg, #6E767A 0, #6E767A 2px, #3A4246 2px, #3A4246 5px);
+    opacity: 0.7;
+  }
+
+  .swatch.sw-safe {
+    border: 1.5px dashed var(--good);
+    background: rgba(38, 105, 77, 0.12);
+  }
+</style>
+</head>
+<body>
+<div class="canvas" role="main" aria-label="Alder and Loom vertical feed adaptation comparison">
+
+  <!-- ═══ HEADER ═══════════════════════════════════════════════════════════ -->
+  <header class="header">
+    <div class="header-left">
+      <div class="eyebrow">
+        <span class="brand-dot"></span>
+        <span>Alder &amp; Loom</span>
+        <span>&middot;</span>
+        <span>Hand-Tool Woodworking</span>
+        <span>&middot;</span>
+        <span>0:35 Vertical Feed Adaptation</span>
+      </div>
+      <h1 class="title">Bench Plane Tuning: Horizontal Clip to 9:16 Feed</h1>
+      <p class="subtitle">Side-by-side comparison showing why a raw center crop loses the craft &mdash; and how a split-stack safe-zone edit pays off on mute.</p>
+    </div>
+
+    <!-- True 16:9 source clip minimap (exact 31.6% crop width) -->
+    <div class="source-card" aria-label="Source 16:9 workshop frame diagram">
+      <div class="source-meta">
+        <div class="src-kicker">Source 16:9 Master</div>
+        <div class="src-stat">Naive 9:16 crop keeps</div>
+        <div class="src-stat">only <strong>31.6%</strong> of frame width</div>
+      </div>
+      <div class="source-thumb">
+        <svg viewBox="0 0 112 63" width="112" height="63" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="src-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#6A4D36"/>
+              <stop offset="55%" stop-color="#3F2B1E"/>
+              <stop offset="100%" stop-color="#281B12"/>
+            </linearGradient>
+            <linearGradient id="src-win" x1="0" y1="0" x2="1" y2="0.6">
+              <stop offset="0%" stop-color="#F7DFB4" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#F7DFB4" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="112" height="63" fill="url(#src-bg)"/>
+          <rect x="0" y="0" width="44" height="40" fill="url(#src-win)"/>
+          <line x1="12" y1="8" x2="104" y2="8" stroke="#856144" stroke-width="0.6" opacity="0.35"/>
+          <rect x="82" y="10" width="4" height="16" rx="1" fill="#2B1C13" opacity="0.55"/>
+          <rect x="90" y="10" width="6" height="12" rx="1" fill="#2B1C13" opacity="0.5"/>
+          <rect x="99" y="12" width="3" height="15" rx="1" fill="#2B1C13" opacity="0.45"/>
+          <rect x="0" y="45" width="112" height="18" fill="#6F4C33"/>
+          <rect x="18" y="42" width="76" height="6" rx="0.5" fill="#2E1B11"/>
+          <ellipse cx="56" cy="24" rx="7" ry="8" fill="#CFA17D"/>
+          <path d="M49 21 Q56 13 63 21 Q62 16 56 16 Q50 16 49 21 Z" fill="#3B291E"/>
+          <path d="M36 44 Q38 31 56 31 Q74 31 76 44 Z" fill="#C9BEA9"/>
+          <path d="M45 32 L67 32 L69 44 L43 44 Z" fill="#384959"/>
+          <path d="M40 34 Q34 40 32 41" stroke="#C9BEA9" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <path d="M72 34 Q78 40 80 41" stroke="#C9BEA9" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+          <rect x="28" y="38" width="56" height="6.5" rx="1" fill="#232528"/>
+          <rect x="28" y="41.5" width="56" height="2" fill="#A9B0B6"/>
+          <path d="M32 38 L29 31" stroke="#6E2E22" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="79" cy="35" r="2.6" fill="#6E2E22"/>
+          <path d="M60 39 Q65 28 71 33 Q67 36 63 34" stroke="#EBC993" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <rect x="0" y="0" width="38.2" height="63" fill="#120D09" fill-opacity="0.58"/>
+          <rect x="73.8" y="0" width="38.2" height="63" fill="#120D09" fill-opacity="0.58"/>
+          <rect x="38.2" y="1" width="35.5" height="61" fill="none" stroke="#EC6850" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="header-rule"></div>
+
+  <!-- ═══ COLUMN HEADINGS ══════════════════════════════════════════════════ -->
+  <div class="col-label before">
+    <span class="pill bad">Before</span>
+    <span class="col-label-text">Before &mdash; Raw 16:9 Center Crop</span>
+  </div>
+
+  <div class="col-label after">
+    <span class="pill good">After</span>
+    <span class="col-label-text">After &mdash; Reframed Split-Stack + Safe Zone</span>
+  </div>
+
+  <!-- ═══ SVG LEADER LINES ═════════════════════════════════════════════════ -->
+  <svg class="leaders" viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <!-- Before: tight zoom onto cramped left shoulder -->
+    <polyline points="196,304 214,304 232,334" fill="none" stroke="#B8422F" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+    <circle cx="232" cy="334" r="3" fill="#B8422F"/>
+    <!-- Before: rear hand & tote clipped on left edge -->
+    <line x1="196" y1="428" x2="223" y2="428" stroke="#B8422F" stroke-width="1.4"/>
+    <circle cx="223" cy="428" r="3.2" fill="#B8422F"/>
+    <!-- Before: 14-word caption collision inside bottom feed overlay -->
+    <polyline points="196,650 220,650 242,664" fill="none" stroke="#B8422F" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+    <circle cx="242" cy="664" r="3" fill="#B8422F"/>
+
+    <!-- Before: steel blade & front hand clipped on right edge -->
+    <line x1="576" y1="416" x2="549" y2="416" stroke="#B8422F" stroke-width="1.4"/>
+    <circle cx="549" cy="416" r="3.2" fill="#B8422F"/>
+    <!-- Before: social action icons covering 0.001" label -->
+    <polyline points="576,512 558,512 540,504" fill="none" stroke="#B8422F" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+    <circle cx="540" cy="504" r="3" fill="#B8422F"/>
+
+    <!-- After: top shaded chrome zone -->
+    <line x1="1084" y1="194" x2="1052" y2="194" stroke="#26694D" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+    <circle cx="1052" cy="194" r="3" fill="#26694D"/>
+    <!-- After: upper woodworker panel -->
+    <line x1="1084" y1="306" x2="964" y2="306" stroke="#26694D" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+    <circle cx="964" cy="306" r="3" fill="#26694D"/>
+    <!-- After: 4-word hook threaded cleanly between Avatar & Like above shaving -->
+    <polyline points="1084,434.5 894,434.5 894,439" fill="none" stroke="#26694D" stroke-width="1.3"/>
+    <circle cx="894" cy="439" r="3" fill="#26694D"/>
+    <!-- After: lower walnut shaving curl threaded between Comment & Bookmark -->
+    <line x1="1084" y1="532" x2="980" y2="532" stroke="#26694D" stroke-width="1.3"/>
+    <circle cx="980" cy="532" r="3" fill="#26694D"/>
+    <!-- After: bottom shaded overlay zone -->
+    <line x1="1084" y1="676" x2="1052" y2="676" stroke="#26694D" stroke-width="1.3" stroke-dasharray="3 2.5"/>
+    <circle cx="1052" cy="676" r="3" fill="#26694D"/>
+  </svg>
+
+  <!-- ═══ LEFT ANNOTATION COLUMN (BEFORE) ══════════════════════════════════ -->
+  <div class="ann ann-card bad" style="left:26px; top:266px; width:170px;">
+    <span class="ann-kicker">Issue 01 &middot; Scale</span>
+    <div class="ann-title">3.16&times; naive zoom</div>
+    <div class="ann-body">Cropping height-to-fill blows up grain and traps shoulders tightly against both edges.</div>
+  </div>
+
+  <div class="ann ann-card bad" style="left:26px; top:388px; width:170px;">
+    <span class="ann-kicker">Issue 02 &middot; Left Crop</span>
+    <div class="ann-title">Rear hand &amp; tote cut</div>
+    <div class="ann-body">Right hand on the plane handle and heel slice cleanly off the left screen edge.</div>
+  </div>
+
+  <div class="ann ann-card bad" style="left:26px; top:606px; width:170px;">
+    <span class="ann-kicker">Issue 04 &middot; Copy</span>
+    <div class="ann-title">14-word caption buried</div>
+    <div class="ann-body">Long narration transcript crashes straight into the bottom feed description overlay.</div>
+  </div>
+
+  <!-- ═══ LEFT PHONE: BEFORE — RAW 16:9 CENTER CROP ════════════════════════ -->
+  <div class="phone-wrap before">
+    <!-- Ghost continuations aligned precisely to clipped tote/hand (left) & blade/hand (right) -->
+    <svg class="clip-ghost left" viewBox="0 0 24 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="0" y="0" width="24" height="112" rx="4" fill="#B8422F" fill-opacity="0.10" stroke="#B8422F" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+      <path d="M24 26 L9 22 Q4 30 8 56 L24 62 Z" fill="#7A3628" fill-opacity="0.40" stroke="#B8422F" stroke-width="0.9" stroke-dasharray="2 2"/>
+      <rect x="4" y="66" width="20" height="30" rx="2.5" fill="#232528" fill-opacity="0.34" stroke="#B8422F" stroke-width="0.8" stroke-dasharray="2 2"/>
+    </svg>
+
+    <svg class="clip-ghost right" viewBox="0 0 24 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="0" y="0" width="24" height="112" rx="4" fill="#B8422F" fill-opacity="0.10" stroke="#B8422F" stroke-width="1" stroke-dasharray="2.5 2.5"/>
+      <polygon points="0,14 20,22 14,58 0,68" fill="#C9D0D6" fill-opacity="0.46" stroke="#B8422F" stroke-width="0.9" stroke-dasharray="2 2"/>
+      <circle cx="14" cy="44" r="6" fill="#CFA17D" fill-opacity="0.42" stroke="#B8422F" stroke-width="0.8" stroke-dasharray="2 2"/>
+    </svg>
+
+    <div class="phone">
+      <div class="screen">
+        <!-- BEFORE: Zoomed-in raw 16:9 center crop SVG (324 x 576) -->
+        <svg class="screen-svg" viewBox="0 0 324 576" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Naive 16:9 center crop of a woodworker with hands and plane blade clipped off both edges">
+          <defs>
+            <linearGradient id="bf-wall" x1="0" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#614632"/>
+              <stop offset="48%" stop-color="#3F2B1D"/>
+              <stop offset="100%" stop-color="#22160F"/>
+            </linearGradient>
+            <radialGradient id="bf-win" cx="0.06" cy="0.18" r="0.72">
+              <stop offset="0%" stop-color="#F8DFB4" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#F8DFB4" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="bf-skin" x1="0.2" y1="0" x2="0.9" y2="1">
+              <stop offset="0%" stop-color="#DFB18D"/>
+              <stop offset="65%" stop-color="#BF8B66"/>
+              <stop offset="100%" stop-color="#9A6949"/>
+            </linearGradient>
+            <linearGradient id="bf-shirt" x1="0" y1="0" x2="1" y2="0.6">
+              <stop offset="0%" stop-color="#D8CCB7"/>
+              <stop offset="55%" stop-color="#BFB19A"/>
+              <stop offset="100%" stop-color="#8C7E6B"/>
+            </linearGradient>
+            <linearGradient id="bf-apron" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#485B6E"/>
+              <stop offset="55%" stop-color="#334353"/>
+              <stop offset="100%" stop-color="#212C37"/>
+            </linearGradient>
+            <linearGradient id="bf-bench" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8E6340"/>
+              <stop offset="40%" stop-color="#6D492D"/>
+              <stop offset="100%" stop-color="#492F1C"/>
+            </linearGradient>
+            <linearGradient id="bf-walnut" x1="0" y1="0" x2="1" y2="0.2">
+              <stop offset="0%" stop-color="#382217"/>
+              <stop offset="42%" stop-color="#4C3020"/>
+              <stop offset="100%" stop-color="#27160E"/>
+            </linearGradient>
+            <linearGradient id="bf-cheek" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D6DBE0"/>
+              <stop offset="48%" stop-color="#9098A0"/>
+              <stop offset="100%" stop-color="#585F66"/>
+            </linearGradient>
+            <linearGradient id="bf-iron" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#EFF3F6"/>
+              <stop offset="52%" stop-color="#AEB6BE"/>
+              <stop offset="100%" stop-color="#687078"/>
+            </linearGradient>
+            <linearGradient id="bf-brass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F0CF82"/>
+              <stop offset="55%" stop-color="#C2903D"/>
+              <stop offset="100%" stop-color="#7E591E"/>
+            </linearGradient>
+            <linearGradient id="bf-rosewood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#8A3E2E"/>
+              <stop offset="55%" stop-color="#5E261B"/>
+              <stop offset="100%" stop-color="#3A150E"/>
+            </linearGradient>
+            <filter id="bf-soft" x="-10%" y="-10%" width="120%" height="120%">
+              <feGaussianBlur stdDeviation="2.6"/>
+            </filter>
+          </defs>
+
+          <rect width="324" height="576" fill="url(#bf-wall)"/>
+          <rect width="324" height="320" fill="url(#bf-win)"/>
+          <g filter="url(#bf-soft)" opacity="0.5">
+            <rect x="0" y="0" width="54" height="290" fill="#2A1B12"/>
+            <rect x="64" y="0" width="60" height="290" fill="#322116"/>
+            <rect x="136" y="0" width="58" height="290" fill="#2B1C13"/>
+            <rect x="206" y="0" width="58" height="290" fill="#352418"/>
+            <rect x="276" y="0" width="48" height="290" fill="#291A11"/>
+            <rect x="18" y="34" width="22" height="120" rx="4" fill="#180F0A"/>
+            <rect x="266" y="22" width="38" height="90" rx="4" fill="#180F0A"/>
+            <circle cx="290" cy="148" r="24" fill="#180F0A"/>
+          </g>
+
+          <!-- Woodworker tightly filling entire center width -->
+          <g>
+            <path d="M-28 296 Q-18 176 74 166 L250 166 Q342 176 352 296 Z" fill="url(#bf-shirt)"/>
+            <path d="M124 148 L200 148 L202 184 Q162 204 122 184 Z" fill="#9E7151"/>
+            <path d="M114 165 Q162 198 210 165 L202 150 Q162 174 122 150 Z" fill="#E5DAC7"/>
+            <path d="M68 182 L256 182 L274 342 L50 342 Z" fill="url(#bf-apron)"/>
+            <rect x="76" y="168" width="18" height="72" rx="4" fill="#7D4C2D"/>
+            <rect x="230" y="168" width="18" height="72" rx="4" fill="#7D4C2D"/>
+            <circle cx="85" cy="222" r="4" fill="url(#bf-brass)"/>
+            <circle cx="239" cy="222" r="4" fill="url(#bf-brass)"/>
+            <rect x="122" y="218" width="76" height="44" rx="3" fill="#2A3744" stroke="#4D6175" stroke-width="1"/>
+            <line x1="176" y1="224" x2="188" y2="192" stroke="#D9A33A" stroke-width="5.5" stroke-linecap="round"/>
+            <polygon points="187,191 190,183 192,193" fill="#2F2620"/>
+
+            <ellipse cx="162" cy="112" rx="46" ry="54" fill="url(#bf-skin)"/>
+            <ellipse cx="116" cy="114" rx="8" ry="13" fill="#BC8A66"/>
+            <ellipse cx="208" cy="114" rx="8" ry="13" fill="#AA7956"/>
+            <path d="M114 102 Q115 52 162 49 Q209 52 210 102 Q198 76 162 74 Q128 76 114 102 Z" fill="#3B291E"/>
+            <path d="M124 68 Q154 58 188 66" stroke="#5A402F" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.5"/>
+            <path d="M132 106 Q144 102 154 107" stroke="#3B291E" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+            <path d="M170 107 Q180 102 192 106" stroke="#3B291E" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+            <path d="M136 116 Q144 120 151 116" stroke="#2D1F17" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M173 116 Q180 120 188 116" stroke="#2D1F17" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <path d="M161 110 L158 130 Q162 135 168 131" stroke="#9B6949" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M122 126 Q128 164 162 168 Q196 164 202 126 Q191 142 162 142 Q133 142 122 126 Z" fill="#463123" opacity="0.88"/>
+            <path d="M148 148 Q162 152 176 148" stroke="#2A1B12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+
+            <path d="M40 212 Q10 250 -16 286 L24 316 Q56 276 80 242 Z" fill="url(#bf-skin)"/>
+            <path d="M284 212 Q314 250 340 286 L300 316 Q268 276 244 242 Z" fill="url(#bf-skin)"/>
+          </g>
+
+          <!-- Foreground workbench & walnut board -->
+          <rect x="0" y="302" width="324" height="274" fill="url(#bf-bench)"/>
+          <line x1="0" y1="302" x2="324" y2="302" stroke="#AD7D54" stroke-width="2"/>
+          <rect x="0" y="424" width="324" height="152" fill="#3B2416"/>
+          <ellipse cx="46" cy="396" rx="14" ry="5" fill="#2A1910"/>
+          <ellipse cx="268" cy="396" rx="14" ry="5" fill="#2A1910"/>
+
+          <rect x="-12" y="314" width="348" height="44" fill="url(#bf-walnut)"/>
+          <path d="M0 326 Q80 318 164 328 T324 324" stroke="#68412A" stroke-width="1.6" fill="none" opacity="0.55"/>
+          <path d="M0 340 Q94 348 188 336 T324 342" stroke="#1E1009" stroke-width="2" fill="none" opacity="0.65"/>
+          <rect x="-12" y="352" width="348" height="6" fill="#21120B"/>
+
+          <!-- Oversized bench plane clipped off LEFT (rear tote & hand) and RIGHT (steel blade & front hand) -->
+          <g>
+            <ellipse cx="152" cy="322" rx="188" ry="8" fill="#120905" opacity="0.68"/>
+            <!-- Left edge clip -->
+            <path d="M-32 238 Q-12 222 14 236 Q30 250 18 286 L-30 288 Z" fill="url(#bf-rosewood)"/>
+            <path d="M-14 246 Q18 242 28 256 Q28 268 12 272 L-16 270 Z" fill="url(#bf-skin)"/>
+            <path d="M-8 272 Q18 270 24 282 L-10 286 Z" fill="#AE7C5A"/>
+
+            <!-- Sole & machined cheek -->
+            <rect x="-40" y="280" width="386" height="42" rx="2" fill="#1D1F22"/>
+            <rect x="-40" y="294" width="386" height="24" fill="url(#bf-cheek)"/>
+            <rect x="-40" y="314" width="386" height="8" fill="#464C52"/>
+            <rect x="64" y="294" width="28" height="22" fill="#FFFFFF" opacity="0.16"/>
+            <rect x="190" y="294" width="44" height="22" fill="#FFFFFF" opacity="0.13"/>
+            <polygon points="274,316 306,316 306,322 270,322" fill="#0B0B0C"/>
+
+            <!-- Frog & lever cap -->
+            <polygon points="184,284 268,284 328,198 256,198" fill="#23262B"/>
+            <polygon points="200,282 252,282 308,204 260,204" fill="#9AA2AA"/>
+            <polygon points="212,280 242,280 294,208 268,208" fill="#CFD5DC" opacity="0.5"/>
+            <circle cx="246" cy="244" r="9" fill="url(#bf-brass)"/>
+
+            <rect x="172" y="246" width="16" height="28" rx="2" fill="url(#bf-brass)"/>
+            <line x1="172" y1="252" x2="188" y2="252" stroke="#7A561B" stroke-width="1"/>
+            <line x1="172" y1="258" x2="188" y2="258" stroke="#7A561B" stroke-width="1"/>
+            <line x1="172" y1="264" x2="188" y2="264" stroke="#7A561B" stroke-width="1"/>
+            <path d="M214 218 L228 192" stroke="#B7C0C8" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="228" cy="192" r="5" fill="url(#bf-brass)"/>
+
+            <!-- Right edge clip: steel blade & front hand -->
+            <polygon points="274,316 334,208 352,216 296,320" fill="url(#bf-iron)"/>
+            <line x1="274" y1="316" x2="334" y2="208" stroke="#FFFFFF" stroke-width="1.6" opacity="0.88"/>
+            <path d="M306 238 Q320 228 342 238 L342 276 L306 276 Z" fill="url(#bf-skin)"/>
+            <line x1="312" y1="250" x2="336" y2="250" stroke="#9A6848" stroke-width="2" opacity="0.6"/>
+            <line x1="310" y1="262" x2="336" y2="262" stroke="#9A6848" stroke-width="2" opacity="0.6"/>
+          </g>
+        </svg>
+
+        <div class="clip-edge-line left"></div>
+        <div class="clip-edge-line right"></div>
+
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <svg width="13" height="9" viewBox="0 0 13 9" fill="#FFFFFF"><rect x="0" y="6" width="2" height="3" rx="0.6"/><rect x="3.5" y="4" width="2" height="5" rx="0.6"/><rect x="7" y="2" width="2" height="7" rx="0.6"/><rect x="10.5" y="0" width="2" height="9" rx="0.6"/></svg>
+            <svg width="18" height="9" viewBox="0 0 18 9" fill="none"><rect x="0.5" y="0.5" width="14.5" height="8" rx="2" stroke="#FFFFFF" stroke-opacity="0.65"/><rect x="2" y="2" width="11.5" height="5" rx="1" fill="#FFFFFF"/><rect x="16" y="3" width="1.5" height="3" rx="0.5" fill="#FFFFFF" fill-opacity="0.7"/></svg>
+          </div>
+        </div>
+        <div class="island"></div>
+
+        <div class="feed-top">
+          <div class="feed-tabs">
+            <span class="muted-tab">Following</span>
+            <span class="active-tab">For You</span>
+          </div>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg>
+        </div>
+
+        <div class="mute-chip" aria-label="Muted">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 6H5.5L9 3v10L5.5 10H2.5z" fill="#FFFFFF" fill-opacity="0.85"/>
+            <line x1="11.5" y1="5.8" x2="14.5" y2="10.2"/>
+            <line x1="14.5" y1="5.8" x2="11.5" y2="10.2"/>
+          </svg>
+        </div>
+
+        <!-- On-screen label covered by right-side social icons -->
+        <div class="covered-label">
+          <span class="cl-kicker">BLADE PROJECTION</span>
+          <span class="cl-val">IRON SET: 0.001&Prime;</span>
+        </div>
+
+        <div class="action-rail">
+          <div class="action-avatar">A&amp;L<span class="plus-badge">+</span></div>
+          <div class="act-item">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 20.5s-7.5-4.7-9.6-9.1C.8 8 3 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.9 1.5-1.8 3.2-2.9 5.2-2.9 3.8 0 6 3.5 4.4 6.9-2.1 4.4-9.6 9.1-9.6 9.1z"/></svg>
+            <span class="act-count">4.2K</span>
+          </div>
+          <div class="act-item">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 3.5C6.8 3.5 2.5 7.2 2.5 11.7c0 2.1.9 4 2.5 5.4L4 21l4.3-1.8c1.1.3 2.4.5 3.7.5 5.2 0 9.5-3.7 9.5-8.2S17.2 3.5 12 3.5z"/></svg>
+            <span class="act-count">184</span>
+          </div>
+          <div class="act-item">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.4L5 21V4.5a1 1 0 0 1 1-1z"/></svg>
+            <span class="act-count">612</span>
+          </div>
+          <div class="act-item">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M14.5 4.5L22 11.5l-7.5 7v-4.2C8.5 14.3 4.8 16 2.2 19.5c1-5.6 4.4-9.6 12.3-10.7V4.5z"/></svg>
+            <span class="act-count">290</span>
+          </div>
+        </div>
+
+        <div class="feed-bottom-grad"></div>
+
+        <!-- Exact 14-word narration caption colliding inside bottom feed-description overlay -->
+        <div class="bad-caption">
+          <span class="cap-tag">Auto-caption &middot; 14 words repeating narration</span>
+          Once you tap the plane iron slightly forward it pulls a super thin shaving.
+        </div>
+
+        <div class="feed-desc collided">
+          <div class="feed-handle">@alderandloom &middot; Alder &amp; Loom</div>
+          <div class="feed-text">Tuning a smoothing plane for glossy walnut shavings #woodworking #handtools</div>
+          <div class="feed-audio">&#9835; Original workshop audio &mdash; Alder &amp; Loom</div>
+        </div>
+
+        <div class="audio-disc"></div>
+
+        <div class="scrubber">
+          <div class="scrubber-track"><div class="scrubber-fill"></div></div>
+          <span class="scrubber-time">0:14 / 0:35</span>
+        </div>
+
+        <div class="bad-frame-outline"></div>
+        <div class="home-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CENTER GUTTER: BRIDGE + BEFORE RIGHT-EDGE CALLOUTS ═══════════════ -->
+  <div class="transform-bridge">
+    <div class="transform-arrow" aria-hidden="true">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="9" x2="15" y2="9"/>
+        <polyline points="10,4 15,9 10,14"/>
+      </svg>
+    </div>
+    <div class="transform-label">Reframe &amp;<br>Split-Stack</div>
+    <div class="transform-sub">Same 0:35 source</div>
+  </div>
+
+  <div class="ann ann-card bad" style="left:576px; top:380px; width:130px;">
+    <span class="ann-kicker">Issue 03 &middot; Right</span>
+    <div class="ann-title">Blade &amp; hand cut</div>
+    <div class="ann-body">Steel plane iron and front knob clip past right edge.</div>
+  </div>
+
+  <div class="ann ann-card bad" style="left:576px; top:484px; width:130px;">
+    <span class="ann-kicker">Issue 05 &middot; UI</span>
+    <div class="ann-title">Icons hide label</div>
+    <div class="ann-body">Comment &amp; save icons stamp straight over &ldquo;0.001&Prime;&rdquo;.</div>
+  </div>
+
+  <!-- ═══ RIGHT PHONE: AFTER — REFRAMED SPLIT-STACK + SAFE ZONE ════════════ -->
+  <div class="phone-wrap after">
+    <div class="phone">
+      <div class="screen">
+        <!-- AFTER: Split-stack vertical adaptation SVG (324 x 576) -->
+        <svg class="screen-svg" viewBox="0 0 324 576" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reframed split-stack vertical video with woodworker on top and tight curling walnut shaving close-up below">
+          <defs>
+            <linearGradient id="af-wall" x1="0" y1="0" x2="0.9" y2="1">
+              <stop offset="0%" stop-color="#6B4D35"/>
+              <stop offset="52%" stop-color="#422C1D"/>
+              <stop offset="100%" stop-color="#22160F"/>
+            </linearGradient>
+            <radialGradient id="af-win" cx="0.1" cy="0.32" r="0.65">
+              <stop offset="0%" stop-color="#FBE2B6" stop-opacity="0.48"/>
+              <stop offset="100%" stop-color="#FBE2B6" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="af-skin" x1="0.2" y1="0" x2="0.9" y2="1">
+              <stop offset="0%" stop-color="#E4B894"/>
+              <stop offset="65%" stop-color="#C4906B"/>
+              <stop offset="100%" stop-color="#9A6949"/>
+            </linearGradient>
+            <linearGradient id="af-shirt" x1="0" y1="0" x2="1" y2="0.6">
+              <stop offset="0%" stop-color="#DFD3BF"/>
+              <stop offset="55%" stop-color="#C5B6A0"/>
+              <stop offset="100%" stop-color="#8C7E6B"/>
+            </linearGradient>
+            <linearGradient id="af-apron" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4A5F72"/>
+              <stop offset="55%" stop-color="#334353"/>
+              <stop offset="100%" stop-color="#202B36"/>
+            </linearGradient>
+            <linearGradient id="af-brass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F6DA92"/>
+              <stop offset="50%" stop-color="#C8933C"/>
+              <stop offset="100%" stop-color="#815A1C"/>
+            </linearGradient>
+            <linearGradient id="af-rose" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#914231"/>
+              <stop offset="55%" stop-color="#60261B"/>
+              <stop offset="100%" stop-color="#36140D"/>
+            </linearGradient>
+
+            <linearGradient id="af-macro-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3B2A1F"/>
+              <stop offset="55%" stop-color="#211611"/>
+              <stop offset="100%" stop-color="#140D09"/>
+            </linearGradient>
+            <radialGradient id="af-macro-glow" cx="0.58" cy="0.38" r="0.6">
+              <stop offset="0%" stop-color="#F7D7A2" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#F7D7A2" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="af-walnut-top" x1="0" y1="0" x2="1" y2="0.25">
+              <stop offset="0%" stop-color="#613D27"/>
+              <stop offset="35%" stop-color="#4A2D1D"/>
+              <stop offset="72%" stop-color="#351F14"/>
+              <stop offset="100%" stop-color="#24140D"/>
+            </linearGradient>
+            <linearGradient id="af-walnut-sheen" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#F4D3A4" stop-opacity="0.02"/>
+              <stop offset="38%" stop-color="#F4D3A4" stop-opacity="0.28"/>
+              <stop offset="75%" stop-color="#F4D3A4" stop-opacity="0.09"/>
+              <stop offset="100%" stop-color="#F4D3A4" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="af-walnut-face" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#341E14"/>
+              <stop offset="45%" stop-color="#22130C"/>
+              <stop offset="100%" stop-color="#150B07"/>
+            </linearGradient>
+            <linearGradient id="af-cheek" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#EFF3F6"/>
+              <stop offset="28%" stop-color="#B8C0C8"/>
+              <stop offset="72%" stop-color="#767E86"/>
+              <stop offset="100%" stop-color="#4B5158"/>
+            </linearGradient>
+            <linearGradient id="af-bed" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3B3F45"/>
+              <stop offset="50%" stop-color="#22252A"/>
+              <stop offset="100%" stop-color="#141619"/>
+            </linearGradient>
+            <linearGradient id="af-iron" x1="0" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="45%" stop-color="#C8D0D8"/>
+              <stop offset="100%" stop-color="#6F7780"/>
+            </linearGradient>
+            <linearGradient id="af-shave-back" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#B97B49" stop-opacity="0.62"/>
+              <stop offset="60%" stop-color="#8A5530" stop-opacity="0.68"/>
+              <stop offset="100%" stop-color="#5B351D" stop-opacity="0.72"/>
+            </linearGradient>
+            <linearGradient id="af-shave-mid" x1="0.1" y1="0" x2="0.9" y2="1">
+              <stop offset="0%" stop-color="#FAE5C1" stop-opacity="0.9"/>
+              <stop offset="42%" stop-color="#DFAA70" stop-opacity="0.86"/>
+              <stop offset="100%" stop-color="#9E6538" stop-opacity="0.84"/>
+            </linearGradient>
+            <linearGradient id="af-shave-front" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFF4DF" stop-opacity="0.95"/>
+              <stop offset="48%" stop-color="#EAC08C" stop-opacity="0.88"/>
+              <stop offset="100%" stop-color="#BA7F4C" stop-opacity="0.8"/>
+            </linearGradient>
+
+            <clipPath id="af-clip-top">
+              <rect x="0" y="0" width="324" height="270"/>
+            </clipPath>
+            <clipPath id="af-clip-bot">
+              <rect x="0" y="272" width="324" height="304"/>
+            </clipPath>
+          </defs>
+
+          <!-- UPPER PANEL: Woodworker framed cleanly inside safe zone -->
+          <g clip-path="url(#af-clip-top)">
+            <rect x="0" y="0" width="324" height="270" fill="url(#af-wall)"/>
+            <rect x="0" y="0" width="210" height="270" fill="url(#af-win)"/>
+            <g opacity="0.38">
+              <line x1="0" y1="86" x2="324" y2="86" stroke="#8C674A" stroke-width="1"/>
+              <line x1="0" y1="126" x2="324" y2="126" stroke="#8C674A" stroke-width="1"/>
+              <rect x="24" y="88" width="9" height="44" rx="2" fill="#23160E"/>
+              <polygon points="44,88 52,88 52,134 40,122" fill="#23160E"/>
+              <rect x="218" y="88" width="8" height="36" rx="1.5" fill="#23160E"/>
+              <rect x="232" y="88" width="12" height="28" rx="1.5" fill="#23160E"/>
+              <rect x="250" y="92" width="7" height="38" rx="1.5" fill="#23160E"/>
+            </g>
+
+            <g transform="translate(0, 8)">
+              <path d="M58 242 Q66 154 134 150 Q202 154 212 242 Z" fill="url(#af-shirt)"/>
+              <path d="M68 168 Q56 196 68 214 L88 206 Q82 190 90 174 Z" fill="url(#af-shirt)"/>
+              <path d="M200 168 Q214 196 202 214 L182 206 Q188 190 180 174 Z" fill="url(#af-shirt)"/>
+              <path d="M70 206 Q78 216 94 218 L92 228 Q70 226 62 214 Z" fill="url(#af-skin)"/>
+              <path d="M198 206 Q190 216 174 218 L176 228 Q198 226 206 214 Z" fill="url(#af-skin)"/>
+              <path d="M92 162 L176 162 L188 246 L80 246 Z" fill="url(#af-apron)"/>
+              <rect x="96" y="152" width="11" height="44" rx="2" fill="#7D4C2D"/>
+              <rect x="161" y="152" width="11" height="44" rx="2" fill="#7D4C2D"/>
+              <circle cx="101.5" cy="186" r="2.2" fill="url(#af-brass)"/>
+              <circle cx="166.5" cy="186" r="2.2" fill="url(#af-brass)"/>
+              <rect x="116" y="182" width="36" height="22" rx="2" fill="#273441" stroke="#4D6175" stroke-width="0.7"/>
+              <line x1="142" y1="186" x2="148" y2="168" stroke="#E0AC3C" stroke-width="3" stroke-linecap="round"/>
+
+              <path d="M119 144 L149 144 L149 162 Q134 170 119 162 Z" fill="#9E7151"/>
+              <path d="M112 152 Q134 170 156 152 L150 144 Q134 156 118 144 Z" fill="#E6DBC9"/>
+              <ellipse cx="134" cy="118" rx="23" ry="27" fill="url(#af-skin)"/>
+              <ellipse cx="111" cy="119" rx="4" ry="6.5" fill="#BE8C68"/>
+              <ellipse cx="157" cy="119" rx="4" ry="6.5" fill="#AA7956"/>
+              <path d="M110 112 Q111 86 134 85 Q157 86 158 112 Q151 99 134 98 Q117 99 110 112 Z" fill="#3B291E"/>
+              <path d="M119 116 Q125 114 130 117" stroke="#3B291E" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M138 117 Q143 114 149 116" stroke="#3B291E" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M121 121 Q125 123 129 121" stroke="#2B1D14" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              <path d="M139 121 Q143 123 147 121" stroke="#2B1D14" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+              <path d="M133.5 118 L132 128 Q134 130.5 137 128.5" stroke="#9A6848" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+              <path d="M114 126 Q117 145 134 147 Q151 145 154 126 Q148 134 134 134 Q120 134 114 126 Z" fill="#463123" opacity="0.9"/>
+              <path d="M127 137 Q134 139.5 141 137" stroke="#271810" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <rect x="0" y="236" width="324" height="34" fill="#714D31"/>
+            <line x1="0" y1="236" x2="324" y2="236" stroke="#AB7C54" stroke-width="1.2"/>
+            <rect x="34" y="238" width="198" height="16" rx="1" fill="#3B2316"/>
+            <path d="M36 244 Q112 240 228 246" stroke="#623C27" stroke-width="1" fill="none" opacity="0.6"/>
+            <rect x="34" y="250" width="198" height="4" fill="#21120B"/>
+
+            <g>
+              <ellipse cx="134" cy="242" rx="44" ry="3" fill="#130905" opacity="0.6"/>
+              <path d="M98 228 L93 212 Q99 208 103 214 L106 228 Z" fill="url(#af-rose)"/>
+              <ellipse cx="94" cy="218" rx="6.5" ry="5.5" fill="url(#af-skin)"/>
+              <rect x="86" y="227" width="96" height="14" rx="1" fill="#1F2226"/>
+              <rect x="86" y="232" width="96" height="8" fill="url(#af-cheek)"/>
+              <polygon points="124,228 136,228 144,209 133,209" fill="#B6BEC6"/>
+              <rect x="120" y="218" width="6" height="8" rx="1" fill="url(#af-brass)"/>
+              <ellipse cx="170" cy="220" rx="5.5" ry="7" fill="url(#af-rose)"/>
+              <ellipse cx="170" cy="216" rx="6.5" ry="5" fill="url(#af-skin)"/>
+              <path d="M138 228 Q144 210 156 218 Q148 222 142 219" stroke="#F0CC92" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+
+          <!-- Crisp warm brass divider seam -->
+          <rect x="0" y="270" width="324" height="2" fill="#E3BC74"/>
+
+          <!-- LOWER PROOF PANEL: Tight macro curling walnut shaving -->
+          <g clip-path="url(#af-clip-bot)">
+            <rect x="0" y="272" width="324" height="304" fill="url(#af-macro-bg)"/>
+            <rect x="0" y="272" width="324" height="240" fill="url(#af-macro-glow)"/>
+
+            <circle cx="238" cy="336" r="56" fill="#F2C887" opacity="0.06"/>
+            <circle cx="62" cy="306" r="40" fill="#E4B374" opacity="0.05"/>
+
+            <!-- Macro walnut board -->
+            <polygon points="-8,426 332,412 332,500 -8,518" fill="url(#af-walnut-top)"/>
+            <polygon points="0,434 182,430 182,478 0,492" fill="url(#af-walnut-sheen)"/>
+            <g opacity="0.45">
+              <line x1="208" y1="428" x2="328" y2="422" stroke="#1E1008" stroke-width="1"/>
+              <line x1="216" y1="440" x2="328" y2="434" stroke="#5A3924" stroke-width="1.2"/>
+              <line x1="202" y1="454" x2="328" y2="448" stroke="#1E1008" stroke-width="1.4"/>
+              <line x1="222" y1="468" x2="328" y2="461" stroke="#6B462D" stroke-width="1"/>
+            </g>
+            <path d="M-8 440 Q56 432 118 444 T246 436 T332 440" stroke="#22120A" stroke-width="1.8" fill="none" opacity="0.72"/>
+            <path d="M-8 454 Q64 446 130 458 T262 450 T332 454" stroke="#6E462C" stroke-width="1.3" fill="none" opacity="0.52"/>
+            <path d="M-8 470 Q72 460 148 472 T280 462 T332 468" stroke="#1C0E08" stroke-width="2" fill="none" opacity="0.78"/>
+            <path d="M-8 484 Q84 476 158 488 T300 476 T332 482" stroke="#7A5035" stroke-width="1.1" fill="none" opacity="0.38"/>
+            <path d="M-8 500 Q76 490 164 498 T312 486 T332 490" stroke="#140A06" stroke-width="2.2" fill="none" opacity="0.8"/>
+
+            <polygon points="-8,518 332,500 332,584 -8,584" fill="url(#af-walnut-face)"/>
+            <line x1="-8" y1="518" x2="332" y2="500" stroke="#85583B" stroke-width="1.1" opacity="0.65"/>
+            <path d="M-8 536 Q112 528 228 520 T332 518" stroke="#422618" stroke-width="1.4" fill="none" opacity="0.45"/>
+            <path d="M-8 558 Q128 548 256 538 T332 536" stroke="#120905" stroke-width="2" fill="none" opacity="0.65"/>
+
+            <!-- Shifted cleanly below hook (y>=328) and above bottom safe line (y<=464) -->
+            <g transform="translate(6, 16)">
+              <!-- Macro cast-iron bench plane -->
+              <polygon points="74,438 252,428 254,438 72,448" fill="#0B0503" opacity="0.72"/>
+              <polygon points="154,424 196,352 214,358 170,428" fill="url(#af-iron)"/>
+              <line x1="154" y1="424" x2="196" y2="352" stroke="#FFFFFF" stroke-width="1.5" opacity="0.95"/>
+
+              <polygon points="168,412 204,350 232,356 196,416" fill="#2A2E34"/>
+              <polygon points="174,408 206,356 224,360 192,410" fill="#8C959E" opacity="0.82"/>
+              <circle cx="198" cy="384" r="6.5" fill="url(#af-brass)"/>
+              <line x1="194" y1="384" x2="202" y2="384" stroke="#6E4C17" stroke-width="1.2"/>
+
+              <rect x="210" y="388" width="14" height="22" rx="2" fill="url(#af-brass)"/>
+              <line x1="210" y1="393" x2="224" y2="393" stroke="#6E4C17" stroke-width="0.9"/>
+              <line x1="210" y1="399" x2="224" y2="399" stroke="#6E4C17" stroke-width="0.9"/>
+              <line x1="210" y1="405" x2="224" y2="405" stroke="#6E4C17" stroke-width="0.9"/>
+              <path d="M214 352 L226 336" stroke="#BFC7CF" stroke-width="4" stroke-linecap="round"/>
+
+              <polygon points="78,414 246,402 246,424 78,434" fill="url(#af-bed)"/>
+              <polygon points="78,424 246,412 246,428 78,440" fill="url(#af-cheek)"/>
+              <polygon points="156,429 170,428 170,434 156,435" fill="#0B0907"/>
+              <line x1="78" y1="424" x2="246" y2="412" stroke="#FFFFFF" stroke-width="1.1" opacity="0.82"/>
+              <polygon points="104,422 128,421 124,437 100,438" fill="#FFFFFF" opacity="0.18"/>
+              <polygon points="200,416 226,414 222,430 196,432" fill="#FFFFFF" opacity="0.15"/>
+
+              <path d="M102 414 Q96 394 106 388 Q116 394 114 413 Z" fill="url(#af-rose)"/>
+              <ellipse cx="106" cy="390" rx="5.5" ry="2.2" fill="#B55B45" opacity="0.55"/>
+
+              <!-- Translucent curling whisper-thin walnut shaving -->
+              <ellipse cx="176" cy="404" rx="22" ry="7" fill="#120905" opacity="0.32" transform="rotate(-18 176 404)"/>
+              <path d="M164 428
+                       C170 400, 198 372, 224 364
+                       C242 358, 248 342, 238 326
+                       C228 310, 198 312, 182 328
+                       C166 344, 166 368, 178 378
+                       C188 386, 206 384, 214 374
+                       C200 374, 188 366, 188 352
+                       C188 338, 204 328, 220 336
+                       C232 342, 228 354, 212 358
+                       C182 366, 152 396, 148 429 Z"
+                    fill="url(#af-shave-back)"/>
+
+              <path d="M148 429
+                       C146 392, 160 356, 186 334
+                       C208 314, 236 318, 244 338
+                       C250 356, 238 378, 218 386
+                       C196 394, 172 384, 166 366
+                       C160 348, 176 326, 200 324
+                       C218 322, 230 332, 230 344
+                       C224 334, 212 332, 198 336
+                       C180 342, 174 358, 182 368
+                       C190 378, 210 378, 222 366
+                       C236 352, 232 336, 216 332
+                       C192 328, 164 360, 164 428 Z"
+                    fill="url(#af-shave-mid)"/>
+
+              <path d="M164 428
+                       C166 390, 184 358, 208 344
+                       C228 332, 244 340, 242 358
+                       C240 374, 222 392, 196 392
+                       C170 392, 152 372, 158 346
+                       C164 322, 192 308, 218 318
+                       C234 324, 244 338, 238 352
+                       C236 336, 222 326, 204 328
+                       C182 330, 168 348, 170 364
+                       C172 380, 192 384, 212 376
+                       C228 368, 234 354, 222 348
+                       C204 354, 180 384, 176 426 Z"
+                    fill="url(#af-shave-front)"/>
+
+              <!-- Trailing gossamer curl tip tucked cleanly beside main spiral -->
+              <path d="M180 326 Q164 316 156 326 Q150 335 158 342 Q154 333 162 327 Q169 321 180 328 Z"
+                    fill="#FBE9CA" fill-opacity="0.9"/>
+
+              <!-- Delicate longitudinal wood-fiber lines -->
+              <path d="M156 426 C158 390, 174 358, 198 338 C216 324, 234 328, 238 344" stroke="#6E4122" stroke-width="0.65" fill="none" opacity="0.45"/>
+              <path d="M161 427 C164 394, 182 362, 206 344 C222 332, 236 338, 236 352" stroke="#8F5933" stroke-width="0.55" fill="none" opacity="0.4"/>
+              <path d="M166 427 C170 398, 188 368, 212 350 C226 340, 236 346, 232 360" stroke="#5A3319" stroke-width="0.55" fill="none" opacity="0.38"/>
+              <path d="M170 426 C176 396, 194 370, 214 358" stroke="#FFF8E6" stroke-width="0.8" fill="none" opacity="0.82"/>
+              <path d="M186 334 C208 318, 230 322, 238 338" stroke="#FFFBF0" stroke-width="1" fill="none" opacity="0.9"/>
+              <path d="M158 348 C166 324, 192 312, 216 320" stroke="#FFF8E8" stroke-width="0.9" fill="none" opacity="0.78"/>
+            </g>
+
+            <!-- Spec chip leader pointing cleanly to razor-tight plane mouth -->
+            <line x1="88" y1="442" x2="154" y2="442" stroke="#F0CC82" stroke-width="0.9" stroke-dasharray="2.5 2"/>
+            <circle cx="157" cy="442" r="2.2" fill="#F0CC82"/>
+          </g>
+        </svg>
+
+        <!-- Faintly shaded platform chrome / overlay zones (top, right, bottom) -->
+        <div class="safe-shade top"></div>
+        <div class="safe-shade right"></div>
+        <div class="safe-shade bottom"></div>
+
+        <div class="safe-box">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+          <span class="safe-micro-label">SAFE ZONE</span>
+        </div>
+
+        <span class="panel-chip">Upper &middot; Setup</span>
+
+        <!-- Short 4-word complementary visual hook inside unobstructed safe area -->
+        <div class="visual-hook">
+          <span class="hk-top">One turn.</span>
+          <span class="hk-bot">Paper thin.</span>
+        </div>
+
+        <div class="good-spec-chip">
+          <span class="dot"></span>
+          <span>0.001&Prime; SET</span>
+        </div>
+
+        <div class="status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <svg width="13" height="9" viewBox="0 0 13 9" fill="#FFFFFF"><rect x="0" y="6" width="2" height="3" rx="0.6"/><rect x="3.5" y="4" width="2" height="5" rx="0.6"/><rect x="7" y="2" width="2" height="7" rx="0.6"/><rect x="10.5" y="0" width="2" height="9" rx="0.6"/></svg>
+            <svg width="18" height="9" viewBox="0 0 18 9" fill="none"><rect x="0.5" y="0.5" width="14.5" height="8" rx="2" stroke="#FFFFFF" stroke-opacity="0.65"/><rect x="2" y="2" width="11.5" height="5" rx="1" fill="#FFFFFF"/><rect x="16" y="3" width="1.5" height="3" rx="0.5" fill="#FFFFFF" fill-opacity="0.7"/></svg>
+          </div>
+        </div>
+        <div class="island"></div>
+
+        <div class="feed-top" style="opacity:0.78;">
+          <div class="feed-tabs">
+            <span class="muted-tab">Following</span>
+            <span class="active-tab">For You</span>
+          </div>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><line x1="10.5" y1="10.5" x2="14" y2="14"/></svg>
+        </div>
+
+        <div class="mute-chip" style="opacity:0.78;" aria-label="Muted">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 6H5.5L9 3v10L5.5 10H2.5z" fill="#FFFFFF" fill-opacity="0.85"/>
+            <line x1="11.5" y1="5.8" x2="14.5" y2="10.2"/>
+            <line x1="14.5" y1="5.8" x2="11.5" y2="10.2"/>
+          </svg>
+        </div>
+
+        <div class="action-rail dimmed">
+          <div class="action-avatar">A&amp;L<span class="plus-badge">+</span></div>
+          <div class="act-item">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 20.5s-7.5-4.7-9.6-9.1C.8 8 3 4.5 6.8 4.5c2 0 3.7 1.1 5.2 2.9 1.5-1.8 3.2-2.9 5.2-2.9 3.8 0 6 3.5 4.4 6.9-2.1 4.4-9.6 9.1-9.6 9.1z"/></svg>
+            <span class="act-count">4.2K</span>
+          </div>
+          <div class="act-item">
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M12 3.5C6.8 3.5 2.5 7.2 2.5 11.7c0 2.1.9 4 2.5 5.4L4 21l4.3-1.8c1.1.3 2.4.5 3.7.5 5.2 0 9.5-3.7 9.5-8.2S17.2 3.5 12 3.5z"/></svg>
+            <span class="act-count">184</span>
+          </div>
+          <div class="act-item">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.4L5 21V4.5a1 1 0 0 1 1-1z"/></svg>
+            <span class="act-count">612</span>
+          </div>
+          <div class="act-item">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M14.5 4.5L22 11.5l-7.5 7v-4.2C8.5 14.3 4.8 16 2.2 19.5c1-5.6 4.4-9.6 12.3-10.7V4.5z"/></svg>
+            <span class="act-count">290</span>
+          </div>
+        </div>
+
+        <div class="feed-desc" style="opacity:0.86;">
+          <div class="feed-handle">@alderandloom &middot; Alder &amp; Loom</div>
+          <div class="feed-text">Tuning a smoothing plane for glossy walnut shavings #woodworking #handtools</div>
+          <div class="feed-audio">&#9835; Original workshop audio &mdash; Alder &amp; Loom</div>
+        </div>
+
+        <div class="audio-disc" style="opacity:0.78;"></div>
+
+        <div class="scrubber" style="opacity:0.8;">
+          <div class="scrubber-track"><div class="scrubber-fill"></div></div>
+          <span class="scrubber-time">0:14 / 0:35</span>
+        </div>
+
+        <div class="home-bar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ RIGHT ANNOTATION COLUMN (AFTER) ══════════════════════════════════ -->
+  <div class="ann ann-card good" style="left:1084px; top:164px; width:170px;">
+    <span class="ann-kicker">Top Overlay Zone</span>
+    <div class="ann-title">Chrome kept clear</div>
+    <div class="ann-body">Shaded top 12.5% clears nav tabs, status bar, and mute toggle.</div>
+  </div>
+
+  <div class="ann ann-card good" style="left:1084px; top:270px; width:170px;">
+    <span class="ann-kicker">Upper Panel &middot; Setup</span>
+    <div class="ann-title">Woodworker framed</div>
+    <div class="ann-body">Headroom, shoulders, plane, and both hands stay cleanly intact.</div>
+  </div>
+
+  <div class="ann ann-card good" style="left:1084px; top:398px; width:170px;">
+    <span class="ann-kicker">Safe Zone &middot; Hook</span>
+    <div class="ann-title">4-word visual hook</div>
+    <div class="ann-body">&ldquo;One turn. Paper thin.&rdquo; complements narration, clear of right icons.</div>
+  </div>
+
+  <div class="ann ann-card good" style="left:1084px; top:514px; width:170px;">
+    <span class="ann-kicker">Lower Panel &middot; Proof</span>
+    <div class="ann-title">Tight shaving payoff</div>
+    <div class="ann-body">Translucent walnut curl and &ldquo;0.001&Prime;&rdquo; readout land unobstructed.</div>
+  </div>
+
+  <div class="ann ann-card good" style="left:1084px; top:640px; width:170px;">
+    <span class="ann-kicker">Bottom &amp; Right Zones</span>
+    <div class="ann-title">Feed UI never blocks</div>
+    <div class="ann-body">Faintly shaded right rail &amp; bottom 19% hold only non-vital wood fill.</div>
+  </div>
+
+  <!-- ═══ FOOTER ═══════════════════════════════════════════════════════════ -->
+  <div class="footer-rule"></div>
+  <footer class="footer">
+    <div class="footer-test">
+      <strong>Muted-viewer check:</strong> On the right frame, setup &rarr; 4-word hook &rarr; curling walnut shaving read in under 1 second with audio off.
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="swatch sw-clip"></span>Clipped / obscured</span>
+      <span class="legend-item"><span class="swatch sw-shade"></span>Platform UI overlay</span>
+      <span class="legend-item"><span class="swatch sw-safe"></span>Unobstructed safe zone</span>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>

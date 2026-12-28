@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alder &amp; Loom — 16:9 to 9:16 Split-Stack &amp; Safe Zone Adaptation</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100vh;
+    background: #E7DFD3;
+    display: grid;
+    place-items: center;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #1F1915;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1280px;
+    height: 800px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 920px 520px at 50% 42%, #FAF6F0 0%, #F2ECE2 62%, #EAE2D5 100%);
+    box-shadow: 0 24px 64px rgba(31, 25, 21, 0.14);
+  }
+
+  /* Subtle drafting grid texture */
+  .canvas-grid {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(82, 69, 55, 0.085) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  /* Header */
+  .header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 82px;
+    padding: 16px 32px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 10;
+  }
+
+  .header-rule {
+    position: absolute;
+    top: 82px;
+    left: 32px;
+    right: 32px;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(164, 146, 124, 0.25), rgba(164, 146, 124, 0.55) 50%, rgba(164, 146, 124, 0.25));
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .brand-name {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #8B5A24;
+  }
+
+  .eyebrow-sep {
+    color: #B9A996;
+    font-size: 11px;
+  }
+
+  .eyebrow-sub {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #6B5E51;
+    letter-spacing: 0.01em;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #1F1915;
+    line-height: 1.15;
+  }
+
+  .meta-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: rgba(255, 252, 247, 0.85);
+    border: 1px solid #D8CEBF;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #54483D;
+    letter-spacing: 0.02em;
+  }
+
+  .meta-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #B67B33;
+  }
+
+  .meta-dot.sage { background: #2D6A4F; }
+  .meta-dot.slate { background: #6A6158; }
+
+  /* Column labels */
+  .col-label {
+    position: absolute;
+    top: 94px;
+    width: 416px;
+    text-align: center;
+    z-index: 10;
+  }
+
+  .col-label.left { left: 179px; }
+  .col-label.right { left: 685px; }
+
+  .col-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .state-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2.5px 8px;
+    border-radius: 99px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .state-badge.before {
+    background: #F4DDD8;
+    color: #9A3022;
+    border: 1px solid #E2BEB6;
+  }
+
+  .state-badge.after {
+    background: #D9ECE2;
+    color: #1C5A40;
+    border: 1px solid #B3D4C3;
+  }
+
+  .col-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #1F1915;
+  }
+
+  .col-sub {
+    margin-top: 3px;
+    font-size: 11px;
+    color: #6C5F52;
+    font-weight: 500;
+  }
+
+  /* Phone frames — exact 9:16 inner screen (306 x 544) */
+  .phone-wrap {
+    position: absolute;
+    top: 148px;
+    width: 326px;
+    height: 564px;
+    z-index: 10;
+  }
+
+  .phone-wrap.left { left: 224px; }
+  .phone-wrap.right { left: 730px; }
+
+  /* Hardware side buttons */
+  .hw-btn {
+    position: absolute;
+    width: 3px;
+    background: linear-gradient(180deg, #3D3630, #211C18, #3A332D);
+    border-radius: 2px;
+  }
+  .hw-btn.mute { left: -3px; top: 96px; height: 22px; }
+  .hw-btn.vol-up { left: -3px; top: 132px; height: 42px; }
+  .hw-btn.vol-dn { left: -3px; top: 184px; height: 42px; }
+  .hw-btn.power { right: -3px; top: 152px; height: 58px; }
+
+  .phone-bezel {
+    position: relative;
+    width: 326px;
+    height: 564px;
+    padding: 10px;
+    border-radius: 38px;
+    background: linear-gradient(145deg, #36302B 0%, #1C1815 48%, #28231E 100%);
+    box-shadow:
+      0 26px 48px rgba(31, 25, 21, 0.22),
+      0 8px 18px rgba(31, 25, 21, 0.14),
+      inset 0 1px 1px rgba(255, 245, 232, 0.22),
+      inset 0 -1px 2px rgba(0, 0, 0, 0.55);
+  }
+
+  .phone-screen {
+    position: relative;
+    width: 306px;
+    height: 544px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: #1B1612;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .phone-screen svg {
+    display: block;
+    width: 306px;
+    height: 544px;
+  }
+
+  .dynamic-island {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 74px;
+    height: 18px;
+    border-radius: 99px;
+    background: #0A0908;
+    z-index: 15;
+    box-shadow: inset 0 0 0 0.75px rgba(255, 255, 255, 0.08);
+  }
+
+  .dynamic-island::after {
+    content: "";
+    position: absolute;
+    right: 9px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #3B4F6B 0%, #161E2A 60%, #090C11 100%);
+  }
+
+  /* Subtle glass sheen on phone bezel corner */
+  .bezel-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: 38px;
+    background: linear-gradient(135deg, rgba(255, 248, 236, 0.08) 0%, transparent 28%, transparent 72%, rgba(255, 248, 236, 0.03) 100%);
+    pointer-events: none;
+  }
+
+  /* Center gutter */
+  .center-divider {
+    position: absolute;
+    top: 158px;
+    left: 639px;
+    width: 1px;
+    height: 544px;
+    border-left: 1px dashed rgba(139, 121, 102, 0.36);
+    z-index: 5;
+  }
+
+  .reframe-pill {
+    position: absolute;
+    left: 583px;
+    top: 204px;
+    width: 114px;
+    height: 32px;
+    border-radius: 99px;
+    background: #FAF6F0;
+    border: 1px solid #CEBFA9;
+    box-shadow: 0 4px 12px rgba(31, 25, 21, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #362C23;
+    z-index: 12;
+  }
+
+  .reframe-pill span.arrow {
+    color: #B67B33;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .reframe-sub {
+    position: absolute;
+    left: 572px;
+    top: 242px;
+    width: 136px;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #7A6C5D;
+    z-index: 12;
+    background: #F4EFE6;
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+
+  /* Annotation cards */
+  .note-card {
+    position: absolute;
+    background: rgba(255, 253, 249, 0.94);
+    border: 1px solid #DCD2C4;
+    border-radius: 10px;
+    padding: 9px 11px;
+    box-shadow: 0 4px 14px rgba(31, 25, 21, 0.06);
+    z-index: 15;
+  }
+
+  .note-card.bad {
+    border-left: 3px solid #B24334;
+  }
+
+  .note-card.bad-right {
+    border-right: 3px solid #B24334;
+  }
+
+  .note-card.good {
+    border-left: 3px solid #2D6A4F;
+  }
+
+  .note-card.brass {
+    border-left: 3px solid #B67B33;
+  }
+
+  .note-card.schematic {
+    border: 1px solid #D9CFC1;
+    border-top: 3px solid #B24334;
+    padding: 9px 11px 8px;
+  }
+
+  .note-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+
+  .note-kicker.bad { color: #9E3325; }
+  .note-kicker.good { color: #1F5B42; }
+  .note-kicker.brass { color: #8F5E21; }
+
+  .note-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1F1915;
+    line-height: 1.22;
+    margin-bottom: 2px;
+  }
+
+  .note-body {
+    font-size: 10px;
+    color: #5E5247;
+    line-height: 1.32;
+  }
+
+  .schematic-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 5px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .schematic-meta .kept { color: #1F5B42; }
+  .schematic-meta .lost { color: #9E3325; }
+
+  /* Leader lines overlay */
+  .leaders-svg {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 800px;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  /* Summary pills under phones */
+  .summary-pill {
+    position: absolute;
+    top: 724px;
+    width: 326px;
+    height: 32px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    z-index: 10;
+  }
+
+  .summary-pill.left {
+    left: 224px;
+    background: #F7E9E5;
+    border: 1px solid #E3C2B9;
+    color: #8A2D20;
+  }
+
+  .summary-pill.right {
+    left: 730px;
+    background: #E4F0EA;
+    border: 1px solid #B5D6C5;
+    color: #1B543C;
+  }
+
+  .summary-icon {
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* Bottom legend bar */
+  .footer-legend {
+    position: absolute;
+    top: 767px;
+    left: 32px;
+    right: 32px;
+    height: 24px;
+    border-top: 1px solid rgba(164, 146, 124, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #6A5D50;
+    z-index: 10;
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+  }
+
+  .swatch {
+    width: 12px;
+    height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .swatch.safe {
+    background: rgba(114, 214, 162, 0.22);
+    border: 1.5px dashed #2D6A4F;
+  }
+
+  .swatch.chrome {
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(38, 52, 48, 0.38) 0px,
+        rgba(38, 52, 48, 0.38) 2px,
+        rgba(38, 52, 48, 0.14) 2px,
+        rgba(38, 52, 48, 0.14) 5px
+      );
+    border: 1px solid rgba(38, 52, 48, 0.42);
+  }
+
+  .swatch.clip {
+    background: rgba(178, 67, 52, 0.2);
+    border: 1.5px dashed #B24334;
+  }
+
+  .swatch.hook {
+    background: #231C17;
+    border-left: 3px solid #D4A24E;
+  }
+
+  .legend-stamp {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 9.5px;
+    color: #7D6E60;
+    letter-spacing: 0.02em;
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <div class="canvas-grid"></div>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <div class="eyebrow">
+        <!-- Inline brand emblem: hand plane silhouette + curl -->
+        <svg width="18" height="16" viewBox="0 0 18 16" fill="none" aria-hidden="true">
+          <path d="M1.5 12.5H16.5" stroke="#1F1915" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M3 12.5L4.5 9.2H14.5L15.8 12.5" fill="#2F2620"/>
+          <path d="M8.6 9.2L11.8 3.6" stroke="#B67B33" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M7.6 9.4C6.6 7.4 7.7 5.2 9.4 4.8C8.6 5.9 8.7 7.1 9.6 7.7" stroke="#C98A42" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Alder &amp; Loom</span>
+        <span class="eyebrow-sep">&middot;</span>
+        <span class="eyebrow-sub">Hand-Tool Woodworking &middot; Vertical Feed Adaptation Spec</span>
+      </div>
+      <h1 class="page-title">Bench-Plane Tuning Clip: Raw Crop vs. Reframed Split-Stack</h1>
+    </div>
+    <div class="meta-pills">
+      <div class="meta-pill"><span class="meta-dot slate"></span>SOURCE 16:9</div>
+      <div class="meta-pill"><span class="meta-dot sage"></span>TARGET 9:16</div>
+      <div class="meta-pill"><span class="meta-dot"></span>RUNTIME 0:35 &middot; MUTED-FIRST</div>
+    </div>
+  </header>
+  <div class="header-rule"></div>
+
+  <!-- COLUMN HEADERS -->
+  <div class="col-label left">
+    <div class="col-title-row">
+      <span class="state-badge before">Before</span>
+      <span class="col-title">Before &mdash; Raw 16:9 Center Crop</span>
+    </div>
+    <div class="col-sub">68.4% of frame width lost &middot; UI covers vital teaching cues</div>
+  </div>
+
+  <div class="col-label right">
+    <div class="col-title-row">
+      <span class="state-badge after">After</span>
+      <span class="col-title">After &mdash; Reframed Split-Stack + Safe Zone</span>
+    </div>
+    <div class="col-sub">Context + macro shaving proof &middot; Hook sits clear of UI</div>
+  </div>
+
+  <!-- CENTER DIVIDER & TRANSITION BADGE -->
+  <div class="center-divider"></div>
+  <div class="reframe-pill">Reframe <span class="arrow">&rarr;</span></div>
+  <div class="reframe-sub">Split-stack + safe zone</div>
+
+  <!-- LEFT PHONE: BEFORE — RAW 16:9 CENTER CROP -->
+  <div class="phone-wrap left">
+    <div class="hw-btn mute"></div>
+    <div class="hw-btn vol-up"></div>
+    <div class="hw-btn vol-dn"></div>
+    <div class="hw-btn power"></div>
+    <div class="phone-bezel">
+      <div class="phone-screen">
+        <div class="dynamic-island"></div>
+        <svg viewBox="0 0 306 544" role="img" aria-label="Before phone mockup showing a raw 16:9 center crop where the woodworker hands and plane blade clip off the left and right edges, right-side icons cover an on-screen label, and a 14-word caption sits inside the bottom feed-description overlay">
+          <defs>
+            <linearGradient id="b-wall" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#DDD1BC"/>
+              <stop offset="55%" stop-color="#C8B69C"/>
+              <stop offset="100%" stop-color="#AE997E"/>
+            </linearGradient>
+            <linearGradient id="b-bench" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#CEA16F"/>
+              <stop offset="100%" stop-color="#9A6D42"/>
+            </linearGradient>
+            <linearGradient id="b-walnut" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#583622"/>
+              <stop offset="55%" stop-color="#3E2416"/>
+              <stop offset="100%" stop-color="#28160C"/>
+            </linearGradient>
+            <linearGradient id="b-apron" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5A4B3E"/>
+              <stop offset="55%" stop-color="#43362C"/>
+              <stop offset="100%" stop-color="#30261E"/>
+            </linearGradient>
+            <linearGradient id="b-shirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6F8692"/>
+              <stop offset="100%" stop-color="#4B5F6A"/>
+            </linearGradient>
+            <linearGradient id="b-skin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DEAC89"/>
+              <stop offset="100%" stop-color="#BE835E"/>
+            </linearGradient>
+            <linearGradient id="b-steel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DEE3E7"/>
+              <stop offset="38%" stop-color="#A8B0B6"/>
+              <stop offset="72%" stop-color="#6C7379"/>
+              <stop offset="100%" stop-color="#C8CFD4"/>
+            </linearGradient>
+            <linearGradient id="b-brass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F1CB7B"/>
+              <stop offset="50%" stop-color="#C78F38"/>
+              <stop offset="100%" stop-color="#83571A"/>
+            </linearGradient>
+            <linearGradient id="b-rosewood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9A4E36"/>
+              <stop offset="55%" stop-color="#692F1E"/>
+              <stop offset="100%" stop-color="#3C190E"/>
+            </linearGradient>
+            <linearGradient id="b-bottom-scrim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0D0A08" stop-opacity="0"/>
+              <stop offset="32%" stop-color="#0D0A08" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#0D0A08" stop-opacity="0.93"/>
+            </linearGradient>
+            <linearGradient id="b-top-scrim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#14100C" stop-opacity="0.46"/>
+              <stop offset="100%" stop-color="#14100C" stop-opacity="0"/>
+            </linearGradient>
+            <pattern id="b-clip-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="6" height="6" fill="#B24334" fill-opacity="0.28"/>
+              <line x1="0" y1="0" x2="0" y2="6" stroke="#E06D5D" stroke-width="2" stroke-opacity="0.72"/>
+            </pattern>
+            <clipPath id="b-screen-clip">
+              <rect x="0" y="0" width="306" height="544" rx="28"/>
+            </clipPath>
+          </defs>
+
+          <g clip-path="url(#b-screen-clip)">
+            <!-- Background workshop wall (cropped tall & empty above woodworker) -->
+            <rect x="0" y="0" width="306" height="356" fill="url(#b-wall)"/>
+            <!-- Soft out-of-focus sunlit patch -->
+            <polygon points="-10,0 130,0 185,356 -10,356" fill="#F5EBDA" opacity="0.34"/>
+            <!-- Faint blurred shelf / hanging saw edge -->
+            <rect x="-12" y="102" width="128" height="10" rx="2" fill="#8C775E" opacity="0.22"/>
+            <rect x="218" y="88" width="102" height="68" rx="4" fill="#9E896F" opacity="0.16"/>
+            <rect x="234" y="104" width="12" height="44" rx="2" fill="#6F5D4A" opacity="0.16"/>
+            <rect x="258" y="98" width="10" height="52" rx="2" fill="#6F5D4A" opacity="0.14"/>
+
+            <!-- Woodworker awkwardly zoomed huge (mostly torso/chest, chin near top, arms splayed off both edges!) -->
+            <!-- Chambray shirt shoulders & overly zoomed sleeves reaching off left and right -->
+            <path d="M-28,225 C-8,162 42,136 106,126 L202,126 C264,136 310,162 336,225 L344,344 L-34,344 Z" fill="url(#b-shirt)"/>
+            <!-- Collar & neck (upper face awkwardly cropped above/behind top UI area) -->
+            <path d="M121,62 L185,62 L192,140 C165,156 141,156 114,140 Z" fill="url(#b-skin)"/>
+            <!-- Subtle beard / jaw peeking down (top of head cut off uncomfortably behind chrome) -->
+            <path d="M104,42 C104,88 122,118 153,121 C184,118 202,88 202,42 Z" fill="#C9926E"/>
+            <path d="M109,68 C113,103 130,119 153,121 C176,119 193,103 197,68 C186,88 172,96 153,96 C134,96 120,88 109,68 Z" fill="#3B2B20" opacity="0.88"/>
+            <!-- Shirt collar folds -->
+            <path d="M114,126 L153,154 L132,168 L98,136 Z" fill="#5D737F"/>
+            <path d="M192,126 L153,154 L174,168 L208,136 Z" fill="#556A75"/>
+            <path d="M124,132 L153,155 L182,132" fill="none" stroke="#859CA8" stroke-width="1.5" opacity="0.5"/>
+
+            <!-- Waxed canvas apron huge across center -->
+            <path d="M62,158 L244,158 L266,356 L40,356 Z" fill="url(#b-apron)"/>
+            <!-- Apron leather cross straps -->
+            <path d="M98,125 L82,166" stroke="#7A4B2A" stroke-width="12" stroke-linecap="round"/>
+            <path d="M208,125 L224,166" stroke="#7A4B2A" stroke-width="12" stroke-linecap="round"/>
+            <!-- Brass grommets -->
+            <circle cx="80" cy="171" r="5" fill="url(#b-brass)" stroke="#2A1C12" stroke-width="1"/>
+            <circle cx="226" cy="171" r="5" fill="url(#b-brass)" stroke="#2A1C12" stroke-width="1"/>
+            <!-- Chest pocket + pencil (boring torso centerpiece of raw crop) -->
+            <rect x="116" y="196" width="74" height="58" rx="4" fill="#382C23" stroke="#625142" stroke-width="1.2"/>
+            <line x1="116" y1="210" x2="190" y2="210" stroke="#7B6754" stroke-width="1" stroke-dasharray="3 2"/>
+            <rect x="166" y="176" width="7" height="34" rx="1.5" transform="rotate(8 166 176)" fill="#E2BA4A"/>
+            <polygon points="170,169 167,177 174,177" fill="#E3C39B"/>
+            <!-- Seam stitching -->
+            <path d="M72,162 L52,354" stroke="#6B5A49" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>
+            <path d="M234,162 L254,354" stroke="#6B5A49" stroke-width="1" stroke-dasharray="4 4" opacity="0.6"/>
+
+            <!-- Left forearm stretching out to LEFT clipped edge -->
+            <path d="M48,188 C28,228 18,272 2,318 L-28,312 C-16,256 -4,204 20,166 Z" fill="#5D7480"/>
+            <!-- Rolled cuff -->
+            <path d="M-2,286 L28,294 L22,314 L-8,306 Z" fill="#78909C"/>
+            <!-- Left wrist & REAR HAND clipping straight off X = 0! -->
+            <path d="M-12,304 L20,310 L24,334 C18,342 6,348 -14,344 Z" fill="url(#b-skin)"/>
+            <path d="M0,316 C8,317 15,322 15,330 C15,336 9,340 0,340" fill="none" stroke="#9B6746" stroke-width="1.3"/>
+            <ellipse cx="9" cy="323" rx="6" ry="3.5" fill="#E6B898" opacity="0.55"/>
+
+            <!-- Right forearm stretching out to RIGHT clipped edge -->
+            <path d="M258,188 C278,226 288,268 304,312 L334,306 C322,250 310,202 284,164 Z" fill="#536874"/>
+            <!-- Rolled cuff right -->
+            <path d="M278,290 L308,282 L314,302 L284,310 Z" fill="#6F8692"/>
+            <!-- Right wrist & FRONT HAND clipping straight off X = 306! -->
+            <path d="M282,308 L316,302 L322,334 L288,344 C279,336 278,320 282,308 Z" fill="url(#b-skin)"/>
+            <path d="M287,316 C294,318 299,324 297,333" fill="none" stroke="#9B6746" stroke-width="1.3"/>
+
+            <!-- Maple workbench top (huge bottom band) -->
+            <rect x="0" y="346" width="306" height="198" fill="url(#b-bench)"/>
+            <line x1="0" y1="346" x2="306" y2="346" stroke="#7D5430" stroke-width="1.5"/>
+            <!-- Subtle maple grain lines -->
+            <path d="M0,364 Q90,360 190,366 T306,362" fill="none" stroke="#A67647" stroke-width="1" opacity="0.45"/>
+            <path d="M0,418 Q120,412 220,420 T306,415" fill="none" stroke="#8C6036" stroke-width="1.2" opacity="0.4"/>
+
+            <!-- Thick black walnut plank across middle -->
+            <path d="M-20,364 L326,364 L326,414 L-20,414 Z" fill="url(#b-walnut)"/>
+            <path d="M-20,364 L326,364" stroke="#704930" stroke-width="1.5"/>
+            <path d="M0,378 Q92,372 178,381 T306,375" fill="none" stroke="#24130B" stroke-width="1.6" opacity="0.65"/>
+            <path d="M0,394 Q112,388 214,398 T306,392" fill="none" stroke="#6E442A" stroke-width="1.1" opacity="0.5"/>
+            <path d="M0,406 Q86,402 186,408 T306,404" fill="none" stroke="#1E1008" stroke-width="1.4" opacity="0.7"/>
+
+            <!-- Shadow beneath bench plane -->
+            <rect x="-12" y="366" width="330" height="8" rx="3" fill="#180D06" opacity="0.55"/>
+
+            <!-- OVERSIZED #4 Bench Plane spanning PAST BOTH EDGES (rear tote clipped left, BLADE & front knob clipped right!) -->
+            <!-- Rear rosewood tote — sliced clean off left edge X = 0 -->
+            <path d="M-26,312 C-10,308 8,318 18,342 L26,362 L-30,362 Z" fill="url(#b-rosewood)"/>
+            <path d="M-4,316 C6,320 12,332 15,346" fill="none" stroke="#C57D5D" stroke-width="2" opacity="0.45"/>
+
+            <!-- Cast iron plane sole & frog body -->
+            <path d="M-20,342 L322,342 L326,370 L-24,370 Z" fill="url(#b-steel)"/>
+            <path d="M18,342 L288,342 L280,356 L26,356 Z" fill="#292625"/>
+            <!-- Polished machined cheek bevel -->
+            <rect x="-20" y="362" width="346" height="8" fill="#464A4E"/>
+            <line x1="-20" y1="362.5" x2="326" y2="362.5" stroke="#EEF2F5" stroke-width="1.2" opacity="0.75"/>
+            <!-- Center frog / iron / brass lever cap in middle -->
+            <path d="M138,292 L182,292 L176,348 L124,348 Z" fill="#23201E"/>
+            <!-- Plane iron shaft -->
+            <path d="M126,284 L162,284 L126,352 L96,352 Z" fill="url(#b-steel)" stroke="#23201E" stroke-width="0.9"/>
+            <!-- Brass adjusting wheel -->
+            <rect x="86" y="324" width="22" height="10" rx="2" transform="rotate(-12 86 324)" fill="url(#b-brass)"/>
+            <!-- Lateral lever -->
+            <path d="M150,278 L166,278 L164,296 L152,296 Z" fill="url(#b-brass)"/>
+            <!-- Brass lever cap -->
+            <path d="M114,316 L160,316 L150,344 L104,344 Z" fill="url(#b-brass)" stroke="#5E3C10" stroke-width="0.8"/>
+            <circle cx="133" cy="330" r="6" fill="#2B1C08" opacity="0.28"/>
+
+            <!-- SECOND CRITICAL CLIP: Plane front knob & angled exposed cutting BLADE sliced off RIGHT edge X = 306! -->
+            <!-- Exposed angled steel cutting iron / blade throat shifted off right edge -->
+            <path d="M276,294 L318,294 L298,370 L264,370 Z" fill="url(#b-steel)" stroke="#1E1C1B" stroke-width="1"/>
+            <!-- Gleaming honed bevel edge right across X = 306 cut line! -->
+            <path d="M286,336 L310,336 L300,370 L276,370 Z" fill="#E8EDF1"/>
+            <line x1="296" y1="336" x2="288" y2="370" stroke="#7A838A" stroke-width="1"/>
+            <line x1="286" y1="336" x2="276" y2="370" stroke="#FFFFFF" stroke-width="1.4" opacity="0.85"/>
+            <!-- Front rosewood knob half-clipped at right edge -->
+            <path d="M288,314 C296,304 316,304 322,318 C326,330 318,342 312,350 L296,350 C292,340 284,328 288,314 Z" fill="url(#b-rosewood)"/>
+            <path d="M294,315 C300,310 307,310 310,318" fill="none" stroke="#CC8364" stroke-width="1.8" opacity="0.5"/>
+
+            <!-- RED CLIPPED-EDGE INDICATORS (left & right crop loss) -->
+            <rect x="0" y="294" width="7" height="82" fill="url(#b-clip-hatch)"/>
+            <line x1="7" y1="294" x2="7" y2="376" stroke="#D94B38" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+            <rect x="299" y="292" width="7" height="86" fill="url(#b-clip-hatch)"/>
+            <line x1="299" y1="292" x2="299" y2="378" stroke="#D94B38" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+            <!-- Tiny crisp in-frame edge warning tags -->
+            <g transform="translate(11, 294)">
+              <rect width="60" height="15" rx="3" fill="#9E3022" opacity="0.93"/>
+              <text x="30" y="10.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF7F4" letter-spacing="0.06em">&larr; HAND CLIP</text>
+            </g>
+            <g transform="translate(190, 381)">
+              <rect width="69" height="15" rx="3" fill="#9E3022" opacity="0.93"/>
+              <text x="34.5" y="10.5" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF7F4" letter-spacing="0.05em">BLADE CLIP &rarr;</text>
+            </g>
+
+            <!-- BAKED-IN HORIZONTAL ON-SCREEN LABEL (poorly positioned on right edge — covered by social icons!) -->
+            <g transform="translate(154, 214)">
+              <rect width="146" height="30" rx="5" fill="#1E1915" fill-opacity="0.92" stroke="#D4A24E" stroke-width="1.2"/>
+              <rect x="0" y="0" width="4" height="30" rx="2" fill="#D4A24E"/>
+              <text x="12" y="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5" font-weight="700" fill="#FAF4EA" letter-spacing="0.02em">BLADE DEPTH: 0.002&quot;</text>
+            </g>
+
+            <!-- Highlight collision box around covered label (subtle red dash) -->
+            <rect x="249" y="206" width="52" height="49" rx="6" fill="none" stroke="#E05A47" stroke-width="1.4" stroke-dasharray="3 2.5"/>
+
+            <!-- TOP PLATFORM CHROME (unshaded raw crop) -->
+            <rect x="0" y="0" width="306" height="62" fill="url(#b-top-scrim)"/>
+            <text x="20" y="21" font-size="10.5" font-weight="700" fill="#FFFFFF">9:41</text>
+            <!-- Signal / WiFi / Battery -->
+            <g transform="translate(244, 12)" fill="#FFFFFF">
+              <rect x="0" y="6" width="2.2" height="4" rx="0.6"/>
+              <rect x="3.5" y="4" width="2.2" height="6" rx="0.6"/>
+              <rect x="7" y="2" width="2.2" height="8" rx="0.6"/>
+              <rect x="10.5" y="0" width="2.2" height="10" rx="0.6" opacity="0.45"/>
+              <rect x="19" y="1.5" width="18" height="8.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
+              <rect x="21" y="3.5" width="12.5" height="4.5" rx="1"/>
+              <rect x="38" y="4" width="1.8" height="3.5" rx="0.6"/>
+            </g>
+            <!-- Feed Tabs -->
+            <text x="116" y="49" font-size="11.5" font-weight="500" fill="#FFFFFF" opacity="0.72" text-anchor="middle">Following</text>
+            <text x="182" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">For You</text>
+            <line x1="168" y1="54" x2="196" y2="54" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+            <!-- Search icon -->
+            <g transform="translate(274, 39)" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity="0.9">
+              <circle cx="5.5" cy="5.5" r="4.5"/>
+              <line x1="9" y1="9" x2="12.5" y2="12.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- RIGHT-SIDE SOCIAL ACTION ICONS (Heart + 14.2K DIRECTLY OVER "0.002"!) -->
+            <g transform="translate(276, 228)">
+              <!-- Heart icon overlapping label -->
+              <path d="M0,7.5 C-1,6.5 -10.5,0 -10.5,-5.8 C-10.5,-9.5 -7.5,-12 -4.2,-12 C-2,-12 -0.5,-10.8 0,-9.6 C0.5,-10.8 2,-12 4.2,-12 C7.5,-12 10.5,-9.5 10.5,-5.8 C10.5,0 1,6.5 0,7.5 Z" fill="#FFFFFF" stroke="#1E1915" stroke-width="0.9" stroke-opacity="0.35"/>
+              <text x="0" y="21" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">14.2K</text>
+            </g>
+            <g transform="translate(276, 280)">
+              <!-- Comment icon -->
+              <path d="M-9,-7 C-9,-9 -7.2,-10.5 -5,-10.5 L5,-10.5 C7.2,-10.5 9,-9 9,-7 L9,1 C9,3 7.2,4.5 5,4.5 L-1,4.5 L-5.5,8.5 L-5,4.5 C-7.2,4.5 -9,3 -9,1 Z" fill="#FFFFFF" opacity="0.96"/>
+              <circle cx="-3.5" cy="-3" r="1.1" fill="#463E36"/>
+              <circle cx="0" cy="-3" r="1.1" fill="#463E36"/>
+              <circle cx="3.5" cy="-3" r="1.1" fill="#463E36"/>
+              <text x="0" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">318</text>
+            </g>
+            <g transform="translate(276, 332)">
+              <!-- Bookmark icon -->
+              <path d="M-7,-10 L7,-10 L7,7 L0,2.5 L-7,7 Z" fill="#FFFFFF" opacity="0.96"/>
+              <text x="0" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#FFFFFF">4.6K</text>
+            </g>
+            <g transform="translate(276, 382)">
+              <!-- Share arrow -->
+              <path d="M2,-9 L10,-1 L2,7 L2,2.5 C-4,2.5 -8,4.2 -10,8.2 C-9.2,0.5 -5,-4.5 2,-4.5 Z" fill="#FFFFFF" opacity="0.96"/>
+              <text x="0" y="19" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">Share</text>
+            </g>
+            <!-- Audio vinyl disc -->
+            <g transform="translate(276, 434)">
+              <circle r="13" fill="#1E1A16" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.7"/>
+              <circle r="5" fill="#B67B33"/>
+              <circle r="1.8" fill="#1E1A16"/>
+            </g>
+
+            <!-- BOTTOM FEED-DESCRIPTION OVERLAY -->
+            <rect x="0" y="396" width="306" height="148" fill="url(#b-bottom-scrim)"/>
+
+            <!-- BURIED 14-WORD AUTO-CAPTION (repeats narration verbatim inside bottom overlay!) -->
+            <g transform="translate(12, 418)">
+              <rect width="234" height="58" rx="6" fill="#0B0907" fill-opacity="0.88" stroke="#E05A47" stroke-width="1.3" stroke-dasharray="4 2.5"/>
+              <!-- EXACTLY 14 WORDS: Now(1) I(2) am(3) going(4) to(5) show(6) you(7) how(8) to(9) adjust(10) the(11) plane(12) blade(13) depth.(14) -->
+              <text x="117" y="19" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FAF6EF" opacity="0.92">Now I am going to show you</text>
+              <text x="117" y="36" text-anchor="middle" font-size="12.2" font-weight="700" fill="#FAF6EF" opacity="0.92">how to adjust the plane blade</text>
+              <text x="117" y="51.5" text-anchor="middle" font-size="12.2" font-weight="700" fill="#E89D91" opacity="0.85">depth.</text>
+            </g>
+
+            <!-- Platform description OVERLAPPING / COLLIDING right over the caption box bottom edge -->
+            <text x="14" y="472" font-size="11.5" font-weight="800" fill="#FFFFFF">@alderandloom</text>
+            <rect x="108" y="461" width="40" height="14" rx="7" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.82"/>
+            <text x="128" y="471" text-anchor="middle" font-size="8.2" font-weight="700" fill="#FFFFFF">Follow</text>
+
+            <text x="14" y="489" font-size="9.8" fill="#F2EDE6" opacity="0.95">Tuning a #4 smoother on black walnut slabs &middot;</text>
+            <text x="234" y="489" font-size="9.8" font-weight="700" fill="#FFFFFF">more</text>
+
+            <!-- Audio ticker -->
+            <text x="14" y="506" font-size="9.2" fill="#E8E1D7" opacity="0.88">&#9835; Workshop Ambience &mdash; Alder &amp; Loom</text>
+
+            <!-- Progress bar & timestamp -->
+            <rect x="14" y="520" width="278" height="2.6" rx="1.3" fill="#FFFFFF" opacity="0.28"/>
+            <rect x="14" y="520" width="111" height="2.6" rx="1.3" fill="#FFFFFF"/>
+            <text x="292" y="514" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" fill="#DDD4C8">0:14 / 0:35</text>
+
+            <!-- Home indicator -->
+            <rect x="103" y="534" width="100" height="3.5" rx="1.8" fill="#FFFFFF" opacity="0.82"/>
+          </g>
+        </svg>
+      </div>
+      <div class="bezel-sheen"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT PHONE: AFTER — REFRAMED SPLIT-STACK + SAFE ZONE -->
+  <div class="phone-wrap right">
+    <div class="hw-btn mute"></div>
+    <div class="hw-btn vol-up"></div>
+    <div class="hw-btn vol-dn"></div>
+    <div class="hw-btn power"></div>
+    <div class="phone-bezel">
+      <div class="phone-screen">
+        <div class="dynamic-island"></div>
+        <svg viewBox="0 0 306 544" role="img" aria-label="After phone mockup showing a split-stack vertical adaptation with the woodworker framed cleanly in the upper panel, a macro proof panel zoomed tightly on a crisp curling walnut shaving in the lower panel, a 4-word visual hook inside the unobstructed safe zone, and faintly shaded platform chrome zones at top, right, and bottom">
+          <defs>
+            <linearGradient id="a-wall" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ECE3D2"/>
+              <stop offset="55%" stop-color="#D7C8B1"/>
+              <stop offset="100%" stop-color="#B9A58A"/>
+            </linearGradient>
+            <linearGradient id="a-window" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFF9EB"/>
+              <stop offset="100%" stop-color="#EFE2C5"/>
+            </linearGradient>
+            <linearGradient id="a-bench" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D2A572"/>
+              <stop offset="100%" stop-color="#9A6D41"/>
+            </linearGradient>
+            <linearGradient id="a-shirt" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6F8692"/>
+              <stop offset="100%" stop-color="#4A5F6A"/>
+            </linearGradient>
+            <linearGradient id="a-apron" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#58493C"/>
+              <stop offset="100%" stop-color="#352B23"/>
+            </linearGradient>
+            <linearGradient id="a-skin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E3B38F"/>
+              <stop offset="100%" stop-color="#C0855F"/>
+            </linearGradient>
+            <linearGradient id="a-steel" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#E7ECEF"/>
+              <stop offset="40%" stop-color="#ADB6BD"/>
+              <stop offset="76%" stop-color="#646C73"/>
+              <stop offset="100%" stop-color="#CED4D9"/>
+            </linearGradient>
+            <linearGradient id="a-brass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F6D78F"/>
+              <stop offset="50%" stop-color="#C99038"/>
+              <stop offset="100%" stop-color="#805418"/>
+            </linearGradient>
+            <linearGradient id="a-rosewood" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#A6553B"/>
+              <stop offset="55%" stop-color="#6E311E"/>
+              <stop offset="100%" stop-color="#3C190E"/>
+            </linearGradient>
+
+            <!-- Lower macro panel rich gradients -->
+            <linearGradient id="a-macro-bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2D231B"/>
+              <stop offset="50%" stop-color="#4B3829"/>
+              <stop offset="100%" stop-color="#261D16"/>
+            </linearGradient>
+            <radialGradient id="a-backlight" cx="56%" cy="32%" r="48%">
+              <stop offset="0%" stop-color="#FFE4A8" stop-opacity="0.38"/>
+              <stop offset="55%" stop-color="#C98D46" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#2D231B" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Smooth planed glossy black walnut -->
+            <linearGradient id="a-walnut-smooth" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3D2214"/>
+              <stop offset="45%" stop-color="#2C170D"/>
+              <stop offset="100%" stop-color="#211008"/>
+            </linearGradient>
+            <!-- Unplaned rougher matte walnut ahead of blade -->
+            <linearGradient id="a-walnut-rough" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6A4530"/>
+              <stop offset="50%" stop-color="#583825"/>
+              <stop offset="100%" stop-color="#4A2E1E"/>
+            </linearGradient>
+            <linearGradient id="a-walnut-edge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#341C10"/>
+              <stop offset="50%" stop-color="#221209"/>
+              <stop offset="100%" stop-color="#140A05"/>
+            </linearGradient>
+            <!-- Glossy satin sheen reflection band -->
+            <linearGradient id="a-sheen" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#F7DFBA" stop-opacity="0"/>
+              <stop offset="40%" stop-color="#F7DFBA" stop-opacity="0.19"/>
+              <stop offset="72%" stop-color="#F7DFBA" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#F7DFBA" stop-opacity="0"/>
+            </linearGradient>
+            <!-- Curling translucent walnut shaving gradients -->
+            <linearGradient id="a-shave-outer" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#F2CA8C"/>
+              <stop offset="32%" stop-color="#D99B58"/>
+              <stop offset="72%" stop-color="#AE6D35"/>
+              <stop offset="100%" stop-color="#844B21"/>
+            </linearGradient>
+            <linearGradient id="a-shave-inner" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#7E4822"/>
+              <stop offset="60%" stop-color="#542D14"/>
+              <stop offset="100%" stop-color="#3C1E0B"/>
+            </linearGradient>
+            <linearGradient id="a-shave-tail" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#E6BA7A" stop-opacity="0.88"/>
+              <stop offset="55%" stop-color="#C88746" stop-opacity="0.82"/>
+              <stop offset="100%" stop-color="#9A5B2A" stop-opacity="0.72"/>
+            </linearGradient>
+
+            <!-- Subtle translucent hatched pattern for shaded platform chrome overlay zones -->
+            <pattern id="a-chrome-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+              <rect width="8" height="8" fill="#13221D" fill-opacity="0.28"/>
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#FFFFFF" stroke-width="1" stroke-opacity="0.14"/>
+            </pattern>
+
+            <clipPath id="a-screen-clip">
+              <rect x="0" y="0" width="306" height="544" rx="28"/>
+            </clipPath>
+            <clipPath id="a-upper-clip">
+              <rect x="0" y="0" width="306" height="258"/>
+            </clipPath>
+            <clipPath id="a-lower-clip">
+              <rect x="0" y="258" width="306" height="286"/>
+            </clipPath>
+          </defs>
+
+          <g clip-path="url(#a-screen-clip)">
+            <!-- ========================================== -->
+            <!-- UPPER PANEL: CLEANLY FRAMED WOODWORKER     -->
+            <!-- ========================================== -->
+            <g clip-path="url(#a-upper-clip)">
+              <rect x="0" y="0" width="306" height="258" fill="url(#a-wall)"/>
+
+              <!-- Sunlit north shop window on left -->
+              <rect x="0" y="56" width="44" height="122" fill="url(#a-window)" opacity="0.85"/>
+              <line x1="0" y1="116" x2="44" y2="116" stroke="#CBB9A0" stroke-width="3"/>
+              <line x1="44" y1="56" x2="44" y2="178" stroke="#C0AC91" stroke-width="4"/>
+              <!-- Warm window light shaft across wall & shoulder -->
+              <polygon points="44,56 176,122 152,258 0,258 0,178" fill="#FFF5E0" opacity="0.28"/>
+
+              <!-- Soft pegboard tool wall behind woodworker right -->
+              <rect x="176" y="72" width="118" height="84" rx="3" fill="#BFA98E" opacity="0.34"/>
+              <!-- Subtle hand-saw silhouettes -->
+              <path d="M192,84 L208,84 L208,128 L195,124 Z" fill="#6F5E4B" opacity="0.24"/>
+              <rect x="195" y="78" width="10" height="8" rx="2" fill="#5C4430" opacity="0.26"/>
+              <!-- Wooden mallet silhouette -->
+              <rect x="220" y="88" width="18" height="12" rx="1.5" fill="#5C4430" opacity="0.24"/>
+              <rect x="227" y="100" width="4" height="32" rx="1" fill="#5C4430" opacity="0.22"/>
+              <!-- Chisels -->
+              <rect x="252" y="92" width="3.5" height="36" rx="1" fill="#6A5A4A" opacity="0.24"/>
+              <rect x="262" y="92" width="3.5" height="32" rx="1" fill="#6A5A4A" opacity="0.22"/>
+              <rect x="272" y="92" width="3.5" height="38" rx="1" fill="#6A5A4A" opacity="0.2"/>
+
+              <!-- Workbench surface -->
+              <rect x="0" y="220" width="306" height="40" fill="url(#a-bench)"/>
+              <line x1="0" y1="220" x2="306" y2="220" stroke="#7A522E" stroke-width="1.4"/>
+              <path d="M0,236 Q90,232 190,238 T306,234" fill="none" stroke="#9E7144" stroke-width="0.9" opacity="0.45"/>
+
+              <!-- WOODWORKER — cleanly centered in unobstructed safe area (x = 34..220, y = 76..226!) -->
+              <!-- Back shoulder / upper torso slightly angled 3/4 right toward plane -->
+              <path d="M74,142 C82,126 98,120 120,120 C140,120 156,128 164,146 L174,218 L70,218 Z" fill="url(#a-shirt)"/>
+              <!-- Head cleanly BELOW top shaded chrome line (y = 64 -> head top at y = 76!) -->
+              <path d="M107,113 L130,113 L133,130 L108,130 Z" fill="#C68C67"/>
+              <ellipse cx="122" cy="96" rx="16.5" ry="19.5" fill="url(#a-skin)"/>
+              <!-- Ear -->
+              <ellipse cx="107" cy="97" rx="3.2" ry="4.5" fill="#CF9873"/>
+              <!-- Neatly trimmed hair -->
+              <path d="M106,94 C105,79 116,74 128,75 C135,76 140,81 140,86 C134,82 125,82 117,85 C112,87 110,92 108,97 Z" fill="#3B2B1F"/>
+              <!-- Neat beard & focused gaze down-right toward bench plane -->
+              <path d="M119,104 C122,113 131,115 137,108 C139,105 139,101 138,99 C134,104 129,106 123,104 Z" fill="#463325" opacity="0.88"/>
+              <path d="M128,91 L135,91.5" stroke="#36261B" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="132" cy="94.5" r="1.3" fill="#2A1E15"/>
+              <path d="M137,94 L140,99.5 L136.5,100.5" fill="none" stroke="#B67A56" stroke-width="1.1" stroke-linecap="round"/>
+
+              <!-- Waxed canvas apron -->
+              <path d="M98,130 L146,130 L156,216 L90,216 Z" fill="url(#a-apron)"/>
+              <path d="M104,122 L106,135" stroke="#85532E" stroke-width="4.5" stroke-linecap="round"/>
+              <path d="M140,122 L139,135" stroke="#85532E" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="106" cy="136" r="2.1" fill="url(#a-brass)"/>
+              <circle cx="139" cy="136" r="2.1" fill="url(#a-brass)"/>
+              <!-- Chest pocket + tiny pencil -->
+              <rect x="120" y="148" width="22" height="19" rx="2" fill="#322820" stroke="#625142" stroke-width="0.7"/>
+              <rect x="133" y="141" width="3" height="12" rx="0.8" transform="rotate(8 133 141)" fill="#E2BA4A"/>
+
+              <!-- Rear (right) arm bending cleanly down to grip rear rosewood tote (NO clipping!) -->
+              <path d="M84,136 C68,144 60,164 62,184 L79,192 L89,180 C82,168 85,156 96,150 Z" fill="#5E7581"/>
+              <!-- Rolled sleeve cuff -->
+              <path d="M62,175 L82,181 L79,191 L59,185 Z" fill="#7D95A2"/>
+              <!-- Rear hand gripping tote cleanly inside safe area -->
+              <path d="M66,186 L82,188 L88,198 C86,204 79,207 72,204 L65,196 Z" fill="url(#a-skin)"/>
+
+              <!-- Front (left) arm extending comfortably forward to front rosewood knob (NO clipping!) -->
+              <path d="M149,138 C166,144 180,158 188,176 L176,184 C166,170 156,159 144,154 Z" fill="#526773"/>
+              <!-- Rolled sleeve cuff -->
+              <path d="M170,174 L188,166 L192,175 L174,183 Z" fill="#718894"/>
+              <!-- Front hand resting smoothly on front knob -->
+              <path d="M178,178 L192,175 L199,185 C199,191 193,195 186,194 L179,187 Z" fill="url(#a-skin)"/>
+
+              <!-- Walnut board on workbench — full length clearly visible inside frame -->
+              <rect x="44" y="213" width="194" height="14" rx="1.5" fill="#3F2415"/>
+              <path d="M44,213 L238,213" stroke="#6E462C" stroke-width="1"/>
+              <path d="M52,219 Q110,217 166,221 T232,218" fill="none" stroke="#241309" stroke-width="0.9" opacity="0.7"/>
+              <!-- Shadow under plane -->
+              <rect x="74" y="211" width="134" height="4" rx="2" fill="#170C05" opacity="0.55"/>
+
+              <!-- COMPLETE #4 BENCH PLANE — 100% framed with clear breathing room on both sides! -->
+              <!-- Rear rosewood tote -->
+              <path d="M74,186 C80,183 87,188 92,202 L80,206 C76,198 71,191 74,186 Z" fill="url(#a-rosewood)"/>
+              <!-- Plane sole & steel cheeks -->
+              <rect x="78" y="200" width="128" height="13" rx="1.5" fill="url(#a-steel)"/>
+              <rect x="86" y="200" width="112" height="5.5" fill="#2A2726"/>
+              <line x1="78" y1="208" x2="206" y2="208" stroke="#EFF3F6" stroke-width="0.8" opacity="0.75"/>
+              <!-- Frog / iron / brass lever cap -->
+              <path d="M128,176 L142,176 L124,204 L112,204 Z" fill="url(#a-steel)" stroke="#23201E" stroke-width="0.6"/>
+              <path d="M122,188 L138,188 L132,200 L118,200 Z" fill="url(#a-brass)"/>
+              <circle cx="114" cy="197" r="3" fill="url(#a-brass)"/>
+              <!-- Front rosewood knob -->
+              <path d="M180,192 C180,183 194,183 194,192 C194,196 191,199 189,202 L185,202 C183,199 180,196 180,192 Z" fill="url(#a-rosewood)"/>
+              <!-- Tiny whisper shaving curling from upper-panel plane mouth (foreshadows lower macro!) -->
+              <path d="M138,194 C138,182 146,176 151,182 C154,186 150,191 146,189" fill="none" stroke="#E5B675" stroke-width="2.1" stroke-linecap="round"/>
+              <path d="M138,194 C138,182 146,176 151,182" fill="none" stroke="#FBE6C2" stroke-width="0.8" stroke-linecap="round"/>
+            </g>
+
+            <!-- ========================================== -->
+            <!-- LOWER PROOF PANEL: MACRO WALNUT SHAVING    -->
+            <!-- ========================================== -->
+            <g clip-path="url(#a-lower-clip)">
+              <!-- Rich warm moody macro workshop bokeh backdrop -->
+              <rect x="0" y="258" width="306" height="286" fill="url(#a-macro-bg)"/>
+              <rect x="0" y="258" width="306" height="200" fill="url(#a-backlight)"/>
+              <!-- Soft amber background bokeh orbs -->
+              <circle cx="52" cy="296" r="34" fill="#B67B33" opacity="0.09"/>
+              <circle cx="204" cy="306" r="28" fill="#E8BA73" opacity="0.11"/>
+              <circle cx="132" cy="284" r="18" fill="#F2D098" opacity="0.08"/>
+
+              <!-- BLACK WALNUT BOARD (angled subtle macro hero perspective across full screen) -->
+              <!-- Unplaned matte rough-sawn surface AHEAD of plane mouth (right side) -->
+              <polygon points="154,344 306,338 306,422 148,430" fill="url(#a-walnut-rough)"/>
+              <!-- Fine matte rough chatter / saw marks ahead of blade -->
+              <g stroke="#3F2414" stroke-width="1" opacity="0.34">
+                <line x1="205" y1="342" x2="198" y2="427"/>
+                <line x1="220" y1="342" x2="213" y2="426"/>
+                <line x1="234" y1="341" x2="228" y2="425"/>
+                <line x1="252" y1="340" x2="246" y2="424"/>
+                <line x1="268" y1="340" x2="262" y2="423"/>
+                <line x1="286" y1="339" x2="280" y2="422"/>
+              </g>
+              <g stroke="#8A6147" stroke-width="0.9" opacity="0.28">
+                <path d="M180,362 Q238,358 306,363"/>
+                <path d="M174,386 Q240,380 306,386"/>
+                <path d="M172,406 Q238,402 306,408"/>
+              </g>
+
+              <!-- FRESHLY PLANED MIRROR-SATIN STRIPE BEHIND THE PLANE MOUTH (left & center) -->
+              <polygon points="0,352 178,344 166,430 0,438" fill="url(#a-walnut-smooth)"/>
+              <!-- Flowing dark walnut cathedral grain lines -->
+              <path d="M0,368 C54,361 108,370 172,360" fill="none" stroke="#5A331D" stroke-width="1.4" opacity="0.55"/>
+              <path d="M0,386 C48,374 98,390 168,378" fill="none" stroke="#1A0C05" stroke-width="2" opacity="0.72"/>
+              <path d="M0,404 C62,395 112,406 164,398" fill="none" stroke="#623820" stroke-width="1.2" opacity="0.52"/>
+              <path d="M0,420 C52,414 106,422 162,416" fill="none" stroke="#180B04" stroke-width="1.8" opacity="0.75"/>
+              <!-- Luminous satin sheen reflection streak showing mirror-planed finish -->
+              <polygon points="10,364 152,356 138,414 0,424" fill="url(#a-sheen)"/>
+              <!-- Razor crisp transition line where plane iron just sliced -->
+              <line x1="168" y1="344" x2="156" y2="430" stroke="#F0D09A" stroke-width="1" opacity="0.45"/>
+
+              <!-- Walnut front edge grain running deep into bottom shaded overlay -->
+              <polygon points="0,438 306,422 306,544 0,544" fill="url(#a-walnut-edge)"/>
+              <line x1="0" y1="438" x2="306" y2="422" stroke="#6D442A" stroke-width="1.5" opacity="0.75"/>
+              <path d="M0,466 Q118,456 228,464 T306,454" fill="none" stroke="#3B2112" stroke-width="1.6" opacity="0.6"/>
+              <path d="M0,498 Q96,488 198,496 T306,486" fill="none" stroke="#120904" stroke-width="2" opacity="0.8"/>
+
+              <!-- Soft contact shadow of plane sole on walnut -->
+              <polygon points="6,374 226,364 216,386 0,396" fill="#0F0703" opacity="0.6"/>
+
+              <!-- MACRO BENCH PLANE (sole, throat/mouth, brass lever cap & rosewood knob peeking in upper-left/mid) -->
+              <!-- Plane sole & polished steel cheek gliding left -> right -->
+              <polygon points="-8,348 214,336 222,366 -8,378" fill="url(#a-steel)"/>
+              <!-- Dark japanned bed interior -->
+              <polygon points="-8,334 202,322 214,338 -8,350" fill="#23201E"/>
+              <!-- Crisp gleaming steel bevel & chamfer along plane side -->
+              <line x1="-8" y1="364" x2="220" y2="352" stroke="#F1F5F8" stroke-width="1.4" opacity="0.85"/>
+              <line x1="-8" y1="378" x2="222" y2="366" stroke="#2D3134" stroke-width="1.6"/>
+              <!-- Plane toe rounded tip -->
+              <path d="M214,336 C222,336 226,342 226,352 L222,366 L214,366 Z" fill="#8C959C"/>
+              <!-- Front turned rosewood knob (slightly cropped higher in macro for dramatic scale) -->
+              <path d="M174,328 C169,310 171,296 184,294 C198,292 204,306 196,326 Z" fill="url(#a-rosewood)"/>
+              <path d="M179,302 C182,297 188,296 191,301" fill="none" stroke="#D18868" stroke-width="1.8" opacity="0.5"/>
+
+              <!-- Plane mouth / throat opening & brass lever cap -->
+              <polygon points="88,284 148,284 134,358 70,358" fill="#1F1C1A"/>
+              <!-- Honed high-carbon plane iron bevel shining at throat -->
+              <polygon points="104,284 134,284 128,360 98,360" fill="url(#a-steel)"/>
+              <!-- Gleaming brass lever cap angled toward mouth -->
+              <polygon points="62,286 116,286 110,336 52,336" fill="url(#a-brass)" stroke="#5A3910" stroke-width="1"/>
+              <line x1="68" y1="294" x2="108" y2="294" stroke="#FFF0C4" stroke-width="1.2" opacity="0.65"/>
+              <!-- Bright mouth slit glow where shaving emerges -->
+              <polygon points="122,354 148,352 145,361 119,363" fill="#0B0705"/>
+              <line x1="122" y1="354" x2="147" y2="353" stroke="#FFF4D8" stroke-width="1.5" opacity="0.88"/>
+
+              <!-- Cast shadow of curling walnut shaving onto the gleaming satin walnut plank -->
+              <ellipse cx="146" cy="396" rx="46" ry="9" fill="#0B0502" opacity="0.46"/>
+              <path d="M128,362 C116,386 156,406 184,394" fill="none" stroke="#0B0502" stroke-width="12" opacity="0.24" stroke-linecap="round"/>
+
+              <!-- === HERO: WHISPER-THIN TRANSLUCENT CURLING WALNUT SHAVING === -->
+              <!-- Back translucent ribbon loop -->
+              <path d="M138,358 C148,334 176,306 202,312 C222,317 228,338 214,358 C200,378 176,384 156,374 C166,368 186,364 196,350 C204,339 199,328 188,327 C174,326 156,342 148,359 Z" fill="url(#a-shave-tail)"/>
+
+              <!-- Dark inner face of primary spiral curl (gives 3D ribbon depth!) -->
+              <path d="M130,358 C126,334 136,306 160,296 C182,286 204,298 206,320 C208,340 192,356 174,352 C160,349 156,334 166,324 C174,316 186,320 186,330 C186,338 179,341 174,338 C178,335 178,329 173,328 C166,327 164,336 169,342 C178,350 195,342 194,324 C193,308 176,300 160,308 C143,316 138,338 143,358 Z" fill="url(#a-shave-inner)"/>
+
+              <!-- Broad sunlit outer face of primary curling ribbon emerging right out of mouth -->
+              <path d="M121,359 C116,328 130,296 158,288 C184,280 212,294 214,320 C216,344 198,366 174,364 C156,362 148,346 154,330 C158,318 170,312 182,316 C172,317 165,326 165,336 C165,348 174,354 185,351 C198,347 204,334 201,319 C197,301 178,292 158,300 C138,309 130,334 137,358 Z" fill="url(#a-shave-outer)" opacity="0.96"/>
+
+              <!-- Delicate ribbon whisper fluttering left-upward catching backlight -->
+              <path d="M124,344 C106,336 86,340 76,356 C68,368 74,386 88,390 C102,394 114,384 112,372 C110,362 98,358 91,365 C96,365 101,370 100,376 C98,382 90,382 86,376 C81,368 85,356 96,351 C106,346 118,350 126,357 Z" fill="url(#a-shave-outer)" opacity="0.9"/>
+
+              <!-- Fine longitudinal wood-fiber striations along translucent curl -->
+              <g fill="none" stroke="#6E3B18" stroke-width="0.65" opacity="0.45">
+                <path d="M126,356 C122,328 135,300 160,293 C182,287 206,298 208,320"/>
+                <path d="M131,357 C127,331 139,304 162,297 C181,292 201,302 203,321"/>
+                <path d="M120,348 C102,341 85,346 79,360"/>
+                <path d="M148,355 C158,334 182,313 203,318"/>
+              </g>
+
+              <!-- Crisp backlit rim-light edge highlight (paper-thin translucent walnut gleam!) -->
+              <path d="M121,359 C116,328 130,296 158,288 C184,280 212,294 214,320 C216,344 198,366 174,364" fill="none" stroke="#FFF0CC" stroke-width="1.4" opacity="0.9" stroke-linecap="round"/>
+              <path d="M124,344 C106,336 86,340 76,356 C68,368 74,386 88,390" fill="none" stroke="#FFF0CC" stroke-width="1.15" opacity="0.82" stroke-linecap="round"/>
+              <path d="M142,354 C152,332 178,306 202,312" fill="none" stroke="#FFE8B8" stroke-width="1" opacity="0.72" stroke-linecap="round"/>
+            </g>
+
+            <!-- CRISP SPLIT-STACK SEAM -->
+            <rect x="0" y="256.5" width="306" height="3" fill="#17120E"/>
+            <line x1="12" y1="258" x2="246" y2="258" stroke="#D4A24E" stroke-width="0.9" opacity="0.55"/>
+
+            <!-- ========================================== -->
+            <!-- FAINTLY SHADED PLATFORM CHROME ZONES       -->
+            <!-- ========================================== -->
+            <!-- TOP chrome zone (y = 0..64) -->
+            <rect x="0" y="0" width="306" height="64" fill="url(#a-chrome-hatch)"/>
+            <line x1="0" y1="64" x2="306" y2="64" stroke="#B7E4CC" stroke-width="1" stroke-opacity="0.45"/>
+
+            <!-- RIGHT chrome action rail (x = 248..306, y = 64..428) -->
+            <rect x="248" y="64" width="58" height="364" fill="url(#a-chrome-hatch)"/>
+            <line x1="248" y1="64" x2="248" y2="428" stroke="#B7E4CC" stroke-width="1" stroke-opacity="0.45"/>
+
+            <!-- BOTTOM chrome feed-description zone (y = 428..544) -->
+            <rect x="0" y="428" width="306" height="116" fill="url(#a-chrome-hatch)"/>
+            <rect x="0" y="428" width="306" height="116" fill="#0E1412" fill-opacity="0.34"/>
+            <line x1="0" y1="428" x2="306" y2="428" stroke="#B7E4CC" stroke-width="1" stroke-opacity="0.45"/>
+
+            <!-- Faint micro labels identifying shaded platform zones -->
+            <text x="298" y="77" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.4" font-weight="700" fill="#DDF5E8" opacity="0.72" letter-spacing="0.06em">UI RAIL</text>
+            <text x="298" y="440" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.4" font-weight="700" fill="#DDF5E8" opacity="0.72" letter-spacing="0.06em">FEED UI</text>
+
+            <!-- UNOBSTRUCTED SAFE ZONE BORDER (x = 10..246, y = 66..426) -->
+            <rect x="10" y="66" width="236" height="360" rx="10" fill="none" stroke="#9CE3BD" stroke-width="1.25" stroke-dasharray="5 4" stroke-opacity="0.88"/>
+            <!-- Corner registration ticks -->
+            <path d="M10,79 L10,66 L23,66 M233,66 L246,66 L246,79 M10,413 L10,426 L23,426 M233,426 L246,426 L246,413" fill="none" stroke="#C5F2DA" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Tiny crisp safe-zone pill tag -->
+            <g transform="translate(16, 72)">
+              <rect width="60" height="14" rx="4" fill="#17382A" fill-opacity="0.82" stroke="#8AD9AF" stroke-width="0.8"/>
+              <circle cx="8" cy="7" r="2.3" fill="#7CE0AA"/>
+              <text x="14" y="9.7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.8" font-weight="800" fill="#E3FAEE" letter-spacing="0.06em">SAFE ZONE</text>
+            </g>
+
+            <!-- === 4-WORD COMPLEMENTARY VISUAL HOOK (STRICTLY INSIDE SAFE ZONE!) === -->
+            <!-- EXACTLY 4 WORDS: Glass(1) smooth.(2) One(3) pass.(4) -->
+            <g transform="translate(18, 240)">
+              <rect width="218" height="36" rx="8" fill="#1A1410" fill-opacity="0.92" stroke="#D4A24E" stroke-width="1" stroke-opacity="0.72"/>
+              <rect x="0" y="0" width="4" height="36" rx="2" fill="#D4A24E"/>
+              <text x="109" y="23.5" text-anchor="middle" font-size="14.5" font-weight="800" letter-spacing="-0.015em">
+                <tspan fill="#FAF5EC">Glass smooth.</tspan><tspan fill="#F4C776">  One pass.</tspan>
+              </text>
+            </g>
+
+            <!-- PLATFORM CHROME ICONS & TEXT (ALL NEATLY IN SHADED ZONES, ZERO COLLISION!) -->
+            <!-- Top status bar & tabs -->
+            <text x="20" y="21" font-size="10.5" font-weight="700" fill="#FFFFFF" opacity="0.88">9:41</text>
+            <g transform="translate(244, 12)" fill="#FFFFFF" opacity="0.86">
+              <rect x="0" y="6" width="2.2" height="4" rx="0.6"/>
+              <rect x="3.5" y="4" width="2.2" height="6" rx="0.6"/>
+              <rect x="7" y="2" width="2.2" height="8" rx="0.6"/>
+              <rect x="10.5" y="0" width="2.2" height="10" rx="0.6" opacity="0.4"/>
+              <rect x="19" y="1.5" width="18" height="8.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.1"/>
+              <rect x="21" y="3.5" width="12.5" height="4.5" rx="1"/>
+              <rect x="38" y="4" width="1.8" height="3.5" rx="0.6"/>
+            </g>
+            <text x="116" y="49" font-size="11.5" font-weight="500" fill="#FFFFFF" opacity="0.65" text-anchor="middle">Following</text>
+            <text x="182" y="49" font-size="11.5" font-weight="700" fill="#FFFFFF" opacity="0.92" text-anchor="middle">For You</text>
+            <line x1="168" y1="54" x2="196" y2="54" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+            <g transform="translate(274, 39)" stroke="#FFFFFF" stroke-width="1.6" fill="none" opacity="0.82">
+              <circle cx="5.5" cy="5.5" r="4.5"/>
+              <line x1="9" y1="9" x2="12.5" y2="12.5" stroke-linecap="round"/>
+            </g>
+
+            <!-- Right rail action stack (all safely inside x = 248..306) -->
+            <g transform="translate(277, 224)" opacity="0.92">
+              <path d="M0,7 C-1,6 -9.5,0 -9.5,-5.3 C-9.5,-8.8 -6.8,-11 -3.8,-11 C-1.8,-11 -0.5,-9.9 0,-8.8 C0.5,-9.9 1.8,-11 3.8,-11 C6.8,-11 9.5,-8.8 9.5,-5.3 C9.5,0 1,6 0,7 Z" fill="#FFFFFF"/>
+              <text x="0" y="19.5" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">14.2K</text>
+            </g>
+            <g transform="translate(277, 272)" opacity="0.92">
+              <path d="M-8.5,-6.5 C-8.5,-8.3 -6.8,-9.8 -4.8,-9.8 L4.8,-9.8 C6.8,-9.8 8.5,-8.3 8.5,-6.5 L8.5,1 C8.5,2.8 6.8,4.2 4.8,4.2 L-1,4.2 L-5,8 L-4.5,4.2 C-6.8,4.2 -8.5,2.8 -8.5,1 Z" fill="#FFFFFF"/>
+              <circle cx="-3.2" cy="-2.8" r="1" fill="#2A3330"/>
+              <circle cx="0" cy="-2.8" r="1" fill="#2A3330"/>
+              <circle cx="3.2" cy="-2.8" r="1" fill="#2A3330"/>
+              <text x="0" y="19" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">318</text>
+            </g>
+            <g transform="translate(277, 320)" opacity="0.92">
+              <path d="M-6.5,-9.2 L6.5,-9.2 L6.5,6.8 L0,2.5 L-6.5,6.8 Z" fill="#FFFFFF"/>
+              <text x="0" y="19" text-anchor="middle" font-size="9" font-weight="700" fill="#FFFFFF">4.6K</text>
+            </g>
+            <g transform="translate(277, 366)" opacity="0.92">
+              <path d="M2,-8.2 L9.5,-1 L2,6.2 L2,2.2 C-3.6,2.2 -7.4,3.8 -9.2,7.5 C-8.5,0.4 -4.6,-4.2 2,-4.2 Z" fill="#FFFFFF"/>
+              <text x="0" y="17.5" text-anchor="middle" font-size="8.6" font-weight="700" fill="#FFFFFF">Share</text>
+            </g>
+            <g transform="translate(277, 408)" opacity="0.92">
+              <circle r="11" fill="#1B1612" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.72"/>
+              <circle r="4.2" fill="#D4A24E"/>
+              <circle r="1.5" fill="#1B1612"/>
+            </g>
+
+            <!-- Bottom feed overlay (clean handle, concise 1-line note, zero clutter!) -->
+            <text x="16" y="458" font-size="11.5" font-weight="800" fill="#FFFFFF">@alderandloom</text>
+            <rect x="110" y="447" width="40" height="14" rx="7" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.82"/>
+            <text x="130" y="457" text-anchor="middle" font-size="8.2" font-weight="700" fill="#FFFFFF">Follow</text>
+
+            <text x="16" y="476" font-size="10" fill="#F2EDE6" opacity="0.94">Tuning a #4 smoother on black walnut.</text>
+            <text x="16" y="493" font-size="9" fill="#E3DDD4" opacity="0.8">&#9835; Original Audio &mdash; Alder &amp; Loom</text>
+
+            <!-- Clean 0:35 timeline scrubber -->
+            <text x="290" y="511" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="7.5" fill="#DCE9E1" opacity="0.88">0:14 / 0:35</text>
+            <rect x="16" y="518" width="274" height="2.6" rx="1.3" fill="#FFFFFF" opacity="0.28"/>
+            <rect x="16" y="518" width="110" height="2.6" rx="1.3" fill="#8AE0B2"/>
+            <circle cx="126" cy="519.3" r="3.4" fill="#FFFFFF"/>
+
+            <!-- Home indicator -->
+            <rect x="103" y="534" width="100" height="3.5" rx="1.8" fill="#FFFFFF" opacity="0.82"/>
+          </g>
+        </svg>
+      </div>
+      <div class="bezel-sheen"></div>
+    </div>
+  </div>
+
+  <!-- LEFT GUTTER ANNOTATIONS (BEFORE) -->
+  <div class="note-card schematic" style="left: 28px; top: 186px; width: 178px;">
+    <div class="note-kicker bad">Source Crop Math</div>
+    <div class="note-title" style="margin-bottom: 6px;">Naive 16:9 &rarr; 9:16 Slice</div>
+    <svg width="154" height="60" viewBox="0 0 154 60" style="display:block;">
+      <defs>
+        <pattern id="sc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="5" height="5" fill="#B24334" fill-opacity="0.16"/>
+          <line x1="0" y1="0" x2="0" y2="5" stroke="#B24334" stroke-width="1.2" stroke-opacity="0.38"/>
+        </pattern>
+      </defs>
+      <!-- Full 16:9 frame -->
+      <rect x="2" y="6" width="150" height="46" rx="3" fill="#ECE4D8" stroke="#A69785" stroke-width="1"/>
+      <!-- Lost left & right thirds (34.2% each) -->
+      <rect x="2" y="6" width="51" height="46" rx="2" fill="url(#sc-hatch)"/>
+      <rect x="101" y="6" width="51" height="46" rx="2" fill="url(#sc-hatch)"/>
+      <!-- Tiny schematic of woodworker + arms + plane across full 16:9 -->
+      <circle cx="77" cy="19" r="5" fill="#8C7864"/>
+      <rect x="65" y="25" width="24" height="16" rx="3" fill="#6F5E4E"/>
+      <line x1="65" y1="29" x2="36" y2="38" stroke="#6F5E4E" stroke-width="3" stroke-linecap="round"/>
+      <line x1="89" y1="29" x2="118" y2="38" stroke="#6F5E4E" stroke-width="3" stroke-linecap="round"/>
+      <rect x="26" y="38" width="102" height="5" rx="1" fill="#3B2B20"/>
+      <!-- Kept center 9:16 window (31.6% width = 48px) -->
+      <rect x="53" y="4" width="48" height="50" rx="2" fill="none" stroke="#B24334" stroke-width="1.8"/>
+      <text x="27.5" y="20" text-anchor="middle" font-size="6.8" font-weight="700" fill="#8E2D20">LOST</text>
+      <text x="126.5" y="20" text-anchor="middle" font-size="6.8" font-weight="700" fill="#8E2D20">LOST</text>
+      <text x="77" y="59" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.5" font-weight="700" fill="#9E3325">9:16 SLICE</text>
+    </svg>
+    <div class="schematic-meta">
+      <span class="kept">31.6% kept</span>
+      <span class="lost">68.4% clipped</span>
+    </div>
+  </div>
+
+  <div class="note-card bad" style="left: 28px; top: 454px; width: 178px;">
+    <div class="note-kicker bad">Issue 01 &middot; Framing</div>
+    <div class="note-title">Hands &amp; blade clip off</div>
+    <div class="note-body">Rear hand &amp; tote left and plane blade right slice past the frame edge.</div>
+  </div>
+
+  <div class="note-card bad" style="left: 28px; top: 564px; width: 178px;">
+    <div class="note-kicker bad">Issue 02 &middot; Captions</div>
+    <div class="note-title">14-word caption buried</div>
+    <div class="note-body">Repeats spoken narration verbatim inside the bottom feed-description overlay.</div>
+  </div>
+
+  <!-- CENTER GUTTER CALLOUT (BEFORE RIGHT EDGE COLLISION) -->
+  <div class="note-card bad-right" style="left: 564px; top: 346px; width: 152px;">
+    <div class="note-kicker bad">Issue 03 &middot; UI Clash</div>
+    <div class="note-title">Icons cover label</div>
+    <div class="note-body">Like icon &amp; 14.2K counter hide the &ldquo;0.002&Prime;&rdquo; depth chip.</div>
+  </div>
+
+  <!-- RIGHT GUTTER ANNOTATIONS (AFTER) -->
+  <div class="note-card good" style="left: 1074px; top: 158px; width: 178px;">
+    <div class="note-kicker good">Safe Zone &middot; Top</div>
+    <div class="note-title">Shaded top chrome</div>
+    <div class="note-body">Status bar &amp; feed tabs tinted so headroom stays cleanly clear.</div>
+  </div>
+
+  <div class="note-card good" style="left: 1074px; top: 266px; width: 178px;">
+    <div class="note-kicker good">Upper Panel &middot; Context</div>
+    <div class="note-title">Woodworker framed cleanly</div>
+    <div class="note-body">Head, both hands &amp; full #4 bench plane fit inside safe bounds.</div>
+  </div>
+
+  <div class="note-card brass" style="left: 1074px; top: 380px; width: 178px;">
+    <div class="note-kicker brass">Muted-First Hook</div>
+    <div class="note-title">4-word visual hook</div>
+    <div class="note-body">&ldquo;Glass smooth. One pass.&rdquo; sits inside the unobstructed safe zone.</div>
+  </div>
+
+  <div class="note-card good" style="left: 1074px; top: 478px; width: 178px;">
+    <div class="note-kicker good">Lower Panel &middot; Payoff</div>
+    <div class="note-title">Macro walnut shaving</div>
+    <div class="note-body">Tight curl &amp; satin sheen prove the tune instantly without audio.</div>
+  </div>
+
+  <div class="note-card good" style="left: 1074px; top: 598px; width: 178px;">
+    <div class="note-kicker good">Safe Zone &middot; Right &amp; Bottom</div>
+    <div class="note-title">Platform overlays clear</div>
+    <div class="note-body">Action rail &amp; bottom feed zone stay faintly shaded off key visuals.</div>
+  </div>
+
+  <!-- CRISP VECTOR LEADER LINES -->
+  <svg class="leaders-svg" viewBox="0 0 1280 800" fill="none" aria-hidden="true">
+    <!-- Left B1: Hands & blade clipped -> left phone clipped tote edge (234+6, 158+334=492) -->
+    <line x1="206" y1="492" x2="239" y2="492" stroke="#FAF6F0" stroke-width="3.5"/>
+    <line x1="206" y1="492" x2="239" y2="492" stroke="#B24334" stroke-width="1.4"/>
+    <circle cx="240" cy="492" r="3.6" fill="#FAF6F0" stroke="#B24334" stroke-width="1.5"/>
+
+    <!-- Left B2: 14-word caption buried -> caption box inside bottom overlay (234+14, 158+448=606) -->
+    <line x1="206" y1="606" x2="246" y2="606" stroke="#FAF6F0" stroke-width="3.5"/>
+    <line x1="206" y1="606" x2="246" y2="606" stroke="#B24334" stroke-width="1.4"/>
+    <circle cx="246" cy="606" r="3.6" fill="#FAF6F0" stroke="#B24334" stroke-width="1.5"/>
+
+    <!-- Center B3: Icons cover label -> Heart overlapping 0.002" (234+276=510, 158+228=386) -->
+    <line x1="564" y1="386" x2="519" y2="386" stroke="#FAF6F0" stroke-width="3.5"/>
+    <line x1="564" y1="386" x2="519" y2="386" stroke="#B24334" stroke-width="1.4"/>
+    <circle cx="517" cy="386" r="3.6" fill="#FAF6F0" stroke="#B24334" stroke-width="1.5"/>
+
+    <!-- Right A: Top chrome zone (740+300=1040, 158+34=192) -->
+    <line x1="1074" y1="192" x2="1042" y2="192" stroke="#FAF6F0" stroke-width="3.5"/>
+    <line x1="1074" y1="192" x2="1042" y2="192" stroke="#2D6A4F" stroke-width="1.4"/>
+    <circle cx="1040" cy="192" r="3.4" fill="#FAF6F0" stroke="#2D6A4F" stroke-width="1.5"/>
+
+    <!-- Right B: Upper panel safe zone border (740+246=986, 303) -->
+    <line x1="1074" y1="303" x2="1046" y2="303" stroke="#FAF6F0" stroke-width="3.5"/>
+    <line x1="1074" y1="303" x2="1046" y2="303" stroke="#2D6A4F" stroke-width="1.4"/>
+    <line x1="1046" y1="303" x2="988" y2="303" stroke="#2D6A4F" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+    <circle cx="986" cy="303" r="3.4" fill="#FAF6F0" stroke="#2D6A4F" stroke-width="1.5"/>
+
+    <!-- Right C: 4-word hook right edge (740+236=976, 158+258=416) -->
+    <line x1="1074" y1="416" x2="1046" y2="416" stroke="#FAF6F0" stroke-width="3.5"/>
+    <line x1="1074" y1="416" x2="1046" y2="416" stroke="#B67B33" stroke-width="1.4"/>
+    <line x1="1046" y1="416" x2="979" y2="416" stroke="#D4A24E" stroke-width="1.25" stroke-dasharray="3 2.5"/>
+    <circle cx="976" cy="416" r="3.4" fill="#FAF6F0" stroke="#B67B33" stroke-width="1.5"/>
+
+    <!-- Right D: Lower macro safe zone border (740+246=986, 515) -->
+    <line x1="1074" y1="515" x2="1046" y2="515" stroke="#FAF6F0" stroke-width="3.5"/>
+    <line x1="1074" y1="515" x2="1046" y2="515" stroke="#2D6A4F" stroke-width="1.4"/>
+    <line x1="1046" y1="515" x2="988" y2="515" stroke="#2D6A4F" stroke-width="1.2" stroke-dasharray="3 2.5"/>
+    <circle cx="986" cy="515" r="3.4" fill="#FAF6F0" stroke="#2D6A4F" stroke-width="1.5"/>
+
+    <!-- Right E: Bottom shaded overlay zone (740+296=1036, 637) -->
+    <line x1="1074" y1="637" x2="1040" y2="637" stroke="#FAF6F0" stroke-width="3.5"/>
+    <line x1="1074" y1="637" x2="1040" y2="637" stroke="#2D6A4F" stroke-width="1.4"/>
+    <circle cx="1038" cy="637" r="3.4" fill="#FAF6F0" stroke="#2D6A4F" stroke-width="1.5"/>
+  </svg>
+
+  <!-- SUMMARY TAKEAWAYS -->
+  <div class="summary-pill left">
+    <span class="summary-icon">&#10005;</span>
+    <span>Muted viewer misses hands, blade &amp; depth callout</span>
+  </div>
+
+  <div class="summary-pill right">
+    <span class="summary-icon">&#10003;</span>
+    <span>Muted viewer gets hook &amp; walnut curl in &lt;1 sec</span>
+  </div>
+
+  <!-- BOTTOM LEGEND BAR -->
+  <footer class="footer-legend">
+    <div class="legend-items">
+      <div class="legend-item"><span class="swatch safe"></span>Unobstructed Safe Zone</div>
+      <div class="legend-item"><span class="swatch chrome"></span>Shaded Platform Chrome (Top / Right / Bottom)</div>
+      <div class="legend-item"><span class="swatch clip"></span>Clipped Content / UI Collision</div>
+      <div class="legend-item"><span class="swatch hook"></span>4-Word Complementary Visual Hook</div>
+    </div>
+    <div class="legend-stamp">Alder &amp; Loom &middot; Frame 0:14 / 0:35 &middot; 9:16 Spec</div>
+  </footer>
+</div>
+</body>
+</html>

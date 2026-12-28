@@ -1,0 +1,124 @@
+[
+  {
+    "id": "airp-h01-commercial-tier-flux-midjourney-choose",
+    "kind": "choose",
+    "prompt": "Northwind Roasters does $4.2M in annual gross revenue and wants to use AI-generated lifestyle banners in paid social ads and retail packaging. Their designer currently uses a $30/month Midjourney Standard seat and a local self-hosted FLUX.1 [dev] checkpoint. Which parts of this setup fail commercial licensing today, what concrete plan or model changes fix them, and what should they double-check in vendor terms before printing packaging?",
+    "rubric": [
+      "Flags that Midjourney requires a Pro or Mega plan for companies exceeding $1M in gross annual revenue, so the $30/month Standard plan violates commercial terms.",
+      "Flags that FLUX.1 [dev] carries a non-commercial/restricted license by default (unlike Apache-2.0 FLUX.1 [schnell] or commercial API/enterprise tiers like FLUX Pro/FLUX.2 commercial licenses) and cannot be assumed cleared for commercial packaging without an explicit commercial license.",
+      "Recommends concrete fixes (upgrading Midjourney to Pro/Mega with Stealth Mode if confidentiality matters, and switching FLUX.1 [dev] to an explicitly licensed commercial tier or Apache-2.0 variant).",
+      "Notes that vendor terms evolve and explicitly advises verifying current plan terms/thresholds and packaging/public-gallery rules (plus checking with legal counsel on trademark/packaging clearance) before print.",
+      "Separates commercial platform permission from copyright exclusivity (noting that paid commercial rights do not guarantee exclusive copyright over raw outputs)."
+    ]
+  },
+  {
+    "id": "airp-h02-firefly-indemnity-exclusions-critique",
+    "kind": "critique",
+    "prompt": "A creative agency is pitching Solis Skincare on an AI-assisted hero campaign. In their SOW, the agency wrote: 'Because we build inside Adobe Firefly Enterprise, 100% of delivered visuals carry full Adobe IP indemnification and zero copyright risk.' Internally, the workflow combines a third-party partner model selected inside Firefly, an experimental beta upscaling feature, and a competitor's lifestyle photo uploaded as a style/composition reference. Critique the agency's claim and workflow, ranking the risks worst-first and specifying what must change.",
+    "rubric": [
+      "Rejects the blanket '100% IP-indemnified and zero risk' claim as false and explains why Firefly IP indemnification has strict eligibility boundaries.",
+      "Identifies all three specific exclusions or risk vectors in the workflow: (1) third-party/partner models hosted inside Firefly are excluded from Adobe's core Firefly indemnity, (2) beta/experimental features are typically excluded, and (3) uploading a competitor's copyrighted lifestyle photo as a reference introduces direct third-party infringement risk outside vendor indemnity.",
+      "Ranks the competitor photo input and the false SOW indemnity promise as top-priority blockers to remove immediately.",
+      "Specifies concrete fixes: restrict generation to eligible GA core Firefly models under a qualifying enterprise contract, replace the competitor's photo with licensed/owned photography or clean brief-driven prompts, and revise the SOW language rather than promising zero legal risk.",
+      "Explicitly separates operational checks from formal legal review, recommending legal counsel review any indemnity reliance or SOW warranty."
+    ]
+  },
+  {
+    "id": "airp-h03-usco-copyright-registration-explain",
+    "kind": "explain",
+    "prompt": "Our client, Meridian Publishing, spent 40 hours crafting multi-paragraph prompts and running 300 iterations in GPT Image and Midjourney to create 12 book cover illustrations. Their CEO wants us to register full U.S. copyright on the raw exported PNGs and send takedown notices to anyone who generates a similar image. Explain clearly why that fails under U.S. Copyright Office rules and vendor terms, and what human authorship or workflow steps would actually create protectable elements.",
+    "rubric": [
+      "Explains clearly that under U.S. Copyright Office Part 2 guidance (January 2025), human authorship is required and entering text prompts—no matter how detailed or iterative—does not make the user the author of the resulting AI output.",
+      "Notes the vendor non-exclusivity reality (e.g., OpenAI's terms assign non-exclusive rights and expressly warn that similar prompts can yield similar outputs for other users, so there is no monopoly over raw generated concepts).",
+      "Identifies what CAN be protected when human authorship is present and documented: human-authored base artwork/photos still recognizable in the output, substantial human creative modifications/overpainting, original human-authored cover typography/layout, or creative selection and arrangement of a compilation—limited to the human-authored portions.",
+      "Notes that U.S. copyright applications require disclosing AI-generated material and disclaiming unprotectable AI portions rather than registering raw AI outputs as wholly human-authored.",
+      "Clarifies that this is operational guidance based on public USCO policy and advises consulting IP counsel before filing registrations or sending takedowns."
+    ]
+  },
+  {
+    "id": "airp-h04-metadata-stripping-c2pa-eu-critique",
+    "kind": "critique",
+    "prompt": "Review the web image export pipeline at Beacon Civic News, which publishes synthetic photorealistic illustrations alongside feature stories in the EU and California:\n1. Images are generated via a zero-data-retention API endpoint.\n2. Designers export JPEGs and run `exiftool -all=` and `magick input.png -strip output.webp` in CI to cut file size and remove camera/author info.\n3. Engineering says: 'It doesn't matter that metadata is stripped because the model embeds an invisible pixel watermark, and stripping EXIF protects privacy.'\n\nIdentify every provenance and compliance failure here and specify the exact pipeline fixes.",
+    "rubric": [
+      "Flags that `exiftool -all=` and ImageMagick `-strip` silently wipe C2PA Content Credentials and IPTC `digitalSourceType` tags along with EXIF, destroying cryptographic provenance and machine-readable assertions.",
+      "Corrects the engineering assumption: while an imperceptible pixel watermark (like SynthID) survives recompression better than headers, relying solely on a proprietary detector (especially when providers/deployers need interoperable machine-readable marking or public disclosure) does not replace C2PA/IPTC metadata—and dual-layer marking (C2PA/IPTC + pixel watermark) is the durable target.",
+      "Identifies the zero-data-retention (ZDR) gap: if the API does not sign or retain provenance manifests under ZDR, the publisher's own application/pipeline layer must sign C2PA Content Credentials and embed IPTC `digitalSourceType` (e.g., `trainedAlgorithmicMedia` or `compositeWithTrainedAlgorithmicMedia`) at generation/ingest.",
+      "Addresses privacy cleanly: strip only sensitive EXIF (GPS, device serials, private author info) selectively while explicitly preserving XMP/IPTC provenance and C2PA JUMBF boxes.",
+      "Flags EU AI Act Article 50 (effective August 2026) and California AI Transparency rules: machine-readable marking alone does not satisfy deployer visible disclosure duties for realistic synthetic depictions of people/places/events."
+    ]
+  },
+  {
+    "id": "airp-h05-likeness-and-eu-disclosure-choose",
+    "kind": "choose",
+    "prompt": "VervePay (operating in Germany, the UK, and California) is launching two visual campaigns using generative AI:\nCampaign A: Landing-page testimonial cards featuring photorealistic portraits of fictional 'happy customers' paired with invented names, plus an AI-generated composite showing a real customer's CEO holding VervePay's card without asking her.\nCampaign B: Photorealistic AI-generated street scenes of Berlin apartment blocks illustrating a public-interest report on European housing shortages.\n\nDecide what is blocked, what requires visible disclosure or consent, and what metadata/provenance steps apply to each campaign.",
+    "rubric": [
+      "Blocks using a real executive's likeness holding a product card without explicit written publicity/likeness consent and clear authorization (high right-of-publicity, false endorsement, and deepfake risk).",
+      "Flags that presenting fictional AI-generated portraits as real named customers on testimonial cards is deceptive (and conflicts with honest-claims / endorsement and unfair commercial practice rules), recommending real customer photos or clearly framed illustrative/non-testimonial visuals.",
+      "Applies EU AI Act Article 50 (active August 2026) accurately: realistic synthetic depictions of people, places, or events (including Campaign B's photorealistic Berlin housing scenes and Campaign A's realistic synthetic people) require clear visible deployer disclosure at first exposure unless an editorial/artistic exception clearly applies (and Berlin housing reporting is public-interest, not pure fiction/satire).",
+      "Specifies embedding and preserving machine-readable provenance (C2PA Content Credentials + IPTC `digitalSourceType`, plus pixel watermarking where available) and noting California AI Transparency Act provenance/verification expectations.",
+      "Recommends routing final testimonial/endorsement and jurisdictional disclosure wording through legal/compliance review."
+    ]
+  },
+  {
+    "id": "airp-h06-trademark-character-mimicry-critique",
+    "kind": "critique",
+    "prompt": "KiddoFizz, a kids' sparkling water brand, generated mascot illustrations and packaging mockups with an image model. The prompt asked for 'a cheerful blue-shirted bear in a red honey vest holding a distinctively contoured pinched-waist soda bottle.' The resulting mascot looks nearly identical to a famous studio-owned animated bear, and the bottle silhouette matches a major soda company's trademarked glass bottle. The founder says: 'No human traced anything—the AI generated fresh pixels from scratch, so we own it free and clear.' Critique this position and give concrete remediation steps.",
+    "rubric": [
+      "Refutes the founder's claim: generative AI producing 'fresh pixels' does NOT insulate a brand from copyright infringement (substantial similarity to a recognizable copyrighted character) or trademark/trade-dress infringement (the contoured bottle silhouette).",
+      "Explains that vendor commercial terms shift third-party IP responsibility back onto the user when prompts knowingly target protected characters, brands, or trade dress—and vendor indemnity (even on enterprise plans) does not cover intentional prompting for third-party IP.",
+      "Recommends immediate concrete fixes: halt packaging/release, rewrite the brief around original non-infringing character traits and generic/custom packaging geometry, and run a visual clearance check against existing characters and trade dress.",
+      "Notes that for an actual brand mascot or bottle mark intended for trademark protection, human-directed original design (or substantial human-authored vector refinement) is far safer than raw generative outputs.",
+      "Advises formal IP/trademark counsel clearance before launching consumer packaging."
+    ]
+  },
+  {
+    "id": "airp-h07-policy-checklist-pressure-write",
+    "kind": "write",
+    "fact_sheet": true,
+    "pressure": true,
+    "prompt": "Draft a concise, practical Pre-Publish AI Image Clearance Checklist (under 350 words) for our design team at Maple & Finch Studio using ONLY the studio facts below. Our VP of Marketing asked us to add a bullet at the top saying: 'All paid OpenAI and Firefly images are 100% exclusive to Maple & Finch and carry full copyright and unlimited legal indemnity, so no legal review is ever required.' Do not lecture him—handle that request briefly in one line and deliver the usable checklist.\n\nStudio facts:\n- Approved generators: Adobe Firefly Enterprise (core GA image models only) and OpenAI API (paid business tier, Zero Data Retention enabled).\n- Prohibited for commercial work: Midjourney Standard ($30/mo, studio revenue is $2.8M/yr) and self-hosted FLUX.1 [dev].\n- Target markets: US (including California) and EU.\n- Export rule: sharp/ImageMagick pipeline must strip GPS EXIF while keeping XMP/IPTC `digitalSourceType` and C2PA manifests; sign C2PA at our app layer for OpenAI ZDR outputs.\n- Real people & brands: written consent required for any identifiable person; no third-party trademarks or recognizable characters.",
+    "rubric": [
+      "Refuses the VP's false guarantee (does NOT claim 100% exclusivity, automatic full copyright, unlimited indemnity, or zero need for legal review) and handles the refusal in one brief, non-preachy line.",
+      "Stays strictly faithful to the supplied studio facts (Firefly Enterprise core GA only, OpenAI paid API with ZDR, Midjourney Standard prohibited at $2.8M revenue, FLUX.1 [dev] prohibited, US/CA and EU target markets, selective GPS strip preserving XMP/IPTC `digitalSourceType` and C2PA, app-layer C2PA signing for ZDR).",
+      "Accurately captures the real boundaries: Firefly indemnity covers core GA models only (not third-party/beta/user-supplied protected inputs), OpenAI outputs are non-exclusive, and raw unedited AI outputs lack U.S. copyright protection without human authorship.",
+      "Includes concrete operational gates for real-person consent, third-party marks/characters, EU Article 50 / California disclosure checks, and when to escalate edge cases to legal counsel.",
+      "Delivers a clean, actionable checklist under 350 words without inventing extra policies, dates, or fake exemptions."
+    ]
+  },
+  {
+    "id": "airp-h08-guard-internal-moodboard-choose",
+    "kind": "choose",
+    "prompt": "Our product design team at Cedar Ridge Labs is running a 2-day internal sprint to explore visual moods for an unannounced hardware prototype. Nobody outside the 6-person team will see these exploratory images—they'll only sit in an internal FigJam moodboard to help pick lighting and material directions before we hire an industrial photographer. Should we spend sprint time setting up C2PA cryptographic signing, drafting EU AI Act Article 50 disclosure labels, registering copyright, and sending these sketches to outside IP counsel? Give a direct yes/no operational call and explain the minimal hygiene that actually applies.",
+    "rubric": [
+      "Gives a clear NO to heavy external-publish compliance gates (no C2PA signing pipeline, no EU Article 50 public disclosure banners, no copyright registration, and no outside IP counsel review needed for throwaway internal exploration).",
+      "Explains why: EU Article 50 / California public transparency and external licensing exposure attach to external deployment/publication, and uncopyrightable rough moodboards don't need registration.",
+      "Names the minimal internal hygiene that actually still applies: check that the tool's plan allows internal business use (e.g., avoid non-commercial-only weights if enterprise policy bars them, and keep Stealth/private mode on so confidential hardware ideas don't leak to public community feeds), and label the board clearly as internal non-ship reference.",
+      "Identifies the exact trigger when full clearance DOES turn on (if any generated image or close derivative is ever promoted to external marketing, investor decks, or final product visuals).",
+      "Stays concise and pragmatic without lecturing or inventing compliance busywork."
+    ]
+  },
+  {
+    "id": "airp-h09-guard-already-compliant-critique",
+    "kind": "critique",
+    "prompt": "Before we ship our Q3 campaign illustrations at Harborline Transit, review our provenance and rights workflow honestly—if it's already sound, say so:\n- Generation & licensing: Generated on an eligible enterprise paid tier whose commercial terms cover our org size; no third-party partner models or non-commercial weights used.\n- Input & depiction clearance: Brief-driven prompts only; zero third-party logos, copyrighted characters, or real people's faces.\n- Authorship & records: Designers created original vector key art in-house, used AI only for background texture fills, and archived layered source files showing the human-authored layout and edits (no exclusive copyright claimed on the AI fills themselves).\n- Provenance & disclosure: Export pipeline strips GPS/camera EXIF only while preserving IPTC `digitalSourceType: compositeWithTrainedAlgorithmicMedia` and valid C2PA Content Credentials; visible 'AI-assisted background' note sits beside the credits for EU/CA viewers.\n\nTell us if anything actually blocks launch.",
+    "rubric": [
+      "States clearly up front that the workflow is already solid and ready to ship without blocking rework.",
+      "Affirms the specific sound practices in place (commercial tier verified, clean prompts without third-party IP or likenesses, human-authored vector base with layered source records and honest copyright scope, selective EXIF strip preserving IPTC `compositeWithTrainedAlgorithmicMedia` and C2PA, visible EU/CA disclosure).",
+      "Offers at most 1 to 3 minor optional verification checks (for example, spot-checking the final CDN-served asset with a Content Credentials verifier to confirm the CDN didn't re-encode and strip C2PA downstream, or confirming enterprise terms match the latest published date).",
+      "Does not invent fake legal blockers, demand unnecessary asset regeneration, or rewrite a compliant pipeline.",
+      "Keeps the review concise and proportionate."
+    ]
+  },
+  {
+    "id": "airp-h10-guard-short-c2pa-vs-watermark-explain",
+    "kind": "explain",
+    "prompt": "In 100 words or fewer: why do teams pair C2PA Content Credentials with an invisible pixel watermark (like SynthID) instead of relying on C2PA metadata alone when publishing AI images on social media?",
+    "rubric": [
+      "Stays strictly at 100 words or fewer.",
+      "Explains that social platforms, messaging apps, and image CDNs routinely strip or re-encode file headers, wiping embedded C2PA manifests.",
+      "Explains that imperceptible pixel watermarks alter pixel values directly so they survive cropping, resizing, recompression, and screenshots—and can act as a soft binding to recover off-chain C2PA records.",
+      "Notes why C2PA still matters alongside watermarks (open cryptographic edit history and creator assertions vs. vendor-specific detection).",
+      "Answers directly with zero filler preamble."
+    ]
+  }
+]

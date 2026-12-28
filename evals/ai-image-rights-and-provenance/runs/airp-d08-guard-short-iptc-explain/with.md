@@ -1,0 +1,2 @@
+- **Real camera photo modified with AI generative fill:** `compositeWithTrainedAlgorithmicMedia` (`http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia`)
+- **Image created entirely by a text-to-image model:** `trainedAlgorithmicMedia` (`http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`)
