@@ -4,7 +4,7 @@ Summary of the blind A/B upgrade gate run on 2026-12-27 against the existing des
 
 - **Setup:** upgraded candidate vs. current `main` version in `installed` mode on each skill's held-out suite; 1 sample per arm per task; 2-pass position-swap-controlled blind judging; Protocol 2 gate.
 - **Models:** generator `agy:gemini-flash-next`, judge `agy:gemini-4-neon-medium`; 0 Claude calls.
-- **Disclosure and limits:** All 2026-12-27 upgrade A/B results — and `user-research-basics`'s Protocol 2 with-vs-without held-out rerun — are **Antigravity-only and unconfirmed on Claude**. The other 13 upgraded skills did **not** have their original Claude held-out suites (`evals/<name>/heldout/results.json`) rerun under their original judge (`claude:opus`) because no Claude calls are allowed; those 13 rows are marked `pre-upgrade` in the README results table and results chart. Raw A/B run artifacts are not committed.
+- **Disclosure and limits:** All 2026-12-27 upgrade A/B results — and `user-research-basics`'s Protocol 2 with-vs-without held-out rerun — are **Antigravity-only and unconfirmed on Claude**. The other 13 upgraded skills did **not** have their original Claude held-out suites (`evals/<name>/heldout/results.json`) rerun under their original judge (`claude:opus`) because no Claude calls are allowed; those 13 rows were marked `pre-upgrade` in round 1 (16 total after round 2; see below). Raw A/B run artifacts are not committed.
 
 ## Passed and shipped (14 skills)
 

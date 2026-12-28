@@ -270,8 +270,9 @@ def test_gate(f):
     unverified = t.get("unverified_judges") or []
     if unverified:
         specs = ", ".join(sorted(set(unverified)))
-        judge_line = f"Judged blind in both orders; {len(unverified)} used {specs} (model not recorded)."
-        judge_desc = f"Below: judged blind in both orders; {len(unverified)} used {specs} (model not recorded)."
+        count_label = plural(len(unverified), "skill", "skills")
+        judge_line = f"Judged blind in both orders; {count_label} used {specs} (model not recorded)."
+        judge_desc = f"Below: judged blind in both orders; {count_label} used {specs} (model not recorded)."
     else:
         judge_line = "A different model judged each pair blind, in both orders."
         judge_desc = "Below: a different model judged each pair blind, in both orders."
