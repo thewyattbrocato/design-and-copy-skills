@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saltline Ferry — Visual Structure &amp; Color-Script Board</title>
+<style>
+  :root {
+    --canvas: #0D1014;
+    --board: #14181D;
+    --surface: #1A1F26;
+    --surface-soft: #171C23;
+    --line: #28313B;
+    --line-strong: #374351;
+    --ink: #EDF2F6;
+    --ink-2: #BAC4CE;
+    --ink-muted: #8C98A5;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --signal-1: #E84E24;
+    --signal-2: #F06423;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: auto;
+  }
+
+  .board {
+    width: 1280px;
+    height: 800px;
+    flex: 0 0 1280px;
+    background: var(--board);
+    padding: 20px 30px 18px 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    border: 1px solid #1E242C;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+    height: 54px;
+  }
+
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .eyebrow {
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1;
+  }
+
+  .title-line {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    line-height: 1.1;
+  }
+
+  .title-line h1 {
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    color: var(--ink);
+  }
+
+  .logline {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    letter-spacing: 0.005em;
+  }
+
+  .meta-strip {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 2px;
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .meta-item .k {
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1;
+  }
+
+  .meta-item .v {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .meta-div {
+    width: 1px;
+    height: 24px;
+    background: var(--line);
+  }
+
+  .signal-key {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    padding: 5px 9px;
+  }
+
+  .signal-key-swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 2px;
+    background: linear-gradient(135deg, var(--signal-1), var(--signal-2));
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14) inset;
+    flex-shrink: 0;
+  }
+
+  .signal-key-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .signal-key-text .k {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    line-height: 1.1;
+  }
+
+  .signal-key-text .v {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    line-height: 1.1;
+  }
+
+  /* Shared 1220px Grid: 50px rail + 5 × 234px beats */
+  .grid-row {
+    display: grid;
+    grid-template-columns: 50px repeat(5, 234px);
+    width: 1220px;
+    align-items: stretch;
+  }
+
+  /* Act Brackets */
+  .act-row {
+    height: 22px;
+    align-items: end;
+  }
+
+  .act-bracket {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    margin: 0 5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--line-strong);
+    border-left: 1px solid var(--line-strong);
+    border-right: 1px solid var(--line-strong);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .act-bracket span {
+    background: var(--board);
+    padding: 0 8px;
+    transform: translateY(-9px);
+    white-space: nowrap;
+  }
+
+  .act-bracket .dur {
+    font-family: var(--mono);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: #9AA6B3;
+    margin-left: 4px;
+  }
+
+  .act-bracket.act-ii {
+    grid-column: 3 / 6;
+    border-color: #46515E;
+    color: var(--ink-2);
+  }
+
+  /* Intensity Curve Row */
+  .curve-wrap {
+    width: 1220px;
+    height: 176px;
+    position: relative;
+  }
+
+  .curve-wrap svg {
+    display: block;
+    width: 1220px;
+    height: 176px;
+  }
+
+  /* Signal Gate Strip */
+  .rail-label {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 9px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-align: right;
+    line-height: 1.1;
+  }
+
+  .gate-cell {
+    padding: 0 5px;
+    display: flex;
+    align-items: center;
+  }
+
+  .gate-bar {
+    width: 100%;
+    height: 18px;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gate-bar.withheld {
+    background: #1A2027;
+    border: 1px dashed #323D49;
+    color: #8C98A5;
+  }
+
+  .gate-bar.live-1 {
+    background: var(--signal-1);
+    border: 1px solid #FF865F;
+    color: #12100E;
+  }
+
+  .gate-bar.live-2 {
+    background: var(--signal-2);
+    border: 1px solid #FFA166;
+    color: #12100E;
+  }
+
+  /* Lower Unified 5-Beat Strip */
+  .beats-grid {
+    align-items: start;
+  }
+
+  .beat-rail-stack {
+    display: flex;
+    flex-direction: column;
+    padding-right: 9px;
+    text-align: right;
+  }
+
+  .rail-mark {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1.25;
+  }
+
+  .rail-mark.r-frame { margin-top: 76px; }
+  .rail-mark.r-ratio { margin-top: 56px; }
+  .rail-mark.r-swatch { margin-top: 40px; }
+  .rail-mark.r-depth { margin-top: 66px; }
+  .rail-mark.r-tone { margin-top: 32px; }
+
+  .beat-col {
+    padding: 0 5px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 5px;
+    transition: background-color 140ms ease;
+  }
+
+  .beat-col:hover {
+    background: rgba(255, 255, 255, 0.022);
+  }
+
+  /* Beat Title Row */
+  .beat-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    height: 28px;
+    padding: 4px 1px 0 1px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 7px;
+  }
+
+  .beat-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .beat-num {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .beat-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .beat-time {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: #9AA6B3;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .beat-time .sec {
+    color: #7D8996;
+    margin-left: 3px;
+  }
+
+  /* Frame Container (224 × 112 = 2.00:1) */
+  .frame-box {
+    width: 224px;
+    height: 112px;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid #303A46;
+    margin-bottom: 8px;
+    background: #101418;
+    position: relative;
+  }
+
+  .beat-col.climax .frame-box {
+    border-color: #6B3C2D;
+    box-shadow: 0 0 0 1px rgba(232, 78, 36, 0.14);
+  }
+
+  .frame-box svg {
+    display: block;
+    width: 224px;
+    height: 112px;
+  }
+
+  /* Proportion Bar */
+  .ratio-bar {
+    width: 224px;
+    height: 20px;
+    display: flex;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 8px;
+  }
+
+  .ratio-seg {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    border-right: 1px solid rgba(13, 16, 20, 0.5);
+  }
+
+  .ratio-seg:last-child {
+    border-right: none;
+  }
+
+  /* Swatch Spec Stack */
+  .swatches {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+
+  .swatch-row {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    height: 31px;
+    padding: 0 6px 0 4px;
+    background: var(--surface-soft);
+    border: 1px solid #222933;
+    border-radius: 3px;
+  }
+
+  .swatch-row.is-signal {
+    border-color: rgba(232, 78, 36, 0.45);
+    background: rgba(232, 78, 36, 0.08);
+  }
+
+  .swatch-chip {
+    width: 24px;
+    height: 21px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .swatch-row.is-signal .swatch-chip {
+    border-color: rgba(255, 200, 170, 0.42);
+  }
+
+  .swatch-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .swatch-role {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .swatch-row.is-signal .swatch-role {
+    color: #FFA080;
+  }
+
+  .swatch-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .swatch-hex {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
+  /* Concise Depth & Tonal Tags */
+  .tags-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tag-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .tag-kicker {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    line-height: 1;
+  }
+
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 3.5px 8px;
+    border-radius: 3px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .tag-pill.contrast-hi {
+    background: rgba(232, 78, 36, 0.14);
+    border-color: rgba(232, 78, 36, 0.52);
+    color: #FFB093;
+  }
+
+  .tag-pill.contrast-core {
+    background: rgba(240, 100, 35, 0.14);
+    border-color: rgba(240, 100, 35, 0.52);
+    color: #FFBC8B;
+  }
+
+  .tag-note {
+    font-size: 10px;
+    color: #9AA6B3;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+    height: 30px;
+  }
+
+  .crew-strip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .crew-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .crew-badge {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    border-radius: 2px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-2);
+  }
+
+  .footer-rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .footer-rule .rule-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 9px;
+  }
+
+  .footer-rule .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--signal-1), var(--signal-2));
+    display: inline-block;
+  }
+
+  .board-ver {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: #7D8996;
+    letter-spacing: 0.05em;
+  }
+
+  @media print {
+    html, body {
+      background: #14181D;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .board {
+      box-shadow: none;
+      border: none;
+    }
+  }
+</style>
+</head>
+<body>
+<main class="board" role="region" aria-label="Saltline Ferry Visual Structure and Color-Script Overview Board">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="title-block">
+      <div class="eyebrow">Visual Structure &amp; Color Script &middot; 90s Animated Short &middot; Crew Overview</div>
+      <div class="title-line">
+        <h1>Saltline Ferry</h1>
+        <span class="logline">An old harbor tug crosses thick fog into a sudden squall and docks at dawn.</span>
+      </div>
+    </div>
+
+    <div class="meta-strip">
+      <div class="meta-item">
+        <span class="k">Runtime</span>
+        <span class="v">01:30</span>
+      </div>
+      <div class="meta-div"></div>
+      <div class="meta-item">
+        <span class="k">Aspect</span>
+        <span class="v">2.00:1</span>
+      </div>
+      <div class="meta-div"></div>
+      <div class="meta-item">
+        <span class="k">Beats</span>
+        <span class="v">5</span>
+      </div>
+      <div class="meta-div"></div>
+      <div class="meta-item">
+        <span class="k">Crew</span>
+        <span class="v">3</span>
+      </div>
+      <div class="meta-div"></div>
+      <div class="signal-key">
+        <span class="signal-key-swatch" aria-hidden="true"></span>
+        <div class="signal-key-text">
+          <span class="k">Signal Amber-Vermilion</span>
+          <span class="v">Gated to 0:38&ndash;1:14</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACT STRUCTURE BRACKETS (Syd Field 22% / 60% / 18%) -->
+  <div class="grid-row act-row" aria-label="Three-act structure">
+    <div></div>
+    <div class="act-bracket"><span>Act I &middot; Setup <em class="dur">20s</em></span></div>
+    <div class="act-bracket act-ii"><span>Act II &middot; Confrontation &mdash; Rising &rarr; Climax &rarr; Turn <em class="dur">54s</em></span></div>
+    <div class="act-bracket"><span>Act III &middot; Resolution <em class="dur">16s</em></span></div>
+  </div>
+
+  <!-- ALIGNED VISUAL INTENSITY CURVE (viewBox="-50 0 1220 176" locks exact 50px rail + 5×234px beats) -->
+  <section class="curve-wrap" aria-label="Act-by-act visual intensity curve across five beats">
+    <svg viewBox="-50 0 1220 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="curve-title">
+      <title id="curve-title">Visual intensity curve across Harbor Fog (22), Open Channel (44), Squall Strike (96 peak), Engine Restart (78 after 48 stall dip), and Dawn Slip (18).</title>
+      <defs>
+        <linearGradient id="curve-stroke" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1170" y2="0">
+          <stop offset="0%" stop-color="#9CA9B2"/>
+          <stop offset="20%" stop-color="#8A9EA8"/>
+          <stop offset="39.7%" stop-color="#769BA5"/>
+          <stop offset="40.3%" stop-color="#E84E24"/>
+          <stop offset="60%" stop-color="#EC5824"/>
+          <stop offset="79.5%" stop-color="#F06423"/>
+          <stop offset="80.5%" stop-color="#C9AE8C"/>
+          <stop offset="100%" stop-color="#D7C0A2"/>
+        </linearGradient>
+
+        <linearGradient id="curve-fill-x" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1170" y2="0">
+          <stop offset="0%" stop-color="#8E9CA3" stop-opacity="0.22"/>
+          <stop offset="39.7%" stop-color="#5E8390" stop-opacity="0.24"/>
+          <stop offset="40.3%" stop-color="#E84E24" stop-opacity="0.30"/>
+          <stop offset="60%" stop-color="#E84E24" stop-opacity="0.34"/>
+          <stop offset="79.5%" stop-color="#F06423" stop-opacity="0.28"/>
+          <stop offset="80.5%" stop-color="#CFAF8C" stop-opacity="0.20"/>
+          <stop offset="100%" stop-color="#D6C8B8" stop-opacity="0.16"/>
+        </linearGradient>
+
+        <linearGradient id="curve-fade-y" gradientUnits="userSpaceOnUse" x1="0" y1="22" x2="0" y2="152">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+          <stop offset="85%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+        </linearGradient>
+
+        <mask id="curve-area-mask">
+          <rect x="0" y="0" width="1170" height="154" fill="url(#curve-fade-y)"/>
+        </mask>
+      </defs>
+
+      <!-- Subtle Climax Window Shading (Beats 3 & 4: x=468..936) -->
+      <rect x="468" y="22" width="468" height="130" fill="#E84E24" fill-opacity="0.055"/>
+      <line x1="468" y1="22" x2="936" y2="22" stroke="#E84E24" stroke-opacity="0.35" stroke-width="1"/>
+
+      <!-- Horizontal Gridlines (y = 152 - 1.3 * v) -->
+      <line x1="0" y1="22" x2="1170" y2="22" stroke="#252E38" stroke-width="1"/>
+      <line x1="0" y1="54.5" x2="1170" y2="54.5" stroke="#212933" stroke-width="1"/>
+      <line x1="0" y1="87" x2="1170" y2="87" stroke="#28323E" stroke-width="1" stroke-dasharray="3 4"/>
+      <line x1="0" y1="119.5" x2="1170" y2="119.5" stroke="#212933" stroke-width="1"/>
+      <line x1="0" y1="152" x2="1170" y2="152" stroke="#364250" stroke-width="1"/>
+
+      <!-- Beat Column Boundaries -->
+      <line x1="234" y1="22" x2="234" y2="156" stroke="#2B3440" stroke-width="1" stroke-dasharray="2 3"/>
+      <line x1="468" y1="22" x2="468" y2="156" stroke="#4D352E" stroke-width="1"/>
+      <line x1="702" y1="22" x2="702" y2="156" stroke="#3D312E" stroke-width="1" stroke-dasharray="2 3"/>
+      <line x1="936" y1="22" x2="936" y2="156" stroke="#4D352E" stroke-width="1"/>
+
+      <!-- Faint Vertical Drop-Lines Aligning Anchor Nodes to Color-Script Frames -->
+      <line x1="117" y1="123.4" x2="117" y2="152" stroke="#8E9CA3" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="351" y1="94.8" x2="351" y2="152" stroke="#7AA8AE" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="585" y1="27.2" x2="585" y2="152" stroke="#E84E24" stroke-opacity="0.38" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="819" y1="50.6" x2="819" y2="152" stroke="#F06423" stroke-opacity="0.36" stroke-width="1" stroke-dasharray="2 2"/>
+      <line x1="1053" y1="128.6" x2="1053" y2="152" stroke="#CFAF8C" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="2 2"/>
+
+      <!-- Y-Axis Rail Labels -->
+      <text x="-38" y="87" fill="#7D8996" font-size="8" font-weight="700" letter-spacing="1.4" text-anchor="middle" transform="rotate(-90 -38 87)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">INTENSITY</text>
+      <text x="-9" y="22" fill="#8C98A5" font-size="9.5" text-anchor="end" dominant-baseline="central" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">100</text>
+      <text x="-9" y="54.5" fill="#7D8996" font-size="9.5" text-anchor="end" dominant-baseline="central" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">75</text>
+      <text x="-9" y="87" fill="#8C98A5" font-size="9.5" text-anchor="end" dominant-baseline="central" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">50</text>
+      <text x="-9" y="119.5" fill="#7D8996" font-size="9.5" text-anchor="end" dominant-baseline="central" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">25</text>
+      <text x="-9" y="152" fill="#7D8996" font-size="9.5" text-anchor="end" dominant-baseline="central" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">0</text>
+
+      <!-- Area Fill Under Visual Intensity Curve -->
+      <path d="M 0 132.5 C 42 130.0, 78 126.5, 117 123.4 C 162 119.8, 196 116.5, 234 113.0 C 276 108.5, 314 101.2, 351 94.8 C 394 87.3, 412 83.0, 434 78.2 C 452 74.2, 459 71.6, 468 68.8 C 492 60.0, 504 49.0, 524 40.2 C 542 32.0, 560 27.2, 585 27.2 C 612 27.2, 632 30.8, 648 37.6 C 672 47.8, 686 67.5, 702 79.2 C 712 86.5, 720 89.6, 730 89.6 C 748 89.6, 760 76.0, 778 63.6 C 794 52.8, 804 50.6, 819 50.6 C 840 50.6, 862 60.0, 885 71.4 C 906 81.8, 920 89.0, 936 94.8 C 958 103.0, 974 111.0, 992 116.9 C 1014 124.0, 1032 128.6, 1053 128.6 C 1094 128.6, 1130 134.8, 1170 136.4 L 1170 152 L 0 152 Z"
+            fill="url(#curve-fill-x)" mask="url(#curve-area-mask)"/>
+
+      <!-- Primary Visual Intensity Curve -->
+      <path d="M 0 132.5 C 42 130.0, 78 126.5, 117 123.4 C 162 119.8, 196 116.5, 234 113.0 C 276 108.5, 314 101.2, 351 94.8 C 394 87.3, 412 83.0, 434 78.2 C 452 74.2, 459 71.6, 468 68.8 C 492 60.0, 504 49.0, 524 40.2 C 542 32.0, 560 27.2, 585 27.2 C 612 27.2, 632 30.8, 648 37.6 C 672 47.8, 686 67.5, 702 79.2 C 712 86.5, 720 89.6, 730 89.6 C 748 89.6, 760 76.0, 778 63.6 C 794 52.8, 804 50.6, 819 50.6 C 840 50.6, 862 60.0, 885 71.4 C 906 81.8, 920 89.0, 936 94.8 C 958 103.0, 974 111.0, 992 116.9 C 1014 124.0, 1032 128.6, 1053 128.6 C 1094 128.6, 1130 134.8, 1170 136.4"
+            fill="none" stroke="url(#curve-stroke)" stroke-width="2.75" stroke-linecap="round"/>
+
+      <!-- Stall Trough Secondary Marker (0:59 engine cough) -->
+      <circle cx="730" cy="89.6" r="3" fill="#14181D" stroke="#EB6438" stroke-width="1.6"/>
+      <text x="730" y="106" fill="#B6C0CA" font-size="9" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">48 &middot; stall dip</text>
+
+      <!-- Beat 1 Anchor -->
+      <circle cx="117" cy="123.4" r="5" fill="#14181D" stroke="#9EAAB3" stroke-width="2.4"/>
+      <text x="117" y="109" fill="#E3E9EE" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">22</text>
+      <text x="117" y="96" fill="#8C98A5" font-size="9.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">Horn &amp; slow drift</text>
+
+      <!-- Beat 2 Anchor -->
+      <circle cx="351" cy="94.8" r="5" fill="#14181D" stroke="#7AA8AE" stroke-width="2.4"/>
+      <text x="351" y="80" fill="#E3E9EE" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">44</text>
+      <text x="351" y="67" fill="#8C98A5" font-size="9.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">Swell &amp; squall wall</text>
+
+      <!-- Beat 3 Anchor (Peak Climax) -->
+      <circle cx="585" cy="27.2" r="10.5" fill="#E84E24" fill-opacity="0.22"/>
+      <circle cx="585" cy="27.2" r="5.5" fill="#E84E24" stroke="#14181D" stroke-width="1.8"/>
+      <text x="585" y="13" fill="#FFB093" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">96 &middot; PEAK</text>
+      <text x="585" y="45" fill="#C9D3DC" font-size="9.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">Wave &amp; flare strike</text>
+
+      <!-- Beat 4 Anchor (Pivot Turn) -->
+      <circle cx="819" cy="50.6" r="10" fill="#F06423" fill-opacity="0.20"/>
+      <circle cx="819" cy="50.6" r="5.5" fill="#F06423" stroke="#14181D" stroke-width="1.8"/>
+      <text x="819" y="36" fill="#FFBC8B" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">78 &middot; TURN</text>
+      <text x="819" y="68" fill="#C9D3DC" font-size="9.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">Boiler relight surge</text>
+
+      <!-- Beat 5 Anchor (Resolution) -->
+      <circle cx="1053" cy="128.6" r="5" fill="#14181D" stroke="#CFAF8C" stroke-width="2.4"/>
+      <text x="1053" y="114" fill="#E3E9EE" font-size="11.5" font-weight="700" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">18</text>
+      <text x="1053" y="101" fill="#8C98A5" font-size="9.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">Soft tie-off</text>
+
+      <!-- Squall Entry Cue -->
+      <text x="476" y="14" fill="#8C98A5" font-size="8" font-weight="700" letter-spacing="0.9" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">ACCENT WINDOW &rarr;</text>
+      <text x="928" y="14" fill="#8C98A5" font-size="8" font-weight="700" letter-spacing="0.9" text-anchor="end" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif">&larr; WITHDRAW</text>
+
+      <!-- Timecode Axis Ticks -->
+      <text x="2" y="167" fill="#8C98A5" font-size="9.5" text-anchor="start" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">0:00</text>
+      <text x="234" y="167" fill="#8C98A5" font-size="9.5" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">0:20</text>
+      <text x="468" y="167" fill="#D9A08E" font-size="9.5" font-weight="600" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">0:38</text>
+      <text x="702" y="167" fill="#9AA6B3" font-size="9.5" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">0:58</text>
+      <text x="936" y="167" fill="#D9A08E" font-size="9.5" font-weight="600" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">1:14</text>
+      <text x="1168" y="167" fill="#8C98A5" font-size="9.5" text-anchor="end" font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace">1:30</text>
+    </svg>
+  </section>
+
+  <!-- SIGNAL AMBER-VERMILION WITHHOLD GATE -->
+  <div class="grid-row" aria-label="Signal amber-vermilion accent gating">
+    <div class="rail-label">Accent<br>Gate</div>
+    <div class="gate-cell"><div class="gate-bar withheld">Withheld &middot; Desaturated</div></div>
+    <div class="gate-cell"><div class="gate-bar withheld">Withheld &middot; Cool Only</div></div>
+    <div class="gate-cell"><div class="gate-bar live-1">Live &middot; Signal Flare</div></div>
+    <div class="gate-cell"><div class="gate-bar live-2">Live &middot; Furnace Core</div></div>
+    <div class="gate-cell"><div class="gate-bar withheld">Released &middot; Muted Warm</div></div>
+  </div>
+
+  <!-- 5-BEAT COLOR-SCRIPT STRIP + SWATCHES + DEPTH & CONTRAST TAGS -->
+  <section class="grid-row beats-grid" aria-label="Five-beat color-script strip with swatch weights and visual structure tags">
+    <div class="beat-rail-stack" aria-hidden="true">
+      <div class="rail-mark r-frame">Color<br>Script</div>
+      <div class="rail-mark r-ratio">Share</div>
+      <div class="rail-mark r-swatch">Palette<br>Roles</div>
+      <div class="rail-mark r-depth">Depth<br>Mode</div>
+      <div class="rail-mark r-tone">Tonal<br>Reveal</div>
+    </div>
+
+    <!-- BEAT 01: HARBOR FOG -->
+    <article class="beat-col">
+      <div class="beat-head">
+        <div class="beat-title">
+          <span class="beat-num">01</span>
+          <span class="beat-name">Harbor Fog</span>
+        </div>
+        <div class="beat-time">0:00&ndash;0:20<span class="sec">20s</span></div>
+      </div>
+
+      <div class="frame-box">
+        <svg viewBox="0 0 224 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Harbor Fog keyframe: muted slate tug emerging slowly from layered chalk fog with pale brass lamp">
+          <defs>
+            <linearGradient id="b1-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#A4B0B6"/>
+              <stop offset="56%" stop-color="#8E9CA3"/>
+              <stop offset="100%" stop-color="#7B8B94"/>
+            </linearGradient>
+            <linearGradient id="b1-water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6F8089"/>
+              <stop offset="100%" stop-color="#586972"/>
+            </linearGradient>
+            <radialGradient id="b1-lamp" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#E0D5B2" stop-opacity="0.95"/>
+              <stop offset="32%" stop-color="#C5B998" stop-opacity="0.48"/>
+              <stop offset="100%" stop-color="#C5B998" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="b1-fog-band" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#94A2A9" stop-opacity="0.1"/>
+              <stop offset="45%" stop-color="#A1AEB4" stop-opacity="0.58"/>
+              <stop offset="100%" stop-color="#8E9CA3" stop-opacity="0.22"/>
+            </linearGradient>
+          </defs>
+          <!-- Thick flat fog ground -->
+          <rect width="224" height="112" fill="url(#b1-sky)"/>
+          <!-- Faint stacked harbor roofline -->
+          <path d="M0 74 L0 56 L28 56 L36 47 L66 47 L66 60 L108 60 L114 54 L144 54 L144 74 Z" fill="#7C8C95" opacity="0.52"/>
+          <!-- Distant mist curtain -->
+          <rect x="0" y="58" width="224" height="22" fill="#99A6AC" opacity="0.52"/>
+          <!-- Calm flat harbor water -->
+          <rect x="0" y="75" width="224" height="37" fill="url(#b1-water)"/>
+          <!-- Soft pale lamp reflection -->
+          <ellipse cx="96" cy="84" rx="14" ry="3.5" fill="#C5B998" opacity="0.22"/>
+          <ellipse cx="96" cy="91" rx="9" ry="2" fill="#C5B998" opacity="0.15"/>
+          <!-- Old Harbor Tug (centered-left, low contrast, facing right) -->
+          <g transform="translate(56, 36)">
+            <!-- Hull shadow reflection -->
+            <path d="M6 42 L68 42 L65 46 L9 46 Z" fill="#32414B" opacity="0.32"/>
+            <!-- Mast -->
+            <line x1="40" y1="10" x2="40" y2="23" stroke="#3B4C56" stroke-width="1.6"/>
+            <line x1="35" y1="14" x2="45" y2="14" stroke="#3B4C56" stroke-width="1.2"/>
+            <!-- Soft brass mist lamp -->
+            <circle cx="40" cy="10" r="14" fill="url(#b1-lamp)"/>
+            <circle cx="40" cy="10" r="2" fill="#EAE2C6"/>
+            <!-- Smokestack -->
+            <rect x="22" y="12" width="8.5" height="19" rx="1" fill="#394953"/>
+            <rect x="21.5" y="15" width="9.5" height="2.4" fill="#51626C"/>
+            <!-- Faint vertical puff -->
+            <ellipse cx="21" cy="8" rx="9" ry="4" fill="#9CA9B0" opacity="0.48"/>
+            <ellipse cx="14" cy="4" rx="11" ry="3.5" fill="#A6B3B9" opacity="0.36"/>
+            <!-- Wheelhouse -->
+            <path d="M32 31 L32 20 L48 20 L51 31 Z" fill="#465863"/>
+            <path d="M30 20 L50 20 L49 18.5 L31 18.5 Z" fill="#34444E"/>
+            <rect x="42" y="22.5" width="5" height="3.2" fill="#C5B998" opacity="0.62"/>
+            <rect x="35" y="22.5" width="4.5" height="3.2" fill="#7D8C94" opacity="0.45"/>
+            <!-- Hull & sheer -->
+            <path d="M2 31 L56 31 Q66 30.5 72 27.5 L70 39 L4 39 Z" fill="#3E4F59"/>
+            <path d="M2 31 L58 31 Q66 30.5 72 27.5" fill="none" stroke="#536570" stroke-width="1"/>
+            <!-- Tire fenders -->
+            <circle cx="17" cy="36.5" r="2.2" fill="#2A363E"/>
+            <circle cx="31" cy="36.5" r="2.2" fill="#2A363E"/>
+            <circle cx="47" cy="36.5" r="2.2" fill="#2A363E"/>
+          </g>
+          <!-- Sweeping flat foreground fog planes -->
+          <rect x="0" y="64" width="224" height="17" fill="url(#b1-fog-band)"/>
+          <path d="M72 80 Q138 71 224 78 L224 94 Q146 86 72 88 Z" fill="#95A3AA" opacity="0.36"/>
+          <path d="M0 90 Q66 84 148 92 L148 112 L0 112 Z" fill="#8A99A0" opacity="0.18"/>
+          <!-- Foreground piling silhouette (left edge framing flat stack) -->
+          <rect x="9" y="42" width="11" height="70" fill="#4B5B64" opacity="0.72"/>
+          <rect x="8" y="40" width="13" height="3.5" fill="#3E4D55" opacity="0.78"/>
+          <rect x="24" y="66" width="8" height="46" fill="#5A6A73" opacity="0.48"/>
+        </svg>
+      </div>
+
+      <div class="ratio-bar" aria-label="Color proportion: 65% ground, 30% mid-tone, 5% accent">
+        <div class="ratio-seg" style="width:65%;background:#8E9CA3;color:#1A2228;">65%</div>
+        <div class="ratio-seg" style="width:30%;background:#3E4F59;color:#E3EBF0;">30%</div>
+        <div class="ratio-seg" style="width:5%;background:#C5B998;" title="5% Accent"></div>
+      </div>
+
+      <div class="swatches">
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#8E9CA3;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Ground &middot; 65%</span>
+            <span class="swatch-name">Chalk Fog</span>
+          </div>
+          <span class="swatch-hex">#8E9CA3</span>
+        </div>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#3E4F59;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Mid-Tone &middot; 30%</span>
+            <span class="swatch-name">Tug Iron</span>
+          </div>
+          <span class="swatch-hex">#3E4F59</span>
+        </div>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#C5B998;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Accent &middot; 5%</span>
+            <span class="swatch-name">Pale Brass Mist</span>
+          </div>
+          <span class="swatch-hex">#C5B998</span>
+        </div>
+      </div>
+
+      <div class="tags-stack">
+        <div class="tag-group">
+          <span class="tag-kicker">Spatial Depth</span>
+          <span class="tag-pill">Flat &middot; Stacked Planes</span>
+          <span class="tag-note">Compressed Z &middot; no horizon</span>
+        </div>
+        <div class="tag-group">
+          <span class="tag-kicker">Tonal Contrast &amp; Reveal</span>
+          <span class="tag-pill">Low &middot; Concealed</span>
+          <span class="tag-note">~2.2:1 &middot; Hull lifts late from mist</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- BEAT 02: OPEN CHANNEL -->
+    <article class="beat-col">
+      <div class="beat-head">
+        <div class="beat-title">
+          <span class="beat-num">02</span>
+          <span class="beat-name">Open Channel</span>
+        </div>
+        <div class="beat-time">0:20&ndash;0:38<span class="sec">18s</span></div>
+      </div>
+
+      <div class="frame-box">
+        <svg viewBox="0 0 224 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Open Channel keyframe: cool slate horizon, receding swells, teal buoy glint, distant squall bank">
+          <defs>
+            <linearGradient id="b2-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#617A89"/>
+              <stop offset="68%" stop-color="#4B6270"/>
+              <stop offset="100%" stop-color="#394E5C"/>
+            </linearGradient>
+            <linearGradient id="b2-cloud" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3E5463" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#22323E" stop-opacity="0.92"/>
+            </linearGradient>
+            <linearGradient id="b2-sea" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#334857"/>
+              <stop offset="48%" stop-color="#223441"/>
+              <stop offset="100%" stop-color="#182732"/>
+            </linearGradient>
+            <radialGradient id="b2-buoy-glow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#BCE0E4" stop-opacity="1"/>
+              <stop offset="36%" stop-color="#7AA8AE" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#7AA8AE" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Channel slate sky -->
+          <rect width="224" height="54" fill="url(#b2-sky)"/>
+          <!-- Looming squall wall on right -->
+          <path d="M98 0 L224 0 L224 54 L118 54 Q124 38 140 28 Q128 14 98 0 Z" fill="url(#b2-cloud)"/>
+          <path d="M138 54 L224 54 L224 22 Q188 26 164 42 Z" fill="#1F2E39" opacity="0.72"/>
+          <!-- Deep receding ocean plane -->
+          <rect x="0" y="54" width="224" height="58" fill="url(#b2-sea)"/>
+          <!-- Horizon haze line -->
+          <line x1="0" y1="54" x2="224" y2="54" stroke="#6E8A98" stroke-width="0.9" opacity="0.6"/>
+          <!-- Converging atmospheric swell ridges -->
+          <path d="M0 61 Q52 57 104 61 Q158 64 224 59" fill="none" stroke="#4D6675" stroke-width="1" opacity="0.55"/>
+          <path d="M0 70 Q58 64 114 70 Q176 74 224 67" fill="none" stroke="#3E5766" stroke-width="1.3" opacity="0.7"/>
+          <path d="M0 84 Q68 74 134 83 Q186 88 224 80" fill="none" stroke="#324856" stroke-width="2" opacity="0.75"/>
+          <path d="M0 100 Q84 88 158 98 Q198 103 224 96" fill="none" stroke="#15232E" stroke-width="3" opacity="0.85"/>
+          <!-- Distant teal buoy marker (left) -->
+          <g transform="translate(26, 46)">
+            <path d="M3 16 L8 16 L6.8 6 L4.2 6 Z" fill="#21313C"/>
+            <line x1="5.5" y1="6" x2="5.5" y2="2" stroke="#2D414F" stroke-width="1"/>
+            <circle cx="5.5" cy="2" r="9.5" fill="url(#b2-buoy-glow)"/>
+            <circle cx="5.5" cy="2" r="1.5" fill="#D5EFF2"/>
+            <!-- Cool buoy water shimmer -->
+            <ellipse cx="5.5" cy="21" rx="7" ry="1.4" fill="#7AA8AE" opacity="0.38"/>
+            <ellipse cx="5.5" cy="27" rx="4.5" ry="1" fill="#7AA8AE" opacity="0.24"/>
+          </g>
+          <!-- Converging V-wake behind tug -->
+          <path d="M84 74 Q42 82 2 92 L2 84 Q44 77 82 72 Z" fill="#89A9B2" opacity="0.26"/>
+          <path d="M82 72 L16 78" stroke="#9FC1C7" stroke-width="1" opacity="0.35"/>
+          <path d="M88 76 L26 95" stroke="#7AA8AE" stroke-width="1" opacity="0.32"/>
+          <!-- Harbor tug sailing right into channel -->
+          <g transform="translate(76, 36) rotate(-2 40 24)">
+            <line x1="42" y1="9" x2="42" y2="21" stroke="#1C2C37" stroke-width="1.6"/>
+            <line x1="37" y1="13" x2="47" y2="13" stroke="#1C2C37" stroke-width="1.1"/>
+            <!-- Cool nav glint -->
+            <circle cx="42" cy="9" r="5" fill="#7AA8AE" opacity="0.38"/>
+            <circle cx="42" cy="9" r="1.4" fill="#C9E7EA"/>
+            <!-- Stack & wind-swept smoke -->
+            <rect x="23" y="11" width="8.5" height="19" rx="1" fill="#1E2F3B"/>
+            <rect x="22.5" y="14" width="9.5" height="2.4" fill="#46606E"/>
+            <path d="M23 11 Q8 8 -14 14 Q2 17 24 14 Z" fill="#4E6674" opacity="0.52"/>
+            <!-- Wheelhouse -->
+            <path d="M33 30 L33 19 L50 19 L53 30 Z" fill="#2A3E4C"/>
+            <path d="M31 19 L52 19 L51 17.4 L32 17.4 Z" fill="#1A2934"/>
+            <rect x="43" y="21.5" width="5.2" height="3" fill="#7AA8AE" opacity="0.68"/>
+            <!-- Hull -->
+            <path d="M2 30 L58 30 Q68 29.5 76 26.2 L73 38 L5 38 Z" fill="#1A2934"/>
+            <path d="M2 30 L59 30 Q68 29.5 76 26.2" fill="none" stroke="#536F7D" stroke-width="1"/>
+            <circle cx="17" cy="35.2" r="2.2" fill="#0F1920"/>
+            <circle cx="32" cy="35.2" r="2.2" fill="#0F1920"/>
+            <circle cx="48" cy="35.2" r="2.2" fill="#0F1920"/>
+            <!-- Bow spray -->
+            <path d="M71 36 Q78 33 82 37 Q77 39 70 39 Z" fill="#90B4BC" opacity="0.55"/>
+          </g>
+          <!-- Fine incoming wind streaks -->
+          <g stroke="#7B97A5" stroke-width="0.7" opacity="0.28">
+            <line x1="168" y1="8" x2="152" y2="19"/>
+            <line x1="194" y1="14" x2="176" y2="27"/>
+            <line x1="216" y1="22" x2="198" y2="35"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="ratio-bar" aria-label="Color proportion: 58% ground, 34% mid-tone, 8% accent">
+        <div class="ratio-seg" style="width:58%;background:#506775;color:#EDF2F6;">58%</div>
+        <div class="ratio-seg" style="width:34%;background:#223441;color:#DCE4EA;">34%</div>
+        <div class="ratio-seg" style="width:8%;background:#7AA8AE;" title="8% Accent"></div>
+      </div>
+
+      <div class="swatches">
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#506775;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Ground &middot; 58%</span>
+            <span class="swatch-name">Channel Slate</span>
+          </div>
+          <span class="swatch-hex">#506775</span>
+        </div>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#223441;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Mid-Tone &middot; 34%</span>
+            <span class="swatch-name">Deep Swell</span>
+          </div>
+          <span class="swatch-hex">#223441</span>
+        </div>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#7AA8AE;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Accent &middot; 8%</span>
+            <span class="swatch-name">Seafoam Marker</span>
+          </div>
+          <span class="swatch-hex">#7AA8AE</span>
+        </div>
+      </div>
+
+      <div class="tags-stack">
+        <div class="tag-group">
+          <span class="tag-kicker">Spatial Depth</span>
+          <span class="tag-pill">Deep &middot; Atmospheric</span>
+          <span class="tag-note">Receding swells &middot; wake V-lines</span>
+        </div>
+        <div class="tag-group">
+          <span class="tag-kicker">Tonal Contrast &amp; Reveal</span>
+          <span class="tag-pill">Mid &middot; Gradual</span>
+          <span class="tag-note">~4.0:1 &middot; Squall wall dims sky</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- BEAT 03: SQUALL STRIKE (CLIMAX 1 — SIGNAL VERMILION LIVE) -->
+    <article class="beat-col climax">
+      <div class="beat-head">
+        <div class="beat-title">
+          <span class="beat-num" style="color:#FF9A7B;">03</span>
+          <span class="beat-name">Squall Strike</span>
+        </div>
+        <div class="beat-time">0:38&ndash;0:58<span class="sec">20s</span></div>
+      </div>
+
+      <div class="frame-box">
+        <svg viewBox="0 0 224 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Squall Strike keyframe: tilted 11-degree storm void, shearing wave wall, lightning flash, and vivid signal vermilion distress flare">
+          <defs>
+            <linearGradient id="b3-sky" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#101820"/>
+              <stop offset="55%" stop-color="#192531"/>
+              <stop offset="100%" stop-color="#223242"/>
+            </linearGradient>
+            <radialGradient id="b3-flare" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#FFC7AE" stop-opacity="1"/>
+              <stop offset="22%" stop-color="#E84E24" stop-opacity="0.92"/>
+              <stop offset="58%" stop-color="#E84E24" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#E84E24" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="b3-cone" x1="0" y1="0.5" x2="1" y2="0.2">
+              <stop offset="0%" stop-color="#E84E24" stop-opacity="0.58"/>
+              <stop offset="62%" stop-color="#E84E24" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#E84E24" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="b3-bolt-glow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DCEBF5" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#6B8599" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Storm Void -->
+          <rect width="224" height="112" fill="url(#b3-sky)"/>
+          <!-- Storm sheet lightning illumination upper right -->
+          <ellipse cx="174" cy="24" rx="52" ry="30" fill="url(#b3-bolt-glow)"/>
+          <polyline points="178,0 166,22 175,26 158,56" fill="none" stroke="#DCEBF5" stroke-width="1.6" stroke-linejoin="bevel" opacity="0.92"/>
+          <polyline points="169,18 156,30" fill="none" stroke="#A6C1D4" stroke-width="0.9" opacity="0.72"/>
+
+          <!-- 11-degree Dutch Roll Action Group -->
+          <g transform="rotate(-11 112 58)">
+            <!-- Heavy shearing distant wave wall -->
+            <path d="M-24 66 Q44 48 112 58 Q166 64 202 32 Q226 16 254 46 L254 134 L-24 134 Z" fill="#2E4152"/>
+            <!-- Torn white wave crest -->
+            <path d="M150 56 Q178 46 198 28 Q210 21 218 30 Q198 34 186 46 Q174 58 150 56 Z" fill="#9BB3C4" opacity="0.78"/>
+            <!-- Dark foreground trough -->
+            <path d="M-24 78 Q38 66 96 80 Q158 92 252 62 L252 136 L-24 136 Z" fill="#141D26"/>
+
+            <!-- Signal flare beam tearing diagonally across spray -->
+            <polygon points="94,35 204,10 208,36 96,42" fill="url(#b3-cone)"/>
+
+            <!-- Tug pitched sharply bow-up fighting wave -->
+            <g transform="translate(50, 32) rotate(-13 40 24)">
+              <line x1="43" y1="7" x2="43" y2="21" stroke="#0F171E" stroke-width="1.7"/>
+              <line x1="38" y1="12" x2="48" y2="12" stroke="#0F171E" stroke-width="1.2"/>
+              <!-- Stack -->
+              <rect x="23" y="12" width="9" height="19" rx="1" fill="#141D26"/>
+              <rect x="22.5" y="15" width="10" height="2.4" fill="#E84E24" opacity="0.8"/>
+              <!-- Wheelhouse -->
+              <path d="M33 30 L33 19 L51 19 L54 30 Z" fill="#1C2935"/>
+              <path d="M31 19 L53 19 L52 17 L32 17 Z" fill="#101820"/>
+              <!-- Urgent vermilion cabin light -->
+              <rect x="44" y="21.5" width="5.6" height="3.2" fill="#E84E24"/>
+              <rect x="36.5" y="21.5" width="4.2" height="3.2" fill="#E84E24" opacity="0.72"/>
+              <!-- Hull silhouette with sharp red rim -->
+              <path d="M2 30 L59 30 Q69 29.5 78 26 L75 39 L4 39 Z" fill="#0F1720"/>
+              <path d="M30 30 L59 30 Q69 29.5 78 26" fill="none" stroke="#E84E24" stroke-width="1.2" opacity="0.85"/>
+              <!-- Signal Vermilion Distress Flare / Masthead Beacon -->
+              <circle cx="43" cy="7" r="24" fill="url(#b3-flare)"/>
+              <circle cx="43" cy="7" r="3.4" fill="#FFD1BC"/>
+            </g>
+
+            <!-- Broken signal-vermilion reflections slicing wet wave trough -->
+            <rect x="78" y="84" width="22" height="2" rx="1" fill="#E84E24" opacity="0.78"/>
+            <rect x="64" y="90" width="38" height="2.4" rx="1" fill="#E84E24" opacity="0.58"/>
+            <rect x="92" y="97" width="18" height="1.8" rx="1" fill="#E84E24" opacity="0.46"/>
+            <rect x="118" y="86" width="14" height="1.6" rx="1" fill="#E84E24" opacity="0.52"/>
+            <!-- Cold rim highlight on churning wave shoulder -->
+            <path d="M126 71 Q158 64 190 50" fill="none" stroke="#9BB4C5" stroke-width="1.2" opacity="0.65"/>
+          </g>
+
+          <!-- Slashing Diagonal Rain Curtain -->
+          <g stroke="#B8CEE0" stroke-width="0.75" opacity="0.34">
+            <line x1="22" y1="0" x2="-4" y2="54"/>
+            <line x1="48" y1="0" x2="18" y2="62"/>
+            <line x1="78" y1="0" x2="46" y2="68"/>
+            <line x1="126" y1="0" x2="90" y2="74"/>
+            <line x1="154" y1="0" x2="112" y2="88"/>
+            <line x1="196" y1="0" x2="152" y2="94"/>
+            <line x1="228" y1="12" x2="184" y2="108"/>
+            <line x1="68" y1="54" x2="40" y2="112"/>
+            <line x1="146" y1="44" x2="112" y2="112"/>
+          </g>
+          <!-- Lit vermilion rain streaks near flare -->
+          <g stroke="#FF825B" stroke-width="0.8" opacity="0.55">
+            <line x1="102" y1="22" x2="88" y2="48"/>
+            <line x1="116" y1="18" x2="100" y2="48"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="ratio-bar" aria-label="Color proportion: 62% ground, 26% mid-tone, 12% signal vermilion accent">
+        <div class="ratio-seg" style="width:62%;background:#141D26;color:#C8D3DC;">62%</div>
+        <div class="ratio-seg" style="width:26%;background:#2E4152;color:#E3EBF0;">26%</div>
+        <div class="ratio-seg" style="width:12%;background:#E84E24;color:#12100E;">12</div>
+      </div>
+
+      <div class="swatches">
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#141D26;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Ground &middot; 62%</span>
+            <span class="swatch-name">Storm Void</span>
+          </div>
+          <span class="swatch-hex">#141D26</span>
+        </div>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#2E4152;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Mid-Tone &middot; 26%</span>
+            <span class="swatch-name">Shearing Wave</span>
+          </div>
+          <span class="swatch-hex">#2E4152</span>
+        </div>
+        <div class="swatch-row is-signal">
+          <span class="swatch-chip" style="background:#E84E24;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Accent &middot; Signal 12%</span>
+            <span class="swatch-name">Signal Vermilion</span>
+          </div>
+          <span class="swatch-hex">#E84E24</span>
+        </div>
+      </div>
+
+      <div class="tags-stack">
+        <div class="tag-group">
+          <span class="tag-kicker">Spatial Depth</span>
+          <span class="tag-pill">Deep &middot; Diagonal Thrust</span>
+          <span class="tag-note">Dutch 11&deg; &middot; forced parallax</span>
+        </div>
+        <div class="tag-group">
+          <span class="tag-kicker">Tonal Contrast &amp; Reveal</span>
+          <span class="tag-pill contrast-hi">High &middot; Hard Flash</span>
+          <span class="tag-note">~14:1 &middot; Lightning &amp; flare cut rain</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- BEAT 04: ENGINE RESTART (CLIMAX 2 — FURNACE AMBER-VERMILION LIVE) -->
+    <article class="beat-col climax">
+      <div class="beat-head">
+        <div class="beat-title">
+          <span class="beat-num" style="color:#FFAD7B;">04</span>
+          <span class="beat-name">Engine Restart</span>
+        </div>
+        <div class="beat-time">0:58&ndash;1:14<span class="sec">16s</span></div>
+      </div>
+
+      <div class="frame-box">
+        <svg viewBox="0 0 224 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Engine Restart keyframe: shallow bulkhead-framed close view, surging diesel steam plume, incandescent furnace amber-vermilion hatch glow">
+          <defs>
+            <linearGradient id="b4-bg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#171E26"/>
+              <stop offset="100%" stop-color="#222C36"/>
+            </linearGradient>
+            <radialGradient id="b4-furnace" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#FFE0B0" stop-opacity="1"/>
+              <stop offset="22%" stop-color="#F06423" stop-opacity="0.96"/>
+              <stop offset="56%" stop-color="#D94D1E" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#F06423" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="b4-plume" x1="0.3" y1="1" x2="0.7" y2="0">
+              <stop offset="0%" stop-color="#6B5146" stop-opacity="0.92"/>
+              <stop offset="35%" stop-color="#4A5760" stop-opacity="0.86"/>
+              <stop offset="100%" stop-color="#313C44" stop-opacity="0.45"/>
+            </linearGradient>
+          </defs>
+          <!-- Soaked steel backing -->
+          <rect width="224" height="112" fill="url(#b4-bg)"/>
+          <!-- Faint thinning storm sky haze -->
+          <rect x="24" y="10" width="176" height="62" fill="#25303B" opacity="0.55"/>
+
+          <!-- Heavy surging diesel steam & exhaust plume (mid-tone mass) -->
+          <g fill="url(#b4-plume)">
+            <ellipse cx="86" cy="40" rx="18" ry="12"/>
+            <ellipse cx="76" cy="24" rx="28" ry="14"/>
+            <ellipse cx="106" cy="18" rx="34" ry="13"/>
+            <ellipse cx="144" cy="16" rx="28" ry="11"/>
+          </g>
+          <!-- Underside warm illumination on steam -->
+          <ellipse cx="94" cy="44" rx="16" ry="6" fill="#F06423" opacity="0.28"/>
+
+          <!-- Warm sparks rising from relit diesel stack -->
+          <circle cx="80" cy="30" r="1.4" fill="#FFC580"/>
+          <circle cx="94" cy="22" r="1.2" fill="#F06423"/>
+          <circle cx="71" cy="19" r="1" fill="#FFB272"/>
+          <circle cx="104" cy="33" r="1.1" fill="#F06423"/>
+
+          <!-- Close-in Aft Deck & Tug Boiler Housing -->
+          <rect x="44" y="76" width="142" height="36" fill="#1E2730"/>
+          <!-- Wet deck reflection pool -->
+          <ellipse cx="116" cy="84" rx="44" ry="9" fill="#F06423" opacity="0.34"/>
+          <rect x="92" y="88" width="48" height="2.6" rx="1" fill="#F06423" opacity="0.52"/>
+          <rect x="100" y="95" width="32" height="2" rx="1" fill="#F06423" opacity="0.35"/>
+
+          <!-- Wide smokestack -->
+          <rect x="78" y="34" width="22" height="44" fill="#29343E"/>
+          <rect x="76" y="40" width="26" height="4" fill="#3F4D57"/>
+          <rect x="96" y="34" width="4" height="44" fill="#F06423" opacity="0.28"/>
+
+          <!-- Engine Room Bulkhead & Open Glowing Hatch -->
+          <rect x="98" y="44" width="54" height="36" fill="#2E3A44"/>
+          <rect x="104" y="51" width="28" height="24" rx="1.5" fill="#1A222B"/>
+          <!-- Furnace Amber-Vermilion core bloom -->
+          <circle cx="118" cy="64" r="44" fill="url(#b4-furnace)"/>
+          <rect x="106" y="53" width="24" height="20" rx="1" fill="#F06423"/>
+          <rect x="110" y="57" width="16" height="12" rx="1" fill="#FFB970"/>
+          <!-- Iron grate bars across boiler light -->
+          <line x1="114" y1="53" x2="114" y2="73" stroke="#1A1512" stroke-width="1.3"/>
+          <line x1="122" y1="53" x2="122" y2="73" stroke="#1A1512" stroke-width="1.3"/>
+          <line x1="106" y1="63" x2="130" y2="63" stroke="#1A1512" stroke-width="1.2"/>
+          <!-- Porthole lantern -->
+          <circle cx="142" cy="56" r="4" fill="#1E2730"/>
+          <circle cx="142" cy="56" r="2.6" fill="#F06423"/>
+
+          <!-- Rim-lit crew silhouette steadying against hatch -->
+          <circle cx="152" cy="58" r="3.4" fill="#14191F"/>
+          <path d="M146 62 L156 62 L159 77 L145 77 Z" fill="#14191F"/>
+          <path d="M146 62 L149 58" stroke="#FFA770" stroke-width="0.9" fill="none" opacity="0.85"/>
+          <line x1="146" y1="62" x2="145" y2="76" stroke="#F06423" stroke-width="1.1" opacity="0.9"/>
+
+          <!-- Horizontal deck rail -->
+          <line x1="24" y1="74" x2="200" y2="74" stroke="#45535E" stroke-width="1.6"/>
+          <line x1="56" y1="74" x2="56" y2="90" stroke="#36424C" stroke-width="1.4"/>
+          <line x1="172" y1="74" x2="172" y2="90" stroke="#36424C" stroke-width="1.4"/>
+
+          <!-- Shallow Enclosure Framing: Steel Bulkhead Ribs Left/Right/Top -->
+          <rect x="0" y="0" width="24" height="112" fill="#12181E"/>
+          <rect x="200" y="0" width="24" height="112" fill="#12181E"/>
+          <rect x="0" y="0" width="224" height="10" fill="#12181E"/>
+          <line x1="24" y1="10" x2="24" y2="112" stroke="#5A3727" stroke-width="1.2" opacity="0.65"/>
+          <line x1="200" y1="10" x2="200" y2="112" stroke="#5A3727" stroke-width="1.2" opacity="0.65"/>
+        </svg>
+      </div>
+
+      <div class="ratio-bar" aria-label="Color proportion: 54% ground, 32% mid-tone, 14% furnace amber-vermilion accent">
+        <div class="ratio-seg" style="width:54%;background:#1A222B;color:#C8D3DC;">54%</div>
+        <div class="ratio-seg" style="width:32%;background:#3A464D;color:#E3EBF0;">32%</div>
+        <div class="ratio-seg" style="width:14%;background:#F06423;color:#12100E;">14%</div>
+      </div>
+
+      <div class="swatches">
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#1A222B;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Ground &middot; 54%</span>
+            <span class="swatch-name">Soaked Steel</span>
+          </div>
+          <span class="swatch-hex">#1A222B</span>
+        </div>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#3A464D;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Mid-Tone &middot; 32%</span>
+            <span class="swatch-name">Steam &amp; Oil</span>
+          </div>
+          <span class="swatch-hex">#3A464D</span>
+        </div>
+        <div class="swatch-row is-signal">
+          <span class="swatch-chip" style="background:#F06423;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Accent &middot; Signal 14%</span>
+            <span class="swatch-name">Furnace Amber</span>
+          </div>
+          <span class="swatch-hex">#F06423</span>
+        </div>
+      </div>
+
+      <div class="tags-stack">
+        <div class="tag-group">
+          <span class="tag-kicker">Spatial Depth</span>
+          <span class="tag-pill">Limited &middot; Shallow Pocket</span>
+          <span class="tag-note">Framed hatch &middot; axial push-in</span>
+        </div>
+        <div class="tag-group">
+          <span class="tag-kicker">Tonal Contrast &amp; Reveal</span>
+          <span class="tag-pill contrast-core">Chiaroscuro &middot; Core</span>
+          <span class="tag-note">~11:1 &middot; Warmth pushes back dark</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- BEAT 05: DAWN SLIP -->
+    <article class="beat-col">
+      <div class="beat-head">
+        <div class="beat-title">
+          <span class="beat-num">05</span>
+          <span class="beat-name">Dawn Slip</span>
+        </div>
+        <div class="beat-time">1:14&ndash;1:30<span class="sec">16s</span></div>
+      </div>
+
+      <div class="frame-box">
+        <svg viewBox="0 0 224 112" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dawn Slip keyframe: level calm horizon, pearlescent dawn mist sky, quiet harbor basin, tug gliding toward timber slip pilings">
+          <defs>
+            <linearGradient id="b5-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#BAC5CC"/>
+              <stop offset="56%" stop-color="#D6C8B8"/>
+              <stop offset="100%" stop-color="#DFC4A3"/>
+            </linearGradient>
+            <linearGradient id="b5-water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8C99A0"/>
+              <stop offset="22%" stop-color="#6A7E8B"/>
+              <stop offset="100%" stop-color="#4B5F6C"/>
+            </linearGradient>
+            <radialGradient id="b5-sunhaze" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0%" stop-color="#EDE0CB" stop-opacity="0.72"/>
+              <stop offset="52%" stop-color="#CFAF8C" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#CFAF8C" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Serene Dawn Sky -->
+          <rect width="224" height="62" fill="url(#b5-sky)"/>
+          <ellipse cx="144" cy="59" rx="74" ry="26" fill="url(#b5-sunhaze)"/>
+          <!-- Soft distant headland & quay buildings -->
+          <path d="M0 62 L0 49 L24 49 L24 53 L48 53 L56 46 L78 46 L78 56 L108 56 L108 62 Z" fill="#9AA3A8" opacity="0.45"/>
+          <!-- Quiet level basin -->
+          <rect x="0" y="62" width="224" height="50" fill="url(#b5-water)"/>
+          <!-- Dead-level 0-degree horizon -->
+          <line x1="0" y1="62" x2="224" y2="62" stroke="#DEC9AE" stroke-width="0.9" opacity="0.75"/>
+          <!-- Muted peach-sand water shimmer -->
+          <rect x="116" y="65" width="52" height="2" rx="1" fill="#CFAF8C" opacity="0.62"/>
+          <rect x="108" y="70" width="60" height="2" rx="1" fill="#CFAF8C" opacity="0.48"/>
+          <rect x="122" y="77" width="40" height="1.8" rx="1" fill="#CFAF8C" opacity="0.34"/>
+          <rect x="118" y="86" width="28" height="1.4" rx="1" fill="#CFAF8C" opacity="0.24"/>
+          <!-- Soft drifting flat ripples -->
+          <line x1="8" y1="74" x2="54" y2="74" stroke="#9EB0B8" stroke-width="0.8" opacity="0.35"/>
+          <line x1="20" y1="92" x2="72" y2="92" stroke="#7E94A0" stroke-width="0.9" opacity="0.3"/>
+
+          <!-- Old Harbor Tug gliding gently home into slip -->
+          <g transform="translate(50, 32)">
+            <!-- Soft calm reflection -->
+            <path d="M8 42 L68 42 L66 54 L10 54 Z" fill="#3B4D59" opacity="0.26"/>
+            <line x1="41" y1="9" x2="41" y2="21" stroke="#364752" stroke-width="1.5"/>
+            <line x1="36" y1="13" x2="46" y2="13" stroke="#364752" stroke-width="1.1"/>
+            <!-- Small warm dawn-lit mast -->
+            <circle cx="41" cy="9" r="3" fill="#EAE0CA" opacity="0.5"/>
+            <circle cx="41" cy="9" r="1.2" fill="#F4ECDC"/>
+            <!-- Smokestack with gentle wisp -->
+            <rect x="22" y="12" width="8.5" height="19" rx="1" fill="#3B4E5B"/>
+            <rect x="21.5" y="15" width="9.5" height="2.4" fill="#CFAF8C" opacity="0.72"/>
+            <ellipse cx="18" cy="8" rx="6" ry="2.2" fill="#E6DED1" opacity="0.48"/>
+            <!-- Wheelhouse -->
+            <path d="M32 30 L32 19 L49 19 L52 30 Z" fill="#4E6472"/>
+            <path d="M30 19 L51 19 L50 17.5 L31 17.5 Z" fill="#364652"/>
+            <rect x="42" y="21.5" width="5" height="3.1" fill="#E2D3BC" opacity="0.78"/>
+            <!-- Hull with quiet warm dawn rim -->
+            <path d="M2 30 L57 30 Q67 29.5 74 26.5 L71 39 L4 39 Z" fill="#32434E"/>
+            <path d="M2 30 L58 30 Q67 29.5 74 26.5" fill="none" stroke="#CFAF8C" stroke-width="1" opacity="0.8"/>
+            <circle cx="17" cy="36" r="2.2" fill="#233039"/>
+            <circle cx="32" cy="36" r="2.2" fill="#233039"/>
+            <circle cx="48" cy="36" r="2.2" fill="#233039"/>
+          </g>
+
+          <!-- Parallel Timber Slip Pier & Pilings (right side) -->
+          <g fill="#3E505B">
+            <!-- Pier deck -->
+            <rect x="158" y="60" width="66" height="4.5"/>
+            <!-- Pilings & mirrored water shadows -->
+            <rect x="156" y="42" width="7" height="26"/>
+            <rect x="156" y="68" width="7" height="26" opacity="0.34"/>
+            <rect x="176" y="48" width="6.5" height="20"/>
+            <rect x="176" y="68" width="6.5" height="19" opacity="0.28"/>
+            <rect x="196" y="46" width="7" height="23"/>
+            <rect x="196" y="69" width="7" height="22" opacity="0.26"/>
+            <rect x="213" y="44" width="7" height="25"/>
+            <rect x="213" y="69" width="7" height="24" opacity="0.24"/>
+          </g>
+          <!-- Warm dawn edge on piling tops -->
+          <g fill="#CFAF8C" opacity="0.72">
+            <rect x="156" y="42" width="7" height="2"/>
+            <rect x="176" y="48" width="6.5" height="1.8"/>
+            <rect x="196" y="46" width="7" height="2"/>
+          </g>
+          <!-- Calm cream dock post lantern -->
+          <circle cx="159.5" cy="40.5" r="4.5" fill="#E8DAC3" opacity="0.34"/>
+          <circle cx="159.5" cy="40.5" r="1.4" fill="#F6EDE0"/>
+        </svg>
+      </div>
+
+      <div class="ratio-bar" aria-label="Color proportion: 58% ground, 32% mid-tone, 10% muted sand accent">
+        <div class="ratio-seg" style="width:58%;background:#D6C8B8;color:#1A2228;">58%</div>
+        <div class="ratio-seg" style="width:32%;background:#5E7482;color:#EDF2F6;">32%</div>
+        <div class="ratio-seg" style="width:10%;background:#CFAF8C;color:#1A2228;">10</div>
+      </div>
+
+      <div class="swatches">
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#D6C8B8;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Ground &middot; 58%</span>
+            <span class="swatch-name">Dawn Mist</span>
+          </div>
+          <span class="swatch-hex">#D6C8B8</span>
+        </div>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#5E7482;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Mid-Tone &middot; 32%</span>
+            <span class="swatch-name">Quiet Basin</span>
+          </div>
+          <span class="swatch-hex">#5E7482</span>
+        </div>
+        <div class="swatch-row">
+          <span class="swatch-chip" style="background:#CFAF8C;"></span>
+          <div class="swatch-meta">
+            <span class="swatch-role">Accent &middot; 10%</span>
+            <span class="swatch-name">Muted Sand</span>
+          </div>
+          <span class="swatch-hex">#CFAF8C</span>
+        </div>
+      </div>
+
+      <div class="tags-stack">
+        <div class="tag-group">
+          <span class="tag-kicker">Spatial Depth</span>
+          <span class="tag-pill">Shallow &middot; Level Horizon</span>
+          <span class="tag-note">0&deg; locked-off &middot; parallel pilings</span>
+        </div>
+        <div class="tag-group">
+          <span class="tag-kicker">Tonal Contrast &amp; Reveal</span>
+          <span class="tag-pill">Soft &middot; Full Reveal</span>
+          <span class="tag-note">~3.4:1 &middot; Slip &amp; hull wear legible</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- FOOTER: 3-PERSON CREW HANDOFF & COLOR-KEY RULE -->
+  <footer class="footer">
+    <div class="crew-strip">
+      <div class="crew-item"><span class="crew-badge">Dir / Layout</span> Z-depth mode, camera roll &amp; timing gates</div>
+      <div class="crew-item"><span class="crew-badge">Color / Lookdev</span> Beat hex locks &amp; ratio discipline</div>
+      <div class="crew-item"><span class="crew-badge">Light / FX</span> Contrast ratio, fog, rain &amp; signal bloom</div>
+    </div>
+    <div class="footer-rule">
+      <span class="rule-chip"><span class="dot" aria-hidden="true"></span>#E84E24&ndash;#F06423 withheld outside 0:38&ndash;1:14</span>
+      <span class="board-ver">SALTLINE FERRY &middot; V1.0</span>
+    </div>
+  </footer>
+
+</main>
+</body>
+</html>

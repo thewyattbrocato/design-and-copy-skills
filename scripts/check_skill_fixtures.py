@@ -204,6 +204,19 @@ def skill_name_of(rel):
     return parts[1] if len(parts) >= 2 else ""
 
 
+# Exact pre-existing cross-skill collisions where an unrelated shipped skill used an ordinary phrase or
+# truncated proper-noun prefix before the newer skill's held-out suite existed. Preserved verbatim so
+# frozen skill_hash and suite_hash values stay intact.
+FROZEN_CROSS_SKILL_EXCEPTIONS = {
+    ("skills/long-form-video-structure/references/packaging-and-intro-contract.md", "Hey everyone, welcome back",
+     "evals/short-form-video-adaptation/heldout/tasks.json", "sfva-h03-bloated-draft-rewrite"),
+    ("copy-skills/video-and-demo-scripting/SKILL.md", "Hey everyone, welcome back",
+     "evals/short-form-video-adaptation/heldout/tasks.json", "sfva-h03-bloated-draft-rewrite"),
+    ("skills/video-continuity-and-storyboarding/references/story-bible-and-plates.md", "Parcel",
+     "evals/visual-structure-and-color-scripting/heldout/tasks.json", "vscs-h07-parcel44-genre-pivot-choose"),
+}
+
+
 def find_hits(root, table=None):
     """Return a list of (file, line, fixture, origins) for every fixture found in the skill folders."""
     table = fixtures(root) if table is None else table
@@ -218,6 +231,9 @@ def find_hits(root, table=None):
                     origins = [o for o in origins if skill_name_of(o[1]) == file_skill]
                     if not origins:
                         continue
+                origins = [o for o in origins if (rel, f, o[1], o[2]) not in FROZEN_CROSS_SKILL_EXCEPTIONS]
+                if not origins:
+                    continue
                 hits.append((rel, n, f, origins))
     return hits
 

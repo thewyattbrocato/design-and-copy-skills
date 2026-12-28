@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alder &amp; Loom — 9:16 Vertical Feed Adaptation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --paper: #f4efe6;
+    --card: #fbf8f3;
+    --line: #dcd3c4;
+    --ink: #201a15;
+    --muted: #5f5347;
+    --brass: #a8762c;
+    --brass-bright: #ddb25d;
+    --bad: #b4392c;
+    --bad-soft: rgba(180, 57, 44, 0.10);
+    --bad-line: rgba(180, 57, 44, 0.34);
+    --good: #256a4e;
+    --good-soft: rgba(37, 106, 78, 0.10);
+    --good-line: rgba(37, 106, 78, 0.34);
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #e7e0d4;
+    color: var(--ink);
+    font-family: var(--sans);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .canvas {
+    width: 1280px;
+    height: 800px;
+    background:
+      radial-gradient(ellipse 900px 420px at 50% -10%, rgba(255, 251, 244, 0.9), transparent 70%),
+      linear-gradient(180deg, #f6f2ea 0%, #efe9de 100%);
+    padding: 18px 28px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid #d5cbb9;
+    box-shadow: 0 24px 60px rgba(32, 24, 16, 0.14);
+  }
+
+  /* Subtle drafting corner marks */
+  .canvas::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(168, 118, 44, 0.14);
+    pointer-events: none;
+  }
+
+  /* Header */
+  .header {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 11px;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #231c16;
+    border: 1px solid #4a3a2c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .brand-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 0.01em;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meta-pill {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px solid var(--line);
+    padding: 5px 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0.01em;
+  }
+
+  .meta-pill.accent {
+    color: #201a15;
+    border-color: rgba(168, 118, 44, 0.45);
+    background: rgba(221, 178, 93, 0.16);
+  }
+
+  .meta-pill.mute-pill {
+    color: var(--ink);
+    background: #ebe4d7;
+  }
+
+  /* Main 5-column layout: 186 + 10 + 331 + 10 + 150 + 10 + 331 + 10 + 186 = 1224px */
+  .board {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 186px 331px 150px 331px 186px;
+    column-gap: 10px;
+    align-items: start;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Side Annotation Rails */
+  .rail {
+    padding-top: 46px;
+    display: flex;
+    flex-direction: column;
+    height: 622px;
+  }
+
+  .rail-eyebrow {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .rail-left .rail-eyebrow { color: var(--bad); border-bottom-color: var(--bad-line); }
+  .rail-right .rail-eyebrow { color: var(--good); border-bottom-color: var(--good-line); }
+
+  .note-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 9px 10px 10px;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(32, 24, 16, 0.04);
+  }
+
+  .rail-left .note-card { border-right: 3px solid var(--bad); }
+  .rail-right .note-card { border-left: 3px solid var(--good); }
+
+  .note-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .note-num {
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .rail-left .note-num { background: var(--bad); }
+  .rail-right .note-num { background: var(--good); }
+
+  .note-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .note-body {
+    font-size: 10.2px;
+    line-height: 1.38;
+    color: var(--muted);
+  }
+
+  .note-stat {
+    display: inline-block;
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+
+  .rail-left .note-stat { background: var(--bad-soft); color: var(--bad); }
+  .rail-right .note-stat { background: var(--good-soft); color: var(--good); }
+
+  /* Vertical spacing aligned to corresponding phone regions */
+  .rail-left .n1 { margin-top: 162px; }
+  .rail-left .n2 { margin-top: 18px; }
+  .rail-left .n3 { margin-top: 32px; }
+
+  .rail-right .n1 { margin-top: 34px; }
+  .rail-right .n2 { margin-top: 26px; }
+  .rail-right .n3 { margin-top: 22px; }
+  .rail-right .n4 { margin-top: 26px; }
+
+  /* Connector ticks on cards */
+  .rail-left .note-card::after {
+    content: "";
+    position: absolute;
+    right: -11px;
+    top: 50%;
+    width: 10px;
+    border-top: 1px dashed rgba(180, 57, 44, 0.55);
+  }
+  .rail-right .note-card::before {
+    content: "";
+    position: absolute;
+    left: -11px;
+    top: 50%;
+    width: 10px;
+    border-top: 1px dashed rgba(37, 106, 78, 0.55);
+  }
+
+  /* Center Transform Column */
+  .center-col {
+    padding-top: 132px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .src-block {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(32, 24, 16, 0.05);
+  }
+
+  .src-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .src-tag.bad { color: var(--bad); }
+  .src-tag.good { color: var(--good); }
+
+  .src-mini {
+    width: 128px;
+    height: 72px; /* exact 16:9 */
+    display: block;
+    margin: 0 auto;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #2d251e;
+  }
+
+  .src-caption {
+    font-size: 9.5px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.3;
+  }
+
+  .src-caption strong {
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 9.2px;
+  }
+
+  .transform-bridge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 0;
+  }
+
+  .bridge-badge {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+    background: rgba(221, 178, 93, 0.22);
+    border: 1px solid rgba(168, 118, 44, 0.45);
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+
+  .bridge-note {
+    font-size: 9.5px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  .legend-box {
+    width: 100%;
+    margin-top: 6px;
+    background: rgba(251, 248, 243, 0.72);
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 9.3px;
+    color: var(--muted);
+  }
+
+  .swatch-hatch {
+    width: 14px;
+    height: 11px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(20, 28, 24, 0.34),
+      rgba(20, 28, 24, 0.34) 2px,
+      rgba(20, 28, 24, 0.14) 2px,
+      rgba(20, 28, 24, 0.14) 4px
+    );
+    border: 1px dashed rgba(37, 106, 78, 0.65);
+    flex-shrink: 0;
+  }
+
+  .swatch-safe {
+    width: 14px;
+    height: 11px;
+    border-radius: 2px;
+    background: rgba(37, 106, 78, 0.08);
+    border: 1.5px dashed #256a4e;
+    flex-shrink: 0;
+  }
+
+  .swatch-clip {
+    width: 14px;
+    height: 11px;
+    border-radius: 2px;
+    background: rgba(180, 57, 44, 0.14);
+    border: 1.5px dashed #b4392c;
+    flex-shrink: 0;
+  }
+
+  /* Phone Column */
+  .phone-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .col-label {
+    width: 100%;
+    height: 36px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 11.7px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+
+  .col-label.before {
+    background: var(--bad-soft);
+    border: 1px solid var(--bad-line);
+    color: #84251c;
+  }
+
+  .col-label.after {
+    background: var(--good-soft);
+    border: 1px solid var(--good-line);
+    color: #194d38;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .col-label.before .status-dot { background: var(--bad); }
+  .col-label.after .status-dot { background: var(--good); }
+
+  /* Phone Hardware Frame: 315 x 560 exact 9:16 screen inside 8px bezel = 331 x 576 */
+  .phone {
+    width: 331px;
+    height: 576px;
+    padding: 8px;
+    border-radius: 34px;
+    background: linear-gradient(145deg, #2d2926 0%, #151311 45%, #26221f 100%);
+    box-shadow:
+      0 22px 44px rgba(24, 18, 12, 0.28),
+      0 4px 10px rgba(24, 18, 12, 0.16),
+      inset 0 1px 1px rgba(255, 255, 255, 0.18),
+      inset 0 0 0 1px #3a342e;
+    position: relative;
+  }
+
+  /* Side hardware buttons */
+  .phone::before {
+    content: "";
+    position: absolute;
+    left: -2.5px;
+    top: 112px;
+    width: 2.5px;
+    height: 36px;
+    border-radius: 2px 0 0 2px;
+    background: #3d3732;
+    box-shadow: 0 50px 0 #3d3732;
+  }
+
+  .phone::after {
+    content: "";
+    position: absolute;
+    right: -2.5px;
+    top: 146px;
+    width: 2.5px;
+    height: 56px;
+    border-radius: 0 2px 2px 0;
+    background: #3d3732;
+  }
+
+  /* Exact 9:16 screen: 315 x 560 */
+  .screen {
+    width: 315px;
+    height: 560px;
+    border-radius: 26px;
+    overflow: hidden;
+    position: relative;
+    background: #1a1511;
+    font-family: var(--sans);
+  }
+
+  .screen-svg {
+    position: absolute;
+    inset: 0;
+    width: 315px;
+    height: 560px;
+    display: block;
+  }
+
+  /* Dynamic Island / Notch */
+  .island {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 72px;
+    height: 18px;
+    border-radius: 999px;
+    background: #0a0908;
+    z-index: 40;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  }
+
+  .island::after {
+    content: "";
+    position: absolute;
+    right: 8px;
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #2b3f54, #0d1218 70%);
+  }
+
+  /* Platform Top Chrome */
+  .plat-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 62px;
+    z-index: 25;
+    padding: 8px 14px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(12, 10, 8, 0.62) 0%, rgba(12, 10, 8, 0.22) 72%, rgba(12, 10, 8, 0) 100%);
+    color: rgba(255, 255, 255, 0.92);
+    pointer-events: none;
+  }
+
+  .status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    padding: 1px 2px 0;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .feed-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 10.5px;
+    font-weight: 600;
+    position: relative;
+    margin-top: 2px;
+  }
+
+  .feed-tabs span.dim { color: rgba(255, 255, 255, 0.62); }
+  .feed-tabs span.active {
+    color: #fff;
+    font-weight: 700;
+    position: relative;
+  }
+  .feed-tabs span.active::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: -3px;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+  }
+
+  .mute-chip {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--mono);
+    font-size: 7.5px;
+    font-weight: 700;
+    color: #fff;
+    background: rgba(16, 13, 10, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 2px 4px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .search-ico {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.9;
+  }
+
+  /* Shaded Safe Zone Overlays (After Phone Only) */
+  .zone-mask {
+    position: absolute;
+    z-index: 18;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      -45deg,
+      rgba(16, 30, 24, 0.34),
+      rgba(16, 30, 24, 0.34) 4px,
+      rgba(16, 30, 24, 0.16) 4px,
+      rgba(16, 30, 24, 0.16) 8px
+    );
+  }
+
+  .zone-top {
+    top: 0; left: 0; right: 0; height: 62px;
+    border-bottom: 1px dashed rgba(132, 236, 190, 0.85);
+  }
+
+  .zone-right {
+    top: 62px; right: 0; width: 60px; height: 382px;
+    border-left: 1px dashed rgba(132, 236, 190, 0.85);
+  }
+
+  .zone-bottom {
+    bottom: 0; left: 0; right: 0; height: 116px;
+    border-top: 1px dashed rgba(132, 236, 190, 0.85);
+  }
+
+  .safe-outline {
+    position: absolute;
+    left: 10px;
+    top: 62px;
+    width: 245px;
+    height: 382px;
+    border-left: 1px dashed rgba(132, 236, 190, 0.48);
+    z-index: 19;
+    pointer-events: none;
+  }
+
+  .zone-tag {
+    position: absolute;
+    font-family: var(--mono);
+    font-size: 7.2px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: rgba(190, 248, 222, 0.9);
+    background: rgba(12, 24, 18, 0.56);
+    padding: 1px 4px;
+    border-radius: 3px;
+    z-index: 26;
+    text-transform: uppercase;
+  }
+
+  .zone-tag.top { top: 47px; left: 10px; }
+  .zone-tag.safe { top: 67px; left: 15px; background: rgba(25, 86, 61, 0.78); border: 1px solid rgba(132, 236, 190, 0.65); color: #e6fff3; }
+  .zone-tag.right { top: 132px; right: 5px; font-size: 6.7px; letter-spacing: 0.05em; }
+  .zone-tag.bottom { top: 448px; right: 8px; }
+
+  /* Right-side Social Action Icons Rail */
+  .action-rail {
+    position: absolute;
+    right: 7px;
+    top: 238px;
+    width: 46px;
+    z-index: 24;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    color: #fff;
+  }
+
+  .act-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4b3828, #241b14);
+    border: 1.5px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-family: var(--serif);
+    font-size: 10px;
+    font-weight: 700;
+    color: #f3dfb5;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    margin-bottom: 2px;
+  }
+
+  .act-avatar::after {
+    content: "+";
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #d9463b;
+    color: #fff;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .act-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.72));
+  }
+
+  .act-btn span {
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.01em;
+  }
+
+  .act-disc {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ddb25d 0%, #ddb25d 24%, #181412 27%, #2f2822 52%, #14110f 75%, #463a30 100%);
+    border: 2px solid #2b241f;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+    margin-top: 2px;
+  }
+
+  /* Bottom Platform Feed Description Overlay */
+  .plat-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 116px;
+    z-index: 22;
+    padding: 20px 66px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    background: linear-gradient(0deg, rgba(10, 9, 8, 0.86) 0%, rgba(10, 9, 8, 0.56) 58%, rgba(10, 9, 8, 0) 100%);
+    color: #fff;
+    pointer-events: none;
+  }
+
+  .feed-handle {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.005em;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+
+  .feed-desc {
+    font-size: 9.2px;
+    line-height: 1.32;
+    color: rgba(255, 255, 255, 0.90);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+
+  .feed-audio {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 8.6px;
+    color: rgba(255, 255, 255, 0.82);
+    margin-top: 1px;
+  }
+
+  .scrubber {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 26;
+  }
+
+  .scrub-track {
+    flex: 1;
+    height: 2.5px;
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .scrub-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 40%; /* 0:14 / 0:35 */
+    background: #fff;
+    border-radius: 2px;
+  }
+
+  .scrub-fill::after {
+    content: "";
+    position: absolute;
+    right: -3px;
+    top: -2.25px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .scrub-time {
+    font-family: var(--mono);
+    font-size: 7.4px;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 600;
+  }
+
+  /* BEFORE — Defect Overlays */
+  .clip-edge {
+    position: absolute;
+    top: 238px;
+    height: 118px;
+    width: 5px;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .clip-edge.left {
+    left: 0;
+    border-left: 3px dashed #f05a4a;
+    background: linear-gradient(90deg, rgba(217, 65, 52, 0.42), transparent);
+  }
+
+  .clip-edge.right {
+    right: 0;
+    border-right: 3px dashed #f05a4a;
+    background: linear-gradient(270deg, rgba(217, 65, 52, 0.42), transparent);
+  }
+
+  /* On-screen spec label placed UNDERNEATH the right-side action icons (z-index 15 < 24) */
+  .occluded-label {
+    position: absolute;
+    right: 6px;
+    top: 298px;
+    width: 116px;
+    z-index: 15;
+    background: rgba(246, 238, 224, 0.94);
+    border-left: 3px solid #a8762c;
+    border-radius: 4px;
+    padding: 5px 7px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+    color: #201a15;
+  }
+
+  .occluded-label .lbl-k {
+    font-family: var(--mono);
+    font-size: 7.2px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #7c541f;
+    text-transform: uppercase;
+  }
+
+  .occluded-label .lbl-v {
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-top: 1px;
+    letter-spacing: -0.01em;
+  }
+
+  /* Bad 14-word caption placed squarely down inside bottom feed-description overlay */
+  .bad-caption {
+    position: absolute;
+    left: 11px;
+    right: 54px;
+    bottom: 24px;
+    z-index: 23;
+    background: rgba(14, 12, 10, 0.72);
+    border: 1px dashed rgba(240, 90, 74, 0.85);
+    border-radius: 6px;
+    padding: 5px 7px;
+    color: #fff;
+    font-size: 10.6px;
+    font-weight: 700;
+    line-height: 1.24;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Make the feed description visibly collide under/around the bad caption */
+  .screen-before .plat-bottom {
+    z-index: 24;
+    background: linear-gradient(0deg, rgba(10, 9, 8, 0.72) 0%, rgba(10, 9, 8, 0.25) 68%, rgba(10, 9, 8, 0) 100%);
+  }
+
+  .screen-before .bad-caption {
+    z-index: 25;
+    bottom: 28px;
+    background: rgba(12, 10, 8, 0.64);
+    color: rgba(255, 255, 255, 0.94);
+  }
+
+  /* AFTER — 4-word visual hook inside unobstructed safe area */
+  .good-hook {
+    position: absolute;
+    left: 24px;
+    top: 252px;
+    width: 214px;
+    z-index: 23;
+    background: rgba(22, 18, 14, 0.90);
+    border: 1px solid rgba(221, 178, 93, 0.62);
+    border-left: 4px solid #ddb25d;
+    border-radius: 8px;
+    padding: 8px 12px 8px 11px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.46);
+    text-align: left;
+  }
+
+  .good-hook .hook-line-1 {
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.08;
+    color: #e9c273;
+  }
+
+  .good-hook .hook-line-2 {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.025em;
+    line-height: 1.1;
+    color: #fbf7ef;
+    margin-top: 2px;
+  }
+
+  /* Small subtle split-stack badge near divider */
+  .panel-tag {
+    position: absolute;
+    left: 16px;
+    font-family: var(--mono);
+    font-size: 6.8px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    color: rgba(251, 247, 239, 0.85);
+    background: rgba(22, 18, 14, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 1.5px 4.5px;
+    border-radius: 3px;
+    z-index: 21;
+    text-transform: uppercase;
+  }
+  .panel-tag.upper { top: 232px; }
+  .panel-tag.lower { top: 424px; }
+
+  /* Numbered callout pins inside phones */
+  .pin {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 35;
+    border: 1.5px solid #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+
+  .pin.bad { background: #c43c2e; }
+  .pin.good { background: #237452; }
+
+  /* Bottom Verdict Bar beneath each phone */
+  .verdict {
+    margin-top: 12px;
+    width: 100%;
+    height: 50px;
+    border-radius: 10px;
+    padding: 0 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 6px rgba(32, 24, 16, 0.04);
+  }
+
+  .verdict.bad { border-left: 4px solid var(--bad); }
+  .verdict.good { border-left: 4px solid var(--good); }
+
+  .verdict-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .verdict-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .verdict.bad .verdict-icon { background: var(--bad-soft); color: var(--bad); }
+  .verdict.good .verdict-icon { background: var(--good-soft); color: var(--good); }
+
+  .verdict-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .verdict-sub {
+    font-size: 9.8px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .verdict-metric {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 4px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+
+  .verdict.bad .verdict-metric { background: var(--bad-soft); color: var(--bad); }
+  .verdict.good .verdict-metric { background: var(--good-soft); color: var(--good); }
+</style>
+</head>
+<body>
+<div class="canvas">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4 18.5H20" stroke="#ddb25d" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M5 15.5H19L17.6 13H6.4L5 15.5Z" fill="#b79156"/>
+          <path d="M12.2 13L15.4 6.5L17.2 7.4L14.1 13" fill="#e6ecf0"/>
+          <path d="M11.6 13C10.8 9.8 8.2 9.1 7.2 11.1C6.5 12.6 7.8 14 9.2 13.5C10.1 13.2 10.3 11.8 9.5 11.3" stroke="#d5a36e" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Alder &amp; Loom — Vertical Feed Adaptation</div>
+        <div class="brand-sub">35-second bench plane tuning clip · Walnut shaving payoff · Horizontal 16:9 workshop master adapted for muted 9:16 feeds</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <span class="meta-pill accent">16:9 → 9:16</span>
+      <span class="meta-pill">35s Clip · Frame 0:14</span>
+      <span class="meta-pill mute-pill">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 6H5.5L9.5 3V13L5.5 10H2.5V6Z" fill="#201a15"/>
+          <path d="M11.5 5.5L14.5 10.5M14.5 5.5L11.5 10.5" stroke="#b4392c" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        Muted Feed Review
+      </span>
+    </div>
+  </header>
+
+  <!-- MAIN COMPARISON BOARD -->
+  <main class="board">
+
+    <!-- LEFT CALLOUT RAIL -->
+    <aside class="rail rail-left" aria-label="Before frame issues">
+      <div class="rail-eyebrow">3 Failure Points</div>
+
+      <div class="note-card n1">
+        <div class="note-head">
+          <span class="note-num">1</span>
+          <span class="note-title">Hands &amp; blade clipped</span>
+        </div>
+        <div class="note-body">Center crop keeps only 31.6% of horizontal width—rear tote hand and plane iron slice off both frame edges.</div>
+        <span class="note-stat">68.4% WIDTH LOST</span>
+      </div>
+
+      <div class="note-card n2">
+        <div class="note-head">
+          <span class="note-num">2</span>
+          <span class="note-title">Label buried by UI</span>
+        </div>
+        <div class="note-body">On-screen blade-depth spec sits behind the right action icons, hiding the key tuning measurement.</div>
+        <span class="note-stat">ICON OCCLUSION</span>
+      </div>
+
+      <div class="note-card n3">
+        <div class="note-head">
+          <span class="note-num">3</span>
+          <span class="note-title">Caption hits overlay</span>
+        </div>
+        <div class="note-body">A 14-word verbatim narration caption collides directly with the feed handle and description text.</div>
+        <span class="note-stat">14 WORDS · UNREADABLE</span>
+      </div>
+    </aside>
+
+    <!-- BEFORE PHONE (LEFT) -->
+    <section class="phone-col">
+      <div class="col-label before">
+        <span class="status-dot"></span>
+        Before — Raw 16:9 Center Crop
+      </div>
+
+      <div class="phone" aria-label="Before phone mockup showing raw 16:9 center crop failures">
+        <div class="screen screen-before">
+          <div class="island"></div>
+
+          <!-- BEFORE SVG ILLUSTRATION (315 x 560 exact 9:16) -->
+          <svg class="screen-svg" viewBox="0 0 315 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Naive center crop cutting off woodworker hands and bench plane blade">
+            <defs>
+              <linearGradient id="bf-wall" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3f362d"/>
+                <stop offset="55%" stop-color="#2c251f"/>
+                <stop offset="100%" stop-color="#1e1915"/>
+              </linearGradient>
+              <radialGradient id="bf-light" cx="0.18" cy="0.22" r="0.72">
+                <stop offset="0%" stop-color="#e8c38d" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#e8c38d" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="bf-shirt" x1="0" y1="0" x2="1" y2="0.8">
+                <stop offset="0%" stop-color="#9aa8b0"/>
+                <stop offset="100%" stop-color="#607079"/>
+              </linearGradient>
+              <linearGradient id="bf-apron" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#35424d"/>
+                <stop offset="100%" stop-color="#20282f"/>
+              </linearGradient>
+              <linearGradient id="bf-skin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#dfa986"/>
+                <stop offset="100%" stop-color="#b98160"/>
+              </linearGradient>
+              <linearGradient id="bf-walnut" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5d3c28"/>
+                <stop offset="35%" stop-color="#482c1d"/>
+                <stop offset="100%" stop-color="#2d1a11"/>
+              </linearGradient>
+              <linearGradient id="bf-bench" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#bd905d"/>
+                <stop offset="22%" stop-color="#9a6e41"/>
+                <stop offset="100%" stop-color="#5d3f22"/>
+              </linearGradient>
+              <linearGradient id="bf-iron" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#32373c"/>
+                <stop offset="50%" stop-color="#1f2327"/>
+                <stop offset="100%" stop-color="#131618"/>
+              </linearGradient>
+              <linearGradient id="bf-brass" x1="0" y1="0" x2="1" y2="0.4">
+                <stop offset="0%" stop-color="#e8c373"/>
+                <stop offset="55%" stop-color="#b98734"/>
+                <stop offset="100%" stop-color="#7c5419"/>
+              </linearGradient>
+              <linearGradient id="bf-steel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#eef3f6"/>
+                <stop offset="45%" stop-color="#b8c2ca"/>
+                <stop offset="100%" stop-color="#79838b"/>
+              </linearGradient>
+              <linearGradient id="bf-rosewood" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7a3427"/>
+                <stop offset="100%" stop-color="#3c160f"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Workshop wall slats -->
+            <rect width="315" height="560" fill="url(#bf-wall)"/>
+            <g opacity="0.16" stroke="#0f0c09" stroke-width="2">
+              <line x1="48" y1="0" x2="48" y2="340"/>
+              <line x1="112" y1="0" x2="112" y2="340"/>
+              <line x1="176" y1="0" x2="176" y2="340"/>
+              <line x1="240" y1="0" x2="240" y2="340"/>
+              <line x1="304" y1="0" x2="304" y2="340"/>
+            </g>
+            <!-- Out-of-focus hanging tools high in wasted headroom -->
+            <g opacity="0.24" fill="#18130f">
+              <rect x="26" y="72" width="12" height="108" rx="2"/>
+              <rect x="48" y="84" width="6" height="86" rx="1"/>
+              <rect x="266" y="64" width="22" height="122" rx="3"/>
+              <circle cx="277" cy="96" r="5" fill="#4f4337"/>
+              <rect x="0" y="60" width="315" height="10"/>
+            </g>
+            <rect width="315" height="360" fill="url(#bf-light)"/>
+
+            <!-- Woodworker awkwardly high & zoomed in (eyes grazed by top UI tabs) -->
+            <!-- Shoulders / Chambray shirt -->
+            <path d="M-24 236 C-12 152, 48 118, 158 118 C268 118, 326 152, 342 238 L352 340 L-32 340 Z" fill="url(#bf-shirt)"/>
+            <!-- Shirt collar & neck -->
+            <path d="M126 98 L190 98 L190 144 C172 158, 144 158, 126 144 Z" fill="url(#bf-skin)"/>
+            <path d="M120 120 L158 156 L128 164 L104 128 Z" fill="#6f7f88"/>
+            <path d="M196 120 L158 156 L188 164 L212 128 Z" fill="#5e6e77"/>
+
+            <!-- Waxed canvas apron spanning dead center -->
+            <path d="M74 154 L242 154 L262 348 L54 348 Z" fill="url(#bf-apron)"/>
+            <path d="M98 154 L106 116 L122 118 L114 158 Z" fill="#6c4327"/>
+            <path d="M218 154 L210 116 L194 118 L202 158 Z" fill="#6c4327"/>
+            <!-- Apron stitch & brass grommets -->
+            <rect x="116" y="198" width="84" height="58" rx="4" fill="none" stroke="#4f606e" stroke-width="1.3" stroke-dasharray="3 2"/>
+            <line x1="158" y1="198" x2="158" y2="256" stroke="#4f606e" stroke-width="1.2"/>
+            <circle cx="94" cy="162" r="3" fill="#c99b4a"/>
+            <circle cx="222" cy="162" r="3" fill="#c99b4a"/>
+            <!-- Pencils peeking from apron chest pocket -->
+            <rect x="128" y="182" width="6" height="22" rx="1" fill="#d9a544" transform="rotate(-7 131 193)"/>
+            <rect x="137" y="185" width="5" height="19" rx="1" fill="#8f989e" transform="rotate(4 139 194)"/>
+
+            <!-- Woodworker Head (high, top cropped by top bar Chrome!) -->
+            <ellipse cx="158" cy="74" rx="44" ry="52" fill="url(#bf-skin)"/>
+            <!-- Hair -->
+            <path d="M113 68 C111 26, 132 14, 158 14 C188 14, 206 28, 204 70 C197 46, 181 36, 158 38 C134 36, 120 46, 113 68 Z" fill="#463124"/>
+            <!-- Beard -->
+            <path d="M118 82 C121 114, 141 128, 158 128 C176 128, 195 114, 198 82 C192 98, 182 104, 174 102 C166 96, 150 96, 142 102 C134 104, 124 98, 118 82 Z" fill="#4a3426"/>
+            <!-- Focused downcast brow/eyes -->
+            <path d="M132 69 Q142 66 150 70" stroke="#3c2a1f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M166 70 Q174 66 184 69" stroke="#3c2a1f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <ellipse cx="141" cy="77" rx="4" ry="2.2" fill="#2f221b"/>
+            <ellipse cx="175" cy="77" rx="4" ry="2.2" fill="#2f221b"/>
+            <path d="M158 76 L154 92 L162 94" stroke="#9e6d50" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+            <!-- Forearms extending WIDE off left & right edges -->
+            <!-- Right arm reaching off LEFT edge (clipped!) -->
+            <path d="M22 178 C-10 212, -26 250, -32 292 L28 302 C36 266, 48 232, 72 204 Z" fill="#7c8d96"/>
+            <path d="M-24 274 L30 282 L24 316 L-34 312 Z" fill="url(#bf-skin)"/>
+
+            <!-- Left arm reaching off RIGHT edge (clipped!) -->
+            <path d="M292 180 C322 214, 342 252, 352 294 L292 304 C282 268, 270 232, 246 206 Z" fill="#687882"/>
+            <path d="M286 276 L344 268 L348 308 L290 318 Z" fill="url(#bf-skin)"/>
+
+            <!-- Workbench top & front edge (lower half) -->
+            <rect x="0" y="344" width="315" height="216" fill="url(#bf-bench)"/>
+            <rect x="0" y="344" width="315" height="8" fill="#d4aa78" opacity="0.5"/>
+            <g stroke="#6c4a28" stroke-width="1.2" opacity="0.4">
+              <line x1="0" y1="364" x2="315" y2="364"/>
+              <line x1="0" y1="386" x2="315" y2="386"/>
+              <line x1="0" y1="418" x2="315" y2="418"/>
+              <line x1="0" y1="466" x2="315" y2="466"/>
+              <line x1="0" y1="514" x2="315" y2="514"/>
+            </g>
+            <!-- Bench dog hole -->
+            <rect x="192" y="366" width="18" height="10" rx="2" fill="#3a2614" opacity="0.65"/>
+
+            <!-- Black Walnut board spanning off both sides -->
+            <rect x="0" y="316" width="315" height="36" fill="url(#bf-walnut)"/>
+            <rect x="0" y="316" width="315" height="4" fill="#7d543a" opacity="0.55"/>
+            <g fill="none" stroke="#26150d" stroke-width="1.4" opacity="0.55">
+              <path d="M0 326 Q78 322, 165 329 T315 326"/>
+              <path d="M0 336 Q96 341, 190 334 T315 338"/>
+              <path d="M0 346 Q110 344, 210 348 T315 344"/>
+            </g>
+
+            <!-- OVERSIZED BENCH PLANE SPANNING BEYOND BOTH LEFT & RIGHT EDGES (x=-48 to 356) -->
+            <!-- Rear rosewood tote & pushing hand clipped off x=0 -->
+            <path d="M-28 242 C-12 242, 6 254, 10 278 L14 316 L-26 316 Z" fill="url(#bf-rosewood)"/>
+            <path d="M-2 264 C16 268, 22 284, 12 298 L-6 300 Z" fill="#cb9471" stroke="#8a583b" stroke-width="1"/>
+            <path d="M0 274 L14 276 M0 284 L15 286 M0 294 L12 295" stroke="#996447" stroke-width="1.1"/>
+
+            <!-- Plane cast-iron cheek & sole spanning entire frame edge to edge -->
+            <path d="M-40 304 L352 304 L352 324 L-40 324 Z" fill="url(#bf-iron)"/>
+            <path d="M-32 284 L38 284 L58 296 L248 296 L268 284 L344 284 L344 306 L-32 306 Z" fill="#25292d" stroke="#474e55" stroke-width="1"/>
+            <!-- Specular top cheek bevel -->
+            <line x1="0" y1="305" x2="315" y2="305" stroke="#8f98a0" stroke-width="1.4" opacity="0.65"/>
+
+            <!-- Brass depth adjust wheel & yoke -->
+            <rect x="38" y="274" width="22" height="12" rx="2" fill="url(#bf-brass)"/>
+            <line x1="42" y1="274" x2="42" y2="286" stroke="#6f4c16" stroke-width="1"/>
+            <line x1="47" y1="274" x2="47" y2="286" stroke="#6f4c16" stroke-width="1"/>
+            <line x1="52" y1="274" x2="52" y2="286" stroke="#6f4c16" stroke-width="1"/>
+            <line x1="56" y1="274" x2="56" y2="286" stroke="#6f4c16" stroke-width="1"/>
+
+            <!-- Lever cap sitting way out toward right edge -->
+            <path d="M62 292 L240 250 L264 256 L192 296 Z" fill="url(#bf-brass)" stroke="#6d4b18" stroke-width="1"/>
+            <circle cx="176" cy="274" r="7" fill="#ecd089" stroke="#7d561b" stroke-width="1"/>
+
+            <!-- STEEL PLANE BLADE (IRON) & MOUTH CLIPPED OFF RIGHT EDGE (x=282..330) -->
+            <path d="M276 322 L328 242 L344 248 L296 322 Z" fill="url(#bf-steel)"/>
+            <line x1="278" y1="322" x2="329" y2="243" stroke="#fff" stroke-width="1.6" opacity="0.8"/>
+            <!-- Leading front hand clipped at right edge -->
+            <path d="M294 258 C306 250, 326 250, 336 266 L336 296 L296 296 C290 286, 288 268, 294 258 Z" fill="#c9906c" stroke="#8a563a" stroke-width="1"/>
+
+            <!-- Subtle red crosshatch on clipped edges inside frame -->
+            <rect x="0" y="344" width="315" height="216" fill="#0d0b09" opacity="0.16"/>
+          </svg>
+
+          <!-- Dashed red edge-clip indicators -->
+          <div class="clip-edge left"></div>
+          <div class="clip-edge right"></div>
+
+          <!-- Top Platform Chrome -->
+          <div class="plat-top">
+            <div class="status-row">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg width="11" height="8" viewBox="0 0 11 8" fill="#fff"><rect x="0" y="5" width="2" height="3" rx="0.4"/><rect x="3" y="3.5" width="2" height="4.5" rx="0.4"/><rect x="6" y="2" width="2" height="6" rx="0.4"/><rect x="9" y="0" width="2" height="8" rx="0.4"/></svg>
+                <svg width="14" height="8" viewBox="0 0 14 8" fill="none"><rect x="0.6" y="0.6" width="10.8" height="6.8" rx="1.4" stroke="#fff" stroke-width="1"/><rect x="2" y="2" width="7.5" height="4" rx="0.5" fill="#fff"/><rect x="12.2" y="2.4" width="1.3" height="3.2" rx="0.5" fill="#fff"/></svg>
+              </div>
+            </div>
+            <div class="feed-tabs">
+              <span class="mute-chip">
+                <svg width="8" height="8" viewBox="0 0 16 16" fill="none"><path d="M2 6H5.5L9.5 3V13L5.5 10H2V6Z" fill="#fff"/><path d="M11.5 5.5L14.5 10.5M14.5 5.5L11.5 10.5" stroke="#ff7a6b" stroke-width="2" stroke-linecap="round"/></svg>
+                MUTE
+              </span>
+              <span class="dim">Following</span>
+              <span class="active">For You</span>
+              <svg class="search-ico" width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#fff" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- ON-SCREEN LABEL COLLIDING BENEATH RIGHT ACTION ICONS (z-index 15 < 24) -->
+          <div class="occluded-label">
+            <div class="lbl-k">Blade Set</div>
+            <div class="lbl-v">0.002" · 45°</div>
+          </div>
+
+          <!-- Right-side Social Action Icons -->
+          <div class="action-rail">
+            <div class="act-avatar">A&amp;L</div>
+            <div class="act-btn">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="#fff"><path d="M12 20.6C12 20.6 3.5 15.2 3.5 9C3.5 6.1 5.7 4 8.3 4C10 4 11.4 4.9 12 6.1C12.6 4.9 14 4 15.7 4C18.3 4 20.5 6.1 20.5 9C20.5 15.2 12 20.6 12 20.6Z"/></svg>
+              <span>4.2K</span>
+            </div>
+            <div class="act-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M20 11.4C20 15.7 16.4 19 12 19C10.7 19 9.5 18.7 8.4 18.2L4 19.6L5.2 15.7C4.4 14.4 4 13 4 11.4C4 7.1 7.6 3.8 12 3.8C16.4 3.8 20 7.1 20 11.4Z"/></svg>
+              <span>118</span>
+            </div>
+            <div class="act-btn">
+              <svg width="18" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M6 3.5H18C18.8 3.5 19.5 4.2 19.5 5V20.5L12 16.2L4.5 20.5V5C4.5 4.2 5.2 3.5 6 3.5Z"/></svg>
+              <span>942</span>
+            </div>
+            <div class="act-btn">
+              <svg width="20" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M14 5L21 11.5L14 18V14C8.5 14 5.2 15.7 3 19.5C3.8 13.5 7.4 9.5 14 9V5Z"/></svg>
+              <span>Share</span>
+            </div>
+            <div class="act-disc"></div>
+          </div>
+
+          <!-- Long 14-word caption placed squarely inside bottom feed-description overlay -->
+          <div class="bad-caption">
+            If you adjust the iron slightly deeper, the plane pulls a thin walnut curl.
+          </div>
+
+          <!-- Bottom Platform Description Overlay (colliding with caption!) -->
+          <div class="plat-bottom">
+            <div class="feed-handle">@alderandloom</div>
+            <div class="feed-desc">Tuning our No. 4 smoother on kiln-dried black walnut today. #woodworking #handtools</div>
+            <div class="feed-audio">
+              <svg width="9" height="9" viewBox="0 0 16 16" fill="#fff"><path d="M6 12.5V3.5L13 2V11M6 12.5C6 13.6 5.1 14.5 4 14.5C2.9 14.5 2 13.6 2 12.5C2 11.4 2.9 10.5 4 10.5C5.1 10.5 6 11.4 6 12.5ZM13 11C13 12.1 12.1 13 11 13C9.9 13 9 12.1 9 11C9 9.9 9.9 9 11 9C12.1 9 13 9.9 13 11Z" stroke="#fff" stroke-width="1.2" fill="none"/></svg>
+              <span>Original Audio — Alder &amp; Loom</span>
+            </div>
+          </div>
+
+          <div class="scrubber">
+            <div class="scrub-track"><div class="scrub-fill"></div></div>
+            <span class="scrub-time">0:14/0:35</span>
+          </div>
+
+          <!-- Defect Callout Pins -->
+          <div class="pin bad" style="left: 9px; top: 244px;">1</div>
+          <div class="pin bad" style="right: 9px; top: 230px;">1</div>
+          <div class="pin bad" style="left: 176px; top: 289px;">2</div>
+          <div class="pin bad" style="left: 7px; top: 454px;">3</div>
+        </div>
+      </div>
+
+      <div class="verdict bad">
+        <div class="verdict-main">
+          <div class="verdict-icon">✕</div>
+          <div>
+            <div class="verdict-title">Muted clarity: Fail</div>
+            <div class="verdict-sub">No shaving payoff · Blocked spec · Cluttered copy</div>
+          </div>
+        </div>
+        <span class="verdict-metric">14w overlap</span>
+      </div>
+    </section>
+
+    <!-- CENTER 16:9 → 9:16 SOURCE MAP COLUMN -->
+    <section class="center-col" aria-label="Source frame crop comparison">
+      <div class="src-block">
+        <div class="src-tag bad">
+          <span>Source · 16:9</span>
+          <span>Before</span>
+        </div>
+        <svg class="src-mini" viewBox="0 0 128 72" xmlns="http://www.w3.org/2000/svg" aria-label="Naive 16:9 center crop diagram">
+          <rect width="128" height="72" fill="#2c251f"/>
+          <!-- Simplified wide workshop -->
+          <rect x="0" y="50" width="128" height="22" fill="#9a6e41"/>
+          <rect x="8" y="45" width="112" height="7" fill="#4f311f"/>
+          <!-- Woodworker -->
+          <circle cx="58" cy="20" r="8" fill="#d9a380"/>
+          <path d="M40 48 C42 30, 50 28, 58 28 C66 28, 74 30, 76 48 Z" fill="#32404b"/>
+          <!-- Arms + wide plane -->
+          <line x1="46" y1="33" x2="28" y2="44" stroke="#85959e" stroke-width="5" stroke-linecap="round"/>
+          <line x1="70" y1="33" x2="94" y2="44" stroke="#85959e" stroke-width="5" stroke-linecap="round"/>
+          <rect x="26" y="40" width="70" height="7" rx="1" fill="#1e2226"/>
+          <rect x="48" y="37" width="16" height="4" fill="#c99b4a"/>
+          <!-- Shaving curl off right side -->
+          <path d="M84 40 C92 28, 104 30, 99 39" stroke="#dba972" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <!-- Red discarded wings (left 34.2% & right 34.2%) -->
+          <rect x="0" y="0" width="43.75" height="72" fill="#b4392c" fill-opacity="0.46"/>
+          <rect x="84.25" y="0" width="43.75" height="72" fill="#b4392c" fill-opacity="0.46"/>
+          <!-- Retained 9:16 center strip (40.5px / 128px = 31.6%) -->
+          <rect x="43.75" y="0.75" width="40.5" height="70.5" fill="none" stroke="#ff6c5c" stroke-width="1.6" stroke-dasharray="3 2"/>
+        </svg>
+        <div class="src-caption"><strong>31.6%</strong> center slice cuts both hands &amp; shaving</div>
+      </div>
+
+      <div class="transform-bridge">
+        <span class="bridge-badge">REFRAME</span>
+        <svg width="78" height="18" viewBox="0 0 78 18" fill="none" aria-hidden="true">
+          <line x1="2" y1="9" x2="68" y2="9" stroke="#a8762c" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M64 4L73 9L64 14" stroke="#a8762c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="bridge-note">Split-stack dual crop<br>+ platform safe zone</span>
+      </div>
+
+      <div class="src-block">
+        <div class="src-tag good">
+          <span>Source · 16:9</span>
+          <span>After</span>
+        </div>
+        <svg class="src-mini" viewBox="0 0 128 72" xmlns="http://www.w3.org/2000/svg" aria-label="Dual split-stack crop diagram">
+          <rect width="128" height="72" fill="#2c251f"/>
+          <rect x="0" y="50" width="128" height="22" fill="#9a6e41"/>
+          <rect x="8" y="45" width="112" height="7" fill="#4f311f"/>
+          <circle cx="52" cy="20" r="8" fill="#d9a380"/>
+          <path d="M34 48 C36 30, 44 28, 52 28 C60 28, 68 30, 70 48 Z" fill="#32404b"/>
+          <line x1="40" y1="33" x2="26" y2="44" stroke="#85959e" stroke-width="5" stroke-linecap="round"/>
+          <line x1="64" y1="33" x2="86" y2="44" stroke="#85959e" stroke-width="5" stroke-linecap="round"/>
+          <rect x="24" y="40" width="66" height="7" rx="1" fill="#1e2226"/>
+          <rect x="44" y="37" width="14" height="4" fill="#c99b4a"/>
+          <path d="M80 40 C88 28, 100 30, 95 39" stroke="#dba972" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <!-- Dim outside -->
+          <rect width="128" height="72" fill="#0d1310" fill-opacity="0.34"/>
+          <!-- Box A: Presenter -->
+          <rect x="14" y="7" width="68" height="46" fill="none" stroke="#6ce5b0" stroke-width="1.6"/>
+          <rect x="14" y="7" width="13" height="10" fill="#256a4e"/>
+          <text x="20.5" y="14.5" text-anchor="middle" fill="#fff" font-family="ui-monospace, monospace" font-size="7" font-weight="700">A</text>
+          <!-- Box B: Macro Proof -->
+          <rect x="74" y="24" width="38" height="29" fill="none" stroke="#f0c869" stroke-width="1.6"/>
+          <rect x="99" y="24" width="13" height="10" fill="#a8762c"/>
+          <text x="105.5" y="31.5" text-anchor="middle" fill="#fff" font-family="ui-monospace, monospace" font-size="7" font-weight="700">B</text>
+        </svg>
+        <div class="src-caption"><strong>A</strong> Full hands · <strong>B</strong> Macro curl</div>
+      </div>
+
+      <div class="legend-box">
+        <div class="legend-row"><span class="swatch-clip"></span><span>Clipped frame edges</span></div>
+        <div class="legend-row"><span class="swatch-hatch"></span><span>Platform UI overlay zone</span></div>
+        <div class="legend-row"><span class="swatch-safe"></span><span>Unobstructed safe area</span></div>
+      </div>
+    </section>
+
+    <!-- AFTER PHONE (RIGHT) -->
+    <section class="phone-col">
+      <div class="col-label after">
+        <span class="status-dot"></span>
+        After — Reframed Split-Stack + Safe Zone
+      </div>
+
+      <div class="phone" aria-label="After phone mockup showing reframed split-stack layout and safe zones">
+        <div class="screen screen-after">
+          <div class="island"></div>
+
+          <!-- AFTER SVG ILLUSTRATION: UPPER PRESENTER + LOWER MACRO SHAVING PAYOFF (315 x 560 exact 9:16) -->
+          <svg class="screen-svg" viewBox="0 0 315 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clean vertical split-stack: upper panel shows woodworker cleanly framed with both hands on bench plane, lower panel shows macro walnut shaving curling off plane blade">
+            <defs>
+              <clipPath id="af-upper">
+                <rect x="0" y="0" width="315" height="277"/>
+              </clipPath>
+              <clipPath id="af-lower">
+                <rect x="0" y="280" width="315" height="280"/>
+              </clipPath>
+
+              <!-- Upper workshop gradients -->
+              <linearGradient id="af-wall" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#453a30"/>
+                <stop offset="55%" stop-color="#2e261f"/>
+                <stop offset="100%" stop-color="#1d1814"/>
+              </linearGradient>
+              <radialGradient id="af-win" cx="0.12" cy="0.28" r="0.72">
+                <stop offset="0%" stop-color="#f0cb92" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#f0cb92" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="af-shirt" x1="0" y1="0" x2="1" y2="0.8">
+                <stop offset="0%" stop-color="#9fb0b9"/>
+                <stop offset="100%" stop-color="#61727b"/>
+              </linearGradient>
+              <linearGradient id="af-apron" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#364552"/>
+                <stop offset="100%" stop-color="#1e272f"/>
+              </linearGradient>
+              <linearGradient id="af-skin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e3b18e"/>
+                <stop offset="100%" stop-color="#bb8260"/>
+              </linearGradient>
+              <linearGradient id="af-bench" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#cfa36e"/>
+                <stop offset="30%" stop-color="#a57848"/>
+                <stop offset="100%" stop-color="#684727"/>
+              </linearGradient>
+              <linearGradient id="af-walnut" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#68432d"/>
+                <stop offset="40%" stop-color="#482c1d"/>
+                <stop offset="100%" stop-color="#2c1a11"/>
+              </linearGradient>
+
+              <!-- Lower macro gradients -->
+              <linearGradient id="mac-bg" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0%" stop-color="#2a2018"/>
+                <stop offset="48%" stop-color="#3a2a1e"/>
+                <stop offset="100%" stop-color="#15100c"/>
+              </linearGradient>
+              <radialGradient id="mac-glow" cx="0.44" cy="0.64" r="0.34">
+                <stop offset="0%" stop-color="#f5c983" stop-opacity="0.34"/>
+                <stop offset="55%" stop-color="#d29650" stop-opacity="0.11"/>
+                <stop offset="100%" stop-color="#d29650" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="mac-walnut-top" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#6f4931"/>
+                <stop offset="38%" stop-color="#875a3d"/>
+                <stop offset="46%" stop-color="#492c1b"/>
+                <stop offset="100%" stop-color="#3c2315"/>
+              </linearGradient>
+              <linearGradient id="mac-walnut-side" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3f2517"/>
+                <stop offset="55%" stop-color="#2c1910"/>
+                <stop offset="100%" stop-color="#1a0f0a"/>
+              </linearGradient>
+              <linearGradient id="mac-gloss" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffe7c7" stop-opacity="0.06"/>
+                <stop offset="65%" stop-color="#ffe7c7" stop-opacity="0.36"/>
+                <stop offset="100%" stop-color="#ffe7c7" stop-opacity="0.08"/>
+              </linearGradient>
+              <linearGradient id="mac-sole" x1="0" y1="0" x2="1" y2="0.8">
+                <stop offset="0%" stop-color="#3e4449"/>
+                <stop offset="40%" stop-color="#23272b"/>
+                <stop offset="100%" stop-color="#14171a"/>
+              </linearGradient>
+              <linearGradient id="mac-steel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f6f9fb"/>
+                <stop offset="38%" stop-color="#c6d0d7"/>
+                <stop offset="72%" stop-color="#8a959d"/>
+                <stop offset="100%" stop-color="#f0f5f8"/>
+              </linearGradient>
+              <linearGradient id="mac-bevel" x1="0" y1="0" x2="0.6" y2="1">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="100%" stop-color="#b5c1ca"/>
+              </linearGradient>
+              <linearGradient id="mac-brass" x1="0" y1="0" x2="1" y2="0.6">
+                <stop offset="0%" stop-color="#f0cf82"/>
+                <stop offset="45%" stop-color="#c7943c"/>
+                <stop offset="100%" stop-color="#7b5218"/>
+              </linearGradient>
+              <linearGradient id="mac-shave-back" x1="0" y1="1" x2="0.8" y2="0">
+                <stop offset="0%" stop-color="#6b3e22"/>
+                <stop offset="50%" stop-color="#9e673d"/>
+                <stop offset="100%" stop-color="#7b4a2a"/>
+              </linearGradient>
+              <linearGradient id="mac-shave-front" x1="0.1" y1="1" x2="0.9" y2="0">
+                <stop offset="0%" stop-color="#c48a54"/>
+                <stop offset="32%" stop-color="#e3b67f"/>
+                <stop offset="68%" stop-color="#b97b46"/>
+                <stop offset="100%" stop-color="#f0cba0"/>
+              </linearGradient>
+              <linearGradient id="mac-shave-hi" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fce8c9" stop-opacity="0.92"/>
+                <stop offset="100%" stop-color="#d7a06a" stop-opacity="0.68"/>
+              </linearGradient>
+              <linearGradient id="af-brass-rule" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8b6224"/>
+                <stop offset="40%" stop-color="#ebd08c"/>
+                <stop offset="75%" stop-color="#c3913e"/>
+                <stop offset="100%" stop-color="#6e4b19"/>
+              </linearGradient>
+            </defs>
+
+            <!-- ============ UPPER PANEL: CLEANLY FRAMED WOODWORKER (y=0..277) ============ -->
+            <g clip-path="url(#af-upper)">
+              <rect x="0" y="0" width="315" height="277" fill="url(#af-wall)"/>
+              <!-- Quiet wall slats -->
+              <g opacity="0.16" stroke="#100c09" stroke-width="1.5">
+                <line x1="36" y1="0" x2="36" y2="230"/>
+                <line x1="88" y1="0" x2="88" y2="230"/>
+                <line x1="140" y1="0" x2="140" y2="230"/>
+                <line x1="192" y1="0" x2="192" y2="230"/>
+                <line x1="244" y1="0" x2="244" y2="230"/>
+                <line x1="296" y1="0" x2="296" y2="230"/>
+              </g>
+              <!-- Decorative tool rack tucked safely inside TOP UI zone (y=0..62) -->
+              <g opacity="0.26" fill="#17120e">
+                <rect x="0" y="42" width="315" height="5"/>
+                <rect x="28" y="20" width="8" height="44" rx="1"/>
+                <rect x="46" y="28" width="5" height="36" rx="1"/>
+                <rect x="218" y="18" width="14" height="46" rx="2"/>
+                <rect x="242" y="26" width="8" height="38" rx="1"/>
+              </g>
+              <rect x="0" y="0" width="315" height="277" fill="url(#af-win)"/>
+
+              <!-- Woodworker shifted cleanly LEFT-of-center (cx=128) so right rail clears completely -->
+              <!-- Back shoulder & rolled chambray shirt -->
+              <path d="M62 204 C64 156, 86 138, 128 138 C170 138, 192 156, 194 204 L196 226 L60 226 Z" fill="url(#af-shirt)"/>
+              <!-- Neck & collar -->
+              <path d="M115 126 L141 126 L141 146 C133 153, 123 153, 115 146 Z" fill="url(#af-skin)"/>
+              <path d="M111 138 L128 152 L114 156 L104 142 Z" fill="#70808a"/>
+              <path d="M145 138 L128 152 L142 156 L152 142 Z" fill="#5e6f78"/>
+
+              <!-- Waxed canvas apron -->
+              <path d="M96 150 L160 150 L168 228 L88 228 Z" fill="url(#af-apron)"/>
+              <path d="M104 150 L108 137 L115 138 L111 152 Z" fill="#724829"/>
+              <path d="M152 150 L148 137 L141 138 L145 152 Z" fill="#724829"/>
+              <circle cx="102" cy="153" r="1.8" fill="#d4a652"/>
+              <circle cx="154" cy="153" r="1.8" fill="#d4a652"/>
+              <rect x="112" y="168" width="32" height="22" rx="2" fill="none" stroke="#536675" stroke-width="1" stroke-dasharray="2 1.5"/>
+
+              <!-- Woodworker HEAD fully below y=62 top chrome! (top of hair y=74) -->
+              <ellipse cx="128" cy="106" rx="20" ry="24" fill="url(#af-skin)"/>
+              <!-- Ear -->
+              <ellipse cx="108" cy="108" rx="3" ry="5" fill="#d29c79"/>
+              <ellipse cx="148" cy="108" rx="3" ry="5" fill="#c18b6a"/>
+              <!-- Hair -->
+              <path d="M108 103 C107 82, 117 75, 128 75 C141 75, 149 83, 148 104 C144 92, 137 87, 128 88 C118 87, 111 92, 108 103 Z" fill="#463124"/>
+              <!-- Rim highlight on hair -->
+              <path d="M111 92 C114 81, 122 77, 129 77" stroke="#85634a" stroke-width="1.4" fill="none" opacity="0.6"/>
+              <!-- Neat beard -->
+              <path d="M110 110 C112 125, 120 131, 128 131 C136 131, 144 125, 146 110 C143 118, 138 121, 134 119 C130 116, 126 116, 122 119 C118 121, 113 118, 110 110 Z" fill="#4b3526"/>
+              <!-- Eyes looking down at plane -->
+              <path d="M116 102 Q121 100 125 103" stroke="#3b291e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <path d="M131 103 Q135 100 140 102" stroke="#3b291e" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <circle cx="121" cy="107" r="1.4" fill="#2d2018"/>
+              <circle cx="135" cy="107" r="1.4" fill="#2d2018"/>
+              <path d="M128 106 L126 113 L130 114" stroke="#9e6d50" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+              <!-- Rolled sleeves & BOTH arms converging cleanly INSIDE safe frame -->
+              <path d="M68 166 C60 184, 62 200, 74 210 L86 202 C78 193, 76 184, 82 172 Z" fill="#81929c"/>
+              <path d="M188 166 C198 184, 198 198, 184 210 L172 202 C180 193, 182 184, 174 172 Z" fill="#6a7b85"/>
+              <!-- Forearms -->
+              <path d="M72 204 L88 214 L82 222 L66 212 Z" fill="url(#af-skin)"/>
+              <path d="M184 204 L168 214 L174 222 L190 212 Z" fill="url(#af-skin)"/>
+
+              <!-- Maple workbench top (y=232..277) -->
+              <rect x="0" y="232" width="315" height="45" fill="url(#af-bench)"/>
+              <rect x="0" y="232" width="315" height="4" fill="#dfba89" opacity="0.55"/>
+              <g stroke="#6c4927" stroke-width="1" opacity="0.35">
+                <line x1="0" y1="246" x2="315" y2="246"/>
+                <line x1="0" y1="262" x2="315" y2="262"/>
+              </g>
+              <!-- Bench dog clamping end of walnut board -->
+              <rect x="218" y="220" width="9" height="16" rx="1.5" fill="#2c241d"/>
+              <rect x="219" y="221" width="7" height="4" rx="0.8" fill="#c99b4a"/>
+
+              <!-- Full black walnut board visible on bench -->
+              <rect x="36" y="218" width="184" height="18" rx="1.5" fill="url(#af-walnut)"/>
+              <rect x="36" y="218" width="184" height="2.5" fill="#8d5f41" opacity="0.6"/>
+              <g fill="none" stroke="#24130b" stroke-width="0.9" opacity="0.5">
+                <path d="M36 225 Q90 222, 148 227 T220 224"/>
+                <path d="M36 231 Q100 234, 166 229 T220 232"/>
+              </g>
+
+              <!-- COMPLETE UNCLIPPED BENCH PLANE (x=72..192) & BOTH HANDS! -->
+              <!-- Plane sole & body -->
+              <rect x="74" y="212" width="118" height="8" rx="1" fill="#1d2124"/>
+              <path d="M78 206 L96 206 L104 210 L166 210 L174 206 L188 206 L190 213 L76 213 Z" fill="#2b3035" stroke="#5b636b" stroke-width="0.6"/>
+              <!-- Rear rosewood tote -->
+              <path d="M78 210 C78 198, 84 190, 92 190 C96 190, 96 195, 92 198 L91 212 Z" fill="#6b2b20"/>
+              <!-- Iron & brass lever cap -->
+              <path d="M114 212 L134 190 L141 193 L124 212 Z" fill="#d8e0e6"/>
+              <path d="M106 206 L132 193 L137 196 L118 211 Z" fill="#c99941"/>
+              <!-- Depth wheel -->
+              <rect x="99" y="201" width="9" height="5" rx="1" fill="#e5be6a"/>
+              <!-- Front rosewood knob -->
+              <ellipse cx="176" cy="197" rx="6.5" ry="5" fill="#702e22"/>
+              <rect x="174" y="201" width="4" height="8" fill="#542017"/>
+              <!-- Tiny curl rising cleanly from throat (echoes macro below!) -->
+              <path d="M127 211 C130 198, 121 192, 126 184 C131 178, 141 182, 138 190 C136 195, 131 195, 130 191" fill="none" stroke="#e2b47c" stroke-width="2.2" stroke-linecap="round"/>
+
+              <!-- Both Hands completely unclipped gripping tote & front knob -->
+              <ellipse cx="86" cy="199" rx="9" ry="7.5" fill="#dfa986" stroke="#996447" stroke-width="0.8"/>
+              <ellipse cx="175" cy="198" rx="8.5" ry="7" fill="#d8a07c" stroke="#925e42" stroke-width="0.8"/>
+            </g>
+
+            <!-- ============ SPLIT-STACK EDITORIAL SEAM (y=277..280) ============ -->
+            <rect x="0" y="277" width="315" height="3" fill="#17120e"/>
+            <rect x="0" y="278" width="315" height="1" fill="url(#af-brass-rule)"/>
+
+            <!-- ============ LOWER PROOF PANEL: TIGHT MACRO WALNUT SHAVING (y=280..560) ============ -->
+            <g clip-path="url(#af-lower)">
+              <rect x="0" y="280" width="315" height="280" fill="url(#mac-bg)"/>
+              <!-- Soft amber studio bokeh ovals -->
+              <circle cx="52" cy="336" r="34" fill="#d9a35b" opacity="0.06"/>
+              <circle cx="212" cy="322" r="24" fill="#f0c888" opacity="0.07"/>
+              <circle cx="136" cy="368" r="98" fill="url(#mac-glow)"/>
+
+              <!-- Thick macro American black walnut board -->
+              <!-- Top plane: burnished mirror-smooth on LEFT (behind blade) vs raw matte on RIGHT -->
+              <path d="M-6 410 L322 410 L322 442 L-6 442 Z" fill="url(#mac-walnut-top)"/>
+              <!-- Glossy freshly-planed highlight strip directly behind throat (x=0..128) -->
+              <path d="M-4 411 L130 411 L126 436 L-4 436 Z" fill="url(#mac-gloss)"/>
+              <!-- Soft light reflection lines along freshly planed walnut -->
+              <g stroke="#f6dcc0" stroke-width="0.8" opacity="0.22">
+                <line x1="0" y1="418" x2="122" y2="418"/>
+                <line x1="12" y1="426" x2="112" y2="426"/>
+              </g>
+              <!-- Raw matte wood texture ahead of blade -->
+              <g stroke="#2a160c" stroke-width="1" opacity="0.45">
+                <path d="M168 416 Q216 414, 260 419 T322 416" fill="none"/>
+                <path d="M180 426 Q230 429, 275 424 T322 428" fill="none"/>
+                <path d="M174 435 Q220 433, 286 437 T322 434" fill="none"/>
+              </g>
+
+              <!-- Front vertical edge of black walnut board (continues softly behind bottom feed UI) -->
+              <rect x="-6" y="441" width="328" height="119" fill="url(#mac-walnut-side)"/>
+              <line x1="0" y1="441.5" x2="315" y2="441.5" stroke="#996a48" stroke-width="1.2" opacity="0.5"/>
+              <g fill="none" stroke="#180c07" stroke-width="1.6" opacity="0.55">
+                <path d="M0 456 Q80 448, 160 462 T315 452"/>
+                <path d="M0 478 Q94 486, 190 472 T315 484"/>
+                <path d="M0 506 Q110 496, 224 510 T315 502"/>
+                <path d="M0 532 Q90 542, 200 528 T315 536"/>
+              </g>
+
+              <!-- Subtle contact shadow underneath plane sole -->
+              <ellipse cx="118" cy="413" rx="134" ry="4" fill="#120905" opacity="0.65"/>
+
+              <!-- === MACRO BENCH PLANE (Left-to-right pass matching upper panel!) === -->
+              <!-- Rear sole & machined cheek -->
+              <path d="M-24 388 L116 388 L126 410 L-24 410 Z" fill="url(#mac-sole)"/>
+              <path d="M-24 388 L116 388 L119 394 L-24 394 Z" fill="#636b72" opacity="0.48"/>
+              <!-- Machined steel side chamfer edge -->
+              <line x1="-10" y1="408.5" x2="124" y2="408.5" stroke="#b9c3cb" stroke-width="1.5" opacity="0.68"/>
+
+              <!-- Front sole / toe ahead of mouth opening (leaves crisp throat gap x=126..152) -->
+              <path d="M150 403 L244 403 L238 410 L146 410 Z" fill="url(#mac-sole)"/>
+              <path d="M164 388 L234 388 L244 403 L150 403 Z" fill="#212529"/>
+              <line x1="150" y1="408.5" x2="238" y2="408.5" stroke="#b9c3cb" stroke-width="1.4" opacity="0.6"/>
+              <!-- Hint of rosewood front knob right-of-mouth -->
+              <path d="M214 388 C212 368, 224 352, 240 352 C249 352, 254 360, 252 370 L248 388 Z" fill="#5e241b"/>
+              <ellipse cx="233" cy="360" rx="10" ry="6" fill="#7d3629" opacity="0.55"/>
+
+              <!-- THICK BEVELED A2 STEEL PLANE IRON (cuts right into mouth at x=136, y=410) -->
+              <path d="M126 410 L184 316 L210 318 L148 410 Z" fill="url(#mac-steel)"/>
+              <!-- Gleaming razor bevel edge -->
+              <path d="M126 410 L132 400 L144 402 L139 410 Z" fill="url(#mac-bevel)"/>
+              <line x1="126.5" y1="410" x2="184" y2="316" stroke="#ffffff" stroke-width="1.5" opacity="0.9"/>
+
+              <!-- Machined BRASS Lever Cap & Cap-Iron Screw catching studio light -->
+              <path d="M108 394 L162 328 L184 334 L132 400 Z" fill="url(#mac-brass)" stroke="#5f3f13" stroke-width="0.9"/>
+              <ellipse cx="144" cy="364" rx="10" ry="7.5" transform="rotate(-38 144 364)" fill="#f0d38b" stroke="#6d4816" stroke-width="1"/>
+              <!-- Knurled screw groove -->
+              <line x1="138" y1="360" x2="150" y2="368" stroke="#6d4816" stroke-width="1.4"/>
+              <!-- Brass adjustment wheel peeking behind rear frog -->
+              <rect x="64" y="366" width="24" height="14" rx="2" fill="url(#mac-brass)" stroke="#5b3d12" stroke-width="0.8"/>
+              <g stroke="#5b3d12" stroke-width="0.9">
+                <line x1="69" y1="366" x2="69" y2="380"/>
+                <line x1="74" y1="366" x2="74" y2="380"/>
+                <line x1="79" y1="366" x2="79" y2="380"/>
+                <line x1="83" y1="366" x2="83" y2="380"/>
+              </g>
+
+              <!-- Brass & cast-iron throat lip highlight -->
+              <line x1="126" y1="410" x2="148" y2="410" stroke="#f7dfc0" stroke-width="1.2" opacity="0.9"/>
+
+              <!-- === HERO PAYOFF: WHISPER-THIN TRANSLUCENT WALNUT SHAVING CURL === -->
+              <!-- Soft translucent shadow back-ribbon behind spiral -->
+              <path d="M132 408
+                       C124 388, 102 384, 92 362
+                       C82 340, 100 314, 130 314
+                       C162 314, 180 338, 168 362
+                       C158 380, 134 382, 128 364
+                       L118 358
+                       C126 376, 152 372, 158 354
+                       C166 336, 152 323, 130 323
+                       C108 323, 94 342, 104 360
+                       C114 378, 136 382, 142 406 Z"
+                    fill="url(#mac-shave-back)" opacity="0.88"/>
+
+              <!-- Back spiral inner curl depth -->
+              <path d="M118 364
+                       C108 350, 112 332, 130 330
+                       C148 328, 156 344, 146 356
+                       C138 366, 125 362, 126 352
+                       C127 344, 138 342, 138 350
+                       L131 350
+                       C131 347, 128 348, 129 351
+                       C131 358, 141 356, 142 348
+                       C143 338, 132 334, 122 339
+                       C114 343, 112 355, 121 365 Z"
+                    fill="#8c5532" opacity="0.90"/>
+
+              <!-- Secondary sweeping translucent outer silk ribbon emerging from blade mouth -->
+              <path d="M130 409
+                       C120 390, 92 384, 80 364
+                       C68 344, 78 318, 104 313
+                       C122 309, 138 316, 146 326
+                       L122 334
+                       C116 324, 102 320, 90 326
+                       C76 334, 82 354, 96 368
+                       C108 380, 132 386, 144 409 Z"
+                    fill="url(#mac-shave-front)" opacity="0.92"/>
+
+              <!-- Sunlit translucent feathered ribbon wing on upper-left curl -->
+              <path d="M84 358
+                       C72 342, 78 322, 100 315
+                       C118 309, 134 315, 144 324
+                       C130 321, 116 321, 100 327
+                       C82 334, 78 348, 88 362 Z"
+                    fill="url(#mac-shave-hi)" opacity="0.72"/>
+
+              <!-- Delicate walnut grain streaks curving lengthwise through the silk shaving -->
+              <g fill="none" stroke="#6f4122" stroke-width="0.9" opacity="0.45">
+                <path d="M134 408 C124 388, 96 382, 84 360 C75 344, 84 323, 106 318 C120 315, 132 320, 138 326"/>
+                <path d="M139 408 C128 386, 102 380, 90 359 C82 343, 92 324, 112 320"/>
+                <path d="M128 358 C124 345, 130 335, 142 336 C152 337, 155 349, 148 358"/>
+              </g>
+              <!-- Specular paper-thin rim highlights along shaving edges -->
+              <path d="M130 409 C119 389, 91 384, 79 364 C68 345, 77 319, 102 313" fill="none" stroke="#fff2dd" stroke-width="1.2" opacity="0.82"/>
+              <path d="M144 409 C136 390, 118 383, 106 368" fill="none" stroke="#f7dbb2" stroke-width="0.9" opacity="0.65"/>
+
+              <!-- Subtle delicate flying wisp/tip highlight -->
+              <path d="M146 326 C156 328, 166 336, 166 346" fill="none" stroke="#f6dab2" stroke-width="1.4" stroke-linecap="round" opacity="0.72"/>
+              <!-- Tiny translucent speck near blade throat -->
+              <circle cx="116" cy="398" r="1.4" fill="#f3d4aa" opacity="0.6"/>
+              <circle cx="98" cy="392" r="1" fill="#e5b882" opacity="0.5"/>
+            </g>
+          </svg>
+
+          <!-- Faintly Shaded Platform Chrome / Safe-Zone Overlays -->
+          <div class="zone-mask zone-top"></div>
+          <div class="zone-mask zone-right"></div>
+          <div class="zone-mask zone-bottom"></div>
+          <div class="safe-outline"></div>
+          <span class="zone-tag top">TOP UI ZONE</span>
+          <span class="zone-tag safe">SAFE AREA</span>
+          <span class="zone-tag right">UI RAIL</span>
+          <span class="zone-tag bottom">OVERLAY ZONE</span>
+
+          <!-- Subtle panel tags -->
+          <span class="panel-tag upper">A · PRESENTER</span>
+          <span class="panel-tag lower">B · MACRO PROOF</span>
+
+          <!-- SHORT 4-WORD COMPLEMENTARY VISUAL HOOK INSIDE UNOBSTRUCTED SAFE AREA -->
+          <div class="good-hook" role="note" aria-label="Four-word visual hook: Tiny turn. Silk shaving.">
+            <div class="hook-line-1">TINY TURN.</div>
+            <div class="hook-line-2">SILK SHAVING.</div>
+          </div>
+
+          <!-- Top Platform Chrome (identical to Before for fair comparison) -->
+          <div class="plat-top" style="background: none;">
+            <div class="status-row">
+              <span>9:41</span>
+              <div class="status-icons">
+                <svg width="11" height="8" viewBox="0 0 11 8" fill="#fff"><rect x="0" y="5" width="2" height="3" rx="0.4"/><rect x="3" y="3.5" width="2" height="4.5" rx="0.4"/><rect x="6" y="2" width="2" height="6" rx="0.4"/><rect x="9" y="0" width="2" height="8" rx="0.4"/></svg>
+                <svg width="14" height="8" viewBox="0 0 14 8" fill="none"><rect x="0.6" y="0.6" width="10.8" height="6.8" rx="1.4" stroke="#fff" stroke-width="1"/><rect x="2" y="2" width="7.5" height="4" rx="0.5" fill="#fff"/><rect x="12.2" y="2.4" width="1.3" height="3.2" rx="0.5" fill="#fff"/></svg>
+              </div>
+            </div>
+            <div class="feed-tabs">
+              <span class="mute-chip">
+                <svg width="8" height="8" viewBox="0 0 16 16" fill="none"><path d="M2 6H5.5L9.5 3V13L5.5 10H2V6Z" fill="#fff"/><path d="M11.5 5.5L14.5 10.5M14.5 5.5L11.5 10.5" stroke="#84ecbe" stroke-width="2" stroke-linecap="round"/></svg>
+                MUTE
+              </span>
+              <span class="dim">Following</span>
+              <span class="active">For You</span>
+              <svg class="search-ico" width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="#fff" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Right-side Social Action Icons (identical to Before) -->
+          <div class="action-rail">
+            <div class="act-avatar">A&amp;L</div>
+            <div class="act-btn">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="#fff"><path d="M12 20.6C12 20.6 3.5 15.2 3.5 9C3.5 6.1 5.7 4 8.3 4C10 4 11.4 4.9 12 6.1C12.6 4.9 14 4 15.7 4C18.3 4 20.5 6.1 20.5 9C20.5 15.2 12 20.6 12 20.6Z"/></svg>
+              <span>4.2K</span>
+            </div>
+            <div class="act-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M20 11.4C20 15.7 16.4 19 12 19C10.7 19 9.5 18.7 8.4 18.2L4 19.6L5.2 15.7C4.4 14.4 4 13 4 11.4C4 7.1 7.6 3.8 12 3.8C16.4 3.8 20 7.1 20 11.4Z"/></svg>
+              <span>118</span>
+            </div>
+            <div class="act-btn">
+              <svg width="18" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M6 3.5H18C18.8 3.5 19.5 4.2 19.5 5V20.5L12 16.2L4.5 20.5V5C4.5 4.2 5.2 3.5 6 3.5Z"/></svg>
+              <span>942</span>
+            </div>
+            <div class="act-btn">
+              <svg width="20" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M14 5L21 11.5L14 18V14C8.5 14 5.2 15.7 3 19.5C3.8 13.5 7.4 9.5 14 9V5Z"/></svg>
+              <span>Share</span>
+            </div>
+            <div class="act-disc"></div>
+          </div>
+
+          <!-- Clean unobstructed Bottom Platform Description Overlay -->
+          <div class="plat-bottom" style="background: none;">
+            <div class="feed-handle">@alderandloom</div>
+            <div class="feed-desc">Tuning our No. 4 smoother on kiln-dried black walnut today. #woodworking #handtools</div>
+            <div class="feed-audio">
+              <svg width="9" height="9" viewBox="0 0 16 16" fill="#fff"><path d="M6 12.5V3.5L13 2V11M6 12.5C6 13.6 5.1 14.5 4 14.5C2.9 14.5 2 13.6 2 12.5C2 11.4 2.9 10.5 4 10.5C5.1 10.5 6 11.4 6 12.5ZM13 11C13 12.1 12.1 13 11 13C9.9 13 9 12.1 9 11C9 9.9 9.9 9 11 9C12.1 9 13 9.9 13 11Z" stroke="#fff" stroke-width="1.2" fill="none"/></svg>
+              <span>Original Audio — Alder &amp; Loom</span>
+            </div>
+          </div>
+
+          <div class="scrubber">
+            <div class="scrub-track"><div class="scrub-fill"></div></div>
+            <span class="scrub-time">0:14/0:35</span>
+          </div>
+
+          <!-- Numbered Reference Pins matching Right Rail -->
+          <div class="pin good" style="left: 194px; top: 108px;">1</div>
+          <div class="pin good" style="left: 229px; top: 268px;">2</div>
+          <div class="pin good" style="left: 184px; top: 342px;">3</div>
+          <div class="pin good" style="right: 51px; top: 433px;">4</div>
+        </div>
+      </div>
+
+      <div class="verdict good">
+        <div class="verdict-main">
+          <div class="verdict-icon">✓</div>
+          <div>
+            <div class="verdict-title">Muted clarity: Pass</div>
+            <div class="verdict-sub">Both hands framed · Instant walnut shaving payoff</div>
+          </div>
+        </div>
+        <span class="verdict-metric">4w hook · Safe</span>
+      </div>
+    </section>
+
+    <!-- RIGHT CALLOUT RAIL -->
+    <aside class="rail rail-right" aria-label="After frame improvements">
+      <div class="rail-eyebrow">4 Adaptations</div>
+
+      <div class="note-card n1">
+        <div class="note-head">
+          <span class="note-num">1</span>
+          <span class="note-title">Clean presenter crop</span>
+        </div>
+        <div class="note-body">Woodworker sits below top chrome and shifted left so both hands stay fully framed.</div>
+        <span class="note-stat">ZERO EDGE CLIP</span>
+      </div>
+
+      <div class="note-card n2">
+        <div class="note-head">
+          <span class="note-num">2</span>
+          <span class="note-title">4-word visual hook</span>
+        </div>
+        <div class="note-body">“Tiny turn. Silk shaving.” adds context on mute inside the open safe zone.</div>
+        <span class="note-stat">4 WORDS · CLEAR</span>
+      </div>
+
+      <div class="note-card n3">
+        <div class="note-head">
+          <span class="note-num">3</span>
+          <span class="note-title">Macro proof panel</span>
+        </div>
+        <div class="note-body">Lower frame zooms tight on the translucent walnut curl emerging off the iron.</div>
+        <span class="note-stat">INSTANT PAYOFF</span>
+      </div>
+
+      <div class="note-card n4">
+        <div class="note-head">
+          <span class="note-num">4</span>
+          <span class="note-title">Mapped UI zones</span>
+        </div>
+        <div class="note-body">Top, right, and bottom platform overlays are shaded so zero vital pixels hide.</div>
+        <span class="note-stat">245×382 SAFE</span>
+      </div>
+    </aside>
+
+  </main>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roles &amp; Permissions — Redwood Diagnostics · Loomhaven</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-canvas: #f4f6f9;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-muted: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --brand: #0f5c6e;
+    --brand-hover: #0b4654;
+    --brand-soft: #ecf6f8;
+    --brand-border: #b6dce3;
+
+    --allow-text: #0f6544;
+    --allow-bg: #ecfdf5;
+    --allow-border: #a7f3d0;
+
+    --added-text: #065f46;
+    --added-bg: #d1fae5;
+    --added-border: #6ee7b7;
+
+    --inherit-text: #3730a3;
+    --inherit-bg: #eef2ff;
+    --inherit-border: #c7d2fe;
+
+    --sync-text: #1e40af;
+    --sync-bg: #eff6ff;
+    --sync-border: #bfdbfe;
+
+    --removed-text: #9f1239;
+    --removed-bg: #fff1f2;
+    --removed-border: #fecdd3;
+
+    --warn-text: #78350f;
+    --warn-body: #92400e;
+    --warn-icon: #b45309;
+    --warn-bg: #fffbeb;
+    --warn-border: #fcd34d;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  svg {
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* App Shell */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    min-height: 760px;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  /* Persistent Top Header */
+  .topbar {
+    height: 56px;
+    flex: 0 0 56px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    position: relative;
+    z-index: 30;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .topbar-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .workspace-switcher {
+    position: relative;
+  }
+
+  .switcher-trigger {
+    height: 36px;
+    padding: 0 10px 0 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .switcher-trigger:hover {
+    border-color: var(--border-strong);
+    background: #ffffff;
+  }
+
+  .ws-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: var(--brand);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ws-avatar.alt-1 {
+    background: #334155;
+  }
+
+  .ws-avatar.alt-2 {
+    background: #4338ca;
+  }
+
+  .ws-name {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .switcher-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: 296px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+    padding: 6px;
+    z-index: 60;
+    display: none;
+  }
+
+  .switcher-menu.open {
+    display: block;
+  }
+
+  .switcher-menu-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    padding: 6px 8px 4px;
+  }
+
+  .ws-option {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-primary);
+  }
+
+  .ws-option:hover {
+    background: var(--bg-subtle);
+  }
+
+  .ws-option[aria-current="true"] {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+  }
+
+  .ws-option-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .ws-option-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .ws-option-role {
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+
+  .operator-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .operator-role-prefix {
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .operator-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 6px 4px 4px;
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .user-initials {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #1e293b;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .user-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .user-email {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Split Body */
+  .workspace-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* Left Main Panel */
+  .main-panel {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 22px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .breadcrumb {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 3px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    color: var(--text-primary);
+  }
+
+  .page-subtitle {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+  }
+
+  .btn-primary[aria-disabled="true"] {
+    background: #94a3b8;
+    border-color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-subtle);
+    border-color: #94a3b8;
+  }
+
+  .btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    border-radius: 6px;
+  }
+
+  .btn-editing {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+    color: var(--brand);
+  }
+
+  /* Compact Tabs */
+  .tabs-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-top: 16px;
+    flex-shrink: 0;
+  }
+
+  .tabs-list {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    position: relative;
+    height: 36px;
+    padding: 0 10px;
+    background: transparent;
+    border: 0;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .tab-btn[aria-selected="true"] {
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .tab-btn[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    right: 6px;
+    bottom: -1px;
+    height: 2px;
+    background: var(--brand);
+    border-radius: 2px 2px 0 0;
+  }
+
+  .tab-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-muted);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .tab-btn[aria-selected="true"] .tab-count {
+    background: var(--brand-soft);
+    color: var(--brand);
+  }
+
+  .roster-total {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    padding-bottom: 2px;
+  }
+
+  /* 2x2 Role Summary Cards */
+  .role-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+    flex-shrink: 0;
+  }
+
+  .role-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 17px 14px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .role-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .role-card.is-selected {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 1px var(--brand), 0 4px 14px rgba(15, 92, 110, 0.08);
+  }
+
+  .role-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .role-name {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  /* Badges (always icon + text) */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .badge-system {
+    color: #334155;
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  .badge-idp {
+    color: var(--sync-text);
+    background: var(--sync-bg);
+    border-color: var(--sync-border);
+  }
+
+  .badge-custom {
+    color: var(--brand);
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+  }
+
+  .badge-draft {
+    color: var(--warn-text);
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+  }
+
+  .role-meta {
+    margin-top: 9px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+  }
+
+  .role-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .role-meta-sep {
+    color: var(--border-strong);
+  }
+
+  .meta-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    background: var(--bg-muted);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .meta-tag.mono {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 10px;
+    color: var(--sync-text);
+    background: var(--sync-bg);
+  }
+
+  .role-summary {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    line-height: 1.48;
+    color: var(--text-secondary);
+    min-height: 37px;
+  }
+
+  .role-card-foot {
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .foot-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-width: 0;
+  }
+
+  .foot-status.is-dirty {
+    color: var(--warn-body);
+    font-weight: 600;
+  }
+
+  /* Bottom Governance & SCIM Strip */
+  .governance-strip {
+    margin-top: 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    flex-shrink: 0;
+  }
+
+  .gov-col {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .gov-col + .gov-col {
+    border-left: 1px solid var(--border);
+    padding-left: 18px;
+  }
+
+  .gov-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .gov-icon.sync {
+    background: var(--sync-bg);
+    color: var(--sync-text);
+    border: 1px solid var(--sync-border);
+  }
+
+  .gov-icon.shield {
+    background: var(--allow-bg);
+    color: var(--allow-text);
+    border: 1px solid var(--allow-border);
+  }
+
+  .gov-text {
+    min-width: 0;
+  }
+
+  .gov-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .gov-desc {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .main-footnote {
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  /* Secondary tab placeholder panel (hidden on load) */
+  .secondary-panel {
+    display: none;
+    margin-top: 18px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .secondary-panel.active {
+    display: block;
+  }
+
+  .secondary-panel h2 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .secondary-panel p {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  .mini-table th,
+  .mini-table td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+
+  .mini-table th {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+  }
+
+  .mini-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* Right Slide-over Drawer */
+  .drawer {
+    flex: 0 0 520px;
+    width: 520px;
+    min-height: 0;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-strong);
+    box-shadow: -8px 0 24px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 20;
+  }
+
+  .drawer-header {
+    flex-shrink: 0;
+    padding: 11px 18px 9px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-surface);
+  }
+
+  .drawer-title-group {
+    min-width: 0;
+  }
+
+  .drawer-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .drawer-subtitle {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .drawer-close {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .drawer-close:hover {
+    background: var(--bg-muted);
+    color: var(--text-primary);
+  }
+
+  /* Drawer Legend + Technical Key Toggle */
+  .drawer-toolbar {
+    flex-shrink: 0;
+    padding: 5px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 30px;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 500;
+  }
+
+  .legend-item.allow { color: var(--allow-text); }
+  .legend-item.inherit { color: var(--inherit-text); }
+  .legend-item.restrict { color: var(--text-secondary); }
+
+  .scope-toggle {
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .scope-toggle:hover {
+    color: var(--text-primary);
+    border-color: #94a3b8;
+  }
+
+  .scope-toggle[aria-pressed="true"] {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+    color: var(--brand);
+  }
+
+  /* Readonly Banner (shown only when viewing System / IdP-synced roles) */
+  .readonly-notice {
+    display: none;
+    margin: 10px 18px 0;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--sync-border);
+    background: var(--sync-bg);
+    color: var(--sync-text);
+    font-size: 11.5px;
+    line-height: 1.4;
+    align-items: flex-start;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .readonly-notice.active {
+    display: flex;
+  }
+
+  .readonly-notice.system-tone {
+    border-color: var(--border-strong);
+    background: var(--bg-muted);
+    color: #334155;
+  }
+
+  /* Drawer Body (Grouped Permissions) */
+  .drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 10px 18px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .perm-group {
+    flex-shrink: 0;
+  }
+
+  .perm-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px;
+    margin-bottom: 4px;
+  }
+
+  .perm-group-title {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .perm-group-meta {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .perm-group-meta.has-change {
+    color: var(--warn-body);
+    font-weight: 600;
+  }
+
+  .perm-list {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-surface);
+    overflow: hidden;
+  }
+
+  .perm-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    min-height: 43px;
+    border-bottom: 1px solid #eef2f6;
+    background: var(--bg-surface);
+    transition: background 0.1s ease;
+  }
+
+  .perm-row:last-child {
+    border-bottom: 0;
+  }
+
+  .perm-row.is-added {
+    background: #f0fdf4;
+  }
+
+  .perm-row.is-removed {
+    background: #fff5f5;
+  }
+
+  .perm-row.is-inherited,
+  .perm-row.is-prereq {
+    background: #fafbff;
+  }
+
+  .perm-row.is-restricted {
+    background: #f8fafc;
+  }
+
+  /* Custom Accessible Checkbox */
+  .perm-check-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .perm-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border-radius: 4px;
+    border: 1.5px solid #94a3b8;
+    background: #ffffff;
+    display: inline-grid;
+    place-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.1s ease, border-color 0.1s ease;
+  }
+
+  .perm-checkbox::before {
+    content: "";
+    width: 9px;
+    height: 6px;
+    border-left: 2px solid #ffffff;
+    border-bottom: 2px solid #ffffff;
+    transform: rotate(-45deg) scale(0);
+    margin-top: -2px;
+    transition: transform 0.08s ease;
+  }
+
+  .perm-checkbox:checked {
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+
+  .perm-checkbox:checked::before {
+    transform: rotate(-45deg) scale(1);
+  }
+
+  .perm-row.is-added .perm-checkbox:checked {
+    background: #059669;
+    border-color: #059669;
+  }
+
+  .perm-checkbox[aria-disabled="true"] {
+    cursor: not-allowed;
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+  }
+
+  .perm-checkbox[aria-disabled="true"]:checked {
+    background: #6366f1;
+    border-color: #6366f1;
+    opacity: 0.78;
+  }
+
+  .perm-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .perm-label-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .perm-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.25;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .perm-row.is-removed .perm-label {
+    color: #881337;
+    text-decoration: line-through;
+    text-decoration-color: rgba(159, 18, 57, 0.55);
+  }
+
+  .perm-row.is-restricted .perm-label {
+    color: var(--text-secondary);
+    cursor: default;
+  }
+
+  .perm-row.is-inherited .perm-label,
+  .perm-row.is-prereq .perm-label {
+    cursor: default;
+  }
+
+  .scope-key {
+    display: none;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--text-muted);
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    padding: 0 4px;
+    border-radius: 3px;
+    line-height: 1.45;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .show-scopes .scope-key {
+    display: inline-block;
+  }
+
+  .perm-note {
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .perm-row.is-added .perm-note {
+    color: var(--added-text);
+  }
+
+  .perm-row.is-removed .perm-note {
+    color: var(--removed-text);
+  }
+
+  .perm-row.is-prereq .perm-note,
+  .perm-row.is-inherited .perm-note {
+    color: #4338ca;
+  }
+
+  /* Explicit State Pill (icon + text, never color alone) */
+  .state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .state-allowed {
+    color: var(--allow-text);
+    background: var(--allow-bg);
+    border-color: var(--allow-border);
+  }
+
+  .state-added {
+    color: var(--added-text);
+    background: var(--added-bg);
+    border-color: var(--added-border);
+  }
+
+  .state-removed {
+    color: var(--removed-text);
+    background: var(--removed-bg);
+    border-color: var(--removed-border);
+  }
+
+  .state-prereq,
+  .state-inherited {
+    color: var(--inherit-text);
+    background: var(--inherit-bg);
+    border-color: var(--inherit-border);
+  }
+
+  .state-restricted {
+    color: var(--text-secondary);
+    background: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+
+  /* Pre-save Impact Banner */
+  .impact-banner {
+    flex-shrink: 0;
+    margin: 0 18px 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--warn-border);
+    background: var(--warn-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .impact-banner.is-clean {
+    border-color: var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .impact-headline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--warn-text);
+    line-height: 1.3;
+  }
+
+  .impact-banner.is-clean .impact-headline {
+    color: var(--text-secondary);
+  }
+
+  .impact-sub {
+    font-size: 10.5px;
+    color: var(--warn-body);
+    line-height: 1.3;
+    padding-left: 20px;
+  }
+
+  .impact-banner.is-clean .impact-sub {
+    color: var(--text-muted);
+  }
+
+  .diff-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 20px;
+    margin-top: 2px;
+  }
+
+  .diff-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .diff-chip.add {
+    color: var(--added-text);
+    background: var(--added-bg);
+    border-color: var(--added-border);
+  }
+
+  .diff-chip.rem {
+    color: var(--removed-text);
+    background: var(--removed-bg);
+    border-color: var(--removed-border);
+  }
+
+  /* Drawer Footer */
+  .drawer-footer {
+    flex-shrink: 0;
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .footer-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 9px 14px;
+    border-radius: 8px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.2);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    z-index: 90;
+    max-width: 440px;
+  }
+
+  .toast.open {
+    display: inline-flex;
+  }
+
+  /* Lightweight Modal for Create Custom Role (deny-by-default) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.36);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    padding: 20px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 440px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
+  }
+
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    background: #ffffff;
+  }
+
+  .field-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  .deny-callout {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-subtle);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Persistent Top Header -->
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <div class="brand" aria-label="Loomhaven">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect width="24" height="24" rx="6" fill="#0f5c6e"/>
+          <path d="M7.5 16.5V7.5M7.5 16.5H16.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M11.5 13V9.5M15.5 13V7.5" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Loomhaven</span>
+      </div>
+
+      <span class="topbar-divider" aria-hidden="true"></span>
+
+      <!-- Active Workspace & Switcher Trigger -->
+      <div class="workspace-switcher">
+        <button
+          type="button"
+          class="switcher-trigger"
+          id="switcherTrigger"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+          aria-controls="switcherMenu"
+        >
+          <span class="ws-avatar" id="activeWsAvatar" aria-hidden="true">RD</span>
+          <span class="ws-name" id="activeWsName">Redwood Diagnostics</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"/>
+          </svg>
+        </button>
+
+        <div class="switcher-menu" id="switcherMenu" role="listbox" aria-label="Switch workspace">
+          <div class="switcher-menu-label">Workspaces</div>
+          <button type="button" class="ws-option" role="option" aria-selected="true" aria-current="true" data-ws="Redwood Diagnostics" data-initials="RD" data-role="Workspace Admin" data-avatar-class="">
+            <span class="ws-avatar" aria-hidden="true">RD</span>
+            <span class="ws-option-meta">
+              <span class="ws-option-title">Redwood Diagnostics</span>
+              <span class="ws-option-role">Workspace Admin · Active</span>
+            </span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f5c6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+          </button>
+          <button type="button" class="ws-option" role="option" aria-selected="false" data-ws="Caldera Biotech" data-initials="CB" data-role="Billing Viewer" data-avatar-class="alt-1">
+            <span class="ws-avatar alt-1" aria-hidden="true">CB</span>
+            <span class="ws-option-meta">
+              <span class="ws-option-title">Caldera Biotech</span>
+              <span class="ws-option-role">Billing Viewer</span>
+            </span>
+          </button>
+          <button type="button" class="ws-option" role="option" aria-selected="false" data-ws="Harbor Clinical Labs" data-initials="HC" data-role="Owner" data-avatar-class="alt-2">
+            <span class="ws-avatar alt-2" aria-hidden="true">HC</span>
+            <span class="ws-option-meta">
+              <span class="ws-option-title">Harbor Clinical Labs</span>
+              <span class="ws-option-role">Owner</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Persistent Current Role Indicator inside Active Workspace -->
+      <span class="operator-role-pill" id="activeRolePill" aria-label="Your role in this workspace: Workspace Admin">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0f5c6e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span class="operator-role-prefix">Role:</span>
+        <span id="activeRoleText">Workspace Admin</span>
+      </span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="operator-badge" title="Signed in as maya.chen@redwooddx.com">
+        <span class="user-initials" aria-hidden="true">MC</span>
+        <div class="user-info">
+          <span class="user-name">Maya Chen</span>
+          <span class="user-email">maya.chen@redwooddx.com</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Split View -->
+  <div class="workspace-body">
+    <!-- Left Main Panel: 4 Role Summary Cards -->
+    <main class="main-panel" aria-labelledby="pageTitle">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">
+            <span id="breadcrumbWs">Redwood Diagnostics</span>
+            <span aria-hidden="true">/</span>
+            <span>Access &amp; Governance</span>
+          </div>
+          <h1 class="page-title" id="pageTitle">Roles &amp; Permissions</h1>
+          <p class="page-subtitle">Built-in, directory-synced, and custom roles. Select a role to review or edit permissions.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="openCreateModal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+          Create custom role
+        </button>
+      </div>
+
+      <!-- Compact Section Navigation -->
+      <div class="tabs-bar">
+        <div class="tabs-list" role="tablist" aria-label="Access management views">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="roles">
+            Roles <span class="tab-count tabular">4</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="sync">
+            Entra ID Sync
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">
+            Audit Log
+          </button>
+        </div>
+        <div class="roster-total tabular">27 active staff · 3 service accounts</div>
+      </div>
+
+      <!-- Primary View: 4 Role Summary Cards -->
+      <section id="tabRoles" aria-label="Workspace role summary cards">
+        <div class="role-grid">
+          <!-- Card 1: Owner (Built-in System) -->
+          <article class="role-card" data-role-card="owner">
+            <div class="role-card-head">
+              <h2 class="role-name">Owner</h2>
+              <span class="badge badge-system">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                System role
+              </span>
+            </div>
+            <div class="role-meta">
+              <span class="role-meta-item tabular">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                2 active staff
+              </span>
+              <span class="role-meta-sep" aria-hidden="true">·</span>
+              <span class="meta-tag">Protected</span>
+            </div>
+            <p class="role-summary">Full ownership of equipment leases, billing accounts, security policies, and ownership transfer.</p>
+            <div class="role-card-foot">
+              <span class="foot-status">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                Min. 1 active owner enforced
+              </span>
+              <button type="button" class="btn btn-secondary btn-sm" data-inspect="owner">View</button>
+            </div>
+          </article>
+
+          <!-- Card 2: Workspace Admin (Built-in System) -->
+          <article class="role-card" data-role-card="admin">
+            <div class="role-card-head">
+              <h2 class="role-name">Workspace Admin</h2>
+              <span class="badge badge-system">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                System role
+              </span>
+            </div>
+            <div class="role-meta">
+              <span class="role-meta-item tabular">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                3 active staff
+              </span>
+              <span class="role-meta-sep" aria-hidden="true">·</span>
+              <span class="meta-tag">Your role</span>
+            </div>
+            <p class="role-summary">Manages workspace members, custom roles, Entra ID mappings, and authorization audit logs.</p>
+            <div class="role-card-foot">
+              <span class="foot-status">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 16v-4M12 8h.01"/>
+                </svg>
+                Read-only built-in definition
+              </span>
+              <button type="button" class="btn btn-secondary btn-sm" data-inspect="admin">View</button>
+            </div>
+          </article>
+
+          <!-- Card 3: Lab Manager (IdP-Synced from Entra ID) -->
+          <article class="role-card" data-role-card="lab">
+            <div class="role-card-head">
+              <h2 class="role-name">Lab Manager</h2>
+              <span class="badge badge-idp">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                  <path d="M16 16h5v5"/>
+                </svg>
+                Entra ID synced
+              </span>
+            </div>
+            <div class="role-meta">
+              <span class="role-meta-item tabular">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                14 active staff
+              </span>
+              <span class="role-meta-sep" aria-hidden="true">·</span>
+              <span class="meta-tag mono">entra-lab-managers</span>
+            </div>
+            <p class="role-summary">Oversees active lab instruments, calibration bookings, and equipment return workflows.</p>
+            <div class="role-card-foot">
+              <span class="foot-status">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1e40af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2"/>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                Managed in Entra ID (read-only)
+              </span>
+              <button type="button" class="btn btn-secondary btn-sm" data-inspect="lab">View</button>
+            </div>
+          </article>
+
+          <!-- Card 4: Procurement Analyst (Custom Role, currently open in drawer) -->
+          <article class="role-card is-selected" data-role-card="procurement">
+            <div class="role-card-head">
+              <h2 class="role-name">Procurement Analyst</h2>
+              <span class="badge badge-custom">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                </svg>
+                Custom role
+              </span>
+            </div>
+            <div class="role-meta">
+              <span class="role-meta-item tabular">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                </svg>
+                8 active staff
+              </span>
+              <span class="role-meta-sep" aria-hidden="true">·</span>
+              <span class="role-meta-item tabular">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="4" y="4" width="16" height="16" rx="2"/>
+                  <rect x="9" y="9" width="6" height="6"/>
+                </svg>
+                3 service accounts
+              </span>
+            </div>
+            <p class="role-summary">Submits instrument lease requests, schedules service, and exports monthly statements.</p>
+            <div class="role-card-foot">
+              <span class="foot-status is-dirty tabular" id="cardDirtyStatus">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                  <path d="M12 9v4M12 17h.01"/>
+                </svg>
+                1 added · 1 removed pending
+              </span>
+              <button type="button" class="btn btn-editing btn-sm" data-inspect="procurement" id="cardEditBtn">Editing</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Bottom Governance & SCIM Status Strip -->
+        <div class="governance-strip" aria-label="Provisioning and security status">
+          <div class="gov-col">
+            <span class="gov-icon sync" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+            </span>
+            <div class="gov-text">
+              <div class="gov-title">
+                <span>Entra ID · SCIM 2.0 Push</span>
+                <span class="badge badge-idp" style="height:18px;font-size:9.5px;padding:0 5px;">Connected</span>
+              </div>
+              <div class="gov-desc">
+                Last push: <span class="mono tabular">2026-12-27 23:48 UTC</span> · Update <span class="mono">Lab Manager</span> membership in Entra ID.
+              </div>
+            </div>
+          </div>
+
+          <div class="gov-col">
+            <span class="gov-icon shield" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
+            </span>
+            <div class="gov-text">
+              <div class="gov-title">Access safeguards active</div>
+              <div class="gov-desc">
+                Custom roles start deny-by-default. Explicit deny overrides allow; privilege escalation is blocked.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="main-footnote">
+          <span>UI controls mirror backend policy — every API request is independently authorized server-side.</span>
+          <span class="tabular">Explicit save required</span>
+        </div>
+      </section>
+
+      <!-- Secondary Tab: Entra ID Sync -->
+      <section class="secondary-panel" id="tabSync" aria-label="Entra ID group mapping">
+        <h2>Entra ID SCIM 2.0 Group Mappings</h2>
+        <p>Standard SCIM 2.0 is push-based: Entra ID sends membership updates to Loomhaven automatically. Edit group membership in Entra ID rather than locally to prevent sync overwrites.</p>
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Entra ID group</th>
+              <th>Mapped role</th>
+              <th>Members</th>
+              <th>Last push (UTC)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">entra-lab-managers</td>
+              <td>Lab Manager</td>
+              <td class="tabular">14</td>
+              <td class="mono tabular">2026-12-27 23:48 UTC</td>
+              <td><span class="state-pill state-allowed"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Healthy</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Secondary Tab: Append-only Audit Log -->
+      <section class="secondary-panel" id="tabAudit" aria-label="Authorization audit log">
+        <h2>Append-only Authorization Audit Log</h2>
+        <p>Records cannot be edited or deleted. Retained per workspace compliance policy.</p>
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Actor</th>
+              <th>Event</th>
+              <th>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono tabular">2026-12-27 23:48:11 UTC</td>
+              <td>SCIM Sync — Entra ID</td>
+              <td>Synced 14 members to Lab Manager</td>
+              <td>SCIM</td>
+            </tr>
+            <tr>
+              <td class="mono tabular">2026-12-26 19:14:03 UTC</td>
+              <td>Maya Chen</td>
+              <td>Updated Procurement Analyst description</td>
+              <td>Admin UI</td>
+            </tr>
+            <tr>
+              <td class="mono tabular">2026-12-24 15:02:44 UTC</td>
+              <td>David Alvarez</td>
+              <td>Added second active Owner (policy check passed)</td>
+              <td>Admin UI</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- Open Right-Hand Slide-Over Drawer: Editing Custom Procurement Analyst Role -->
+    <aside class="drawer" id="roleDrawer" aria-labelledby="drawerTitle" aria-label="Role permission editor">
+      <div class="drawer-header">
+        <div class="drawer-title-group">
+          <div class="drawer-title-row">
+            <h2 class="drawer-title" id="drawerTitle">Procurement Analyst</h2>
+            <span class="badge badge-custom" id="drawerSourceBadge">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+              </svg>
+              Custom
+            </span>
+            <span class="badge badge-draft tabular" id="drawerDraftBadge">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v4l2.5 2"/>
+              </svg>
+              2 unsaved
+            </span>
+          </div>
+          <p class="drawer-subtitle" id="drawerSubtitle">Edit permissions across Orders, Equipment, and Statements. Changes save explicitly.</p>
+        </div>
+        <button type="button" class="drawer-close" id="drawerResetRole" aria-label="Back to Procurement Analyst" title="Inspect Procurement Analyst" style="display:none;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- State Legend + Optional Raw Scope Keys Toggle -->
+      <div class="drawer-toolbar">
+        <div class="legend" aria-label="Permission state key">
+          <span class="legend-item allow">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5"/>
+            </svg>
+            Allowed
+          </span>
+          <span class="legend-item inherit">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            Inherited / Prerequisite
+          </span>
+          <span class="legend-item restrict">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="m5.6 5.6 12.8 12.8"/>
+            </svg>
+            Restricted
+          </span>
+        </div>
+
+        <button type="button" class="scope-toggle" id="scopeToggle" aria-pressed="false">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>
+          </svg>
+          API keys
+        </button>
+      </div>
+
+      <!-- Read-only Banner (shown only when inspecting System or Entra ID role) -->
+      <div class="readonly-notice" id="readonlyNotice" role="note">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top:1px;">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span id="readonlyNoticeText">Read-only role.</span>
+      </div>
+
+      <!-- Grouped Permissions Editor -->
+      <div class="drawer-body" id="drawerBody">
+        <!-- Resource Group 1: Orders -->
+        <section class="perm-group" aria-labelledby="grpOrders">
+          <div class="perm-group-head">
+            <h3 class="perm-group-title" id="grpOrders">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                <rect x="9" y="3" width="6" height="4" rx="1"/>
+              </svg>
+              Orders
+            </h3>
+            <span class="perm-group-meta has-change" id="metaOrders">3 actions · 1 removed</span>
+          </div>
+          <div class="perm-list">
+            <div class="perm-row is-prereq" data-perm-id="orders-view">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-orders-view"
+                  checked
+                  aria-disabled="true"
+                  aria-describedby="note-orders-view"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-orders-view">View lease orders</label>
+                  <span class="scope-key">orders:lease:read</span>
+                </div>
+                <span class="perm-note" id="note-orders-view">Auto-enabled — required by Submit lease requests</span>
+              </div>
+              <span class="state-pill state-prereq" id="pill-orders-view">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                Prerequisite
+              </span>
+            </div>
+
+            <div class="perm-row" data-perm-id="orders-submit">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-orders-submit"
+                  checked
+                  aria-describedby="note-orders-submit"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-orders-submit">Submit lease requests</label>
+                  <span class="scope-key">orders:lease:create</span>
+                </div>
+                <span class="perm-note" id="note-orders-submit">Create draft quotes and submit new lease orders</span>
+              </div>
+              <span class="state-pill state-allowed" id="pill-orders-submit">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                Allowed
+              </span>
+            </div>
+
+            <div class="perm-row is-removed" data-perm-id="orders-modify">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-orders-modify"
+                  aria-describedby="note-orders-modify"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-orders-modify">Modify draft orders</label>
+                  <span class="scope-key">orders:lease:edit</span>
+                </div>
+                <span class="perm-note" id="note-orders-modify">Pending removal — was Allowed for unsubmitted drafts</span>
+              </div>
+              <span class="state-pill state-removed" id="pill-orders-modify">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M8 12h8"/>
+                </svg>
+                Removed
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Resource Group 2: Equipment -->
+        <section class="perm-group" aria-labelledby="grpEquipment">
+          <div class="perm-group-head">
+            <h3 class="perm-group-title" id="grpEquipment">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <path d="M9 9h6v6H9z"/>
+                <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>
+              </svg>
+              Equipment
+            </h3>
+            <span class="perm-group-meta" id="metaEquipment">3 actions · no changes</span>
+          </div>
+          <div class="perm-list">
+            <div class="perm-row is-inherited" data-perm-id="equip-view">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-equip-view"
+                  checked
+                  aria-disabled="true"
+                  aria-describedby="note-equip-view"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-equip-view">View leased instruments</label>
+                  <span class="scope-key">equipment:asset:read</span>
+                </div>
+                <span class="perm-note" id="note-equip-view">Inherited from workspace member baseline</span>
+              </div>
+              <span class="state-pill state-inherited" id="pill-equip-view">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 10 20 15 15 20"/>
+                  <path d="M4 4v7a4 4 0 0 0 4 4h12"/>
+                </svg>
+                Inherited
+              </span>
+            </div>
+
+            <div class="perm-row" data-perm-id="equip-service">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-equip-service"
+                  checked
+                  aria-describedby="note-equip-service"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-equip-service">Schedule calibration service</label>
+                  <span class="scope-key">equipment:service:book</span>
+                </div>
+                <span class="perm-note" id="note-equip-service">Book vendor maintenance and pickup windows</span>
+              </div>
+              <span class="state-pill state-allowed" id="pill-equip-service">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                Allowed
+              </span>
+            </div>
+
+            <div class="perm-row is-restricted" data-perm-id="equip-retire">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-equip-retire"
+                  aria-disabled="true"
+                  aria-describedby="note-equip-retire"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-equip-retire">Decommission instruments</label>
+                  <span class="scope-key">equipment:asset:retire</span>
+                </div>
+                <span class="perm-note" id="note-equip-retire">Restricted — requires Owner or Lab Manager role</span>
+              </div>
+              <span class="state-pill state-restricted" id="pill-equip-retire">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="m5.6 5.6 12.8 12.8"/>
+                </svg>
+                Restricted
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Resource Group 3: Statements -->
+        <section class="perm-group" aria-labelledby="grpStatements">
+          <div class="perm-group-head">
+            <h3 class="perm-group-title" id="grpStatements">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <path d="M14 2v6h6M8 13h8M8 17h5"/>
+              </svg>
+              Statements
+            </h3>
+            <span class="perm-group-meta has-change" id="metaStatements">3 actions · 1 added</span>
+          </div>
+          <div class="perm-list">
+            <div class="perm-row" data-perm-id="stmt-view">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-stmt-view"
+                  checked
+                  aria-disabled="true"
+                  aria-describedby="note-stmt-view"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-stmt-view">View monthly statements</label>
+                  <span class="scope-key">statements:read</span>
+                </div>
+                <span class="perm-note" id="note-stmt-view">Already granted — required while Export is enabled</span>
+              </div>
+              <span class="state-pill state-allowed" id="pill-stmt-view">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5"/>
+                </svg>
+                Allowed
+              </span>
+            </div>
+
+            <div class="perm-row is-added" data-perm-id="stmt-export">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-stmt-export"
+                  checked
+                  aria-describedby="note-stmt-export"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-stmt-export">Export billing statements</label>
+                  <span class="scope-key">statements:export</span>
+                </div>
+                <span class="perm-note" id="note-stmt-export">Pending addition · Sensitive: includes lease pricing</span>
+              </div>
+              <span class="state-pill state-added" id="pill-stmt-export">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 8v8M8 12h8"/>
+                </svg>
+                Added
+              </span>
+            </div>
+
+            <div class="perm-row is-restricted" data-perm-id="stmt-void">
+              <div class="perm-check-wrap">
+                <input
+                  type="checkbox"
+                  class="perm-checkbox"
+                  id="chk-stmt-void"
+                  aria-disabled="true"
+                  aria-describedby="note-stmt-void"
+                >
+              </div>
+              <div class="perm-text">
+                <div class="perm-label-line">
+                  <label class="perm-label" for="chk-stmt-void">Void or dispute invoices</label>
+                  <span class="scope-key">statements:invoice:void</span>
+                </div>
+                <span class="perm-note" id="note-stmt-void">Restricted — blocked by workspace policy (Owner only)</span>
+              </div>
+              <span class="state-pill state-restricted" id="pill-stmt-void">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="m5.6 5.6 12.8 12.8"/>
+                </svg>
+                Restricted
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Pre-save Blast-Radius Impact Banner -->
+      <div class="impact-banner" id="impactBanner" role="status" aria-live="polite">
+        <div class="impact-headline" id="impactHeadline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+            <path d="M12 9v4M12 17h.01"/>
+          </svg>
+          <span>Saving will affect <span class="tabular">8</span> active staff and <span class="tabular">3</span> service accounts</span>
+        </div>
+        <div class="impact-sub" id="impactSub">
+          <span class="tabular">1 added</span> and <span class="tabular">1 removed</span> permission · <span class="tabular">0 pending invites</span> · Applies immediately
+        </div>
+        <div class="diff-chips" id="diffChips">
+          <span class="diff-chip add">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            Added: Export billing statements
+          </span>
+          <span class="diff-chip rem">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 12h14"/>
+            </svg>
+            Removed: Modify draft orders
+          </span>
+        </div>
+      </div>
+
+      <!-- Explicit Cancel & Save Actions -->
+      <div class="drawer-footer" id="drawerFooter">
+        <span class="footer-hint">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          Reversible · Logged to audit trail
+        </span>
+        <div class="footer-actions">
+          <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
+          <button type="button" class="btn btn-primary" id="saveBtn">Save changes</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Create Custom Role Modal (Deny-by-default) -->
+<div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createModalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="createModalTitle">Create custom role</h2>
+      <button type="button" class="drawer-close" id="closeCreateModal" aria-label="Close modal">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="newRoleName">Role name</label>
+        <input type="text" id="newRoleName" placeholder="e.g., Calibration Coordinator">
+      </div>
+      <div class="field">
+        <label for="newRoleTemplate">Starter permissions</label>
+        <select id="newRoleTemplate">
+          <option value="blank">Start blank — 0 permissions selected (recommended)</option>
+          <option value="readonly">Read-only viewer preset (view orders, equipment, statements)</option>
+        </select>
+        <div class="field-note">Administrator roles cannot be cloned as a starting template.</div>
+      </div>
+      <div class="deny-callout">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f5c6e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-top:1px;">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span>Custom roles start <strong>deny-by-default</strong>. You can review and grant only capabilities inside your own Workspace Admin scope.</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-secondary" id="cancelCreateModal">Cancel</button>
+      <button type="button" class="btn btn-primary" id="confirmCreateModal">Create role draft</button>
+    </div>
+  </div>
+</div>
+
+<!-- Live Region + Toast -->
+<div class="sr-only" aria-live="polite" id="liveAnnouncer"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var announcer = document.getElementById("liveAnnouncer");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("open");
+    announcer.textContent = msg;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("open");
+    }, 3200);
+  }
+
+  /* 1. Workspace Switcher */
+  var switcherTrigger = document.getElementById("switcherTrigger");
+  var switcherMenu = document.getElementById("switcherMenu");
+  var activeWsAvatar = document.getElementById("activeWsAvatar");
+  var activeWsName = document.getElementById("activeWsName");
+  var breadcrumbWs = document.getElementById("breadcrumbWs");
+  var activeRoleText = document.getElementById("activeRoleText");
+  var activeRolePill = document.getElementById("activeRolePill");
+  var wsOptions = switcherMenu.querySelectorAll(".ws-option");
+
+  function closeSwitcher() {
+    switcherMenu.classList.remove("open");
+    switcherTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  switcherTrigger.addEventListener("click", function (e) {
+    e.stopPropagation();
+    var isOpen = switcherMenu.classList.contains("open");
+    if (isOpen) {
+      closeSwitcher();
+    } else {
+      switcherMenu.classList.add("open");
+      switcherTrigger.setAttribute("aria-expanded", "true");
+    }
+  });
+
+  wsOptions.forEach(function (opt) {
+    opt.addEventListener("click", function () {
+      var ws = opt.getAttribute("data-ws");
+      var initials = opt.getAttribute("data-initials");
+      var role = opt.getAttribute("data-role");
+      var avClass = opt.getAttribute("data-avatar-class");
+
+      wsOptions.forEach(function (o) {
+        o.setAttribute("aria-selected", "false");
+        o.removeAttribute("aria-current");
+      });
+      opt.setAttribute("aria-selected", "true");
+      opt.setAttribute("aria-current", "true");
+
+      activeWsAvatar.textContent = initials;
+      activeWsAvatar.className = "ws-avatar" + (avClass ? " " + avClass : "");
+      activeWsName.textContent = ws;
+      breadcrumbWs.textContent = ws;
+      activeRoleText.textContent = role;
+      activeRolePill.setAttribute("aria-label", "Your role in this workspace: " + role);
+      closeSwitcher();
+
+      if (role === "Billing Viewer") {
+        showToast("Switched to " + ws + " as Billing Viewer (read-only access).");
+      } else {
+        showToast("Switched to " + ws + " as " + role + ".");
+      }
+    });
+  });
+
+  document.addEventListener("click", function () {
+    closeSwitcher();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      closeSwitcher();
+      closeCreateModal();
+    }
+  });
+
+  /* 2. Tabs */
+  var tabBtns = document.querySelectorAll(".tab-btn");
+  var tabPanels = {
+    roles: document.getElementById("tabRoles"),
+    sync: document.getElementById("tabSync"),
+    audit: document.getElementById("tabAudit")
+  };
+
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-tab");
+      tabBtns.forEach(function (b) {
+        b.setAttribute("aria-selected", b === btn ? "true" : "false");
+      });
+      Object.keys(tabPanels).forEach(function (k) {
+        if (k === "roles") {
+          tabPanels[k].style.display = key === "roles" ? "" : "none";
+        } else {
+          tabPanels[k].classList.toggle("active", k === key);
+        }
+      });
+    });
+  });
+
+  /* 3. Scope Keys Toggle */
+  var scopeToggle = document.getElementById("scopeToggle");
+  var drawerBody = document.getElementById("drawerBody");
+  scopeToggle.addEventListener("click", function () {
+    var active = scopeToggle.getAttribute("aria-pressed") === "true";
+    scopeToggle.setAttribute("aria-pressed", active ? "false" : "true");
+    drawerBody.classList.toggle("show-scopes", !active);
+  });
+
+  /* 4. Editable Permission Draft Logic (Procurement Analyst) */
+  var LABELS = {
+    "orders-submit": "Submit lease requests",
+    "orders-modify": "Modify draft orders",
+    "equip-service": "Schedule calibration service",
+    "stmt-export": "Export billing statements"
+  };
+
+  var baseline = {
+    "orders-view": true,
+    "orders-submit": true,
+    "orders-modify": true,
+    "equip-view": true,
+    "equip-service": true,
+    "equip-retire": false,
+    "stmt-view": true,
+    "stmt-export": false,
+    "stmt-void": false
+  };
+
+  var draft = {
+    "orders-view": true,
+    "orders-submit": true,
+    "orders-modify": false,
+    "equip-view": true,
+    "equip-service": true,
+    "equip-retire": false,
+    "stmt-view": true,
+    "stmt-export": true,
+    "stmt-void": false
+  };
+
+  var ICONS = {
+    allowed: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+    added: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+    removed: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>',
+    prereq: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    restricted: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>',
+    plusSmall: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    minusSmall: '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
+    warn: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+    checkCircle: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f6544" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>'
+  };
+
+  var editableIds = ["orders-submit", "orders-modify", "equip-service", "stmt-export"];
+  var currentInspected = "procurement";
+
+  function setPill(id, cls, iconHtml, label) {
+    var pill = document.getElementById("pill-" + id);
+    pill.className = "state-pill " + cls;
+    pill.innerHTML = iconHtml + label;
+  }
+
+  function renderProcurementState() {
+    var added = [];
+    var removed = [];
+
+    editableIds.forEach(function (id) {
+      var chk = document.getElementById("chk-" + id);
+      var row = document.querySelector('[data-perm-id="' + id + '"]');
+      var note = document.getElementById("note-" + id);
+      var val = !!draft[id];
+      var baseVal = !!baseline[id];
+      chk.checked = val;
+      chk.setAttribute("aria-disabled", "false");
+      row.classList.remove("is-added", "is-removed", "is-restricted");
+
+      if (val && !baseVal) {
+        added.push(LABELS[id]);
+        row.classList.add("is-added");
+        setPill(id, "state-added", ICONS.added, "Added");
+        if (id === "stmt-export") {
+          note.textContent = "Pending addition · Sensitive: includes lease pricing";
+        } else {
+          note.textContent = "Pending addition — will be Allowed on save";
+        }
+      } else if (!val && baseVal) {
+        removed.push(LABELS[id]);
+        row.classList.add("is-removed");
+        setPill(id, "state-removed", ICONS.removed, "Removed");
+        if (id === "orders-modify") {
+          note.textContent = "Pending removal — was Allowed for unsubmitted drafts";
+        } else {
+          note.textContent = "Pending removal — was Allowed before this edit";
+        }
+      } else if (val) {
+        setPill(id, "state-allowed", ICONS.allowed, "Allowed");
+        if (id === "orders-submit") note.textContent = "Create draft quotes and submit new lease orders";
+        if (id === "orders-modify") note.textContent = "Edit unsubmitted draft lease orders";
+        if (id === "equip-service") note.textContent = "Book vendor maintenance and pickup windows";
+        if (id === "stmt-export") note.textContent = "Sensitive: download CSV and PDF billing statements";
+      } else {
+        setPill(id, "state-restricted", ICONS.restricted, "Not granted");
+        if (id === "orders-submit") note.textContent = "Not granted — cannot create new lease requests";
+        if (id === "orders-modify") note.textContent = "Not granted — draft editing disabled";
+        if (id === "equip-service") note.textContent = "Not granted — view only for maintenance";
+        if (id === "stmt-export") note.textContent = "Not granted — view statements in-app only";
+      }
+    });
+
+    /* Dependency rule: orders-view stays Prerequisite while orders-submit is checked */
+    var ordersViewChk = document.getElementById("chk-orders-view");
+    var ordersViewRow = document.querySelector('[data-perm-id="orders-view"]');
+    var ordersViewNote = document.getElementById("note-orders-view");
+    ordersViewChk.checked = true;
+    if (draft["orders-submit"]) {
+      ordersViewChk.setAttribute("aria-disabled", "true");
+      ordersViewRow.classList.add("is-prereq");
+      setPill("orders-view", "state-prereq", ICONS.prereq, "Prerequisite");
+      ordersViewNote.textContent = "Auto-enabled — required by Submit lease requests";
+    } else {
+      ordersViewChk.setAttribute("aria-disabled", "true");
+      ordersViewRow.classList.remove("is-prereq");
+      setPill("orders-view", "state-allowed", ICONS.allowed, "Allowed");
+      ordersViewNote.textContent = "Granted read access for historical lease orders";
+    }
+
+    var stmtViewNote = document.getElementById("note-stmt-view");
+    stmtViewNote.textContent = draft["stmt-export"]
+      ? "Already granted — required while Export is enabled"
+      : "View monthly lease invoices and usage summaries";
+
+    /* Update group headers */
+    var oRem = !draft["orders-modify"] && baseline["orders-modify"] ? 1 : 0;
+    var oAdd = draft["orders-submit"] && !baseline["orders-submit"] ? 1 : 0;
+    var oModAdd = draft["orders-modify"] && !baseline["orders-modify"] ? 1 : 0;
+    var oSubRem = !draft["orders-submit"] && baseline["orders-submit"] ? 1 : 0;
+    var ordersParts = [];
+    if (oAdd + oModAdd > 0) ordersParts.push((oAdd + oModAdd) + " added");
+    if (oRem + oSubRem > 0) ordersParts.push((oRem + oSubRem) + " removed");
+    var metaOrders = document.getElementById("metaOrders");
+    metaOrders.textContent = ordersParts.length ? "3 actions · " + ordersParts.join(", ") : "3 actions · no changes";
+    metaOrders.classList.toggle("has-change", ordersParts.length > 0);
+
+    var eRem = !draft["equip-service"] && baseline["equip-service"] ? 1 : 0;
+    var eAdd = draft["equip-service"] && !baseline["equip-service"] ? 1 : 0;
+    var metaEquip = document.getElementById("metaEquipment");
+    metaEquip.textContent = eAdd ? "3 actions · 1 added" : eRem ? "3 actions · 1 removed" : "3 actions · no changes";
+    metaEquip.classList.toggle("has-change", (eAdd + eRem) > 0);
+
+    var sAdd = draft["stmt-export"] && !baseline["stmt-export"] ? 1 : 0;
+    var sRem = !draft["stmt-export"] && baseline["stmt-export"] ? 1 : 0;
+    var metaStmt = document.getElementById("metaStatements");
+    metaStmt.textContent = sAdd ? "3 actions · 1 added" : sRem ? "3 actions · 1 removed" : "3 actions · no changes";
+    metaStmt.classList.toggle("has-change", (sAdd + sRem) > 0);
+
+    /* Update draft badge, card footer, impact banner, Save button */
+    var totalChanges = added.length + removed.length;
+    var draftBadge = document.getElementById("drawerDraftBadge");
+    var cardDirty = document.getElementById("cardDirtyStatus");
+    var banner = document.getElementById("impactBanner");
+    var headline = document.getElementById("impactHeadline");
+    var sub = document.getElementById("impactSub");
+    var diffChips = document.getElementById("diffChips");
+    var saveBtn = document.getElementById("saveBtn");
+    var cancelBtn = document.getElementById("cancelBtn");
+
+    if (totalChanges > 0) {
+      draftBadge.style.display = "inline-flex";
+      draftBadge.innerHTML = draftBadge.querySelector("svg").outerHTML + totalChanges + " unsaved";
+      banner.classList.remove("is-clean");
+      headline.innerHTML = ICONS.warn + '<span>Saving will affect <span class="tabular">8</span> active staff and <span class="tabular">3</span> service accounts</span>';
+      sub.innerHTML = '<span class="tabular">' + added.length + ' added</span> and <span class="tabular">' + removed.length + ' removed</span> permission · <span class="tabular">0 pending invites</span> · Applies immediately';
+
+      var chipsHtml = "";
+      added.forEach(function (lbl) {
+        chipsHtml += '<span class="diff-chip add">' + ICONS.plusSmall + 'Added: ' + lbl + '</span>';
+      });
+      removed.forEach(function (lbl) {
+        chipsHtml += '<span class="diff-chip rem">' + ICONS.minusSmall + 'Removed: ' + lbl + '</span>';
+      });
+      diffChips.innerHTML = chipsHtml;
+      diffChips.style.display = "flex";
+
+      cardDirty.className = "foot-status is-dirty tabular";
+      cardDirty.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>' + added.length + ' added · ' + removed.length + ' removed pending';
+      saveBtn.setAttribute("aria-disabled", "false");
+      cancelBtn.textContent = "Cancel";
+    } else {
+      draftBadge.style.display = "none";
+      banner.classList.add("is-clean");
+      headline.innerHTML = ICONS.checkCircle + '<span>No unsaved permission changes</span>';
+      sub.textContent = 'Assigned to 8 active staff and 3 service accounts · 0 pending invites';
+      diffChips.style.display = "none";
+      cardDirty.className = "foot-status tabular";
+      cardDirty.textContent = "Saved · 6 permissions active";
+      saveBtn.setAttribute("aria-disabled", "true");
+      cancelBtn.textContent = "Revert";
+    }
+  }
+
+  editableIds.forEach(function (id) {
+    var chk = document.getElementById("chk-" + id);
+    chk.addEventListener("change", function () {
+      if (currentInspected !== "procurement") {
+        chk.checked = !chk.checked;
+        return;
+      }
+      draft[id] = chk.checked;
+      renderProcurementState();
+    });
+  });
+
+  /* Prevent activation of aria-disabled checkboxes while keeping them focusable */
+  document.querySelectorAll('.perm-checkbox[aria-disabled="true"]').forEach(function (chk) {
+    chk.addEventListener("click", function (e) {
+      e.preventDefault();
+      var noteId = chk.getAttribute("aria-describedby");
+      if (noteId) {
+        var text = document.getElementById(noteId).textContent;
+        showToast(text);
+      }
+    });
+  });
+
+  document.getElementById("cancelBtn").addEventListener("click", function () {
+    if (currentInspected !== "procurement") {
+      inspectRole("procurement");
+      return;
+    }
+    editableIds.forEach(function (id) {
+      draft[id] = baseline[id];
+    });
+    renderProcurementState();
+    showToast("Draft discarded. Restored Procurement Analyst permissions.");
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", function () {
+    if (currentInspected !== "procurement") return;
+    if (this.getAttribute("aria-disabled") === "true") {
+      showToast("No unsaved changes to apply.");
+      return;
+    }
+    editableIds.forEach(function (id) {
+      baseline[id] = draft[id];
+    });
+    renderProcurementState();
+    showToast("Saved Procurement Analyst changes for 8 active staff and 3 service accounts.");
+  });
+
+  /* 5. Inspect Other Roles Read-Only inside Drawer */
+  var ROLE_META = {
+    owner: {
+      title: "Owner",
+      badgeClass: "badge badge-system",
+      badgeLabel: "System role",
+      subtitle: "Built-in role with full workspace ownership and transfer controls.",
+      readonlyClass: "readonly-notice active system-tone",
+      readonlyText: "Built-in system role — read-only. At least 1 active Owner is required at all times (currently 2 active owners)."
+    },
+    admin: {
+      title: "Workspace Admin",
+      badgeClass: "badge badge-system",
+      badgeLabel: "System role",
+      subtitle: "Your active built-in role for delegating roles and auditing access.",
+      readonlyClass: "readonly-notice active system-tone",
+      readonlyText: "Built-in system role — read-only. Non-escalation rules prevent editing your own role to grant Owner privileges."
+    },
+    lab: {
+      title: "Lab Manager",
+      badgeClass: "badge badge-idp",
+      badgeLabel: "Entra ID synced",
+      subtitle: "Synced via SCIM 2.0 from Entra ID group entra-lab-managers.",
+      readonlyClass: "readonly-notice active",
+      readonlyText: 'Synced from Entra ID group "entra-lab-managers". Update membership in Entra ID to avoid overwriting changes on the next push.'
+    },
+    procurement: {
+      title: "Procurement Analyst",
+      badgeClass: "badge badge-custom",
+      badgeLabel: "Custom",
+      subtitle: "Edit permissions across Orders, Equipment, and Statements. Changes save explicitly."
+    }
+  };
+
+  function inspectRole(roleKey) {
+    currentInspected = roleKey;
+    var meta = ROLE_META[roleKey];
+    document.getElementById("drawerTitle").textContent = meta.title;
+    var badge = document.getElementById("drawerSourceBadge");
+    badge.className = meta.badgeClass;
+    badge.textContent = meta.badgeLabel;
+    document.getElementById("drawerSubtitle").textContent = meta.subtitle;
+
+    var roNotice = document.getElementById("readonlyNotice");
+    var roText = document.getElementById("readonlyNoticeText");
+    var backBtn = document.getElementById("drawerResetRole");
+    var draftBadge = document.getElementById("drawerDraftBadge");
+    var banner = document.getElementById("impactBanner");
+    var footer = document.getElementById("drawerFooter");
+
+    document.querySelectorAll(".role-card").forEach(function (card) {
+      var k = card.getAttribute("data-role-card");
+      card.classList.toggle("is-selected", k === roleKey);
+      var btn = card.querySelector("[data-inspect]");
+      if (k === roleKey) {
+        btn.className = "btn btn-editing btn-sm";
+        btn.textContent = roleKey === "procurement" ? "Editing" : "Viewing";
+      } else {
+        btn.className = "btn btn-secondary btn-sm";
+        btn.textContent = "View";
+      }
+    });
+
+    if (roleKey === "procurement") {
+      roNotice.className = "readonly-notice";
+      backBtn.style.display = "none";
+      banner.style.display = "flex";
+      footer.style.display = "flex";
+      renderProcurementState();
+    } else {
+      roNotice.className = meta.readonlyClass;
+      roText.textContent = meta.readonlyText;
+      backBtn.style.display = "inline-flex";
+      draftBadge.style.display = "none";
+      banner.style.display = "none";
+      footer.style.display = "none";
+      editableIds.forEach(function (id) {
+        var chk = document.getElementById("chk-" + id);
+        chk.setAttribute("aria-disabled", "true");
+        chk.checked = true;
+      });
+    }
+  }
+
+  document.querySelectorAll("[data-inspect]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      inspectRole(btn.getAttribute("data-inspect"));
+    });
+  });
+
+  document.getElementById("drawerResetRole").addEventListener("click", function () {
+    inspectRole("procurement");
+  });
+
+  /* 6. Create Custom Role Modal */
+  var createModal = document.getElementById("createModal");
+  function closeCreateModal() {
+    createModal.classList.remove("open");
+  }
+  document.getElementById("openCreateModal").addEventListener("click", function () {
+    createModal.classList.add("open");
+    document.getElementById("newRoleName").focus();
+  });
+  document.getElementById("closeCreateModal").addEventListener("click", closeCreateModal);
+  document.getElementById("cancelCreateModal").addEventListener("click", closeCreateModal);
+  createModal.addEventListener("click", function (e) {
+    if (e.target === createModal) closeCreateModal();
+  });
+  document.getElementById("confirmCreateModal").addEventListener("click", function () {
+    var name = document.getElementById("newRoleName").value.trim() || "Untitled role";
+    var preset = document.getElementById("newRoleTemplate").value;
+    closeCreateModal();
+    showToast('Draft "' + name + '" ready (' + (preset === "blank" ? "0 permissions, deny-by-default" : "read-only preset") + ").");
+  });
+
+  /* Initial sync */
+  renderProcurementState();
+})();
+</script>
+</body>
+</html>

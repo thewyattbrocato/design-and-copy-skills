@@ -1,0 +1,7 @@
+Nothing is broken—this is ready to shoot as planned. It opens immediately on visible frame-1 action with a non-redundant 4-word hook (`'Why your brake rubs'`), stays focused on one fix that reads muted, and cuts cleanly on the payoff without intro or outro bloat.
+
+Three brief optional pre-shoot checks before you roll:
+
+- **Cross-platform safe margins and hook contrast:** Feed UI typically covers roughly the bottom **35%** (a bit taller than a classic lower third) and right **20%** (plus top **15%** / left **10%**). Verify in-frame that the pad-to-rim light gap, quick-release lever, and `'Why your brake rubs'` text (with a dark translucent pill or crisp outline over the moving wheel) stay clear of those zones.
+- **Keep the saddle press legible (and tires on the ground):** A tight rim-and-dropout crop can hide the downward push on the saddle—give a brief wider beat or enough framing cue so muted viewers see the press alongside the lever flip, with the bike resting on the floor rather than hanging in a stand so gravity seats the axle square.
+- **Natural sound cue and clean settle:** Capture the real brake rub right at frame 1 (plus the quick-release snap) for sound-on viewers, and trim the final smooth spin to land with roughly **0.3–0.5s** after the last word—or hold **~1.5s** if you want the clean spin to breathe calmly before cutting. (Also keep the `0:03–0:24` demo moving smoothly so there is no dead stretch before the payoff.)

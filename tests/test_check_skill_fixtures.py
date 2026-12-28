@@ -116,6 +116,16 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("error: skills/demo/SKILL.md:1: '23%'", out)
 
+    def test_frozen_cross_skill_exceptions_are_exact(self):
+        rel_skill = "skills/video-continuity-and-storyboarding/references/story-bible-and-plates.md"
+        rel_task = "evals/visual-structure-and-color-scripting/heldout/tasks.json"
+        self.t.write(rel_task, json.dumps([task("A short film called Parcel 44.", tid="vscs-h07-parcel44-genre-pivot-choose")]))
+        self.t.write(rel_skill, "Parcel cylinder prop.\n")
+        self.assertEqual(self.check()[0], 0)
+        # Same fixture in the skill under test or in any other file still fails.
+        self.t.write("skills/other/SKILL.md", "Parcel cylinder prop.\n")
+        self.assertEqual(self.check()[0], 1)
+
     def test_list_prints_fixtures(self):
         self.write_tasks("heldout", [task("A tool called Tidewell.")])
         code, out = self.check("--list")

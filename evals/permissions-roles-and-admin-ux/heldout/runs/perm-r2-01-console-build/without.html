@@ -1,0 +1,2188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roles &amp; Permissions — Loomhaven</title>
+  <style>
+    :root {
+      --bg-canvas: #f4f6f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f4f7;
+      --border: #dfe5ec;
+      --border-strong: #c8d2dd;
+
+      --ink: #101828;
+      --ink-secondary: #344054;
+      --ink-muted: #4e5d70;
+      --ink-faint: #667588;
+
+      --accent: #0f5c5c;
+      --accent-hover: #0b4848;
+      --accent-soft: #ecf6f5;
+      --accent-border: #b4d6d4;
+      --accent-ring: rgba(15, 92, 92, 0.16);
+
+      --sys-bg: #f1f4f8;
+      --sys-ink: #344155;
+      --sys-border: #cbd4df;
+
+      --idp-bg: #eff6ff;
+      --idp-ink: #1d4ed8;
+      --idp-border: #bfdbfe;
+
+      --allow-bg: #ecfdf5;
+      --allow-ink: #047857;
+      --allow-border: #a7f3d0;
+      --allow-rail: #059669;
+
+      --inh-bg: #f0f5fa;
+      --inh-ink: #334e68;
+      --inh-border: #c5d4e3;
+
+      --rest-bg: #f3f5f7;
+      --rest-ink: #475467;
+      --rest-border: #d0d7e0;
+
+      --rem-bg: #fef2f2;
+      --rem-ink: #991b1b;
+      --rem-border: #fecaca;
+      --rem-rail: #dc2626;
+
+      --warn-bg: #fffbeb;
+      --warn-ink: #78350f;
+      --warn-sub: #92400e;
+      --warn-border: #f3d999;
+      --warn-icon: #b45309;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-xl: 12px;
+
+      --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.04);
+      --shadow-drawer: -8px 0 24px rgba(16, 24, 40, 0.07);
+      --shadow-pop: 0 10px 28px rgba(16, 24, 40, 0.12), 0 1px 3px rgba(16, 24, 40, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--ink);
+      background: var(--bg-canvas);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .icon {
+      display: inline-block;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      min-height: 760px;
+      overflow-x: hidden;
+    }
+
+    /* Top Persistent Header */
+    .topbar {
+      height: 56px;
+      flex: 0 0 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .header-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    /* Workspace Switcher */
+    .workspace-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .workspace-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 10px 0 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .workspace-trigger:hover {
+      background: var(--bg-muted);
+      border-color: var(--border-strong);
+    }
+
+    .workspace-trigger[aria-expanded="true"] {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .ws-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #173b4f;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ws-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+
+    .ws-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .ws-sub {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .ws-chevron {
+      color: var(--ink-muted);
+      margin-left: 2px;
+    }
+
+    .ws-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      width: 276px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-pop);
+      padding: 6px;
+      z-index: 60;
+    }
+
+    .ws-menu.open {
+      display: block;
+    }
+
+    .ws-menu-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      padding: 6px 8px 4px;
+    }
+
+    .ws-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+
+    .ws-option:hover {
+      background: var(--bg-muted);
+    }
+
+    .ws-option.active {
+      background: var(--accent-soft);
+    }
+
+    .ws-option-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ws-option-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .ws-option-role {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .ws-check {
+      color: var(--accent);
+      opacity: 0;
+    }
+
+    .ws-option.active .ws-check {
+      opacity: 1;
+    }
+
+    /* Top Nav */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 56px;
+      margin-left: 6px;
+    }
+
+    .nav-link {
+      position: relative;
+      height: 56px;
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      transition: color 0.12s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .nav-link.active::after {
+      content: "";
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--accent);
+    }
+
+    /* Topbar Right Operator & Active Role */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .operator-role-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .operator-role-prefix {
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-size: 11.5px;
+    }
+
+    .operator-profile {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-left: 12px;
+      border-left: 1px solid var(--border);
+    }
+
+    .operator-name-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.15;
+    }
+
+    .operator-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .operator-email {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .avatar-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #e2eaef;
+      color: #164454;
+      border: 1px solid #c6d4dc;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Main Split Body */
+    .workspace-body {
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Left Main Panel */
+    .main-panel {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 20px 24px 18px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .subnav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .breadcrumb strong {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .subtabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .subtab {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .subtab:hover {
+      color: var(--ink);
+      background: rgba(16, 24, 40, 0.04);
+    }
+
+    .subtab.active {
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .page-title {
+      margin: 0 0 4px;
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.4;
+    }
+
+    .btn-primary-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.12s ease;
+    }
+
+    .btn-primary-sm:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 29px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .filter-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .filter-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .filter-count {
+      font-size: 11px;
+      font-weight: 600;
+      opacity: 0.78;
+    }
+
+    .filter-hint {
+      font-size: 12px;
+      color: var(--ink-faint);
+      white-space: nowrap;
+    }
+
+    /* 4 Role Summary Cards (2x2 Grid) */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .role-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      width: 100%;
+      padding: 17px 18px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+      cursor: pointer;
+    }
+
+    .role-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+    }
+
+    .role-card.selected {
+      border-color: var(--accent);
+      background: #fbfefd;
+      box-shadow: 0 0 0 3px var(--accent-ring), 0 4px 14px rgba(15, 92, 92, 0.08);
+    }
+
+    .role-card.hidden-by-filter {
+      display: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .role-name {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    /* Source Badges (icon + text) */
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .source-badge.system {
+      background: var(--sys-bg);
+      color: var(--sys-ink);
+      border-color: var(--sys-border);
+    }
+
+    .source-badge.idp {
+      background: var(--idp-bg);
+      color: var(--idp-ink);
+      border-color: var(--idp-border);
+    }
+
+    .source-badge.custom {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .card-metrics {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .member-number {
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .member-unit {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .member-breakdown {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    .card-summary {
+      margin: 0 0 13px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+      min-height: 55px;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #edf1f5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+
+    .card-origin {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .pending-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d97706;
+      flex-shrink: 0;
+    }
+
+    .card-origin.has-changes {
+      color: #92400e;
+      font-weight: 600;
+    }
+
+    .card-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .role-card.selected .card-action {
+      color: var(--accent);
+    }
+
+    .your-role-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #e9eff6;
+      color: #1e3a5f;
+      font-size: 10.5px;
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    /* Governance Status Strip */
+    .governance-strip {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .gov-items {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+
+    .gov-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #059669;
+      flex-shrink: 0;
+    }
+
+    .gov-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .gov-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .gov-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Right-hand Slide-Over Drawer (Docked so all 4 cards remain visible) */
+    .drawer {
+      flex: 0 0 520px;
+      width: 520px;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      min-height: 0;
+      z-index: 20;
+    }
+
+    .drawer-header {
+      flex: 0 0 auto;
+      padding: 12px 18px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .drawer-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 3px;
+    }
+
+    .drawer-title-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .drawer-close {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      transition: background 0.12s ease, color 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .drawer-close:hover {
+      background: var(--bg-muted);
+      color: var(--ink);
+    }
+
+    .drawer-meta {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    /* Drawer Body */
+    .drawer-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 18px 8px;
+      background: #fafbfc;
+    }
+
+    .drawer-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .drawer-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .state-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3.5px;
+    }
+
+    .legend-item.allow { color: var(--allow-ink); }
+    .legend-item.inh { color: var(--inh-ink); }
+    .legend-item.rest { color: var(--rest-ink); }
+
+    /* Resource Readonly Banner (when switching to System or Entra ID role) */
+    .readonly-note {
+      display: none;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 9px;
+      border-radius: var(--radius-md);
+      background: var(--idp-bg);
+      border: 1px solid var(--idp-border);
+      color: #1e3a8a;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .readonly-note.system {
+      background: var(--sys-bg);
+      border-color: var(--sys-border);
+      color: var(--sys-ink);
+    }
+
+    .readonly-note.visible {
+      display: flex;
+    }
+
+    /* Resource Groups */
+    .resource-group {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      margin-bottom: 9px;
+      overflow: hidden;
+    }
+
+    .resource-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid #e7ecf1;
+    }
+
+    .group-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+    }
+
+    .group-icon {
+      color: var(--accent);
+    }
+
+    .group-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .group-subtitle {
+      font-size: 11px;
+      color: var(--ink-faint);
+      font-weight: 400;
+    }
+
+    .group-count {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Permission Rows */
+    .perm-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 12px;
+      border-bottom: 1px solid #eef2f6;
+      background: var(--bg-surface);
+      transition: background 0.12s ease;
+    }
+
+    .perm-row:last-child {
+      border-bottom: 0;
+    }
+
+    .perm-row.staged-added {
+      background: #f5fcf8;
+      box-shadow: inset 3px 0 0 var(--allow-rail);
+    }
+
+    .perm-row.staged-removed {
+      background: #fef8f8;
+      box-shadow: inset 3px 0 0 var(--rem-rail);
+    }
+
+    .perm-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .perm-label-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .perm-label {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.24;
+      color: var(--ink);
+    }
+
+    .diff-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 17px;
+      padding: 0 5.5px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .diff-chip.added {
+      background: var(--allow-bg);
+      color: #065f46;
+      border: 1px solid var(--allow-border);
+    }
+
+    .diff-chip.removed {
+      background: var(--rem-bg);
+      color: var(--rem-ink);
+      border: 1px solid var(--rem-border);
+    }
+
+    .perm-desc {
+      font-size: 11px;
+      line-height: 1.25;
+      color: var(--ink-muted);
+    }
+
+    .perm-row.staged-added .perm-desc {
+      color: #065f46;
+    }
+
+    .perm-row.staged-removed .perm-desc {
+      color: #991b1b;
+    }
+
+    /* Explicit Icon + Text State Indicators */
+    .state-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 104px;
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: filter 0.12s ease, transform 0.08s ease, box-shadow 0.12s ease;
+    }
+
+    button.state-pill:hover:not(:disabled) {
+      filter: brightness(0.96);
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+    }
+
+    button.state-pill:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+
+    .state-pill.allowed {
+      background: var(--allow-bg);
+      color: var(--allow-ink);
+      border-color: var(--allow-border);
+    }
+
+    .state-pill.inherited {
+      background: var(--inh-bg);
+      color: var(--inh-ink);
+      border-color: var(--inh-border);
+      cursor: default;
+    }
+
+    .state-pill.restricted {
+      background: var(--rest-bg);
+      color: var(--rest-ink);
+      border-color: var(--rest-border);
+    }
+
+    .state-pill:disabled {
+      cursor: default;
+      opacity: 0.94;
+    }
+
+    /* Pre-save Impact Banner */
+    .impact-banner {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 18px;
+      background: var(--warn-bg);
+      border-top: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .impact-banner.clean {
+      background: var(--bg-subtle);
+      border-top-color: var(--border);
+      color: var(--ink-secondary);
+    }
+
+    .impact-icon {
+      color: var(--warn-icon);
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    .impact-banner.clean .impact-icon {
+      color: var(--allow-ink);
+    }
+
+    .impact-copy {
+      min-width: 0;
+    }
+
+    .impact-title {
+      margin: 0 0 2px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--warn-ink);
+    }
+
+    .impact-banner.clean .impact-title {
+      color: var(--ink);
+    }
+
+    .impact-detail {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.3;
+      color: var(--warn-sub);
+    }
+
+    .impact-banner.clean .impact-detail {
+      color: var(--ink-muted);
+    }
+
+    /* Drawer Footer */
+    .drawer-footer {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+    }
+
+    .footer-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .footer-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-muted);
+      border-color: #b4c0ce;
+    }
+
+    .btn-primary {
+      height: 34px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Drawer Closed Reopen Banner */
+    .drawer.closed {
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: #101828;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-pop);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Compact responsive safety for narrower windows */
+    @media (max-width: 1120px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .workspace-body {
+        flex-direction: column;
+        overflow: visible;
+      }
+      .drawer {
+        width: 100%;
+        flex: none;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+      .top-nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .roles-grid {
+        grid-template-columns: 1fr;
+      }
+      .operator-email {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Persistent Top Header -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <a class="brand" href="#roles" onclick="return false;" aria-label="Loomhaven home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3L4 7.5v9L12 21l8-4.5v-9L12 3z"/>
+              <path d="M12 12l8-4.5"/>
+              <path d="M12 12v9"/>
+              <path d="M12 12L4 7.5"/>
+            </svg>
+          </span>
+          <span class="brand-name">Loomhaven</span>
+        </a>
+
+        <span class="header-divider" aria-hidden="true"></span>
+
+        <!-- Workspace Switcher -->
+        <div class="workspace-wrap">
+          <button
+            type="button"
+            class="workspace-trigger"
+            id="wsTrigger"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            aria-controls="wsMenu"
+          >
+            <span class="ws-avatar" id="wsAvatar" aria-hidden="true">RD</span>
+            <span class="ws-meta">
+              <span class="ws-name" id="wsName">Redwood Diagnostics</span>
+              <span class="ws-sub" id="wsTier">Enterprise tenant</span>
+            </span>
+            <svg class="icon ws-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 15 5 5 5-5"/>
+              <path d="m7 9 5-5 5 5"/>
+            </svg>
+          </button>
+
+          <div class="ws-menu" id="wsMenu" role="listbox" aria-label="Switch workspace">
+            <div class="ws-menu-label">Workspaces</div>
+            <button type="button" class="ws-option active" role="option" aria-selected="true" data-ws="Redwood Diagnostics" data-initials="RD" data-tier="Enterprise tenant" data-role="Workspace Admin" data-bg="#173b4f">
+              <span class="ws-avatar" style="background:#173b4f;">RD</span>
+              <span class="ws-option-info">
+                <span class="ws-option-name">Redwood Diagnostics</span>
+                <span class="ws-option-role">Your role: Workspace Admin</span>
+              </span>
+              <svg class="icon ws-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <button type="button" class="ws-option" role="option" aria-selected="false" data-ws="Alder Biologics" data-initials="AB" data-tier="Growth tenant" data-role="Billing Viewer" data-bg="#3b4d3e">
+              <span class="ws-avatar" style="background:#3b4d3e;">AB</span>
+              <span class="ws-option-info">
+                <span class="ws-option-name">Alder Biologics</span>
+                <span class="ws-option-role">Your role: Billing Viewer</span>
+              </span>
+              <svg class="icon ws-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+            <button type="button" class="ws-option" role="option" aria-selected="false" data-ws="Northstar Assays" data-initials="NA" data-tier="Enterprise tenant" data-role="Lab Manager" data-bg="#4a3f5c">
+              <span class="ws-avatar" style="background:#4a3f5c;">NA</span>
+              <span class="ws-option-info">
+                <span class="ws-option-name">Northstar Assays</span>
+                <span class="ws-option-role">Your role: Lab Manager</span>
+              </span>
+              <svg class="icon ws-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <nav class="top-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-link">Equipment</button>
+          <button type="button" class="nav-link">Orders</button>
+          <button type="button" class="nav-link">Statements</button>
+          <button type="button" class="nav-link active" aria-current="page">Settings</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <div class="operator-role-chip" aria-label="Signed-in operator role in active workspace">
+          <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span class="operator-role-prefix">Role:</span>
+          <span id="operatorRoleLabel">Workspace Admin</span>
+        </div>
+
+        <div class="operator-profile">
+          <div class="operator-name-wrap">
+            <span class="operator-name">Elena Park</span>
+            <span class="operator-email">e.park@redwooddx.io</span>
+          </div>
+          <span class="avatar-circle" aria-hidden="true">EP</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <div class="workspace-body">
+      <!-- Main Panel -->
+      <main class="main-panel">
+        <div class="subnav-row">
+          <div class="breadcrumb" aria-label="Breadcrumb">
+            <span>Settings</span>
+            <span aria-hidden="true">/</span>
+            <strong>Roles &amp; Permissions</strong>
+          </div>
+          <div class="subtabs" role="tablist" aria-label="Workspace settings">
+            <button type="button" class="subtab" role="tab" aria-selected="false">Members</button>
+            <button type="button" class="subtab active" role="tab" aria-selected="true">Roles</button>
+            <button type="button" class="subtab" role="tab" aria-selected="false">SSO &amp; SCIM</button>
+            <button type="button" class="subtab" role="tab" aria-selected="false">Audit log</button>
+          </div>
+        </div>
+
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Roles &amp; permissions</h1>
+            <p class="page-subtitle">Manage workspace access policies, directory-synced groups, and custom roles for Redwood Diagnostics.</p>
+          </div>
+          <button type="button" class="btn-primary-sm" id="newRoleBtn">
+            <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            New custom role
+          </button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-pills" role="group" aria-label="Filter roles by type">
+            <button type="button" class="filter-pill active" data-filter="all">All roles <span class="filter-count tabular">4</span></button>
+            <button type="button" class="filter-pill" data-filter="system">System <span class="filter-count tabular">2</span></button>
+            <button type="button" class="filter-pill" data-filter="idp">Entra ID <span class="filter-count tabular">1</span></button>
+            <button type="button" class="filter-pill" data-filter="custom">Custom <span class="filter-count tabular">1</span></button>
+          </div>
+          <span class="filter-hint">Select a role to inspect or edit</span>
+        </div>
+
+        <!-- 4 Role Summary Cards -->
+        <section class="roles-grid" aria-label="Workspace roles">
+          <!-- Card 1: Owner -->
+          <button type="button" class="role-card" data-role="owner" data-category="system" aria-pressed="false">
+            <div class="card-top">
+              <h2 class="role-name">Owner</h2>
+              <span class="source-badge system">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                System role
+              </span>
+            </div>
+            <div class="card-metrics">
+              <span class="member-number tabular">2</span>
+              <span class="member-unit">members</span>
+              <span class="member-breakdown tabular">2 staff · 0 service accts</span>
+            </div>
+            <p class="card-summary">Full control over billing accounts, identity provider configuration, lease contracts, and workspace ownership transfer.</p>
+            <div class="card-footer">
+              <span class="card-origin">
+                <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Built-in · Read-only
+              </span>
+              <span class="card-action">View details →</span>
+            </div>
+          </button>
+
+          <!-- Card 2: Workspace Admin -->
+          <button type="button" class="role-card" data-role="admin" data-category="system" aria-pressed="false">
+            <div class="card-top">
+              <h2 class="role-name">Workspace Admin <span class="your-role-tag">You</span></h2>
+              <span class="source-badge system">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                System role
+              </span>
+            </div>
+            <div class="card-metrics">
+              <span class="member-number tabular">5</span>
+              <span class="member-unit">members</span>
+              <span class="member-breakdown tabular">4 staff · 1 service acct</span>
+            </div>
+            <p class="card-summary">Manages users, custom roles, approval thresholds, and equipment policies across sites without transferring tenant ownership.</p>
+            <div class="card-footer">
+              <span class="card-origin">
+                <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Built-in · Read-only
+              </span>
+              <span class="card-action">View details →</span>
+            </div>
+          </button>
+
+          <!-- Card 3: Lab Manager -->
+          <button type="button" class="role-card" data-role="lab-manager" data-category="idp" aria-pressed="false">
+            <div class="card-top">
+              <h2 class="role-name">Lab Manager</h2>
+              <span class="source-badge idp">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 2v6h-6"/></svg>
+                Entra ID synced
+              </span>
+            </div>
+            <div class="card-metrics">
+              <span class="member-number tabular">18</span>
+              <span class="member-unit">members</span>
+              <span class="member-breakdown tabular">18 staff · 0 service accts</span>
+            </div>
+            <p class="card-summary">Submits equipment requests, confirms instrument deliveries, and coordinates service schedules for assigned lab locations.</p>
+            <div class="card-footer">
+              <span class="card-origin">
+                <svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                Group synced 4m ago
+              </span>
+              <span class="card-action">View details →</span>
+            </div>
+          </button>
+
+          <!-- Card 4: Procurement Analyst (Active / Editing) -->
+          <button type="button" class="role-card selected" data-role="procurement" data-category="custom" aria-pressed="true">
+            <div class="card-top">
+              <h2 class="role-name">Procurement Analyst</h2>
+              <span class="source-badge custom">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                Custom role
+              </span>
+            </div>
+            <div class="card-metrics">
+              <span class="member-number tabular">11</span>
+              <span class="member-unit">assigned</span>
+              <span class="member-breakdown tabular">8 staff · 3 service accts</span>
+            </div>
+            <p class="card-summary">Drafts lease purchase orders, tracks equipment delivery milestones, and reconciles monthly billing statements without payment access.</p>
+            <div class="card-footer">
+              <span class="card-origin has-changes" id="procurementCardOrigin">
+                <span class="pending-dot" aria-hidden="true"></span>
+                <span id="procurementCardDelta">1 added · 1 removed</span>
+              </span>
+              <span class="card-action" id="procurementCardAction">Editing →</span>
+            </div>
+          </button>
+        </section>
+
+        <!-- Governance Status Bar -->
+        <div class="governance-strip" role="status">
+          <div class="gov-items">
+            <span class="gov-item">
+              <span class="status-dot" aria-hidden="true"></span>
+              <strong>Entra ID sync healthy</strong> · Last run 4m ago
+            </span>
+            <span class="gov-sep" aria-hidden="true"></span>
+            <span class="gov-item tabular">36 total assignments across 4 roles</span>
+          </div>
+          <button type="button" class="gov-link" id="auditLink">View audit log →</button>
+        </div>
+      </main>
+
+      <!-- Open Right-Hand Slide-Over Drawer -->
+      <aside class="drawer" id="roleDrawer" role="region" aria-label="Edit Procurement Analyst role">
+        <div class="drawer-header">
+          <div class="drawer-title-row">
+            <div class="drawer-title-left">
+              <h2 class="drawer-title" id="drawerTitle">Procurement Analyst</h2>
+              <span class="source-badge custom" id="drawerSourceBadge">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                Custom role
+              </span>
+            </div>
+            <button type="button" class="drawer-close" id="drawerClose" aria-label="Close role drawer">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <p class="drawer-meta tabular" id="drawerMeta">8 active staff · 3 service accounts · Last saved Oct 14 by Marcus Chen</p>
+        </div>
+
+        <div class="drawer-body">
+          <div class="drawer-legend-row">
+            <span class="drawer-section-label">Permissions by resource</span>
+            <span class="state-legend" aria-label="Permission state legend">
+              <span class="legend-item allow">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                Allowed
+              </span>
+              <span class="legend-item inh">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                Inherited / Prereq
+              </span>
+              <span class="legend-item rest">
+                <svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>
+                Restricted
+              </span>
+            </span>
+          </div>
+
+          <div class="readonly-note" id="readonlyNote">
+            <svg class="icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span id="readonlyNoteText"></span>
+          </div>
+
+          <div id="groupsContainer"></div>
+        </div>
+
+        <!-- Pre-Save Impact Banner -->
+        <div class="impact-banner" id="impactBanner" role="alert" aria-live="polite">
+          <svg class="icon impact-icon" id="impactIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          <div class="impact-copy">
+            <p class="impact-title" id="impactTitle">Saving will affect 8 active staff and 3 service accounts (1 added and 1 removed permission).</p>
+            <p class="impact-detail" id="impactDetail">Added: Approve orders over $10k · Removed: Export billing CSVs</p>
+          </div>
+        </div>
+
+        <!-- Explicit Cancel / Save Actions -->
+        <div class="drawer-footer">
+          <span class="footer-note" id="footerNote">Changes take effect immediately</span>
+          <div class="footer-actions">
+            <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+            <button type="button" class="btn-primary" id="saveBtn">Save changes</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const ICONS = {
+        allowed: '<svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+        inherited: '<svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+        restricted: '<svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>',
+        system: '<svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        idp: '<svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 2v6h-6"/></svg>',
+        custom: '<svg class="icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>',
+        orders: '<svg class="icon group-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>',
+        equipment: '<svg class="icon group-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg>',
+        statements: '<svg class="icon group-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h4"/></svg>',
+        warn: '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+        checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'
+      };
+
+      const GROUPS = [
+        {
+          id: "orders",
+          title: "Orders",
+          subtitle: "Lease requests & approvals",
+          items: [
+            { id: "view-orders", label: "View purchase orders", desc: "Read order statuses, vendor quotes, and lease terms" },
+            { id: "draft-orders", label: "Draft lease requests", desc: "Create and revise orders before submission" },
+            { id: "approve-orders", label: "Approve orders over $10k", desc: "Authorize binding lease commitments above threshold" }
+          ]
+        },
+        {
+          id: "equipment",
+          title: "Equipment",
+          subtitle: "Catalog & installed assets",
+          items: [
+            { id: "inspect-catalog", label: "Inspect asset catalog", desc: "Browse serial numbers, warranties, and calibration dates" },
+            { id: "track-deliveries", label: "Track delivery schedules", desc: "Follow shipping milestones and site installations" },
+            { id: "decommission-assets", label: "Decommission leased assets", desc: "Initiate early equipment returns or retire instruments" }
+          ]
+        },
+        {
+          id: "statements",
+          title: "Statements",
+          subtitle: "Billing & reconciliation",
+          items: [
+            { id: "read-statements", label: "Read monthly statements", desc: "Open invoices, rent schedules, and usage charges" },
+            { id: "export-csv", label: "Export billing CSVs", desc: "Download itemized charges for ERP reconciliation" },
+            { id: "update-payment", label: "Update payment methods", desc: "Change ACH bank accounts and billing contacts" }
+          ]
+        }
+      ];
+
+      // Saved baseline for Procurement Analyst
+      let procurementSaved = {
+        "view-orders": "prerequisite",
+        "draft-orders": "allowed",
+        "approve-orders": "restricted",
+        "inspect-catalog": "inherited",
+        "track-deliveries": "allowed",
+        "decommission-assets": "restricted",
+        "read-statements": "allowed",
+        "export-csv": "allowed",
+        "update-payment": "restricted"
+      };
+
+      // Working draft starts with 1 added (approve-orders) & 1 removed (export-csv)
+      let procurementDraft = Object.assign({}, procurementSaved, {
+        "approve-orders": "allowed",
+        "export-csv": "restricted"
+      });
+
+      const ROLE_DEFS = {
+        owner: {
+          name: "Owner",
+          badgeType: "system",
+          badgeText: "System role",
+          meta: "2 active staff · 0 service accounts · Built-in baseline",
+          editable: false,
+          readonlyClass: "system",
+          readonlyNote: "Built-in system role. Permissions cannot be modified inside Loomhaven; duplicate this template to create a custom role.",
+          perms: {
+            "view-orders": "allowed",
+            "draft-orders": "allowed",
+            "approve-orders": "allowed",
+            "inspect-catalog": "allowed",
+            "track-deliveries": "allowed",
+            "decommission-assets": "allowed",
+            "read-statements": "allowed",
+            "export-csv": "allowed",
+            "update-payment": "allowed"
+          }
+        },
+        admin: {
+          name: "Workspace Admin",
+          badgeType: "system",
+          badgeText: "System role",
+          meta: "4 active staff · 1 service account · Your active role",
+          editable: false,
+          readonlyClass: "system",
+          readonlyNote: "Built-in system role assigned to your account in Redwood Diagnostics. Ownership transfer remains restricted to Owner.",
+          perms: {
+            "view-orders": "allowed",
+            "draft-orders": "allowed",
+            "approve-orders": "allowed",
+            "inspect-catalog": "allowed",
+            "track-deliveries": "allowed",
+            "decommission-assets": "allowed",
+            "read-statements": "allowed",
+            "export-csv": "allowed",
+            "update-payment": "restricted"
+          }
+        },
+        "lab-manager": {
+          name: "Lab Manager",
+          badgeType: "idp",
+          badgeText: "Entra ID synced",
+          meta: "18 active staff · 0 service accounts · Group: LH-Lab-Managers",
+          editable: false,
+          readonlyClass: "idp",
+          readonlyNote: "Synced from Microsoft Entra ID (last synced 4m ago). Manage membership and role mappings in your identity provider.",
+          perms: {
+            "view-orders": "prerequisite",
+            "draft-orders": "allowed",
+            "approve-orders": "restricted",
+            "inspect-catalog": "inherited",
+            "track-deliveries": "allowed",
+            "decommission-assets": "restricted",
+            "read-statements": "restricted",
+            "export-csv": "restricted",
+            "update-payment": "restricted"
+          }
+        },
+        procurement: {
+          name: "Procurement Analyst",
+          badgeType: "custom",
+          badgeText: "Custom role",
+          meta: "8 active staff · 3 service accounts · Last saved Oct 14 by Marcus Chen",
+          editable: true,
+          readonlyClass: "",
+          readonlyNote: ""
+        }
+      };
+
+      let activeRoleId = "procurement";
+      let toastTimer = null;
+
+      const drawer = document.getElementById("roleDrawer");
+      const drawerTitle = document.getElementById("drawerTitle");
+      const drawerSourceBadge = document.getElementById("drawerSourceBadge");
+      const drawerMeta = document.getElementById("drawerMeta");
+      const readonlyNote = document.getElementById("readonlyNote");
+      const readonlyNoteText = document.getElementById("readonlyNoteText");
+      const groupsContainer = document.getElementById("groupsContainer");
+      const impactBanner = document.getElementById("impactBanner");
+      const impactIcon = document.getElementById("impactIcon");
+      const impactTitle = document.getElementById("impactTitle");
+      const impactDetail = document.getElementById("impactDetail");
+      const footerNote = document.getElementById("footerNote");
+      const cancelBtn = document.getElementById("cancelBtn");
+      const saveBtn = document.getElementById("saveBtn");
+      const toastEl = document.getElementById("toast");
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2800);
+      }
+
+      function computeDependencyState(perms) {
+        const result = Object.assign({}, perms);
+        const ordersChildAllowed = result["draft-orders"] === "allowed" || result["approve-orders"] === "allowed";
+        if (ordersChildAllowed) {
+          result["view-orders"] = "prerequisite";
+        } else if (result["view-orders"] === "prerequisite") {
+          result["view-orders"] = "allowed";
+        }
+        if (result["track-deliveries"] === "allowed") {
+          result["inspect-catalog"] = "inherited";
+        } else if (result["inspect-catalog"] === "inherited") {
+          result["inspect-catalog"] = "allowed";
+        }
+        return result;
+      }
+
+      function getChanges() {
+        const added = [];
+        const removed = [];
+        GROUPS.forEach(function (g) {
+          g.items.forEach(function (item) {
+            if (item.id === "view-orders" || item.id === "inspect-catalog") {
+              if (procurementSaved[item.id] === "restricted" && procurementDraft[item.id] !== "restricted") {
+                added.push(item);
+              } else if (procurementSaved[item.id] !== "restricted" && procurementDraft[item.id] === "restricted") {
+                removed.push(item);
+              }
+              return;
+            }
+            const before = procurementSaved[item.id];
+            const after = procurementDraft[item.id];
+            if (before !== after) {
+              if (after === "allowed") added.push(item);
+              else if (after === "restricted") removed.push(item);
+            }
+          });
+        });
+        return { added: added, removed: removed };
+      }
+
+      function pillLabelFor(state) {
+        if (state === "allowed") return "Allowed";
+        if (state === "prerequisite") return "Prerequisite";
+        if (state === "inherited") return "Inherited";
+        return "Restricted";
+      }
+
+      function pillClassFor(state) {
+        if (state === "allowed") return "allowed";
+        if (state === "prerequisite" || state === "inherited") return "inherited";
+        return "restricted";
+      }
+
+      function iconFor(state) {
+        if (state === "allowed") return ICONS.allowed;
+        if (state === "prerequisite" || state === "inherited") return ICONS.inherited;
+        return ICONS.restricted;
+      }
+
+      function renderDrawer() {
+        const role = ROLE_DEFS[activeRoleId];
+        drawerTitle.textContent = role.name;
+        drawerSourceBadge.className = "source-badge " + role.badgeType;
+        drawerSourceBadge.innerHTML = ICONS[role.badgeType] + " " + role.badgeText;
+        drawerMeta.textContent = role.meta;
+        drawer.setAttribute("aria-label", (role.editable ? "Edit " : "Inspect ") + role.name + " role");
+
+        if (!role.editable) {
+          readonlyNote.className = "readonly-note visible " + role.readonlyClass;
+          readonlyNoteText.textContent = role.readonlyNote;
+        } else {
+          readonlyNote.className = "readonly-note";
+        }
+
+        const effective = role.editable
+          ? computeDependencyState(procurementDraft)
+          : role.perms;
+
+        let html = "";
+        GROUPS.forEach(function (group) {
+          let allowedCount = 0;
+          let inhCount = 0;
+          let restCount = 0;
+
+          group.items.forEach(function (item) {
+            const st = effective[item.id];
+            if (st === "allowed") allowedCount++;
+            else if (st === "prerequisite" || st === "inherited") inhCount++;
+            else restCount++;
+          });
+
+          const countParts = [];
+          if (allowedCount) countParts.push(allowedCount + " allowed");
+          if (inhCount) countParts.push(inhCount + " prereq/inh");
+          if (restCount) countParts.push(restCount + " restricted");
+
+          html += '<section class="resource-group" aria-label="' + group.title + ' permissions">';
+          html += '<div class="group-header">';
+          html += '<span class="group-title-wrap">' + ICONS[group.id] + '<span class="group-title">' + group.title + '</span><span class="group-subtitle">· ' + group.subtitle + '</span></span>';
+          html += '<span class="group-count tabular">' + countParts.join(" · ") + '</span>';
+          html += '</div>';
+
+          group.items.forEach(function (item) {
+            const state = effective[item.id];
+            const isLockedDep = state === "prerequisite" || state === "inherited";
+            const isEditable = role.editable && !isLockedDep;
+
+            let stagedClass = "";
+            let diffChip = "";
+            let descText = item.desc;
+
+            if (role.editable) {
+              const savedState = procurementSaved[item.id];
+              const isAdded = savedState === "restricted" && state === "allowed";
+              const isRemoved = savedState !== "restricted" && state === "restricted";
+
+              if (isAdded) {
+                stagedClass = " staged-added";
+                diffChip = '<span class="diff-chip added">+ Added</span>';
+                descText = "Changed from Restricted · Pending save";
+              } else if (isRemoved) {
+                stagedClass = " staged-removed";
+                diffChip = '<span class="diff-chip removed">− Removed</span>';
+                descText = "Changed from Allowed · Pending save";
+              } else if (item.id === "view-orders" && state === "prerequisite") {
+                descText = "Required prerequisite for Draft and Approve orders";
+              } else if (item.id === "inspect-catalog" && state === "inherited") {
+                descText = "Inherited automatically with Track delivery schedules";
+              } else if (item.id === "update-payment" && state === "restricted") {
+                descText = "Admin-only financial control · Not granted to this role";
+              }
+            } else {
+              if (item.id === "view-orders" && state === "prerequisite") {
+                descText = "Required prerequisite for Draft lease requests";
+              } else if (item.id === "inspect-catalog" && state === "inherited") {
+                descText = "Inherited automatically with Track delivery schedules";
+              }
+            }
+
+            const pClass = pillClassFor(state);
+            const pLabel = pillLabelFor(state);
+            const pIcon = iconFor(state);
+
+            html += '<div class="perm-row' + stagedClass + '">';
+            html += '<div class="perm-info">';
+            html += '<div class="perm-label-line"><span class="perm-label">' + item.label + '</span>' + diffChip + '</div>';
+            html += '<span class="perm-desc">' + descText + '</span>';
+            html += '</div>';
+
+            if (isEditable) {
+              html += '<button type="button" class="state-pill ' + pClass + '" data-perm-toggle="' + item.id + '" title="Click to toggle ' + item.label + '">' + pIcon + pLabel + '</button>';
+            } else {
+              const titleAttr = isLockedDep ? 'Automatically granted while dependent permission is allowed' : 'Managed outside this editor';
+              html += '<span class="state-pill ' + pClass + '" title="' + titleAttr + '">' + pIcon + pLabel + '</span>';
+            }
+            html += '</div>';
+          });
+
+          html += '</section>';
+        });
+
+        groupsContainer.innerHTML = html;
+
+        // Wire toggle clicks
+        groupsContainer.querySelectorAll("[data-perm-toggle]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = btn.getAttribute("data-perm-toggle");
+            procurementDraft[id] = procurementDraft[id] === "allowed" ? "restricted" : "allowed";
+            procurementDraft = computeDependencyState(procurementDraft);
+            renderDrawer();
+            updateCardBadge();
+          });
+        });
+
+        // Impact Banner & Footer
+        if (!role.editable) {
+          impactBanner.style.display = "none";
+          footerNote.textContent = role.badgeType === "idp" ? "Edit group policy in Microsoft Entra ID" : "System baseline is read-only";
+          cancelBtn.textContent = "Close";
+          cancelBtn.disabled = false;
+          saveBtn.style.display = "none";
+        } else {
+          impactBanner.style.display = "flex";
+          saveBtn.style.display = "";
+          cancelBtn.textContent = "Cancel";
+          const changes = getChanges();
+          const total = changes.added.length + changes.removed.length;
+
+          if (total > 0) {
+            impactBanner.className = "impact-banner";
+            impactIcon.innerHTML = ICONS.warn;
+            const addText = changes.added.length + " added";
+            const remText = changes.removed.length + " removed";
+            impactTitle.textContent = "Saving will affect 8 active staff and 3 service accounts (" + addText + " and " + remText + " permission" + (changes.added.length + changes.removed.length === 1 ? "" : "") + ").";
+            const detailParts = [];
+            if (changes.added.length) detailParts.push("Added: " + changes.added.map(function (i) { return i.label; }).join(", "));
+            if (changes.removed.length) detailParts.push("Removed: " + changes.removed.map(function (i) { return i.label; }).join(", "));
+            impactDetail.textContent = detailParts.join(" · ");
+            footerNote.textContent = "Changes take effect immediately";
+            cancelBtn.disabled = false;
+            saveBtn.disabled = false;
+          } else {
+            impactBanner.className = "impact-banner clean";
+            impactIcon.innerHTML = ICONS.checkCircle;
+            impactTitle.textContent = "No unsaved changes for Procurement Analyst.";
+            impactDetail.textContent = "8 active staff and 3 service accounts currently match the saved policy.";
+            footerNote.textContent = "All changes saved";
+            cancelBtn.disabled = true;
+            saveBtn.disabled = true;
+          }
+        }
+      }
+
+      function updateCardBadge() {
+        const changes = getChanges();
+        const origin = document.getElementById("procurementCardOrigin");
+        const delta = document.getElementById("procurementCardDelta");
+        if (changes.added.length === 0 && changes.removed.length === 0) {
+          origin.className = "card-origin";
+          origin.innerHTML = '<svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Saved just now';
+        } else {
+          origin.className = "card-origin has-changes";
+          origin.innerHTML = '<span class="pending-dot" aria-hidden="true"></span><span id="procurementCardDelta">' + changes.added.length + ' added · ' + changes.removed.length + ' removed</span>';
+        }
+      }
+
+      function selectRole(roleId) {
+        activeRoleId = roleId;
+        drawer.classList.remove("closed");
+        document.querySelectorAll(".role-card").forEach(function (card) {
+          const isMatch = card.getAttribute("data-role") === roleId;
+          card.classList.toggle("selected", isMatch);
+          card.setAttribute("aria-pressed", isMatch ? "true" : "false");
+          const actionEl = card.querySelector(".card-action");
+          if (actionEl) {
+            if (isMatch) {
+              actionEl.textContent = ROLE_DEFS[roleId].editable ? "Editing →" : "Inspecting →";
+            } else {
+              actionEl.textContent = "View details →";
+            }
+          }
+        });
+        renderDrawer();
+      }
+
+      // Role Card Clicks
+      document.querySelectorAll(".role-card").forEach(function (card) {
+        card.addEventListener("click", function () {
+          selectRole(card.getAttribute("data-role"));
+        });
+      });
+
+      // Filter Pills
+      document.querySelectorAll(".filter-pill").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          document.querySelectorAll(".filter-pill").forEach(function (p) { p.classList.remove("active"); });
+          pill.classList.add("active");
+          const filter = pill.getAttribute("data-filter");
+          document.querySelectorAll(".role-card").forEach(function (card) {
+            const cat = card.getAttribute("data-category");
+            card.classList.toggle("hidden-by-filter", filter !== "all" && cat !== filter);
+          });
+        });
+      });
+
+      // Cancel / Save / Close
+      cancelBtn.addEventListener("click", function () {
+        if (!ROLE_DEFS[activeRoleId].editable) {
+          drawer.classList.add("closed");
+          return;
+        }
+        procurementDraft = Object.assign({}, procurementSaved);
+        renderDrawer();
+        updateCardBadge();
+        showToast("Discarded unsaved edits to Procurement Analyst");
+      });
+
+      saveBtn.addEventListener("click", function () {
+        if (!ROLE_DEFS[activeRoleId].editable) return;
+        const changes = getChanges();
+        procurementSaved = Object.assign({}, computeDependencyState(procurementDraft));
+        procurementDraft = Object.assign({}, procurementSaved);
+        ROLE_DEFS.procurement.meta = "8 active staff · 3 service accounts · Saved just now by Elena Park";
+        renderDrawer();
+        updateCardBadge();
+        showToast("Saved Procurement Analyst (" + changes.added.length + " added, " + changes.removed.length + " removed)");
+      });
+
+      document.getElementById("drawerClose").addEventListener("click", function () {
+        drawer.classList.add("closed");
+      });
+
+      // Workspace Switcher
+      const wsTrigger = document.getElementById("wsTrigger");
+      const wsMenu = document.getElementById("wsMenu");
+      wsTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const isOpen = wsMenu.classList.toggle("open");
+        wsTrigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+
+      wsMenu.querySelectorAll(".ws-option").forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          wsMenu.querySelectorAll(".ws-option").forEach(function (o) {
+            o.classList.remove("active");
+            o.setAttribute("aria-selected", "false");
+          });
+          opt.classList.add("active");
+          opt.setAttribute("aria-selected", "true");
+          document.getElementById("wsName").textContent = opt.getAttribute("data-ws");
+          document.getElementById("wsTier").textContent = opt.getAttribute("data-tier");
+          const avatar = document.getElementById("wsAvatar");
+          avatar.textContent = opt.getAttribute("data-initials");
+          avatar.style.background = opt.getAttribute("data-bg");
+          document.getElementById("operatorRoleLabel").textContent = opt.getAttribute("data-role");
+          wsMenu.classList.remove("open");
+          wsTrigger.setAttribute("aria-expanded", "false");
+          showToast("Switched workspace to " + opt.getAttribute("data-ws"));
+        });
+      });
+
+      document.addEventListener("click", function () {
+        wsMenu.classList.remove("open");
+        wsTrigger.setAttribute("aria-expanded", "false");
+      });
+
+      document.getElementById("newRoleBtn").addEventListener("click", function () {
+        showToast("Custom role wizard would open here");
+      });
+
+      document.getElementById("auditLink").addEventListener("click", function () {
+        showToast("Opening workspace audit log for Redwood Diagnostics");
+      });
+
+      renderDrawer();
+    })();
+  </script>
+</body>
+</html>

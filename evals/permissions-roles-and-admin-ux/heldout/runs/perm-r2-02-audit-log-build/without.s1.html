@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Authorization Audit Log — Harborgrid · Solstice Utilities</title>
+  <style>
+    :root {
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --bg-canvas: #F3F5F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F7F9FB;
+      --bg-muted: #EEF2F6;
+
+      --border-strong: #C5D0DC;
+      --border-default: #DCE3EA;
+      --border-subtle: #E8EDF2;
+
+      --text-primary: #0F172A;
+      --text-secondary: #3B4A5E;
+      --text-muted: #566579;
+
+      --brand-700: #0C3F4D;
+      --brand-600: #0F4C5C;
+      --brand-50: #EEF6F8;
+      --brand-border: #9FC4CC;
+
+      --warn-bg: #FEF3C7;
+      --warn-border: #FCD34D;
+      --warn-text: #78350F;
+
+      --scim-bg: #EAF3F5;
+      --scim-border: #A8CCD4;
+      --scim-text: #0C4352;
+
+      --api-bg: #EEF2FF;
+      --api-border: #C7D2FE;
+      --api-text: #312E81;
+
+      --ui-bg: #F1F5F9;
+      --ui-border: #CBD5E1;
+      --ui-text: #334155;
+
+      --removed-accent: #B91C1C;
+      --removed-bg: #FEF2F2;
+      --removed-badge-bg: #FEE2E2;
+      --removed-border: #FECACA;
+      --removed-text: #7F1D1D;
+      --removed-body: #4C1D1D;
+
+      --added-accent: #15803D;
+      --added-bg: #F0FDF4;
+      --added-badge-bg: #DCFCE7;
+      --added-border: #BBF7D0;
+      --added-text: #14532D;
+      --added-body: #1C3F28;
+
+      --radius-sm: 5px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 720px;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* Top utility bar */
+    .topbar {
+      height: 46px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: #0F2730;
+      color: #F8FAFC;
+      border-bottom: 1px solid #091B22;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+
+    .tenant-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 10px 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 12px;
+      color: #F1F5F9;
+      white-space: nowrap;
+    }
+
+    .tenant-label {
+      color: #B9CDD4;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .tenant-name {
+      font-weight: 650;
+      color: #FFFFFF;
+    }
+
+    .tenant-env {
+      color: #D7E5EA;
+      font-size: 11px;
+      padding-left: 7px;
+      border-left: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .retention-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #C7DAE0;
+      white-space: nowrap;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: #F1F5F9;
+      white-space: nowrap;
+    }
+
+    .avatar-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1E5464;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    /* Page header */
+    .page-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    .immutable-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--brand-50);
+      border: 1px solid var(--brand-border);
+      color: var(--brand-700);
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: #9FB0C2;
+    }
+
+    .btn:active {
+      background: var(--bg-muted);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--brand-600);
+      outline-offset: 2px;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--brand-600);
+      height: 28px;
+      padding: 0 8px;
+      font-weight: 600;
+    }
+
+    .btn-ghost:hover {
+      background: var(--brand-50);
+      border-color: transparent;
+      color: var(--brand-700);
+    }
+
+    .btn-quiet {
+      height: 24px;
+      padding: 0 9px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      border-color: var(--border-default);
+      background: var(--bg-surface);
+    }
+
+    /* Filter bar */
+    .filter-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+    }
+
+    .filter-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .filter-field.search-field {
+      flex: 1 1 220px;
+      min-width: 180px;
+    }
+
+    .filter-icon {
+      position: absolute;
+      left: 9px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .filter-input,
+    .filter-select {
+      height: 32px;
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .filter-input {
+      padding: 0 10px 0 30px;
+    }
+
+    .filter-input::placeholder {
+      color: #6B7A8C;
+    }
+
+    .filter-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0 26px 0 9px;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23566579' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 12px 12px;
+    }
+
+    .filter-select.has-icon {
+      padding-left: 28px;
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--brand-600);
+      box-shadow: 0 0 0 2px rgba(15, 76, 92, 0.14);
+    }
+
+    .select-actor {
+      width: 194px;
+      flex-shrink: 0;
+    }
+
+    .select-event {
+      width: 188px;
+      flex-shrink: 0;
+    }
+
+    .select-source {
+      width: 122px;
+      flex-shrink: 0;
+    }
+
+    .select-date {
+      width: 236px;
+      flex-shrink: 0;
+    }
+
+    .filter-meta {
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-meta strong {
+      color: var(--text-primary);
+      font-weight: 650;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Main split view */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 14px;
+      padding: 12px 20px 14px;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Table panel */
+    .panel-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 38px;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .panel-header-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .sort-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .panel-header-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    table.audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .audit-table col.col-time { width: 17.2%; }
+    .audit-table col.col-actor { width: 24.6%; }
+    .audit-table col.col-action { width: 22.4%; }
+    .audit-table col.col-target { width: 23.4%; }
+    .audit-table col.col-source { width: 12.4%; }
+
+    .audit-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-default);
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .audit-table thead th:first-child {
+      padding-left: 14px;
+    }
+
+    .audit-table thead th:last-child {
+      padding-right: 12px;
+      text-align: right;
+    }
+
+    .audit-table tbody tr {
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background-color 110ms ease;
+    }
+
+    .audit-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .audit-table tbody tr:hover {
+      background: #F6F9FB;
+    }
+
+    .audit-table tbody tr.is-selected {
+      background: var(--brand-50);
+      box-shadow: inset 3px 0 0 var(--brand-600);
+    }
+
+    .audit-table tbody tr.is-selected:hover {
+      background: #E6F2F5;
+    }
+
+    .audit-table tbody tr:focus-visible {
+      outline: 2px solid var(--brand-600);
+      outline-offset: -2px;
+    }
+
+    .audit-table tbody td {
+      padding: 19px 10px;
+      vertical-align: middle;
+      font-size: 12px;
+      color: var(--text-primary);
+      overflow-wrap: break-word;
+    }
+
+    .audit-table tbody td:first-child {
+      padding-left: 14px;
+    }
+
+    .audit-table tbody td:last-child {
+      padding-right: 12px;
+      text-align: right;
+    }
+
+    .cell-primary {
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.32;
+    }
+
+    .cell-secondary {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.32;
+    }
+
+    .cell-time-date {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .cell-time-clock {
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .actor-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .tag-delegated {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.015em;
+      line-height: 1.35;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .delegated-detail {
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #854D0E;
+      line-height: 1.3;
+    }
+
+    .source-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .source-badge.source-ui {
+      background: var(--ui-bg);
+      border-color: var(--ui-border);
+      color: var(--ui-text);
+    }
+
+    .source-badge.source-scim {
+      background: var(--scim-bg);
+      border-color: var(--scim-border);
+      color: var(--scim-text);
+    }
+
+    .source-badge.source-api {
+      background: var(--api-bg);
+      border-color: var(--api-border);
+      color: var(--api-text);
+    }
+
+    .selected-chevron {
+      color: var(--brand-600);
+      opacity: 0;
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      transition: opacity 120ms ease;
+    }
+
+    .audit-table tbody tr.is-selected .selected-chevron {
+      opacity: 1;
+    }
+
+    .panel-footer {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      height: 36px;
+      padding: 0 14px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-subtle);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chain-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--brand-700);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .mono-inline {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 48px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state.is-visible {
+      display: flex;
+    }
+
+    .empty-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text-primary);
+    }
+
+    /* Inspector panel */
+    .inspector-head {
+      flex-shrink: 0;
+      padding: 11px 16px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    .inspector-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .eyebrow-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .event-id-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .event-id-pill {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+    }
+
+    .inspector-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.28;
+    }
+
+    .inspector-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      padding: 11px 16px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    /* Inspector metadata grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px 14px;
+      padding-bottom: 11px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+      min-width: 0;
+    }
+
+    .meta-item.span-2 {
+      grid-column: 1 / -1;
+    }
+
+    .meta-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.32;
+    }
+
+    .meta-value-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .meta-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .meta-mono {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .affected-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--brand-700);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.32;
+    }
+
+    .delegation-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      background: #FFFBEB;
+      border: 1px solid #FDE68A;
+      color: var(--warn-text);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    /* Ticket / reason box */
+    .note-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+
+    .note-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .note-heading {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .ticket-pill {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .note-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-secondary);
+    }
+
+    /* Permission diff */
+    .diff-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diff-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .diff-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.045em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .diff-counts {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .count-removed {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--removed-text);
+    }
+
+    .count-added {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      color: var(--added-text);
+    }
+
+    .diff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .diff-card {
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+    }
+
+    .diff-card.is-removed {
+      background: var(--removed-bg);
+      border-color: var(--removed-border);
+      border-left: 3px solid var(--removed-accent);
+    }
+
+    .diff-card.is-added {
+      background: var(--added-bg);
+      border-color: var(--added-border);
+      border-left: 3px solid var(--added-accent);
+    }
+
+    .diff-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .diff-marker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .diff-card.is-removed .diff-marker {
+      background: var(--removed-badge-bg);
+      border: 1px solid #FCA5A5;
+      color: var(--removed-text);
+    }
+
+    .diff-card.is-added .diff-marker {
+      background: var(--added-badge-bg);
+      border: 1px solid #86EFAC;
+      color: var(--added-text);
+    }
+
+    .diff-transition {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .diff-card.is-removed .diff-after {
+      color: var(--removed-text);
+      font-weight: 700;
+    }
+
+    .diff-card.is-added .diff-after {
+      color: var(--added-text);
+      font-weight: 700;
+    }
+
+    .diff-perm-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin: 0 0 2px;
+    }
+
+    .diff-card.is-removed .diff-perm-name {
+      color: var(--removed-text);
+    }
+
+    .diff-card.is-added .diff-perm-name {
+      color: var(--added-text);
+    }
+
+    .diff-perm-desc {
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .diff-card.is-removed .diff-perm-desc {
+      color: var(--removed-body);
+    }
+
+    .diff-card.is-added .diff-perm-desc {
+      color: var(--added-body);
+    }
+
+    .diff-unchanged {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.32;
+      padding-top: 1px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 50;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      background: #0F2730;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 150ms ease, transform 150ms ease;
+    }
+
+    .toast.is-open {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .icon {
+      display: inline-block;
+      flex-shrink: 0;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top bar: Brand + Active Tenant -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <div class="brand" aria-label="Harborgrid">
+          <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect width="24" height="24" rx="5.5" fill="#175567"/>
+            <path d="M7.5 12a4.5 4.5 0 0 1 9 0" fill="#F59E0B"/>
+            <path d="M4.5 12h15" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M6.5 15.5h11M6.5 18.75h11M10 12v7.25M14 12v7.25" stroke="#CFE5EC" stroke-width="1.25" stroke-linecap="round"/>
+          </svg>
+          <span>Harborgrid</span>
+        </div>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <div class="tenant-pill">
+          <svg class="icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 13.5V4l5.5-2 5.5 2v9.5M6 13.5v-3h4v3M5.5 6.5h1M9.5 6.5h1" stroke="#B9CDD4" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="tenant-label">Active tenant</span>
+          <span class="tenant-name">Solstice Utilities</span>
+          <span class="tenant-env">Production · US-West</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="retention-note">
+          <svg class="icon" width="12.5" height="12.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.75 3 3.75v3.9c0 3.25 2.13 5.75 5 6.6 2.87-.85 5-3.35 5-6.6v-3.9L8 1.75Z" stroke="#9FC4CC" stroke-width="1.35" stroke-linejoin="round"/>
+            <path d="M6 8l1.4 1.4L10.2 6.6" stroke="#9FC4CC" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>7-year WORM retention</span>
+        </span>
+        <div class="user-chip">
+          <span class="avatar-sm" aria-hidden="true">DM</span>
+          <span>Devon Mercer</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page header: Title, Append-only / Immutable cue, Export buttons -->
+    <section class="page-header" aria-labelledby="page-heading">
+      <div class="title-group">
+        <div class="title-row">
+          <h1 class="page-title" id="page-heading">Authorization Audit Log</h1>
+          <span class="immutable-badge" title="Audit records are written to an append-only ledger and cannot be edited, deleted, or cleared.">
+            <svg class="icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M5.25 7V5a2.75 2.75 0 1 1 5.5 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Append-only · Immutable
+          </span>
+        </div>
+        <p class="page-subtitle">Tamper-evident record of permission, role, SCIM, and credential changes for Solstice Utilities. Entries cannot be modified or removed.</p>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn" id="btn-export-csv">
+          <svg class="icon" width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5v7.5m0 0-3-3m3 3 3-3M2.5 11.75v1a1.25 1.25 0 0 0 1.25 1.25h8.5a1.25 1.25 0 0 0 1.25-1.25v-1" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Export CSV
+        </button>
+        <button type="button" class="btn" id="btn-export-json">
+          <svg class="icon" width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5.5 3C4.4 3 4 3.6 4 4.5v1.9c0 .7-.4 1.3-1.2 1.6.8.3 1.2.9 1.2 1.6v1.9c0 .9.4 1.5 1.5 1.5M10.5 3c1.1 0 1.5.6 1.5 1.5v1.9c0 .7.4 1.3 1.2 1.6-.8.3-1.2.9-1.2 1.6v1.9c0 .9-.4 1.5-1.5 1.5" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Export JSON
+        </button>
+      </div>
+    </section>
+
+    <!-- Filter bar -->
+    <section class="filter-bar" aria-label="Filter authorization events">
+      <div class="filter-field search-field">
+        <label for="filter-search" class="sr-only">Search events</label>
+        <span class="filter-icon" aria-hidden="true">
+          <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10.4 10.4 13.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <input type="search" id="filter-search" class="filter-input" placeholder="Search actions, targets, or ticket IDs…">
+      </div>
+
+      <div class="filter-field select-actor">
+        <label for="filter-actor" class="sr-only">Filter by actor</label>
+        <select id="filter-actor" class="filter-select" aria-label="Actor filter">
+          <option value="all">Actor: All actors</option>
+          <option value="Tessa Morales">Tessa Morales</option>
+          <option value="Okta Directory Sync">Okta Directory Sync</option>
+          <option value="Hannah Park">Hannah Park (Support)</option>
+          <option value="SCADA Automation Service">SCADA Automation Service</option>
+          <option value="Devon Mercer">Devon Mercer</option>
+        </select>
+      </div>
+
+      <div class="filter-field select-event">
+        <label for="filter-type" class="sr-only">Filter by event type</label>
+        <select id="filter-type" class="filter-select" aria-label="Event type filter">
+          <option value="all">Event type: All types</option>
+          <option value="role.updated">Role updated</option>
+          <option value="group.synced">Group synced</option>
+          <option value="access.granted">Temporary access granted</option>
+          <option value="credential.rotated">API credential rotated</option>
+          <option value="role.revoked">Role assignment revoked</option>
+          <option value="role.created">Provisioned role created</option>
+        </select>
+      </div>
+
+      <div class="filter-field select-source">
+        <label for="filter-source" class="sr-only">Filter by source</label>
+        <select id="filter-source" class="filter-select" aria-label="Source filter">
+          <option value="all">Source: All</option>
+          <option value="UI">UI</option>
+          <option value="SCIM">SCIM</option>
+          <option value="API">API</option>
+        </select>
+      </div>
+
+      <div class="filter-field select-date">
+        <label for="filter-date" class="sr-only">Filter by date range</label>
+        <span class="filter-icon" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="3.25" width="12" height="10.75" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M5 1.75v3M11 1.75v3M2 6.75h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <select id="filter-date" class="filter-select has-icon" aria-label="Date range filter">
+          <option value="7d">Dec 21 – Dec 27, 2026 (UTC)</option>
+          <option value="24h">Last 24 hours (UTC)</option>
+          <option value="30d">Last 30 days (UTC)</option>
+          <option value="90d">Last 90 days (UTC)</option>
+        </select>
+      </div>
+
+      <div class="filter-meta">
+        <span><strong id="visible-count">6</strong> events</span>
+        <button type="button" class="btn btn-ghost" id="btn-reset-filters" hidden>Reset filters</button>
+      </div>
+    </section>
+
+    <!-- Main split-view workspace -->
+    <main class="workspace">
+      <!-- Left: Audit event table -->
+      <section class="panel" aria-label="Authorization events table">
+        <div class="panel-header">
+          <div class="panel-header-title">
+            <span>Authorization Events</span>
+            <span class="sort-indicator">
+              <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 3v10m0 0-3.5-3.5M8 13l3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Newest first
+            </span>
+          </div>
+          <span class="panel-header-meta">Seq #48,912 – #48,907 · Timestamps in UTC</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="audit-table" id="audit-table">
+            <colgroup>
+              <col class="col-time">
+              <col class="col-actor">
+              <col class="col-action">
+              <col class="col-target">
+              <col class="col-source">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Timestamp (UTC)</th>
+                <th scope="col">Actor</th>
+                <th scope="col">Action</th>
+                <th scope="col">Target</th>
+                <th scope="col">Source</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody">
+              <!-- Row 1: SCIM directory sync (newest) -->
+              <tr data-event-id="evt_01JGBS6R8N3K1C" tabindex="0" aria-selected="false">
+                <td>
+                  <div class="cell-time-date">2026-12-27</div>
+                  <div class="cell-time-clock">22:18:44 UTC</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Okta Directory Sync</div>
+                  <div class="cell-secondary">SCIM v2 · Identity provider</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Synced group members</div>
+                  <div class="cell-secondary">Added 2 provisioned users</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Field Dispatchers</div>
+                  <div class="cell-secondary">Group · 14 members</div>
+                </td>
+                <td>
+                  <span class="source-wrap">
+                    <span class="source-badge source-scim">
+                      <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M12.5 5.5a5 5 0 0 0-8.4-1.6L2.5 5.5M3.5 10.5a5 5 0 0 0 8.4 1.6l1.6-1.6M2.5 2.5v3h3M13.5 13.5v-3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      SCIM
+                    </span>
+                    <svg class="selected-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 2: Selected — Tessa Morales role update to Grid Operator -->
+              <tr class="is-selected" data-event-id="evt_01JGBK8M4Q2W7P" tabindex="0" aria-selected="true">
+                <td>
+                  <div class="cell-time-date">2026-12-27</div>
+                  <div class="cell-time-clock">20:05:19 UTC</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Tessa Morales</div>
+                  <div class="cell-secondary">IAM Administrator</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Updated role permissions</div>
+                  <div class="cell-secondary">1 removed, 1 added</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Grid Operator</div>
+                  <div class="cell-secondary">Role · 11 members</div>
+                </td>
+                <td>
+                  <span class="source-wrap">
+                    <span class="source-badge source-ui">
+                      <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2" y="2.75" width="12" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.45"/>
+                        <path d="M2 5.75h12" stroke="currentColor" stroke-width="1.45"/>
+                      </svg>
+                      UI
+                    </span>
+                    <svg class="selected-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 3: Support engineer acting on behalf of an admin -->
+              <tr data-event-id="evt_01JGB9Z3V5M8LT" tabindex="0" aria-selected="false">
+                <td>
+                  <div class="cell-time-date">2026-12-27</div>
+                  <div class="cell-time-clock">17:31:02 UTC</div>
+                </td>
+                <td>
+                  <div class="actor-line">
+                    <span class="cell-primary">Hannah Park</span>
+                    <span class="tag-delegated">
+                      <svg class="icon" width="9.5" height="9.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <circle cx="8" cy="5.2" r="2.5" stroke="currentColor" stroke-width="1.6"/>
+                        <path d="M3 13c.5-2.6 2.5-4 5-4s4.5 1.4 5 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      </svg>
+                      Support
+                    </span>
+                  </div>
+                  <div class="delegated-detail">On behalf of Devon Mercer</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Granted temporary access</div>
+                  <div class="cell-secondary">4-hour break-glass grant</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Mojave West Ops</div>
+                  <div class="cell-secondary">Site role · 1 member</div>
+                </td>
+                <td>
+                  <span class="source-wrap">
+                    <span class="source-badge source-ui">
+                      <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2" y="2.75" width="12" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.45"/>
+                        <path d="M2 5.75h12" stroke="currentColor" stroke-width="1.45"/>
+                      </svg>
+                      UI
+                    </span>
+                    <svg class="selected-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 4: API credential rotation -->
+              <tr data-event-id="evt_01JGAQ4X2C6N0R" tabindex="0" aria-selected="false">
+                <td>
+                  <div class="cell-time-date">2026-12-27</div>
+                  <div class="cell-time-clock">11:48:37 UTC</div>
+                </td>
+                <td>
+                  <div class="cell-primary">SCADA Automation Service</div>
+                  <div class="cell-secondary">Service principal · Key 04</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Rotated API signing key</div>
+                  <div class="cell-secondary">Retired prior active key</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Telemetry Ingest Pipeline</div>
+                  <div class="cell-secondary">API client · key_9f4c</div>
+                </td>
+                <td>
+                  <span class="source-wrap">
+                    <span class="source-badge source-api">
+                      <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M8.8 3.5l-1.6 9" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      API
+                    </span>
+                    <svg class="selected-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 5: UI revocation -->
+              <tr data-event-id="evt_01JG8W1J9D4B5H" tabindex="0" aria-selected="false">
+                <td>
+                  <div class="cell-time-date">2026-12-26</div>
+                  <div class="cell-time-clock">19:14:55 UTC</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Devon Mercer</div>
+                  <div class="cell-secondary">Org Administrator</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Revoked role assignment</div>
+                  <div class="cell-secondary">Contractor offboarding</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Performance Analyst</div>
+                  <div class="cell-secondary">Role · 1 member</div>
+                </td>
+                <td>
+                  <span class="source-wrap">
+                    <span class="source-badge source-ui">
+                      <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <rect x="2" y="2.75" width="12" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.45"/>
+                        <path d="M2 5.75h12" stroke="currentColor" stroke-width="1.45"/>
+                      </svg>
+                      UI
+                    </span>
+                    <svg class="selected-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 6: SCIM provisioned role created (oldest) -->
+              <tr data-event-id="evt_01JG7P9A7F1M3Y" tabindex="0" aria-selected="false">
+                <td>
+                  <div class="cell-time-date">2026-12-26</div>
+                  <div class="cell-time-clock">08:22:10 UTC</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Okta Directory Sync</div>
+                  <div class="cell-secondary">SCIM v2 · Identity provider</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Created provisioned role</div>
+                  <div class="cell-secondary">Mapped from IdP group</div>
+                </td>
+                <td>
+                  <div class="cell-primary">Red Mesa Maintenance</div>
+                  <div class="cell-secondary">Group · 6 members</div>
+                </td>
+                <td>
+                  <span class="source-wrap">
+                    <span class="source-badge source-scim">
+                      <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M12.5 5.5a5 5 0 0 0-8.4-1.6L2.5 5.5M3.5 10.5a5 5 0 0 0 8.4 1.6l1.6-1.6M2.5 2.5v3h3M13.5 13.5v-3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      SCIM
+                    </span>
+                    <svg class="selected-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M6 3.5l4.5 4.5L6 12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-title">No matching authorization events</div>
+            <div>Adjust the search query or filter selections to inspect retained records.</div>
+            <button type="button" class="btn btn-quiet" id="btn-empty-reset">Reset filters</button>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <span id="table-footer-summary">Showing 6 of 6 matching events · 48,912 total retained</span>
+          <span class="chain-status">
+            <svg class="icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 1.75 3 3.75v3.9c0 3.25 2.13 5.75 5 6.6 2.87-.85 5-3.35 5-6.6v-3.9L8 1.75Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M5.75 8.1l1.5 1.5 3-3.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Chain verified · <span class="mono-inline" title="sha256:8e4c9f1d0b27a3e6c15f98204d7a16b3e29f51c08d47a63be10f4c28d7932b91">8e4c…2b91</span>
+          </span>
+        </div>
+      </section>
+
+      <!-- Right: Event detail inspector -->
+      <aside class="panel" id="inspector-panel" aria-label="Selected event details">
+        <div class="inspector-head">
+          <div class="inspector-eyebrow">
+            <span class="eyebrow-label">Event Inspector</span>
+            <span class="event-id-group">
+              <span id="insp-seq">Seq #48,911</span>
+              <span class="event-id-pill" id="insp-id">evt_01JGBK8M4Q2W7P</span>
+            </span>
+          </div>
+          <div class="inspector-title-row">
+            <h2 class="inspector-title" id="insp-title">Role updated: Grid Operator</h2>
+            <span class="source-badge source-ui" id="insp-source-badge">
+              <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="2.75" width="12" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.45"/>
+                <path d="M2 5.75h12" stroke="currentColor" stroke-width="1.45"/>
+              </svg>
+              UI
+            </span>
+          </div>
+        </div>
+
+        <div class="inspector-body" id="inspector-body">
+          <div id="insp-delegation-slot"></div>
+
+          <div class="meta-grid">
+            <div class="meta-item span-2">
+              <span class="meta-label">Actor</span>
+              <span class="meta-value" id="insp-actor">Tessa Morales</span>
+              <span class="meta-sub" id="insp-actor-sub">IAM Administrator · tessa.morales@solsticeutilities.com</span>
+            </div>
+
+            <div class="meta-item">
+              <span class="meta-label">Source</span>
+              <span class="meta-value" id="insp-source">UI · Web Console</span>
+              <span class="meta-sub" id="insp-source-sub">SSO + MFA · 198.51.100.42</span>
+            </div>
+
+            <div class="meta-item">
+              <span class="meta-label">Affected</span>
+              <span class="affected-pill" id="insp-affected">
+                <svg class="icon" width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="6" cy="5.2" r="2.2" stroke="currentColor" stroke-width="1.45"/>
+                  <path d="M1.8 12.6c.45-2.2 2-3.4 4.2-3.4s3.75 1.2 4.2 3.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                  <circle cx="11.3" cy="5.8" r="1.7" stroke="currentColor" stroke-width="1.35"/>
+                  <path d="M11.6 9.4c1.45.25 2.4 1.25 2.7 3.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                </svg>
+                11 members
+              </span>
+              <span class="meta-sub" id="insp-affected-sub">3 sites · Mojave, Red Mesa, Cedar</span>
+            </div>
+
+            <div class="meta-item span-2">
+              <span class="meta-label">Timestamp</span>
+              <div class="meta-value-row">
+                <span class="meta-mono" id="insp-timestamp">2026-12-27 20:05:19 UTC</span>
+                <span class="meta-sub" id="insp-timestamp-local">14:05:19 CST (UTC−6)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <div class="note-header">
+              <span class="note-heading">
+                <svg class="icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3.25 2.5h9.5v11l-2.1-1.35L8 13.5l-2.65-1.35L3.25 13.5v-11Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+                  <path d="M5.75 5.75h4.5M5.75 8.5h3" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+                </svg>
+                Reason &amp; ticket note
+              </span>
+              <span class="ticket-pill" id="insp-ticket">CHG-4821</span>
+            </div>
+            <p class="note-text" id="insp-reason">Q4 safety audit: limits remote inverter disconnect to Lead Engineers and adds direct telemetry exports for Grid Operators.</p>
+          </div>
+
+          <div class="diff-section" id="insp-diff-section">
+            <div class="diff-header">
+              <span class="diff-title">Before / After Permission Diff</span>
+              <span class="diff-counts" id="insp-diff-counts">
+                <span class="count-removed">
+                  <svg class="icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M3.5 8h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  1 removed
+                </span>
+                <span class="count-added">
+                  <svg class="icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  1 added
+                </span>
+              </span>
+            </div>
+
+            <div class="diff-list" id="insp-diff-list">
+              <div class="diff-card is-removed">
+                <div class="diff-card-top">
+                  <span class="diff-marker">
+                    <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3.25 8h9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                    Removed
+                  </span>
+                  <span class="diff-transition">
+                    <span>Before: Allowed</span>
+                    <span aria-hidden="true">→</span>
+                    <span class="diff-after">After: Denied</span>
+                  </span>
+                </div>
+                <p class="diff-perm-name">Disconnect inverter arrays</p>
+                <p class="diff-perm-desc">Removes remote inverter string trip and isolation access.</p>
+              </div>
+
+              <div class="diff-card is-added">
+                <div class="diff-card-top">
+                  <span class="diff-marker">
+                    <svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M8 3.25v9.5M3.25 8h9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                    Added
+                  </span>
+                  <span class="diff-transition">
+                    <span>Before: Not granted</span>
+                    <span aria-hidden="true">→</span>
+                    <span class="diff-after">After: Allowed</span>
+                  </span>
+                </div>
+                <p class="diff-perm-name">Export telemetry reports</p>
+                <p class="diff-perm-desc">Grants hourly generation and irradiance report downloads.</p>
+              </div>
+            </div>
+
+            <div class="diff-unchanged" id="insp-diff-unchanged">
+              Unchanged: 14 other permissions remain allowed.
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-footer">
+          <span class="chain-status">
+            <svg class="icon" width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M5.25 7V5a2.75 2.75 0 1 1 5.5 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Read-only · <span class="mono-inline" id="insp-hash" title="sha256:4a9b2c71e8d3f6a051b4c928e7d31a0f5c6e82b4d91a3f07c2e6b84a19d57e12">4a9b…7e12</span>
+          </span>
+          <button type="button" class="btn btn-quiet" id="btn-copy-json">
+            <svg class="icon" width="11.5" height="11.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="5.5" y="5.5" width="8" height="8" rx="1.25" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+            Copy JSON
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const EVENTS = [
+        {
+          id: "evt_01JGBS6R8N3K1C",
+          seq: "48,912",
+          timestampUtc: "2026-12-27 22:18:44 UTC",
+          timestampLocal: "16:18:44 CST (UTC−6)",
+          within24h: true,
+          eventType: "group.synced",
+          title: "Group synced: Field Dispatchers",
+          action: "Synced group members",
+          target: "Field Dispatchers",
+          actor: "Okta Directory Sync",
+          actorSub: "SCIM v2 connector · okta-prod.solsticeutilities.com",
+          source: "SCIM",
+          sourceDetail: "SCIM · Provisioning Push",
+          sourceSub: "Bearer token scim_02 · TLS 1.3",
+          affected: "14 members",
+          affectedSub: "2 added · 12 existing unchanged",
+          ticket: "SCIM-7741",
+          reason: "Scheduled reconciliation added two field dispatchers from Okta group solar-field-dispatch-west into Harborgrid.",
+          delegatedNote: "",
+          hashShort: "8e4c…2b91",
+          hashFull: "sha256:8e4c9f1d0b27a3e6c15f98204d7a16b3e29f51c08d47a63be10f4c28d7932b91",
+          diffs: [
+            {
+              kind: "added",
+              verb: "Added",
+              before: "Not in group",
+              after: "Member",
+              name: "Maya Lin & Carlos Rivera",
+              desc: "Added both provisioned accounts with inherited substation alert access."
+            }
+          ],
+          unchanged: "Unchanged: 12 existing group members and role permissions."
+        },
+        {
+          id: "evt_01JGBK8M4Q2W7P",
+          seq: "48,911",
+          timestampUtc: "2026-12-27 20:05:19 UTC",
+          timestampLocal: "14:05:19 CST (UTC−6)",
+          within24h: true,
+          eventType: "role.updated",
+          title: "Role updated: Grid Operator",
+          action: "Updated role permissions",
+          target: "Grid Operator",
+          actor: "Tessa Morales",
+          actorSub: "IAM Administrator · tessa.morales@solsticeutilities.com",
+          source: "UI",
+          sourceDetail: "UI · Web Console",
+          sourceSub: "SSO + MFA · 198.51.100.42",
+          affected: "11 members",
+          affectedSub: "3 sites · Mojave, Red Mesa, Cedar",
+          ticket: "CHG-4821",
+          reason: "Q4 safety audit: limits remote inverter disconnect to Lead Engineers and adds direct telemetry exports for Grid Operators.",
+          delegatedNote: "",
+          hashShort: "4a9b…7e12",
+          hashFull: "sha256:4a9b2c71e8d3f6a051b4c928e7d31a0f5c6e82b4d91a3f07c2e6b84a19d57e12",
+          diffs: [
+            {
+              kind: "removed",
+              verb: "Removed",
+              before: "Allowed",
+              after: "Denied",
+              name: "Disconnect inverter arrays",
+              desc: "Removes remote inverter string trip and isolation access."
+            },
+            {
+              kind: "added",
+              verb: "Added",
+              before: "Not granted",
+              after: "Allowed",
+              name: "Export telemetry reports",
+              desc: "Grants hourly generation and irradiance report downloads."
+            }
+          ],
+          unchanged: "Unchanged: 14 other permissions remain allowed."
+        },
+        {
+          id: "evt_01JGB9Z3V5M8LT",
+          seq: "48,910",
+          timestampUtc: "2026-12-27 17:31:02 UTC",
+          timestampLocal: "11:31:02 CST (UTC−6)",
+          within24h: true,
+          eventType: "access.granted",
+          title: "Temporary access: Mojave West Ops",
+          action: "Granted temporary access",
+          target: "Mojave West Ops",
+          actor: "Hannah Park",
+          actorSub: "Harborgrid Support Engineer · hannah.park@harborgrid.com",
+          source: "UI",
+          sourceDetail: "UI · Support Console (Delegated)",
+          sourceSub: "Hardware MFA · Expires 21:31 UTC",
+          affected: "1 member",
+          affectedSub: "Mojave West · Inverter Block B",
+          ticket: "SUP-9042",
+          reason: "Customer-approved break-glass grant to inspect firmware fault 0xE4 on Inverter Block B during low-irradiance window.",
+          delegatedNote: "Support engineer acting on behalf of Org Admin Devon Mercer (approved 17:28 UTC under SUP-9042).",
+          hashShort: "c21d…6f04",
+          hashFull: "sha256:c21d8b50e7a2f14c93d0b6852a4c71fe80b2d53a19e4c706f81a2d39c5716f04",
+          diffs: [
+            {
+              kind: "added",
+              verb: "Added",
+              before: "Denied",
+              after: "Allowed (4h)",
+              name: "Inspect inverter fault diagnostics",
+              desc: "Grants time-bounded read access to Block B firmware fault logs."
+            }
+          ],
+          unchanged: "Unchanged: Write commands, relay switching, and billing remain denied."
+        },
+        {
+          id: "evt_01JGAQ4X2C6N0R",
+          seq: "48,909",
+          timestampUtc: "2026-12-27 11:48:37 UTC",
+          timestampLocal: "05:48:37 CST (UTC−6)",
+          within24h: true,
+          eventType: "credential.rotated",
+          title: "API key rotated: Telemetry Ingest",
+          action: "Rotated API signing key",
+          target: "Telemetry Ingest Pipeline",
+          actor: "SCADA Automation Service",
+          actorSub: "Service principal · Key rotation job 04",
+          source: "API",
+          sourceDetail: "API · REST Admin v2",
+          sourceSub: "mTLS client cert · 203.0.113.18",
+          affected: "1 service client",
+          affectedSub: "Ingestion endpoints across 6 sites",
+          ticket: "SEC-3190",
+          reason: "Automated 90-day rotation replaced signing key key_7c2a with key_9f4c after verifying zero traffic on the retiring key.",
+          delegatedNote: "",
+          hashShort: "91f3…0a8e",
+          hashFull: "sha256:91f3e604b2d8a7c159e04f23b68d1a75c4e29b08d71f36a4e50c2b9183740a8e",
+          diffs: [
+            {
+              kind: "removed",
+              verb: "Removed",
+              before: "Active",
+              after: "Revoked",
+              name: "Signing key key_7c2a",
+              desc: "Retires the expiring 90-day ingest key from all gateways."
+            },
+            {
+              kind: "added",
+              verb: "Added",
+              before: "Not issued",
+              after: "Active",
+              name: "Signing key key_9f4c",
+              desc: "Activates the new key scoped to telemetry write endpoints."
+            }
+          ],
+          unchanged: "Unchanged: Rate limits, mTLS pinning, and IP allowlists."
+        },
+        {
+          id: "evt_01JG8W1J9D4B5H",
+          seq: "48,908",
+          timestampUtc: "2026-12-26 19:14:55 UTC",
+          timestampLocal: "13:14:55 CST (UTC−6)",
+          within24h: false,
+          eventType: "role.revoked",
+          title: "Role revoked: Performance Analyst",
+          action: "Revoked role assignment",
+          target: "Performance Analyst",
+          actor: "Devon Mercer",
+          actorSub: "Org Administrator · devon.mercer@solsticeutilities.com",
+          source: "UI",
+          sourceDetail: "UI · Web Console",
+          sourceSub: "SSO + MFA · 198.51.100.19",
+          affected: "1 member",
+          affectedSub: "Contractor sessions invalidated",
+          ticket: "HR-2287",
+          reason: "End-of-contract offboarding removed the Performance Analyst assignment and revoked active console refresh tokens.",
+          delegatedNote: "",
+          hashShort: "7d42…e91b",
+          hashFull: "sha256:7d42a18f3c65e0b924d7f13a85c20e49b6d3f701a28c5e4b90d1f36a78c2e91b",
+          diffs: [
+            {
+              kind: "removed",
+              verb: "Removed",
+              before: "Assigned",
+              after: "Revoked",
+              name: "Performance Analyst role",
+              desc: "Removes dashboard access and scheduled forecast exports."
+            }
+          ],
+          unchanged: "Unchanged: Historical reports and shared schedules remain retained."
+        },
+        {
+          id: "evt_01JG7P9A7F1M3Y",
+          seq: "48,907",
+          timestampUtc: "2026-12-26 08:22:10 UTC",
+          timestampLocal: "02:22:10 CST (UTC−6)",
+          within24h: false,
+          eventType: "role.created",
+          title: "Provisioned role: Red Mesa Maint.",
+          action: "Created provisioned role",
+          target: "Red Mesa Maintenance",
+          actor: "Okta Directory Sync",
+          actorSub: "SCIM v2 connector · okta-prod.solsticeutilities.com",
+          source: "SCIM",
+          sourceDetail: "SCIM · Provisioning Push",
+          sourceSub: "Bearer token scim_02 · TLS 1.3",
+          affected: "6 members",
+          affectedSub: "Red Mesa Solar Farm crew",
+          ticket: "SCIM-7698",
+          reason: "Directory mapping created Red Mesa Maintenance with baseline read-only asset telemetry and work-order viewing privileges.",
+          delegatedNote: "",
+          hashShort: "3b0f…54c2",
+          hashFull: "sha256:3b0f9e27c1a4d685f02b9c3e71a8d465f20c9e3b84a1d7f506c2e8b9a3d154c2",
+          diffs: [
+            {
+              kind: "added",
+              verb: "Added",
+              before: "Not present",
+              after: "Allowed",
+              name: "View maintenance work orders",
+              desc: "Grants read access to Red Mesa tickets and equipment status."
+            }
+          ],
+          unchanged: "Unchanged: Remote breaker control and user administration remain denied."
+        }
+      ];
+
+      const eventMap = new Map(EVENTS.map((ev) => [ev.id, ev]));
+      let selectedId = "evt_01JGBK8M4Q2W7P";
+      let toastTimer = null;
+      let copyTimer = null;
+
+      const tbody = document.getElementById("events-tbody");
+      const rows = Array.from(tbody.querySelectorAll("tr"));
+      const emptyState = document.getElementById("empty-state");
+      const searchInput = document.getElementById("filter-search");
+      const actorSelect = document.getElementById("filter-actor");
+      const typeSelect = document.getElementById("filter-type");
+      const sourceSelect = document.getElementById("filter-source");
+      const dateSelect = document.getElementById("filter-date");
+      const visibleCountEl = document.getElementById("visible-count");
+      const footerSummaryEl = document.getElementById("table-footer-summary");
+      const resetBtn = document.getElementById("btn-reset-filters");
+      const emptyResetBtn = document.getElementById("btn-empty-reset");
+      const copyBtn = document.getElementById("btn-copy-json");
+      const copyBtnDefaultHtml = copyBtn.innerHTML;
+      const toastEl = document.getElementById("toast");
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function sourceIconSvg(source) {
+        if (source === "SCIM") {
+          return '<svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.5 5.5a5 5 0 0 0-8.4-1.6L2.5 5.5M3.5 10.5a5 5 0 0 0 8.4 1.6l1.6-1.6M2.5 2.5v3h3M13.5 13.5v-3h-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+        if (source === "API") {
+          return '<svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5M8.8 3.5l-1.6 9" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+        return '<svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="1.5" stroke="currentColor" stroke-width="1.45"/><path d="M2 5.75h12" stroke="currentColor" stroke-width="1.45"/></svg>';
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("is-open");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => {
+          toastEl.classList.remove("is-open");
+        }, 2600);
+      }
+
+      function renderInspector(ev) {
+        if (!ev) return;
+        document.getElementById("insp-seq").textContent = "Seq #" + ev.seq;
+        document.getElementById("insp-id").textContent = ev.id;
+        document.getElementById("insp-title").textContent = ev.title;
+
+        const badge = document.getElementById("insp-source-badge");
+        badge.className = "source-badge source-" + ev.source.toLowerCase();
+        badge.innerHTML = sourceIconSvg(ev.source) + escapeHtml(ev.source);
+
+        document.getElementById("insp-actor").textContent = ev.actor;
+        document.getElementById("insp-actor-sub").textContent = ev.actorSub;
+        document.getElementById("insp-source").textContent = ev.sourceDetail;
+        document.getElementById("insp-source-sub").textContent = ev.sourceSub;
+        document.getElementById("insp-affected").innerHTML =
+          '<svg class="icon" width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6" cy="5.2" r="2.2" stroke="currentColor" stroke-width="1.45"/><path d="M1.8 12.6c.45-2.2 2-3.4 4.2-3.4s3.75 1.2 4.2 3.4" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/><circle cx="11.3" cy="5.8" r="1.7" stroke="currentColor" stroke-width="1.35"/><path d="M11.6 9.4c1.45.25 2.4 1.25 2.7 3.1" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>' +
+          escapeHtml(ev.affected);
+        document.getElementById("insp-affected-sub").textContent = ev.affectedSub;
+        document.getElementById("insp-timestamp").textContent = ev.timestampUtc;
+        document.getElementById("insp-timestamp-local").textContent = ev.timestampLocal;
+        document.getElementById("insp-ticket").textContent = ev.ticket;
+        document.getElementById("insp-reason").textContent = ev.reason;
+
+        const hashEl = document.getElementById("insp-hash");
+        hashEl.textContent = ev.hashShort;
+        hashEl.title = ev.hashFull;
+
+        const delSlot = document.getElementById("insp-delegation-slot");
+        if (ev.delegatedNote) {
+          delSlot.innerHTML =
+            '<div class="delegation-callout">' +
+            '<svg class="icon" width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" style="margin-top:1px;" aria-hidden="true"><path d="M8 2 1.8 13h12.4L8 2Z" stroke="#92400E" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.2v3.3M8 11.4v.1" stroke="#92400E" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+            '<span>' + escapeHtml(ev.delegatedNote) + '</span></div>';
+        } else {
+          delSlot.innerHTML = "";
+        }
+
+        const removedCount = ev.diffs.filter((d) => d.kind === "removed").length;
+        const addedCount = ev.diffs.filter((d) => d.kind === "added").length;
+        const countParts = [];
+        if (removedCount > 0) {
+          countParts.push(
+            '<span class="count-removed"><svg class="icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+            removedCount + ' removed</span>'
+          );
+        }
+        if (addedCount > 0) {
+          countParts.push(
+            '<span class="count-added"><svg class="icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
+            addedCount + ' added</span>'
+          );
+        }
+        document.getElementById("insp-diff-counts").innerHTML = countParts.join("");
+
+        document.getElementById("insp-diff-list").innerHTML = ev.diffs.map((d) => {
+          const isRemoved = d.kind === "removed";
+          const icon = isRemoved
+            ? '<svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.25 8h9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+            : '<svg class="icon" width="10.5" height="10.5" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.25v9.5M3.25 8h9.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+          return (
+            '<div class="diff-card ' + (isRemoved ? "is-removed" : "is-added") + '">' +
+              '<div class="diff-card-top">' +
+                '<span class="diff-marker">' + icon + escapeHtml(d.verb) + '</span>' +
+                '<span class="diff-transition"><span>Before: ' + escapeHtml(d.before) + '</span><span aria-hidden="true">→</span><span class="diff-after">After: ' + escapeHtml(d.after) + '</span></span>' +
+              '</div>' +
+              '<p class="diff-perm-name">' + escapeHtml(d.name) + '</p>' +
+              '<p class="diff-perm-desc">' + escapeHtml(d.desc) + '</p>' +
+            '</div>'
+          );
+        }).join("");
+
+        document.getElementById("insp-diff-unchanged").textContent = ev.unchanged;
+      }
+
+      function selectRow(eventId) {
+        selectedId = eventId;
+        rows.forEach((tr) => {
+          const active = tr.dataset.eventId === eventId;
+          tr.classList.toggle("is-selected", active);
+          tr.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        renderInspector(eventMap.get(eventId));
+      }
+
+      function getFilteredEvents() {
+        const q = searchInput.value.trim().toLowerCase();
+        const actor = actorSelect.value;
+        const type = typeSelect.value;
+        const source = sourceSelect.value;
+        const date = dateSelect.value;
+
+        return EVENTS.filter((ev) => {
+          if (actor !== "all" && ev.actor !== actor) return false;
+          if (type !== "all" && ev.eventType !== type) return false;
+          if (source !== "all" && ev.source !== source) return false;
+          if (date === "24h" && !ev.within24h) return false;
+          if (q) {
+            const haystack = [
+              ev.id, ev.actor, ev.action, ev.target, ev.source, ev.ticket,
+              ev.reason, ev.delegatedNote,
+              ev.diffs.map((d) => d.name + " " + d.verb).join(" ")
+            ].join(" ").toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function applyFilters() {
+        const filtered = getFilteredEvents();
+        const visibleIds = new Set(filtered.map((ev) => ev.id));
+
+        rows.forEach((tr) => {
+          tr.hidden = !visibleIds.has(tr.dataset.eventId);
+        });
+
+        visibleCountEl.textContent = String(filtered.length);
+        footerSummaryEl.textContent =
+          "Showing " + filtered.length + " of " + EVENTS.length + " matching events · 48,912 total retained";
+
+        const isFiltered =
+          searchInput.value.trim() !== "" ||
+          actorSelect.value !== "all" ||
+          typeSelect.value !== "all" ||
+          sourceSelect.value !== "all" ||
+          dateSelect.value !== "7d";
+        resetBtn.hidden = !isFiltered;
+
+        emptyState.classList.toggle("is-visible", filtered.length === 0);
+        document.getElementById("audit-table").style.display = filtered.length === 0 ? "none" : "table";
+
+        if (filtered.length > 0 && !visibleIds.has(selectedId)) {
+          selectRow(filtered[0].id);
+        }
+      }
+
+      function resetFilters() {
+        searchInput.value = "";
+        actorSelect.value = "all";
+        typeSelect.value = "all";
+        sourceSelect.value = "all";
+        dateSelect.value = "7d";
+        applyFilters();
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 500);
+      }
+
+      function csvCell(val) {
+        const s = String(val == null ? "" : val);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      rows.forEach((tr) => {
+        tr.addEventListener("click", () => selectRow(tr.dataset.eventId));
+        tr.addEventListener("keydown", (e) => {
+          const visibleRows = rows.filter((r) => !r.hidden);
+          const idx = visibleRows.indexOf(tr);
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectRow(tr.dataset.eventId);
+          } else if (e.key === "ArrowDown" && idx < visibleRows.length - 1) {
+            e.preventDefault();
+            visibleRows[idx + 1].focus();
+            selectRow(visibleRows[idx + 1].dataset.eventId);
+          } else if (e.key === "ArrowUp" && idx > 0) {
+            e.preventDefault();
+            visibleRows[idx - 1].focus();
+            selectRow(visibleRows[idx - 1].dataset.eventId);
+          }
+        });
+      });
+
+      searchInput.addEventListener("input", applyFilters);
+      actorSelect.addEventListener("change", applyFilters);
+      typeSelect.addEventListener("change", applyFilters);
+      sourceSelect.addEventListener("change", applyFilters);
+      dateSelect.addEventListener("change", applyFilters);
+      resetBtn.addEventListener("click", resetFilters);
+      emptyResetBtn.addEventListener("click", resetFilters);
+
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        const list = getFilteredEvents();
+        const header = ["event_id", "sequence", "timestamp_utc", "actor", "action", "target", "source", "affected", "ticket", "reason", "changes", "hash"];
+        const lines = [header.join(",")].concat(
+          list.map((ev) => [
+            ev.id,
+            ev.seq.replace(/,/g, ""),
+            ev.timestampUtc,
+            ev.actor,
+            ev.action,
+            ev.target,
+            ev.source,
+            ev.affected,
+            ev.ticket,
+            ev.reason,
+            ev.diffs.map((d) => d.verb + ": " + d.name + " (" + d.before + " -> " + d.after + ")").join("; "),
+            ev.hashFull
+          ].map(csvCell).join(","))
+        );
+        triggerDownload("harborgrid-solstice-audit-log.csv", lines.join("\n"), "text/csv;charset=utf-8");
+        showToast("Exported " + list.length + " event" + (list.length === 1 ? "" : "s") + " as CSV");
+      });
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const list = getFilteredEvents();
+        const payload = {
+          tenant: "Solstice Utilities",
+          platform: "Harborgrid",
+          ledger_mode: "append-only",
+          exported_at_utc: new Date().toISOString(),
+          event_count: list.length,
+          events: list
+        };
+        triggerDownload("harborgrid-solstice-audit-log.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+        showToast("Exported " + list.length + " event" + (list.length === 1 ? "" : "s") + " as JSON");
+      });
+
+      copyBtn.addEventListener("click", () => {
+        const ev = eventMap.get(selectedId);
+        if (!ev) return;
+        const json = JSON.stringify(ev, null, 2);
+        const finish = () => {
+          showToast("Copied event " + ev.id + " as JSON");
+          copyBtn.textContent = "Copied";
+          window.clearTimeout(copyTimer);
+          copyTimer = window.setTimeout(() => { copyBtn.innerHTML = copyBtnDefaultHtml; }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(json).then(finish, finish);
+        } else {
+          finish();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saltline Ferry — Visual Structure &amp; Color Script Overview</title>
+<style>
+  :root {
+    --bg: #111419;
+    --surface: #181c23;
+    --surface-raised: #1e232c;
+    --line: rgba(216, 226, 236, 0.10);
+    --line-strong: rgba(216, 226, 236, 0.18);
+    --text: #edf1f5;
+    --text-dim: #a9b4c0;
+    --text-muted: #7f8c99;
+    --vermilion: #ef4a1f;
+    --amber-vermilion: #f76e1e;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --rail-w: 72px;
+    --rail-gap: 12px;
+    --col-gap: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board {
+    width: 100%;
+    max-width: 1280px;
+    height: 100vh;
+    max-height: 800px;
+    padding: 18px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--bg);
+  }
+
+  /* Shared 5-beat alignment grid (72 + 12 + 1148 = 1232px inside 1280px) */
+  .grid-row {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+    column-gap: var(--rail-gap);
+    align-items: stretch;
+  }
+
+  .beat-cols {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+
+  .rail-title {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.095em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.25;
+    text-align: right;
+  }
+
+  /* Row 1: Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line-strong);
+    flex-shrink: 0;
+  }
+
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .eyebrow .sep {
+    margin: 0 6px;
+    opacity: 0.5;
+  }
+
+  .title-line {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  h1 {
+    font-size: 25px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: var(--text-dim);
+    letter-spacing: -0.005em;
+  }
+
+  .header-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .role-key {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 5px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+  }
+
+  .role-key-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.03em;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .key-chip {
+    display: inline-block;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .key-chip.g { width: 16px; background: #8c9aa6; }
+  .key-chip.m { width: 11px; background: #4a5966; }
+  .key-chip.a { width: 7px;  background: var(--vermilion); }
+
+  .gate-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    background: rgba(239, 74, 31, 0.09);
+    border: 1px solid rgba(239, 74, 31, 0.36);
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: #ffa689;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .gate-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--vermilion);
+    flex-shrink: 0;
+  }
+
+  /* Row 2: Arc Band (Act Brackets + Intensity Curve locked together) */
+  .arc-band {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .act-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    column-gap: var(--col-gap);
+  }
+
+  .act-bracket {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px 4px;
+    border-bottom: 1.5px solid var(--line-strong);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.085em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .act-bracket.span-2 { grid-column: span 2; }
+  .act-bracket.span-1 { grid-column: span 1; }
+
+  .act-bracket.climax {
+    border-bottom-color: rgba(243, 92, 30, 0.74);
+    color: #ffb59b;
+  }
+
+  .act-bracket .dur {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .act-bracket.climax .dur {
+    color: rgba(255, 181, 155, 0.74);
+  }
+
+  .curve-rail {
+    position: relative;
+    height: 204px;
+  }
+
+  .curve-rail-title {
+    position: absolute;
+    left: 0;
+    right: 6px;
+    top: 2px;
+  }
+
+  .y-tick {
+    position: absolute;
+    right: 6px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text-muted);
+    transform: translateY(-50%);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    line-height: 1;
+  }
+
+  .y-tick.peak { color: var(--text-dim); }
+
+  .curve-svg-wrap {
+    width: 100%;
+    height: 204px;
+  }
+
+  .curve-svg {
+    width: 100%;
+    height: 204px;
+    display: block;
+    overflow: visible;
+  }
+
+  /* Row 3: 5-Beat Color-Script Strip */
+  .script-row {
+    flex-shrink: 0;
+  }
+
+  .script-rail {
+    position: relative;
+  }
+
+  .script-rail .rail-title {
+    position: absolute;
+    left: 0;
+    right: 6px;
+    transform: translateY(-50%);
+  }
+
+  .beat-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 2px solid rgba(138, 162, 178, 0.36);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+
+  .beat-card:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-raised);
+  }
+
+  .beat-card.climax-1 {
+    border-color: rgba(239, 74, 31, 0.32);
+    border-top: 2px solid var(--vermilion);
+  }
+
+  .beat-card.climax-2 {
+    border-color: rgba(247, 110, 30, 0.36);
+    border-top: 2px solid var(--amber-vermilion);
+  }
+
+  .beat-card.dawn {
+    border-top-color: rgba(219, 202, 182, 0.58);
+  }
+
+  .beat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 9px 5px;
+    gap: 6px;
+  }
+
+  .beat-title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .beat-num {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .beat-card.climax-1 .beat-num { color: #ff8e6d; }
+  .beat-card.climax-2 .beat-num { color: #ffa66b; }
+
+  .beat-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .beat-tc {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    white-space: nowrap;
+  }
+
+  .frame-box {
+    width: 100%;
+    aspect-ratio: 222 / 122;
+    position: relative;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    overflow: hidden;
+  }
+
+  .frame-box svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .chroma-badge {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    background: rgba(12, 16, 22, 0.72);
+    color: #dbe4ec;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .chroma-badge.hot {
+    background: rgba(20, 12, 10, 0.80);
+    color: #ffcfb9;
+    border-color: rgba(247, 110, 30, 0.56);
+  }
+
+  .share-bar-wrap {
+    padding: 7px 9px 5px;
+  }
+
+  .share-bar {
+    height: 10px;
+    width: 100%;
+    display: flex;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .share-seg {
+    height: 100%;
+    display: block;
+  }
+
+  .swatches {
+    padding: 3px 9px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sw-row {
+    display: grid;
+    grid-template-columns: 10px 42px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 5px;
+    height: 18px;
+  }
+
+  .sw-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    display: block;
+  }
+
+  .sw-role {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .sw-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sw-label.accent-hot {
+    color: #ffb193;
+    font-weight: 500;
+  }
+
+  .sw-hex {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    white-space: nowrap;
+  }
+
+  /* Row 4: Spatial Depth & Tonal Contrast / Reveal Tags */
+  .tags-row {
+    flex-shrink: 0;
+  }
+
+  .tags-rail {
+    position: relative;
+  }
+
+  .tags-rail .rail-title {
+    position: absolute;
+    left: 0;
+    right: 6px;
+    transform: translateY(-50%);
+  }
+
+  .tag-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .tag-card.climax {
+    border-color: rgba(243, 92, 30, 0.26);
+  }
+
+  .tag-section {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .tag-section + .tag-section {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .tag-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+  }
+
+  .tag-pill {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .tag-pill.hot {
+    color: #ffc2aa;
+  }
+
+  .tag-glyph {
+    width: 24px;
+    height: 12px;
+    flex-shrink: 0;
+    opacity: 0.88;
+  }
+
+  .tag-note {
+    font-size: 10px;
+    line-height: 1.3;
+    color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .luma-wrap {
+    margin-top: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .luma-track {
+    position: relative;
+    height: 7px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #0d1014 0%, #3d4650 35%, #8b96a2 68%, #eef2f5 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .luma-span {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .luma-span.hot {
+    background: rgba(247, 110, 30, 0.56);
+  }
+
+  .luma-pip {
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(12, 15, 20, 0.92);
+  }
+
+  .luma-pip.strobe {
+    width: 5px;
+    height: 5px;
+    background: #eef4f8;
+    border-radius: 1px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    opacity: 0.9;
+  }
+
+  .luma-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  /* Row 5: Crew Handoff Footer */
+  .crew-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 222px;
+    column-gap: 12px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line-strong);
+    flex-shrink: 0;
+  }
+
+  .crew-note {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 10px;
+    border-right: 1px solid var(--line);
+  }
+
+  .crew-role {
+    font-family: var(--mono);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .crew-copy {
+    font-size: 10.5px;
+    line-height: 1.32;
+    color: var(--text-muted);
+  }
+
+  .crew-copy b {
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .chroma-summary {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .chroma-summary-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .chroma-summary-head span:last-child {
+    color: #ffa282;
+  }
+
+  .chroma-dots {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+
+  .chroma-step {
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .chroma-step-labels {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    color: var(--text-muted);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
+  .chroma-step-labels .hot {
+    color: #ffa682;
+  }
+</style>
+</head>
+<body>
+<main class="board" aria-label="Saltline Ferry Visual Structure and Color Script Overview Board">
+
+  <!-- ROW 1: HEADER -->
+  <header class="header">
+    <div class="title-block">
+      <div class="eyebrow">90-Second Animated Short<span class="sep">&middot;</span>Three-Person Crew Board<span class="sep">&middot;</span>1.82:1 Aspect</div>
+      <div class="title-line">
+        <h1>Saltline Ferry</h1>
+        <p class="subtitle">Visual intensity arc, spatial reveal &amp; withheld-accent color script</p>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="role-key" aria-label="Swatch proportion roles">
+        <span class="role-key-item"><i class="key-chip g"></i>Ground ~60%</span>
+        <span class="role-key-item"><i class="key-chip m"></i>Mid-tone ~30%</span>
+        <span class="role-key-item"><i class="key-chip a"></i>Accent ~10%</span>
+      </div>
+      <div class="gate-pill"><i class="gate-dot"></i>Vermilion Locked: 0:35&ndash;1:12 Only</div>
+    </div>
+  </header>
+
+  <!-- ROW 2: ACT BRACKETS + INTENSITY CURVE -->
+  <section class="arc-band" aria-label="Act structure and visual intensity curve across five beats">
+    <div class="grid-row" aria-hidden="true">
+      <div></div>
+      <div class="act-grid">
+        <div class="act-bracket span-2"><span>Act I &middot; Departure</span><span class="dur">0:00&ndash;0:35 &middot; 35s</span></div>
+        <div class="act-bracket span-2 climax"><span>Act II &middot; Squall &amp; Crisis</span><span class="dur">0:35&ndash;1:12 &middot; 37s</span></div>
+        <div class="act-bracket span-1"><span>Act III &middot; Landfall</span><span class="dur">1:12&ndash;1:30 &middot; 18s</span></div>
+      </div>
+    </div>
+
+    <div class="grid-row">
+      <div class="curve-rail">
+        <div class="rail-title curve-rail-title">Visual<br>Intensity</div>
+        <span class="y-tick peak" style="top:34px">100</span>
+        <span class="y-tick" style="top:71px">75</span>
+        <span class="y-tick" style="top:108px">50</span>
+        <span class="y-tick" style="top:145px">25</span>
+        <span class="y-tick" style="top:182px">0</span>
+      </div>
+      <div class="curve-svg-wrap">
+        <!-- Exact 1:1 pixel match to 5 equal columns across 1148px (gap 10px, col 221.6px)
+             Centers: B1=110.8  B2=342.4  B3=574.0  B4=805.6  B5=1037.2
+             Seams:   S1=226.6  S2=458.2  S3=689.8  S4=921.4
+             Y scale: val 100 -> y=34, val 0 -> y=182 (1.48 px/unit) -->
+        <svg class="curve-svg" viewBox="0 0 1148 204" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Intensity curve across five beats peaking at Squall Strike (86) and Engine Restart (96) with brief dip at engine stall (70)">
+          <defs>
+            <linearGradient id="curve-stroke" x1="0" y1="0" x2="1148" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#93ada9"/>
+              <stop offset="19%" stop-color="#88a5b0"/>
+              <stop offset="39.4%" stop-color="#7ba8b5"/>
+              <stop offset="40.3%" stop-color="#ef4a1f"/>
+              <stop offset="56%" stop-color="#f2571f"/>
+              <stop offset="70.2%" stop-color="#f76e1e"/>
+              <stop offset="79.8%" stop-color="#f76e1e"/>
+              <stop offset="80.6%" stop-color="#7c93a0"/>
+              <stop offset="100%" stop-color="#dbcab6"/>
+            </linearGradient>
+            <linearGradient id="curve-area" x1="0" y1="0" x2="1148" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#93ada9" stop-opacity="0.11"/>
+              <stop offset="39.4%" stop-color="#7ba8b5" stop-opacity="0.14"/>
+              <stop offset="40.3%" stop-color="#ef4a1f" stop-opacity="0.22"/>
+              <stop offset="70.2%" stop-color="#f76e1e" stop-opacity="0.26"/>
+              <stop offset="79.8%" stop-color="#f76e1e" stop-opacity="0.20"/>
+              <stop offset="80.6%" stop-color="#687f8c" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#dbcab6" stop-opacity="0.09"/>
+            </linearGradient>
+            <linearGradient id="curve-vert-fade" x1="0" y1="30" x2="0" y2="182" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05"/>
+            </linearGradient>
+            <mask id="curve-area-mask">
+              <rect x="0" y="0" width="1148" height="182" fill="url(#curve-vert-fade)"/>
+            </mask>
+          </defs>
+
+          <!-- Climax window tint behind Beats 03 & 04 -->
+          <rect x="463.2" y="2" width="453.2" height="180" rx="4" fill="#ef4a1f" fill-opacity="0.055"/>
+          <rect x="463.2" y="2" width="453.2" height="180" rx="4" fill="none" stroke="#ef4a1f" stroke-opacity="0.19" stroke-width="1"/>
+
+          <!-- Horizontal gridlines -->
+          <g stroke="rgba(216,226,236,0.085)" stroke-width="1">
+            <line x1="0" y1="34" x2="1148" y2="34"/>
+            <line x1="0" y1="71" x2="1148" y2="71"/>
+            <line x1="0" y1="108" x2="1148" y2="108"/>
+            <line x1="0" y1="145" x2="1148" y2="145"/>
+          </g>
+          <line x1="0" y1="182" x2="1148" y2="182" stroke="rgba(216,226,236,0.22)" stroke-width="1"/>
+
+          <!-- Beat seam dividers -->
+          <g stroke="rgba(216,226,236,0.12)" stroke-width="1" stroke-dasharray="3 3">
+            <line x1="226.6" y1="6" x2="226.6" y2="182"/>
+            <line x1="689.8" y1="6" x2="689.8" y2="182"/>
+          </g>
+          <g stroke="rgba(243,92,30,0.46)" stroke-width="1" stroke-dasharray="3 3">
+            <line x1="458.2" y1="2" x2="458.2" y2="182"/>
+            <line x1="921.4" y1="2" x2="921.4" y2="182"/>
+          </g>
+
+          <!-- Climax badge -->
+          <g>
+            <rect x="470" y="9" width="206" height="17" rx="3" fill="rgba(239,74,31,0.16)" stroke="rgba(239,74,31,0.46)" stroke-width="0.9"/>
+            <circle cx="480" cy="17.5" r="2.7" fill="#ef4a1f"/>
+            <text x="488" y="20.6" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="8.7" font-weight="600" letter-spacing="0.06em" fill="#ffb89e">CLIMAX &middot; VERMILION UNLOCKED</text>
+          </g>
+
+          <!-- Vertical drop-stems connecting beat nodes directly to color-script strip -->
+          <g stroke-width="1" stroke-dasharray="2 3">
+            <line x1="110.8" y1="154" x2="110.8" y2="204" stroke="rgba(147,173,169,0.46)"/>
+            <line x1="342.4" y1="119" x2="342.4" y2="204" stroke="rgba(123,168,181,0.50)"/>
+            <line x1="574.0" y1="60"  x2="574.0" y2="204" stroke="rgba(239,74,31,0.50)"/>
+            <line x1="805.6" y1="45"  x2="805.6" y2="204" stroke="rgba(247,110,30,0.54)"/>
+            <line x1="1037.2" y1="160" x2="1037.2" y2="204" stroke="rgba(219,202,182,0.46)"/>
+          </g>
+
+          <!-- Area fill -->
+          <path mask="url(#curve-area-mask)" fill="url(#curve-area)"
+            d="M 0 159.8
+               C 42 156.5, 72 151.8, 110.8 149.4
+               C 155 146.5, 188 142.2, 226.6 137.6
+               C 268 132.2, 304 122.0, 342.4 113.9
+               C 386 104.8, 428 96.2, 458.2 84.3
+               C 492 71.0, 528 54.7, 574.0 54.7
+               C 618 54.7, 648 78.4, 689.8 78.4
+               C 732 78.4, 760 39.9, 805.6 39.9
+               C 854 39.9, 882 95.0, 921.4 116.9
+               C 960 138.0, 994 152.0, 1037.2 155.4
+               C 1078 158.6, 1112 163.0, 1148.0 165.7
+               L 1148.0 182 L 0 182 Z"/>
+
+          <!-- Primary Intensity Curve -->
+          <path fill="none" stroke="url(#curve-stroke)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"
+            d="M 0 159.8
+               C 42 156.5, 72 151.8, 110.8 149.4
+               C 155 146.5, 188 142.2, 226.6 137.6
+               C 268 132.2, 304 122.0, 342.4 113.9
+               C 386 104.8, 428 96.2, 458.2 84.3
+               C 492 71.0, 528 54.7, 574.0 54.7
+               C 618 54.7, 648 78.4, 689.8 78.4
+               C 732 78.4, 760 39.9, 805.6 39.9
+               C 854 39.9, 882 95.0, 921.4 116.9
+               C 960 138.0, 994 152.0, 1037.2 155.4
+               C 1078 158.6, 1112 163.0, 1148.0 165.7"/>
+
+          <!-- Engine stall inflection dot -->
+          <circle cx="689.8" cy="78.4" r="3.6" fill="#111419" stroke="#f2732f" stroke-width="1.8"/>
+          <text x="689.8" y="96.5" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="9" fill="#d9a087">70 &middot; Engine stall</text>
+
+          <!-- Gate boundary callouts -->
+          <text x="452" y="79" text-anchor="end" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="8.5" fill="#9fb2bf">Squall hits</text>
+          <text x="927.5" y="112" text-anchor="start" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="8.5" fill="#9fb2bf">Breaks clear</text>
+
+          <!-- Beat 01 Node -->
+          <circle cx="110.8" cy="149.4" r="8" fill="#93ada9" fill-opacity="0.16"/>
+          <circle cx="110.8" cy="149.4" r="4.6" fill="#111419" stroke="#bac5cb" stroke-width="2.2"/>
+          <text x="110.8" y="135.5" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11" font-weight="700" fill="#dfe7ec">22</text>
+          <text x="110.8" y="167.5" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="9.5" fill="#8b9aa6">Fog horn &middot; drift</text>
+
+          <!-- Beat 02 Node -->
+          <circle cx="342.4" cy="113.9" r="8" fill="#7ba8b5" fill-opacity="0.18"/>
+          <circle cx="342.4" cy="113.9" r="4.6" fill="#111419" stroke="#7ba8b5" stroke-width="2.2"/>
+          <text x="342.4" y="100" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11" font-weight="700" fill="#c7dde4">46</text>
+          <text x="342.4" y="132.5" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="9.5" fill="#8b9aa6">Buoy line &middot; swell</text>
+
+          <!-- Beat 03 Node -->
+          <circle cx="574.0" cy="54.7" r="9.5" fill="#ef4a1f" fill-opacity="0.22"/>
+          <circle cx="574.0" cy="54.7" r="5" fill="#ef4a1f" stroke="#111419" stroke-width="1.6"/>
+          <text x="574.0" y="39.5" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="700" fill="#ff9f82">86</text>
+          <text x="574.0" y="73.5" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="9.5" fill="#e5b09c">Bow flare lit</text>
+
+          <!-- Beat 04 Node (Peak) -->
+          <circle cx="805.6" cy="39.9" r="11" fill="#f76e1e" fill-opacity="0.26"/>
+          <circle cx="805.6" cy="39.9" r="5.5" fill="#f76e1e" stroke="#111419" stroke-width="1.6"/>
+          <text x="805.6" y="24" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11.5" font-weight="700" fill="#ffc091">96 &middot; PEAK</text>
+          <text x="805.6" y="59" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="9.5" fill="#efc0a3">Ignition surge</text>
+
+          <!-- Beat 05 Node -->
+          <circle cx="1037.2" cy="155.4" r="8" fill="#dbcab6" fill-opacity="0.18"/>
+          <circle cx="1037.2" cy="155.4" r="4.6" fill="#111419" stroke="#dbcab6" stroke-width="2.2"/>
+          <text x="1037.2" y="141.5" text-anchor="middle" font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="11" font-weight="700" fill="#ebe0d2">18</text>
+          <text x="1037.2" y="172.5" text-anchor="middle" font-family="-apple-system, system-ui, sans-serif" font-size="9.5" fill="#9da7b0">Lines tied &middot; rest</text>
+
+          <!-- Timecode axis -->
+          <g font-family="ui-monospace, SF Mono, Menlo, monospace" font-size="9.2" fill="#7f8c99">
+            <text x="0" y="198" text-anchor="start">0:00</text>
+            <text x="226.6" y="198" text-anchor="middle">0:18</text>
+            <text x="458.2" y="198" text-anchor="middle" fill="#ff9f82">0:35</text>
+            <text x="689.8" y="198" text-anchor="middle">0:55</text>
+            <text x="921.4" y="198" text-anchor="middle" fill="#ff9f82">1:12</text>
+            <text x="1148" y="198" text-anchor="end">1:30</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROW 3: 5-BEAT COLOR-SCRIPT STRIP -->
+  <section class="grid-row script-row" aria-label="Five-beat color-script strip">
+    <div class="script-rail" aria-hidden="true">
+      <div class="rail-title" style="top:15px">Color<br>Script</div>
+      <div class="rail-title" style="top:89.5px">Key<br>Frame</div>
+      <div class="rail-title" style="top:162px">Area<br>Mix</div>
+      <div class="rail-title" style="top:209px">Palette<br>Roles</div>
+    </div>
+
+    <div class="beat-cols">
+
+      <!-- BEAT 01: HARBOR FOG -->
+      <article class="beat-card">
+        <div class="beat-head">
+          <div class="beat-title-group">
+            <span class="beat-num">01</span>
+            <h2 class="beat-name">Harbor Fog</h2>
+          </div>
+          <span class="beat-tc">0:00&ndash;0:18</span>
+        </div>
+        <div class="frame-box">
+          <svg viewBox="0 0 222 122" aria-label="Beat 1 frame: old harbor tug veiled in cool slate mist">
+            <defs>
+              <linearGradient id="f1-sky" x1="0" y1="0" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#c6d0d5"/>
+                <stop offset="62%" stop-color="#bac5cb"/>
+                <stop offset="100%" stop-color="#aab7be"/>
+              </linearGradient>
+              <radialGradient id="f1-lamp" cx="116" cy="49" r="24" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e3ebee" stop-opacity="0.9"/>
+                <stop offset="45%" stop-color="#93ada9" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#bac5cb" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="f1-veil" x1="0" y1="74" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#bac5cb" stop-opacity="0"/>
+                <stop offset="48%" stop-color="#c2ccd1" stop-opacity="0.62"/>
+                <stop offset="100%" stop-color="#b5c1c7" stop-opacity="0.88"/>
+              </linearGradient>
+            </defs>
+            <rect width="222" height="122" fill="url(#f1-sky)"/>
+            <path d="M0 78 L48 78 L54 73 L74 73 L76 78 L222 78 L222 122 L0 122 Z" fill="#9fb0b8" opacity="0.42"/>
+            <rect x="34" y="54" width="5" height="20" fill="#8fa2ab" opacity="0.36"/>
+            <rect x="184" y="69" width="4" height="10" rx="1" fill="#93ada9" opacity="0.52"/>
+            <rect x="0" y="84" width="222" height="38" fill="#8f9fa8" opacity="0.36"/>
+            <g stroke="#d5dfe4" stroke-width="1" opacity="0.48">
+              <line x1="20" y1="90" x2="62" y2="90"/>
+              <line x1="126" y1="93" x2="178" y2="93"/>
+              <line x1="48" y1="101" x2="94" y2="101"/>
+            </g>
+            <g opacity="0.82">
+              <path d="M71 80 L76 89 L144 89 L152 79 L150 75 L138 75 L136 72 L73 72 Z" fill="#687982"/>
+              <rect x="92" y="59" width="24" height="14" rx="1.5" fill="#687982"/>
+              <rect x="90" y="57" width="28" height="3" rx="1" fill="#5e7079"/>
+              <rect x="108" y="63" width="6" height="5" fill="#93ada9" opacity="0.65"/>
+              <rect x="98" y="63" width="6" height="5" fill="#93ada9" opacity="0.48"/>
+              <path d="M82 54 L88 54 L90 73 L80 73 Z" fill="#687982"/>
+              <line x1="116" y1="45" x2="116" y2="59" stroke="#687982" stroke-width="1.6"/>
+              <ellipse cx="109" cy="92" rx="34" ry="2.2" fill="#687982" opacity="0.22"/>
+            </g>
+            <circle cx="116" cy="49" r="24" fill="url(#f1-lamp)"/>
+            <circle cx="116" cy="49" r="2.2" fill="#dce7ea"/>
+            <path d="M-10 92 Q45 78 112 88 T232 82 L232 122 L-10 122 Z" fill="url(#f1-veil)"/>
+            <path d="M-10 56 Q62 46 130 58 T232 50 L232 72 Q150 64 78 72 T-10 66 Z" fill="#cad4d9" opacity="0.26"/>
+          </svg>
+          <span class="chroma-badge">Sat 14% &middot; Cool</span>
+        </div>
+        <div class="share-bar-wrap">
+          <div class="share-bar" title="Ground 68% · Mid-tone 26% · Accent 6%">
+            <span class="share-seg" style="width:68%;background:#bac5cb"></span>
+            <span class="share-seg" style="width:26%;background:#687982"></span>
+            <span class="share-seg" style="width:6%;background:#93ada9"></span>
+          </div>
+        </div>
+        <div class="swatches">
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#bac5cb"></span>
+            <span class="sw-role">Ground</span>
+            <span class="sw-label">Mist Field</span>
+            <span class="sw-hex">#BAC5CB</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#687982"></span>
+            <span class="sw-role">Mid</span>
+            <span class="sw-label">Tug Hull</span>
+            <span class="sw-hex">#687982</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#93ada9"></span>
+            <span class="sw-role">Accent</span>
+            <span class="sw-label">Fog Buoy</span>
+            <span class="sw-hex">#93ADA9</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- BEAT 02: OPEN CHANNEL -->
+      <article class="beat-card">
+        <div class="beat-head">
+          <div class="beat-title-group">
+            <span class="beat-num">02</span>
+            <h2 class="beat-name">Open Channel</h2>
+          </div>
+          <span class="beat-tc">0:18&ndash;0:35</span>
+        </div>
+        <div class="frame-box">
+          <svg viewBox="0 0 222 122" aria-label="Beat 2 frame: tug entering deep slate channel with receding cool cyan buoys">
+            <defs>
+              <linearGradient id="f2-sky" x1="0" y1="0" x2="0" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3c5667"/>
+                <stop offset="100%" stop-color="#2f4655"/>
+              </linearGradient>
+              <linearGradient id="f2-sea" x1="0" y1="60" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2a404f"/>
+                <stop offset="100%" stop-color="#192833"/>
+              </linearGradient>
+              <radialGradient id="f2-beacon" cx="44" cy="59" r="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#7ba8b5" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#2f4655" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="222" height="62" fill="url(#f2-sky)"/>
+            <path d="M0 18 Q65 10 135 20 T222 14 L222 30 Q140 24 60 32 T0 26 Z" fill="#466275" opacity="0.34"/>
+            <rect y="60" width="222" height="62" fill="url(#f2-sea)"/>
+            <rect x="176" y="57" width="3" height="7" fill="#1a2833"/>
+            <circle cx="177.5" cy="56" r="1.4" fill="#7ba8b5" opacity="0.85"/>
+            <line x1="172" y1="66" x2="183" y2="66" stroke="#7ba8b5" stroke-width="0.9" opacity="0.45"/>
+            <path d="M0 69 Q42 63 92 70 T222 66 L222 122 L0 122 Z" fill="#233745"/>
+            <circle cx="44" cy="59" r="20" fill="url(#f2-beacon)"/>
+            <path d="M38 82 L43 59 L45 59 L50 82 Z" fill="#1a2833"/>
+            <circle cx="44" cy="59" r="2" fill="#9bc7d4"/>
+            <g fill="#7ba8b5" opacity="0.35">
+              <rect x="38" y="86" width="12" height="1.5" rx="0.7"/>
+              <rect x="34" y="92" width="20" height="1.6" rx="0.8"/>
+              <rect x="39" y="99" width="10" height="1.4" rx="0.7"/>
+            </g>
+            <g transform="translate(128,74) rotate(-3)">
+              <path d="M-29 4 L-25 11 L24 11 L30 3 L28 0 L19 0 L17 -2 L-27 -2 Z" fill="#1a2833"/>
+              <rect x="-11" y="-12" width="17" height="11" rx="1" fill="#1a2833"/>
+              <rect x="-13" y="-14" width="21" height="2.4" rx="0.8" fill="#1a2833"/>
+              <path d="M-19 -17 L-14 -17 L-12 -1 L-21 -1 Z" fill="#1a2833"/>
+              <line x1="6" y1="-25" x2="6" y2="-13" stroke="#1a2833" stroke-width="1.3"/>
+              <path d="M-13 -14 L8 -14 M19 0 L30 3" stroke="#7ba8b5" stroke-width="1.1" fill="none"/>
+              <rect x="0" y="-9" width="4" height="3.5" fill="#7ba8b5" opacity="0.78"/>
+              <circle cx="6" cy="-25" r="1.6" fill="#9bc7d4"/>
+            </g>
+            <path d="M156 85 Q168 83 184 87" stroke="#7ba8b5" stroke-width="1.2" fill="none" opacity="0.65"/>
+            <path d="M0 95 Q56 86 116 96 T222 89 L222 122 L0 122 Z" fill="#1a2833" opacity="0.72"/>
+            <path d="M0 109 Q70 100 144 111 T222 104 L222 122 L0 122 Z" fill="#132029"/>
+            <path d="M72 95 Q94 93 114 96" stroke="#7ba8b5" stroke-width="0.9" fill="none" opacity="0.32"/>
+          </svg>
+          <span class="chroma-badge">Sat 28% &middot; Cool</span>
+        </div>
+        <div class="share-bar-wrap">
+          <div class="share-bar" title="Ground 62% · Mid-tone 30% · Accent 8%">
+            <span class="share-seg" style="width:62%;background:#2f4655"></span>
+            <span class="share-seg" style="width:30%;background:#1a2833"></span>
+            <span class="share-seg" style="width:8%;background:#7ba8b5"></span>
+          </div>
+        </div>
+        <div class="swatches">
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#2f4655"></span>
+            <span class="sw-role">Ground</span>
+            <span class="sw-label">Deep Channel</span>
+            <span class="sw-hex">#2F4655</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#1a2833"></span>
+            <span class="sw-role">Mid</span>
+            <span class="sw-label">Wet Iron</span>
+            <span class="sw-hex">#1A2833</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#7ba8b5"></span>
+            <span class="sw-role">Accent</span>
+            <span class="sw-label">Beacon Glass</span>
+            <span class="sw-hex">#7BA8B5</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- BEAT 03: SQUALL STRIKE (CLIMAX 1 — VERMILION UNLOCKED) -->
+      <article class="beat-card climax-1">
+        <div class="beat-head">
+          <div class="beat-title-group">
+            <span class="beat-num">03</span>
+            <h2 class="beat-name">Squall Strike</h2>
+          </div>
+          <span class="beat-tc">0:35&ndash;0:55</span>
+        </div>
+        <div class="frame-box">
+          <svg viewBox="0 0 222 122" aria-label="Beat 3 frame: steep squall wave and diagonal rain lit by vivid signal vermilion flare">
+            <defs>
+              <linearGradient id="f3-sky" x1="0" y1="0" x2="222" y2="100" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0b1017"/>
+                <stop offset="55%" stop-color="#111720"/>
+                <stop offset="100%" stop-color="#222e3b"/>
+              </linearGradient>
+              <radialGradient id="f3-flare" cx="122" cy="48" r="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ff9370" stop-opacity="0.95"/>
+                <stop offset="18%" stop-color="#ef4a1f" stop-opacity="0.82"/>
+                <stop offset="52%" stop-color="#ef4a1f" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#111720" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="f3-beam" x1="120" y1="50" x2="215" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ef4a1f" stop-opacity="0.58"/>
+                <stop offset="100%" stop-color="#ef4a1f" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="222" height="122" fill="url(#f3-sky)"/>
+            <polygon points="18,0 64,0 44,34 62,38 22,68 38,40 24,36" fill="#c8d6e2" opacity="0.14"/>
+            <polyline points="42,0 32,22 45,27 29,51" fill="none" stroke="#d2dfe8" stroke-width="1.2" opacity="0.65"/>
+            <path d="M0 92 L58 64 L118 78 L184 40 L222 50 L222 122 L0 122 Z" fill="#2c3a48" opacity="0.86"/>
+            <polygon points="120,50 222,12 222,64" fill="url(#f3-beam)"/>
+            <circle cx="122" cy="48" r="56" fill="url(#f3-flare)"/>
+            <g transform="translate(88,78) rotate(-15)">
+              <path d="M-34 5 L-28 14 L30 14 L38 2 L35 -2 L22 -2 L20 -5 L-32 -5 Z" fill="#111720"/>
+              <rect x="-12" y="-19" width="21" height="15" rx="1" fill="#111720"/>
+              <rect x="-15" y="-22" width="27" height="3" rx="0.8" fill="#111720"/>
+              <path d="M-23 -27 L-16 -27 L-13 -3 L-26 -3 Z" fill="#111720"/>
+              <line x1="8" y1="-37" x2="8" y2="-20" stroke="#111720" stroke-width="1.7"/>
+              <path d="M12 -22 L12 -3 M22 -2 L38 2 L30 14" stroke="#ef4a1f" stroke-width="1.5" fill="none"/>
+              <rect x="2" y="-15" width="5" height="5" fill="#ef4a1f"/>
+            </g>
+            <circle cx="122" cy="48" r="4.2" fill="#ffd2c2"/>
+            <circle cx="122" cy="48" r="2.2" fill="#ffffff"/>
+            <path d="M-8 122 L28 92 Q78 106 130 78 Q174 56 226 88 L226 122 Z" fill="#111720"/>
+            <path d="M132 78 Q166 64 198 76" fill="none" stroke="#ef4a1f" stroke-width="1.8" opacity="0.86"/>
+            <path d="M40 96 Q68 92 92 94 M142 92 L182 88 M126 106 L172 103" fill="none" stroke="#ef4a1f" stroke-width="1.4" opacity="0.58"/>
+            <path d="M18 96 Q44 82 64 88" fill="none" stroke="#b9ccd9" stroke-width="1.1" opacity="0.55"/>
+            <g stroke="#8ea6b8" stroke-width="0.9" opacity="0.34" stroke-linecap="round">
+              <line x1="18" y1="6" x2="4" y2="38"/><line x1="48" y1="14" x2="30" y2="54"/>
+              <line x1="86" y1="2" x2="66" y2="48"/><line x1="108" y1="22" x2="90" y2="62"/>
+              <line x1="168" y1="4" x2="146" y2="52"/><line x1="196" y1="18" x2="174" y2="68"/>
+              <line x1="216" y1="44" x2="196" y2="90"/><line x1="68" y1="64" x2="48" y2="108"/>
+            </g>
+            <g stroke="#ef4a1f" stroke-width="1.1" opacity="0.7" stroke-linecap="round">
+              <line x1="138" y1="28" x2="124" y2="60"/>
+              <line x1="154" y1="36" x2="142" y2="64"/>
+              <line x1="114" y1="54" x2="100" y2="86"/>
+            </g>
+          </svg>
+          <span class="chroma-badge hot">Sat 87% &middot; Peak 1</span>
+        </div>
+        <div class="share-bar-wrap">
+          <div class="share-bar" title="Ground 60% · Mid-tone 30% · Accent 10%">
+            <span class="share-seg" style="width:60%;background:#111720"></span>
+            <span class="share-seg" style="width:30%;background:#2c3a48"></span>
+            <span class="share-seg" style="width:10%;background:#ef4a1f"></span>
+          </div>
+        </div>
+        <div class="swatches">
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#111720"></span>
+            <span class="sw-role">Ground</span>
+            <span class="sw-label">Storm Pitch</span>
+            <span class="sw-hex">#111720</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#2c3a48"></span>
+            <span class="sw-role">Mid</span>
+            <span class="sw-label">Wall Wave</span>
+            <span class="sw-hex">#2C3A48</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#ef4a1f;border-color:rgba(255,178,150,0.62)"></span>
+            <span class="sw-role">Accent</span>
+            <span class="sw-label accent-hot">Signal Verm.</span>
+            <span class="sw-hex">#EF4A1F</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- BEAT 04: ENGINE RESTART (CLIMAX 2 — AMBER-VERMILION SURGE) -->
+      <article class="beat-card climax-2">
+        <div class="beat-head">
+          <div class="beat-title-group">
+            <span class="beat-num">04</span>
+            <h2 class="beat-name">Engine Restart</h2>
+          </div>
+          <span class="beat-tc">0:55&ndash;1:12</span>
+        </div>
+        <div class="frame-box">
+          <svg viewBox="0 0 222 122" aria-label="Beat 4 frame: tight wheelhouse push-in erupting with amber-vermilion ignition glow and diesel sparks">
+            <defs>
+              <linearGradient id="f4-sky" x1="0" y1="0" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#13171e"/>
+                <stop offset="68%" stop-color="#181c24"/>
+                <stop offset="100%" stop-color="#2b2322"/>
+              </linearGradient>
+              <radialGradient id="f4-glow" cx="102" cy="64" r="76" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffe0b5" stop-opacity="0.92"/>
+                <stop offset="19%" stop-color="#f76e1e" stop-opacity="0.86"/>
+                <stop offset="48%" stop-color="#c94b16" stop-opacity="0.34"/>
+                <stop offset="100%" stop-color="#181c24" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="f4-smoke-glow" cx="76" cy="24" r="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f76e1e" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#181c24" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="222" height="122" fill="url(#f4-sky)"/>
+            <circle cx="102" cy="64" r="76" fill="url(#f4-glow)"/>
+            <path d="M58 28 Q76 8 106 14 Q142 0 184 18 Q208 26 226 14 L226 42 Q182 40 150 32 Q110 26 78 36 Z" fill="#2b2525"/>
+            <ellipse cx="76" cy="24" rx="34" ry="15" fill="url(#f4-smoke-glow)"/>
+            <path d="M46 28 L66 28 L72 78 L42 78 Z" fill="#3d312e"/>
+            <path d="M63 28 L66 28 L72 78 L66 78 Z" fill="#f76e1e" opacity="0.65"/>
+            <rect x="44" y="25" width="24" height="5" rx="1" fill="#181c24"/>
+            <path d="M18 82 L182 78 L198 68 L208 98 L10 104 Z" fill="#181c24"/>
+            <rect x="74" y="42" width="66" height="40" rx="2" fill="#3d312e"/>
+            <rect x="69" y="38" width="76" height="6" rx="1" fill="#241f1f"/>
+            <line x1="69" y1="38" x2="145" y2="38" stroke="#f76e1e" stroke-width="1.2" opacity="0.68"/>
+            <line x1="18" y1="81" x2="182" y2="77" stroke="#f76e1e" stroke-width="1.5" opacity="0.78"/>
+            <rect x="84" y="49" width="18" height="16" rx="1" fill="#f76e1e"/>
+            <rect x="87" y="51" width="12" height="11" rx="0.5" fill="#ffe2b5"/>
+            <rect x="108" y="49" width="22" height="16" rx="1" fill="#f76e1e"/>
+            <rect x="111" y="51" width="16" height="11" rx="0.5" fill="#ffefd6"/>
+            <rect x="118" y="49" width="2" height="16" fill="#3d312e"/>
+            <circle cx="58" cy="88" r="5" fill="#f76e1e"/>
+            <circle cx="58" cy="88" r="2.8" fill="#ffefd6"/>
+            <circle cx="158" cy="85" r="4" fill="#f76e1e" opacity="0.9"/>
+            <g fill="#f76e1e">
+              <circle cx="72" cy="18" r="1.7"/>
+              <circle cx="88" cy="12" r="1.3" fill="#ffd6a0"/>
+              <circle cx="106" cy="19" r="1.5"/>
+              <circle cx="128" cy="10" r="1.2"/>
+              <circle cx="150" cy="22" r="1.6" fill="#ffbe76"/>
+              <circle cx="174" cy="15" r="1.1"/>
+              <circle cx="62" cy="13" r="1.2" fill="#ffe0b2"/>
+            </g>
+            <rect y="97" width="222" height="25" fill="#181c24"/>
+            <g fill="#f76e1e">
+              <rect x="74" y="101" width="68" height="2.4" rx="1.2" opacity="0.88"/>
+              <rect x="52" y="107" width="104" height="2.2" rx="1.1" opacity="0.58"/>
+              <rect x="86" y="113" width="54" height="2.0" rx="1" opacity="0.46"/>
+              <rect x="24" y="116" width="38" height="1.5" rx="0.7" opacity="0.28"/>
+            </g>
+          </svg>
+          <span class="chroma-badge hot">Sat 93% &middot; Max</span>
+        </div>
+        <div class="share-bar-wrap">
+          <div class="share-bar" title="Ground 56% · Mid-tone 31% · Accent 13%">
+            <span class="share-seg" style="width:56%;background:#181c24"></span>
+            <span class="share-seg" style="width:31%;background:#3d312e"></span>
+            <span class="share-seg" style="width:13%;background:#f76e1e"></span>
+          </div>
+        </div>
+        <div class="swatches">
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#181c24"></span>
+            <span class="sw-role">Ground</span>
+            <span class="sw-label">Diesel Soot</span>
+            <span class="sw-hex">#181C24</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#3d312e"></span>
+            <span class="sw-role">Mid</span>
+            <span class="sw-label">Warmed Steel</span>
+            <span class="sw-hex">#3D312E</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#f76e1e;border-color:rgba(255,204,158,0.66)"></span>
+            <span class="sw-role">Accent</span>
+            <span class="sw-label accent-hot">Amber-Verm.</span>
+            <span class="sw-hex">#F76E1E</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- BEAT 05: DAWN SLIP -->
+      <article class="beat-card dawn">
+        <div class="beat-head">
+          <div class="beat-title-group">
+            <span class="beat-num">05</span>
+            <h2 class="beat-name">Dawn Slip</h2>
+          </div>
+          <span class="beat-tc">1:12&ndash;1:30</span>
+        </div>
+        <div class="frame-box">
+          <svg viewBox="0 0 222 122" aria-label="Beat 5 frame: serene dawn harbor slip with converging twin pier pilings and pale linen horizon">
+            <defs>
+              <linearGradient id="f5-sky" x1="0" y1="0" x2="0" y2="66" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#b4c4ce"/>
+                <stop offset="58%" stop-color="#c8d4da"/>
+                <stop offset="100%" stop-color="#dbcab6"/>
+              </linearGradient>
+              <linearGradient id="f5-water" x1="0" y1="64" x2="0" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#d6ccc0"/>
+                <stop offset="28%" stop-color="#aab9c2"/>
+                <stop offset="100%" stop-color="#7c919e"/>
+              </linearGradient>
+              <linearGradient id="f5-shimmer" x1="111" y1="64" x2="111" y2="122" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#e3d8ca" stop-opacity="0.70"/>
+                <stop offset="100%" stop-color="#c8d4da" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <rect width="222" height="65" fill="url(#f5-sky)"/>
+            <ellipse cx="111" cy="64" rx="52" ry="18" fill="#e2d7c8" opacity="0.56"/>
+            <rect y="64" width="222" height="58" fill="url(#f5-water)"/>
+            <polygon points="94,64 128,64 156,122 66,122" fill="url(#f5-shimmer)"/>
+            <g fill="#4d606b">
+              <rect x="6" y="42" width="12" height="80"/>
+              <rect x="30" y="49" width="9" height="62" opacity="0.9"/>
+              <rect x="50" y="54" width="6.5" height="44" opacity="0.82"/>
+              <rect x="66" y="58" width="4.5" height="28" opacity="0.72"/>
+              <rect x="78" y="60" width="3" height="16" opacity="0.6"/>
+              <polygon points="0,48 86,61 86,64 0,58" opacity="0.95"/>
+              <rect x="204" y="42" width="12" height="80"/>
+              <rect x="183" y="49" width="9" height="62" opacity="0.9"/>
+              <rect x="165.5" y="54" width="6.5" height="44" opacity="0.82"/>
+              <rect x="151.5" y="58" width="4.5" height="28" opacity="0.72"/>
+              <rect x="141" y="60" width="3" height="16" opacity="0.6"/>
+              <polygon points="222,48 136,61 136,64 222,58" opacity="0.95"/>
+            </g>
+            <g transform="translate(111,69)">
+              <path d="M-19 0 L-16 8 L16 8 L19 0 Z" fill="#4d606b"/>
+              <rect x="-11" y="-11" width="22" height="12" rx="1" fill="#4d606b"/>
+              <rect x="-13" y="-13" width="26" height="2.4" rx="0.8" fill="#5e7380"/>
+              <rect x="-5" y="-21" width="6" height="9" fill="#4d606b"/>
+              <line x1="4" y1="-25" x2="4" y2="-13" stroke="#4d606b" stroke-width="1.2"/>
+              <rect x="-7" y="-8" width="14" height="3.5" fill="#dbcab6" opacity="0.82"/>
+              <path d="M-16 9 L16 9" stroke="#e2d7c8" stroke-width="1" opacity="0.68"/>
+            </g>
+            <g stroke="#e3d8ca" stroke-width="1" fill="none" opacity="0.62">
+              <path d="M98 79 Q82 91 58 104"/>
+              <path d="M124 79 Q140 91 164 104"/>
+            </g>
+            <g stroke="#c8d4da" stroke-width="0.9" fill="none" opacity="0.52">
+              <line x1="88" y1="90" x2="134" y2="90"/>
+              <line x1="74" y1="100" x2="148" y2="100"/>
+              <line x1="94" y1="110" x2="128" y2="110"/>
+            </g>
+          </svg>
+          <span class="chroma-badge">Sat 34% &middot; Soft</span>
+        </div>
+        <div class="share-bar-wrap">
+          <div class="share-bar" title="Ground 64% · Mid-tone 28% · Accent 8%">
+            <span class="share-seg" style="width:64%;background:#c8d4da"></span>
+            <span class="share-seg" style="width:28%;background:#4d606b"></span>
+            <span class="share-seg" style="width:8%;background:#dbcab6"></span>
+          </div>
+        </div>
+        <div class="swatches">
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#c8d4da"></span>
+            <span class="sw-role">Ground</span>
+            <span class="sw-label">Pearl Sky</span>
+            <span class="sw-hex">#C8D4DA</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#4d606b"></span>
+            <span class="sw-role">Mid</span>
+            <span class="sw-label">Pier Piling</span>
+            <span class="sw-hex">#4D606B</span>
+          </div>
+          <div class="sw-row">
+            <span class="sw-dot" style="background:#dbcab6"></span>
+            <span class="sw-role">Accent</span>
+            <span class="sw-label">Dawn Linen</span>
+            <span class="sw-hex">#DBCAB6</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ROW 4: SPATIAL DEPTH & TONAL CONTRAST / REVEAL TAGS -->
+  <section class="grid-row tags-row" aria-label="Spatial depth mode and tonal contrast or reveal tags">
+    <div class="tags-rail" aria-hidden="true">
+      <div class="rail-title" style="top:26px">Spatial<br>Depth</div>
+      <div class="rail-title" style="top:86px">Contrast<br>&amp; Reveal</div>
+    </div>
+
+    <div class="beat-cols">
+
+      <!-- B1 TAGS -->
+      <div class="tag-card">
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill">Flat / Compressed</span>
+            <svg class="tag-glyph" viewBox="0 0 24 12" aria-hidden="true">
+              <line x1="2" y1="3" x2="22" y2="3" stroke="#93ada9" stroke-width="1.5"/>
+              <line x1="2" y1="6.5" x2="22" y2="6.5" stroke="#bac5cb" stroke-width="1.5" opacity="0.65"/>
+              <line x1="2" y1="10" x2="22" y2="10" stroke="#687982" stroke-width="1.5" opacity="0.5"/>
+            </svg>
+          </div>
+          <p class="tag-note">2 veiled planes; no horizon</p>
+        </div>
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill">Low-Key Haze / Veiled</span>
+          </div>
+          <p class="tag-note">Mist clips range; silhouette read</p>
+          <div class="luma-wrap" aria-label="Lightness range 46 to 76 percent">
+            <div class="luma-track">
+              <span class="luma-span" style="left:46%;width:30%"></span>
+              <span class="luma-pip" style="left:46%;background:#687982"></span>
+              <span class="luma-pip" style="left:63%;background:#93ada9"></span>
+              <span class="luma-pip" style="left:76%;background:#bac5cb"></span>
+            </div>
+            <div class="luma-meta"><span>L46&ndash;L76</span><span>30% span</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B2 TAGS -->
+      <div class="tag-card">
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill">Layered 2.5D</span>
+            <svg class="tag-glyph" viewBox="0 0 24 12" aria-hidden="true">
+              <rect x="2" y="2" width="12" height="8" rx="1" fill="none" stroke="#7ba8b5" stroke-width="1.2"/>
+              <rect x="8" y="3.5" width="9" height="6.5" rx="1" fill="none" stroke="#7ba8b5" stroke-width="1.1" opacity="0.68"/>
+              <rect x="14" y="5" width="7" height="5" rx="0.8" fill="none" stroke="#7ba8b5" stroke-width="1" opacity="0.42"/>
+            </svg>
+          </div>
+          <p class="tag-note">Receding buoys &amp; waves add scale</p>
+        </div>
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill">Mid-Low / Backlit Rim</span>
+          </div>
+          <p class="tag-note">Cool rim &amp; beacon reveal hull</p>
+          <div class="luma-wrap" aria-label="Lightness range 15 to 60 percent">
+            <div class="luma-track">
+              <span class="luma-span" style="left:15%;width:45%"></span>
+              <span class="luma-pip" style="left:15%;background:#1a2833"></span>
+              <span class="luma-pip" style="left:26%;background:#2f4655"></span>
+              <span class="luma-pip" style="left:60%;background:#7ba8b5"></span>
+            </div>
+            <div class="luma-meta"><span>L15&ndash;L60</span><span>45% span</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B3 TAGS -->
+      <div class="tag-card climax">
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill hot">Steep Diagonal</span>
+            <svg class="tag-glyph" viewBox="0 0 24 12" aria-hidden="true">
+              <line x1="2" y1="10.5" x2="21" y2="2" stroke="#ef4a1f" stroke-width="1.5"/>
+              <line x1="7" y1="11" x2="22" y2="5.5" stroke="#c8d6e2" stroke-width="1" opacity="0.55"/>
+              <line x1="2" y1="6.5" x2="14" y2="1" stroke="#c8d6e2" stroke-width="1" opacity="0.55"/>
+            </svg>
+          </div>
+          <p class="tag-note">Dutch tilt; steep foreground spray</p>
+        </div>
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill hot">High-Contrast / Strobe</span>
+          </div>
+          <p class="tag-note">Flare carves form from black rain</p>
+          <div class="luma-wrap" aria-label="Lightness range 10 to 53 percent, lightning strobe 87 percent">
+            <div class="luma-track">
+              <span class="luma-span hot" style="left:10%;width:43%"></span>
+              <span class="luma-pip" style="left:10%;background:#111720"></span>
+              <span class="luma-pip" style="left:23%;background:#2c3a48"></span>
+              <span class="luma-pip" style="left:53%;background:#ef4a1f"></span>
+              <span class="luma-pip strobe" style="left:87%" title="Lightning strobe L87"></span>
+            </div>
+            <div class="luma-meta"><span>L10&ndash;L53 (&#9670;87)</span><span>77% peak</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B4 TAGS -->
+      <div class="tag-card climax">
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill hot">Tight Push &rarr; Outward</span>
+            <svg class="tag-glyph" viewBox="0 0 24 12" aria-hidden="true">
+              <circle cx="12" cy="6" r="2.1" fill="#f76e1e"/>
+              <line x1="7" y1="3" x2="3" y2="1" stroke="#f76e1e" stroke-width="1.2"/>
+              <line x1="17" y1="3" x2="21" y2="1" stroke="#f76e1e" stroke-width="1.2"/>
+              <line x1="7" y1="9" x2="3" y2="11" stroke="#f76e1e" stroke-width="1.2"/>
+              <line x1="17" y1="9" x2="21" y2="11" stroke="#f76e1e" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <p class="tag-note">Close cabin breaks to open wake</p>
+        </div>
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill hot">Chiaroscuro / Radial</span>
+          </div>
+          <p class="tag-note">Cabin glow blooms outward in soot</p>
+          <div class="luma-wrap" aria-label="Lightness range 12 to 54 percent, hot pane core 92 percent">
+            <div class="luma-track">
+              <span class="luma-span hot" style="left:12%;width:42%"></span>
+              <span class="luma-pip" style="left:12%;background:#181c24"></span>
+              <span class="luma-pip" style="left:21%;background:#3d312e"></span>
+              <span class="luma-pip" style="left:54%;background:#f76e1e"></span>
+              <span class="luma-pip strobe" style="left:92%" title="Pane core L92"></span>
+            </div>
+            <div class="luma-meta"><span>L12&ndash;L54 (&#9670;92)</span><span>80% peak</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B5 TAGS -->
+      <div class="tag-card">
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill">Deep Quiet Persp.</span>
+            <svg class="tag-glyph" viewBox="0 0 24 12" aria-hidden="true">
+              <line x1="2" y1="10.5" x2="11" y2="3" stroke="#dbcab6" stroke-width="1.3"/>
+              <line x1="22" y1="10.5" x2="13" y2="3" stroke="#dbcab6" stroke-width="1.3"/>
+              <line x1="3" y1="3" x2="21" y2="3" stroke="#c8d4da" stroke-width="0.9" opacity="0.5"/>
+            </svg>
+          </div>
+          <p class="tag-note">Twin pier convergence; open sky</p>
+        </div>
+        <div class="tag-section">
+          <div class="tag-head">
+            <span class="tag-pill">High-Key / Full Read</span>
+          </div>
+          <p class="tag-note">Diffuse dawn unmasks all forms</p>
+          <div class="luma-wrap" aria-label="Lightness range 36 to 82 percent">
+            <div class="luma-track">
+              <span class="luma-span" style="left:36%;width:46%"></span>
+              <span class="luma-pip" style="left:36%;background:#4d606b"></span>
+              <span class="luma-pip" style="left:79%;background:#dbcab6"></span>
+              <span class="luma-pip" style="left:82%;background:#c8d4da"></span>
+            </div>
+            <div class="luma-meta"><span>L36&ndash;L82</span><span>46% span</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ROW 5: CREW HANDOFF & CHROMATIC GATE SUMMARY -->
+  <footer class="crew-footer">
+    <div class="crew-note">
+      <span class="crew-role">Layout &amp; BG</span>
+      <p class="crew-copy">Keep <b>01 horizonless</b> and <b>05 centered</b> on twin pilings to bookend the 90s crossing.</p>
+    </div>
+    <div class="crew-note">
+      <span class="crew-role">Lighting &amp; Comp</span>
+      <p class="crew-copy"><b>Zero warm spill</b> before 0:35; reserve <b>#EF4A1F&ndash;#F76E1E</b> for flare &amp; engine ignition only.</p>
+    </div>
+    <div class="crew-note">
+      <span class="crew-role">Animation &amp; FX</span>
+      <p class="crew-copy">Gentle roll in 01&ndash;02; snap spray on <b>0:35</b>; hold quiet stall beat at <b>0:55</b> before roar.</p>
+    </div>
+    <div class="chroma-summary" aria-label="Accent saturation gate across all five beats">
+      <div class="chroma-summary-head">
+        <span>Chroma Gate</span>
+        <span>H12&deg;&ndash;22&deg; Peak</span>
+      </div>
+      <div class="chroma-dots">
+        <span class="chroma-step" style="background:#93ada9" title="01 Harbor Fog: H171 S14%"></span>
+        <span class="chroma-step" style="background:#7ba8b5" title="02 Open Channel: H193 S28%"></span>
+        <span class="chroma-step" style="background:#ef4a1f" title="03 Squall Strike: H12 S87%"></span>
+        <span class="chroma-step" style="background:#f76e1e" title="04 Engine Restart: H22 S93%"></span>
+        <span class="chroma-step" style="background:#dbcab6" title="05 Dawn Slip: H32 S34%"></span>
+      </div>
+      <div class="chroma-step-labels">
+        <span>01</span>
+        <span>02</span>
+        <span class="hot">03</span>
+        <span class="hot">04</span>
+        <span>05</span>
+      </div>
+    </div>
+  </footer>
+
+</main>
+</body>
+</html>

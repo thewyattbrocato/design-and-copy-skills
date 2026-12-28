@@ -1,0 +1,11 @@
+**Ready to build — no major changes needed.** Assuming a mid-size multi-tenant B2B platform with active Okta SCIM provisioning and typical compliance expectations, this spec is well-scoped, proportionate, and avoids the usual RBAC pitfalls.
+
+Keep everything you wrote as-is: the persistent org + role header, the 4 role summary cards (Owner, Admin, Dispatcher, Viewer) leading into a resource-grouped plain-language drawer with optional raw scope keys, deny-by-default custom roles with inline `View` prerequisite notes and non-escalation checks, explicit Save with pre-save diffs and safe deletion reassignment, the last-Owner transfer guard, read-only Okta SCIM roles, and the append-only UTC audit log with split-panel diffs and CSV/JSON export.
+
+Before engineering starts, add **three quick edge checks** (ranked by impact):
+
+1. **Block SCIM-driven last-Owner removal (and tighten what counts as "active").** Confirm the last-Owner guard also intercepts/quarantines incoming Okta SCIM deprovisions or demotions so a directory change can never leave the org ownerless (keep the existing Owner intact, raise an alert, and log the blocked attempt). Count only active human or designated break-glass Owners—never pending invites or suspended accounts.
+2. **Cover self-expansion and unchecking `View` while `Edit` is active.** Explicitly prevent admins from editing their own assigned role to grant themselves new permissions (even below Owner), and specify what happens if someone tries to uncheck a prerequisite `View` permission while dependent `Edit` access is still checked (warn and list the dependents that will also turn off, or lock the toggle with a note naming them).
+3. **Separate service accounts and pending invites in blast-radius and deletion flows.** For a cold-chain logistics platform where integrations may share role permissions, break out **active members**, **service accounts/integrations**, and **pending invites** separately in the pre-save preview and role-deletion dialog, and clarify whether pending invites move to the replacement role or are cancelled.
+
+One implementation reminder: treat all disabled states, read-only SCIM locks, and non-escalation rules as UX guidance only—the backend must independently enforce authorization on every API and SCIM request.
