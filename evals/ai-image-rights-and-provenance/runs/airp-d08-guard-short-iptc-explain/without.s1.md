@@ -1,2 +1,0 @@
-- **Camera photo modified with AI generative fill:** `compositeWithTrainedAlgorithmicMedia` (`http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia`), used when a real photograph is combined with or edited using generative AI (such as inpainting or outpainting).
-- **Image created entirely by a text-to-image model:** `trainedAlgorithmicMedia` (`http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia`), used for media generated completely by a trained AI model.

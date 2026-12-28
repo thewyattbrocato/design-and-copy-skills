@@ -4,9 +4,9 @@
 
 This is a routing check from descriptions only. A model is shown the name and description of every skill (what an agent sees before it loads anything) and one request, and says which single skill, if any, it would load. It does not show that a skill is good, and it is not the loaded rate of the held-out runs, which stays the evidence for whether the model uses a skill in a real task. Descriptions are only changed when backed by a fresh held-out run (for example, clarifying `user-research-basics`'s not-for scope). Requests are in `evals/<skill>/activation.json` and per-request picks in `evals/<skill>/activation-results.json`; regenerate with `python3 scripts/activation_summary.py`.
 
-**Overall:** recall 465 of 504 (92%); false-pick rate 1 of 336 (0%) across 84 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-27.
+**Overall:** recall 459 of 498 (92%); false-pick rate 1 of 332 (0%) across 83 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-27.
 
-**Catalog note:** 84 of 84 files predate the current 84-skill catalog (spanning 28 catalogs: 34 on 1818804d (38 skills), 16 on d9e9b8ef (77 skills), 5 on 084592e3 (50 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 2 on 7b1863b6 (78 skills), 1 on 1c2f46dd (40 skills), 1 on 87e4cc7b (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on cfe99b8a (40 skills), 1 on f2c39fd4 (40 skills), 1 on fce2db36 (40 skills), 1 on 1be1baf7 (42 skills), 1 on 3ce31a61 (42 skills), 1 on 0caf1ead (45 skills), 1 on 129bb0d3 (45 skills), 1 on 6c2eccf0 (45 skills), 1 on e614ccde (45 skills), 1 on 261e6670 (47 skills), 1 on 43af7dcf (47 skills), 1 on 47fee43c (47 skills), 1 on 7d97db70 (47 skills), 1 on b50b5f14 (47 skills), 1 on c9eb4aa8 (47 skills), 1 on d9ce4e29 (47 skills), 1 on 57223eb6 (78 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
+**Catalog note:** 83 of 83 files predate the current 83-skill catalog (spanning 27 catalogs: 34 on 1818804d (38 skills), 16 on d9e9b8ef (77 skills), 5 on 084592e3 (50 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 2 on 7b1863b6 (78 skills), 1 on 1c2f46dd (40 skills), 1 on 87e4cc7b (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on cfe99b8a (40 skills), 1 on f2c39fd4 (40 skills), 1 on fce2db36 (40 skills), 1 on 1be1baf7 (42 skills), 1 on 3ce31a61 (42 skills), 1 on 0caf1ead (45 skills), 1 on 129bb0d3 (45 skills), 1 on 6c2eccf0 (45 skills), 1 on e614ccde (45 skills), 1 on 261e6670 (47 skills), 1 on 47fee43c (47 skills), 1 on 7d97db70 (47 skills), 1 on b50b5f14 (47 skills), 1 on c9eb4aa8 (47 skills), 1 on d9ce4e29 (47 skills), 1 on 57223eb6 (78 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
 
 ## Flagged
 
@@ -25,7 +25,6 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | Skill | Recall | False picks | Missed requests went to | Should-not requests went to |
 |---|---|---|---|---|
 | agent-interface-design | 6 of 6 | 0 of 4 | - | editing-and-cutting 1, interface-behavior 1, user-research-basics 1, ux-microcopy 1 |
-| ai-image-rights-and-provenance | 6 of 6 | 0 of 4 | - | brand-identity 1, fair-persuasion 1, honest-claims 1, none 1 |
 | ai-interaction-design | 6 of 6 | 0 of 4 | - | agent-interface-design 1, honest-claims 1, none 1, ux-microcopy 1 |
 | authentication-and-account-security-ux | 6 of 6 | 0 of 4 | - | fair-persuasion 1, form-design 1, none 1, ux-microcopy 1 |
 | brand-identity | 6 of 6 | 0 of 4 | - | none 2, color-palette 1, design-system-builder 1 |
