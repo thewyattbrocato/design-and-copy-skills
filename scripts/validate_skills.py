@@ -10,16 +10,17 @@ from mdlinks import broken_links, relative_links, resolve  # noqa: E402
 from roots import LIVE_ROOTS, SKILL_ROOTS, skill_dirs  # noqa: E402
 
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-SLUG = re.compile(r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+")
+SLUG_PAT = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*"
+SLUG = re.compile(SLUG_PAT)
 MAX_NAME, MAX_DESCRIPTION, MAX_BODY_LINES = 64, 1024, 500
 KEY = re.compile(r"^([A-Za-z_][\w-]*):\s*(.*)$")
 HEADING = re.compile(r"^#{1,6}\s+(.*)$")
 NOT_FOR_CLAUSE = re.compile(r"(?<=[.;:])\s+not for\s", re.IGNORECASE)
 PAREN_GROUP = re.compile(r"\(([^)]+)\)")
-GROUP_SEP = re.compile(r"[,;/]|\band\b|\bor\b")
-BACKTICK_SLUG = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`")
-IF_INSTALLED_SLUG = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`(?=,?\s+if\s+(?:installed|available))", re.IGNORECASE)
-USE_SLUG = re.compile(r"\buse\s+`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`", re.IGNORECASE)
+GROUP_SEP = re.compile(r"[,;/]|\s+(?:and|or)\s+")
+BACKTICK_SLUG = re.compile(rf"`({SLUG_PAT})`")
+IF_INSTALLED_SLUG = re.compile(rf"`({SLUG_PAT})`(?=,?\s+if\s+(?:installed|available))", re.IGNORECASE)
+USE_SLUG = re.compile(rf"\buse\s+`({SLUG_PAT})`", re.IGNORECASE)
 # Deferred dangling neighbor slugs whose SKILL.md edits could not be re-evaluated yet because the original
 # held-out model/judge hit quota limits (agy:gemini-4-neon-medium and agy:gpt-6.3-astra-medium, 429 on 2026-12-27).
 # Remove each entry as soon as the slug is updated and its held-out suite is rerun under the same judge.
@@ -80,7 +81,7 @@ def dangling_neighbor_slugs(text, live_names, skill_name=None):
     """Return error strings for neighbor skill slugs referenced in `text` that are not in `live_names`.
 
     Checks parenthesized slug lists in the description's `Not for ...` clause and routing slugs in the
-    `When not to use` body section (backticked slugs after `: `, before `if installed/available`, or after `use `)."""
+    `When not to use` body section (backticked slugs after `: `, before `if installed/available`, after `use `, or inside parentheses)."""
     fields, body = parse_frontmatter(text)
     if fields is None:
         return []
@@ -111,6 +112,8 @@ def dangling_neighbor_slugs(text, live_names, skill_name=None):
             found.update(BACKTICK_SLUG.findall(line.split(": ", 1)[1]))
         found.update(IF_INSTALLED_SLUG.findall(line))
         found.update(USE_SLUG.findall(line))
+        for grp in PAREN_GROUP.findall(line):
+            found.update(BACKTICK_SLUG.findall(grp))
         for tok in sorted(found):
             if tok not in live_names and (skill_name, tok) not in DEFERRED_NEIGHBOR_SLUGS:
                 errors.append(f"SKILL.md:{line_no}: references unknown neighbor skill '{tok}'")

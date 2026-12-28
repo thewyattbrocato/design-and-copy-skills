@@ -233,6 +233,43 @@ class ValidateSkillsTest(unittest.TestCase):
             self.assertEqual(code, 1, out)
             self.assertIn("description references unknown neighbor skill 'some-other-missing'", out)
 
+    def test_dangling_and_or_slug_and_mixed_group_in_description_fail(self):
+        with TempRoot() as t:
+            t.write("skills/editing-and-cutting/SKILL.md", skill_md("editing-and-cutting"))
+            desc = (
+                "Use when testing. Not for missing flows (video-continuity-and-missing), "
+                "stale choices (missing-or-stale), mixed lists (editing-and-cutting, missing-comma), "
+                "conjunction lists (editing-and-cutting and missing-and), "
+                "or Oxford lists (editing-and-cutting, or missing-oxford)."
+            )
+            t.write("skills/demo/SKILL.md", skill_md(description=desc))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 1, out)
+            for missing in ("video-continuity-and-missing", "missing-or-stale", "missing-comma",
+                            "missing-and", "missing-oxford"):
+                self.assertIn(f"description references unknown neighbor skill '{missing}'", out)
+            self.assertNotIn("editing-and-cutting", out)
+
+    def test_single_word_slug_and_parenthesized_backtick_in_when_not_to_use_are_checked(self):
+        with TempRoot() as t:
+            desc = "Use when testing. Not for type setting (typesetting)."
+            body = (
+                "# Demo\n\n## When not to use\n\n"
+                "- Static type rules: `typesetting`.\n"
+                "- Settings behavior (`missing-behavior`).\n"
+            )
+            t.write("skills/demo/SKILL.md", skill_md(description=desc, body=body))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 1, out)
+            self.assertIn("description references unknown neighbor skill 'typesetting'", out)
+            self.assertIn("SKILL.md:10: references unknown neighbor skill 'typesetting'", out)
+            self.assertIn("SKILL.md:11: references unknown neighbor skill 'missing-behavior'", out)
+
+            t.write("skills/typesetting/SKILL.md", skill_md("typesetting"))
+            t.write("skills/missing-behavior/SKILL.md", skill_md("missing-behavior"))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 0, out)
+
 
 if __name__ == "__main__":
     unittest.main()

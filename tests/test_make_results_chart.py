@@ -273,6 +273,24 @@ class ResultsChartTest(unittest.TestCase):
             self.assertIn("pre-upgrade Claude version (not rerun)", text)
             self.assertIn("unconfirmed on Claude", text)
 
+    def test_unverified_agy_isolation_rows_are_tagged_and_disclosed(self):
+        d = json.loads(protocol2(6, 1, 1, 4.8, 4.2))
+        d["summary"].update(model="agy:gemini-flash-next", model_id="gemini-flash-next", judge="agy:gpt-6.3-astra-medium")
+        self.t.write("evals/alpha/heldout/results.json", json.dumps(d))
+        self.t.write("evals/alpha/heldout/runs/t0/without.meta.json", json.dumps({"skills_invoked": ["honest-claims"]}))
+        self.t.write("evals/gamma/heldout/runs/t0/without.meta.json", json.dumps({"skills_invoked": ["dataviz"]}))
+        rows, pending = self.stats()
+        self.assertEqual({r["name"]: r["unverified_isolation"] for r in rows},
+                         {"alpha": True, "beta": False, "gamma": False})
+        svg = mod.draw(rows, pending)
+        alt = mod.alt_text(rows, pending)
+        self.assertIn(">Antigravity-tested, unverified<", svg)
+        note_lines = re.findall(r'<text class="note"[^>]*>([^<]+)</text>', svg)
+        self.assertTrue(all(len(ln) <= 128 for ln in note_lines), note_lines)
+        for text in (" ".join(note_lines), alt):
+            self.assertIn("Unverified (1 skill: alpha): run predates the Antigravity eval-isolation fix;", text)
+            self.assertIn("no-skill arm could read other installed skills.", text)
+
     def test_generator_versions_note_strips_runner_prefix(self):
         d1 = json.loads(protocol2(6, 1, 1, 4.9, 3.9))
         d1["summary"].update(model="agy:gemini-flash-next", model_id="agy:gemini-flash-next", judge="agy:gpt-6.3-astra-medium")

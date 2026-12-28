@@ -68,7 +68,7 @@ def resolve_suite(skill_evals_dir, suite=None):
 
 EFFORT_SUFFIX = re.compile(r"-(?:low|medium|high|xhigh|max)$")
 AGY_SKILL_MARKERS = ("/.agents/skills/", "/.claude/skills/", "/.gemini/config/skills/",
-                     "/.gemini/antigravity-cli/builtin/skills/")
+                     "/.gemini/antigravity-cli/skills/", "/.gemini/antigravity-cli/builtin/skills/")
 
 
 def is_agy_model(model):
@@ -304,7 +304,7 @@ def isolated_agy_home():
 def agy_settings_json(tmp_dir, home=None):
     """Session-only permission rules for headless agy runs: read inside tmp only; no writes, shell, MCP, web, or personal skills."""
     real_tmp = os.path.realpath(tmp_dir)
-    real_home = os.path.expanduser("~") if home is None else home
+    real_home = os.path.realpath(os.path.expanduser("~") if home is None else home)
     deny = ["write_file(*)", "command(*)", "mcp(*)", "read_url(*)", "execute_url(*)", "download_url(*)",
             f"read_file({real_home}/.claude/skills)", f"read_file({real_home}/.agents/skills)",
             f"read_file({real_home}/.gemini/config/skills)", f"read_file({real_home}/.gemini/config/skills.json)",

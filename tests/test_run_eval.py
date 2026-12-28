@@ -453,16 +453,19 @@ class ExtractHtmlTest(unittest.TestCase):
             json.dumps({"event": "step_update", "step_update": {"step_index": 4, "step_type": "tool", "state": "DONE",
                                                                  "tool_name": "read_file",
                                                                  "tool_info": {"parameters": {"Path": "/tmp/x/.agents/skills/demo/references/r.md"}}}}),
-            json.dumps({"event": "step_update", "step_update": {"step_index": 5, "step_type": "agent_response",
+            json.dumps({"event": "step_update", "step_update": {"step_index": 5, "step_type": "tool", "state": "DONE",
+                                                                 "tool_name": "read_file",
+                                                                 "tool_info": {"parameters": {"Path": "/home/u/.gemini/antigravity-cli/skills/hidden/SKILL.md"}}}}),
+            json.dumps({"event": "step_update", "step_update": {"step_index": 6, "step_type": "agent_response",
                                                                  "state": "ACTIVE", "text_delta": "Final "}}),
-            json.dumps({"event": "step_update", "step_update": {"step_index": 5, "step_type": "agent_response",
+            json.dumps({"event": "step_update", "step_update": {"step_index": 6, "step_type": "agent_response",
                                                                  "state": "DONE", "text_delta": "answer."}}),
             json.dumps({"event": "result", "result": {"status": "SUCCESS", "response": "I will read demo skill.Final answer."}}),
         ]
         answer, meta = ek.parse_agy_stream("\n".join(lines))
         self.assertEqual(answer, "Final answer.")
         self.assertEqual(meta["model_id"], "gemini-flash-next")
-        self.assertEqual(meta["skills_invoked"], ["demo"])
+        self.assertEqual(meta["skills_invoked"], ["demo", "hidden"])
         self.assertEqual(meta["files_read"], ["SKILL.md", "references/r.md"])
 
     def test_agy_generate_installs_under_dot_agents_skills_with_deny_rules(self):
@@ -494,7 +497,7 @@ class ExtractHtmlTest(unittest.TestCase):
             settings = json.loads(seen["cmd"][seen["cmd"].index("--settings") + 1])
             self.assertIn("write_file(*)", settings["permissions"]["deny"])
             self.assertIn("command(*)", settings["permissions"]["deny"])
-            real_home = os.path.expanduser("~")
+            real_home = os.path.realpath(os.path.expanduser("~"))
             self.assertIn(f"read_file({real_home}/.gemini/config/skills.json)", settings["permissions"]["deny"])
 
 
@@ -625,7 +628,22 @@ class AgyIsolationTest(unittest.TestCase):
                 deny = rec["settings"]["permissions"]["deny"]
                 for suffix in ("/.claude/skills", "/.agents/skills", "/.gemini/config/skills",
                                "/.gemini/config/skills.json", "/.gemini/antigravity-cli/skills"):
-                    self.assertIn(f"read_file({real_home}{suffix})", deny)
+                    self.assertIn(f"read_file({os.path.realpath(real_home)}{suffix})", deny)
+
+    def test_agy_settings_json_canonicalizes_symlinked_and_trailing_slash_home(self):
+        with TempRoot() as t:
+            real_home = self._make_real_home(t)
+            link_home = t.root / "home-link"
+            link_home.symlink_to(real_home)
+            ws = t.root / "ws"
+            ws.mkdir()
+            settings = json.loads(ek.agy_settings_json(ws, f"{link_home}/"))
+            deny = settings["permissions"]["deny"]
+            canonical = os.path.realpath(real_home)
+            for suffix in ("/.claude/skills", "/.agents/skills", "/.gemini/config/skills",
+                           "/.gemini/config/skills.json", "/.gemini/antigravity-cli/skills"):
+                self.assertIn(f"read_file({canonical}{suffix})", deny)
+                self.assertNotIn(f"read_file({link_home}/{suffix})", deny)
 
     def test_agy_probe_enforces_exact_arm_isolation(self):
         with TempRoot() as t:

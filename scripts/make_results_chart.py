@@ -35,11 +35,11 @@ DEFAULT_OUT = Path("docs") / "img" / "results.svg"
 DEFAULT_PNG = Path("docs") / "img" / "results.png"
 ALT_MD = Path("docs") / "img" / "ALT.md"
 BLOCK = "results-chart:alt"
-WIDTH = 960
+WIDTH = 1040
 MARGIN = 24
 NAME_X = MARGIN
 PLOT_LEFT, PLOT_RIGHT = 280, 580
-WLT_X, TASKS_X = 820, 932
+WLT_X, TASKS_X = 900, 1012
 TOP, ROW = 128, 26
 BAR_H = 14
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine",
@@ -72,7 +72,8 @@ def stats(root):
     pre_upgrade = rt.pre_upgrade_skills(root)
     rows, pending = [], []
     for name, _, _ in rt.live_rows(root):
-        results = rt.load_json(Path(root) / "evals" / name / "heldout" / "results.json")
+        evals_dir = Path(root) / "evals" / name / "heldout"
+        results = rt.load_json(evals_dir / "results.json")
         outcome = rt.loaded_outcome(results) if isinstance(results, dict) and isinstance(results.get("summary"), dict) else None
         if outcome is None:
             pending.append(name)
@@ -85,6 +86,7 @@ def stats(root):
                      "marginal": bool(rt.marginal_reasons(results)),
                      "antigravity": rt.is_antigravity_tested(results),
                      "pre_upgrade": name in pre_upgrade,
+                     "unverified_isolation": bool(rt.agy_without_leaks(evals_dir, results)),
                      "all_pairs": summary.get("protocol", 1) != 2, "judge": summary.get("judge"),
                      "model": summary.get("model"), "model_id": summary.get("model_id")})
     rows.sort(key=lambda r: (-r["diff"], r["name"]))
@@ -153,6 +155,16 @@ def pre_upgrade_note(rows):
             "2026-12-27 upgrades were gated by Antigravity-only A/B testing and are unconfirmed on Claude.")
 
 
+def unverified_isolation_note(rows):
+    """Disclose Antigravity-tested runs whose no-skill arm recorded reading other installed skills."""
+    flagged = sorted(r["name"] for r in rows if r.get("unverified_isolation"))
+    if not flagged:
+        return None
+    verb = "predates" if len(flagged) == 1 else "predate"
+    return (f"Unverified ({len(flagged)} {'skill' if len(flagged) == 1 else 'skills'}: {', '.join(flagged)}): "
+            f"run {verb} the Antigravity eval-isolation fix; the no-skill arm could read other installed skills.")
+
+
 def suite_label(rows):
     sizes = {r["suite"] for r in rows}
     if len(sizes) != 1:
@@ -198,6 +210,9 @@ def alt_text(rows, pending):
     pre_note = pre_upgrade_note(rows)
     if pre_note:
         parts.append(pre_note)
+    unverified_note = unverified_isolation_note(rows)
+    if unverified_note:
+        parts.append(unverified_note)
     if pending:
         parts.append(f"No held-out result yet: {', '.join(pending)}.")
     return " ".join(parts)
@@ -285,6 +300,9 @@ def draw(rows, pending):
     pre_note = pre_upgrade_note(rows)
     if pre_note:
         notes.append(pre_note)
+    unverified_note = unverified_isolation_note(rows)
+    if unverified_note:
+        notes.append(unverified_note)
     if pending:
         notes.append("No held-out result yet: " + ", ".join(pending) + ".")
     note_lines = [ln for note in notes for ln in wrap_note(note)]
@@ -321,7 +339,8 @@ def draw(rows, pending):
         style = ("hollow-" if r["marginal"] else "bar-") + ("gain" if gain else "loss")
         out.append(f'<rect class="{style}" x="{fmt(left)}" y="{fmt(mid - BAR_H / 2)}" width="{fmt(width)}" height="{BAR_H}" rx="2"/>')
         tags = [t for t, on in (("marginal", r["marginal"]), ("Antigravity-tested", r.get("antigravity")),
-                                ("pre-upgrade", r.get("pre_upgrade"))) if on]
+                                ("pre-upgrade", r.get("pre_upgrade")),
+                                ("unverified", r.get("unverified_isolation"))) if on]
         tag = f'<tspan class="tag" dx="6">{", ".join(tags)}</tspan>' if tags else ""
         mark = "†" if r["all_pairs"] else ""
         out.append(f'<text class="val" x="{fmt(max(end, zero) + 6)}" y="{fmt(mid + 4.5)}">{signed(r["diff"])}{mark}{tag}</text>')

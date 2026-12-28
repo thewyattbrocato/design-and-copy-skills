@@ -272,6 +272,29 @@ class ResultsTableTest(unittest.TestCase):
             "2 ties against the same model without it. 1 of the 1 passes are marginal. 1 upgraded skill still shows "
             "pre-upgrade Claude held-out results (not rerun).**"])
 
+    def test_agy_without_leaks_are_marked_unverified_in_tables_and_headline(self):
+        self.t.write("copy-skills/omega/SKILL.md", skill_md("omega", "Use when drafting an omega. Not for alpha."))
+        self.t.write("evals/omega/heldout/results.json", results(
+            "agy:gpt-6.3-astra-medium", suite="heldout", model="agy:gemini-flash-next", model_id="gemini-flash-next"))
+        self.t.write("evals/omega/heldout/runs/t0/without.meta.json", json.dumps({"skills_invoked": ["honest-claims"]}))
+        self.t.write("evals/beta/heldout/runs/t0/without.meta.json", json.dumps({"skills_invoked": ["dataviz"]}))
+        self.t.write("withdrawn/omega-v1-evidence/heldout/results.json", results(
+            "agy:gpt-6.3-astra-medium", suite="heldout", model="agy:gemini-flash-next", model_id="gemini-flash-next"))
+        self.t.write("withdrawn/omega-v1-evidence/heldout/runs/t0/without.s1.meta.json",
+                     json.dumps({"skills_invoked": ["editing-and-cutting"]}))
+        blocks = self.blocks()
+        omega = next(r for r in blocks["heldout"] if r.startswith("| omega"))
+        beta = next(r for r in blocks["heldout"] if r.startswith("| beta"))
+        archived = next(r for r in blocks["withdrawn"] if r.startswith("| omega-v1-evidence"))
+        tag = "*(unverified: predates Antigravity eval-isolation fix; no-skill arm could read other installed skills)*"
+        self.assertIn(tag, omega)
+        self.assertIn(tag, archived)
+        self.assertNotIn("unverified", beta)
+        self.assertIn(
+            "1 Antigravity-tested run predates the eval-isolation fix and the no-skill arm could read other installed skills (unverified).",
+            blocks["headline"][0],
+        )
+
     def test_skills_table_keeps_parenthetical_colons_and_hyphens_intact(self):
         self.t.write(
             "skills/video/SKILL.md",
