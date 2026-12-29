@@ -143,6 +143,11 @@ def main(argv=None, runner=run_shell):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--root", default=str(Path(__file__).resolve().parent.parent))
     p.add_argument("--no-fetch", action="store_true", help="skip `git fetch origin main` and use the origin/main you have")
+    p.add_argument("--steps-only", action="store_true",
+                   help="run only the workflow's steps: no fetch, no rebased-on-origin/main check (for a gate that "
+                        "checks out one commit; the steps still fail on anything out of date)")
+    p.add_argument("--skip", action="append", default=[], metavar="STEP",
+                   help="leave out the workflow step with this exact name (repeatable), for a caller that runs it separately")
     args = p.parse_args(argv)
     root = Path(args.root)
     try:
@@ -150,18 +155,24 @@ def main(argv=None, runner=run_shell):
     except (OSError, WorkflowError) as e:
         print(f"ci_local: cannot read the workflow: {e}", file=sys.stderr)
         return 2
-    print("== freshness: rebased on origin/main, README tables, results chart, gallery, share images and film current")
-    problem = freshness(root, fetch=not args.no_fetch, runner=runner)
-    if problem:
-        print(f"\nFAILED freshness: {problem}", file=sys.stderr)
-        return 1
+    unknown = [name for name in args.skip if name not in [step for step, _ in steps]]
+    if unknown:
+        print(f"ci_local: --skip names no step of {WORKFLOW}: {', '.join(unknown)}", file=sys.stderr)
+        return 2
+    steps = [(name, commands) for name, commands in steps if name not in args.skip]
+    if not args.steps_only:
+        print("== freshness: rebased on origin/main, README tables, results chart, gallery, share images and film current")
+        problem = freshness(root, fetch=not args.no_fetch, runner=runner)
+        if problem:
+            print(f"\nFAILED freshness: {problem}", file=sys.stderr)
+            return 1
     failed = run_steps(steps, root, runner)
     if failed:
         name, command = failed
         print(f"\nFAILED step '{name}': {command}\nFix it and rerun `python3 scripts/ci_local.py`; CI runs the same "
               "commands and will fail the same way.", file=sys.stderr)
         return 1
-    print(f"\n{DONE}")
+    print(f"\n{DONE}" if not args.skip else f"\nall CI checks pass locally, except the skipped: {', '.join(args.skip)}")
     return 0
 
 

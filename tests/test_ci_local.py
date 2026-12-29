@@ -80,6 +80,26 @@ class WorkflowDriftTest(unittest.TestCase):
         contributing = (REPO / "CONTRIBUTING.md").read_text(encoding="utf-8")
         self.assertIn("python3 scripts/ci_local.py", contributing)
 
+    def test_the_no_mistakes_gate_runs_the_same_checks_as_ci(self):
+        """.no-mistakes.yaml: lint is every workflow step but the unit tests, test is the unit tests step.
+
+        The file is added by the repository owner, apart from the flags it uses; until then this is skipped."""
+        path = REPO / ".no-mistakes.yaml"
+        if not path.is_file():
+            self.skipTest(".no-mistakes.yaml is not in this checkout yet")
+        lines = path.read_text(encoding="utf-8").splitlines()
+        self.assertIn("disable_project_settings: true", lines)
+        self.assertEqual([ln for ln in lines if ln and not ln.startswith(("#", " "))],
+                         ["disable_project_settings: true", "commands:"])
+        commands = dict(ln.strip().split(": ", 1) for ln in lines if ln.startswith("  ") and not ln.strip().startswith("#"))
+        self.assertEqual(set(commands), {"lint", "test"})
+        commands = {key: value[1:-1] for key, value in commands.items() if value[0] == value[-1] == "'"}
+        steps = dict(ci_local.parse_workflow(self.workflow()))
+        self.assertEqual(commands["test"], "python3" + steps["Unit tests"][0][len("python"):])
+        self.assertEqual(steps["Unit tests"], ["python -m unittest discover -s tests"])
+        self.assertEqual(shlex.split(commands["lint"]),
+                         ["python3", "scripts/ci_local.py", "--steps-only", "--skip", "Unit tests"])
+
     def test_every_command_script_exists(self):
         for _, commands in ci_local.parse_workflow(self.workflow()):
             for command in commands:
@@ -257,6 +277,41 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(ran, [])
         self.assertIn("FAILED freshness: this branch is not rebased", err)
+
+    def test_steps_only_skips_the_freshness_check(self):
+        ran = []
+        ci_local.freshness = lambda root, fetch=True, runner=None: self.fail("freshness ran")
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = ci_local.main(["--root", str(self.t.root), "--steps-only"], runner=lambda c, cwd: ran.append(c) or 0)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(ran), 4)
+        self.assertNotIn("freshness", out.getvalue())
+
+    def test_skip_leaves_out_the_named_step_and_says_so(self):
+        ran = []
+        ci_local.freshness = lambda root, fetch=True, runner=None: None
+        import contextlib
+        import io
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = ci_local.main(["--root", str(self.t.root), "--steps-only", "--skip", "One"],
+                                 runner=lambda c, cwd: ran.append(c) or 0)
+        self.assertEqual(code, 0)
+        self.assertEqual(len(ran), 3)
+        self.assertFalse(any("unittest" in c for c in ran))
+        self.assertTrue(out.getvalue().rstrip().endswith("except the skipped: One"))
+
+    def test_skipping_a_step_the_workflow_does_not_have_is_an_error(self):
+        import contextlib
+        import io
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            code = ci_local.main(["--root", str(self.t.root), "--skip", "Renamed"], runner=lambda c, cwd: self.fail("ran"))
+        self.assertEqual(code, 2)
+        self.assertIn("--skip names no step", err.getvalue())
 
     def test_an_unreadable_workflow_is_reported(self):
         (self.t.root / ".github/workflows/checks.yml").write_text("name: x\n")
