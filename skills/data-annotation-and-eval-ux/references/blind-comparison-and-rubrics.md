@@ -51,4 +51,4 @@ Numbers alone invite reviewers to invent private definitions that drift over a s
 
 - **Default to optional rationales on clear wins and clean passes** so reviewers stay fast and do not paste boilerplate filler to unlock Submit.
 - **Require a short rationale only where it carries diagnostic signal**: `Tie`, `Both weak`, `Cannot judge`, `Flag guideline gap`, hard-fail marks, or disagreements during adjudication.
-- **Never impose arbitrary high word minimums** (like 40 words per easy item); ask for one concise sentence citing the specific flaw or tie-breaker.
+- **Never impose arbitrary multi-sentence word-count minimums** on straightforward items; ask for one concise sentence citing the specific flaw or tie-breaker.

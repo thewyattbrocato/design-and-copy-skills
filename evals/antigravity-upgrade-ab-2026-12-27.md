@@ -74,3 +74,14 @@ A follow-up surgical revision to `teaching-interfaces` ran blind old-versus-new 
 - **`job-description-and-recruiting-copy`**: after replacing a bakery worked example that mirrored held-out task `jdr2-h05`, failed its fresh blind Protocol 2 held-out rerun (`jdr3`: `4 / 5 / 1`, `4.745` vs `4.679`, `+0.066`, `30/30` loaded, `agy:gemini-flash-next` / `agy:gemini-pro-coordinator`). Deferred from this batch.
 - **`ecommerce-product-and-cart-ux` (v2 revision)** and **`scheduling-calendar-and-time-ux` (v4 revision)**: neither skill is yet published in the library, and both revisions were tested only head-to-head against earlier unpublished drafts (`v2` vs `v1`: `5 / 1 / 4`, `+0.192`, `p = 0.11`; `v4` vs `v3`: `6 / 0 / 4` at `samples = 2`, `+0.300`, `p = 0.016`) rather than against a no-skill baseline (`skill_hash` differs from the earlier drafts' `heldout/results.json`), and both fresh A/B suites contain same-skill fixture collisions (`Estimated Subtotal`/`170px` in `ec2`; `Southern Hemisphere`/`Irish Standard Time` in `sct2`, plus a consumer-UI regression on `sct2-07`). Both need clean, independently authored Protocol 2 with-vs-without held-out runs before shipping.
 - **`code-and-diff-review-ux`**: held back because its Round 2 held-out suite (`7 / 2 / 1`, `+0.421`, `p = 0.09`) fails `check_skill_fixtures.py` with three same-skill held-out collisions (`Caps Lock`, `Browse Mode`) and mirrors Round 1-diagnosed fixes clause-for-clause in `cdrx2-07`, after Round 1 (`4 / 3 / 3`, `+0.028`, `p = 0.50`) missed the noise floor. Needs a genuinely independent fresh blind held-out suite before shipping.
+
+### Follow-up fixture-overlap cleanups outside this batch
+
+Widening `scripts/check_skill_fixtures.py` to catch backticked prose, boolean expressions, embedded-acronym names, short label-cued UI phrases, and same-skill word/second counts also surfaced pre-existing same-skill phrasing overlaps in six previously shipped skills outside this batch's edits (frozen in `FROZEN_WIDENED_CHECK_FOLLOWUPS` so shipped `skill_hash` values stay unchanged until cleaned up and re-evaluated on fresh suites):
+
+- `skills/short-form-video-adaptation/SKILL.md` (`"55 second"`, `sfva-h02-podcast-clip-extract`)
+- `skills/teaching-interfaces/SKILL.md` (`"Nothing here yet"`, pre-existing from Claude v1 `ti-h07`, untouched by the 2026-12-28 revision)
+- `skills/thumbnail-and-cover-design/SKILL.md` (`"45 words"`, `tc-h10-polish-guard-wordcap`)
+- `skills/video-shot-prompting/SKILL.md` and `references/modes-and-templates.md` (`"120 words"`, `vsp2-h10-guard-tight-cap-explain`)
+- `copy-skills/conference-talks-and-cfps/references/reviewer-lens-and-outlines.md` (`"80 words"`, `cfp-h06-first-time-bio-notes`)
+- `copy-skills/video-and-demo-scripting/references/live-demos-and-trimming.md` (`"60 seconds"`, `vd-h04-pressure-cram-60s`)

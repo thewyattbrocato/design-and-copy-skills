@@ -1,0 +1,2201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar Cargo Claims — Span Tagging (Record 31 of 115)</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #eef2f6;
+      --border: #d9e0e8;
+      --border-strong: #b8c4d2;
+      --text: #151e29;
+      --text-secondary: #435266;
+      --text-muted: #58677b;
+
+      --accent: #1e40af;
+      --accent-hover: #1d368f;
+      --accent-soft: #eff6ff;
+
+      /* Tag 1: Container Ref (Cobalt) */
+      --t1: #1e40af;
+      --t1-text: #1e3a8a;
+      --t1-bg: #eff6ff;
+      --t1-border: #93c5fd;
+
+      /* Tag 2: Temp Breach (Burnt Amber) */
+      --t2: #b45309;
+      --t2-text: #92400e;
+      --t2-bg: #fffbeb;
+      --t2-border: #f59e0b;
+
+      /* Tag 3: Cargo Loss (Deep Crimson) */
+      --t3: #9f1239;
+      --t3-text: #881337;
+      --t3-bg: #fff1f2;
+      --t3-border: #fb7185;
+
+      /* Tag 4: Carrier Handoff (Deep Teal) */
+      --t4: #0f766e;
+      --t4-text: #115e59;
+      --t4-bg: #f0fdfa;
+      --t4-border: #2dd4bf;
+
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+
+      --warn: #9a3412;
+      --warn-bg: #fff7ed;
+      --warn-border: #fed7aa;
+
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-height: 800px;
+      min-height: 680px;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 48px;
+      padding: 0 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #152b5e;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .brand-sep {
+      color: #cbd5e1;
+      font-weight: 400;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .batch-pill {
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .queue-progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .queue-count {
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .queue-count span {
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .progress-track {
+      width: 116px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid #d7dfe8;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 27%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 180ms ease;
+    }
+
+    .pace-cue {
+      font-size: 11px;
+      color: var(--text-muted);
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .undo-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 4px 0 9px;
+      border-radius: 6px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .undo-cue.is-undone {
+      padding-right: 10px;
+      background: var(--accent-soft);
+      border-color: var(--t1-border);
+      color: var(--t1-text);
+    }
+
+    .undo-btn {
+      height: 22px;
+      padding: 0 8px;
+      border: 1px solid #86efac;
+      border-radius: 4px;
+      background: #ffffff;
+      color: var(--ok);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .undo-btn:hover {
+      background: #dcfce7;
+    }
+
+    .hotkey-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hotkey-toggle[aria-pressed="true"] {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: var(--surface-subtle);
+    }
+
+    .hotkey-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #16a34a;
+    }
+
+    .hotkey-toggle[aria-pressed="false"] .hotkey-dot {
+      background: #94a3b8;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 392px;
+      gap: 14px;
+      padding: 12px 18px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .left-col, .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    /* Record Meta Strip */
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .meta-items {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .meta-rec {
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .meta-dot {
+      color: #cbd5e1;
+    }
+
+    .meta-mono {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .draft-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Tag Toolbar */
+    .tag-toolbar {
+      padding: 8px 12px 9px;
+      flex-shrink: 0;
+    }
+
+    .toolbar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .toolbar-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .toolbar-mode {
+      font-weight: 500;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--text-secondary);
+      margin-left: 6px;
+    }
+
+    .guard-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tag-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .tag-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 7px 9px 7px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .tag-btn::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .tag-btn[data-tag="ref"]::before { background: var(--t1); }
+    .tag-btn[data-tag="tmp"]::before { background: var(--t2); }
+    .tag-btn[data-tag="los"]::before { background: var(--t3); }
+    .tag-btn[data-tag="hnd"]::before { background: var(--t4); }
+
+    .tag-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .tag-btn[data-tag="ref"][aria-pressed="true"] {
+      background: var(--t1-bg);
+      border-color: var(--t1);
+      box-shadow: 0 0 0 1px var(--t1);
+    }
+    .tag-btn[data-tag="tmp"][aria-pressed="true"] {
+      background: var(--t2-bg);
+      border-color: var(--t2);
+      box-shadow: 0 0 0 1px var(--t2);
+    }
+    .tag-btn[data-tag="los"][aria-pressed="true"] {
+      background: var(--t3-bg);
+      border-color: var(--t3);
+      box-shadow: 0 0 0 1px var(--t3);
+    }
+    .tag-btn[data-tag="hnd"][aria-pressed="true"] {
+      background: var(--t4-bg);
+      border-color: var(--t4);
+      box-shadow: 0 0 0 1px var(--t4);
+    }
+
+    .tag-btn-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .tag-name-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .tag-btn[data-tag="ref"] .tag-icon { color: var(--t1); }
+    .tag-btn[data-tag="tmp"] .tag-icon { color: var(--t2); }
+    .tag-btn[data-tag="los"] .tag-icon { color: var(--t3); }
+    .tag-btn[data-tag="hnd"] .tag-icon { color: var(--t4); }
+
+    kbd.keycap {
+      display: inline-grid;
+      place-items: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 4px;
+      border: 1px solid #b9c4d1;
+      border-bottom-width: 2px;
+      background: #f8fafc;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .hotkeys-off kbd.keycap {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+
+    .tag-btn-sub {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .rail-sample {
+      width: 26px;
+      height: 4px;
+      flex-shrink: 0;
+      border-radius: 1px;
+    }
+
+    .rail-sample.ref {
+      background: var(--t1);
+      height: 2.5px;
+    }
+    .rail-sample.tmp {
+      background: repeating-linear-gradient(90deg, var(--t2) 0 5px, transparent 5px 8px);
+      height: 2.5px;
+    }
+    .rail-sample.los {
+      border-top: 2px solid var(--t3);
+      border-bottom: 1.5px solid var(--t3);
+      height: 5px;
+    }
+    .rail-sample.hnd {
+      background: repeating-linear-gradient(90deg, var(--t4) 0 2.5px, transparent 2.5px 5.5px);
+      height: 2.5px;
+    }
+
+    /* Incident Note Canvas */
+    .canvas-card {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .canvas-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .canvas-title {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lane-legend {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .lane-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .canvas-body {
+      flex: 1;
+      padding: 18px 20px 12px 14px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #ffffff;
+    }
+
+    .note-para {
+      display: grid;
+      grid-template-columns: 34px minmax(0, 74ch);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .para-gutter {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+      padding-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #64748b;
+      user-select: none;
+    }
+
+    .gutter-lanes {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      margin-top: 22px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .gutter-lanes span {
+      display: inline-block;
+      padding: 0 3px;
+      border-radius: 2px;
+      line-height: 1.3;
+    }
+
+    .gl-l1 {
+      background: var(--t2-bg);
+      color: var(--t2-text);
+      border: 1px dashed var(--t2);
+    }
+
+    .gl-l2 {
+      background: var(--t3-bg);
+      color: var(--t3-text);
+      border: 1px solid var(--t3);
+    }
+
+    .note-text {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 2.35;
+      color: var(--text);
+      letter-spacing: -0.004em;
+    }
+
+    .para-follow {
+      display: block;
+      margin-top: 6px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    /* Inline Span Badges (non-color label + number + stroke match) */
+    .inline-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 4px;
+      margin-right: 3px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      vertical-align: 1px;
+      letter-spacing: 0.02em;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .it-ref {
+      background: var(--t1-bg);
+      color: var(--t1-text);
+      border: 1px solid var(--t1);
+    }
+    .it-tmp {
+      background: var(--t2-bg);
+      color: var(--t2-text);
+      border: 1px dashed var(--t2);
+    }
+    .it-los {
+      background: var(--t3-bg);
+      color: var(--t3-text);
+      border: 1px solid var(--t3);
+    }
+    .it-hnd {
+      background: var(--t4-bg);
+      color: var(--t4-text);
+      border: 1px dotted var(--t4);
+    }
+
+    /* Non-blended Stacked Underline Rail System */
+    .span-seg {
+      position: relative;
+      display: inline;
+      padding: 0 1px 14px;
+      background-color: transparent;
+      cursor: pointer;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      border-radius: 1px;
+      transition: background-color 120ms ease;
+    }
+
+    /* Lane 1: Container Ref (solid cobalt) */
+    .seg-ref {
+      background-image: linear-gradient(var(--t1), var(--t1));
+      background-repeat: no-repeat;
+      background-size: 100% 2.5px;
+      background-position: 0 calc(100% - 9px);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    /* Lane 1: Carrier Handoff (dotted teal) */
+    .seg-hnd {
+      background-image: repeating-linear-gradient(90deg, var(--t4) 0 3px, transparent 3px 6px);
+      background-repeat: no-repeat;
+      background-size: 100% 2.5px;
+      background-position: 0 calc(100% - 9px);
+    }
+
+    /* Lane 1: Temp Breach (dashed amber) */
+    .seg-tmp {
+      background-image: repeating-linear-gradient(90deg, var(--t2) 0 6px, transparent 6px 9px);
+      background-repeat: no-repeat;
+      background-size: 100% 2.5px;
+      background-position: 0 calc(100% - 9px);
+    }
+
+    /* Lane 2: Cargo Loss (double solid crimson, strictly below Lane 1) */
+    .seg-los {
+      background-image:
+        linear-gradient(var(--t3), var(--t3)),
+        linear-gradient(var(--t3), var(--t3));
+      background-repeat: no-repeat;
+      background-size: 100% 2px, 100% 1.5px;
+      background-position: 0 calc(100% - 3px), 0 calc(100% - 0px);
+    }
+
+    /* Exact Overlap Segment: PURE WHITE background (ZERO blended fill), both offset rails stacked edge-to-edge */
+    .seg-overlap {
+      display: inline-block;
+      line-height: 1.25;
+      vertical-align: baseline;
+      white-space: nowrap;
+      overflow: visible;
+      padding: 0 3px 14px;
+      margin-bottom: 16px;
+      background-color: #ffffff;
+      background-image:
+        repeating-linear-gradient(90deg, var(--t2) 0 6px, transparent 6px 9px),
+        linear-gradient(var(--t3), var(--t3)),
+        linear-gradient(var(--t3), var(--t3));
+      background-repeat: no-repeat;
+      background-size:
+        100% 2.5px,
+        100% 2px,
+        100% 1.5px;
+      background-position:
+        0 calc(100% - 9px),
+        0 calc(100% - 3px),
+        0 calc(100% - 0px);
+      box-shadow:
+        inset 1px 0 0 rgba(159, 18, 57, 0.35),
+        inset -1px 0 0 rgba(180, 83, 9, 0.45);
+    }
+
+    /* End ticks connecting text boundary cleanly down into each span's lane */
+    .tick-ref-start::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 9px; border-left: 2px solid var(--t1); }
+    .tick-ref-end::after { content: ""; position: absolute; right: 0; top: 3px; bottom: 9px; border-right: 2px solid var(--t1); }
+
+    .tick-tmp-start::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 9px; border-left: 2px solid var(--t2); }
+    .tick-tmp-end::after { content: ""; position: absolute; right: 0; top: 2px; bottom: 9px; border-right: 2px solid var(--t2); }
+
+    .tick-los-start::before { content: ""; position: absolute; left: 0; top: 1px; bottom: 0; border-left: 2px solid var(--t3); }
+    .tick-los-end::after { content: ""; position: absolute; right: 0; top: 3px; bottom: 0; border-right: 2px solid var(--t3); }
+
+    .tick-hnd-start::before { content: ""; position: absolute; left: 0; top: 3px; bottom: 9px; border-left: 2px solid var(--t4); }
+    .tick-hnd-end::after { content: ""; position: absolute; right: 0; top: 3px; bottom: 9px; border-right: 2px solid var(--t4); }
+
+    /* Focus highlight */
+    .span-seg.is-focused {
+      outline: 2px solid #0f172a;
+      outline-offset: 2px;
+      z-index: 2;
+    }
+
+    .seg-ref.is-focused { background-color: #eff6ff; outline-color: var(--t1); }
+    .seg-tmp.is-focused { background-color: #fffbeb; outline-color: var(--t2); }
+    .seg-los.is-focused { background-color: #fff1f2; outline-color: var(--t3); }
+    .seg-hnd.is-focused { background-color: #f0fdfa; outline-color: var(--t4); }
+    .seg-overlap.is-focused { background-color: #f8fafc; outline-color: #0f172a; }
+
+    /* Stacked rail micro-chip row tucked cleanly inside margin-bottom below Lane 2 */
+    .overlap-pill-row {
+      position: absolute;
+      left: 0;
+      top: calc(100% + 2px);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      line-height: 1;
+      z-index: 1;
+    }
+
+    .micro-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 4px;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #ffffff;
+    }
+
+    .mp-ov {
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #0f172a;
+    }
+
+    .mp-tmp {
+      color: var(--t2-text);
+      border: 1px dashed var(--t2);
+      background: var(--t2-bg);
+    }
+
+    .mp-los {
+      color: var(--t3-text);
+      border: 1px solid var(--t3);
+      background: var(--t3-bg);
+    }
+
+    .span-removed {
+      background-image: none !important;
+      background-color: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin-bottom: 0 !important;
+      display: inline !important;
+      white-space: normal !important;
+      font-family: inherit !important;
+      font-size: inherit !important;
+      font-weight: inherit !important;
+      cursor: text;
+    }
+
+    .span-removed::before,
+    .span-removed::after {
+      display: none !important;
+    }
+
+    .canvas-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 7px 14px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .overlap-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .ov-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ov-phrase {
+      font-weight: 600;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .canvas-foot-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Reviewer Note Box */
+    .note-box {
+      padding: 8px 12px 9px;
+      flex-shrink: 0;
+    }
+
+    .note-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .note-box-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .note-box-policy {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .note-textarea {
+      width: 100%;
+      height: 44px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 12.5px;
+      line-height: 1.4;
+      resize: none;
+    }
+
+    .note-textarea:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .note-textarea.is-required {
+      border-color: #c2410c;
+      background: var(--warn-bg);
+    }
+
+    .note-validation {
+      display: none;
+      margin-top: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--warn);
+    }
+
+    .note-validation.is-visible {
+      display: block;
+    }
+
+    .shortcut-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 2px;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .shortcut-strip strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Right Column: Tagged Spans Panel */
+    .spans-panel {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .count-pill {
+      display: inline-grid;
+      place-items: center;
+      min-width: 20px;
+      height: 19px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .panel-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .span-list {
+      list-style: none;
+      margin: 0;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .span-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px;
+      padding: 6px 8px 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .span-item::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3.5px;
+      border-radius: 6px 0 0 6px;
+    }
+
+    .span-item[data-tag="ref"]::before { background: var(--t1); }
+    .span-item[data-tag="tmp"]::before { background: var(--t2); }
+    .span-item[data-tag="los"]::before { background: var(--t3); }
+    .span-item[data-tag="hnd"]::before { background: var(--t4); }
+
+    .span-item:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .span-item.is-focused {
+      background: var(--surface-subtle);
+      border-color: #0f172a;
+      box-shadow: 0 0 0 1px #0f172a;
+    }
+
+    .span-item-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+
+    .span-item-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lane-tag {
+      padding: 0 5px;
+      border-radius: 3px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .ov-link-pill {
+      padding: 0 5px;
+      border-radius: 3px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .span-quote {
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .span-remove {
+      align-self: start;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 15px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .span-remove:hover {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    /* Collapsible Edge-Case Rules Panel */
+    .rules-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    details.rules-details {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
+
+    details.rules-details > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    details.rules-details:not([open]) > summary {
+      border-bottom: none;
+    }
+
+    details.rules-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .version-pill {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .summary-chevron {
+      color: var(--text-muted);
+      transition: transform 150ms ease;
+    }
+
+    details.rules-details[open] .summary-chevron {
+      transform: rotate(180deg);
+    }
+
+    .rules-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 11px;
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .rules-search-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .rules-search-icon {
+      position: absolute;
+      left: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .rules-search {
+      width: 100%;
+      height: 28px;
+      padding: 0 9px 0 27px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 11.5px;
+    }
+
+    .rules-search:focus {
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .rule-item {
+      padding: 6px 9px;
+      border-radius: 5px;
+      border: 1px solid #e5ebf1;
+      background: var(--surface-subtle);
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: var(--text-secondary);
+    }
+
+    .rule-item strong.rule-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 2px;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .rule-code {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .rule-ex {
+      margin-top: 2px;
+      font-size: 11px;
+    }
+
+    .do-mark {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .dont-mark {
+      color: #991b1b;
+      font-weight: 700;
+    }
+
+    .rule-item.is-hidden {
+      display: none;
+    }
+
+    /* Bottom Action Bar */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 60px;
+      padding: 0 18px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .exit-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .exit-meta {
+      display: flex;
+      flex-direction: column;
+      padding-right: 10px;
+      margin-right: 2px;
+      border-right: 1px solid var(--border);
+    }
+
+    .exit-title {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .exit-sub {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .exit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 35px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .exit-btn:hover {
+      background: #e9eff5;
+      border-color: #94a3b8;
+    }
+
+    .exit-btn[data-exit="broken_source"]:hover {
+      background: var(--warn-bg);
+      border-color: #ea580c;
+      color: var(--warn);
+    }
+
+    .exit-btn[data-exit="rule_gap"]:hover {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+    }
+
+    .exit-btn.is-selected {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .submit-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding-left: 16px;
+      border-left: 1px solid var(--border);
+    }
+
+    .btn-draft {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 35px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-draft:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-submit {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 37px;
+      padding: 0 16px;
+      border-radius: 6px;
+      border: 1px solid #1e3a8a;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 1px 2px rgba(30, 64, 175, 0.25);
+    }
+
+    .btn-submit:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-submit .sub-kbd {
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    /* Compact non-blocking status toast */
+    .status-toast {
+      position: fixed;
+      left: 50%;
+      bottom: 70px;
+      transform: translateX(-50%);
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease;
+      z-index: 30;
+    }
+
+    .status-toast.is-visible {
+      opacity: 1;
+    }
+
+    @media (max-width: 1100px) {
+      .seg-overlap {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <!-- Top Header -->
+    <header class="topbar" role="banner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2Z"/>
+          </svg>
+        </div>
+        <span class="brand-title">Northstar Cargo Claims</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub">Port-Inspection Span Tagging</span>
+        <span class="batch-pill">Batch B-04</span>
+      </div>
+
+      <div class="queue-progress" aria-label="Queue progress">
+        <span class="queue-count" id="queueCount">31 <span>of 115</span></span>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="115" aria-valuenow="31" aria-label="Records reviewed in batch">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span class="pace-cue">Break cue at #50</span>
+      </div>
+
+      <div class="top-right">
+        <div class="undo-cue" id="undoCue" role="status" aria-live="polite">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          <span id="undoText">#30 saved -</span>
+          <button type="button" class="undo-btn" id="undoBtn" aria-label="Undo record 30 save and reopen it">Undo</button>
+        </div>
+
+        <button type="button" class="hotkey-toggle" id="hotkeyToggle" aria-pressed="true" title="Toggle bare single-key shortcuts 1-4">
+          <span class="hotkey-dot" aria-hidden="true"></span>
+          <span id="hotkeyToggleLabel">Keys 1–4: On</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Left Column -->
+      <section class="left-col" aria-label="Tagging workspace">
+        <!-- Record Metadata Strip -->
+        <div class="meta-strip">
+          <div class="meta-items">
+            <span class="meta-rec" id="metaRecord">Record #31</span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span>Port of Savannah (<span class="meta-mono">USSAV</span>)</span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span>Berth 4 Reefer Yard</span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span class="meta-mono" id="metaClaim">NCC-2026-04182</span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span class="meta-mono">2026-12-19 06:42Z</span>
+          </div>
+          <span class="draft-pill" id="draftPill">Draft saved · 4 spans</span>
+        </div>
+
+        <!-- Tag Toolbar -->
+        <section class="card tag-toolbar" aria-label="Tag selection toolbar">
+          <div class="toolbar-head">
+            <div class="toolbar-label">
+              Tags
+              <span class="toolbar-mode">Multi-label · overlapping spans allowed</span>
+            </div>
+            <div class="guard-note">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+              Shortcuts pause while typing
+            </div>
+          </div>
+
+          <div class="tag-grid" role="group" aria-label="Span tags">
+            <button type="button" class="tag-btn" data-tag="ref" data-key="1" aria-pressed="false">
+              <div class="tag-btn-top">
+                <span class="tag-name-row">
+                  <svg class="tag-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="6" width="18" height="12" rx="1.5"/>
+                    <path d="M8 6v12M12 6v12M16 6v12"/>
+                  </svg>
+                  Container Ref
+                </span>
+                <kbd class="keycap">1</kbd>
+              </div>
+              <div class="tag-btn-sub">
+                <span class="rail-sample ref" aria-hidden="true"></span>
+                <span>REF · Lane 1 solid</span>
+              </div>
+            </button>
+
+            <button type="button" class="tag-btn" data-tag="tmp" data-key="2" aria-pressed="true">
+              <div class="tag-btn-top">
+                <span class="tag-name-row">
+                  <svg class="tag-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                  </svg>
+                  Temp Breach
+                </span>
+                <kbd class="keycap">2</kbd>
+              </div>
+              <div class="tag-btn-sub">
+                <span class="rail-sample tmp" aria-hidden="true"></span>
+                <span>TMP · Lane 1 dashed</span>
+              </div>
+            </button>
+
+            <button type="button" class="tag-btn" data-tag="los" data-key="3" aria-pressed="false">
+              <div class="tag-btn-top">
+                <span class="tag-name-row">
+                  <svg class="tag-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                  </svg>
+                  Cargo Loss
+                </span>
+                <kbd class="keycap">3</kbd>
+              </div>
+              <div class="tag-btn-sub">
+                <span class="rail-sample los" aria-hidden="true"></span>
+                <span>LOS · Lane 2 double</span>
+              </div>
+            </button>
+
+            <button type="button" class="tag-btn" data-tag="hnd" data-key="4" aria-pressed="false">
+              <div class="tag-btn-top">
+                <span class="tag-name-row">
+                  <svg class="tag-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17 2l4 4-4 4"/>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                    <path d="M7 22l-4-4 4-4"/>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                  </svg>
+                  Carrier Handoff
+                </span>
+                <kbd class="keycap">4</kbd>
+              </div>
+              <div class="tag-btn-sub">
+                <span class="rail-sample hnd" aria-hidden="true"></span>
+                <span>HND · Lane 1 dotted</span>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Incident Note Canvas -->
+        <article class="card canvas-card" aria-label="Port-inspection incident note">
+          <div class="canvas-head">
+            <span class="canvas-title">Port-Inspection Incident Note (verbatim)</span>
+            <div class="lane-legend" aria-label="Overlap rail key">
+              <span class="lane-key">
+                <span class="rail-sample tmp" style="width:18px" aria-hidden="true"></span>
+                Lane 1: 2 TMP
+              </span>
+              <span class="lane-key">
+                <span class="rail-sample los" style="width:18px" aria-hidden="true"></span>
+                Lane 2: 3 LOS
+              </span>
+              <span style="color:var(--text-muted)">· Offset rails, no blended fills</span>
+            </div>
+          </div>
+
+          <div class="canvas-body" id="noteCanvas">
+            <!-- Paragraph 1 -->
+            <div class="note-para">
+              <div class="para-gutter" aria-hidden="true">
+                <span>¶1</span>
+              </div>
+              <p class="note-text">Container <span class="inline-tag it-ref" data-badge-for="s1">1 REF</span><span class="span-seg seg-ref tick-ref-start tick-ref-end" data-span-id="s1" data-tag="ref" tabindex="0" role="button" aria-label="Container Ref span: MSCU-742918-4">MSCU-742918-4</span> cleared Gate 3 intake at 04:18 UTC with seal #NS-99104 intact and reefer genset set to +4.0 °C.</p>
+            </div>
+
+            <!-- Paragraph 2: Overlapping spans rendered on offset stacked rails with pure white fill -->
+            <div class="note-para">
+              <div class="para-gutter" aria-hidden="true">
+                <span>¶2</span>
+                <div class="gutter-lanes">
+                  <span class="gl-l1">L1</span>
+                  <span class="gl-l2">L2</span>
+                </div>
+              </div>
+              <p class="note-text">During Berth 4 staging, <span class="inline-tag it-tmp" data-badge-for="s2">2 TMP</span><span class="span-seg seg-tmp tick-tmp-start" data-span-id="s2" data-tag="tmp" tabindex="0" role="button" aria-label="Temp Breach span part 1: supply air climbed to +9.4 °C for 6.5 hrs,">supply air climbed to +9.4 °C for 6.5 hrs, </span><span class="span-seg seg-overlap tick-los-start tick-tmp-end" id="overlapSeg" data-span-id="s2 s3" data-overlap="true" tabindex="0" role="button" aria-label="Overlapping phrase tagged Temp Breach and Cargo Loss: spoiling 420 cartons of Hass avocados">spoiling 420 cartons of Hass avocados<span class="overlap-pill-row" aria-hidden="true" data-badge-for="s2 s3"><span class="micro-pill mp-ov">2 OVERLAPPING</span><span class="micro-pill mp-tmp">2 TMP · L1 ┄</span><span class="micro-pill mp-los">3 LOS · L2 ═</span></span></span><span class="span-seg seg-los tick-los-end" data-span-id="s3" data-tag="los" tabindex="0" role="button" aria-label="Cargo Loss span continuation: with pulp collapse past grade"> with pulp collapse past grade</span>.<span class="para-follow">Shore-power reset restored +4.0 °C at 10:52 UTC.</span></p>
+            </div>
+
+            <!-- Paragraph 3 -->
+            <div class="note-para">
+              <div class="para-gutter" aria-hidden="true">
+                <span>¶3</span>
+              </div>
+              <p class="note-text">Custody moved via <span class="inline-tag it-hnd" data-badge-for="s4">4 HND</span><span class="span-seg seg-hnd tick-hnd-start tick-hnd-end" data-span-id="s4" data-tag="hnd" tabindex="0" role="button" aria-label="Carrier Handoff span: drayage handoff to Harborline Freight LLC">drayage handoff to Harborline Freight LLC</span> (BOL #HLF-88412) at 13:15 UTC pending joint surveyor release.</p>
+            </div>
+          </div>
+
+          <div class="canvas-foot">
+            <div class="overlap-summary">
+              <span class="ov-badge" id="ovBadge">2-tag overlap</span>
+              <span class="ov-phrase" id="overlapSummaryText">“spoiling 420 cartons of Hass avocados” · [2 TMP] + [3 LOS]</span>
+            </div>
+            <span class="canvas-foot-hint">Select text + press 1–4 to add · Click span to focus</span>
+          </div>
+        </article>
+
+        <!-- Reviewer Note Box (demonstrates hotkey guard + conditional rationale policy) -->
+        <section class="card note-box" aria-label="Reviewer note">
+          <div class="note-box-head">
+            <label for="reviewerNote" class="note-box-label">Reviewer note</label>
+            <span class="note-box-policy">Optional for Submit &amp; Next · Required for Needs review, Broken source, or Rule gap</span>
+          </div>
+          <textarea id="reviewerNote" class="note-textarea" placeholder="Add context only for escalations, ambiguities, or handoff notes. Bare keys 1–4 stay paused while focused here."></textarea>
+          <div class="note-validation" id="noteValidation" role="alert">Please enter a brief reason before flagging this record with a non-class exit.</div>
+        </section>
+
+        <div class="shortcut-strip">
+          <span><strong>Keys:</strong> 1–4 apply tag · Esc clear focus · Tab cycle spans</span>
+          <span>Source text locked · Local draft autosave active</span>
+        </div>
+      </section>
+
+      <!-- Right Column -->
+      <aside class="right-col" aria-label="Tagged spans and rules">
+        <!-- Tagged Spans Panel -->
+        <section class="card spans-panel" aria-label="Tagged spans on current record">
+          <div class="panel-head">
+            <div class="panel-title-wrap">
+              <span>Tagged Spans</span>
+              <span class="count-pill" id="spanCount">4</span>
+            </div>
+            <span class="panel-meta" id="laneMeta">2 lanes · 1 overlap</span>
+          </div>
+
+          <ul class="span-list" id="spanList">
+            <li class="span-item" data-span-id="s1" data-tag="ref">
+              <div>
+                <div class="span-item-top">
+                  <span class="inline-tag it-ref" style="margin:0">1 REF</span>
+                  <span class="span-item-label">Container Ref</span>
+                  <span class="lane-tag">L1</span>
+                </div>
+                <div class="span-quote">MSCU-742918-4</div>
+              </div>
+              <button type="button" class="span-remove" data-remove="s1" aria-label="Remove Container Ref span">&times;</button>
+            </li>
+
+            <li class="span-item" data-span-id="s2" data-tag="tmp">
+              <div>
+                <div class="span-item-top">
+                  <span class="inline-tag it-tmp" style="margin:0">2 TMP</span>
+                  <span class="span-item-label">Temp Breach</span>
+                  <span class="lane-tag">L1</span>
+                  <span class="ov-link-pill" data-ov-pill="s2">Overlaps 3</span>
+                </div>
+                <div class="span-quote">supply air climbed to +9.4 °C for 6.5 hrs, spoiling 420 cartons of Hass avocados</div>
+              </div>
+              <button type="button" class="span-remove" data-remove="s2" aria-label="Remove Temp Breach span">&times;</button>
+            </li>
+
+            <li class="span-item" data-span-id="s3" data-tag="los">
+              <div>
+                <div class="span-item-top">
+                  <span class="inline-tag it-los" style="margin:0">3 LOS</span>
+                  <span class="span-item-label">Cargo Loss</span>
+                  <span class="lane-tag">L2</span>
+                  <span class="ov-link-pill" data-ov-pill="s3">Overlaps 2</span>
+                </div>
+                <div class="span-quote">spoiling 420 cartons of Hass avocados with pulp collapse past grade</div>
+              </div>
+              <button type="button" class="span-remove" data-remove="s3" aria-label="Remove Cargo Loss span">&times;</button>
+            </li>
+
+            <li class="span-item" data-span-id="s4" data-tag="hnd">
+              <div>
+                <div class="span-item-top">
+                  <span class="inline-tag it-hnd" style="margin:0">4 HND</span>
+                  <span class="span-item-label">Carrier Handoff</span>
+                  <span class="lane-tag">L1</span>
+                </div>
+                <div class="span-quote">drayage handoff to Harborline Freight LLC</div>
+              </div>
+              <button type="button" class="span-remove" data-remove="s4" aria-label="Remove Carrier Handoff span">&times;</button>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Collapsible Inline Edge-Case Rules Panel -->
+        <section class="card rules-panel" aria-label="Edge-case rules reference">
+          <details class="rules-details" open>
+            <summary>
+              <span class="summary-left">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+                Edge-Case Rules
+                <span class="version-pill">v2.4</span>
+              </span>
+              <svg class="summary-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </summary>
+
+            <div class="rules-body">
+              <div class="rules-search-wrap">
+                <svg class="rules-search-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="search" class="rules-search" id="ruleSearch" placeholder="Filter rules (e.g. seal, overlap, BOL)…" aria-label="Filter edge-case rules">
+              </div>
+
+              <div class="rule-item" data-keywords="overlap temp breach cargo loss produce avocado spoilage lane">
+                <strong class="rule-head">
+                  <span>Overlapping breach &amp; spoilage</span>
+                  <span class="rule-code">2+3</span>
+                </strong>
+                <div>Keep both spans instead of picking one. Run <strong>Temp Breach</strong> through the affected cargo phrase; start <strong>Cargo Loss</strong> at the damage verb.</div>
+                <div class="rule-ex"><span class="do-mark">Tag both:</span> “spoiling 420 cartons of Hass avocados”</div>
+              </div>
+
+              <div class="rule-item" data-keywords="container ref iso mscu seal bol number">
+                <strong class="rule-head">
+                  <span>Container ID vs seal &amp; BOL</span>
+                  <span class="rule-code">1 REF</span>
+                </strong>
+                <div><span class="do-mark">Do tag:</span> ISO 11-char IDs (<span class="meta-mono">MSCU-742918-4</span>).<br><span class="dont-mark">Exclude:</span> seal (<span class="meta-mono">#NS-99104</span>) and BOL (<span class="meta-mono">#HLF-88412</span>).</div>
+              </div>
+
+              <div class="rule-item" data-keywords="carrier handoff custody drayage gate intake yard">
+                <strong class="rule-head">
+                  <span>Custody handoff boundary</span>
+                  <span class="rule-code">4 HND</span>
+                </strong>
+                <div><span class="do-mark">Do tag:</span> transfer clause + receiving carrier name.<br><span class="dont-mark">Exclude:</span> routine gate check-in with no carrier switch.</div>
+              </div>
+
+              <div class="rule-item" data-keywords="exit needs review broken source rule gap truncated corrupt">
+                <strong class="rule-head">
+                  <span>When to use non-class exits</span>
+                  <span class="rule-code">EXIT</span>
+                </strong>
+                <div>Never force damaged rows into a tag. Use <strong>Broken source</strong> for clipped/garbled logs, <strong>Rule gap</strong> for unlisted cases, and <strong>Needs review</strong> for escalations.</div>
+              </div>
+            </div>
+          </details>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Bottom Action Bar (non-class exits clearly separated from Submit & Next) -->
+    <footer class="action-bar" role="contentinfo">
+      <div class="exit-group" role="group" aria-label="Non-class exit actions">
+        <div class="exit-meta">
+          <span class="exit-title">Non-class exits</span>
+          <span class="exit-sub">Excluded from tag dataset</span>
+        </div>
+
+        <button type="button" class="exit-btn" data-exit="needs_review">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+            <line x1="4" y1="22" x2="4" y2="15"/>
+          </svg>
+          Needs review
+        </button>
+
+        <button type="button" class="exit-btn" data-exit="broken_source">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="9" y1="13" x2="15" y2="17"/>
+            <line x1="15" y1="13" x2="9" y2="17"/>
+          </svg>
+          Broken source
+        </button>
+
+        <button type="button" class="exit-btn" data-exit="rule_gap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          Rule gap
+        </button>
+      </div>
+
+      <div class="submit-group">
+        <button type="button" class="btn-draft" id="draftBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+            <polyline points="17 21 17 13 7 13 7 21"/>
+            <polyline points="7 3 7 8 15 8"/>
+          </svg>
+          Save draft
+        </button>
+
+        <button type="button" class="btn-submit" id="submitBtn">
+          <span>Submit &amp; Next</span>
+          <span class="sub-kbd" aria-hidden="true">⌘/Ctrl+↵</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="status-toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const state = {
+        recordIndex: 31,
+        totalRecords: 115,
+        lastSavedRecord: 30,
+        activeTag: "tmp",
+        hotkeysEnabled: true,
+        focusedSpanId: null,
+        removedSpans: new Set(),
+        toastTimer: null
+      };
+
+      const tagMeta = {
+        ref: { code: "1 REF", label: "Container Ref", key: "1" },
+        tmp: { code: "2 TMP", label: "Temp Breach", key: "2" },
+        los: { code: "3 LOS", label: "Cargo Loss", key: "3" },
+        hnd: { code: "4 HND", label: "Carrier Handoff", key: "4" }
+      };
+
+      const appRoot = document.getElementById("appRoot");
+      const tagButtons = Array.from(document.querySelectorAll(".tag-btn"));
+      const hotkeyToggle = document.getElementById("hotkeyToggle");
+      const hotkeyToggleLabel = document.getElementById("hotkeyToggleLabel");
+      const reviewerNote = document.getElementById("reviewerNote");
+      const noteValidation = document.getElementById("noteValidation");
+      const ruleSearch = document.getElementById("ruleSearch");
+      const ruleItems = Array.from(document.querySelectorAll(".rule-item"));
+      const spanList = document.getElementById("spanList");
+      const spanCount = document.getElementById("spanCount");
+      const laneMeta = document.getElementById("laneMeta");
+      const draftPill = document.getElementById("draftPill");
+      const ovBadge = document.getElementById("ovBadge");
+      const overlapSummaryText = document.getElementById("overlapSummaryText");
+      const queueCount = document.getElementById("queueCount");
+      const progressFill = document.getElementById("progressFill");
+      const progressBar = document.querySelector(".progress-track");
+      const metaRecord = document.getElementById("metaRecord");
+      const undoCue = document.getElementById("undoCue");
+      const undoText = document.getElementById("undoText");
+      const undoBtn = document.getElementById("undoBtn");
+      const draftBtn = document.getElementById("draftBtn");
+      const submitBtn = document.getElementById("submitBtn");
+      const exitButtons = Array.from(document.querySelectorAll(".exit-btn"));
+      const toast = document.getElementById("toast");
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("is-visible");
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 2100);
+      }
+
+      function isEditableTarget(el) {
+        if (!el) return false;
+        const tag = el.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+        if (el.isContentEditable) return true;
+        if (el.closest && el.closest("dialog, [role='dialog']")) return true;
+        return false;
+      }
+
+      function setActiveTag(tag) {
+        state.activeTag = tag;
+        tagButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", btn.dataset.tag === tag ? "true" : "false");
+        });
+      }
+
+      function focusSpan(spanId) {
+        state.focusedSpanId = state.focusedSpanId === spanId ? null : spanId;
+        document.querySelectorAll(".span-seg").forEach((seg) => {
+          const ids = (seg.dataset.spanId || "").split(" ");
+          seg.classList.toggle("is-focused", !!state.focusedSpanId && ids.includes(state.focusedSpanId));
+        });
+        document.querySelectorAll(".span-item").forEach((row) => {
+          row.classList.toggle("is-focused", row.dataset.spanId === state.focusedSpanId);
+        });
+      }
+
+      function refreshCounts() {
+        const count = spanList.querySelectorAll(".span-item").length;
+        spanCount.textContent = String(count);
+        draftPill.textContent = `Draft saved · ${count} ${count === 1 ? "span" : "spans"}`;
+
+        const hasS2 = !state.removedSpans.has("s2");
+        const hasS3 = !state.removedSpans.has("s3");
+        const overlapCount = hasS2 && hasS3 ? 1 : 0;
+        const lanes = hasS3 ? 2 : (count > 0 ? 1 : 0);
+        laneMeta.textContent = `${lanes} ${lanes === 1 ? "lane" : "lanes"} · ${overlapCount} overlap`;
+
+        if (overlapCount === 1) {
+          ovBadge.style.display = "inline-flex";
+          overlapSummaryText.textContent = "“spoiling 420 cartons of Hass avocados” · [2 TMP] + [3 LOS]";
+        } else {
+          ovBadge.style.display = "none";
+          overlapSummaryText.textContent = "No active overlaps on this record";
+        }
+      }
+
+      function removeSpan(spanId) {
+        if (state.removedSpans.has(spanId)) return;
+        state.removedSpans.add(spanId);
+
+        const row = spanList.querySelector(`.span-item[data-span-id="${spanId}"]`);
+        if (row) row.remove();
+
+        document.querySelectorAll(`[data-ov-pill]`).forEach((p) => {
+          if (spanId === "s2" || spanId === "s3") p.style.display = "none";
+        });
+
+        document.querySelectorAll(`[data-badge-for]`).forEach((b) => {
+          const ids = b.dataset.badgeFor.split(" ");
+          if (ids.includes(spanId)) b.style.display = "none";
+        });
+
+        document.querySelectorAll(".span-seg").forEach((seg) => {
+          const ids = (seg.dataset.spanId || "").split(" ");
+          if (!ids.includes(spanId)) return;
+          if (ids.length === 2) {
+            const other = ids.find((id) => id !== spanId);
+            if (!state.removedSpans.has(other)) {
+              seg.classList.remove("seg-overlap", "tick-los-start", "tick-tmp-end");
+              seg.dataset.overlap = "false";
+              seg.style.marginBottom = "0";
+              if (other === "s2") {
+                seg.classList.add("seg-tmp", "tick-tmp-end");
+                seg.dataset.spanId = "s2";
+              } else {
+                seg.classList.add("seg-los", "tick-los-start");
+                seg.dataset.spanId = "s3";
+              }
+              return;
+            }
+          }
+          seg.classList.add("span-removed");
+          seg.dataset.overlap = "false";
+        });
+
+        if (state.focusedSpanId === spanId) focusSpan(null);
+        refreshCounts();
+        showToast("Span removed from current draft");
+      }
+
+      function updateQueueUI() {
+        queueCount.innerHTML = `${state.recordIndex} <span>of ${state.totalRecords}</span>`;
+        const pct = Math.min(100, Math.round((state.recordIndex / state.totalRecords) * 100));
+        progressFill.style.width = `${pct}%`;
+        progressBar.setAttribute("aria-valuenow", String(state.recordIndex));
+        metaRecord.textContent = `Record #${state.recordIndex}`;
+      }
+
+      function setUndoCue(num, statusText, reopened) {
+        state.lastSavedRecord = num;
+        undoCue.classList.toggle("is-undone", !!reopened);
+        undoText.textContent = reopened
+          ? `Reopened #${num} for edit`
+          : `#${num} ${statusText} -`;
+        undoBtn.style.display = reopened ? "none" : "inline-block";
+        undoBtn.setAttribute("aria-label", `Undo record ${num} save and reopen it`);
+      }
+
+      tagButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tag = btn.dataset.tag;
+          setActiveTag(tag);
+          const sel = window.getSelection();
+          if (sel && sel.toString().trim().length > 0 && document.getElementById("noteCanvas").contains(sel.anchorNode)) {
+            showToast(`Tagged selection as ${tagMeta[tag].label} (${tagMeta[tag].code})`);
+            sel.removeAllRanges();
+          } else {
+            showToast(`Active tag: ${tagMeta[tag].label} [${tagMeta[tag].key}]`);
+          }
+        });
+      });
+
+      hotkeyToggle.addEventListener("click", () => {
+        state.hotkeysEnabled = !state.hotkeysEnabled;
+        hotkeyToggle.setAttribute("aria-pressed", String(state.hotkeysEnabled));
+        hotkeyToggleLabel.textContent = state.hotkeysEnabled ? "Keys 1–4: On" : "Keys 1–4: Off";
+        appRoot.classList.toggle("hotkeys-off", !state.hotkeysEnabled);
+        showToast(state.hotkeysEnabled ? "Single-key shortcuts enabled" : "Single-key shortcuts paused");
+      });
+
+      document.querySelectorAll(".span-seg").forEach((seg) => {
+        seg.addEventListener("click", () => {
+          if (seg.classList.contains("span-removed")) return;
+          const firstId = (seg.dataset.spanId || "").split(" ")[0];
+          if (firstId) focusSpan(firstId);
+        });
+        seg.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            seg.click();
+          }
+        });
+      });
+
+      spanList.addEventListener("click", (e) => {
+        const rm = e.target.closest("[data-remove]");
+        if (rm) {
+          e.stopPropagation();
+          removeSpan(rm.dataset.remove);
+          return;
+        }
+        const row = e.target.closest(".span-item");
+        if (row) focusSpan(row.dataset.spanId);
+      });
+
+      ruleSearch.addEventListener("input", () => {
+        const q = ruleSearch.value.trim().toLowerCase();
+        ruleItems.forEach((item) => {
+          const hay = (item.textContent + " " + (item.dataset.keywords || "")).toLowerCase();
+          item.classList.toggle("is-hidden", q.length > 0 && !hay.includes(q));
+        });
+      });
+
+      reviewerNote.addEventListener("input", () => {
+        if (reviewerNote.value.trim().length > 0) {
+          reviewerNote.classList.remove("is-required");
+          noteValidation.classList.remove("is-visible");
+        }
+      });
+
+      exitButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const code = btn.dataset.exit;
+          if (!reviewerNote.value.trim()) {
+            reviewerNote.classList.add("is-required");
+            noteValidation.classList.add("is-visible");
+            reviewerNote.focus();
+            showToast(`Add a brief note before marking "${btn.textContent.trim()}"`);
+            return;
+          }
+          const prev = state.recordIndex;
+          exitButtons.forEach((b) => b.classList.remove("is-selected"));
+          btn.classList.add("is-selected");
+          state.recordIndex = Math.min(state.totalRecords, state.recordIndex + 1);
+          updateQueueUI();
+          setUndoCue(prev, `flagged (${code})`, false);
+          reviewerNote.value = "";
+          showToast(`Record #${prev} exited as ${code}`);
+        });
+      });
+
+      draftBtn.addEventListener("click", () => {
+        draftPill.textContent = `Draft saved just now · ${spanCount.textContent} spans`;
+        showToast(`Draft saved for record #${state.recordIndex}`);
+      });
+
+      submitBtn.addEventListener("click", () => {
+        const prev = state.recordIndex;
+        exitButtons.forEach((b) => b.classList.remove("is-selected"));
+        reviewerNote.classList.remove("is-required");
+        noteValidation.classList.remove("is-visible");
+        state.recordIndex = Math.min(state.totalRecords, state.recordIndex + 1);
+        updateQueueUI();
+        setUndoCue(prev, "saved", false);
+        showToast(`Record #${prev} submitted · advancing to #${state.recordIndex}`);
+      });
+
+      undoBtn.addEventListener("click", () => {
+        const target = state.lastSavedRecord;
+        state.recordIndex = target;
+        updateQueueUI();
+        setUndoCue(target, "restored", true);
+        showToast(`Undid save — reopened record #${target} for editing`);
+      });
+
+      /* Guarded global shortcut listener (ignores inputs, textareas, IME composition, repeat, open dialogs) */
+      document.addEventListener("keydown", (e) => {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (isEditableTarget(e.target)) return;
+
+        if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !e.repeat) {
+          e.preventDefault();
+          submitBtn.click();
+          return;
+        }
+
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        if (e.key === "Escape") {
+          focusSpan(null);
+          return;
+        }
+
+        if (!state.hotkeysEnabled) return;
+
+        const keyMap = { "1": "ref", "2": "tmp", "3": "los", "4": "hnd" };
+        if (keyMap[e.key]) {
+          e.preventDefault();
+          const tag = keyMap[e.key];
+          setActiveTag(tag);
+          const sel = window.getSelection();
+          if (sel && sel.toString().trim().length > 0 && document.getElementById("noteCanvas").contains(sel.anchorNode)) {
+            showToast(`Tagged selection as ${tagMeta[tag].label} (${tagMeta[tag].code})`);
+            sel.removeAllRanges();
+          } else {
+            showToast(`Selected ${tagMeta[tag].label} [${e.key}]`);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

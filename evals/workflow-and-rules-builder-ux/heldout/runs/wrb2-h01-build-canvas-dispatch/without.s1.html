@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FreightOps — Exception Routing Workflow Builder</title>
+<style>
+  :root {
+    --bg-app: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-canvas: #f4f6f9;
+    --bg-subtle: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --border-node: #d5dde7;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --text-faint: #94a3b8;
+
+    --trigger: #3b5bdb;
+    --trigger-soft: #eef2ff;
+    --trigger-border: #c7d2fe;
+
+    --transform: #0e7490;
+    --transform-soft: #ecfeff;
+    --transform-border: #a5f3fc;
+
+    --condition: #b45309;
+    --condition-soft: #fffbeb;
+    --condition-border: #fde68a;
+
+    --action: #334155;
+    --action-soft: #f1f5f9;
+    --action-border: #cbd5e1;
+
+    --hold: #c2410c;
+    --hold-soft: #fff7ed;
+    --hold-border: #fdba74;
+
+    --clear: #047857;
+    --clear-soft: #ecfdf5;
+    --clear-border: #6ee7b7;
+
+    --error: #dc2626;
+    --error-dark: #b91c1c;
+    --error-soft: #fef2f2;
+    --error-border: #fecaca;
+    --error-ring: rgba(220, 38, 38, 0.14);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --shadow-float: 0 2px 6px rgba(15, 23, 42, 0.06), 0 12px 32px rgba(15, 23, 42, 0.08);
+    --shadow-hud: 0 1px 3px rgba(15, 23, 42, 0.07), 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-rows: 48px 1fr 38px;
+    width: 100vw;
+    height: 100vh;
+    min-width: 1024px;
+    min-height: 680px;
+    overflow: hidden;
+  }
+
+  /* ── Top Header ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 30;
+  }
+
+  .topbar-left, .topbar-center, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #3b5bdb 0%, #2f49b5 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(59, 91, 219, 0.35);
+    flex-shrink: 0;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .breadcrumb-root {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .breadcrumb-sep {
+    color: var(--text-faint);
+    font-size: 12px;
+  }
+
+  .breadcrumb-title {
+    color: var(--text);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .version-pill {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+  }
+
+  .status-summary-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    border: 1px solid var(--error-border);
+    background: var(--error-soft);
+    color: var(--error-dark);
+  }
+
+  .status-summary-pill.is-valid {
+    border-color: var(--clear-border);
+    background: var(--clear-soft);
+    color: var(--clear);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--bg-subtle);
+  }
+
+  .btn-icon {
+    width: 30px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--text-secondary);
+  }
+
+  .btn-icon:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .btn-divider {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 2px;
+  }
+
+  .btn-primary {
+    background: var(--trigger);
+    border-color: var(--trigger);
+    color: #fff;
+    box-shadow: 0 1px 2px rgba(59, 91, 219, 0.28);
+  }
+
+  .btn-primary:hover {
+    background: #334fc4;
+    border-color: #334fc4;
+  }
+
+  .btn-primary.is-blocked {
+    background: #e2e8f0;
+    border-color: #cbd5e1;
+    color: #64748b;
+    box-shadow: none;
+  }
+
+  .btn-primary.is-blocked:hover {
+    background: #d8e0ea;
+  }
+
+  /* ── Workspace / Canvas ── */
+  .workspace {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(to right, rgba(203, 213, 225, 0.28) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(203, 213, 225, 0.28) 1px, transparent 1px),
+      radial-gradient(circle, #cbd5e1 1.15px, transparent 1.15px);
+    background-size: 120px 120px, 120px 120px, 24px 24px;
+    background-position: -1px -1px, -1px -1px, 11px 11px;
+  }
+
+  .canvas-viewport {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  .canvas-viewport.is-panning {
+    cursor: grabbing;
+  }
+
+  .canvas-viewport.mode-pan {
+    cursor: grab;
+  }
+
+  .canvas-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 932px;
+    height: 714px;
+    transform-origin: 466px 357px;
+    will-change: transform;
+  }
+
+  .edges-svg {
+    position: absolute;
+    inset: 0;
+    width: 932px;
+    height: 714px;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 1;
+  }
+
+  .edge-path {
+    fill: none;
+    stroke-linecap: round;
+    transition: stroke 0.2s ease;
+  }
+
+  /* ── Branch Label Pills ── */
+  .branch-pill {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    background: var(--bg-surface);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .branch-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .branch-pill.is-hold {
+    left: 338px;
+    top: 401px;
+    color: var(--hold);
+    border: 1px solid var(--hold-border);
+    background: var(--hold-soft);
+  }
+
+  .branch-pill.is-clear {
+    left: 594px;
+    top: 401px;
+    color: var(--clear);
+    border: 1px solid var(--clear-border);
+    background: var(--clear-soft);
+  }
+
+  /* ── Node Cards ── */
+  .node-card {
+    position: absolute;
+    z-index: 5;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-node);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+    padding: 9px 12px 9px 15px;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .node-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3.5px;
+    border-radius: 0 3px 3px 0;
+    background: var(--node-accent, var(--action));
+    transition: background 0.2s ease;
+  }
+
+  .node-card:hover {
+    border-color: #94a3b8;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08), 0 8px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  .node-card.is-selected {
+    border-color: var(--trigger);
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.16), 0 6px 18px rgba(15, 23, 42, 0.08);
+    z-index: 8;
+  }
+
+  .node-card.is-error {
+    --node-accent: var(--error);
+    border-color: var(--error);
+    border-width: 1.5px;
+    padding: 8.5px 11.5px 8.5px 14.5px;
+    box-shadow: 0 0 0 4px var(--error-ring), 0 6px 18px rgba(220, 38, 38, 0.08);
+  }
+
+  .node-card.is-error.is-selected {
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18), 0 8px 22px rgba(220, 38, 38, 0.12);
+  }
+
+  @keyframes errorPulse {
+    0% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18), 0 8px 22px rgba(220, 38, 38, 0.12); }
+    40% { box-shadow: 0 0 0 11px rgba(220, 38, 38, 0.24), 0 10px 26px rgba(220, 38, 38, 0.18); }
+    100% { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.18), 0 8px 22px rgba(220, 38, 38, 0.12); }
+  }
+
+  .node-card.pulse-jump {
+    animation: errorPulse 0.75s ease-out 2;
+  }
+
+  .node-trigger   { --node-accent: var(--trigger);   --node-soft: var(--trigger-soft);   --node-border: var(--trigger-border); }
+  .node-transform { --node-accent: var(--transform); --node-soft: var(--transform-soft); --node-border: var(--transform-border); }
+  .node-condition { --node-accent: var(--condition); --node-soft: var(--condition-soft); --node-border: var(--condition-border); }
+  .node-action    { --node-accent: var(--action);    --node-soft: var(--action-soft);    --node-border: var(--action-border); }
+
+  .node-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .node-cat-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .node-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--node-soft);
+    color: var(--node-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--node-border);
+  }
+
+  .node-card.is-error .node-icon {
+    background: var(--error-soft);
+    color: var(--error);
+    border-color: var(--error-border);
+  }
+
+  .node-cat {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--node-accent);
+  }
+
+  .node-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1.5px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .node-badge.ok {
+    color: var(--clear);
+    background: var(--clear-soft);
+    border: 1px solid var(--clear-border);
+  }
+
+  .node-badge.neutral {
+    color: var(--text-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .node-badge.error {
+    color: var(--error-dark);
+    background: var(--error-soft);
+    border: 1px solid var(--error-border);
+  }
+
+  .badge-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .node-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  .node-summary {
+    font-size: 11px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+  }
+
+  .node-expr {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    border-radius: 4px;
+    padding: 1px 6px;
+    width: fit-content;
+    line-height: 1.35;
+  }
+
+  .node-ports-caption {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 33px 0 33px;
+    margin-top: 3px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .cap-hold { color: var(--hold); }
+  .cap-clear { color: var(--clear); }
+
+  .node-alert-strip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--error-soft);
+    border: 1px solid var(--error-border);
+    border-radius: 6px;
+    padding: 3.5px 7px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--error-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-meta-line {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2.5px 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Port Handles ── */
+  .port {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bg-surface);
+    border: 2px solid #64748b;
+    transform: translateX(-50%);
+    z-index: 9;
+    pointer-events: none;
+  }
+
+  .port-in {
+    top: -5px;
+  }
+
+  .port-out {
+    bottom: -5px;
+  }
+
+  .port-out::after {
+    content: "";
+    position: absolute;
+    inset: 1.5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .port-trigger { border-color: var(--trigger); color: var(--trigger); }
+  .port-transform { border-color: var(--transform); color: var(--transform); }
+  .port-hold { border-color: var(--hold); color: var(--hold); }
+  .port-clear { border-color: var(--clear); color: var(--clear); }
+  .port-error { border-color: var(--error); color: var(--error); }
+  .port-action { border-color: #64748b; color: #64748b; }
+
+  /* ── Floating Canvas Tools (Top-Left) ── */
+  .canvas-tools {
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    z-index: 15;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    height: 36px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-node);
+    border-radius: 9px;
+    box-shadow: var(--shadow-hud);
+  }
+
+  .tool-btn {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .tool-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--text);
+  }
+
+  .tool-btn.is-active {
+    background: var(--trigger-soft);
+    color: var(--trigger);
+    border-color: var(--trigger-border);
+  }
+
+  .tool-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 2px;
+  }
+
+  /* ── Zoom HUD (Bottom-Left) ── */
+  .zoom-hud {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    z-index: 15;
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    padding: 2px 3px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-node);
+    border-radius: 9px;
+    box-shadow: var(--shadow-hud);
+    gap: 1px;
+  }
+
+  .hud-btn {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 6px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+
+  .hud-btn:hover {
+    background: var(--bg-subtle);
+    color: var(--text);
+  }
+
+  .hud-pct {
+    min-width: 46px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    padding: 0 4px;
+  }
+
+  /* ── Minimap (Bottom-Right of Canvas Area) ── */
+  .minimap {
+    position: absolute;
+    right: 360px;
+    bottom: 14px;
+    width: 170px;
+    height: 116px;
+    z-index: 15;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid var(--border-node);
+    border-radius: 9px;
+    box-shadow: var(--shadow-hud);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: right 0.2s ease;
+  }
+
+  .workspace.inspector-closed .minimap {
+    right: 16px;
+  }
+
+  .minimap-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 21px;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .minimap-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--error-dark);
+  }
+
+  .minimap-flag.is-ok {
+    color: var(--clear);
+  }
+
+  .minimap-body {
+    flex: 1;
+    padding: 4px 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .minimap-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ── Right Slide-Over Inspector ── */
+  .inspector {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: 336px;
+    z-index: 20;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-node);
+    border-radius: 12px;
+    box-shadow: var(--shadow-float);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: transform 0.22s ease, opacity 0.18s ease;
+  }
+
+  .workspace.inspector-closed .inspector {
+    transform: translateX(356px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .insp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px 10px 14px;
+    border-bottom: 1px solid var(--border);
+    background: #fcfdff;
+    flex-shrink: 0;
+  }
+
+  .insp-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .insp-node-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--error-soft);
+    border: 1px solid var(--error-border);
+    color: var(--error);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .insp-node-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .insp-node-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.3;
+    margin-top: 1px;
+  }
+
+  .insp-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .insp-close:hover {
+    background: var(--bg-subtle);
+    color: var(--text);
+  }
+
+  .insp-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--error-soft);
+    border-bottom: 1px solid var(--error-border);
+    color: var(--error-dark);
+    font-size: 11.2px;
+    line-height: 1.35;
+    flex-shrink: 0;
+  }
+
+  .insp-banner.is-ok {
+    background: var(--clear-soft);
+    border-bottom-color: var(--clear-border);
+    color: var(--clear);
+  }
+
+  .insp-banner.is-hidden {
+    display: none;
+  }
+
+  .insp-body {
+    flex: 1;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 96px 1fr;
+    gap: 8px;
+  }
+
+  .field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .req-star {
+    color: var(--error);
+    margin-left: 2px;
+  }
+
+  .req-pill {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--error-dark);
+    background: var(--error-soft);
+    border: 1px solid var(--error-border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  .req-pill.is-valid {
+    color: var(--clear);
+    background: var(--clear-soft);
+    border-color: var(--clear-border);
+  }
+
+  .input, .select {
+    width: 100%;
+    height: 31px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .input:focus, .select:focus {
+    border-color: var(--trigger);
+    box-shadow: 0 0 0 3px rgba(59, 91, 219, 0.12);
+  }
+
+  .input-mono {
+    font-family: var(--font-mono);
+    font-size: 11.2px;
+  }
+
+  .input.is-invalid {
+    border: 1.5px solid var(--error);
+    background: #fffafa;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+  }
+
+  .input.is-invalid:focus {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+  }
+
+  .field-hint {
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: var(--text-muted);
+  }
+
+  .field-hint.is-error {
+    color: var(--error-dark);
+    font-weight: 500;
+  }
+
+  .field-hint.is-valid {
+    color: var(--clear);
+    font-weight: 500;
+  }
+
+  .auth-box {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .auth-secret {
+    font-family: var(--font-mono);
+    font-size: 10.8px;
+    color: var(--text);
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: #fcfdff;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .toggle-switch {
+    position: relative;
+    width: 30px;
+    height: 17px;
+    border-radius: 999px;
+    background: var(--trigger);
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+    transition: background 0.15s ease;
+  }
+
+  .toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    transition: transform 0.15s ease;
+  }
+
+  .toggle-switch.is-off {
+    background: #cbd5e1;
+  }
+
+  .toggle-switch.is-off::after {
+    transform: translateX(-13px);
+  }
+
+  .insp-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 2px 0;
+    flex-shrink: 0;
+  }
+
+  /* ── Upstream Variable Chips ── */
+  .vars-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .vars-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .vars-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .vars-sub {
+    font-size: 10px;
+    color: var(--text-faint);
+  }
+
+  .var-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .var-source {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .var-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .var-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .var-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2.5px 6.5px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.3;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease, color 0.12s ease;
+  }
+
+  .var-chip:hover {
+    border-color: var(--trigger-border);
+    background: var(--trigger-soft);
+    color: var(--trigger);
+  }
+
+  .var-brace {
+    color: var(--text-faint);
+  }
+
+  .var-chip:hover .var-brace {
+    color: #6366f1;
+  }
+
+  .insp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    border-top: 1px solid var(--border);
+    background: #fcfdff;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  .insp-foot-meta {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .insp-foot-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  /* ── Persistent Bottom Diagnostics Bar ── */
+  .diagnostics-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border);
+    z-index: 30;
+    font-size: 12px;
+  }
+
+  .diag-left, .diag-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .diag-jump {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 26px;
+    padding: 0 10px 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--error-border);
+    background: var(--error-soft);
+    color: var(--error-dark);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .diag-jump:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    box-shadow: 0 1px 2px rgba(220, 38, 38, 0.12);
+  }
+
+  .diag-jump.is-ok {
+    border-color: var(--clear-border);
+    background: var(--clear-soft);
+    color: var(--clear);
+  }
+
+  .diag-jump strong {
+    font-weight: 700;
+  }
+
+  .diag-detail {
+    color: #7f1d1d;
+    font-weight: 400;
+  }
+
+  .diag-jump.is-ok .diag-detail {
+    color: var(--clear);
+  }
+
+  .diag-jump-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 4px;
+    padding-left: 8px;
+    border-left: 1px solid #fecaca;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--error-dark);
+  }
+
+  .diag-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--border);
+  }
+
+  .diag-stat {
+    color: var(--text-muted);
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .diag-publish-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--hold);
+  }
+
+  .diag-publish-state.is-ok {
+    color: var(--clear);
+  }
+
+  /* ── Subtle Toast ── */
+  .toast {
+    position: absolute;
+    left: 466px;
+    bottom: 18px;
+    transform: translate(-50%, 10px);
+    background: #0f172a;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 500;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 40;
+    white-space: nowrap;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .readonly-note {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- ═══ TOP BAR (48px) ═══ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="4.5" height="4.5" rx="1.2" fill="currentColor" opacity="0.95"/>
+          <rect x="9.5" y="2" width="4.5" height="4.5" rx="1.2" fill="currentColor" opacity="0.72"/>
+          <rect x="5.75" y="9.5" width="4.5" height="4.5" rx="1.2" fill="currentColor"/>
+          <path d="M4.25 6.5V8C4.25 8.6 4.7 9 5.25 9H8M11.75 6.5V8C11.75 8.6 11.3 9 10.75 9H8M8 9V9.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="breadcrumb">
+        <span class="breadcrumb-root">FreightOps</span>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-title">Dock Exception Routing</span>
+      </div>
+      <span class="version-pill">Draft v2.4</span>
+    </div>
+
+    <div class="topbar-center">
+      <div id="top-status-pill" class="status-summary-pill">
+        <span class="status-dot"></span>
+        <span id="top-status-text">1 error · Publish blocked</span>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn btn-icon" type="button" title="Undo" aria-label="Undo" data-toast="Nothing to undo">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5.5 3.5L2.5 6.5L5.5 9.5"/>
+          <path d="M2.5 6.5H9.5C11.7 6.5 13.5 8.1 13.5 10.2C13.5 11.8 12.6 12.9 11.5 13.5"/>
+        </svg>
+      </button>
+      <button class="btn btn-icon" type="button" title="Redo" aria-label="Redo" data-toast="Nothing to redo">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.5 3.5L13.5 6.5L10.5 9.5"/>
+          <path d="M13.5 6.5H6.5C4.3 6.5 2.5 8.1 2.5 10.2C2.5 11.8 3.4 12.9 4.5 13.5"/>
+        </svg>
+      </button>
+      <span class="btn-divider"></span>
+      <button class="btn" type="button" id="btn-test-run">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M4 2.8v10.4L12.6 8 4 2.8z"/>
+        </svg>
+        Test Run
+      </button>
+      <button class="btn btn-primary is-blocked" type="button" id="btn-publish" title="Resolve 1 error to publish">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 10.5V3M8 3L5 6M8 3l3 3"/>
+          <path d="M2.5 11.5v1a1 1 0 001 1h9a1 1 0 001-1v-1"/>
+        </svg>
+        Publish
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ MAIN WORKSPACE (714px at 1280×800) ═══ -->
+  <main class="workspace" id="workspace">
+
+    <!-- Floating Canvas Tool Pill -->
+    <div class="canvas-tools" role="toolbar" aria-label="Canvas tools">
+      <button type="button" class="tool-btn is-active" id="tool-select" title="Select mode">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M3 2l10 6.2-4.6.8L6.5 14 3 2z"/>
+        </svg>
+        Select
+      </button>
+      <button type="button" class="tool-btn" id="tool-pan" title="Pan canvas">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 2v6M5.5 3.5v5M10.5 3.5v5M12.5 6.5v2.5c0 2.8-1.9 4.5-4.5 4.5s-4.5-1.5-4.5-4V7"/>
+        </svg>
+        Pan
+      </button>
+      <span class="tool-sep"></span>
+      <button type="button" class="tool-btn" data-toast="Drag a step from the node library to add">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <path d="M8 3v10M3 8h10"/>
+        </svg>
+        Add step
+      </button>
+    </div>
+
+    <!-- Interactive Canvas Viewport -->
+    <div class="canvas-viewport" id="canvas-viewport">
+      <div class="canvas-world" id="canvas-world">
+
+        <!-- Directional SVG Edges -->
+        <svg class="edges-svg" id="edges-svg" width="932" height="714" viewBox="0 0 932 714" aria-hidden="true">
+          <defs>
+            <marker id="arrow-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1.5L8.5 5L1 8.5Z" fill="#64748b"/>
+            </marker>
+            <marker id="arrow-hold" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1.5L8.5 5L1 8.5Z" fill="#c2410c"/>
+            </marker>
+            <marker id="arrow-clear" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1.5L8.5 5L1 8.5Z" fill="#047857"/>
+            </marker>
+            <marker id="arrow-error" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1.5L8.5 5L1 8.5Z" fill="#dc2626"/>
+            </marker>
+          </defs>
+
+          <!-- Shipment Scanned -> Verify Manifest -->
+          <path class="edge-path" d="M 466 116 L 466 150.5" stroke="#64748b" stroke-width="1.75" marker-end="url(#arrow-slate)"/>
+
+          <!-- Verify Manifest -> Customs Hold? -->
+          <path class="edge-path" d="M 466 238 L 466 272.5" stroke="#64748b" stroke-width="1.75" marker-end="url(#arrow-slate)"/>
+
+          <!-- Customs Hold? (Hold) -> Notify Broker -->
+          <path class="edge-path" d="M 410 370 C 410 410, 266 392, 266 430.5" stroke="#c2410c" stroke-width="1.85" marker-end="url(#arrow-hold)"/>
+
+          <!-- Customs Hold? (Clear) -> Release Bay -->
+          <path class="edge-path" d="M 522 370 C 522 410, 666 392, 666 430.5" stroke="#047857" stroke-width="1.85" marker-end="url(#arrow-clear)"/>
+
+          <!-- Notify Broker -> Archive Audit (dashed crimson while Notify Broker has config error) -->
+          <path class="edge-path" id="edge-broker-archive" d="M 266 532 C 266 566, 438 552, 438 584.5" stroke="#dc2626" stroke-width="1.75" stroke-dasharray="5 4" marker-end="url(#arrow-error)"/>
+
+          <!-- Release Bay -> Archive Audit -->
+          <path class="edge-path" d="M 666 532 C 666 566, 494 552, 494 584.5" stroke="#64748b" stroke-width="1.75" marker-end="url(#arrow-slate)"/>
+        </svg>
+
+        <!-- Outgoing Branch Labels -->
+        <div class="branch-pill is-hold">Hold</div>
+        <div class="branch-pill is-clear">Clear</div>
+
+        <!-- ── Node 1: Shipment Scanned (Trigger) ── -->
+        <article class="node-card node-trigger" id="node-scan" data-node="scan" style="left:344px; top:34px; width:244px; height:82px;">
+          <div class="node-header">
+            <div class="node-cat-group">
+              <span class="node-icon" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                  <path d="M2 5V3a1 1 0 011-1h2M11 2h2a1 1 0 011 1v2M14 11v2a1 1 0 01-1 1h-2M5 14H3a1 1 0 01-1-1v-2"/>
+                  <path d="M4.5 8h7M5.5 5.5v5M8 5.5v5M10.5 5.5v5" stroke-width="1.2"/>
+                </svg>
+              </span>
+              <span class="node-cat">Trigger</span>
+            </div>
+            <span class="node-badge ok"><span class="badge-dot"></span>Live</span>
+          </div>
+          <div class="node-title">Shipment Scanned</div>
+          <div class="node-summary">Barcode / RFID · Dock Bays 1–12</div>
+          <span class="port port-out port-trigger" style="left:50%;"></span>
+        </article>
+
+        <!-- ── Node 2: Verify Manifest (Transform) ── -->
+        <article class="node-card node-transform" id="node-verify" data-node="verify" style="left:344px; top:156px; width:244px; height:82px;">
+          <span class="port port-in port-transform" style="left:50%;"></span>
+          <div class="node-header">
+            <div class="node-cat-group">
+              <span class="node-icon" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 4h10M3 8h6M3 12h4"/>
+                  <path d="M10.5 11.5l1.5 1.5 3-3.5"/>
+                </svg>
+              </span>
+              <span class="node-cat">Transform</span>
+            </div>
+            <span class="node-badge neutral">~45 ms</span>
+          </div>
+          <div class="node-title">Verify Manifest</div>
+          <div class="node-summary">Match BOL, weight &amp; SKU count</div>
+          <span class="port port-out port-transform" style="left:50%;"></span>
+        </article>
+
+        <!-- ── Node 3: Customs Hold? (Condition Split) ── -->
+        <article class="node-card node-condition" id="node-condition" data-node="condition" style="left:344px; top:278px; width:244px; height:92px;">
+          <span class="port port-in port-action" style="left:50%;"></span>
+          <div class="node-header">
+            <div class="node-cat-group">
+              <span class="node-icon" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M8 2v4M8 6L3.5 10.5V14M8 6l4.5 4.5V14"/>
+                </svg>
+              </span>
+              <span class="node-cat">Condition</span>
+            </div>
+            <span class="node-badge neutral">2 branches</span>
+          </div>
+          <div class="node-title">Customs Hold?</div>
+          <div class="node-expr">customs.status == "HOLD"</div>
+          <div class="node-ports-caption">
+            <span class="cap-hold">Hold</span>
+            <span class="cap-clear">Clear</span>
+          </div>
+          <span class="port port-out port-hold" style="left:66px;"></span>
+          <span class="port port-out port-clear" style="left:178px;"></span>
+        </article>
+
+        <!-- ── Node 4: Notify Broker (Action · Selected + Error State) ── -->
+        <article class="node-card node-action is-selected is-error" id="node-broker" data-node="broker" style="left:142px; top:436px; width:248px; height:96px;">
+          <span class="port port-in port-hold" style="left:50%;"></span>
+          <div class="node-header">
+            <div class="node-cat-group">
+              <span class="node-icon" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.5 4.5h11a1 1 0 011 1v5a1 1 0 01-1 1h-11a1 1 0 01-1-1v-5a1 1 0 011-1z"/>
+                  <path d="M2 5l6 4 6-4"/>
+                </svg>
+              </span>
+              <span class="node-cat">Action</span>
+            </div>
+            <span class="node-badge error" id="broker-node-badge">
+              <svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M8 1.5l6.8 12H1.2L8 1.5zm0 4a.8.8 0 00-.8.8v3.2a.8.8 0 001.6 0V6.3A.8.8 0 008 5.5zm0 6.5a1 1 0 100-2 1 1 0 000 2z"/>
+              </svg>
+              1 error
+            </span>
+          </div>
+          <div class="node-title">Notify Broker</div>
+          <div class="node-alert-strip" id="broker-node-summary">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0;" aria-hidden="true">
+              <path d="M8 1.5l6.8 12H1.2L8 1.5zm0 4a.8.8 0 00-.8.8v3.2a.8.8 0 001.6 0V6.3A.8.8 0 008 5.5zm0 6.5a1 1 0 100-2 1 1 0 000 2z"/>
+            </svg>
+            <span id="broker-node-summary-text">Missing broker endpoint URL</span>
+          </div>
+          <span class="port port-out port-error" id="broker-out-port" style="left:50%;"></span>
+        </article>
+
+        <!-- ── Node 5: Release Bay (Action) ── -->
+        <article class="node-card node-action" id="node-release" data-node="release" style="left:542px; top:436px; width:248px; height:96px;">
+          <span class="port port-in port-clear" style="left:50%;"></span>
+          <div class="node-header">
+            <div class="node-cat-group">
+              <span class="node-icon" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="3" width="12" height="10" rx="1.5"/>
+                  <path d="M5 7h6M5 10h6"/>
+                  <path d="M8 3v2"/>
+                </svg>
+              </span>
+              <span class="node-cat">Action</span>
+            </div>
+            <span class="node-badge ok"><span class="badge-dot"></span>Ready</span>
+          </div>
+          <div class="node-title">Release Bay</div>
+          <div class="node-summary">Open dock gate · Print pick slip</div>
+          <div class="node-meta-line">PUT wms.internal/bays/{id}/release</div>
+          <span class="port port-out port-action" style="left:50%;"></span>
+        </article>
+
+        <!-- ── Node 6: Archive Audit (Action · Terminal) ── -->
+        <article class="node-card node-action" id="node-archive" data-node="archive" style="left:344px; top:590px; width:244px; height:82px;">
+          <span class="port port-in port-error" id="archive-in-left" style="left:94px;"></span>
+          <span class="port port-in port-action" style="left:150px;"></span>
+          <div class="node-header">
+            <div class="node-cat-group">
+              <span class="node-icon" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2.5" width="12" height="3" rx="0.8"/>
+                  <path d="M3 5.5v7a1 1 0 001 1h8a1 1 0 001-1v-7"/>
+                  <path d="M6.5 9h3"/>
+                </svg>
+              </span>
+              <span class="node-cat">Action</span>
+            </div>
+            <span class="node-badge ok"><span class="badge-dot"></span>Ready</span>
+          </div>
+          <div class="node-title">Archive Audit</div>
+          <div class="node-summary">Immutable log · S3 Glacier Vault</div>
+        </article>
+
+      </div>
+    </div>
+
+    <!-- Compact Corner Zoom HUD -->
+    <div class="zoom-hud" id="zoom-hud" aria-label="Zoom controls">
+      <button type="button" class="hud-btn" id="zoom-out" title="Zoom out" aria-label="Zoom out">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M3 8h10"/>
+        </svg>
+      </button>
+      <button type="button" class="hud-btn hud-pct" id="zoom-reset" title="Reset to 100%">100%</button>
+      <button type="button" class="hud-btn" id="zoom-in" title="Zoom in" aria-label="Zoom in">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M8 3v10M3 8h10"/>
+        </svg>
+      </button>
+      <span class="tool-sep"></span>
+      <button type="button" class="hud-btn" id="zoom-fit" title="Fit workflow to screen">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>
+        </svg>
+        Fit
+      </button>
+    </div>
+
+    <!-- Minimap -->
+    <aside class="minimap" id="minimap" aria-label="Workflow minimap">
+      <div class="minimap-head">
+        <span>Minimap</span>
+        <span class="minimap-flag" id="minimap-flag">● 1</span>
+      </div>
+      <div class="minimap-body">
+        <svg class="minimap-svg" viewBox="0 0 932 714" preserveAspectRatio="xMidYMid meet">
+          <!-- Scaled Edges -->
+          <path d="M 466 116 L 466 156" stroke="#94a3b8" stroke-width="14"/>
+          <path d="M 466 238 L 466 278" stroke="#94a3b8" stroke-width="14"/>
+          <path d="M 410 370 C 410 410, 266 392, 266 436" fill="none" stroke="#c2410c" stroke-width="14"/>
+          <path d="M 522 370 C 522 410, 666 392, 666 436" fill="none" stroke="#047857" stroke-width="14"/>
+          <path id="mini-edge-broker" d="M 266 532 C 266 566, 438 552, 438 590" fill="none" stroke="#dc2626" stroke-width="14" stroke-dasharray="26 20"/>
+          <path d="M 666 532 C 666 566, 494 552, 494 590" fill="none" stroke="#94a3b8" stroke-width="14"/>
+
+          <!-- Scaled Nodes -->
+          <rect x="344" y="34" width="244" height="82" rx="22" fill="#e0e7ff" stroke="#3b5bdb" stroke-width="12"/>
+          <rect x="344" y="156" width="244" height="82" rx="22" fill="#cffafe" stroke="#0e7490" stroke-width="12"/>
+          <rect x="344" y="278" width="244" height="92" rx="22" fill="#fef3c7" stroke="#b45309" stroke-width="12"/>
+          <rect id="mini-node-broker" x="142" y="436" width="248" height="96" rx="22" fill="#fee2e2" stroke="#dc2626" stroke-width="20"/>
+          <rect x="542" y="436" width="248" height="96" rx="22" fill="#e2e8f0" stroke="#475569" stroke-width="12"/>
+          <rect x="344" y="590" width="244" height="82" rx="22" fill="#e2e8f0" stroke="#475569" stroke-width="12"/>
+
+          <!-- Error Beacon -->
+          <circle id="mini-error-dot" cx="384" cy="442" r="24" fill="#dc2626" stroke="#ffffff" stroke-width="10"/>
+
+          <!-- Viewport Frame -->
+          <rect id="minimap-viewport" x="4" y="4" width="924" height="706" rx="20" fill="rgba(59,91,219,0.05)" stroke="#3b5bdb" stroke-width="14"/>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- ═══ RIGHT SLIDE-OVER INSPECTOR (336px) ═══ -->
+    <aside class="inspector" id="inspector" aria-label="Node configuration inspector">
+      <div class="insp-header">
+        <div class="insp-title-wrap">
+          <span class="insp-node-icon" id="insp-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 4.5h11a1 1 0 011 1v5a1 1 0 01-1 1h-11a1 1 0 01-1-1v-5a1 1 0 011-1z"/>
+              <path d="M2 5l6 4 6-4"/>
+            </svg>
+          </span>
+          <div>
+            <div class="insp-node-title" id="insp-title">Notify Broker</div>
+            <div class="insp-node-sub" id="insp-sub">Action · HTTP Webhook · Step 4 of 6</div>
+          </div>
+        </div>
+        <button type="button" class="insp-close" id="insp-close" title="Close inspector" aria-label="Close inspector">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="insp-banner" id="insp-banner">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" style="flex-shrink:0; margin-top:1px;" aria-hidden="true">
+          <path d="M8 1.5l6.8 12H1.2L8 1.5zm0 4a.8.8 0 00-.8.8v3.2a.8.8 0 001.6 0V6.3A.8.8 0 008 5.5zm0 6.5a1 1 0 100-2 1 1 0 000 2z"/>
+        </svg>
+        <span id="insp-banner-text"><strong>Required field missing:</strong> enter a broker endpoint URL before publishing.</span>
+      </div>
+
+      <!-- Broker Config Body (Default Static View) -->
+      <div class="insp-body" id="insp-body-broker">
+        <div class="field">
+          <label class="field-label" for="field-step-name">Step name</label>
+          <input id="field-step-name" class="input" type="text" value="Notify Broker" />
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label class="field-label" for="field-broker-url">Broker endpoint URL<span class="req-star">*</span></label>
+            <span class="req-pill" id="url-req-pill">Required</span>
+          </div>
+          <input id="field-broker-url" class="input input-mono is-invalid" type="url" value="" placeholder="https://broker.freightops.io/v1/holds" spellcheck="false" autocomplete="off" />
+          <div class="field-hint is-error" id="url-hint">Endpoint URL is required (must start with https://).</div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="field-method">Method</label>
+            <select id="field-method" class="select input-mono">
+              <option selected>POST</option>
+              <option>PUT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="field-timeout">Timeout</label>
+            <input id="field-timeout" class="input input-mono" type="text" value="5000 ms" />
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Authentication</span>
+          <div class="auth-box">
+            <span>Bearer token</span>
+            <span class="auth-secret">secret.broker_key</span>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span>Retry 3× with exponential backoff</span>
+          <button type="button" class="toggle-switch" id="retry-toggle" aria-pressed="true" aria-label="Toggle retry policy"></button>
+        </div>
+
+        <div class="insp-divider"></div>
+
+        <div class="vars-section">
+          <div class="vars-head">
+            <span class="vars-title">Upstream Variables</span>
+            <span class="vars-sub">Click chip to insert</span>
+          </div>
+
+          <div class="var-group">
+            <span class="var-source"><span class="var-dot" style="background:var(--trigger);"></span>Shipment Scanned</span>
+            <div class="var-chips">
+              <button type="button" class="var-chip" data-token="{{scan.shipment_id}}"><span class="var-brace">{{</span>scan.shipment_id<span class="var-brace">}}</span></button>
+              <button type="button" class="var-chip" data-token="{{scan.dock_bay}}"><span class="var-brace">{{</span>scan.dock_bay<span class="var-brace">}}</span></button>
+              <button type="button" class="var-chip" data-token="{{scan.carrier_scac}}"><span class="var-brace">{{</span>scan.carrier_scac<span class="var-brace">}}</span></button>
+            </div>
+          </div>
+
+          <div class="var-group">
+            <span class="var-source"><span class="var-dot" style="background:var(--transform);"></span>Verify Manifest</span>
+            <div class="var-chips">
+              <button type="button" class="var-chip" data-token="{{manifest.bol_number}}"><span class="var-brace">{{</span>manifest.bol_number<span class="var-brace">}}</span></button>
+              <button type="button" class="var-chip" data-token="{{manifest.weight_kg}}"><span class="var-brace">{{</span>manifest.weight_kg<span class="var-brace">}}</span></button>
+            </div>
+          </div>
+
+          <div class="var-group">
+            <span class="var-source"><span class="var-dot" style="background:var(--condition);"></span>Customs Hold?</span>
+            <div class="var-chips">
+              <button type="button" class="var-chip" data-token="{{customs.hold_code}}"><span class="var-brace">{{</span>customs.hold_code<span class="var-brace">}}</span></button>
+              <button type="button" class="var-chip" data-token="{{customs.reason}}"><span class="var-brace">{{</span>customs.reason<span class="var-brace">}}</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Secondary Node Summary View (shown only when another node is clicked) -->
+      <div class="insp-body" id="insp-body-other" style="display:none;"></div>
+
+      <div class="insp-footer">
+        <span class="insp-foot-meta" id="insp-node-id">id: notify_broker</span>
+        <div class="insp-foot-actions">
+          <button type="button" class="btn" style="height:28px; font-size:11.5px;" id="btn-test-step">Test step</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Subtle Feedback Toast -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <!-- ═══ PERSISTENT BOTTOM DIAGNOSTICS BAR (38px) ═══ -->
+  <footer class="diagnostics-bar" aria-label="Workflow diagnostics">
+    <div class="diag-left">
+      <button type="button" class="diag-jump" id="diag-jump-btn" title="Jump to Notify Broker">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" id="diag-icon">
+          <path d="M8 1.5l6.8 12H1.2L8 1.5zm0 4a.8.8 0 00-.8.8v3.2a.8.8 0 001.6 0V6.3A.8.8 0 008 5.5zm0 6.5a1 1 0 100-2 1 1 0 000 2z"/>
+        </svg>
+        <strong id="diag-count">1 error</strong>
+        <span class="diag-detail" id="diag-detail">Notify Broker · Missing required broker endpoint URL</span>
+        <span class="diag-jump-cta" id="diag-cta">Jump to node ↗</span>
+      </button>
+      <span class="diag-sep"></span>
+      <span class="diag-stat">0 warnings</span>
+      <span class="diag-sep"></span>
+      <span class="diag-stat">6 nodes · 6 connections</span>
+    </div>
+
+    <div class="diag-right">
+      <span class="diag-publish-state" id="diag-publish-state">Validation failing</span>
+      <span class="diag-sep"></span>
+      <span class="diag-stat">Auto-saved · 19:46</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var state = {
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    mode: "select",
+    selected: "broker",
+    inspectorOpen: true,
+    isValidUrl: false,
+    isPanning: false,
+    panStartX: 0,
+    panStartY: 0,
+    originPanX: 0,
+    originPanY: 0
+  };
+
+  var workspace = document.getElementById("workspace");
+  var viewport = document.getElementById("canvas-viewport");
+  var world = document.getElementById("canvas-world");
+  var zoomPct = document.getElementById("zoom-reset");
+  var miniViewport = document.getElementById("minimap-viewport");
+  var inspector = document.getElementById("inspector");
+  var inspTitle = document.getElementById("insp-title");
+  var inspSub = document.getElementById("insp-sub");
+  var inspIcon = document.getElementById("insp-icon");
+  var inspBanner = document.getElementById("insp-banner");
+  var inspBannerText = document.getElementById("insp-banner-text");
+  var inspNodeId = document.getElementById("insp-node-id");
+  var inspBodyBroker = document.getElementById("insp-body-broker");
+  var inspBodyOther = document.getElementById("insp-body-other");
+  var urlInput = document.getElementById("field-broker-url");
+  var urlHint = document.getElementById("url-hint");
+  var urlReqPill = document.getElementById("url-req-pill");
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+
+  var NODE_META = {
+    scan: {
+      title: "Shipment Scanned",
+      sub: "Trigger · Barcode / RFID · Step 1 of 6",
+      id: "id: shipment_scanned",
+      accent: "#3b5bdb", soft: "#eef2ff", border: "#c7d2fe",
+      fields: [
+        { k: "Source", v: "Dock Bays 1–12 Handheld Scanners" },
+        { k: "Protocol", v: "MQTT topic freight/bays/+/scan" },
+        { k: "Deduplication", v: "shipment_id · 60 s window" }
+      ],
+      note: "Fires immediately when a pallet barcode or RFID tag is scanned on arrival.",
+      vars: ["{{scan.shipment_id}}", "{{scan.dock_bay}}", "{{scan.carrier_scac}}"]
+    },
+    verify: {
+      title: "Verify Manifest",
+      sub: "Transform · Schema Check · Step 2 of 6",
+      id: "id: verify_manifest",
+      accent: "#0e7490", soft: "#ecfeff", border: "#a5f3fc",
+      fields: [
+        { k: "Lookup Source", v: "ERP Manifest API (read-only)" },
+        { k: "Checks", v: "BOL match, gross weight ±2%, SKU count" },
+        { k: "Output Fields", v: "manifest.bol_number, manifest.weight_kg" }
+      ],
+      note: "Enriches the scan event with manifest totals and customs clearance status.",
+      vars: ["{{manifest.bol_number}}", "{{manifest.weight_kg}}", "{{manifest.sku_count}}"]
+    },
+    condition: {
+      title: "Customs Hold?",
+      sub: "Condition · Branch Split · Step 3 of 6",
+      id: "id: customs_hold",
+      accent: "#b45309", soft: "#fffbeb", border: "#fde68a",
+      fields: [
+        { k: "Expression", v: "customs.status == \"HOLD\"" },
+        { k: "Hold Branch", v: "→ Notify Broker → Archive Audit" },
+        { k: "Clear Branch", v: "→ Release Bay → Archive Audit" }
+      ],
+      note: "Evaluated synchronously. Any ambiguous status safely routes to Hold.",
+      vars: ["{{customs.hold_code}}", "{{customs.reason}}"]
+    },
+    broker: {
+      title: "Notify Broker",
+      sub: "Action · HTTP Webhook · Step 4 of 6",
+      id: "id: notify_broker"
+    },
+    release: {
+      title: "Release Bay",
+      sub: "Action · WMS Dispatch · Step 5 of 6",
+      id: "id: release_bay",
+      accent: "#334155", soft: "#f1f5f9", border: "#cbd5e1",
+      fields: [
+        { k: "Endpoint", v: "PUT https://wms.internal/bays/{id}/release" },
+        { k: "Side Effects", v: "Unlock dock door · Queue pick slip" },
+        { k: "SLA Target", v: "< 250 ms p95" }
+      ],
+      note: "Triggered only when customs clearance passes with no active hold flag.",
+      vars: ["{{wms.release_id}}", "{{wms.released_at}}"]
+    },
+    archive: {
+      title: "Archive Audit",
+      sub: "Action · Immutable Log · Step 6 of 6",
+      id: "id: archive_audit",
+      accent: "#334155", soft: "#f1f5f9", border: "#cbd5e1",
+      fields: [
+        { k: "Destination", v: "S3 Glacier Vault · Object Lock (7 yr)" },
+        { k: "Merge Mode", v: "Accept either Hold or Clear branch" },
+        { k: "Format", v: "Signed JSONL event record" }
+      ],
+      note: "Terminal audit sink capturing payload hash, route branch, and outcome.",
+      vars: ["{{audit.record_id}}", "{{audit.sha256}}"]
+    }
+  };
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("is-visible");
+    }, 2000);
+  }
+
+  function applyTransform() {
+    world.style.transform = "translate(" + state.panX + "px, " + state.panY + "px) scale(" + state.zoom + ")";
+    zoomPct.textContent = Math.round(state.zoom * 100) + "%";
+
+    var vw = 932 / state.zoom;
+    var vh = 714 / state.zoom;
+    var cx = 466 - state.panX / state.zoom;
+    var cy = 357 - state.panY / state.zoom;
+    var x = Math.max(2, Math.min(930 - vw, cx - vw / 2));
+    var y = Math.max(2, Math.min(712 - vh, cy - vh / 2));
+    miniViewport.setAttribute("x", x.toFixed(1));
+    miniViewport.setAttribute("y", y.toFixed(1));
+    miniViewport.setAttribute("width", Math.min(928, vw).toFixed(1));
+    miniViewport.setAttribute("height", Math.min(710, vh).toFixed(1));
+  }
+
+  function setZoom(next) {
+    state.zoom = Math.max(0.6, Math.min(1.8, Math.round(next * 100) / 100));
+    applyTransform();
+  }
+
+  function fitToScreen() {
+    state.zoom = 1;
+    state.panX = 0;
+    state.panY = 0;
+    applyTransform();
+  }
+
+  function renderBrokerValidation() {
+    var val = urlInput.value.trim();
+    var ok = /^https?:\/\/\S+/.test(val);
+    state.isValidUrl = ok;
+
+    var brokerNode = document.getElementById("node-broker");
+    var brokerBadge = document.getElementById("broker-node-badge");
+    var brokerSummary = document.getElementById("broker-node-summary");
+    var brokerSummaryText = document.getElementById("broker-node-summary-text");
+    var brokerOutPort = document.getElementById("broker-out-port");
+    var archiveInLeft = document.getElementById("archive-in-left");
+    var edgeBroker = document.getElementById("edge-broker-archive");
+
+    var miniFlag = document.getElementById("minimap-flag");
+    var miniNode = document.getElementById("mini-node-broker");
+    var miniEdge = document.getElementById("mini-edge-broker");
+    var miniDot = document.getElementById("mini-error-dot");
+
+    var topPill = document.getElementById("top-status-pill");
+    var topText = document.getElementById("top-status-text");
+    var btnPublish = document.getElementById("btn-publish");
+
+    var diagBtn = document.getElementById("diag-jump-btn");
+    var diagCount = document.getElementById("diag-count");
+    var diagDetail = document.getElementById("diag-detail");
+    var diagCta = document.getElementById("diag-cta");
+    var diagPublish = document.getElementById("diag-publish-state");
+
+    if (ok) {
+      brokerNode.classList.remove("is-error");
+      brokerBadge.className = "node-badge ok";
+      brokerBadge.innerHTML = "<span class=\"badge-dot\"></span>Ready";
+      brokerSummary.className = "node-meta-line";
+      brokerSummary.textContent = "POST " + val.replace(/^https?:\/\//, "");
+      brokerOutPort.className = "port port-out port-action";
+      archiveInLeft.className = "port port-in port-action";
+      edgeBroker.setAttribute("stroke", "#64748b");
+      edgeBroker.removeAttribute("stroke-dasharray");
+      edgeBroker.setAttribute("marker-end", "url(#arrow-slate)");
+
+      urlInput.classList.remove("is-invalid");
+      urlReqPill.classList.add("is-valid");
+      urlReqPill.textContent = "Configured";
+      urlHint.className = "field-hint is-valid";
+      urlHint.textContent = "Valid endpoint URL configured.";
+
+      miniFlag.classList.add("is-ok");
+      miniFlag.textContent = "● OK";
+      miniNode.setAttribute("fill", "#e2e8f0");
+      miniNode.setAttribute("stroke", "#475569");
+      miniNode.setAttribute("stroke-width", "12");
+      miniEdge.setAttribute("stroke", "#94a3b8");
+      miniEdge.removeAttribute("stroke-dasharray");
+      miniDot.setAttribute("opacity", "0");
+
+      topPill.classList.add("is-valid");
+      topText.textContent = "Valid · Ready to publish";
+      btnPublish.classList.remove("is-blocked");
+      btnPublish.setAttribute("title", "Publish Dock Exception Routing v2.4");
+
+      diagBtn.classList.add("is-ok");
+      diagCount.textContent = "0 errors";
+      diagDetail.textContent = "All nodes validated";
+      diagCta.style.display = "none";
+      diagPublish.classList.add("is-ok");
+      diagPublish.textContent = "Ready to publish";
+    } else {
+      brokerNode.classList.add("is-error");
+      brokerBadge.className = "node-badge error";
+      brokerBadge.innerHTML = "<svg width=\"10\" height=\"10\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M8 1.5l6.8 12H1.2L8 1.5zm0 4a.8.8 0 00-.8.8v3.2a.8.8 0 001.6 0V6.3A.8.8 0 008 5.5zm0 6.5a1 1 0 100-2 1 1 0 000 2z\"/></svg>1 error";
+      brokerSummary.className = "node-alert-strip";
+      brokerSummary.innerHTML = "<svg width=\"11\" height=\"11\" viewBox=\"0 0 16 16\" fill=\"currentColor\" style=\"flex-shrink:0;\" aria-hidden=\"true\"><path d=\"M8 1.5l6.8 12H1.2L8 1.5zm0 4a.8.8 0 00-.8.8v3.2a.8.8 0 001.6 0V6.3A.8.8 0 008 5.5zm0 6.5a1 1 0 100-2 1 1 0 000 2z\"/></svg><span id=\"broker-node-summary-text\">Missing broker endpoint URL</span>";
+      brokerOutPort.className = "port port-out port-error";
+      archiveInLeft.className = "port port-in port-error";
+      edgeBroker.setAttribute("stroke", "#dc2626");
+      edgeBroker.setAttribute("stroke-dasharray", "5 4");
+      edgeBroker.setAttribute("marker-end", "url(#arrow-error)");
+
+      urlInput.classList.add("is-invalid");
+      urlReqPill.classList.remove("is-valid");
+      urlReqPill.textContent = "Required";
+      urlHint.className = "field-hint is-error";
+      urlHint.textContent = val.length === 0
+        ? "Endpoint URL is required (must start with https://)."
+        : "Enter a full URL starting with https:// or http://.";
+
+      miniFlag.classList.remove("is-ok");
+      miniFlag.textContent = "● 1";
+      miniNode.setAttribute("fill", "#fee2e2");
+      miniNode.setAttribute("stroke", "#dc2626");
+      miniNode.setAttribute("stroke-width", "20");
+      miniEdge.setAttribute("stroke", "#dc2626");
+      miniEdge.setAttribute("stroke-dasharray", "26 20");
+      miniDot.setAttribute("opacity", "1");
+
+      topPill.classList.remove("is-valid");
+      topText.textContent = "1 error · Publish blocked";
+      btnPublish.classList.add("is-blocked");
+      btnPublish.setAttribute("title", "Resolve 1 error to publish");
+
+      diagBtn.classList.remove("is-ok");
+      diagCount.textContent = "1 error";
+      diagDetail.textContent = "Notify Broker · Missing required broker endpoint URL";
+      diagCta.style.display = "inline-flex";
+      diagPublish.classList.remove("is-ok");
+      diagPublish.textContent = "Validation failing";
+    }
+
+    if (state.selected === "broker") {
+      syncInspectorHeader("broker");
+    }
+  }
+
+  function syncInspectorHeader(key) {
+    var meta = NODE_META[key];
+    inspTitle.textContent = meta.title;
+    inspSub.textContent = meta.sub;
+    inspNodeId.textContent = meta.id;
+
+    if (key === "broker") {
+      if (state.isValidUrl) {
+        inspIcon.style.background = "#f1f5f9";
+        inspIcon.style.borderColor = "#cbd5e1";
+        inspIcon.style.color = "#334155";
+        inspBanner.className = "insp-banner is-ok";
+        inspBannerText.innerHTML = "<strong>Ready:</strong> Webhook configuration passed validation.";
+      } else {
+        inspIcon.style.background = "#fef2f2";
+        inspIcon.style.borderColor = "#fecaca";
+        inspIcon.style.color = "#dc2626";
+        inspBanner.className = "insp-banner";
+        inspBannerText.innerHTML = "<strong>Required field missing:</strong> enter a broker endpoint URL before publishing.";
+      }
+      inspBodyBroker.style.display = "flex";
+      inspBodyOther.style.display = "none";
+    } else {
+      inspIcon.style.background = meta.soft;
+      inspIcon.style.borderColor = meta.border;
+      inspIcon.style.color = meta.accent;
+      inspBanner.className = "insp-banner is-hidden";
+      inspBodyBroker.style.display = "none";
+      inspBodyOther.style.display = "flex";
+
+      var html = "<div class=\"readonly-note\">" + meta.note + "</div>";
+      meta.fields.forEach(function (f) {
+        html += "<div class=\"field\"><span class=\"field-label\">" + f.k + "</span><div class=\"auth-box\"><span class=\"auth-secret\">" + f.v + "</span></div></div>";
+      });
+      html += "<div class=\"insp-divider\"></div><div class=\"vars-section\"><div class=\"vars-head\"><span class=\"vars-title\">Emitted Variables</span></div><div class=\"var-chips\">";
+      meta.vars.forEach(function (v) {
+        html += "<span class=\"var-chip\" style=\"cursor:default;\">" + v + "</span>";
+      });
+      html += "</div></div>";
+      inspBodyOther.innerHTML = html;
+    }
+  }
+
+  function selectNode(key, openInsp) {
+    state.selected = key;
+    document.querySelectorAll(".node-card").forEach(function (el) {
+      el.classList.toggle("is-selected", el.getAttribute("data-node") === key);
+    });
+    syncInspectorHeader(key);
+    if (openInsp) {
+      state.inspectorOpen = true;
+      workspace.classList.remove("inspector-closed");
+    }
+  }
+
+  function jumpToBroker() {
+    fitToScreen();
+    selectNode("broker", true);
+    var node = document.getElementById("node-broker");
+    node.classList.remove("pulse-jump");
+    void node.offsetWidth;
+    node.classList.add("pulse-jump");
+    if (!state.isValidUrl) {
+      setTimeout(function () {
+        urlInput.focus();
+      }, 60);
+    }
+  }
+
+  /* Bind Node Selection */
+  document.querySelectorAll(".node-card").forEach(function (card) {
+    card.addEventListener("click", function (e) {
+      e.stopPropagation();
+      selectNode(card.getAttribute("data-node"), true);
+    });
+  });
+
+  /* Inspector Controls */
+  document.getElementById("insp-close").addEventListener("click", function () {
+    state.inspectorOpen = false;
+    workspace.classList.add("inspector-closed");
+  });
+
+  urlInput.addEventListener("input", renderBrokerValidation);
+
+  document.getElementById("field-step-name").addEventListener("input", function (e) {
+    var val = e.target.value.trim() || "Notify Broker";
+    document.querySelector("#node-broker .node-title").textContent = val;
+    if (state.selected === "broker") {
+      inspTitle.textContent = val;
+    }
+  });
+
+  document.getElementById("retry-toggle").addEventListener("click", function () {
+    var off = this.classList.toggle("is-off");
+    this.setAttribute("aria-pressed", String(!off));
+    showToast(off ? "Retry policy disabled" : "Retry 3× exponential backoff enabled");
+  });
+
+  document.querySelectorAll(".var-chip[data-token]").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var token = chip.getAttribute("data-token");
+      var start = urlInput.selectionStart || urlInput.value.length;
+      var end = urlInput.selectionEnd || urlInput.value.length;
+      var before = urlInput.value.slice(0, start);
+      var after = urlInput.value.slice(end);
+      urlInput.value = before + token + after;
+      urlInput.focus();
+      var pos = start + token.length;
+      urlInput.setSelectionRange(pos, pos);
+      renderBrokerValidation();
+      showToast("Inserted " + token);
+    });
+  });
+
+  /* Diagnostics Jump */
+  document.getElementById("diag-jump-btn").addEventListener("click", jumpToBroker);
+
+  /* Zoom HUD */
+  document.getElementById("zoom-in").addEventListener("click", function () { setZoom(state.zoom + 0.1); });
+  document.getElementById("zoom-out").addEventListener("click", function () { setZoom(state.zoom - 0.1); });
+  document.getElementById("zoom-reset").addEventListener("click", function () { setZoom(1); });
+  document.getElementById("zoom-fit").addEventListener("click", fitToScreen);
+
+  /* Tool Mode Toggle */
+  var toolSelect = document.getElementById("tool-select");
+  var toolPan = document.getElementById("tool-pan");
+  toolSelect.addEventListener("click", function () {
+    state.mode = "select";
+    toolSelect.classList.add("is-active");
+    toolPan.classList.remove("is-active");
+    viewport.classList.remove("mode-pan");
+  });
+  toolPan.addEventListener("click", function () {
+    state.mode = "pan";
+    toolPan.classList.add("is-active");
+    toolSelect.classList.remove("is-active");
+    viewport.classList.add("mode-pan");
+  });
+
+  /* Canvas Panning */
+  viewport.addEventListener("mousedown", function (e) {
+    if (e.target.closest(".node-card")) return;
+    state.isPanning = true;
+    state.panStartX = e.clientX;
+    state.panStartY = e.clientY;
+    state.originPanX = state.panX;
+    state.originPanY = state.panY;
+    viewport.classList.add("is-panning");
+  });
+
+  window.addEventListener("mousemove", function (e) {
+    if (!state.isPanning) return;
+    state.panX = state.originPanX + (e.clientX - state.panStartX);
+    state.panY = state.originPanY + (e.clientY - state.panStartY);
+    applyTransform();
+  });
+
+  window.addEventListener("mouseup", function () {
+    if (!state.isPanning) return;
+    state.isPanning = false;
+    viewport.classList.remove("is-panning");
+  });
+
+  /* Action Buttons */
+  document.getElementById("btn-publish").addEventListener("click", function () {
+    if (!state.isValidUrl) {
+      jumpToBroker();
+      showToast("Fix 1 error in Notify Broker before publishing");
+    } else {
+      showToast("Published Dock Exception Routing v2.4");
+    }
+  });
+
+  document.getElementById("btn-test-run").addEventListener("click", function () {
+    if (!state.isValidUrl) {
+      jumpToBroker();
+      showToast("Test run paused: missing broker endpoint URL");
+    } else {
+      showToast("Sample shipment traced cleanly (6/6 steps OK)");
+    }
+  });
+
+  document.getElementById("btn-test-step").addEventListener("click", function () {
+    if (state.selected === "broker" && !state.isValidUrl) {
+      urlInput.focus();
+      showToast("Enter a broker endpoint URL to test this step");
+    } else {
+      showToast(NODE_META[state.selected].title + " responded 200 OK");
+    }
+  });
+
+  document.querySelectorAll("[data-toast]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      showToast(el.getAttribute("data-toast"));
+    });
+  });
+
+  applyTransform();
+})();
+</script>
+</body>
+</html>

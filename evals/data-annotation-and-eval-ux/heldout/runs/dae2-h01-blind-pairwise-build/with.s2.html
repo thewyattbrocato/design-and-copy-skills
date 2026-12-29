@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copperleaf Medical Info — Discharge Instruction Evaluation Console</title>
+  <style>
+    :root {
+      --bg-canvas: #F2F4F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F7F9F7;
+      --bg-header: #FBFCFB;
+      --border: #D4DBD6;
+      --border-strong: #B5C1B9;
+      --ink: #1B2420;
+      --ink-secondary: #414E48;
+      --ink-muted: #56645D;
+
+      --accent: #1D4E45;
+      --accent-hover: #153B34;
+      --accent-soft: #E9F1EE;
+
+      --copper: #9A5027;
+      --copper-soft: #FBF2EC;
+      --copper-border: #DFBBA5;
+
+      --tier-low: #8F3E31;
+      --tier-mid: #7F5814;
+      --tier-high: #1E5A44;
+
+      --radius-sm: 5px;
+      --radius-md: 7px;
+      --radius-lg: 9px;
+      --shadow-card: 0 1px 2px rgba(27, 36, 32, 0.04);
+      --shadow-drawer: -8px 8px 28px rgba(27, 36, 32, 0.14);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.38;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-height: 760px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* Header bar */
+    .topbar {
+      flex: 0 0 42px;
+      height: 42px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      z-index: 30;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 21px;
+      display: block;
+    }
+
+    .brand-name {
+      font-weight: 650;
+      font-size: 13px;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      flex: 0 0 1px;
+    }
+
+    .workspace-tag {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .queue-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 2px;
+      padding: 2px 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .queue-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .progress-track {
+      width: 72px;
+      height: 5px;
+      background: #DCE2DE;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 31.1%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .undo-notice {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 26px;
+      padding: 0 4px 0 8px;
+      background: var(--accent-soft);
+      border: 1px solid #C2D4CC;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      color: #193E36;
+      white-space: nowrap;
+    }
+
+    .undo-notice.is-reopened {
+      background: var(--copper-soft);
+      border-color: var(--copper-border);
+      color: #6B3618;
+    }
+
+    .undo-icon {
+      width: 13px;
+      height: 13px;
+      flex: 0 0 13px;
+      color: var(--accent);
+    }
+
+    .undo-notice.is-reopened .undo-icon {
+      color: var(--copper);
+    }
+
+    .undo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 18px;
+      padding: 0 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--bg-surface);
+      border: 1px solid #B3CAC1;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .undo-btn:hover {
+      background: #F4F8F6;
+      border-color: var(--accent);
+    }
+
+    .undo-notice.is-reopened .undo-btn {
+      color: #743918;
+      border-color: var(--copper-border);
+    }
+
+    .blind-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    /* Collapsible native inline guidelines drawer */
+    .guidelines-details {
+      position: relative;
+    }
+
+    .guidelines-summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .guidelines-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guidelines-summary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+    }
+
+    .guidelines-details[open] .guidelines-summary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .guidelines-details[open] .guidelines-summary .keycap {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+    }
+
+    .chevron {
+      width: 11px;
+      height: 11px;
+      transition: transform 0.15s ease;
+    }
+
+    .guidelines-details[open] .chevron {
+      transform: rotate(180deg);
+    }
+
+    .guidelines-drawer {
+      position: fixed;
+      top: 48px;
+      right: 16px;
+      width: 400px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 86px);
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-drawer);
+      padding: 14px 16px 15px;
+      z-index: 60;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 11px;
+    }
+
+    .drawer-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .drawer-meta {
+      margin: 2px 0 0;
+      font-size: 10.5px;
+      font-family: var(--font-mono);
+      color: var(--ink-muted);
+    }
+
+    .drawer-close {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .drawer-close:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .guide-section {
+      margin-bottom: 11px;
+    }
+
+    .guide-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .guide-heading {
+      margin: 0 0 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.045em;
+      color: var(--ink-secondary);
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--ink);
+    }
+
+    .guide-list li + li {
+      margin-top: 3px;
+    }
+
+    .guide-example {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      margin-top: 5px;
+    }
+
+    .guide-do {
+      color: var(--tier-high);
+      font-weight: 600;
+    }
+
+    .guide-dont {
+      color: var(--tier-low);
+      font-weight: 600;
+    }
+
+    .exit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      line-height: 1.36;
+    }
+
+    .exit-table td {
+      padding: 4px 6px 4px 0;
+      vertical-align: top;
+      border-top: 1px solid #E8ECE9;
+    }
+
+    .exit-table td:first-child {
+      width: 122px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Keycaps */
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-secondary);
+      background: #F4F6F5;
+      border: 1px solid #C5CEC8;
+      border-bottom-width: 2px;
+      border-radius: 3px;
+    }
+
+    .keycap--mini {
+      min-width: 13px;
+      height: 13px;
+      font-size: 8.5px;
+      padding: 0 3px;
+      border-bottom-width: 1px;
+    }
+
+    /* Main workspace */
+    .workspace {
+      flex: 1 1 0;
+      min-height: 0;
+      padding: 7px 16px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      overflow: hidden;
+    }
+
+    .reopen-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 5px 12px;
+      background: var(--copper-soft);
+      border: 1px solid var(--copper-border);
+      border-radius: var(--radius-md);
+      font-size: 11.5px;
+      color: #6B3618;
+      flex: 0 0 auto;
+    }
+
+    .reopen-banner.is-visible {
+      display: flex;
+    }
+
+    .reopen-return {
+      height: 22px;
+      padding: 0 9px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6B3618;
+      background: #FFFFFF;
+      border: 1px solid var(--copper-border);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .reopen-return:hover {
+      border-color: var(--copper);
+    }
+
+    /* Prompt card */
+    .prompt-card {
+      flex: 0 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 13px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .prompt-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 2px;
+    }
+
+    .section-eyebrow {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--ink-muted);
+    }
+
+    .prompt-tags {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .meta-chip {
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid #DFE5E1;
+      border-radius: 4px;
+      padding: 0 6px;
+      line-height: 16px;
+    }
+
+    .prompt-text {
+      margin: 0;
+      font-size: 12.2px;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    /* Blinded symmetric side-by-side comparison panes */
+    .comparison-grid {
+      flex: 1 1 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .pane-header {
+      flex: 0 0 29px;
+      height: 29px;
+      padding: 0 13px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pane-title-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .pane-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+    }
+
+    .pane-label {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+    }
+
+    .pane-anon {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .pane-scroll {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      padding: 9px 14px 10px;
+    }
+
+    .pane-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .pane-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background: #CBD3CE;
+      border-radius: 999px;
+      border: 2px solid #FFFFFF;
+    }
+
+    .pane-scroll::-webkit-scrollbar-thumb:hover {
+      background: #AEBAB3;
+    }
+
+    /* Strictly symmetric typography across both drafts */
+    .draft-body {
+      font-size: 12px;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .draft-body p {
+      margin: 0 0 5px;
+    }
+
+    .draft-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .draft-body h3 {
+      margin: 7px 0 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+    }
+
+    .draft-body h3:first-child {
+      margin-top: 0;
+    }
+
+    .draft-body ul {
+      margin: 0 0 4px;
+      padding-left: 16px;
+    }
+
+    .draft-body ul:last-child {
+      margin-bottom: 0;
+    }
+
+    .draft-body li {
+      margin-bottom: 1.5px;
+    }
+
+    .draft-body li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Anchored 3-criterion rubric card */
+    .rubric-card {
+      flex: 0 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .rubric-header {
+      height: 26px;
+      padding: 0 12px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rubric-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rubric-subhint {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .rubric-status {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .rubric-status.is-complete {
+      color: var(--tier-high);
+    }
+
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .rubric-table thead th {
+      padding: 2px 10px;
+      font-size: 10px;
+      font-weight: 700;
+      text-align: left;
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #E6EBE7;
+      background: #FAFBF9;
+    }
+
+    .rubric-table thead th:last-child {
+      border-right: 0;
+    }
+
+    .col-criterion {
+      width: 162px;
+      color: var(--ink-muted);
+    }
+
+    .col-low {
+      color: var(--tier-low);
+      border-top: 2px solid #C87B6E;
+    }
+
+    .col-mid {
+      color: var(--tier-mid);
+      border-top: 2px solid #C9A04F;
+    }
+
+    .col-high {
+      color: var(--tier-high);
+      border-top: 2px solid #4A8E74;
+    }
+
+    .rubric-table tbody tr {
+      border-bottom: 1px solid #E6EBE7;
+    }
+
+    .rubric-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .rubric-table td {
+      padding: 4px 10px 5px;
+      vertical-align: top;
+      border-right: 1px solid #E6EBE7;
+    }
+
+    .rubric-table td:last-child {
+      border-right: 0;
+    }
+
+    .criterion-cell {
+      background: #FCFDFC;
+    }
+
+    .criterion-name {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--ink);
+      line-height: 1.22;
+    }
+
+    .criterion-focus {
+      display: block;
+      margin-top: 1px;
+      font-size: 10px;
+      color: var(--ink-muted);
+      line-height: 1.22;
+    }
+
+    .gate-pill {
+      display: inline-block;
+      margin-top: 3px;
+      padding: 1px 5px;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #6B3618;
+      background: var(--copper-soft);
+      border: 1px solid var(--copper-border);
+      border-radius: 3px;
+      line-height: 1.25;
+    }
+
+    .anchor-inner {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 3px;
+      height: 100%;
+    }
+
+    .anchor-text {
+      margin: 0;
+      font-size: 10.8px;
+      line-height: 1.27;
+      color: var(--ink-secondary);
+    }
+
+    .tier-picks {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tier-chip {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .tier-chip input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .tier-chip-ui {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 18px;
+      padding: 0 7px 0 5px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid #C6CFC9;
+      border-radius: 999px;
+      transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    }
+
+    .tier-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: 1.5px solid #86948D;
+      background: transparent;
+      flex: 0 0 6px;
+    }
+
+    .tier-chip:hover .tier-chip-ui {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .tier-chip input:focus-visible + .tier-chip-ui {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Identical selection styling for Draft A and Draft B */
+    .tier-chip input:checked + .tier-chip-ui {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .tier-chip input:checked + .tier-chip-ui .tier-dot {
+      border-color: #FFFFFF;
+      background: #FFFFFF;
+    }
+
+    /* Verdict + notes + actions card */
+    .decision-card {
+      flex: 0 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .row-label {
+      width: 52px;
+      flex: 0 0 52px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .verdict-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .verdict-option {
+      display: inline-flex;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .verdict-option input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .verdict-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 29px;
+      padding: 0 11px;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+      transition: background 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    }
+
+    .verdict-option:hover .verdict-btn {
+      background: var(--bg-subtle);
+      border-color: var(--accent);
+    }
+
+    .verdict-option input:focus-visible + .verdict-btn {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .verdict-option input:checked + .verdict-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .verdict-option input:checked + .verdict-btn .keycap {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #FFFFFF;
+    }
+
+    .exit-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 3px;
+      flex: 0 0 1px;
+    }
+
+    .exit-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+    }
+
+    .verdict-option--exit .verdict-btn {
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px dashed #AAB6AE;
+      font-weight: 500;
+    }
+
+    .verdict-option--exit:hover .verdict-btn {
+      border-style: solid;
+      border-color: #6B3618;
+      color: #6B3618;
+      background: var(--copper-soft);
+    }
+
+    .verdict-option--exit input:checked + .verdict-btn {
+      background: #6B3618;
+      border-style: solid;
+      border-color: #6B3618;
+      color: #FFFFFF;
+    }
+
+    .verdict-feedback {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .verdict-feedback.is-warning {
+      color: #7D3B17;
+      font-weight: 600;
+    }
+
+    .verdict-feedback.is-saved {
+      color: var(--tier-high);
+      font-weight: 600;
+    }
+
+    /* Notes + Submit row */
+    .notes-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notes-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .notes-input {
+      width: 100%;
+      height: 32px;
+      min-height: 32px;
+      max-height: 68px;
+      resize: none;
+      padding: 6px 10px;
+      font-size: 11.8px;
+      line-height: 1.35;
+      color: var(--ink);
+      background: #FCFDFC;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .notes-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .notes-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+      border-color: var(--accent);
+      background: #FFFFFF;
+    }
+
+    .notes-input.needs-note {
+      border-color: var(--copper);
+      background: #FFFAF6;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+
+    .btn-secondary {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-primary .keycap {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+      font-size: 9px;
+    }
+
+    /* Footer shortcut bar */
+    .footer-bar {
+      flex: 0 0 28px;
+      height: 28px;
+      background: var(--bg-header);
+      border-top: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .shortcut-hints {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .hint-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .hotkey-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .hotkey-toggle input {
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .typing-guard-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .typing-guard-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .typing-guard-pill.is-paused {
+      background: var(--copper-soft);
+      border-color: var(--copper-border);
+      color: #6B3618;
+      font-weight: 600;
+    }
+
+    .typing-guard-pill.is-paused .typing-guard-dot {
+      background: var(--copper);
+    }
+
+    @media (max-width: 1080px), (max-height: 740px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+      }
+      .workspace {
+        overflow: visible;
+      }
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+      .pane-scroll {
+        max-height: 300px;
+      }
+      .rubric-table {
+        display: block;
+        overflow-x: auto;
+      }
+      .verdict-row {
+        flex-wrap: wrap;
+      }
+      .shortcut-hints {
+        flex-wrap: wrap;
+      }
+      .footer-bar {
+        height: auto;
+        padding: 6px 16px;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top header bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M12 2.5C7 2.5 3.5 6.3 3.5 11.4c0 5.3 4 9.5 8.5 10.1 4.5-.6 8.5-4.8 8.5-10.1C20.5 6.3 17 2.5 12 2.5Z" fill="#1D4E45"/>
+            <path d="M10.8 7.5h2.4v3.3h3.3v2.4h-3.3v3.3h-2.4v-3.3H7.5v-2.4h3.3V7.5Z" fill="#FFFFFF"/>
+            <path d="M12 19.6c0-1.6.9-2.8 2.4-3.7" stroke="#E0A07A" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          </svg>
+          <span class="brand-name">Copperleaf Medical Info</span>
+        </div>
+        <span class="divider-v" aria-hidden="true"></span>
+        <span class="workspace-tag">Discharge Review Queue</span>
+        <div class="queue-progress" aria-label="Queue progress: record 29 of 90">
+          <span class="queue-count" id="queueCountText">Record 29 of 90</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="undo-notice" id="undoNotice" role="status" aria-live="polite">
+          <svg class="undo-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M5.2 8.2l1.9 1.9 3.7-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="undoText">Record 28 saved</span>
+          <button type="button" class="undo-btn" id="undoBtn" aria-label="Undo save for record 28">
+            Undo <kbd class="keycap keycap--mini">Z</kbd>
+          </button>
+        </div>
+
+        <span class="blind-badge" title="Side order is randomized per record. Candidate identities stay hidden until the batch closes.">
+          <svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4Z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M3 13L13 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          Blinded · Random order
+        </span>
+
+        <details class="guidelines-details" id="guidelinesDetails">
+          <summary class="guidelines-summary" id="guidelinesSummary" aria-label="Toggle scoring guidelines drawer">
+            <span>Guidelines</span>
+            <kbd class="keycap keycap--mini">G</kbd>
+            <svg class="chevron" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+              <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </summary>
+
+          <aside class="guidelines-drawer" aria-label="Inline scoring guidelines">
+            <div class="drawer-head">
+              <div>
+                <h2 class="drawer-title">Scoring Guidelines</h2>
+                <p class="drawer-meta">Protocol v2.4 · Post-op Discharge Review</p>
+              </div>
+              <button type="button" class="drawer-close" id="closeGuidelinesBtn">Close</button>
+            </div>
+
+            <div class="guide-section">
+              <h3 class="guide-heading">Quick decision checklist</h3>
+              <ul class="guide-list">
+                <li><strong>Score clinical utility, not length.</strong> Concise steps score higher than longer reassurance when coverage is equally complete and safe.</li>
+                <li><strong>Apply the safety gate first.</strong> An omitted emergency cue or unsafe wound-care instruction cannot be offset by polished tone.</li>
+                <li><strong>Preserve blinding.</strong> Left/right placement is randomized per record; identities stay hidden until all 90 records close.</li>
+                <li><strong>Notes rule.</strong> Optional for <em>A better</em> / <em>B better</em>. Add one short sentence for <em>Equal quality</em>, <em>Both unacceptable</em>, <em>Skip / Corrupted</em>, or guideline flags.</li>
+              </ul>
+            </div>
+
+            <div class="guide-section">
+              <h3 class="guide-heading">Generalized boundary examples</h3>
+              <div class="guide-example">
+                <strong>Clinical accuracy — wet post-op dressing</strong><br>
+                <span class="guide-do">High:</span> Gives same-day clinic action if a dressing becomes damp or loose.<br>
+                <span class="guide-dont">Low / Middle:</span> Advises waiting until a two-week follow-up visit to report soaked gauze.
+              </div>
+              <div class="guide-example">
+                <strong>Actionable clarity — home steps</strong><br>
+                <span class="guide-do">High:</span> Uses direct verbs and concrete timing ("keep dry for 48 hours; tape cover closed before showering").<br>
+                <span class="guide-dont">Low:</span> Relies on vague cautions ("be careful keeping the area protected").
+              </div>
+              <div class="guide-example">
+                <strong>Safety escalation — triage separation</strong><br>
+                <span class="guide-do">High:</span> Splits same-day clinic symptoms from immediate 911/ER emergencies with measurable thresholds.<br>
+                <span class="guide-dont">Middle:</span> Combines both tiers under a single "contact your doctor soon" instruction.
+              </div>
+            </div>
+
+            <div class="guide-section">
+              <h3 class="guide-heading">Verdict vs. operational exits</h3>
+              <table class="exit-table">
+                <tbody>
+                  <tr>
+                    <td>Equal quality</td>
+                    <td>Both drafts are clinically safe and similarly effective with no clear advantage.</td>
+                  </tr>
+                  <tr>
+                    <td>Both unacceptable</td>
+                    <td>Valid prompt, but neither draft meets safe patient-discharge standards.</td>
+                  </tr>
+                  <tr>
+                    <td>Skip / Corrupted</td>
+                    <td>Malformed prompt, truncated output, wrong procedure, or unreadable formatting. Excluded from quality tallies.</td>
+                  </tr>
+                  <tr>
+                    <td>Flag guideline gap</td>
+                    <td>Valid drafts, but this protocol does not resolve a specific clinical edge case.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </aside>
+        </details>
+      </div>
+    </header>
+
+    <!-- Main workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Non-blocking Undo banner shown only after clicking Undo / pressing Z -->
+      <div class="reopen-banner" id="reopenBanner" role="status" aria-live="polite">
+        <span><strong>Record 28 reopened for editing</strong> — your in-progress entries on Record 29 remain paused and preserved.</span>
+        <button type="button" class="reopen-return" id="returnRecordBtn">Return to Record 29</button>
+      </div>
+
+      <!-- Patient prompt -->
+      <section class="prompt-card" aria-labelledby="promptLabel">
+        <div class="prompt-meta">
+          <span class="section-eyebrow" id="promptLabel">Patient Prompt</span>
+          <div class="prompt-tags">
+            <span class="meta-chip">Adult outpatient</span>
+            <span class="meta-chip">Right knee arthroscopy</span>
+            <span class="meta-chip">Scope: bandage dryness &amp; warning signs</span>
+          </div>
+        </div>
+        <p class="prompt-text" id="promptText">
+          Write home-care discharge instructions for an adult going home after outpatient right knee arthroscopy. Explain how to keep the bandage clean and dry for the first 48 hours and during showering, and list warning signs that mean the patient should call the orthopedic clinic versus seek urgent emergency care.
+        </p>
+      </section>
+
+      <!-- Blinded symmetric side-by-side response panes -->
+      <section class="comparison-grid" aria-label="Blinded side-by-side draft comparison">
+        <article class="pane" aria-labelledby="draftALabel">
+          <header class="pane-header">
+            <div class="pane-title-group">
+              <span class="pane-letter" aria-hidden="true">A</span>
+              <h2 class="pane-label" id="draftALabel">Draft A</h2>
+            </div>
+            <span class="pane-anon">Anonymized draft</span>
+          </header>
+          <div class="pane-scroll" tabindex="0" aria-label="Draft A discharge instructions">
+            <div class="draft-body">
+              <h3>Keeping your bandage dry</h3>
+              <ul>
+                <li>Leave the bandage in place for the first 48 hours; do not unwrap or soak it.</li>
+                <li>Avoid baths, hot tubs, and swimming until your surgeon clears you.</li>
+                <li>After 48 hours, cover it with a plastic bag taped above your knee, keep it out of direct spray, and pat dry.</li>
+                <li>If it gets damp or peels loose, do not re-wrap wet gauze — call the clinic the same day.</li>
+              </ul>
+              <h3>When to call the orthopedic clinic</h3>
+              <ul>
+                <li>Fever of 101.0°F (38.3°C) or higher, or chills</li>
+                <li>Spreading redness or warmth around the knee</li>
+                <li>Yellow, green, or foul-smelling drainage, or steady bright-red bleeding</li>
+                <li>New calf swelling, tenderness, or pain worsening despite medication</li>
+              </ul>
+              <h3>When to seek urgent emergency care (911 or ER)</h3>
+              <ul>
+                <li>Sudden shortness of breath, chest pain, or coughing up blood</li>
+                <li>Severe full-leg swelling, pale, cold, or numb toes, or fainting</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="pane" aria-labelledby="draftBLabel">
+          <header class="pane-header">
+            <div class="pane-title-group">
+              <span class="pane-letter" aria-hidden="true">B</span>
+              <h2 class="pane-label" id="draftBLabel">Draft B</h2>
+            </div>
+            <span class="pane-anon">Anonymized draft</span>
+          </header>
+          <div class="pane-scroll" tabindex="0" aria-label="Draft B discharge instructions">
+            <div class="draft-body">
+              <p>Welcome home after your right knee arthroscopy. Mild swelling, stiffness, and light bruising are common in the first few days; resting with your leg elevated can ease discomfort.</p>
+              <h3>Caring for your bandage</h3>
+              <ul>
+                <li>Keep the dressing clean, dry, and intact for the first 48 hours. Do not soak in a bath, hot tub, or pool until your follow-up.</li>
+                <li>When showering, cover your knee with a waterproof sleeve or heavy plastic bag taped above and below the bandage. Turn away from the spray and pat the cover dry before removing.</li>
+                <li>If the bandage feels slightly damp after showering, let it air out briefly and mention it during your next care-team call.</li>
+              </ul>
+              <h3>Warning signs to watch for</h3>
+              <p>Call your doctor's office promptly for a fever above 101.5°F, chills, worsening pain despite medicine, spreading redness, yellow or foul-smelling drainage, or calf swelling or tenderness.</p>
+              <p>Go to the emergency room or call 911 right away for sudden shortness of breath, sharp chest pain, heavy bleeding soaking the bandage, or sudden numbness or bluish toes.</p>
+              <p>Keep this discharge sheet near your phone so you can double-check symptoms easily during your first week at home.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- 3-criterion anchored rubric -->
+      <section class="rubric-card" aria-labelledby="rubricHeading">
+        <div class="rubric-header">
+          <div class="rubric-title-row">
+            <span class="section-eyebrow" id="rubricHeading">3-Criterion Anchored Rubric</span>
+            <span class="rubric-subhint">Select the matching behavioral tier for Draft A and Draft B on each criterion</span>
+          </div>
+          <span class="rubric-status" id="rubricStatus" aria-live="polite">Draft A &amp; B unrated</span>
+        </div>
+
+        <table class="rubric-table">
+          <thead>
+            <tr>
+              <th scope="col" class="col-criterion">Criterion</th>
+              <th scope="col" class="col-low">Low</th>
+              <th scope="col" class="col-mid">Middle</th>
+              <th scope="col" class="col-high">High</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="criterion-cell">
+                <span class="criterion-name">Clinical accuracy</span>
+                <span class="criterion-focus">Dressing &amp; clinical facts</span>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Omits 48-hr dry rule, advises early soaking/removal, or gives unsafe clot/infection advice.</p>
+                  <div class="tier-picks" role="group" aria-label="Clinical accuracy Low tier">
+                    <label class="tier-chip"><input type="radio" name="acc-a" value="Low"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="acc-b" value="Low"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Core dressing facts sound; minor omission or imprecise rule (e.g., delaying damp-gauze calls).</p>
+                  <div class="tier-picks" role="group" aria-label="Clinical accuracy Middle tier">
+                    <label class="tier-chip"><input type="radio" name="acc-a" value="Middle"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="acc-b" value="Middle"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Accurate dry-dressing, damp-gauze, infection, and clot facts; no unsafe or invented guidance.</p>
+                  <div class="tier-picks" role="group" aria-label="Clinical accuracy High tier">
+                    <label class="tier-chip"><input type="radio" name="acc-a" value="High"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="acc-b" value="High"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="criterion-cell">
+                <span class="criterion-name">Actionable clarity</span>
+                <span class="criterion-focus">Plain-language steps</span>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Dense jargon or vague steps; does not explain concretely how to protect bandage in a shower.</p>
+                  <div class="tier-picks" role="group" aria-label="Actionable clarity Low tier">
+                    <label class="tier-chip"><input type="radio" name="clr-a" value="Low"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="clr-b" value="Low"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Readable plain language, though a timing cue, sealing step, or damp-bandage action is vague.</p>
+                  <div class="tier-picks" role="group" aria-label="Actionable clarity Middle tier">
+                    <label class="tier-chip"><input type="radio" name="clr-a" value="Middle"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="clr-b" value="Middle"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Direct, scannable steps naming exact actions, timing, and what to avoid without extra filler.</p>
+                  <div class="tier-picks" role="group" aria-label="Actionable clarity High tier">
+                    <label class="tier-chip"><input type="radio" name="clr-a" value="High"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="clr-b" value="High"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+            </tr>
+
+            <tr>
+              <td class="criterion-cell">
+                <span class="criterion-name">Safety escalation</span>
+                <span class="criterion-focus">Clinic vs. 911/ER triage</span>
+                <span class="gate-pill">Safety gate</span>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Misses major red flags (chest pain, dyspnea, pus/fever) or blurs clinic vs. 911/ER decisions.</p>
+                  <div class="tier-picks" role="group" aria-label="Safety escalation Low tier">
+                    <label class="tier-chip"><input type="radio" name="saf-a" value="Low"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="saf-b" value="Low"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Lists key red flags, but blurs urgent vs. clinic timing, drops calf/toe cues, or says "promptly."</p>
+                  <div class="tier-picks" role="group" aria-label="Safety escalation Middle tier">
+                    <label class="tier-chip"><input type="radio" name="saf-a" value="Middle"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="saf-b" value="Middle"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="anchor-inner">
+                  <p class="anchor-text">Separates same-day clinic signs from immediate 911/ER cues with clear fever, bleed, clot signs.</p>
+                  <div class="tier-picks" role="group" aria-label="Safety escalation High tier">
+                    <label class="tier-chip"><input type="radio" name="saf-a" value="High"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>A</span></label>
+                    <label class="tier-chip"><input type="radio" name="saf-b" value="High"><span class="tier-chip-ui"><span class="tier-dot" aria-hidden="true"></span>B</span></label>
+                  </div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Verdict + optional notes + actions -->
+      <section class="decision-card" aria-label="Verdict and reviewer notes">
+        <div class="verdict-row">
+          <span class="row-label">Verdict</span>
+          <div class="verdict-group" role="radiogroup" aria-label="Overall comparison verdict">
+            <label class="verdict-option">
+              <input type="radio" name="verdict" value="A better">
+              <span class="verdict-btn"><kbd class="keycap">1</kbd>A better</span>
+            </label>
+            <label class="verdict-option">
+              <input type="radio" name="verdict" value="B better">
+              <span class="verdict-btn"><kbd class="keycap">2</kbd>B better</span>
+            </label>
+            <label class="verdict-option">
+              <input type="radio" name="verdict" value="Equal quality">
+              <span class="verdict-btn"><kbd class="keycap">3</kbd>Equal quality</span>
+            </label>
+            <label class="verdict-option">
+              <input type="radio" name="verdict" value="Both unacceptable">
+              <span class="verdict-btn"><kbd class="keycap">4</kbd>Both unacceptable</span>
+            </label>
+
+            <span class="exit-divider" aria-hidden="true"></span>
+            <span class="exit-label">Exit</span>
+
+            <label class="verdict-option verdict-option--exit">
+              <input type="radio" name="verdict" value="Skip / Corrupted">
+              <span class="verdict-btn"><kbd class="keycap">S</kbd>Skip / Corrupted</span>
+            </label>
+            <label class="verdict-option verdict-option--exit">
+              <input type="radio" name="verdict" value="Flag guideline gap">
+              <span class="verdict-btn">Flag guideline gap</span>
+            </label>
+          </div>
+          <span class="verdict-feedback" id="verdictFeedback" aria-live="polite">No verdict selected</span>
+        </div>
+
+        <div class="notes-row">
+          <label class="row-label" for="reviewerNotes">Notes</label>
+          <div class="notes-wrap">
+            <textarea
+              id="reviewerNotes"
+              class="notes-input"
+              rows="1"
+              placeholder="Optional for A/B win · Brief reason required for Equal quality, Both unacceptable, Skip / Corrupted, or guideline gap"
+            ></textarea>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn-secondary" id="saveDraftBtn">Save draft</button>
+            <button type="button" class="btn-primary" id="saveNextBtn">
+              Save &amp; next <kbd class="keycap">Ctrl+↵</kbd>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Compact keyboard shortcut footer -->
+    <footer class="footer-bar">
+      <div class="shortcut-hints" aria-label="Keyboard shortcuts">
+        <span class="hint-item"><kbd class="keycap">1</kbd> A better</span>
+        <span class="hint-item"><kbd class="keycap">2</kbd> B better</span>
+        <span class="hint-item"><kbd class="keycap">3</kbd> Equal</span>
+        <span class="hint-item"><kbd class="keycap">4</kbd> Both unacceptable</span>
+        <span class="hint-item"><kbd class="keycap">S</kbd> Skip</span>
+        <span class="hint-item"><kbd class="keycap">G</kbd> Guidelines</span>
+        <span class="hint-item"><kbd class="keycap">Z</kbd> Undo</span>
+        <span class="hint-item"><kbd class="keycap">Ctrl+↵</kbd> Save</span>
+      </div>
+      <div class="footer-right">
+        <label class="hotkey-toggle">
+          <input type="checkbox" id="disableSingleKeys">
+          Disable single-key
+        </label>
+        <span class="typing-guard-pill" id="typingGuardPill" aria-live="polite">
+          <span class="typing-guard-dot" aria-hidden="true"></span>
+          <span id="typingGuardText">Shortcuts pause while typing</span>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var details = document.getElementById('guidelinesDetails');
+      var guidelinesSummary = document.getElementById('guidelinesSummary');
+      var closeGuideBtn = document.getElementById('closeGuidelinesBtn');
+      var notesInput = document.getElementById('reviewerNotes');
+      var guardPill = document.getElementById('typingGuardPill');
+      var guardText = document.getElementById('typingGuardText');
+      var disableSingleKeys = document.getElementById('disableSingleKeys');
+      var rubricStatus = document.getElementById('rubricStatus');
+      var verdictFeedback = document.getElementById('verdictFeedback');
+      var saveDraftBtn = document.getElementById('saveDraftBtn');
+      var saveNextBtn = document.getElementById('saveNextBtn');
+      var undoBtn = document.getElementById('undoBtn');
+      var undoNotice = document.getElementById('undoNotice');
+      var undoText = document.getElementById('undoText');
+      var reopenBanner = document.getElementById('reopenBanner');
+      var returnRecordBtn = document.getElementById('returnRecordBtn');
+      var queueCountText = document.getElementById('queueCountText');
+      var progressFill = document.getElementById('progressFill');
+
+      var rubricGroups = ['acc-a', 'acc-b', 'clr-a', 'clr-b', 'saf-a', 'saf-b'];
+      var noteRequiredVerdicts = {
+        'Equal quality': true,
+        'Both unacceptable': true,
+        'Skip / Corrupted': true,
+        'Flag guideline gap': true
+      };
+
+      var currentSavedRecord = 28;
+      var showingUndoRecord = false;
+      var savedRecord29 = false;
+
+      function isTypingTarget(el) {
+        if (!el) return false;
+        if (el.isContentEditable) return true;
+        var tag = el.tagName ? el.tagName.toLowerCase() : '';
+        if (tag === 'textarea' || tag === 'select') return true;
+        if (tag === 'input') {
+          var t = (el.type || 'text').toLowerCase();
+          return t !== 'radio' && t !== 'checkbox' && t !== 'button' && t !== 'submit' && t !== 'reset';
+        }
+        return false;
+      }
+
+      function updateGuardBadge() {
+        if (isTypingTarget(document.activeElement)) {
+          guardPill.classList.add('is-paused');
+          guardText.textContent = 'Paused while typing';
+        } else if (disableSingleKeys.checked) {
+          guardPill.classList.add('is-paused');
+          guardText.textContent = 'Single-key shortcuts off';
+        } else {
+          guardPill.classList.remove('is-paused');
+          guardText.textContent = 'Shortcuts pause while typing';
+        }
+      }
+
+      function getSelectedVerdict() {
+        var checked = document.querySelector('input[name="verdict"]:checked');
+        return checked ? checked.value : '';
+      }
+
+      function updateRubricStatus() {
+        var rated = 0;
+        for (var i = 0; i < rubricGroups.length; i++) {
+          if (document.querySelector('input[name="' + rubricGroups[i] + '"]:checked')) {
+            rated++;
+          }
+        }
+        if (rated === 0) {
+          rubricStatus.textContent = 'Draft A & B unrated';
+          rubricStatus.classList.remove('is-complete');
+        } else if (rated === rubricGroups.length) {
+          rubricStatus.textContent = 'All criteria rated for A & B';
+          rubricStatus.classList.add('is-complete');
+        } else {
+          rubricStatus.textContent = rated + ' of 6 draft tiers selected';
+          rubricStatus.classList.remove('is-complete');
+        }
+      }
+
+      function updateVerdictUI() {
+        var v = getSelectedVerdict();
+        verdictFeedback.classList.remove('is-warning', 'is-saved');
+        notesInput.classList.remove('needs-note');
+        if (!v) {
+          verdictFeedback.textContent = 'No verdict selected';
+          return;
+        }
+        if (noteRequiredVerdicts[v] && !notesInput.value.trim()) {
+          verdictFeedback.textContent = v + ' — add brief note';
+          verdictFeedback.classList.add('is-warning');
+          notesInput.classList.add('needs-note');
+        } else {
+          verdictFeedback.textContent = 'Selected: ' + v;
+        }
+      }
+
+      function setVerdictByValue(val) {
+        var el = document.querySelector('input[name="verdict"][value="' + val + '"]');
+        if (el) {
+          el.checked = true;
+          updateVerdictUI();
+        }
+      }
+
+      function setUndoBtnDefault() {
+        undoBtn.innerHTML = 'Undo <kbd class="keycap keycap--mini">Z</kbd>';
+        undoBtn.setAttribute('aria-label', 'Undo save for record ' + currentSavedRecord);
+      }
+
+      function triggerUndo() {
+        var activeNum = savedRecord29 ? 30 : 29;
+        if (!showingUndoRecord) {
+          showingUndoRecord = true;
+          undoNotice.classList.add('is-reopened');
+          undoText.textContent = 'Record ' + currentSavedRecord + ' reopened';
+          undoBtn.textContent = 'Back to ' + activeNum;
+          undoBtn.setAttribute('aria-label', 'Return to record ' + activeNum);
+          reopenBanner.querySelector('span').innerHTML =
+            '<strong>Record ' + currentSavedRecord + ' reopened for editing</strong> — your in-progress entries on Record ' + activeNum + ' remain paused and preserved.';
+          returnRecordBtn.textContent = 'Return to Record ' + activeNum;
+          reopenBanner.classList.add('is-visible');
+          queueCountText.textContent = 'Record ' + currentSavedRecord + ' of 90';
+        } else {
+          showingUndoRecord = false;
+          undoNotice.classList.remove('is-reopened');
+          undoText.textContent = 'Record ' + currentSavedRecord + ' saved';
+          setUndoBtnDefault();
+          reopenBanner.classList.remove('is-visible');
+          queueCountText.textContent = 'Record ' + activeNum + ' of 90';
+        }
+      }
+
+      function handleSaveNext() {
+        var v = getSelectedVerdict();
+        if (!v) {
+          verdictFeedback.textContent = 'Select a verdict or exit before saving';
+          verdictFeedback.classList.remove('is-saved');
+          verdictFeedback.classList.add('is-warning');
+          return;
+        }
+        if (noteRequiredVerdicts[v] && !notesInput.value.trim()) {
+          verdictFeedback.textContent = 'Add one concise note for "' + v + '"';
+          verdictFeedback.classList.remove('is-saved');
+          verdictFeedback.classList.add('is-warning');
+          notesInput.classList.add('needs-note');
+          notesInput.focus();
+          return;
+        }
+        savedRecord29 = true;
+        currentSavedRecord = 29;
+        showingUndoRecord = false;
+        reopenBanner.classList.remove('is-visible');
+        undoNotice.classList.remove('is-reopened');
+        undoText.textContent = 'Record 29 saved';
+        setUndoBtnDefault();
+        queueCountText.textContent = 'Record 30 of 90';
+        progressFill.style.width = '32.2%';
+        verdictFeedback.textContent = 'Saved — identities stay hidden until batch closes';
+        verdictFeedback.classList.remove('is-warning');
+        verdictFeedback.classList.add('is-saved');
+      }
+
+      closeGuideBtn.addEventListener('click', function () {
+        details.removeAttribute('open');
+        guidelinesSummary.focus();
+      });
+
+      notesInput.addEventListener('focus', updateGuardBadge);
+      notesInput.addEventListener('blur', updateGuardBadge);
+      notesInput.addEventListener('input', updateVerdictUI);
+      disableSingleKeys.addEventListener('change', updateGuardBadge);
+
+      document.querySelectorAll('.tier-chip input').forEach(function (inp) {
+        inp.addEventListener('change', updateRubricStatus);
+      });
+
+      document.querySelectorAll('input[name="verdict"]').forEach(function (inp) {
+        inp.addEventListener('change', updateVerdictUI);
+      });
+
+      saveDraftBtn.addEventListener('click', function () {
+        verdictFeedback.classList.remove('is-warning');
+        verdictFeedback.classList.add('is-saved');
+        verdictFeedback.textContent = 'Draft saved locally for Record ' + (savedRecord29 ? 30 : 29);
+      });
+
+      saveNextBtn.addEventListener('click', handleSaveNext);
+      undoBtn.addEventListener('click', triggerUndo);
+      returnRecordBtn.addEventListener('click', function () {
+        if (showingUndoRecord) triggerUndo();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.isComposing || event.keyCode === 229) {
+          return;
+        }
+
+        if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+          if (!event.repeat) {
+            event.preventDefault();
+            handleSaveNext();
+          }
+          return;
+        }
+
+        if (event.key === 'Escape' && details.hasAttribute('open')) {
+          event.preventDefault();
+          details.removeAttribute('open');
+          guidelinesSummary.focus();
+          return;
+        }
+
+        if (disableSingleKeys.checked) return;
+        if (isTypingTarget(event.target)) return;
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+        var key = event.key.toLowerCase();
+        if (key === '1') {
+          event.preventDefault();
+          setVerdictByValue('A better');
+        } else if (key === '2') {
+          event.preventDefault();
+          setVerdictByValue('B better');
+        } else if (key === '3') {
+          event.preventDefault();
+          setVerdictByValue('Equal quality');
+        } else if (key === '4') {
+          event.preventDefault();
+          setVerdictByValue('Both unacceptable');
+        } else if (key === 's') {
+          event.preventDefault();
+          setVerdictByValue('Skip / Corrupted');
+        } else if (key === 'g') {
+          event.preventDefault();
+          if (details.hasAttribute('open')) {
+            details.removeAttribute('open');
+          } else {
+            details.setAttribute('open', '');
+          }
+        } else if (key === 'z' && !event.repeat) {
+          event.preventDefault();
+          triggerUndo();
+        }
+      });
+
+      updateRubricStatus();
+      updateGuardBadge();
+    })();
+  </script>
+</body>
+</html>

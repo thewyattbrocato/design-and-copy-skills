@@ -4,8 +4,8 @@ Rule editors turn business policy into executable boolean logic. Unclear groupin
 
 ## Group-level combinators over flat rows
 
-- **Default to scoped group containers.** Give every container one prominent header operator (`Match ALL` / `AND` vs `Match ANY` / `OR`) that governs all direct children inside it. This matches mathematical parentheses visually so readers immediately understand `(A AND B) OR (C AND D)`.
-- **Avoid flat per-row combinators.** Do not place independent `AND`/`OR` dropdowns between rows in a single flat list (`A AND B OR C AND D`). Readers cannot tell whether evaluation binds `AND` tighter than `OR`, proceeds left-to-right, or intends explicit grouping like `A AND (B OR C) AND D`. When auditing a flat rule editor, enumerate **every** conflicting interpretation and illustrate the bug with one concrete sample record that matches one reading and fails another.
+- **Default to scoped group containers.** Give every container one prominent header operator (`Match ALL` / `AND` vs `Match ANY` / `OR`) that governs all direct children inside it. Visual nesting then mirrors boolean parentheses directly so readers see exactly which clauses bind together.
+- **Avoid flat per-row combinators.** Do not place independent `AND`/`OR` dropdowns between rows in a single flat list. When mixed conjunctions and disjunctions sit at one visual level without parentheses, readers cannot tell whether conjunction binds tighter than disjunction, evaluation runs strictly left-to-right, or the middle clauses were meant to group together. When auditing a flat rule editor, enumerate **every** conflicting parenthesization and illustrate the bug with one concrete sample record that matches one reading and fails another.
 - **Deterministic migration from legacy flat rules.** When replacing an existing flat-combinator editor with nested groups, preserve the legacy engine's exact current evaluation order by auto-wrapping expressions into explicit groups, mark migrated policies once so reviewers can verify intent, and never silently alter live match behavior.
 
 ## Visual scoping and non-color hierarchy

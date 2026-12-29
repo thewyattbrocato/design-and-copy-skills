@@ -57,7 +57,7 @@ Automation builders carry real side-effect risk (sending external messages, upda
 
 ## Proactive validation and jump-to-node diagnostics
 
-Never make authors press `Activate` and read a vague 3-second toast (`"Fix errors before activating"`) to hunt across a dozen nodes or rules.
+Never make authors press `Activate` and read a fleeting generic toast telling them to fix errors while leaving them to hunt across a dozen nodes or rules.
 
 - **Inline marking at the source.** Flag incomplete or invalid nodes/steps directly on the card face with a persistent badge (icon + short text like `Missing field`, plus border style change) and inline field guidance inside the inspector.
 - **Persistent error-count trigger.** Anchor a compact diagnostics badge or collapsed bottom console bar showing the exact count (for example `1 error · 2 warnings`). When zero errors exist, calm the bar down (`All checks passed` or collapsed neutral state).

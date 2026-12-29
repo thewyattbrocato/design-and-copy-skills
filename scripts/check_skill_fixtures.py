@@ -7,12 +7,15 @@ for them in every file under skills/, copy-skills/ and withdrawn/. A hit means a
 task, so a win on that task may be recall rather than design judgment.
 
 What counts as distinctive:
-  - quoted strings (four or more words, or 20+ characters, that read as text and not as code),
-  - names: runs of capitalized words (Kettle & Co) and single capitalized words introduced as a name ("called
-    Tidewell"; a bare "for Keyhollow" is not caught); words that also appear in lowercase in the same line, and a
-    small list of common products and calendar words, are skipped,
+  - quoted or backticked prose strings (four or more words, or 20+ characters, that read as text and not as code),
+    backticked boolean precedence expressions with two or more AND/OR operators (such as `(A AND B) OR (C AND D)`),
+    and short label-cued UI phrases (2-3 words, 8+ characters, such as `labeled "Audit check"`, checked within the same skill),
+  - names: runs of capitalized words including embedded 2-5 letter acronyms (Kettle & Co, Lead QA Reviewer) and single
+    capitalized words introduced as a name ("called Tidewell"; a bare "for Keyhollow" is not caught); words that also
+    appear in lowercase in the same line, and a small list of common products, technical acronyms and calendar words, are skipped,
   - specific numbers: currency, thousands separators on five-digit or decimal amounts, decimal percentages, percentages
-    of 10 or more that are not round, clock times, runs of three or more listed values, counts of things (13 or more, 25 rows, 420 people)
+    of 10 or more that are not round, clock times, runs of three or more listed values, counts of things (13 or more, 25 rows, 420 people),
+    same-skill word/second counts (40 words, excluding speaking rates like "150 words per minute"),
     and long pixel values that are not standard viewport widths,
   - URL-style paths such as /v1/refunds.
 Short values such as 14px, 16px, 1.5, 12 columns, 2024 or 1,240 are common example numbers and are deliberately not flagged,
@@ -49,6 +52,7 @@ ALLOWED_NAMES = {
     "November", "December", "Q1", "Q2", "Q3", "Q4", "English", "French", "German", "Spanish", "Japanese", "Chinese",
     "UK", "US", "EU", "HTML", "CSS", "SVG", "JSON", "API", "URL", "SQL", "CSV", "PDF", "PNG", "WCAG", "Mobile",
     "Desktop", "Tablet", "Dark", "Light", "Bold", "Regular", "Medium",
+    "UI", "UX", "ID", "OS", "RGB", "DOT", "SF", "ALL", "ANY", "Adobe", "Graphviz", "Segoe",
 }
 # Words that begin a sentence in a prompt or rubric and say nothing about the scenario.
 SENTENCE_STOP = set("""
@@ -65,12 +69,17 @@ page pages screen screens section sections form forms table tables chart charts 
 """.split())
 
 QUOTE_PATTERNS = (
-    re.compile(r"\"([^\"\n]{4,120})\""),
-    re.compile(r"[“]([^”\n]{4,120})[”]"),
-    re.compile(r"(?<![\w])'([^'\n]{4,120}?)'(?![\w])"),
+    re.compile(r"\"([^\"\n]+)\""),
+    re.compile(r"[“]([^”\n]+)[”]"),
+    re.compile(r"(?<![\w])'([^'\n]+?)'(?![\w])"),
 )
+BACKTICK_PATTERN = re.compile(r"`([^`\n]+)`")
+BOOL_EXPR = re.compile(r"(?=.*\b(?:AND|OR)\b.*\b(?:AND|OR)\b)[A-Za-z0-9_() ]{10,120}")
+LABEL_CUE_BEFORE = re.compile(r"(?:labeled|labelled|called|named|titled|reading|reads|saying|says|badge|toast|banner|pill)\s+(?:as\s+)?$", re.I)
+LABEL_CUE_AFTER = re.compile(r"^\s+(?:badge|toast|banner|pill|label)\b", re.I)
 WORD = r"[A-Z][a-z]{2,}(?:[A-Z][a-z]+)*"
-NAME_RUN = re.compile(rf"\b{WORD}(?:(?:\s+&\s+|\s+)(?:{WORD}|Co\b|Inc\b|Ltd\b))*")
+ACR = r"[A-Z]{2,5}"
+NAME_RUN = re.compile(rf"\b(?:{WORD}|{ACR})(?:(?:\s+&\s+|\s+)(?:{WORD}|{ACR}|Co\b|Inc\b|Ltd\b))*")
 PATH = re.compile(r"(?<![\w/])/[a-z0-9_{}.-]+(?:/[a-z0-9_{}.-]+)+")
 NUMBER_PATTERNS = (
     re.compile(r"\$\s?(?:\d{3,}|\d{1,3}(?:,\d{3})+|\d+\.\d+)(?:\.\d+)?(?:,\d{3})*(?:[kKmMbB]\b)?"),
@@ -80,16 +89,23 @@ NUMBER_PATTERNS = (
 )
 PERCENT = re.compile(r"(?<![\d.])(\d+)\s?%")
 COUNT = re.compile(rf"(?<![\d,.$])(\d[\d,]*)\s+(?:{COUNT_NOUNS})\b", re.I)
+WORD_OR_SECOND_COUNT = re.compile(r"(?<![\d,.$])(\d[\d,]*)\s+(?:words|word|seconds|second)\b", re.I)
 PIXELS = re.compile(r"(?<![\d.])(\d{3,5})\s?px\b")
 SERIES = re.compile(r"(?<![\d.])\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?){2,}")
 
 
 CODE_CHARS = set("<>=(){}[];\\")
+BACKTICK_CODE_CHARS = CODE_CHARS | {":"}
 CUES = {"called", "named", "titled", "dubbed"}
 
 
 def clean(s):
     return re.sub(r"\s+", " ", s).strip()
+
+
+def _is_short_label_phrase(fixture):
+    words = fixture.split()
+    return 2 <= len(words) <= 3 and len(fixture) < 20 and any(w[0].islower() for w in words)
 
 
 def extract(text):
@@ -98,16 +114,40 @@ def extract(text):
     for pat in QUOTE_PATTERNS:
         for m in pat.finditer(text):
             q = clean(m.group(1)).strip(".,;:!?")
+            if not (4 <= len(q) <= 120):
+                continue
             letters = sum(c.isalpha() for c in q)
             if (len(q.split()) >= 4 or len(q) >= 20) and letters >= 0.6 * len(q) and not CODE_CHARS & set(q):
                 found.add(q)
+            elif "(" in q and ")" in q and BOOL_EXPR.fullmatch(q):
+                found.add(q)
+    for m in BACKTICK_PATTERN.finditer(text):
+        q = clean(m.group(1)).strip(".,;:!?")
+        if not (4 <= len(q) <= 120) or " " not in q:
+            continue
+        letters = sum(c.isalpha() for c in q)
+        if "(" in q and ")" in q and BOOL_EXPR.fullmatch(q):
+            found.add(q)
+        elif (len(q.split()) >= 4 or len(q) >= 20) and letters >= 0.6 * len(q) and not BACKTICK_CODE_CHARS & set(q):
+            found.add(q)
+    for pat in (*QUOTE_PATTERNS, BACKTICK_PATTERN):
+        for m in pat.finditer(text):
+            q = clean(m.group(1)).strip(".,;:!?")
+            words = q.split()
+            if 2 <= len(words) <= 3 and 8 <= len(q) < 20 and not BACKTICK_CODE_CHARS & set(q):
+                letters = sum(c.isalpha() for c in q)
+                if letters >= 0.7 * len(q):
+                    prefix = text[max(0, m.start() - 30):m.start()]
+                    suffix = text[m.end():min(len(text), m.end() + 20)]
+                    if LABEL_CUE_BEFORE.search(prefix) or LABEL_CUE_AFTER.search(suffix):
+                        found.add(q)
     lowered = text.lower()
     for m in NAME_RUN.finditer(text):
         words = m.group(0).split()
         while words and (words[0].lower() in SENTENCE_STOP or words[0] in ALLOWED_NAMES):
             words = words[1:]
         words = [w for w in words if w not in ALLOWED_NAMES]
-        if not words:
+        if not words or not any(re.fullmatch(WORD, w) for w in words):
             continue
         if len(words) == 1:
             w = words[0]
@@ -128,6 +168,10 @@ def extract(text):
         if int(m.group(1)) >= 10 and int(m.group(1)) % 5:
             found.add(clean(m.group(0)))
     for m in COUNT.finditer(text):
+        n = int(m.group(1).replace(",", ""))
+        if n not in COMMON_COUNTS:
+            found.add(clean(m.group(0)))
+    for m in WORD_OR_SECOND_COUNT.finditer(text):
         n = int(m.group(1).replace(",", ""))
         if n not in COMMON_COUNTS:
             found.add(clean(m.group(0)))
@@ -198,11 +242,14 @@ CLOCK_TIME = re.compile(r"^\d{1,2}:\d{2}(?::\d{2})?(?:\s?[ap]m)?$", re.I)
 
 def pattern_for(fixture):
     body = r"\s+".join(re.escape(tok) for tok in fixture.split())
+    is_word_or_sec = bool(WORD_OR_SECOND_COUNT.fullmatch(fixture))
     ignore_case = (
         (re.search(r"[\"'“ ]", fixture) and fixture == fixture.lower())
         or bool(CLOCK_TIME.fullmatch(fixture))
+        or is_word_or_sec
     )
-    return re.compile(rf"(?<![\w$]){body}(?![\w])", re.I if ignore_case else 0)
+    suffix = r"(?!\s+per\s+(?:minute|second|hour)\b)" if is_word_or_sec else ""
+    return re.compile(rf"(?<![\w$]){body}(?![\w]){suffix}", re.I if ignore_case else 0)
 
 
 def skill_name_of(rel):
@@ -223,6 +270,28 @@ FROZEN_CROSS_SKILL_EXCEPTIONS = {
      "evals/visual-structure-and-color-scripting/heldout/tasks.json", "vscs-h07-parcel44-genre-pivot-choose"),
 }
 
+# Pre-existing same-skill overlaps outside the 2026-12-28 data-annotation/workflow-builder edits surfaced when
+# widening extract() to word/second counts and short label-cued phrases. Tracked for follow-up cleanup rather
+# than edited in place so shipped skill_hash values remain unchanged.
+FROZEN_WIDENED_CHECK_FOLLOWUPS = {
+    ("skills/short-form-video-adaptation/SKILL.md", "55 second",
+     "evals/short-form-video-adaptation/heldout/tasks.json", "sfva-h02-podcast-clip-extract"),
+    ("skills/teaching-interfaces/SKILL.md", "Nothing here yet",
+     "evals/teaching-interfaces/heldout/tasks.json", "ti-h07"),
+    ("skills/thumbnail-and-cover-design/SKILL.md", "45 words",
+     "evals/thumbnail-and-cover-design/heldout/tasks.json", "tc-h10-polish-guard-wordcap"),
+    ("skills/video-shot-prompting/SKILL.md", "120 words",
+     "evals/video-shot-prompting/heldout/tasks.json", "vsp2-h10-guard-tight-cap-explain"),
+    ("skills/video-shot-prompting/references/modes-and-templates.md", "120 words",
+     "evals/video-shot-prompting/heldout/tasks.json", "vsp2-h10-guard-tight-cap-explain"),
+    ("copy-skills/conference-talks-and-cfps/references/reviewer-lens-and-outlines.md", "80 words",
+     "evals/conference-talks-and-cfps/heldout/tasks.json", "cfp-h06-first-time-bio-notes"),
+    ("copy-skills/video-and-demo-scripting/references/live-demos-and-trimming.md", "60 seconds",
+     "evals/video-and-demo-scripting/heldout/tasks.json", "vd-h04-pressure-cram-60s"),
+}
+
+FROZEN_EXCEPTIONS = FROZEN_CROSS_SKILL_EXCEPTIONS | FROZEN_WIDENED_CHECK_FOLLOWUPS
+
 
 def find_hits(root, table=None):
     """Return a list of (file, line, fixture, origins) for every fixture found in the skill folders."""
@@ -234,11 +303,11 @@ def find_hits(root, table=None):
         for f, pat in compiled.items():
             if pat.search(line):
                 origins = table[f]
-                if PERCENT.fullmatch(f):
+                if PERCENT.fullmatch(f) or WORD_OR_SECOND_COUNT.fullmatch(f) or _is_short_label_phrase(f):
                     origins = [o for o in origins if skill_name_of(o[1]) == file_skill]
                     if not origins:
                         continue
-                origins = [o for o in origins if (rel, f, o[1], o[2]) not in FROZEN_CROSS_SKILL_EXCEPTIONS]
+                origins = [o for o in origins if (rel, f, o[1], o[2]) not in FROZEN_EXCEPTIONS]
                 if not origins:
                     continue
                 hits.append((rel, n, f, origins))

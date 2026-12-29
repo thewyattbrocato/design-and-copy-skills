@@ -33,6 +33,27 @@ class ExtractTest(unittest.TestCase):
     def test_code_in_quotes_is_ignored(self):
         self.assertEqual(mod.extract("x = 'a rather long (quoted) code string'"), [])
 
+    def test_widened_backtick_acronym_label_wordcount_and_boolean_extracts(self):
+        text = (
+            "Highlight as 'Lead QA Reviewer'. A faint badge labeled `Audit check` sits on top. "
+            "Reviewers write at least 40 words per item. "
+            "Clicking Activate pops a 3-second toast reading `Fix errors before activating`. "
+            "Flat `AND`/`OR` combinators hide `(A AND B) OR (C AND D)` vs `A AND (B OR C) AND D`. "
+            "Respect `prefers-reduced-motion: reduce` and `Segoe UI`."
+        )
+        found = mod.extract(text)
+        for expected in (
+            "Lead QA Reviewer",
+            "Audit check",
+            "40 words",
+            "Fix errors before activating",
+            "(A AND B) OR (C AND D)",
+            "A AND (B OR C) AND D",
+        ):
+            self.assertIn(expected, found)
+        self.assertNotIn("prefers-reduced-motion: reduce", found)
+        self.assertNotIn("Segoe UI", found)
+
 
 class CheckTest(unittest.TestCase):
     def setUp(self):
@@ -133,6 +154,38 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("4:00 AM", out)
         self.assertIn("12:30 PM", out)
+
+    def test_widened_five_overlap_cases_are_flagged(self):
+        self.write_tasks("heldout", [
+            task("Do not crown 'Lead QA Reviewer'. Badge labeled `Audit check`. Write at least 40 words.", tid="h1"),
+            task("Toast reading `Fix errors before activating`. Flat `AND`/`OR` hides `(A AND B) OR (C AND D)` vs `A AND (B OR C) AND D`.", tid="h2"),
+        ])
+        self.t.write("skills/demo/a.md", (
+            "Never show `Lead QA Reviewer` or \"Audit check\" or 40 words.\n"
+            "Skip toasts like `\"Fix errors before activating\"`.\n"
+            "Clarify `(A AND B) OR (C AND D)` and `A AND (B OR C) AND D`.\n"
+        ))
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        for expected in (
+            "Lead QA Reviewer",
+            "Audit check",
+            "40 words",
+            "Fix errors before activating",
+            "(A AND B) OR (C AND D)",
+            "A AND (B OR C) AND D",
+        ):
+            self.assertIn(expected, out)
+
+    def test_word_count_ignores_cross_skill_and_speaking_rates(self):
+        self.write_tasks("heldout", [task("Answer in 150 words or fewer.", tid="h-cap")])
+        self.t.write("skills/other/SKILL.md", "Keep summaries under 150 words.\n")
+        self.t.write("skills/demo/SKILL.md", "Pace narration at 130-150 words per minute.\n")
+        self.assertEqual(self.check()[0], 0)
+        self.t.write("skills/demo/references/r.md", "Require at least 150 words per item.\n")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("150 words", out)
 
     def test_list_prints_fixtures(self):
         self.write_tasks("heldout", [task("A tool called Tidewell.")])

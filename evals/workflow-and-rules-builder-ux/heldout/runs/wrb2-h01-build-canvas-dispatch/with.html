@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freight-Dock Exception Routing — Workflow Builder</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --bg-canvas: #f3f5f8;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-hover: #f1f5f9;
+
+    --border-hairline: #dde3ec;
+    --border-strong: #c2ccd9;
+
+    --ink-primary: #0f172a;
+    --ink-secondary: #334155;
+    --ink-muted: #64748b;
+
+    --accent-trigger: #3730a3;
+    --accent-trigger-bg: #eef2ff;
+    --accent-trigger-border: #c7d2fe;
+
+    --accent-transform: #0f766e;
+    --accent-transform-bg: #f0fdfa;
+    --accent-transform-border: #99f6e4;
+
+    --accent-condition: #9a3412;
+    --accent-condition-bg: #fff7ed;
+    --accent-condition-border: #fed7aa;
+
+    --accent-action: #1d4ed8;
+    --accent-action-bg: #eff6ff;
+    --accent-action-border: #bfdbfe;
+
+    --accent-error: #b42318;
+    --accent-error-bg: #fef3f2;
+    --accent-error-border: #f04438;
+
+    --accent-ok: #166534;
+    --accent-ok-bg: #f0fdf4;
+    --accent-ok-border: #bbf7d0;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--ink-primary);
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* App Shell: 52px topbar + 704px workspace + 44px diagnostics = 800px */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Top Toolbar */
+  .topbar {
+    flex: 0 0 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-hairline);
+    z-index: 30;
+  }
+
+  .topbar-left,
+  .topbar-center,
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--ink-primary);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .flow-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .flow-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 20px;
+    background: var(--border-hairline);
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .icon-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--border-hairline);
+    color: var(--ink-primary);
+  }
+
+  .icon-btn:focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 1px;
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .mode-btn {
+    height: 26px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 550;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .mode-btn:hover {
+    color: var(--ink-primary);
+  }
+
+  .mode-btn[aria-pressed="true"] {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  .mode-btn:focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 1px;
+  }
+
+  .btn {
+    height: 30px;
+    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--bg-hover);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
+
+  .btn-primary {
+    background: var(--ink-primary);
+    border-color: var(--ink-primary);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: #1e293b;
+  }
+
+  .btn-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: var(--accent-error-bg);
+    color: var(--accent-error);
+    border: 1px solid var(--accent-error-border);
+  }
+
+  /* Main Workspace */
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Canvas Region: 896x704 at 1280x800 */
+  .canvas-pane {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: 0 0;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .canvas-pane.is-panning {
+    cursor: grabbing;
+  }
+
+  .canvas-meta-chip {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    z-index: 9;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-hairline);
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .canvas-mode-banner {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    z-index: 9;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+  }
+
+  .canvas-mode-banner.is-visible {
+    display: inline-flex;
+  }
+
+  .canvas-mode-banner.is-test {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #92400e;
+  }
+
+  .canvas-mode-banner.is-live {
+    background: var(--accent-ok-bg);
+    border-color: var(--accent-ok-border);
+    color: var(--accent-ok);
+  }
+
+  .canvas-stage {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 896px;
+    height: 704px;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  /* SVG Edges Layer */
+  .edges-layer {
+    position: absolute;
+    inset: 0;
+    width: 896px;
+    height: 704px;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+  }
+
+  .edge-path {
+    fill: none;
+    stroke: #64748b;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    transition: stroke 140ms ease;
+  }
+
+  .edge-path--hold {
+    stroke: #9a3412;
+    stroke-width: 2;
+  }
+
+  .edge-path--hold.is-resolved {
+    stroke: #475569;
+    stroke-width: 1.8;
+  }
+
+  .edge-arrow {
+    fill: #64748b;
+  }
+
+  .edge-arrow--hold {
+    fill: #9a3412;
+  }
+
+  .edge-arrow--hold.is-resolved {
+    fill: #475569;
+  }
+
+  /* Edge branch pills & midpoint insert chips */
+  .edge-pill {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.3;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-strong);
+    color: var(--ink-primary);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    pointer-events: auto;
+  }
+
+  .edge-pill--hold {
+    background: #fff7ed;
+    border-color: #c2410c;
+    color: #9a3412;
+  }
+
+  .edge-pill--clear {
+    background: #f0fdf4;
+    border-color: #15803d;
+    color: #166534;
+  }
+
+  .edge-insert-btn {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  .edge-insert-btn:hover,
+  .edge-insert-btn:focus-visible {
+    color: var(--ink-primary);
+    border-color: var(--ink-primary);
+    background: var(--bg-subtle);
+    transform: translate(-50%, -50%) scale(1.14);
+    outline: none;
+  }
+
+  /* Node Cards */
+  .node-card {
+    position: absolute;
+    z-index: 2;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 9px 11px 9px 13px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    cursor: pointer;
+    text-align: left;
+    transition: box-shadow 120ms ease, border-color 120ms ease;
+  }
+
+  .node-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3.5px;
+    border-radius: 0 3px 3px 0;
+    background: var(--node-accent, var(--ink-primary));
+  }
+
+  .node-card:hover {
+    border-color: #64748b;
+    box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.12);
+  }
+
+  .node-card:focus-visible {
+    outline: 2.5px solid var(--ink-primary);
+    outline-offset: 3px;
+  }
+
+  .node-card.is-selected {
+    z-index: 4;
+    border-color: var(--ink-primary);
+    box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--ink-primary), 0 10px 22px -8px rgba(15, 23, 42, 0.2);
+  }
+
+  .node-card.is-error {
+    border: 2px dashed var(--accent-error);
+    background: #fffdfb;
+  }
+
+  .node-card.is-error::before {
+    background: var(--accent-error);
+  }
+
+  .node-card.is-error.is-selected {
+    border: 2px dashed var(--accent-error);
+    box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--ink-primary), 0 10px 22px -8px rgba(180, 35, 24, 0.24);
+  }
+
+  @keyframes jumpPulse {
+    0% { box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--ink-primary), 0 0 0 4px rgba(180, 35, 24, 0.45); }
+    60% { box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--ink-primary), 0 0 0 12px rgba(180, 35, 24, 0); }
+    100% { box-shadow: 0 0 0 2px var(--bg-canvas), 0 0 0 4px var(--ink-primary), 0 10px 22px -8px rgba(180, 35, 24, 0.24); }
+  }
+
+  .node-card.is-pulsing {
+    animation: jumpPulse 650ms ease-out;
+  }
+
+  .node-card--trigger { --node-accent: var(--accent-trigger); }
+  .node-card--transform { --node-accent: var(--accent-transform); }
+  .node-card--condition { --node-accent: var(--accent-condition); }
+  .node-card--action { --node-accent: var(--accent-action); }
+
+  .node-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .node-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    padding: 1px 6px 1px 4px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+  }
+
+  .node-cat--trigger {
+    color: var(--accent-trigger);
+    background: var(--accent-trigger-bg);
+    border-color: var(--accent-trigger-border);
+  }
+
+  .node-cat--transform {
+    color: var(--accent-transform);
+    background: var(--accent-transform-bg);
+    border-color: var(--accent-transform-border);
+  }
+
+  .node-cat--condition {
+    color: var(--accent-condition);
+    background: var(--accent-condition-bg);
+    border-color: var(--accent-condition-border);
+  }
+
+  .node-cat--action {
+    color: var(--accent-action);
+    background: var(--accent-action-bg);
+    border-color: var(--accent-action-border);
+  }
+
+  .node-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 650;
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    white-space: nowrap;
+  }
+
+  .node-status--error {
+    color: var(--accent-error);
+    background: var(--accent-error-bg);
+    border-color: var(--accent-error-border);
+  }
+
+  .node-status--ok {
+    color: var(--accent-ok);
+    background: var(--accent-ok-bg);
+    border-color: var(--accent-ok-border);
+  }
+
+  .node-title {
+    font-size: 13.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    line-height: 1.25;
+  }
+
+  .node-summary {
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-summary-mono {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-error-line {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-error-bg);
+    border: 1px solid var(--accent-error-border);
+    color: var(--accent-error);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-ok-line {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-ok-bg);
+    border: 1px solid var(--accent-ok-border);
+    color: var(--accent-ok);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .condition-branches {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: auto;
+    padding-top: 5px;
+    border-top: 1px dashed var(--border-hairline);
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  .condition-branch-tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .condition-branch-tag--hold {
+    color: var(--accent-condition);
+  }
+
+  .condition-branch-tag--clear {
+    color: var(--accent-ok);
+  }
+
+  /* Padded directional ports (visible 10px dot, 28x28 hit area) */
+  .port-hit {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    z-index: 6;
+    cursor: crosshair;
+  }
+
+  .port-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 2px solid #475569;
+    transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+  }
+
+  .port-dot--out {
+    background: #475569;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1.5px #475569;
+  }
+
+  .port-dot--hold {
+    background: #9a3412;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1.5px #9a3412;
+  }
+
+  .port-dot--clear {
+    background: #15803d;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1.5px #15803d;
+  }
+
+  .port-dot--error {
+    background: #b42318;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1.5px #b42318;
+  }
+
+  .port-dot--optional {
+    background: #ffffff;
+    border: 1.5px dashed #94a3b8;
+    box-shadow: none;
+  }
+
+  .port-hit:hover .port-dot {
+    transform: scale(1.32);
+    border-color: var(--ink-primary);
+  }
+
+  /* Bottom-left Zoom HUD */
+  .canvas-hud {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    z-index: 10;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14);
+  }
+
+  .hud-btn {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .hud-btn:hover {
+    background: var(--bg-hover);
+    color: var(--ink-primary);
+  }
+
+  .hud-btn:focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 1px;
+  }
+
+  .hud-readout {
+    min-width: 44px;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    text-align: center;
+  }
+
+  .hud-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border-hairline);
+    margin: 0 2px;
+  }
+
+  /* Bottom-right Minimap (inside canvas pane, clear of Release Bay & Archive Audit) */
+  .minimap {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 10;
+    width: 132px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14);
+    overflow: hidden;
+  }
+
+  .minimap.is-hidden {
+    display: none;
+  }
+
+  .minimap-head {
+    height: 20px;
+    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .minimap-close {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  .minimap-close:hover {
+    color: var(--ink-primary);
+    background: var(--border-hairline);
+  }
+
+  .minimap-canvas {
+    width: 130px;
+    height: 102px;
+    display: block;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+
+  /* Right-side Slide-over Inspector (384px wide) */
+  .inspector {
+    flex: 0 0 384px;
+    width: 384px;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-strong);
+    box-shadow: -8px 0 24px -16px rgba(15, 23, 42, 0.18);
+    z-index: 15;
+  }
+
+  .inspector-head {
+    flex: 0 0 56px;
+    height: 56px;
+    padding: 8px 14px 8px 16px;
+    border-bottom: 1px solid var(--border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .inspector-head-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .inspector-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .inspector-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .inspector-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .inspector-branch-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+  }
+
+  .inspector-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .inspector-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--accent-error-border);
+    border-left: 3px solid var(--accent-error);
+    background: var(--accent-error-bg);
+    color: var(--accent-error);
+    font-size: 11.5px;
+    line-height: 1.3;
+  }
+
+  .inspector-alert.is-ok {
+    border-color: var(--accent-ok-border);
+    border-left-color: var(--accent-ok);
+    background: var(--accent-ok-bg);
+    color: var(--accent-ok);
+  }
+
+  .inspector-alert strong {
+    font-weight: 700;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    gap: 8px;
+  }
+
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+  }
+
+  .req-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--accent-error);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .meta-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .input, .select, .textarea {
+    width: 100%;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    padding: 5px 8px;
+    font-size: 12px;
+    line-height: 1.35;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .input, .select {
+    height: 30px;
+  }
+
+  .input-mono, .textarea {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .textarea {
+    resize: none;
+    height: 76px;
+    line-height: 1.4;
+    padding: 6px 8px;
+    background: #f8fafc;
+  }
+
+  .input:focus, .select:focus, .textarea:focus {
+    outline: none;
+    border-color: var(--ink-primary);
+    box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
+  }
+
+  .input.is-invalid {
+    border: 1.5px solid var(--accent-error);
+    background: #fffafa;
+  }
+
+  .input.is-invalid:focus {
+    border-color: var(--accent-error);
+    box-shadow: 0 0 0 2.5px rgba(180, 35, 24, 0.18);
+  }
+
+  .field-hint {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .field-hint--error {
+    color: var(--accent-error);
+    font-weight: 600;
+  }
+
+  /* Upstream Variable Chips */
+  .vars-section {
+    border: 1px solid var(--border-hairline);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .vars-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .vars-sub {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .vars-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .vars-group-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  .vars-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .var-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    font-size: 10.5px;
+    cursor: pointer;
+    color: var(--ink-primary);
+    max-width: 100%;
+  }
+
+  .var-chip:hover {
+    border-color: var(--ink-primary);
+    background: #eff6ff;
+  }
+
+  .var-chip:focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 1px;
+  }
+
+  .var-chip-name {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .var-chip-type {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: 3px;
+    padding: 0 3px;
+  }
+
+  .var-chip-sample {
+    font-size: 9.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Connections summary (keyboard/non-drag wiring route) */
+  .connections-box {
+    border-top: 1px solid var(--border-hairline);
+    padding-top: 8px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .conn-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .conn-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  .conn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .inspector-foot {
+    flex: 0 0 46px;
+    height: 46px;
+    padding: 0 16px;
+    border-top: 1px solid var(--border-hairline);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .inspector-foot-note {
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* Persistent Bottom Diagnostics Bar (44px) */
+  .diagnostics-bar {
+    flex: 0 0 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    z-index: 25;
+  }
+
+  .diagnostics-bar.has-error {
+    border-top: 2px solid var(--accent-error);
+    background: #fffafa;
+  }
+
+  .diag-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .diag-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid var(--accent-error-border);
+    background: var(--accent-error-bg);
+    color: var(--accent-error);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .diag-count.is-ok {
+    border-color: var(--accent-ok-border);
+    background: var(--accent-ok-bg);
+    color: var(--accent-ok);
+  }
+
+  .diag-warn {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .diag-inline-msg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 3px 6px;
+    border-radius: 5px;
+    color: var(--ink-primary);
+    font-size: 12px;
+    cursor: pointer;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .diag-inline-msg:hover {
+    background: rgba(180, 35, 24, 0.08);
+  }
+
+  .diag-inline-msg strong {
+    font-weight: 650;
+  }
+
+  .diag-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-jump {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--accent-error);
+    background: var(--accent-error);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-jump:hover {
+    background: #912018;
+  }
+
+  .btn-jump:focus-visible {
+    outline: 2px solid var(--ink-primary);
+    outline-offset: 2px;
+  }
+
+  .btn-jump.is-hidden {
+    display: none;
+  }
+
+  /* Expandable Diagnostics Drawer */
+  .diagnostics-drawer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 44px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: 0 -10px 24px -10px rgba(15, 23, 42, 0.16);
+    padding: 10px 14px 12px;
+    z-index: 24;
+    display: none;
+  }
+
+  .diagnostics-drawer.is-open {
+    display: block;
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+  }
+
+  .drawer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--accent-error-border);
+    background: var(--accent-error-bg);
+    color: var(--accent-error);
+    font-size: 12px;
+  }
+
+  .drawer-row.is-ok {
+    border-color: var(--accent-ok-border);
+    background: var(--accent-ok-bg);
+    color: var(--accent-ok);
+  }
+
+  .drawer-row-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--ink-primary);
+    color: #ffffff;
+    font-size: 11.5px;
+    font-weight: 600;
+    box-shadow: 0 6px 18px -4px rgba(15, 23, 42, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="sr-only" id="live-region" aria-live="polite"></div>
+
+  <!-- Top Toolbar (52px) -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="4.5" height="4.5" rx="1" fill="currentColor"/>
+          <rect x="9.5" y="2" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1" fill="currentColor"/>
+          <path d="M6.5 4.25H9.5M4.25 6.5V11.75H9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="flow-title-group">
+        <h1 class="flow-title">Freight-Dock Exception Routing</h1>
+        <span class="status-pill" id="flow-status-pill">Draft · Unsaved</span>
+      </div>
+      <div class="divider-v" aria-hidden="true"></div>
+      <button class="icon-btn" type="button" aria-label="Undo last change" title="Undo (Ctrl+Z)" data-toast="Undo history is empty">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <path d="M6 3.5L2.5 7L6 10.5M2.5 7H9.5C11.7 7 13.5 8.8 13.5 11V12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn" type="button" aria-label="Redo change" title="Redo (Ctrl+Shift+Z)" data-toast="Nothing to redo">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+          <path d="M10 3.5L13.5 7L10 10.5M13.5 7H6.5C4.3 7 2.5 8.8 2.5 11V12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="topbar-center">
+      <div class="mode-switch" role="group" aria-label="Workflow mode">
+        <button class="mode-btn" type="button" data-mode="design" aria-pressed="true">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M11.5 2.5L13.5 4.5L5.5 12.5L2.5 13.5L3.5 10.5L11.5 2.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          Design
+        </button>
+        <button class="mode-btn" type="button" data-mode="test" aria-pressed="false">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5 3L12.5 8L5 13V3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+          Test
+        </button>
+        <button class="mode-btn" type="button" data-mode="live" aria-pressed="false">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="8" cy="8" r="2" fill="currentColor"/>
+          </svg>
+          Live
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn" type="button" id="btn-autolayout" title="Clean up node positions">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="6" y="1.5" width="4" height="3.2" rx="0.8" stroke="currentColor" stroke-width="1.35"/>
+          <rect x="1.5" y="11" width="4.5" height="3.2" rx="0.8" stroke="currentColor" stroke-width="1.35"/>
+          <rect x="10" y="11" width="4.5" height="3.2" rx="0.8" stroke="currentColor" stroke-width="1.35"/>
+          <path d="M8 4.7V8M8 8H3.75V11M8 8H12.25V11" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        </svg>
+        Auto-layout
+      </button>
+      <button class="btn" type="button" id="btn-add-step" data-toast="Insert picker ready — click any + connector or press K">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        Add step
+      </button>
+      <button class="btn btn-primary" type="button" id="btn-activate">
+        <span>Activate</span>
+        <span class="btn-badge" id="activate-error-badge" aria-label="1 blocking error">1</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Middle Workspace (704px tall) -->
+  <div class="workspace">
+    <!-- Left Canvas Pane (896px wide x 704px tall) -->
+    <main class="canvas-pane" id="canvas-pane" role="region" aria-label="Workflow canvas for Freight-Dock Exception Routing">
+      <div class="canvas-meta-chip" aria-hidden="true">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2V14M2 8H14" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+        </svg>
+        Top-down · Grid 20px
+      </div>
+
+      <div class="canvas-mode-banner" id="mode-banner" aria-hidden="true"></div>
+      <div class="toast" id="canvas-toast" role="status" aria-live="polite"></div>
+
+      <!-- Zoom/Pan Stage (exact 896x704 logical coords at 100%) -->
+      <div class="canvas-stage" id="canvas-stage">
+        <!-- SVG Directional Connectors -->
+        <svg class="edges-layer" viewBox="0 0 896 704" width="896" height="704" aria-hidden="true">
+          <!-- Shipment Scanned (448,100) -> Verify Manifest (448,146) -->
+          <path class="edge-path" d="M 448 100 L 448 135"/>
+          <polygon class="edge-arrow" points="443.5,134 452.5,134 448,141"/>
+
+          <!-- Verify Manifest (448,226) -> Customs Hold? (448,270) -->
+          <path class="edge-path" d="M 448 226 L 448 259"/>
+          <polygon class="edge-arrow" points="443.5,258 452.5,258 448,265"/>
+
+          <!-- Customs Hold? [Hold] (380,360) -> Notify Broker (268,434) -->
+          <path class="edge-path edge-path--hold" id="edge-hold-path" d="M 380 360 C 380 400, 268 388, 268 423"/>
+          <polygon class="edge-arrow edge-arrow--hold" id="edge-hold-arrow" points="263.5,422 272.5,422 268,429"/>
+
+          <!-- Customs Hold? [Clear] (516,360) -> Release Bay (628,434) -->
+          <path class="edge-path" d="M 516 360 C 516 400, 628 388, 628 423"/>
+          <polygon class="edge-arrow" points="623.5,422 632.5,422 628,429"/>
+
+          <!-- Notify Broker (268,536) -> Archive Audit (448,594) -->
+          <path class="edge-path" d="M 268 536 C 268 574, 448 552, 448 583"/>
+
+          <!-- Release Bay (628,536) -> Archive Audit (448,594) -->
+          <path class="edge-path" d="M 628 536 C 628 574, 448 552, 448 583"/>
+          <polygon class="edge-arrow" points="443.5,582 452.5,582 448,589"/>
+        </svg>
+
+        <!-- Midpoint Edge Insert Buttons -->
+        <button class="edge-insert-btn" type="button" style="left:448px; top:120px;" aria-label="Insert step between Shipment Scanned and Verify Manifest" title="Insert step" data-toast="Insert step between Shipment Scanned and Verify Manifest">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M6 2V10M2 6H10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <button class="edge-insert-btn" type="button" style="left:448px; top:245px;" aria-label="Insert step between Verify Manifest and Customs Hold?" title="Insert step" data-toast="Insert step between Verify Manifest and Customs Hold?">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M6 2V10M2 6H10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <!-- Labeled Branch Pills -->
+        <span class="edge-pill edge-pill--hold" style="left:324px; top:394px;" aria-label="Branch: Hold">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M6 1.5L11 10H1L6 1.5Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+          </svg>
+          Hold
+        </span>
+        <span class="edge-pill edge-pill--clear" style="left:572px; top:394px;" aria-label="Branch: Clear">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M2 6.3L4.8 9L10 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Clear
+        </span>
+
+        <!-- NODE 1: Shipment Scanned (Trigger) -->
+        <div class="node-card node-card--trigger" id="node-shipment" data-node-id="shipment" tabindex="0" role="button" aria-label="Shipment Scanned, Trigger, Ready" style="left:324px; top:20px; width:248px; height:80px;">
+          <div class="node-header">
+            <span class="node-cat node-cat--trigger">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 5V3H4.5M11.5 3H13.5V5M13.5 11V13H11.5M4.5 13H2.5V11M5 6V10M7.5 6V10M10.5 6V10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              Trigger
+            </span>
+            <span class="node-status node-status--ok">
+              <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 6.2L4.7 9L10 3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Ready
+            </span>
+          </div>
+          <div class="node-title">Shipment Scanned</div>
+          <div class="node-summary-mono">event: dock.shipment.scanned</div>
+        </div>
+        <span class="port-hit" style="left:448px; top:100px;" title="Output: Shipment JSON payload"><span class="port-dot port-dot--out"></span></span>
+
+        <!-- NODE 2: Verify Manifest (Transform) -->
+        <span class="port-hit" style="left:448px; top:146px;" title="Input: Shipment JSON payload"><span class="port-dot"></span></span>
+        <div class="node-card node-card--transform" id="node-manifest" data-node-id="manifest" tabindex="0" role="button" aria-label="Verify Manifest, Transform, Configured" style="left:324px; top:146px; width:248px; height:80px;">
+          <div class="node-header">
+            <span class="node-cat node-cat--transform">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 4.5H13M3 8H9.5M3 11.5H11.5M11.5 10L13 11.5L11.5 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Transform
+            </span>
+            <span class="node-status">Configured</span>
+          </div>
+          <div class="node-title">Verify Manifest</div>
+          <div class="node-summary">Cross-check BOL items · emit hold flags</div>
+        </div>
+        <span class="port-hit" style="left:448px; top:226px;" title="Output: Verified manifest record"><span class="port-dot port-dot--out"></span></span>
+
+        <!-- NODE 3: Customs Hold? (Condition) -->
+        <span class="port-hit" style="left:448px; top:270px;" title="Input: Verified manifest record"><span class="port-dot"></span></span>
+        <div class="node-card node-card--condition" id="node-customs" data-node-id="customs" tabindex="0" role="button" aria-label="Customs Hold?, Condition split with Hold and Clear branches, Configured" style="left:312px; top:270px; width:272px; height:90px;">
+          <div class="node-header">
+            <span class="node-cat node-cat--condition">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 2.5V6.5M8 6.5L3.5 11.5M8 6.5L12.5 11.5M3.5 9V11.5H6M10 11.5H12.5V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Condition
+            </span>
+            <span class="node-status">2 branches</span>
+          </div>
+          <div class="node-title">Customs Hold?</div>
+          <div class="node-summary-mono">customs_hold == true</div>
+          <div class="condition-branches" aria-hidden="true">
+            <span class="condition-branch-tag condition-branch-tag--hold">Hold</span>
+            <span class="condition-branch-tag condition-branch-tag--clear">Clear</span>
+          </div>
+        </div>
+        <span class="port-hit" style="left:380px; top:360px;" title="Output branch: Hold"><span class="port-dot port-dot--hold"></span></span>
+        <span class="port-hit" style="left:516px; top:360px;" title="Output branch: Clear"><span class="port-dot port-dot--clear"></span></span>
+
+        <!-- NODE 4a: Notify Broker (Action — SELECTED + ERROR STATE) -->
+        <span class="port-hit" style="left:268px; top:434px;" title="Input from Hold branch"><span class="port-dot"></span></span>
+        <div class="node-card node-card--action is-selected is-error" id="node-broker" data-node-id="broker" tabindex="0" role="button" aria-current="true" aria-label="Notify Broker, Action, Selected, Error: Missing broker endpoint URL" style="left:140px; top:434px; width:256px; height:102px;">
+          <div class="node-header">
+            <span class="node-cat node-cat--action">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 4.5H13.5V12H2.5V4.5ZM2.5 4.5L8 8.8L13.5 4.5" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+              </svg>
+              Action
+            </span>
+            <span class="node-status node-status--error" id="broker-node-badge">
+              <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M6 1.5L11 10.2H1L6 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M6 4.8V7.2M6 8.6V8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              Missing URL
+            </span>
+          </div>
+          <div class="node-title">Notify Broker</div>
+          <div class="node-summary" id="broker-node-summary">POST webhook · broker alert payload</div>
+          <div class="node-error-line" id="broker-node-footer">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <circle cx="6" cy="6" r="4.8" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M6 3.5V6.6M6 8.3V8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            Broker endpoint URL required
+          </div>
+        </div>
+        <span class="port-hit" style="left:268px; top:536px;" title="Output: Dispatch result"><span class="port-dot port-dot--error" id="broker-out-dot"></span></span>
+
+        <!-- NODE 4b: Release Bay (Action) -->
+        <span class="port-hit" style="left:628px; top:434px;" title="Input from Clear branch"><span class="port-dot"></span></span>
+        <div class="node-card node-card--action" id="node-release" data-node-id="release" tabindex="0" role="button" aria-label="Release Bay, Action, Configured" style="left:500px; top:434px; width:256px; height:102px;">
+          <div class="node-header">
+            <span class="node-cat node-cat--action">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M2.5 13V3.5L13.5 3.5V13M5.5 7H10.5M5.5 9.5H10.5M5.5 12H10.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+              </svg>
+              Action
+            </span>
+            <span class="node-status node-status--ok">
+              <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 6.2L4.7 9L10 3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Ready
+            </span>
+          </div>
+          <div class="node-title">Release Bay</div>
+          <div class="node-summary">Set dock door status to Cleared</div>
+          <div class="node-summary-mono" style="margin-top:2px;">target: {{Shipment.bay_id}}</div>
+        </div>
+        <span class="port-hit" style="left:628px; top:536px;" title="Output: Bay release receipt"><span class="port-dot port-dot--out"></span></span>
+
+        <!-- NODE 5: Archive Audit (Action — converging target) -->
+        <span class="port-hit" style="left:448px; top:594px;" title="Input: Converged branch events (Hold and Clear)"><span class="port-dot"></span></span>
+        <div class="node-card node-card--action" id="node-archive" data-node-id="archive" tabindex="0" role="button" aria-label="Archive Audit, Action, Configured, receives Hold and Clear branches" style="left:324px; top:594px; width:248px; height:80px;">
+          <div class="node-header">
+            <span class="node-cat node-cat--action">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <rect x="2" y="2.5" width="12" height="3" rx="0.8" stroke="currentColor" stroke-width="1.35"/>
+                <path d="M3 5.5V12.5C3 13 3.4 13.5 4 13.5H12C12.6 13.5 13 13 13 12.5V5.5M6.2 8.8H9.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+              </svg>
+              Action
+            </span>
+            <span class="node-status">Merge · Ready</span>
+          </div>
+          <div class="node-title">Archive Audit</div>
+          <div class="node-summary-mono">append → dock-audit-ledger</div>
+        </div>
+        <span class="port-hit" style="left:448px; top:674px;" title="Optional next step"><span class="port-dot port-dot--optional"></span></span>
+      </div>
+
+      <!-- Compact Corner Zoom HUD (Bottom-Left) -->
+      <div class="canvas-hud" role="toolbar" aria-label="Canvas view controls">
+        <button class="hud-btn" type="button" id="btn-zoom-out" aria-label="Zoom out" title="Zoom out (-)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 8H12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="hud-btn hud-readout" type="button" id="btn-zoom-reset" aria-label="Reset zoom to 100%" title="Reset zoom to 100%">100%</button>
+        <button class="hud-btn" type="button" id="btn-zoom-in" aria-label="Zoom in" title="Zoom in (+)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3.5V12.5M3.5 8H12.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <button class="hud-btn" type="button" id="btn-fit" aria-label="Fit workflow to screen" title="Fit to screen (Shift+1)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2.5 6V2.5H6M10 2.5H13.5V6M13.5 10V13.5H10M6 13.5H2.5V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Fit
+        </button>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <button class="hud-btn" type="button" id="btn-toggle-map" aria-label="Toggle minimap" aria-pressed="true" title="Show or hide minimap">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+            <rect x="8.5" y="7.5" width="3.5" height="3.5" rx="0.5" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Small Interactive Minimap (Bottom-Right of Canvas Pane) -->
+      <div class="minimap" id="minimap">
+        <div class="minimap-head">
+          <span>Minimap</span>
+          <button class="minimap-close" type="button" id="btn-hide-map" aria-label="Hide minimap">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <svg class="minimap-canvas" id="minimap-svg" viewBox="0 0 896 704" aria-hidden="true">
+          <!-- Mini edges -->
+          <path d="M 448 100 L 448 146 M 448 226 L 448 270 M 380 360 C 380 400, 268 388, 268 434 M 516 360 C 516 400, 628 388, 628 434 M 268 536 C 268 574, 448 552, 448 594 M 628 536 C 628 574, 448 552, 448 594" stroke="#94a3b8" stroke-width="12" fill="none"/>
+          <!-- Mini nodes -->
+          <rect x="324" y="20" width="248" height="80" rx="18" fill="#c7d2fe" stroke="#3730a3" stroke-width="10"/>
+          <rect x="324" y="146" width="248" height="80" rx="18" fill="#99f6e4" stroke="#0f766e" stroke-width="10"/>
+          <rect x="312" y="270" width="272" height="90" rx="18" fill="#fed7aa" stroke="#9a3412" stroke-width="10"/>
+          <rect id="mini-broker" x="140" y="434" width="256" height="102" rx="18" fill="#fef3f2" stroke="#b42318" stroke-width="18" stroke-dasharray="32 18"/>
+          <rect x="500" y="434" width="256" height="102" rx="18" fill="#dbeafe" stroke="#1d4ed8" stroke-width="10"/>
+          <rect x="324" y="594" width="248" height="80" rx="18" fill="#dbeafe" stroke="#1d4ed8" stroke-width="10"/>
+          <!-- Selection highlight frame -->
+          <rect id="mini-select" x="120" y="414" width="296" height="142" rx="24" fill="none" stroke="#0f172a" stroke-width="14"/>
+          <!-- Viewport frame -->
+          <rect id="mini-viewport" x="8" y="8" width="880" height="688" rx="18" fill="rgba(15,23,42,0.03)" stroke="#0f172a" stroke-width="10" stroke-opacity="0.45"/>
+        </svg>
+      </div>
+    </main>
+
+    <!-- Right-Side Slide-Over Inspector (384px wide) -->
+    <aside class="inspector" id="inspector" role="complementary" aria-label="Step configuration inspector">
+      <div class="inspector-head">
+        <div class="inspector-head-meta">
+          <span class="inspector-eyebrow" id="insp-eyebrow">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 4.5H13.5V12H2.5V4.5ZM2.5 4.5L8 8.8L13.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+            Action · Step 4A
+          </span>
+          <div class="inspector-title-row">
+            <h2 class="inspector-title" id="insp-title">Notify Broker</h2>
+            <span class="inspector-branch-tag" id="insp-branch-tag">Hold branch</span>
+          </div>
+        </div>
+        <span class="node-status node-status--error" id="insp-status-pill">
+          <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M6 1.5L11 10.2H1L6 1.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M6 4.8V7.2M6 8.6V8.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          1 error
+        </span>
+      </div>
+
+      <div class="inspector-body" id="insp-body">
+        <div class="inspector-alert" id="insp-alert" role="alert">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="flex-shrink:0; margin-top:1px;" aria-hidden="true">
+            <path d="M8 2L14.5 13.5H1.5L8 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M8 6.2V9.5M8 11.4V11.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span id="insp-alert-text"><strong>Missing required field:</strong> Enter a broker endpoint URL before activating this flow.</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="step-name-input">Step name</label>
+          <input class="input" id="step-name-input" type="text" value="Notify Broker">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="http-method-select">HTTP method</label>
+            <select class="select" id="http-method-select">
+              <option value="POST" selected>POST</option>
+              <option value="PUT">PUT</option>
+              <option value="PATCH">PATCH</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="content-type-select">Payload format</label>
+            <select class="select" id="content-type-select">
+              <option value="json" selected>JSON (application/json)</option>
+              <option value="form">Form URL-encoded</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field" id="broker-url-field">
+          <label class="field-label" for="broker-url-input">
+            <span>Broker endpoint URL</span>
+            <span class="req-tag" id="broker-url-req">Required</span>
+          </label>
+          <input
+            class="input input-mono is-invalid"
+            id="broker-url-input"
+            type="url"
+            value=""
+            placeholder="https://broker.example.com/webhooks/hold"
+            aria-invalid="true"
+            aria-describedby="broker-url-hint"
+            autocomplete="off"
+          >
+          <span class="field-hint field-hint--error" id="broker-url-hint">
+            <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <circle cx="6" cy="6" r="4.8" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M6 3.4V6.6M6 8.3V8.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            Required — provide a valid https:// webhook endpoint.
+          </span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="payload-input">
+            <span>Request payload</span>
+            <span class="meta-tag">JSON</span>
+          </label>
+          <textarea class="textarea" id="payload-input" spellcheck="false">{
+  "bol": "{{Shipment.bol_number}}",
+  "bay": "{{Shipment.bay_id}}",
+  "hold_flags": "{{Manifest.hold_flags}}"
+}</textarea>
+        </div>
+
+        <section class="vars-section" aria-label="Upstream variables">
+          <div class="vars-head">
+            <span>Upstream variables</span>
+            <span class="vars-sub">Click chip to insert</span>
+          </div>
+
+          <div class="vars-group">
+            <span class="vars-group-label">
+              <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="9" height="9" rx="2" fill="#eef2ff" stroke="#3730a3" stroke-width="1.2"/>
+              </svg>
+              Shipment Scanned
+            </span>
+            <div class="vars-chips">
+              <button class="var-chip" type="button" data-token="{{Shipment.bol_number}}" title="Insert {{Shipment.bol_number}} (sample: BOL-4821)">
+                <span class="var-chip-name">bol_number</span>
+                <span class="var-chip-type">str</span>
+                <span class="var-chip-sample">"BOL-4821"</span>
+              </button>
+              <button class="var-chip" type="button" data-token="{{Shipment.bay_id}}" title="Insert {{Shipment.bay_id}} (sample: DOCK-07)">
+                <span class="var-chip-name">bay_id</span>
+                <span class="var-chip-type">str</span>
+                <span class="var-chip-sample">"DOCK-07"</span>
+              </button>
+              <button class="var-chip" type="button" data-token="{{Shipment.scanned_at}}" title="Insert {{Shipment.scanned_at}} (sample timestamp)">
+                <span class="var-chip-name">scanned_at</span>
+                <span class="var-chip-type">iso-date</span>
+                <span class="var-chip-sample">sample</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="vars-group">
+            <span class="vars-group-label">
+              <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="9" height="9" rx="2" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.2"/>
+              </svg>
+              Verify Manifest
+            </span>
+            <div class="vars-chips">
+              <button class="var-chip" type="button" data-token="{{Manifest.hold_flags}}" title="Insert {{Manifest.hold_flags}} (sample: ['HTS_REVIEW'])">
+                <span class="var-chip-name">hold_flags</span>
+                <span class="var-chip-type">arr</span>
+                <span class="var-chip-sample">["HTS"]</span>
+              </button>
+              <button class="var-chip" type="button" data-token="{{Manifest.status}}" title="Insert {{Manifest.status}} (sample: HOLD)">
+                <span class="var-chip-name">status</span>
+                <span class="var-chip-type">enum</span>
+                <span class="var-chip-sample">"HOLD"</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <div class="connections-box" aria-label="Node connections">
+          <div class="conn-item">
+            <span class="conn-label">Incoming</span>
+            <span class="conn-pill" id="insp-in-pill">Customs Hold? · Hold</span>
+          </div>
+          <div class="conn-item">
+            <span class="conn-label">Outgoing</span>
+            <span class="conn-pill" id="insp-out-pill">Archive Audit</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-foot">
+        <span class="inspector-foot-note">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M8 5.2V8.5M8 10.6V10.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          Canvas remains live while editing
+        </span>
+        <button class="btn" type="button" id="btn-test-step" data-toast="Sample payload check: enter Broker endpoint URL first">Test step</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Expandable Diagnostics Drawer (opens upward above bar) -->
+  <section class="diagnostics-drawer" id="diagnostics-drawer" aria-label="Diagnostics details">
+    <div class="drawer-head">
+      <span>Validation issues</span>
+      <button class="hud-btn" type="button" id="btn-close-drawer" aria-label="Collapse diagnostics drawer">Close</button>
+    </div>
+    <div class="drawer-row" id="drawer-issue-row">
+      <div class="drawer-row-main">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2L14.5 13.5H1.5L8 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M8 6.2V9.5M8 11.4V11.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span id="drawer-issue-text"><strong>Notify Broker</strong> (Action · Hold branch) — Missing required Broker endpoint URL.</span>
+      </div>
+      <button class="btn-jump" type="button" data-jump-broker>Jump to field</button>
+    </div>
+  </section>
+
+  <!-- Persistent Bottom Diagnostics Bar (44px) -->
+  <footer class="diagnostics-bar has-error" id="diagnostics-bar" role="region" aria-label="Workflow diagnostics">
+    <div class="diag-left">
+      <span class="diag-count" id="diag-count-badge">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" id="diag-count-icon" aria-hidden="true">
+          <path d="M8 2L14.5 13.5H1.5L8 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8 6.3V9.5M8 11.4V11.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span id="diag-count-text">1 error</span>
+      </span>
+      <span class="diag-warn">0 warnings</span>
+      <div class="divider-v" aria-hidden="true"></div>
+      <button class="diag-inline-msg" type="button" id="diag-summary-btn" data-jump-broker>
+        <strong>Notify Broker</strong> — Missing required Broker endpoint URL
+      </button>
+    </div>
+
+    <div class="diag-right">
+      <button class="btn-jump" type="button" id="btn-jump-error" data-jump-broker>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="5" stroke="currentColor" stroke-width="1.5"/>
+          <circle cx="8" cy="8" r="1.5" fill="currentColor"/>
+          <path d="M8 1.5V3.5M8 12.5V14.5M1.5 8H3.5M12.5 8H14.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        Jump to Notify Broker
+      </button>
+      <button class="btn" type="button" id="btn-toggle-drawer" aria-expanded="false" aria-controls="diagnostics-drawer">
+        <span>Details</span>
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" id="drawer-chevron" aria-hidden="true">
+          <path d="M2.5 7.5L6 4L9.5 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var canvasPane = document.getElementById("canvas-pane");
+  var canvasStage = document.getElementById("canvas-stage");
+  var zoomReadout = document.getElementById("btn-zoom-reset");
+  var miniViewport = document.getElementById("mini-viewport");
+  var miniSelect = document.getElementById("mini-select");
+  var miniBroker = document.getElementById("mini-broker");
+  var minimap = document.getElementById("minimap");
+  var toggleMapBtn = document.getElementById("btn-toggle-map");
+  var liveRegion = document.getElementById("live-region");
+  var toastEl = document.getElementById("canvas-toast");
+
+  var brokerUrlInput = document.getElementById("broker-url-input");
+  var brokerUrlHint = document.getElementById("broker-url-hint");
+  var brokerUrlReq = document.getElementById("broker-url-req");
+  var brokerNode = document.getElementById("node-broker");
+  var brokerBadge = document.getElementById("broker-node-badge");
+  var brokerSummary = document.getElementById("broker-node-summary");
+  var brokerFooter = document.getElementById("broker-node-footer");
+  var brokerOutDot = document.getElementById("broker-out-dot");
+  var edgeHoldPath = document.getElementById("edge-hold-path");
+  var edgeHoldArrow = document.getElementById("edge-hold-arrow");
+
+  var inspEyebrow = document.getElementById("insp-eyebrow");
+  var inspTitle = document.getElementById("insp-title");
+  var inspBranchTag = document.getElementById("insp-branch-tag");
+  var inspStatusPill = document.getElementById("insp-status-pill");
+  var inspAlert = document.getElementById("insp-alert");
+  var inspAlertText = document.getElementById("insp-alert-text");
+  var inspInPill = document.getElementById("insp-in-pill");
+  var inspOutPill = document.getElementById("insp-out-pill");
+  var stepNameInput = document.getElementById("step-name-input");
+  var payloadInput = document.getElementById("payload-input");
+  var httpMethodSelect = document.getElementById("http-method-select");
+
+  var diagBar = document.getElementById("diagnostics-bar");
+  var diagCountBadge = document.getElementById("diag-count-badge");
+  var diagCountText = document.getElementById("diag-count-text");
+  var diagSummaryBtn = document.getElementById("diag-summary-btn");
+  var jumpErrorBtn = document.getElementById("btn-jump-error");
+  var activateErrorBadge = document.getElementById("activate-error-badge");
+  var drawer = document.getElementById("diagnostics-drawer");
+  var drawerBtn = document.getElementById("btn-toggle-drawer");
+  var drawerRow = document.getElementById("drawer-issue-row");
+  var drawerIssueText = document.getElementById("drawer-issue-text");
+  var drawerChevron = document.getElementById("drawer-chevron");
+
+  var modeBanner = document.getElementById("mode-banner");
+  var lastFocusedField = payloadInput;
+  var selectedNodeId = "broker";
+  var toastTimer = null;
+
+  var scale = 1;
+  var tx = 0;
+  var ty = 0;
+  var isPanning = false;
+  var panStartX = 0;
+  var panStartY = 0;
+
+  var nodeMeta = {
+    shipment: {
+      eyebrow: "Trigger · Step 1",
+      title: "Shipment Scanned",
+      branch: "",
+      incoming: "Dock scanner webhook",
+      outgoing: "Verify Manifest",
+      miniBox: [304, 4, 288, 112],
+      note: "Triggers immediately when a pallet barcode is scanned at an active receiving bay."
+    },
+    manifest: {
+      eyebrow: "Transform · Step 2",
+      title: "Verify Manifest",
+      branch: "",
+      incoming: "Shipment Scanned",
+      outgoing: "Customs Hold?",
+      miniBox: [304, 126, 288, 120],
+      note: "Normalizes manifest line items and outputs customs hold flags for downstream routing."
+    },
+    customs: {
+      eyebrow: "Condition · Step 3",
+      title: "Customs Hold?",
+      branch: "2 branches",
+      incoming: "Verify Manifest",
+      outgoing: "Hold / Clear",
+      miniBox: [292, 250, 312, 130],
+      note: "Routes Hold shipments to Notify Broker and Clear shipments directly to Release Bay."
+    },
+    broker: {
+      eyebrow: "Action · Step 4A",
+      title: "Notify Broker",
+      branch: "Hold branch",
+      incoming: "Customs Hold? · Hold",
+      outgoing: "Archive Audit",
+      miniBox: [120, 414, 296, 142],
+      note: ""
+    },
+    release: {
+      eyebrow: "Action · Step 4B",
+      title: "Release Bay",
+      branch: "Clear branch",
+      incoming: "Customs Hold? · Clear",
+      outgoing: "Archive Audit",
+      miniBox: [480, 414, 296, 142],
+      note: "Marks the assigned dock door Ready and forwards the receipt to Archive Audit."
+    },
+    archive: {
+      eyebrow: "Action · Step 5",
+      title: "Archive Audit",
+      branch: "Converged",
+      incoming: "Notify Broker, Release Bay",
+      outgoing: "End of flow",
+      miniBox: [304, 574, 288, 120],
+      note: "Appends an immutable routing audit entry for both Hold and Clear outcomes."
+    }
+  };
+
+  function announce(msg) {
+    liveRegion.textContent = "";
+    requestAnimationFrame(function () {
+      liveRegion.textContent = msg;
+    });
+  }
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("is-visible");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove("is-visible");
+    }, 2200);
+  }
+
+  function applyTransform() {
+    canvasStage.style.transform = "translate(" + tx.toFixed(1) + "px, " + ty.toFixed(1) + "px) scale(" + scale.toFixed(3) + ")";
+    zoomReadout.textContent = Math.round(scale * 100) + "%";
+    canvasPane.style.backgroundSize = (20 * scale).toFixed(1) + "px " + (20 * scale).toFixed(1) + "px";
+    canvasPane.style.backgroundPosition = tx.toFixed(1) + "px " + ty.toFixed(1) + "px";
+
+    var vw = canvasPane.clientWidth;
+    var vh = canvasPane.clientHeight;
+    var vx = -tx / scale;
+    var vy = -ty / scale;
+    var width = vw / scale;
+    var height = vh / scale;
+    miniViewport.setAttribute("x", Math.max(-60, Math.min(896, vx)).toFixed(1));
+    miniViewport.setAttribute("y", Math.max(-60, Math.min(704, vy)).toFixed(1));
+    miniViewport.setAttribute("width", Math.min(960, Math.max(80, width)).toFixed(1));
+    miniViewport.setAttribute("height", Math.min(760, Math.max(60, height)).toFixed(1));
+  }
+
+  function zoomAt(factor, cx, cy) {
+    var next = Math.max(0.4, Math.min(2.0, scale * factor));
+    var worldX = (cx - tx) / scale;
+    var worldY = (cy - ty) / scale;
+    scale = next;
+    tx = cx - worldX * scale;
+    ty = cy - worldY * scale;
+    applyTransform();
+  }
+
+  function fitToScreen() {
+    var vw = canvasPane.clientWidth;
+    var vh = canvasPane.clientHeight;
+    var padX = 28;
+    var padY = 20;
+    var fitScale = Math.min((vw - padX * 2) / 640, (vh - padY * 2) / 680, 1.0);
+    scale = Math.max(0.5, Math.min(1.0, fitScale));
+    tx = (vw - 896 * scale) / 2;
+    ty = (vh - 704 * scale) / 2;
+    applyTransform();
+    announce("Fit workflow to screen at " + Math.round(scale * 100) + " percent.");
+  }
+
+  function isValidUrl(value) {
+    var trimmed = value.trim();
+    return /^https:\/\/[^\s.]+\.\S+/.test(trimmed);
+  }
+
+  function syncValidation() {
+    var ok = isValidUrl(brokerUrlInput.value);
+
+    if (ok) {
+      brokerUrlInput.classList.remove("is-invalid");
+      brokerUrlInput.setAttribute("aria-invalid", "false");
+      brokerUrlReq.textContent = "Valid";
+      brokerUrlReq.style.color = "#166534";
+      brokerUrlHint.className = "field-hint";
+      brokerUrlHint.textContent = "HTTPS webhook endpoint looks ready.";
+
+      brokerNode.classList.remove("is-error");
+      brokerBadge.className = "node-status node-status--ok";
+      brokerBadge.textContent = "Ready";
+      brokerFooter.className = "node-ok-line";
+      brokerFooter.textContent = brokerUrlInput.value.trim();
+      brokerOutDot.className = "port-dot port-dot--out";
+      edgeHoldPath.classList.add("is-resolved");
+      edgeHoldArrow.classList.add("is-resolved");
+
+      miniBroker.setAttribute("fill", "#dbeafe");
+      miniBroker.setAttribute("stroke", "#1d4ed8");
+      miniBroker.removeAttribute("stroke-dasharray");
+      miniBroker.setAttribute("stroke-width", "10");
+
+      diagBar.classList.remove("has-error");
+      diagCountBadge.classList.add("is-ok");
+      diagCountText.textContent = "0 errors";
+      diagSummaryBtn.innerHTML = "<strong>All checks passed</strong> — ready to activate";
+      jumpErrorBtn.classList.add("is-hidden");
+      activateErrorBadge.style.display = "none";
+
+      drawerRow.classList.add("is-ok");
+      drawerIssueText.innerHTML = "<strong>No blocking errors.</strong> Notify Broker endpoint URL is configured.";
+
+      if (selectedNodeId === "broker") {
+        inspStatusPill.className = "node-status node-status--ok";
+        inspStatusPill.textContent = "Ready";
+        inspAlert.classList.add("is-ok");
+        inspAlertText.innerHTML = "<strong>Configured:</strong> Broker webhook URL is valid and ready for dry-run testing.";
+      }
+    } else {
+      brokerUrlInput.classList.add("is-invalid");
+      brokerUrlInput.setAttribute("aria-invalid", "true");
+      brokerUrlReq.textContent = "Required";
+      brokerUrlReq.style.color = "";
+      brokerUrlHint.className = "field-hint field-hint--error";
+      brokerUrlHint.textContent = "Required — provide a valid https:// webhook endpoint.";
+
+      brokerNode.classList.add("is-error");
+      brokerBadge.className = "node-status node-status--error";
+      brokerBadge.textContent = "Missing URL";
+      brokerFooter.className = "node-error-line";
+      brokerFooter.textContent = "Broker endpoint URL required";
+      brokerOutDot.className = "port-dot port-dot--error";
+      edgeHoldPath.classList.remove("is-resolved");
+      edgeHoldArrow.classList.remove("is-resolved");
+
+      miniBroker.setAttribute("fill", "#fef3f2");
+      miniBroker.setAttribute("stroke", "#b42318");
+      miniBroker.setAttribute("stroke-dasharray", "32 18");
+      miniBroker.setAttribute("stroke-width", "18");
+
+      diagBar.classList.add("has-error");
+      diagCountBadge.classList.remove("is-ok");
+      diagCountText.textContent = "1 error";
+      diagSummaryBtn.innerHTML = "<strong>Notify Broker</strong> — Missing required Broker endpoint URL";
+      jumpErrorBtn.classList.remove("is-hidden");
+      activateErrorBadge.style.display = "";
+
+      drawerRow.classList.remove("is-ok");
+      drawerIssueText.innerHTML = "<strong>Notify Broker</strong> (Action · Hold branch) — Missing required Broker endpoint URL.";
+
+      if (selectedNodeId === "broker") {
+        inspStatusPill.className = "node-status node-status--error";
+        inspStatusPill.textContent = "1 error";
+        inspAlert.classList.remove("is-ok");
+        inspAlertText.innerHTML = "<strong>Missing required field:</strong> Enter a broker endpoint URL before activating this flow.";
+      }
+    }
+  }
+
+  function selectNode(nodeId) {
+    selectedNodeId = nodeId;
+    var cards = document.querySelectorAll(".node-card");
+    for (var i = 0; i < cards.length; i++) {
+      var active = cards[i].getAttribute("data-node-id") === nodeId;
+      cards[i].classList.toggle("is-selected", active);
+      cards[i].setAttribute("aria-current", active ? "true" : "false");
+    }
+
+    var meta = nodeMeta[nodeId];
+    inspEyebrow.textContent = meta.eyebrow;
+    inspTitle.textContent = meta.title;
+    stepNameInput.value = meta.title;
+    inspInPill.textContent = meta.incoming;
+    inspOutPill.textContent = meta.outgoing;
+
+    if (meta.branch) {
+      inspBranchTag.style.display = "";
+      inspBranchTag.textContent = meta.branch;
+    } else {
+      inspBranchTag.style.display = "none";
+    }
+
+    miniSelect.setAttribute("x", meta.miniBox[0]);
+    miniSelect.setAttribute("y", meta.miniBox[1]);
+    miniSelect.setAttribute("width", meta.miniBox[2]);
+    miniSelect.setAttribute("height", meta.miniBox[3]);
+
+    if (nodeId === "broker") {
+      syncValidation();
+    } else {
+      inspStatusPill.className = "node-status node-status--ok";
+      inspStatusPill.textContent = "Ready";
+      inspAlert.classList.add("is-ok");
+      inspAlertText.textContent = meta.note;
+    }
+
+    announce("Selected " + meta.title);
+  }
+
+  function jumpToBroker() {
+    selectNode("broker");
+    var vw = canvasPane.clientWidth;
+    var vh = canvasPane.clientHeight;
+    tx = vw / 2 - 268 * scale;
+    ty = Math.min(20, Math.max(vh - 704 * scale - 16, vh / 2 - 485 * scale));
+    if (scale === 1 && vw >= 880 && vh >= 690) {
+      tx = 0;
+      ty = 0;
+    }
+    applyTransform();
+    brokerNode.classList.remove("is-pulsing");
+    void brokerNode.offsetWidth;
+    brokerNode.classList.add("is-pulsing");
+    brokerUrlInput.focus();
+    announce("Jumped to Notify Broker. Broker endpoint URL is focused.");
+  }
+
+  /* Bind node selection */
+  document.querySelectorAll(".node-card").forEach(function (card) {
+    card.addEventListener("click", function (e) {
+      e.stopPropagation();
+      selectNode(card.getAttribute("data-node-id"));
+    });
+    card.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectNode(card.getAttribute("data-node-id"));
+      }
+    });
+  });
+
+  /* Live validation & summary update */
+  brokerUrlInput.addEventListener("input", syncValidation);
+  brokerUrlInput.addEventListener("focus", function () { lastFocusedField = brokerUrlInput; });
+  payloadInput.addEventListener("focus", function () { lastFocusedField = payloadInput; });
+  httpMethodSelect.addEventListener("change", function () {
+    brokerSummary.textContent = httpMethodSelect.value + " webhook · broker alert payload";
+  });
+
+  /* Variable chip insertion */
+  document.querySelectorAll(".var-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var token = chip.getAttribute("data-token");
+      var target = lastFocusedField || payloadInput;
+      var start = target.selectionStart || target.value.length;
+      var end = target.selectionEnd || target.value.length;
+      target.value = target.value.slice(0, start) + token + target.value.slice(end);
+      target.focus();
+      target.setSelectionRange(start + token.length, start + token.length);
+      if (target === brokerUrlInput) syncValidation();
+      showToast("Inserted " + token);
+      announce("Inserted variable " + token);
+    });
+  });
+
+  /* Jump links & Activate guard */
+  document.querySelectorAll("[data-jump-broker]").forEach(function (btn) {
+    btn.addEventListener("click", jumpToBroker);
+  });
+
+  document.getElementById("btn-activate").addEventListener("click", function () {
+    if (!isValidUrl(brokerUrlInput.value)) {
+      drawer.classList.add("is-open");
+      drawerBtn.setAttribute("aria-expanded", "true");
+      jumpToBroker();
+      showToast("Resolve 1 blocking error before activating");
+    } else {
+      showToast("All checks passed — workflow ready to activate");
+    }
+  });
+
+  /* Diagnostics drawer toggle */
+  drawerBtn.addEventListener("click", function () {
+    var open = drawer.classList.toggle("is-open");
+    drawerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    drawerChevron.style.transform = open ? "rotate(180deg)" : "";
+  });
+  document.getElementById("btn-close-drawer").addEventListener("click", function () {
+    drawer.classList.remove("is-open");
+    drawerBtn.setAttribute("aria-expanded", "false");
+    drawerChevron.style.transform = "";
+  });
+
+  /* Zoom HUD controls */
+  document.getElementById("btn-zoom-in").addEventListener("click", function () {
+    zoomAt(1.15, canvasPane.clientWidth / 2, canvasPane.clientHeight / 2);
+  });
+  document.getElementById("btn-zoom-out").addEventListener("click", function () {
+    zoomAt(1 / 1.15, canvasPane.clientWidth / 2, canvasPane.clientHeight / 2);
+  });
+  zoomReadout.addEventListener("click", function () {
+    scale = 1;
+    tx = 0;
+    ty = 0;
+    applyTransform();
+  });
+  document.getElementById("btn-fit").addEventListener("click", fitToScreen);
+  document.getElementById("btn-autolayout").addEventListener("click", function () {
+    scale = 1;
+    tx = 0;
+    ty = 0;
+    applyTransform();
+    showToast("Aligned 6 nodes to top-down 20px grid");
+  });
+
+  /* Minimap toggle & click-to-recenter */
+  toggleMapBtn.addEventListener("click", function () {
+    var hidden = minimap.classList.toggle("is-hidden");
+    toggleMapBtn.setAttribute("aria-pressed", hidden ? "false" : "true");
+  });
+  document.getElementById("btn-hide-map").addEventListener("click", function () {
+    minimap.classList.add("is-hidden");
+    toggleMapBtn.setAttribute("aria-pressed", "false");
+  });
+  document.getElementById("minimap-svg").addEventListener("click", function (e) {
+    var rect = e.currentTarget.getBoundingClientRect();
+    var worldX = ((e.clientX - rect.left) / rect.width) * 896;
+    var worldY = ((e.clientY - rect.top) / rect.height) * 704;
+    tx = canvasPane.clientWidth / 2 - worldX * scale;
+    ty = canvasPane.clientHeight / 2 - worldY * scale;
+    applyTransform();
+  });
+
+  /* Canvas background pan + pointer-centered zoom */
+  canvasPane.addEventListener("mousedown", function (e) {
+    if (e.target !== canvasPane && e.target !== canvasStage) return;
+    isPanning = true;
+    panStartX = e.clientX - tx;
+    panStartY = e.clientY - ty;
+    canvasPane.classList.add("is-panning");
+  });
+  window.addEventListener("mousemove", function (e) {
+    if (!isPanning) return;
+    tx = e.clientX - panStartX;
+    ty = e.clientY - panStartY;
+    applyTransform();
+  });
+  window.addEventListener("mouseup", function () {
+    isPanning = false;
+    canvasPane.classList.remove("is-panning");
+  });
+  canvasPane.addEventListener("wheel", function (e) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    var rect = canvasPane.getBoundingClientRect();
+    zoomAt(e.deltaY < 0 ? 1.08 : 1 / 1.08, e.clientX - rect.left, e.clientY - rect.top);
+  }, { passive: false });
+
+  /* Mode switcher */
+  document.querySelectorAll(".mode-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var mode = btn.getAttribute("data-mode");
+      document.querySelectorAll(".mode-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+      });
+      if (mode === "test") {
+        modeBanner.className = "canvas-mode-banner is-visible is-test";
+        modeBanner.textContent = "Dry-run · Sample payload (no live calls)";
+      } else if (mode === "live") {
+        modeBanner.className = "canvas-mode-banner is-visible is-live";
+        modeBanner.textContent = isValidUrl(brokerUrlInput.value) ? "Live preview · Ready" : "Live blocked · 1 error";
+      } else {
+        modeBanner.className = "canvas-mode-banner";
+        modeBanner.textContent = "";
+      }
+      announce("Switched to " + mode + " mode");
+    });
+  });
+
+  /* Subtle action toasts */
+  document.querySelectorAll("[data-toast]").forEach(function (el) {
+    el.addEventListener("click", function () {
+      showToast(el.getAttribute("data-toast"));
+    });
+  });
+
+  applyTransform();
+})();
+</script>
+</body>
+</html>

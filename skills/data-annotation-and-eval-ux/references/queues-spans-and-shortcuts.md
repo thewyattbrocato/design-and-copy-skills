@@ -35,7 +35,7 @@ Never use a real taxonomy class such as `Other`, `Misc`, or `None` as a dumping 
 - Keep a **visually distinct exit row** separated from the label picker and primary Submit button:
   - `Skip / Unclear` — reviewer lacks confidence or needs another pass.
   - `Corrupted / Blank` — broken text, truncated record, unreadable scan.
-  - `Unsupported language` — outside the task's language scope.
+  - `Out-of-scope language` — written in a language outside the task's supported scope.
   - `Flag guideline gap` — valid item, missing or conflicting rubric rule.
 - Give each exit its own export status code so downstream training pipelines exclude damaged rows instead of teaching the model that broken records mean `Other`.
 

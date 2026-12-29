@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1280, initial-scale=1.0">
+  <title>Equipment Calibration Reminder — Sequential Automation</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-outer: #e7ebf1;
+      --bg-canvas: #f5f7fa;
+      --surface: #ffffff;
+      --surface-muted: #f8f9fc;
+      --surface-subtle: #f1f4f8;
+      --border: #e1e6ee;
+      --border-strong: #c8d1de;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #526071;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-ring: #bfdbfe;
+      --live-bg: #ecfdf5;
+      --live-border: #86efac;
+      --live-ink: #065f46;
+      --live-dot: #10b981;
+      --dry-bg: #fffdf5;
+      --dry-tint: #fef3c7;
+      --dry-border: #d97706;
+      --dry-rule: #f0d797;
+      --dry-ink: #7c2d12;
+      --dry-ink-soft: #92400e;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--bg-outer);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-frame {
+      width: 1280px;
+      height: 800px;
+      flex: 0 0 1280px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    @media (min-width: 1281px) and (min-height: 801px) {
+      .app-frame {
+        border-radius: 10px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.08);
+      }
+    }
+
+    /* ── Top Header (56px) ── */
+    .topbar {
+      height: 56px;
+      flex: 0 0 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      border-radius: 7px;
+      background: linear-gradient(145deg, #1d4ed8 0%, #1e3a8a 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .breadcrumb {
+      font-size: 10.5px;
+      line-height: 13px;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .breadcrumb span {
+      margin: 0 4px;
+      color: #94a3b8;
+    }
+
+    .workflow-title {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 18px;
+      font-weight: 650;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .v-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      margin: 0 2px;
+      flex: 0 0 1px;
+    }
+
+    .live-pill {
+      height: 23px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--live-bg);
+      border: 1px solid var(--live-border);
+      color: var(--live-ink);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--live-dot);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.22);
+    }
+
+    .meta-note {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .meta-note strong {
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: #aeb9ca;
+      color: var(--ink);
+    }
+
+    .btn:focus-visible,
+    .insert-btn:focus-visible,
+    .icon-btn:focus-visible,
+    .field-input:focus-visible,
+    .field-select:focus-visible,
+    .token-box:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(29, 78, 216, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    .btn-dry-toggle {
+      background: #fffbeb;
+      border: 1px dashed var(--dry-border);
+      color: var(--dry-ink-soft);
+      padding: 0 10px;
+    }
+
+    .btn-dry-toggle:hover {
+      background: var(--dry-tint);
+      border-color: #b45309;
+      color: var(--dry-ink);
+    }
+
+    .dry-chip-mini {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--dry-tint);
+      border: 1px solid #f59e0b;
+      color: var(--dry-ink);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Main Split Workspace (652px) ── */
+    .workspace {
+      height: 652px;
+      flex: 0 0 652px;
+      display: grid;
+      grid-template-columns: 792px 488px;
+      min-height: 0;
+    }
+
+    /* ── Left: Sequential Flow Spine Canvas ── */
+    .canvas-pane {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(#d5dce6 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-position: -1px -1px;
+      min-height: 0;
+    }
+
+    .canvas-bar {
+      height: 34px;
+      flex: 0 0 34px;
+      padding: 0 22px;
+      background: rgba(250, 251, 253, 0.94);
+      border-bottom: 1px solid #e4e9f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .canvas-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    .seq-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .canvas-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .legend-sample {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--dry-ink-soft);
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+
+    .legend-dash {
+      width: 12px;
+      height: 10px;
+      border-radius: 3px;
+      border: 1px dashed var(--dry-border);
+      background: #fffbeb;
+      display: inline-block;
+    }
+
+    .spine-stage {
+      height: 618px;
+      flex: 0 0 618px;
+      padding: 21px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .flow-spine {
+      width: 608px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Step Card (exact 76px height) */
+    .step-card {
+      width: 608px;
+      height: 76px;
+      flex: 0 0 76px;
+      background: var(--surface);
+      border: 1px solid #d5dce6;
+      border-radius: 10px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+      text-align: left;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .step-card:hover {
+      border-color: #a9b6c9;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .step-card.is-selected {
+      border-color: var(--accent);
+      background: #fbfdff;
+      box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px rgba(29, 78, 216, 0.12), 0 8px 20px -6px rgba(29, 78, 216, 0.2);
+    }
+
+    .step-card.is-selected::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 12px;
+      bottom: 12px;
+      width: 3px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+    }
+
+    .step-icon {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+    }
+
+    .type-trigger .step-icon {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #4338ca;
+    }
+
+    .type-filter .step-icon {
+      background: #fffbeb;
+      border-color: #fde68a;
+      color: #b45309;
+    }
+
+    .type-action .step-icon {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .type-delay .step-icon {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      color: #0f766e;
+    }
+
+    .step-body {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 16px;
+      line-height: 16px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .type-badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 13px;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .type-trigger .type-badge {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+      color: #3730a3;
+    }
+
+    .type-filter .type-badge {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .type-action .type-badge {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .type-delay .type-badge {
+      background: #f0fdfa;
+      border-color: #99f6e4;
+      color: #115e59;
+    }
+
+    .selected-flag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 13px;
+      text-transform: uppercase;
+    }
+
+    .step-title {
+      font-size: 13.5px;
+      line-height: 19px;
+      font-weight: 650;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-sub {
+      font-size: 11.5px;
+      line-height: 17px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mono-inline {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-secondary);
+    }
+
+    /* Sample / Dry-run pill on spine card (distinct from solid green LIVE) */
+    .step-sample {
+      flex: 0 0 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .sample-pill {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px dashed #c8a258;
+      background: #fffdf5;
+      color: var(--dry-ink-soft);
+      font-size: 10px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .sample-pill.is-sim-pass {
+      border-color: #5ea69e;
+      background: #f5fbfa;
+      color: #115e59;
+    }
+
+    .sample-pill.is-sim-mock {
+      border-color: #608de6;
+      background: #f3f7ff;
+      color: #1e40af;
+    }
+
+    .sample-caption {
+      font-size: 9.5px;
+      color: #7c8798;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .step-card.is-selected .sample-caption {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Explicit Inline + Insert Connectors (exact 42px height) */
+    .insert-connector {
+      height: 42px;
+      flex: 0 0 42px;
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stem-top {
+      width: 2px;
+      height: 9px;
+      background: #b8c4d4;
+    }
+
+    .stem-bottom {
+      width: 2px;
+      height: 9px;
+      background: #b8c4d4;
+      position: relative;
+    }
+
+    .stem-bottom::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -1px;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 4.5px solid transparent;
+      border-right: 4.5px solid transparent;
+      border-top: 5px solid #94a3b8;
+    }
+
+    .insert-wrap {
+      position: relative;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .insert-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.5px solid #94a3b8;
+      background: var(--surface);
+      color: #334155;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 120ms ease;
+    }
+
+    .insert-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .insert-hint {
+      position: absolute;
+      left: calc(100% + 9px);
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid #d5dce6;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 500;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0.72;
+      transition: opacity 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .insert-btn:hover + .insert-hint {
+      opacity: 1;
+      border-color: var(--accent-ring);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Terminal end cap (exact 28px height) */
+    .spine-end {
+      height: 28px;
+      flex: 0 0 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .end-stem {
+      width: 2px;
+      height: 8px;
+      background: #c8d1de;
+    }
+
+    .end-pill {
+      height: 20px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid #d5dce6;
+      color: var(--ink-muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .end-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    /* ── Right: Configuration Inspector (488px x 652px) ── */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      min-height: 0;
+    }
+
+    .inspector-head {
+      height: 72px;
+      flex: 0 0 72px;
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .insp-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 20px;
+    }
+
+    .insp-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+    }
+
+    .insp-kicker-badge {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-ring);
+      color: #1e40af;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .insp-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .icon-btn.danger:hover {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .insp-title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      height: 24px;
+    }
+
+    .insp-icon-sm {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-ring);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 24px;
+    }
+
+    .insp-title {
+      margin: 0;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 650;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .inspector-tabs {
+      height: 36px;
+      flex: 0 0 36px;
+      padding: 0 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: stretch;
+      gap: 18px;
+      background: var(--surface-muted);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 0 2px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-muted);
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn.is-active {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tab-btn.is-active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .inspector-body {
+      height: 492px;
+      flex: 0 0 492px;
+      padding: 14px 22px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1.38fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 14px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      line-height: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12px;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .field-input:hover,
+    .field-select:hover {
+      border-color: #9aa7ba;
+    }
+
+    .select-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field-select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 26px;
+      cursor: pointer;
+    }
+
+    .select-chevron {
+      position: absolute;
+      right: 8px;
+      color: var(--ink-muted);
+      pointer-events: none;
+      display: flex;
+    }
+
+    .token-box {
+      min-height: 30px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 11.5px;
+      line-height: 20px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 4px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .token-box.is-body {
+      display: block;
+      height: 92px;
+      padding: 9px 11px;
+      font-size: 11.5px;
+      line-height: 18px;
+      white-space: normal;
+      color: var(--ink-secondary);
+    }
+
+    .token-box.is-body p {
+      margin: 0;
+    }
+
+    .token-box.is-body p + p {
+      margin-top: 3px;
+    }
+
+    .tok {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      line-height: 16px;
+      font-weight: 500;
+      vertical-align: baseline;
+    }
+
+    .options-card {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface-muted);
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 16px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .check-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex: 0 0 14px;
+    }
+
+    .opt-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      white-space: nowrap;
+    }
+
+    .handoff-note {
+      margin-top: auto;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .handoff-note strong {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .inspector-foot {
+      height: 52px;
+      flex: 0 0 52px;
+      padding: 0 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .save-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--live-dot);
+    }
+
+    .foot-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Bottom Compact Test / Dry-Run Preview Strip (92px) ── */
+    .dryrun-strip {
+      height: 92px;
+      flex: 0 0 92px;
+      border-top: 2px dashed var(--dry-border);
+      background: var(--dry-bg);
+      display: flex;
+      align-items: stretch;
+    }
+
+    .dryrun-meta {
+      width: 256px;
+      flex: 0 0 256px;
+      padding: 10px 16px;
+      border-right: 1px solid var(--dry-rule);
+      background-image: repeating-linear-gradient(
+        -45deg,
+        rgba(245, 158, 11, 0.055),
+        rgba(245, 158, 11, 0.055) 7px,
+        transparent 7px,
+        transparent 14px
+      );
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .dryrun-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dryrun-badge {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--dry-tint);
+      border: 1px dashed var(--dry-border);
+      color: var(--dry-ink);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .not-live-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--dry-ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .sample-asset {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sample-disclaimer {
+      font-size: 10px;
+      color: var(--dry-ink-soft);
+      white-space: nowrap;
+    }
+
+    .dryrun-trace {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .trace-chip {
+      flex: 1 1 0;
+      min-width: 0;
+      height: 64px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      border: 1px dashed #c8d1de;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .trace-chip.is-selected {
+      border-color: var(--accent);
+      background: #f4f8ff;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.1);
+    }
+
+    .trace-step {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .trace-status {
+      font-size: 11.5px;
+      line-height: 15px;
+      font-weight: 650;
+      color: var(--dry-ink-soft);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .trace-chip.is-pass .trace-status {
+      color: #0f766e;
+    }
+
+    .trace-chip.is-selected .trace-status {
+      color: var(--accent);
+    }
+
+    .trace-chip.is-queued .trace-status {
+      color: #475569;
+    }
+
+    .trace-detail {
+      font-size: 10px;
+      line-height: 13px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trace-arrow {
+      flex: 0 0 11px;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dryrun-actions {
+      width: 124px;
+      flex: 0 0 124px;
+      padding: 10px 14px;
+      border-left: 1px solid var(--dry-rule);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-rerun {
+      height: 28px;
+      width: 100%;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid var(--dry-border);
+      background: var(--surface);
+      color: var(--dry-ink);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-rerun:hover {
+      background: var(--dry-tint);
+    }
+
+    .rerun-time {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--dry-ink-soft);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Top Header Bar (56px) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v18"/>
+            <path d="M5 8h14"/>
+            <path d="m3 14 2-6 2 6a2.2 2.2 0 0 1-4 0Z"/>
+            <path d="m17 14 2-6 2 6a2.2 2.2 0 0 1-4 0Z"/>
+            <path d="M8 21h8"/>
+          </svg>
+        </div>
+        <div class="title-stack">
+          <div class="breadcrumb">Automations<span>/</span>Lab Calibration<span>/</span>Rev v4</div>
+          <h1 class="workflow-title">Equipment Calibration Reminder</h1>
+        </div>
+        <div class="v-divider" aria-hidden="true"></div>
+        <div class="live-pill" title="Production automation is active">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>LIVE</span>
+        </div>
+        <span class="meta-note"><strong>Active</strong> &middot; 5 sequential steps</span>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-dry-toggle" aria-pressed="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3h6"/>
+            <path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/>
+            <path d="M7.5 15h9"/>
+          </svg>
+          <span>Dry-run preview</span>
+          <span class="dry-chip-mini">ON</span>
+        </button>
+        <button type="button" class="btn">Run history</button>
+        <button type="button" class="btn btn-primary">Save changes</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace (652px) -->
+    <main class="workspace">
+      <!-- Left: Strictly Sequential Workflow Spine (792px) -->
+      <section class="canvas-pane" aria-label="Sequential automation workflow">
+        <div class="canvas-bar">
+          <div class="canvas-bar-left">
+            <span>Flow Spine</span>
+            <span class="seq-indicator">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 4v16"/>
+                <path d="m7 15 5 5 5-5"/>
+              </svg>
+              Strict linear &middot; No branches
+            </span>
+          </div>
+          <div class="canvas-bar-right">
+            <span>4 inline + insert points</span>
+            <span class="legend-sample"><span class="legend-dash" aria-hidden="true"></span>Sample status &ne; Live</span>
+          </div>
+        </div>
+
+        <div class="spine-stage">
+          <div class="flow-spine" role="list" aria-label="Five sequential automation steps">
+            <!-- Step 1: Trigger -->
+            <div class="step-card type-trigger" role="listitem">
+              <div class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/>
+                </svg>
+              </div>
+              <div class="step-body">
+                <div class="step-meta">
+                  <span class="step-num">STEP 01</span>
+                  <span class="type-badge">Trigger</span>
+                </div>
+                <div class="step-title">Calibration certificate expiring</div>
+                <div class="step-sub">14 days before expiry &middot; Daily scan at 06:00 local</div>
+              </div>
+              <div class="step-sample">
+                <span class="sample-pill">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8" stroke-dasharray="3 2.5"/>
+                  </svg>
+                  Sample match
+                </span>
+                <span class="sample-caption">Dry-run &middot; SC-204</span>
+              </div>
+            </div>
+
+            <!-- Inline Insert 1 -> 2 -->
+            <div class="insert-connector">
+              <div class="stem-top" aria-hidden="true"></div>
+              <div class="insert-wrap">
+                <button type="button" class="insert-btn" aria-label="Insert step between Calibration certificate expiring and Asset class is Lab Scale" title="Insert step here">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <span class="insert-hint" aria-hidden="true">Insert step</span>
+              </div>
+              <div class="stem-bottom" aria-hidden="true"></div>
+            </div>
+
+            <!-- Step 2: Filter -->
+            <div class="step-card type-filter" role="listitem">
+              <div class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+                </svg>
+              </div>
+              <div class="step-body">
+                <div class="step-meta">
+                  <span class="step-num">STEP 02</span>
+                  <span class="type-badge">Filter</span>
+                </div>
+                <div class="step-title">Asset class is Lab Scale</div>
+                <div class="step-sub"><span class="mono-inline">asset.class = "Lab Scale"</span> &middot; Active units only</div>
+              </div>
+              <div class="step-sample">
+                <span class="sample-pill is-sim-pass">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  Would pass
+                </span>
+                <span class="sample-caption">Dry-run &middot; Simulated</span>
+              </div>
+            </div>
+
+            <!-- Inline Insert 2 -> 3 -->
+            <div class="insert-connector">
+              <div class="stem-top" aria-hidden="true"></div>
+              <div class="insert-wrap">
+                <button type="button" class="insert-btn" aria-label="Insert step between Asset class is Lab Scale and Email lab supervisor" title="Insert step here">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <span class="insert-hint" aria-hidden="true">Insert step</span>
+              </div>
+              <div class="stem-bottom" aria-hidden="true"></div>
+            </div>
+
+            <!-- Step 3: Action (Selected) -->
+            <div class="step-card type-action is-selected" role="listitem" aria-current="step">
+              <div class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="16" x="2" y="4" rx="2"/>
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+              </div>
+              <div class="step-body">
+                <div class="step-meta">
+                  <span class="step-num">STEP 03</span>
+                  <span class="type-badge">Action</span>
+                  <span class="selected-flag">Selected</span>
+                </div>
+                <div class="step-title">Email lab supervisor</div>
+                <div class="step-sub">To <span class="mono-inline">{{asset.supervisor_email}}</span> &middot; Notice v2 + PDF cert</div>
+              </div>
+              <div class="step-sample">
+                <span class="sample-pill is-sim-mock">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" stroke-dasharray="4 2"/>
+                    <path d="m22 7-10 6L2 7"/>
+                  </svg>
+                  Mock email
+                </span>
+                <span class="sample-caption">Inspecting step &rarr;</span>
+              </div>
+            </div>
+
+            <!-- Inline Insert 3 -> 4 -->
+            <div class="insert-connector">
+              <div class="stem-top" aria-hidden="true"></div>
+              <div class="insert-wrap">
+                <button type="button" class="insert-btn" aria-label="Insert step between Email lab supervisor and Wait 3 business days" title="Insert step here">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <span class="insert-hint" aria-hidden="true">Insert step</span>
+              </div>
+              <div class="stem-bottom" aria-hidden="true"></div>
+            </div>
+
+            <!-- Step 4: Delay -->
+            <div class="step-card type-delay" role="listitem">
+              <div class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 7v5l3.5 2"/>
+                </svg>
+              </div>
+              <div class="step-body">
+                <div class="step-meta">
+                  <span class="step-num">STEP 04</span>
+                  <span class="type-badge">Delay</span>
+                </div>
+                <div class="step-title">Wait 3 business days</div>
+                <div class="step-sub">Mon&ndash;Fri lab calendar &middot; Excludes observed holidays</div>
+              </div>
+              <div class="step-sample">
+                <span class="sample-pill">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/>
+                    <path d="M12 8v4l2.5 1.5"/>
+                  </svg>
+                  Sim +3 days
+                </span>
+                <span class="sample-caption">Dry-run &middot; Dec 31</span>
+              </div>
+            </div>
+
+            <!-- Inline Insert 4 -> 5 -->
+            <div class="insert-connector">
+              <div class="stem-top" aria-hidden="true"></div>
+              <div class="insert-wrap">
+                <button type="button" class="insert-btn" aria-label="Insert step between Wait 3 business days and Open maintenance work order" title="Insert step here">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                    <path d="M12 5v14M5 12h14"/>
+                  </svg>
+                </button>
+                <span class="insert-hint" aria-hidden="true">Insert step</span>
+              </div>
+              <div class="stem-bottom" aria-hidden="true"></div>
+            </div>
+
+            <!-- Step 5: Action -->
+            <div class="step-card type-action" role="listitem">
+              <div class="step-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/>
+                  <path d="M14 2v6h6"/>
+                  <path d="M9 14h6"/>
+                  <path d="M9 18h4"/>
+                </svg>
+              </div>
+              <div class="step-body">
+                <div class="step-meta">
+                  <span class="step-num">STEP 05</span>
+                  <span class="type-badge">Action</span>
+                </div>
+                <div class="step-title">Open maintenance work order</div>
+                <div class="step-sub">CMMS queue: Metrology &middot; Priority: High &middot; Recalibration</div>
+              </div>
+              <div class="step-sample">
+                <span class="sample-pill">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/>
+                  </svg>
+                  Would open
+                </span>
+                <span class="sample-caption">Dry-run &middot; Not created</span>
+              </div>
+            </div>
+
+            <!-- End Cap -->
+            <div class="spine-end" aria-hidden="true">
+              <div class="end-stem"></div>
+              <div class="end-pill">
+                <span class="end-dot"></span>
+                <span>End of sequence</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Configuration Inspector for Step 3 (488px) -->
+      <aside class="inspector" aria-label="Step configuration inspector">
+        <div class="inspector-head">
+          <div class="insp-meta-row">
+            <div class="insp-kicker">
+              <span>Step 03 of 05</span>
+              <span class="insp-kicker-badge">Action</span>
+              <span>&middot; Selected</span>
+            </div>
+            <div class="insp-actions">
+              <button type="button" class="icon-btn" title="Move step up" aria-label="Move step up">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+              </button>
+              <button type="button" class="icon-btn" title="Move step down" aria-label="Move step down">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <button type="button" class="icon-btn" title="Duplicate step" aria-label="Duplicate step">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              </button>
+              <button type="button" class="icon-btn danger" title="Remove step" aria-label="Remove step">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="insp-title-row">
+            <span class="insp-icon-sm" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="16" x="2" y="4" rx="2"/>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+              </svg>
+            </span>
+            <h2 class="insp-title">Email lab supervisor</h2>
+          </div>
+        </div>
+
+        <div class="inspector-tabs" role="tablist" aria-label="Inspector views">
+          <button type="button" class="tab-btn is-active" role="tab" aria-selected="true">Configuration</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false">Sample output</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false">Audit log</button>
+        </div>
+
+        <div class="inspector-body">
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="step-label">Step label</label>
+              <span class="field-hint">step.action_email_sup</span>
+            </div>
+            <input id="step-label" class="field-input" type="text" value="Email lab supervisor">
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <div class="field-label-row">
+                <span class="field-label">To recipient</span>
+              </div>
+              <div class="token-box" tabindex="0" role="textbox" aria-label="To recipient">
+                <span class="tok">{{asset.supervisor_email}}</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="cc-field">CC (optional)</label>
+              </div>
+              <input id="cc-field" class="field-input" type="text" value="metrology-qa@lab.internal">
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="tpl-select">Email template</label>
+              </div>
+              <div class="select-wrap">
+                <select id="tpl-select" class="field-select">
+                  <option selected>Calibration Due Notice (v2)</option>
+                  <option>Urgent Expiry Escalation</option>
+                  <option>ISO 17025 Recall Notice</option>
+                </select>
+                <span class="select-chevron" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="priority-select">SLA priority</label>
+              </div>
+              <div class="select-wrap">
+                <select id="priority-select" class="field-select">
+                  <option selected>High (48h ack)</option>
+                  <option>Normal (5d ack)</option>
+                  <option>Critical (24h ack)</option>
+                </select>
+                <span class="select-chevron" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">Subject line</span>
+              <span class="field-hint">Dynamic tokens</span>
+            </div>
+            <div class="token-box" tabindex="0" role="textbox" aria-label="Email subject line">
+              <span>Calibration due:</span>
+              <span class="tok">{{asset.id}}</span>
+              <span>expires in</span>
+              <span class="tok">{{days_remaining}}</span>
+              <span>days</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">Message body</span>
+              <span class="field-hint">HTML + plain text</span>
+            </div>
+            <div class="token-box is-body" tabindex="0" role="textbox" aria-multiline="true" aria-label="Message body">
+              <p>Hello <span class="tok">{{supervisor.name}}</span>,</p>
+              <p>Lab scale <span class="tok">{{asset.id}}</span> (<span class="tok">{{asset.model}}</span>) expires on <span class="tok">{{cert.expires_on}}</span>.</p>
+              <p>Cert <span class="tok">{{cert.number}}</span> requires recalibration within 3 business days,</p>
+              <p>after which a maintenance work order opens automatically.</p>
+            </div>
+          </div>
+
+          <div class="options-card" aria-label="Delivery and compliance options">
+            <label class="check-row">
+              <span class="check-left">
+                <input type="checkbox" checked>
+                <span>Attach current calibration certificate (PDF)</span>
+              </span>
+              <span class="opt-tag">~142 KB</span>
+            </label>
+            <label class="check-row">
+              <span class="check-left">
+                <input type="checkbox" checked>
+                <span>Record delivery receipt in asset audit trail</span>
+              </span>
+              <span class="opt-tag">ISO 17025</span>
+            </label>
+          </div>
+
+          <div class="handoff-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 16v-4"/>
+              <path d="M12 8h.01"/>
+            </svg>
+            <span>Reads fields from <strong>Step 01 &amp; 02</strong> &middot; Passes <span class="mono-inline">message_id</span> to <strong>Step 04</strong></span>
+          </div>
+        </div>
+
+        <div class="inspector-foot">
+          <span class="save-meta">
+            <span class="save-dot" aria-hidden="true"></span>
+            <span>Live config synced &middot; 2m ago</span>
+          </span>
+          <div class="foot-btns">
+            <button type="button" class="btn">Preview email</button>
+            <button type="button" class="btn btn-primary">Apply step</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Compact Test / Dry-Run Preview Strip (92px) -->
+    <section class="dryrun-strip" aria-label="Dry-run test preview using sample data">
+      <div class="dryrun-meta">
+        <div class="dryrun-badge-row">
+          <span class="dryrun-badge">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3h6"/>
+              <path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/>
+            </svg>
+            SAMPLE &middot; DRY-RUN
+          </span>
+          <span class="not-live-tag">Not live</span>
+        </div>
+        <div class="sample-asset">Sample: SC-204 (Mettler XP205)</div>
+        <div class="sample-disclaimer">Simulated only &mdash; no email or WO created</div>
+      </div>
+
+      <div class="dryrun-trace" aria-label="Simulated sample status per step">
+        <div class="trace-chip">
+          <span class="trace-step">01 &middot; Trigger</span>
+          <span class="trace-status">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 2.5"/></svg>
+            Sample match
+          </span>
+          <span class="trace-detail">Exp. Jan 11 (14d)</span>
+        </div>
+
+        <span class="trace-arrow" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+
+        <div class="trace-chip is-pass">
+          <span class="trace-step">02 &middot; Filter</span>
+          <span class="trace-status">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            Would pass
+          </span>
+          <span class="trace-detail">Class = Lab Scale</span>
+        </div>
+
+        <span class="trace-arrow" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+
+        <div class="trace-chip is-selected">
+          <span class="trace-step">03 &middot; Action</span>
+          <span class="trace-status">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2" stroke-dasharray="4 2"/><path d="m22 7-10 6L2 7"/></svg>
+            Mock email
+          </span>
+          <span class="trace-detail">Preview &middot; not sent</span>
+        </div>
+
+        <span class="trace-arrow" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+
+        <div class="trace-chip is-queued">
+          <span class="trace-step">04 &middot; Delay</span>
+          <span class="trace-status">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3 2"/><path d="M12 8v4l2.5 1.5"/></svg>
+            Sim +3 bus. days
+          </span>
+          <span class="trace-detail">Due Dec 31, 09:00</span>
+        </div>
+
+        <span class="trace-arrow" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </span>
+
+        <div class="trace-chip is-queued">
+          <span class="trace-step">05 &middot; Action</span>
+          <span class="trace-status">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.5"/></svg>
+            Would open WO
+          </span>
+          <span class="trace-detail">Draft &middot; not created</span>
+        </div>
+      </div>
+
+      <div class="dryrun-actions">
+        <button type="button" class="btn-rerun">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-3-6.7L21 8"/>
+            <path d="M21 3v5h-5"/>
+          </svg>
+          <span>Re-run test</span>
+        </button>
+        <span class="rerun-time">Sampled 20:00</span>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

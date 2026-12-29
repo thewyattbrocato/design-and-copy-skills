@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Linden Insurance Ops — Disagreement Adjudication</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8f9fb;
+      --surface-muted: #f0f2f5;
+      --border: #d4dce3;
+      --border-soft: #e3e8ee;
+      --text: #18202b;
+      --text-secondary: #465263;
+      --text-muted: #566273;
+      --accent: #1f4e5f;
+      --accent-hover: #173d4b;
+      --accent-soft: #eaf2f4;
+      --accent-border: #89afb9;
+      --match-bg: #edf5f0;
+      --match-text: #1c543c;
+      --match-border: #88bda3;
+      --conflict-bg: #fdf1ee;
+      --conflict-text: #8b2e1f;
+      --conflict-border: #d69285;
+      --excerpt-bg: #eef1f4;
+      --excerpt-line: #768393;
+      --excerpt-tag-bg: #dfe5ec;
+      --excerpt-tag-text: #24303e;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      height: 44px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 21px;
+      height: 21px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .sep {
+      width: 1px;
+      height: 15px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      font-size: 12.75px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .claim-id {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.25px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    .meta-pill strong {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .queue-pill {
+      font-family: var(--font-mono);
+      font-size: 11.25px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 438px minmax(0, 1fr);
+      gap: 12px;
+      padding: 10px 16px 10px;
+      align-items: stretch;
+    }
+
+    .col-left,
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .card-header {
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 12.25px;
+      font-weight: 700;
+      letter-spacing: 0.005em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .count-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Non-color-dependent Match vs Conflict badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 3.5px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-badge svg {
+      width: 11px;
+      height: 11px;
+      flex-shrink: 0;
+    }
+
+    .badge-match {
+      background: var(--match-bg);
+      color: var(--match-text);
+      border: 1px solid var(--match-border);
+    }
+
+    .badge-conflict {
+      background: var(--conflict-bg);
+      color: var(--conflict-text);
+      border: 1.5px dashed var(--conflict-border);
+    }
+
+    /* Left Column: Adjuster Note */
+    .note-card {
+      flex: 1;
+    }
+
+    .excerpt-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px 12px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.75px;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 2px 6px;
+      white-space: nowrap;
+    }
+
+    .ex-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9.75px;
+      font-weight: 700;
+      line-height: 1;
+      background: var(--excerpt-tag-bg);
+      color: var(--excerpt-tag-text);
+      border: 1px solid #c2ccd7;
+      border-radius: 3px;
+      padding: 1px 4px;
+      margin-right: 2px;
+      vertical-align: 1px;
+      white-space: nowrap;
+    }
+
+    .note-body {
+      padding: 11px 14px;
+      font-size: 12.25px;
+      line-height: 1.54;
+      color: var(--text);
+      flex: 1;
+    }
+
+    .note-body p {
+      margin: 0 0 9px;
+    }
+
+    .note-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .excerpt {
+      background: var(--excerpt-bg);
+      border-bottom: 2px solid var(--excerpt-line);
+      border-radius: 2px;
+      padding: 1px 2px 0;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .note-footer {
+      padding: 6px 12px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      border-radius: 0 0 var(--radius) var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.75px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Left Column: Inline Labeling Rules */
+    .rules-card {
+      flex: 0 0 auto;
+    }
+
+    .rules-list {
+      margin: 0;
+      padding: 1px 12px 3px;
+      list-style: none;
+    }
+
+    .rules-list li {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 11.4px;
+      line-height: 1.38;
+      align-items: start;
+    }
+
+    .rules-list li:last-child {
+      border-bottom: none;
+    }
+
+    .rule-key {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 11.1px;
+      line-height: 1.25;
+    }
+
+    .rule-sec {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .rule-text {
+      color: var(--text-secondary);
+    }
+
+    .rule-text code {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-muted);
+      padding: 0 3.5px;
+      border-radius: 3px;
+      font-size: 10.75px;
+    }
+
+    /* Right Column: Blind Side-by-Side Comparison */
+    .compare-card {
+      flex: 0 0 auto;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .compare-table col.col-field {
+      width: 132px;
+    }
+
+    .compare-table col.col-status {
+      width: 106px;
+    }
+
+    .compare-table col.col-ann {
+      width: auto;
+    }
+
+    .compare-table thead th {
+      text-align: left;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .compare-table thead th + th,
+    .compare-table tbody td + td {
+      border-left: 1px solid var(--border-soft);
+    }
+
+    .ann-head-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .compare-table tbody td {
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      vertical-align: middle;
+      font-size: 12.25px;
+      background: var(--surface);
+    }
+
+    .compare-table tbody tr.row-conflict td.cell-status {
+      background: #fef8f6;
+      box-shadow: inset 3px 0 0 var(--conflict-text);
+    }
+
+    .compare-table tbody tr.row-match td.cell-status {
+      background: #f5faf7;
+      box-shadow: inset 3px 0 0 var(--match-text);
+    }
+
+    .field-name {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pick-value {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .compare-table tbody tr.row-match .pick-value {
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .rationales-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 8px 12px 9px;
+      background: var(--surface);
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    .rationale-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rationale-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rationale-label span {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--text-muted);
+      font-size: 10px;
+    }
+
+    .rationale-box p {
+      margin: 0;
+      font-size: 11.4px;
+      line-height: 1.38;
+      color: var(--text-secondary);
+    }
+
+    /* Right Column: Final Verdict Card */
+    .verdict-card {
+      flex: 1;
+    }
+
+    .verdict-form {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .verdict-progress {
+      font-family: var(--font-mono);
+      font-size: 10.75px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    .verdict-progress.is-complete {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .verdict-fields {
+      padding: 7px 12px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .verdict-fieldset {
+      margin: 0;
+      padding: 0;
+      border: none;
+      min-width: 0;
+    }
+
+    .verdict-row-inner {
+      display: grid;
+      grid-template-columns: 106px minmax(0, 1fr) 72px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .verdict-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .verdict-label small {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--conflict-text);
+      margin-top: 1px;
+    }
+
+    .choice-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .choice-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 11.75px;
+      font-weight: 500;
+      line-height: 1.25;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .choice-pill:hover {
+      border-color: #9ba7b4;
+      background: var(--surface-subtle);
+    }
+
+    .choice-pill input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .radio-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid #758292;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .choice-pill.is-selected,
+    .choice-pill:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #10323f;
+      font-weight: 600;
+    }
+
+    .choice-pill.is-selected .radio-dot,
+    .choice-pill:has(input:checked) .radio-dot {
+      border-color: var(--accent);
+      border-width: 4px;
+    }
+
+    .choice-pill:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .choice-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-state {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+      border: 1px solid var(--border-soft);
+      border-radius: 4px;
+      padding: 3px 4px;
+      white-space: nowrap;
+    }
+
+    .row-state.is-set {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .match-confirm-row {
+      margin-top: 2px;
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.25px;
+      color: var(--text-muted);
+    }
+
+    .match-confirm-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .match-confirm-label input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .match-confirm-label input[type="checkbox"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Separate Root Cause & Rationale */
+    .verdict-bottom {
+      border-top: 1px solid var(--border-soft);
+      padding: 8px 12px 9px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .rc-fieldset {
+      margin: 0;
+      padding: 0;
+      border: none;
+      min-width: 0;
+    }
+
+    .rc-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .section-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      line-height: 1.25;
+    }
+
+    .section-hint {
+      font-size: 10.25px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .rc-option {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 4.5px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .rc-option:hover {
+      border-color: #9ba7b4;
+      background: var(--surface-subtle);
+    }
+
+    .rc-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
+    }
+
+    .rc-option .radio-dot {
+      margin-top: 2px;
+    }
+
+    .rc-option.is-selected,
+    .rc-option:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .rc-option.is-selected .radio-dot,
+    .rc-option:has(input:checked) .radio-dot {
+      border-color: var(--accent);
+      border-width: 4px;
+    }
+
+    .rc-option:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .rc-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .rc-title {
+      font-size: 11.4px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.22;
+    }
+
+    .rc-desc {
+      font-size: 10.4px;
+      color: var(--text-secondary);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rationale-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .rationale-textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 92px;
+      resize: none;
+      font-family: var(--font-sans);
+      font-size: 11.75px;
+      line-height: 1.42;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+    }
+
+    .rationale-textarea::placeholder {
+      color: #637080;
+    }
+
+    .rationale-textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .textarea-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 3px;
+      font-size: 10.25px;
+      color: var(--text-muted);
+    }
+
+    /* Footer Action Bar */
+    .action-bar {
+      padding: 7px 12px;
+      border-top: 1px solid var(--border-soft);
+      background: var(--surface-subtle);
+      border-radius: 0 0 var(--radius) var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .action-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .action-status {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .action-status.is-error {
+      color: var(--conflict-text);
+      font-weight: 600;
+    }
+
+    .action-status.is-saved {
+      color: var(--match-text);
+      font-weight: 600;
+    }
+
+    .action-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 11.75px;
+      font-weight: 600;
+      padding: 5.5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-muted);
+      border-color: #aeb8c4;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: transparent;
+      padding: 5.5px 8px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-muted);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      padding: 5.5px 13px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-undo {
+      padding: 3px 8px;
+      font-size: 10.75px;
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .btn-undo:hover {
+      background: #dae8ec;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-group">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="21" height="21" rx="5" stroke="#1f4e5f" stroke-width="1.75" fill="#eaf2f4" />
+          <path d="M12 5.75C8.5 7.4 7.25 10.6 7.5 13.7C7.7 16.0 9.45 17.75 12 18.25C14.55 17.75 16.3 16.0 16.5 13.7C16.75 10.6 15.5 7.4 12 5.75Z" stroke="#1f4e5f" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M12 6.8V17.6M12 11.2L9.7 9.9M12 13.6L14.3 12.3" stroke="#1f4e5f" stroke-width="1.3" stroke-linecap="round" />
+        </svg>
+        <span class="brand-name">Linden Insurance Ops</span>
+        <span class="sep" aria-hidden="true"></span>
+        <span class="page-title">Disagreement Adjudication</span>
+        <span class="claim-id">CLM-204819</span>
+      </div>
+
+      <div class="topbar-meta">
+        <span class="meta-pill">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 8C3.5 5 5.6 3.5 8 3.5C10.4 3.5 12.5 5 14 8C12.5 11 10.4 12.5 8 12.5C5.6 12.5 3.5 11 2 8Z" stroke="#465263" stroke-width="1.35" />
+            <circle cx="8" cy="8" r="2" stroke="#465263" stroke-width="1.35" />
+            <path d="M2.5 13.5L13.5 2.5" stroke="#465263" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          Identities blinded · Order randomized
+        </span>
+        <span class="meta-pill"><strong>1 Match</strong> · <strong>3 Conflicts</strong></span>
+        <span class="queue-pill">Item 4 / 12</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Column: Source Adjuster Note & Inline Rules -->
+      <section class="col-left" aria-label="Source claim note and labeling guidelines">
+        <article class="card note-card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h1 class="card-title">Adjuster Field Note</h1>
+              <span class="card-sub">HO-3 · Exterior</span>
+            </div>
+            <span class="card-sub">Loss Oct 12 · Inspected Oct 14</span>
+          </div>
+
+          <div class="excerpt-legend" aria-label="Neutral excerpt markers">
+            <span class="legend-chip"><span class="ex-num">1</span> Roof / hail</span>
+            <span class="legend-chip"><span class="ex-num">2</span> Fence</span>
+            <span class="legend-chip"><span class="ex-num">3</span> Interior</span>
+            <span class="legend-chip"><span class="ex-num">4</span> Policy</span>
+          </div>
+
+          <div class="note-body">
+            <p>
+              Exterior storm inspection following Sunday evening's cell.
+              <span class="excerpt"><span class="ex-num">1</span>On the south dwelling roof slope, 11 composition shingles show fresh hail bruising with bruised mat edges and loose dark granules near the ridge cap; no punctured decking or active drips today, though wind-lifted tabs remain unsealed ahead of Friday rain.</span>
+            </p>
+            <p>
+              <span class="excerpt"><span class="ex-num">2</span>In the backyard, a 14-ft wood privacy fence section is downed across the side patio gate after a wind gust, leaving the latch post leaning toward the neighbor's walkway and preventing yard lock-up.</span>
+            </p>
+            <p>
+              <span class="excerpt"><span class="ex-num">3</span>Attic sheathing, drywall ceilings, and flooring are dry; power and HVAC run normally, and the home is habitable.</span>
+              <span class="excerpt"><span class="ex-num">4</span>Policy deck lists the dwelling under standard replacement terms and detached fencing under the Other Structures schedule.</span>
+            </p>
+          </div>
+
+          <div class="note-footer">
+            <span>Neutral highlights — unlinked to either annotator</span>
+            <span>Text complete</span>
+          </div>
+        </article>
+
+        <section class="card rules-card" aria-label="Inline labeling guidelines version 2.4">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Labeling Guidelines</h2>
+              <span class="card-sub">Guide v2.4</span>
+            </div>
+            <span class="card-sub">Inline reference</span>
+          </div>
+
+          <ul class="rules-list">
+            <li>
+              <span class="rule-key">Habitability<span class="rule-sec">§1.2</span></span>
+              <span class="rule-text">Choose <code>Habitable</code> when interior is dry, utilities run, and living areas are safe.</span>
+            </li>
+            <li>
+              <span class="rule-key">Peril<span class="rule-sec">§2.1</span></span>
+              <span class="rule-text">Pick primary structural cause; use <code>Multiple / Mixed</code> when distinct perils hit separate structures.</span>
+            </li>
+            <li>
+              <span class="rule-key">Urgency<span class="rule-sec">§3.4</span></span>
+              <span class="rule-text"><code>Immediate</code> for active leak, exposed decking, or safety hazard; <code>Expedited</code> for near-term weather risk; else <code>Routine</code>.</span>
+            </li>
+            <li>
+              <span class="rule-key">Coverage Flag<span class="rule-sec">§4.2</span></span>
+              <span class="rule-text">Dwelling = <code>Standard</code>; Other Structures (fence) = <code>Sub-limit</code>; both affected = <code>Mixed / Split</code>.</span>
+            </li>
+          </ul>
+        </section>
+      </section>
+
+      <!-- Right Column: Equal-Weight Comparison + Neutral Adjudication Verdict -->
+      <section class="col-right" aria-label="Annotator comparison and final adjudication">
+        <article class="card compare-card">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Independent Label Comparison</h2>
+              <span class="card-sub">Equal weight · Blinded submissions</span>
+            </div>
+            <div class="count-summary">
+              <span class="status-badge badge-match">
+                <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <polyline points="2.2 6.4 4.8 9 9.8 3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                1 Match
+              </span>
+              <span class="status-badge badge-conflict">
+                <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2 4.3H10M2 7.7H10M8.2 1.8L3.8 10.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+                </svg>
+                3 Conflicts
+              </span>
+            </div>
+          </div>
+
+          <table class="compare-table" aria-label="Field-level label comparison between Annotator 1 and Annotator 2">
+            <colgroup>
+              <col class="col-field" />
+              <col class="col-status" />
+              <col class="col-ann" />
+              <col class="col-ann" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Status</th>
+                <th scope="col">Annotator 1<span class="ann-head-sub">Independent</span></th>
+                <th scope="col">Annotator 2<span class="ann-head-sub">Independent</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-match">
+                <td><span class="field-name">Habitability</span></td>
+                <td class="cell-status">
+                  <span class="status-badge badge-match">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <polyline points="2.2 6.4 4.8 9 9.8 3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    Match
+                  </span>
+                </td>
+                <td><span class="pick-value">Habitable</span></td>
+                <td><span class="pick-value">Habitable</span></td>
+              </tr>
+              <tr class="row-conflict">
+                <td><span class="field-name">Peril</span></td>
+                <td class="cell-status">
+                  <span class="status-badge badge-conflict">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2 4.3H10M2 7.7H10M8.2 1.8L3.8 10.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+                    </svg>
+                    Conflict
+                  </span>
+                </td>
+                <td><span class="pick-value">Hail Damage</span></td>
+                <td><span class="pick-value">Windstorm</span></td>
+              </tr>
+              <tr class="row-conflict">
+                <td><span class="field-name">Urgency</span></td>
+                <td class="cell-status">
+                  <span class="status-badge badge-conflict">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2 4.3H10M2 7.7H10M8.2 1.8L3.8 10.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+                    </svg>
+                    Conflict
+                  </span>
+                </td>
+                <td><span class="pick-value">Immediate</span></td>
+                <td><span class="pick-value">Routine</span></td>
+              </tr>
+              <tr class="row-conflict">
+                <td><span class="field-name">Coverage Flag</span></td>
+                <td class="cell-status">
+                  <span class="status-badge badge-conflict">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2 4.3H10M2 7.7H10M8.2 1.8L3.8 10.2" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+                    </svg>
+                    Conflict
+                  </span>
+                </td>
+                <td><span class="pick-value">Standard</span></td>
+                <td><span class="pick-value">Sub-limit</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rationales-wrap">
+            <div class="rationale-box">
+              <div class="rationale-label">
+                Annotator 1 rationale
+                <span>[1], [3], [4]</span>
+              </div>
+              <p>Hail bruising on 11 dwelling shingles with unsealed tabs ahead of rain points to Hail Damage, Immediate dispatch to prevent intrusion, and Standard dwelling coverage.</p>
+            </div>
+            <div class="rationale-box">
+              <div class="rationale-label">
+                Annotator 2 rationale
+                <span>[2], [3], [4]</span>
+              </div>
+              <p>Gust-downed 14-ft backyard fence points to Windstorm. Dry, habitable interior with no active leak supports Routine scheduling and Sub-limit under Other Structures.</p>
+            </div>
+          </div>
+        </article>
+
+        <section class="card verdict-card" aria-label="Final adjudication verdict form">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Final Verdict</h2>
+              <span class="card-sub">Starts unselected — choose independently from source note</span>
+            </div>
+            <span class="verdict-progress" id="progressPill" aria-live="polite">0 / 3 resolved</span>
+          </div>
+
+          <form class="verdict-form" id="adjudicationForm" novalidate>
+            <div class="verdict-fields">
+              <fieldset class="verdict-fieldset">
+                <legend class="sr-only">Final verdict for Peril</legend>
+                <div class="verdict-row-inner">
+                  <span class="verdict-label" aria-hidden="true">Peril<small>Conflict</small></span>
+                  <div class="choice-group">
+                    <label class="choice-pill">
+                      <input type="radio" name="peril" value="Hail Damage" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Hail Damage</span>
+                    </label>
+                    <label class="choice-pill">
+                      <input type="radio" name="peril" value="Windstorm" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Windstorm</span>
+                    </label>
+                    <label class="choice-pill">
+                      <input type="radio" name="peril" value="Multiple / Mixed" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Multiple / Mixed</span>
+                    </label>
+                  </div>
+                  <span class="row-state" id="state-peril">Unselected</span>
+                </div>
+              </fieldset>
+
+              <fieldset class="verdict-fieldset">
+                <legend class="sr-only">Final verdict for Urgency</legend>
+                <div class="verdict-row-inner">
+                  <span class="verdict-label" aria-hidden="true">Urgency<small>Conflict</small></span>
+                  <div class="choice-group">
+                    <label class="choice-pill">
+                      <input type="radio" name="urgency" value="Immediate" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Immediate</span>
+                    </label>
+                    <label class="choice-pill">
+                      <input type="radio" name="urgency" value="Expedited" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Expedited</span>
+                    </label>
+                    <label class="choice-pill">
+                      <input type="radio" name="urgency" value="Routine" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Routine</span>
+                    </label>
+                  </div>
+                  <span class="row-state" id="state-urgency">Unselected</span>
+                </div>
+              </fieldset>
+
+              <fieldset class="verdict-fieldset">
+                <legend class="sr-only">Final verdict for Coverage Flag</legend>
+                <div class="verdict-row-inner">
+                  <span class="verdict-label" aria-hidden="true">Coverage Flag<small>Conflict</small></span>
+                  <div class="choice-group">
+                    <label class="choice-pill">
+                      <input type="radio" name="coverage" value="Standard" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Standard</span>
+                    </label>
+                    <label class="choice-pill">
+                      <input type="radio" name="coverage" value="Sub-limit" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Sub-limit</span>
+                    </label>
+                    <label class="choice-pill">
+                      <input type="radio" name="coverage" value="Mixed / Split" />
+                      <span class="radio-dot" aria-hidden="true"></span>
+                      <span class="choice-text">Mixed / Split</span>
+                    </label>
+                  </div>
+                  <span class="row-state" id="state-coverage">Unselected</span>
+                </div>
+              </fieldset>
+
+              <div class="match-confirm-row">
+                <label class="match-confirm-label" for="confirmMatch">
+                  <input type="checkbox" id="confirmMatch" name="confirm_match" value="Habitable" />
+                  Confirm matched field: Habitability = Habitable
+                </label>
+                <span>Matched by both annotators</span>
+              </div>
+            </div>
+
+            <div class="verdict-bottom">
+              <fieldset class="rc-fieldset">
+                <legend class="sr-only">Root cause, separate from final verdict</legend>
+                <div class="section-label" aria-hidden="true">
+                  <span>Root cause</span>
+                  <span class="section-hint">Separate from verdict</span>
+                </div>
+                <div class="rc-stack">
+                  <label class="rc-option">
+                    <input type="radio" name="root_cause" value="guideline_gap" />
+                    <span class="radio-dot" aria-hidden="true"></span>
+                    <span class="rc-copy">
+                      <span class="rc-title">Guideline gap</span>
+                      <span class="rc-desc">Both defensible; queue for Guide v2.4 update.</span>
+                    </span>
+                  </label>
+                  <label class="rc-option">
+                    <input type="radio" name="root_cause" value="reviewer_mistake" />
+                    <span class="radio-dot" aria-hidden="true"></span>
+                    <span class="rc-copy">
+                      <span class="rc-title">Reviewer mistake</span>
+                      <span class="rc-desc">Clear rule missed or stated fact misread.</span>
+                    </span>
+                  </label>
+                  <label class="rc-option">
+                    <input type="radio" name="root_cause" value="damaged_source" />
+                    <span class="radio-dot" aria-hidden="true"></span>
+                    <span class="rc-copy">
+                      <span class="rc-title">Damaged source data</span>
+                      <span class="rc-desc">Note truncated, corrupt, or missing context.</span>
+                    </span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="rationale-col">
+                <label class="section-label" for="decisionRationale">
+                  <span>Decision rationale</span>
+                  <span class="section-hint">Required · Cite [1]–[4] or §</span>
+                </label>
+                <textarea
+                  id="decisionRationale"
+                  name="decision_rationale"
+                  class="rationale-textarea"
+                  placeholder="State which excerpt ([1]–[4]) and rule (§) resolved each conflict, and why the selected root cause applies."
+                ></textarea>
+                <div class="textarea-foot">
+                  <span>Stored with anonymized annotator count</span>
+                  <span id="charCount">0 chars</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <div class="action-left">
+                <button type="button" class="btn btn-undo" id="undoBtn" hidden>Undo</button>
+                <span class="action-status" id="statusMsg" role="status" aria-live="polite">
+                  Export status: pending_adjudication · Guide v2.4
+                </span>
+              </div>
+              <div class="action-right">
+                <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+                <button type="button" class="btn" id="holdBtn">Hold / Escalate</button>
+                <button type="submit" class="btn btn-primary" id="saveBtn">Save verdict</button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById('adjudicationForm');
+      if (!form) return;
+
+      var conflictFields = ['peril', 'urgency', 'coverage'];
+      var allRadioGroups = ['peril', 'urgency', 'coverage', 'root_cause'];
+      var progressPill = document.getElementById('progressPill');
+      var statusMsg = document.getElementById('statusMsg');
+      var charCount = document.getElementById('charCount');
+      var rationale = document.getElementById('decisionRationale');
+      var undoBtn = document.getElementById('undoBtn');
+      var resetBtn = document.getElementById('resetBtn');
+      var holdBtn = document.getElementById('holdBtn');
+      var confirmEl = document.getElementById('confirmMatch');
+      var lastSnapshot = null;
+
+      function getCheckedValue(name) {
+        var el = form.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : '';
+      }
+
+      function syncSelectedStyles() {
+        allRadioGroups.forEach(function (name) {
+          var radios = form.querySelectorAll('input[name="' + name + '"]');
+          radios.forEach(function (radio) {
+            var label = radio.closest('label');
+            if (label) {
+              label.classList.toggle('is-selected', radio.checked);
+            }
+          });
+        });
+      }
+
+      function snapshot() {
+        return {
+          peril: getCheckedValue('peril'),
+          urgency: getCheckedValue('urgency'),
+          coverage: getCheckedValue('coverage'),
+          root_cause: getCheckedValue('root_cause'),
+          confirm_match: confirmEl ? confirmEl.checked : false,
+          rationale: rationale.value,
+          statusText: statusMsg.textContent,
+          statusClass: statusMsg.className
+        };
+      }
+
+      function restore(snap) {
+        if (!snap) return;
+        allRadioGroups.forEach(function (name) {
+          var radios = form.querySelectorAll('input[name="' + name + '"]');
+          radios.forEach(function (r) {
+            r.checked = r.value === snap[name];
+          });
+        });
+        if (confirmEl) confirmEl.checked = snap.confirm_match;
+        rationale.value = snap.rationale;
+        statusMsg.textContent = snap.statusText;
+        statusMsg.className = snap.statusClass;
+        updateUI();
+      }
+
+      function setStatus(text, type, showUndo) {
+        statusMsg.textContent = text;
+        statusMsg.className = 'action-status' + (type ? ' ' + type : '');
+        undoBtn.hidden = !showUndo;
+      }
+
+      function updateUI() {
+        var resolved = 0;
+        syncSelectedStyles();
+        conflictFields.forEach(function (name) {
+          var pill = document.getElementById('state-' + name);
+          var isSet = Boolean(getCheckedValue(name));
+          if (isSet) resolved += 1;
+          if (pill) {
+            pill.textContent = isSet ? 'Set' : 'Unselected';
+            pill.classList.toggle('is-set', isSet);
+          }
+        });
+        progressPill.textContent = resolved + ' / 3 resolved';
+        progressPill.classList.toggle('is-complete', resolved === 3);
+        charCount.textContent = rationale.value.length + ' chars';
+      }
+
+      form.addEventListener('change', updateUI);
+      rationale.addEventListener('input', function () {
+        charCount.textContent = rationale.value.length + ' chars';
+      });
+
+      undoBtn.addEventListener('click', function () {
+        if (!lastSnapshot) return;
+        restore(lastSnapshot);
+        lastSnapshot = null;
+        undoBtn.hidden = true;
+      });
+
+      resetBtn.addEventListener('click', function () {
+        var current = snapshot();
+        var hasData = current.peril || current.urgency || current.coverage || current.root_cause || current.confirm_match || current.rationale.trim();
+        if (!hasData) {
+          setStatus('Form is already unselected.', '', false);
+          return;
+        }
+        lastSnapshot = current;
+        form.reset();
+        updateUI();
+        setStatus('Draft cleared.', '', true);
+      });
+
+      holdBtn.addEventListener('click', function () {
+        lastSnapshot = snapshot();
+        var rc = getCheckedValue('root_cause') || 'unassigned';
+        setStatus('Held for escalation (guideline_gap_pending · root: ' + rc + ').', 'is-saved', true);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        if (!getCheckedValue('peril')) missing.push('Peril');
+        if (!getCheckedValue('urgency')) missing.push('Urgency');
+        if (!getCheckedValue('coverage')) missing.push('Coverage');
+        if (!getCheckedValue('root_cause')) missing.push('Root cause');
+        if (rationale.value.trim().length < 8) missing.push('Rationale');
+
+        if (missing.length > 0) {
+          setStatus('Missing: ' + missing.join(', ') + '.', 'is-error', false);
+          return;
+        }
+
+        lastSnapshot = snapshot();
+        var rc = getCheckedValue('root_cause');
+        var exportStatus = rc === 'damaged_source'
+          ? 'excluded_corrupted'
+          : (rc === 'guideline_gap' ? 'adjudicated · guideline_gap' : 'adjudicated');
+        setStatus('Saved locally (' + exportStatus + ' · Guide v2.4).', 'is-saved', true);
+      });
+
+      form.addEventListener('keydown', function (e) {
+        if (e.isComposing || e.keyCode === 229) return;
+        if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          }
+        }
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

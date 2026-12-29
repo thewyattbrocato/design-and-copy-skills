@@ -1,0 +1,3401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commercial Loan Pre-Qualification Policy — Rule Editor</title>
+<style>
+  :root {
+    --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    --canvas: #F1F4F8;
+    --surface: #FFFFFF;
+    --surface-subtle: #F8FAFC;
+    --surface-inset: #F1F5F9;
+
+    --ink: #0F172A;
+    --ink-2: #334155;
+    --ink-3: #475569;
+    --ink-muted: #64748B;
+
+    --line: #CBD5E1;
+    --line-strong: #94A3B8;
+    --line-soft: #E2E8F0;
+
+    /* Secondary semantic cues (always paired with shape/line/text cues) */
+    --or-bg: #FFFBEB;
+    --or-border: #B45309;
+    --or-line: #64748B;
+    --or-text: #78350F;
+    --or-soft: #FEF3C7;
+
+    --and-bg: #EFF6FF;
+    --and-border: #1E3A8A;
+    --and-line: #1E293B;
+    --and-text: #1E3A8A;
+    --and-soft: #DBEAFE;
+
+    --accent: #1D4ED8;
+    --accent-hover: #1E40AF;
+    --accent-deep: #1E3A8A;
+    --accent-ring: rgba(29, 78, 216, 0.28);
+
+    --ok-bg: #ECFDF5;
+    --ok-border: #A7F3D0;
+    --ok-text: #065F46;
+    --warn-bg: #FFFBEB;
+    --warn-border: #FCD34D;
+    --warn-text: #92400E;
+    --danger-text: #991B1B;
+    --danger-bg: #FEF2F2;
+    --danger-border: #FECACA;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-pop: 0 12px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.08);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  .chip-trigger:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* App Shell — exact 1280x800 single-screen grid */
+  .app {
+    display: grid;
+    grid-template-rows: 56px minmax(0, 1fr) 64px;
+    width: 100%;
+    height: 100vh;
+    min-height: 760px;
+    overflow: hidden;
+  }
+
+  /* Top Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    z-index: 20;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+
+  .title-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .crumbs {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .code-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--surface-inset);
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    letter-spacing: 0.02em;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    border: 1px solid var(--ok-border);
+  }
+
+  .status-badge .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #059669;
+  }
+
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line-soft);
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .meta-chip strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 364px;
+    gap: 18px;
+    padding: 14px 20px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left Pane: Rule Builder */
+  .editor-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .pane-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 24px;
+    margin-bottom: 8px;
+    padding: 0 2px;
+    flex-shrink: 0;
+  }
+
+  .pane-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  .pane-hint {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .strip-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .kbd-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--ink-2);
+  }
+
+  /* Root Group Card */
+  .root-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--surface);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .root-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 50px;
+    padding: 8px 14px;
+    background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+    border-bottom: 1.5px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .root-card[data-op="OR"] .root-header {
+    border-bottom-style: dashed;
+    border-bottom-color: var(--line-strong);
+  }
+
+  .group-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3.5px solid var(--and-line);
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .group-card[data-op="OR"] {
+    border-left: 3.5px dashed var(--or-border);
+    background: #FFFEFA;
+  }
+
+  .group-card[data-op="AND"] {
+    border-left: 3.5px solid var(--and-border);
+  }
+
+  .group-card.is-highlighted {
+    box-shadow: 0 0 0 2px var(--accent-ring), var(--shadow-sm);
+    border-color: var(--accent);
+  }
+
+  .group-card.needs-attention,
+  .rule-row.needs-attention {
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.45);
+    border-color: #D97706 !important;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 42px;
+    padding: 6px 10px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line-soft);
+    border-radius: 4.5px 7px 0 0;
+  }
+
+  .group-card[data-op="OR"] > .group-header {
+    background: #FDFBF4;
+    border-bottom-style: dashed;
+    border-bottom-color: #E2D9C2;
+  }
+
+  .group-card[data-op="AND"] > .group-header {
+    background: #F4F7FC;
+    border-bottom-color: #DCE5F2;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  /* Unmistakable non-color scope badges */
+  .scope-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .scope-tag-root {
+    background: var(--ink);
+    color: #FFFFFF;
+  }
+
+  .scope-tag-sub {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1.5px solid var(--ink-2);
+  }
+
+  .group-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .match-prefix {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  /* Segmented Logic Toggle (ALL / ANY) */
+  .logic-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    background: var(--surface-inset);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .logic-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 100ms ease, color 100ms ease, border-color 100ms ease;
+  }
+
+  .logic-btn:hover:not(.active) {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  .logic-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    font-weight: 700;
+  }
+
+  .logic-btn.active[data-set-op="OR"] {
+    background: var(--or-bg);
+    color: var(--or-text);
+    border: 1.5px dashed var(--or-border);
+  }
+
+  .logic-btn.active[data-set-op="AND"] {
+    background: var(--and-bg);
+    color: var(--and-text);
+    border: 1.5px solid var(--and-border);
+  }
+
+  .logic-btn svg {
+    flex-shrink: 0;
+  }
+
+  .group-meta {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    padding-left: 2px;
+  }
+
+  .count-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 1px 7px;
+    white-space: nowrap;
+  }
+
+  /* Group Action Buttons */
+  .act-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03);
+    transition: background 100ms ease, border-color 100ms ease, color 100ms ease;
+  }
+
+  .act-btn:hover {
+    background: var(--surface-subtle);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .act-btn:active {
+    transform: translateY(1px);
+  }
+
+  .act-btn-add {
+    color: var(--ink);
+    border-color: #B6C3D4;
+  }
+
+  .act-btn-root {
+    height: 29px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  .act-btn-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--line);
+    margin: 0 2px;
+  }
+
+  .act-btn-danger:hover {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
+  }
+
+  /* Tree Spine & Connectors (Non-color structural scoping!) */
+  .root-body {
+    flex: 1;
+    padding: 14px 16px 14px 14px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 0;
+  }
+
+  .group-body {
+    padding: 12px 12px 12px 10px;
+  }
+
+  .tree-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tree-slot {
+    position: relative;
+    padding-left: 42px;
+  }
+
+  .tree-list.depth-1 > .tree-slot {
+    padding-left: 36px;
+  }
+
+  .tree-list.depth-deep > .tree-slot {
+    padding-left: 28px;
+  }
+
+  /* Vertical spine segment per slot */
+  .tree-slot::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    pointer-events: none;
+  }
+
+  .tree-list.depth-1 > .tree-slot::before {
+    left: 14px;
+  }
+
+  .tree-list.depth-deep > .tree-slot::before {
+    left: 10px;
+  }
+
+  /* OR spine = DASHED line */
+  .tree-list[data-op="OR"] > .tree-slot::before {
+    border-left: 2px dashed var(--or-line);
+  }
+
+  /* AND spine = SOLID thick line */
+  .tree-list[data-op="AND"] > .tree-slot::before {
+    border-left: 2.5px solid var(--and-line);
+  }
+
+  /* Start cleanly at first child's midpoint */
+  .tree-slot.is-first::before {
+    top: 22px;
+  }
+
+  /* End cleanly at last child's midpoint */
+  .tree-slot.is-last::before {
+    bottom: auto;
+    height: 22px;
+  }
+
+  .tree-slot.is-first.is-last::before {
+    display: none;
+  }
+
+  .tree-slot.is-single-rule.is-last::before {
+    height: 27px;
+  }
+
+  .tree-slot.is-single-rule.is-first::before {
+    top: 27px;
+  }
+
+  /* Horizontal L-connector tick into each child */
+  .tree-slot::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 22px;
+    width: 26px;
+    height: 0;
+    pointer-events: none;
+  }
+
+  .tree-list.depth-1 > .tree-slot::after {
+    left: 14px;
+    width: 22px;
+    top: 22px;
+  }
+
+  .tree-list.depth-deep > .tree-slot::after {
+    left: 10px;
+    width: 18px;
+    top: 22px;
+  }
+
+  .tree-slot.is-single-rule::after {
+    top: 27px;
+  }
+
+  .tree-list[data-op="OR"] > .tree-slot::after {
+    border-top: 2px dashed var(--or-line);
+  }
+
+  .tree-list[data-op="AND"] > .tree-slot::after {
+    border-top: 2.5px solid var(--and-line);
+  }
+
+  /* Connector Gate between Siblings (OR / AND pills right on the spine) */
+  .tree-gate {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding-left: 42px;
+  }
+
+  .tree-list.depth-1 > .tree-gate {
+    height: 26px;
+    padding-left: 36px;
+  }
+
+  .tree-list.depth-deep > .tree-gate {
+    height: 24px;
+    padding-left: 28px;
+  }
+
+  .tree-gate::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+  }
+
+  .tree-list.depth-1 > .tree-gate::before {
+    left: 14px;
+  }
+
+  .tree-list.depth-deep > .tree-gate::before {
+    left: 10px;
+  }
+
+  .tree-list[data-op="OR"] > .tree-gate::before {
+    border-left: 2px dashed var(--or-line);
+  }
+
+  .tree-list[data-op="AND"] > .tree-gate::before {
+    border-left: 2.5px solid var(--and-line);
+  }
+
+  .gate-pill {
+    position: absolute;
+    left: 16px;
+    transform: translateX(-50%);
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    padding: 4px 6px;
+    user-select: none;
+  }
+
+  .tree-list.depth-1 > .tree-gate > .gate-pill {
+    left: 14px;
+    font-size: 9px;
+    padding: 3px 5px;
+  }
+
+  .tree-list.depth-deep > .tree-gate > .gate-pill {
+    left: 10px;
+    font-size: 9px;
+    padding: 3px 4px;
+  }
+
+  /* OR pill = capsule + dashed border */
+  .gate-pill-or {
+    background: var(--or-bg);
+    color: var(--or-text);
+    border: 1.5px dashed var(--or-border);
+    border-radius: 999px;
+  }
+
+  /* AND pill = crisp chamfered/square badge + solid border */
+  .gate-pill-and {
+    background: var(--and-bg);
+    color: var(--and-text);
+    border: 1.5px solid var(--and-border);
+    border-radius: 4px;
+  }
+
+  .gate-rule {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-muted);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+
+  .gate-rule::before {
+    content: "";
+    flex: 1;
+    height: 1px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .tree-list[data-op="AND"] > .tree-gate .gate-rule::before {
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .gate-note {
+    font-size: 10px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: #94A3B8;
+  }
+
+  /* Individual Rule Row */
+  .rule-row {
+    display: grid;
+    grid-template-columns: 34px 218px 124px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 6px 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03);
+    transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+  }
+
+  .rule-row.top-level {
+    min-height: 54px;
+    padding: 8px 12px;
+    border-width: 1px;
+    border-color: var(--line-strong);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rule-row:hover {
+    border-color: #94A3B8;
+  }
+
+  .rule-row.is-highlighted {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+    background: #F8FAFF;
+  }
+
+  .rule-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 22px;
+    min-width: 28px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    background: var(--surface-inset);
+    border: 1px solid var(--line);
+  }
+
+  .rule-row.top-level .rule-index {
+    background: #FFFFFF;
+    border: 1.5px solid var(--ink-2);
+    color: var(--ink);
+  }
+
+  /* Native selects with crisp custom chevron */
+  .select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .field-select,
+  .op-select,
+  .enum-select {
+    width: 100%;
+    height: 30px;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0 24px 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 12.5px;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: border-color 100ms ease, background 100ms ease;
+  }
+
+  .field-select {
+    font-weight: 600;
+    background: var(--surface-subtle);
+  }
+
+  .op-select {
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .enum-select {
+    padding-left: 28px;
+    font-weight: 600;
+  }
+
+  .field-select:hover,
+  .op-select:hover,
+  .enum-select:hover {
+    border-color: var(--line-strong);
+  }
+
+  .select-caret {
+    position: absolute;
+    right: 7px;
+    pointer-events: none;
+    color: var(--ink-muted);
+  }
+
+  .enum-icon {
+    position: absolute;
+    left: 9px;
+    pointer-events: none;
+    color: var(--ink-3);
+  }
+
+  /* Typed Value Controls */
+  .value-cell {
+    position: relative;
+    min-width: 0;
+  }
+
+  .typed-input {
+    display: flex;
+    align-items: stretch;
+    height: 30px;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 100ms ease, box-shadow 100ms ease;
+  }
+
+  .typed-input:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  .typed-input input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    outline: none;
+  }
+
+  .typed-input.is-currency input {
+    text-align: right;
+  }
+
+  .typed-input.is-stepper input {
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  .adorn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    background: var(--surface-inset);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .adorn-left {
+    border-right: 1px solid var(--line-soft);
+  }
+
+  .adorn-right {
+    border-left: 1px solid var(--line-soft);
+    font-size: 10.5px;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+  }
+
+  .adorn-unit-inline {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px 0 2px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    user-select: none;
+    flex-shrink: 0;
+  }
+
+  .step-btn {
+    width: 28px;
+    border: 0;
+    background: var(--surface-subtle);
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: background 100ms ease, color 100ms ease;
+  }
+
+  .step-btn:first-child {
+    border-right: 1px solid var(--line-soft);
+  }
+
+  .step-btn:last-child {
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .step-btn:hover {
+    background: var(--surface-inset);
+    color: var(--ink);
+  }
+
+  .step-btn:active {
+    background: var(--line-soft);
+  }
+
+  /* Multi-select Jurisdiction Tag Control */
+  .chip-box {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-height: 30px;
+    padding: 3px 5px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .chip-box:hover {
+    border-color: var(--line-strong);
+  }
+
+  .chips-scroll {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 3px 0 7px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    border: 1px solid #94A3B8;
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .chip-remove {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .chip-remove:hover {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+  }
+
+  .chip-empty {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-style: italic;
+    padding-left: 4px;
+    white-space: nowrap;
+  }
+
+  .chip-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 4px;
+    border: 1px dashed var(--line-strong);
+    background: var(--surface-subtle);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .chip-trigger:hover {
+    background: var(--surface-inset);
+    color: var(--ink);
+  }
+
+  /* Jurisdiction Popover */
+  .popover {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    width: 244px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    box-shadow: var(--shadow-pop);
+    z-index: 60;
+    padding: 6px;
+  }
+
+  .popover.open-up {
+    top: auto;
+    bottom: calc(100% + 5px);
+  }
+
+  .popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 6px 6px;
+    border-bottom: 1px solid var(--line-soft);
+    margin-bottom: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .popover-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 7px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    text-align: left;
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  .popover-item:hover {
+    background: var(--surface-inset);
+  }
+
+  .popover-item input[type="checkbox"] {
+    margin: 0;
+    accent-color: var(--accent-deep);
+    cursor: pointer;
+  }
+
+  /* Delete rule icon button */
+  .icon-del {
+    width: 28px;
+    height: 28px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    display: grid;
+    place-items: center;
+    padding: 0;
+    transition: background 100ms ease, color 100ms ease, border-color 100ms ease;
+  }
+
+  .icon-del:hover {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
+  }
+
+  .empty-group {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 6px;
+    background: var(--surface-subtle);
+    color: var(--ink-muted);
+    font-size: 12px;
+  }
+
+  /* Root Footer Legend (explains non-color grammar) */
+  .root-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+    padding: 6px 14px;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--line-soft);
+    font-size: 11px;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: nowrap;
+  }
+
+  .legend-title {
+    font-weight: 700;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-size: 10px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .swatch-line {
+    width: 18px;
+    height: 0;
+    display: inline-block;
+  }
+
+  .swatch-dashed {
+    border-top: 2px dashed var(--or-line);
+  }
+
+  .swatch-solid {
+    border-top: 2.5px solid var(--and-line);
+  }
+
+  .swatch-paren {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 0 4px;
+    line-height: 1.4;
+  }
+
+  .footer-tip {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Right Pane: Live Summary + Policy Footprint */
+  .side-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .side-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .summary-card {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--surface-subtle);
+    flex-shrink: 0;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 7px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #1D4ED8;
+  }
+
+  .summary-body {
+    flex: 1;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .summary-lead {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  .summary-lead strong {
+    color: var(--ink);
+  }
+
+  /* Visual English Tree Translation */
+  .sum-root {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .sum-clause {
+    position: relative;
+    padding: 7px 10px 7px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line-soft);
+    background: var(--surface-subtle);
+    font-size: 12px;
+    line-height: 1.48;
+    color: var(--ink-2);
+    cursor: default;
+    transition: border-color 110ms ease, background 110ms ease;
+  }
+
+  .sum-clause.is-group-and {
+    border-left: 3px solid var(--and-border);
+    background: #F8FAFE;
+  }
+
+  .sum-clause.is-group-or {
+    border-left: 3px dashed var(--or-border);
+    background: #FFFCF4;
+  }
+
+  .sum-clause.is-leaf {
+    border-left: 3px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  .sum-clause:hover,
+  .sum-clause.is-highlighted {
+    border-color: var(--accent);
+    background: #F0F5FF;
+  }
+
+  .sum-clause-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .sum-id {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0 4px;
+    line-height: 1.5;
+    flex-shrink: 0;
+  }
+
+  .sum-paren {
+    font-family: var(--font-mono);
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .sum-field {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .sum-val {
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 0 4px;
+    white-space: nowrap;
+  }
+
+  .sum-op-word {
+    color: var(--ink-3);
+  }
+
+  .sum-inline-op {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 1px 4px;
+    margin: 0 2px;
+    vertical-align: 1px;
+  }
+
+  .sum-inline-and {
+    background: var(--and-bg);
+    color: var(--and-text);
+    border: 1px solid var(--and-border);
+    border-radius: 3px;
+  }
+
+  .sum-inline-or {
+    background: var(--or-bg);
+    color: var(--or-text);
+    border: 1px dashed var(--or-border);
+    border-radius: 999px;
+  }
+
+  .sum-nested-block {
+    margin: 5px 0 3px 6px;
+    padding: 5px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--line-soft);
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  .sum-nested-block.is-and {
+    border-left: 2.5px solid var(--and-border);
+  }
+
+  .sum-nested-block.is-or {
+    border-left: 2.5px dashed var(--or-border);
+  }
+
+  .sum-divider {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 22px;
+    padding: 0 6px;
+  }
+
+  .sum-divider::before,
+  .sum-divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px dashed var(--line);
+  }
+
+  .sum-divider.is-and::before,
+  .sum-divider.is-and::after {
+    border-top: 1px solid var(--line);
+  }
+
+  .sum-divider-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 2px 6px;
+    line-height: 1;
+  }
+
+  .sum-divider-tag.is-or {
+    background: var(--or-bg);
+    color: var(--or-text);
+    border: 1.5px dashed var(--or-border);
+    border-radius: 999px;
+  }
+
+  .sum-divider-tag.is-and {
+    background: var(--and-bg);
+    color: var(--and-text);
+    border: 1.5px solid var(--and-border);
+    border-radius: 4px;
+  }
+
+  /* Parenthesized Expression Block */
+  .expr-section {
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-soft);
+    flex-shrink: 0;
+  }
+
+  .expr-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+
+  .expr-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  .mini-btn {
+    height: 21px;
+    padding: 0 7px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .mini-btn:hover {
+    background: var(--surface-inset);
+    color: var(--ink);
+  }
+
+  .expr-box {
+    margin: 0;
+    padding: 9px 10px;
+    border-radius: 6px;
+    background: #F1F5F9;
+    border: 1px solid #CBD5E1;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.52;
+    color: var(--ink);
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-x: hidden;
+  }
+
+  /* Lower Side Card: Stats & Qualifying Paths */
+  .footprint-card {
+    flex-shrink: 0;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .metric-cell {
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .metric-cell + .metric-cell {
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .metric-num {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-lbl {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .paths-wrap {
+    padding: 9px 14px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .paths-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .path-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .path-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--surface-inset);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    flex-shrink: 0;
+  }
+
+  .path-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Bottom Save / Apply Bar */
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--line-strong);
+    box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.05);
+    z-index: 30;
+  }
+
+  .save-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .status-indicator.is-saved {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+
+  .status-indicator.is-dirty {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-text);
+  }
+
+  .status-indicator.is-warn {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger-text);
+  }
+
+  .save-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .save-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .save-meta strong {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+  }
+
+  .btn-secondary {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 7px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 1px 0 #E2E8F0;
+    transition: background 100ms ease, color 100ms ease, border-color 100ms ease, transform 70ms ease;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    color: var(--ink);
+  }
+
+  .btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Tactile Pressable Primary Save/Apply Button */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    min-width: 174px;
+    padding: 0 18px;
+    border-radius: 7px;
+    border: 1px solid var(--accent-deep);
+    background: linear-gradient(180deg, #2563EB 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 2px 0 #1E3A8A,
+      0 4px 10px rgba(29, 78, 216, 0.22);
+    transition: filter 100ms ease, transform 70ms ease, box-shadow 70ms ease, background 120ms ease;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.06);
+  }
+
+  .btn-primary:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 2px rgba(15, 23, 42, 0.22),
+      0 0 0 #1E3A8A,
+      0 1px 2px rgba(29, 78, 216, 0.18);
+  }
+
+  .btn-primary.is-applied {
+    border-color: #065F46;
+    background: linear-gradient(180deg, #059669 0%, #047857 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 2px 0 #064E3B,
+      0 4px 10px rgba(5, 150, 105, 0.22);
+  }
+
+  .btn-primary.is-applied:active {
+    transform: translateY(2px);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.22);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  /* Responsive safety fallback only if viewport shrinks below desktop height */
+  @media (max-height: 730px) {
+    .app {
+      height: auto;
+      min-height: 100vh;
+      overflow: visible;
+    }
+    .workspace {
+      overflow: visible;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 3.5H13.5M2.5 8H9.5M2.5 12.5H6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="11.2" r="2.3" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div class="title-stack">
+        <div class="crumbs">
+          <span>Credit Policies</span>
+          <span aria-hidden="true">/</span>
+          <span>Commercial Lending</span>
+          <span aria-hidden="true">/</span>
+          <span>Eligibility Rules</span>
+        </div>
+        <div class="title-row">
+          <h1 class="page-title">Commercial Loan Pre-Qualification Policy</h1>
+          <span class="code-pill">POL-CL-204</span>
+          <span class="status-badge" id="header-version-badge"><span class="dot" aria-hidden="true"></span>Active · v4.2</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-meta">
+      <div class="meta-chip">Outcome: <strong>Pre-qualify</strong></div>
+      <div class="meta-chip">Evaluation: <strong>Top-down</strong></div>
+      <div class="meta-chip">Effective: <strong>Jan 1, 2027</strong></div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left Column: Nested Conditional Rule Editor -->
+    <section class="editor-pane" aria-label="Conditional rule editor">
+      <div class="pane-strip">
+        <div class="pane-label">
+          <span>Pre-qualification conditions</span>
+          <span class="pane-hint">· Nested group boundaries shown by line style, operator pill, and index</span>
+        </div>
+        <div class="strip-meta">
+          <span>Click <span class="kbd-hint">Apply policy</span> below to publish</span>
+        </div>
+      </div>
+
+      <div class="root-card" id="root-editor" data-op="OR" data-node-id="root">
+        <!-- Root Header -->
+        <div class="root-header">
+          <div class="header-left">
+            <span class="scope-tag scope-tag-root">Root</span>
+            <span class="match-prefix">Match</span>
+            <div class="logic-toggle" role="group" aria-label="Root group logic">
+              <button type="button" class="logic-btn active" data-action="set-op" data-node-id="root" data-set-op="OR" aria-pressed="true">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M1.5 6H4.5M4.5 6L7.5 2.5H10.5M4.5 6L7.5 9.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Any (OR)
+              </button>
+              <button type="button" class="logic-btn" data-action="set-op" data-node-id="root" data-set-op="AND" aria-pressed="false">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M1.5 3H10.5M1.5 6H10.5M1.5 9H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                All (AND)
+              </button>
+            </div>
+            <span class="count-pill" id="root-count-pill">3 branches</span>
+            <span class="group-meta">At least 1 branch must pass</span>
+          </div>
+          <div class="header-right">
+            <button type="button" class="act-btn act-btn-add act-btn-root" data-action="add-rule" data-node-id="root">+ Add rule</button>
+            <button type="button" class="act-btn act-btn-add act-btn-root" data-action="add-subgroup" data-node-id="root">+ Add subgroup</button>
+          </div>
+        </div>
+
+        <!-- Static-First Initial Rule Tree -->
+        <div class="root-body" id="rule-tree-mount">
+          <div class="tree-list depth-0" data-op="OR">
+
+            <!-- Branch 1: Subgroup A (ALL / AND) -->
+            <div class="tree-slot is-first">
+              <div class="group-card" data-op="AND" data-node-id="grp-a">
+                <div class="group-header">
+                  <div class="header-left">
+                    <span class="scope-tag scope-tag-sub">(1)</span>
+                    <span class="group-title">Subgroup A</span>
+                    <div class="logic-toggle" role="group" aria-label="Subgroup A logic">
+                      <button type="button" class="logic-btn active" data-action="set-op" data-node-id="grp-a" data-set-op="AND" aria-pressed="true">
+                        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                          <path d="M1.5 3H10.5M1.5 6H10.5M1.5 9H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        All (AND)
+                      </button>
+                      <button type="button" class="logic-btn" data-action="set-op" data-node-id="grp-a" data-set-op="OR" aria-pressed="false">
+                        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                          <path d="M1.5 6H4.5M4.5 6L7.5 2.5H10.5M4.5 6L7.5 9.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Any (OR)
+                      </button>
+                    </div>
+                    <span class="count-pill">2 rules</span>
+                  </div>
+                  <div class="header-right">
+                    <button type="button" class="act-btn act-btn-add" data-action="add-rule" data-node-id="grp-a">+ Add rule</button>
+                    <button type="button" class="act-btn act-btn-add" data-action="add-subgroup" data-node-id="grp-a">+ Add subgroup</button>
+                    <span class="act-btn-sep" aria-hidden="true"></span>
+                    <button type="button" class="act-btn" data-action="ungroup" data-node-id="grp-a" title="Lift child rules into parent group">Ungroup</button>
+                    <button type="button" class="act-btn act-btn-danger" data-action="remove" data-node-id="grp-a">Remove</button>
+                  </div>
+                </div>
+                <div class="group-body">
+                  <div class="tree-list depth-1" data-op="AND">
+                    <!-- Rule 1.1: Annual revenue (currency) -->
+                    <div class="tree-slot is-first">
+                      <div class="rule-row" data-node-id="rule-1-1">
+                        <span class="rule-index">1.1</span>
+                        <div class="select-wrap">
+                          <select class="field-select" data-action="change-field" data-node-id="rule-1-1" aria-label="Rule 1.1 field">
+                            <option value="annual_revenue" selected>Annual revenue</option>
+                            <option value="operating_tenure">Operating tenure (months)</option>
+                            <option value="collateral_ratio">Collateral ratio</option>
+                            <option value="primary_jurisdiction">Primary jurisdiction</option>
+                            <option value="guarantor_tier">Guarantor tier</option>
+                          </select>
+                          <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="select-wrap">
+                          <select class="op-select" data-action="change-op" data-node-id="rule-1-1" aria-label="Rule 1.1 operator">
+                            <option value="gte" selected>at least</option>
+                            <option value="gt">greater than</option>
+                            <option value="lte">at most</option>
+                            <option value="lt">less than</option>
+                            <option value="eq">equals</option>
+                          </select>
+                          <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="value-cell">
+                          <div class="typed-input is-currency">
+                            <span class="adorn adorn-left" aria-hidden="true">$</span>
+                            <input type="text" inputmode="decimal" value="420,000" data-currency-input data-node-id="rule-1-1" aria-label="Annual revenue in US dollars">
+                            <span class="adorn adorn-right" aria-hidden="true">USD</span>
+                          </div>
+                        </div>
+                        <button type="button" class="icon-del" data-action="remove" data-node-id="rule-1-1" aria-label="Remove rule 1.1" title="Remove rule">
+                          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- AND Gate -->
+                    <div class="tree-gate" aria-hidden="true">
+                      <span class="gate-pill gate-pill-and">AND</span>
+                      <div class="gate-rule"><span class="gate-note">both required</span></div>
+                    </div>
+
+                    <!-- Rule 1.2: Operating tenure (integer months) -->
+                    <div class="tree-slot is-last">
+                      <div class="rule-row" data-node-id="rule-1-2">
+                        <span class="rule-index">1.2</span>
+                        <div class="select-wrap">
+                          <select class="field-select" data-action="change-field" data-node-id="rule-1-2" aria-label="Rule 1.2 field">
+                            <option value="annual_revenue">Annual revenue</option>
+                            <option value="operating_tenure" selected>Operating tenure (months)</option>
+                            <option value="collateral_ratio">Collateral ratio</option>
+                            <option value="primary_jurisdiction">Primary jurisdiction</option>
+                            <option value="guarantor_tier">Guarantor tier</option>
+                          </select>
+                          <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="select-wrap">
+                          <select class="op-select" data-action="change-op" data-node-id="rule-1-2" aria-label="Rule 1.2 operator">
+                            <option value="gt" selected>greater than</option>
+                            <option value="gte">at least</option>
+                            <option value="lt">less than</option>
+                            <option value="lte">at most</option>
+                            <option value="eq">equals</option>
+                          </select>
+                          <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="value-cell">
+                          <div class="typed-input is-stepper">
+                            <button type="button" class="step-btn" data-action="step" data-delta="-1" data-node-id="rule-1-2" aria-label="Decrease operating tenure by 1 month">−</button>
+                            <input type="text" inputmode="numeric" value="18" data-int-input data-node-id="rule-1-2" aria-label="Operating tenure in months">
+                            <span class="adorn-unit-inline" aria-hidden="true">mo</span>
+                            <button type="button" class="step-btn" data-action="step" data-delta="1" data-node-id="rule-1-2" aria-label="Increase operating tenure by 1 month">+</button>
+                          </div>
+                        </div>
+                        <button type="button" class="icon-del" data-action="remove" data-node-id="rule-1-2" aria-label="Remove rule 1.2" title="Remove rule">
+                          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- OR Gate -->
+            <div class="tree-gate" aria-hidden="true">
+              <span class="gate-pill gate-pill-or">OR</span>
+              <div class="gate-rule"><span class="gate-note">alternative branch</span></div>
+            </div>
+
+            <!-- Branch 2: Subgroup B (ALL / AND) -->
+            <div class="tree-slot">
+              <div class="group-card" data-op="AND" data-node-id="grp-b">
+                <div class="group-header">
+                  <div class="header-left">
+                    <span class="scope-tag scope-tag-sub">(2)</span>
+                    <span class="group-title">Subgroup B</span>
+                    <div class="logic-toggle" role="group" aria-label="Subgroup B logic">
+                      <button type="button" class="logic-btn active" data-action="set-op" data-node-id="grp-b" data-set-op="AND" aria-pressed="true">
+                        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                          <path d="M1.5 3H10.5M1.5 6H10.5M1.5 9H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        All (AND)
+                      </button>
+                      <button type="button" class="logic-btn" data-action="set-op" data-node-id="grp-b" data-set-op="OR" aria-pressed="false">
+                        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                          <path d="M1.5 6H4.5M4.5 6L7.5 2.5H10.5M4.5 6L7.5 9.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        Any (OR)
+                      </button>
+                    </div>
+                    <span class="count-pill">2 rules</span>
+                  </div>
+                  <div class="header-right">
+                    <button type="button" class="act-btn act-btn-add" data-action="add-rule" data-node-id="grp-b">+ Add rule</button>
+                    <button type="button" class="act-btn act-btn-add" data-action="add-subgroup" data-node-id="grp-b">+ Add subgroup</button>
+                    <span class="act-btn-sep" aria-hidden="true"></span>
+                    <button type="button" class="act-btn" data-action="ungroup" data-node-id="grp-b" title="Lift child rules into parent group">Ungroup</button>
+                    <button type="button" class="act-btn act-btn-danger" data-action="remove" data-node-id="grp-b">Remove</button>
+                  </div>
+                </div>
+                <div class="group-body">
+                  <div class="tree-list depth-1" data-op="AND">
+                    <!-- Rule 2.1: Collateral ratio (decimal ratio) -->
+                    <div class="tree-slot is-first">
+                      <div class="rule-row" data-node-id="rule-2-1">
+                        <span class="rule-index">2.1</span>
+                        <div class="select-wrap">
+                          <select class="field-select" data-action="change-field" data-node-id="rule-2-1" aria-label="Rule 2.1 field">
+                            <option value="annual_revenue">Annual revenue</option>
+                            <option value="operating_tenure">Operating tenure (months)</option>
+                            <option value="collateral_ratio" selected>Collateral ratio</option>
+                            <option value="primary_jurisdiction">Primary jurisdiction</option>
+                            <option value="guarantor_tier">Guarantor tier</option>
+                          </select>
+                          <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="select-wrap">
+                          <select class="op-select" data-action="change-op" data-node-id="rule-2-1" aria-label="Rule 2.1 operator">
+                            <option value="gte" selected>at least</option>
+                            <option value="gt">greater than</option>
+                            <option value="lte">at most</option>
+                            <option value="lt">less than</option>
+                            <option value="eq">equals</option>
+                          </select>
+                          <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="value-cell">
+                          <div class="typed-input is-stepper">
+                            <button type="button" class="step-btn" data-action="step" data-delta="-0.05" data-node-id="rule-2-1" aria-label="Decrease collateral ratio by 0.05">−</button>
+                            <input type="text" inputmode="decimal" value="1.25" data-dec-input data-node-id="rule-2-1" aria-label="Collateral ratio">
+                            <span class="adorn-unit-inline" aria-hidden="true">×</span>
+                            <button type="button" class="step-btn" data-action="step" data-delta="0.05" data-node-id="rule-2-1" aria-label="Increase collateral ratio by 0.05">+</button>
+                          </div>
+                        </div>
+                        <button type="button" class="icon-del" data-action="remove" data-node-id="rule-2-1" aria-label="Remove rule 2.1" title="Remove rule">
+                          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <!-- AND Gate -->
+                    <div class="tree-gate" aria-hidden="true">
+                      <span class="gate-pill gate-pill-and">AND</span>
+                      <div class="gate-rule"><span class="gate-note">both required</span></div>
+                    </div>
+
+                    <!-- Rule 2.2: Primary jurisdiction (multi-select tag chips) -->
+                    <div class="tree-slot is-last">
+                      <div class="rule-row" data-node-id="rule-2-2">
+                        <span class="rule-index">2.2</span>
+                        <div class="select-wrap">
+                          <select class="field-select" data-action="change-field" data-node-id="rule-2-2" aria-label="Rule 2.2 field">
+                            <option value="annual_revenue">Annual revenue</option>
+                            <option value="operating_tenure">Operating tenure (months)</option>
+                            <option value="collateral_ratio">Collateral ratio</option>
+                            <option value="primary_jurisdiction" selected>Primary jurisdiction</option>
+                            <option value="guarantor_tier">Guarantor tier</option>
+                          </select>
+                          <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="select-wrap">
+                          <select class="op-select" data-action="change-op" data-node-id="rule-2-2" aria-label="Rule 2.2 operator">
+                            <option value="not_in" selected>is none of</option>
+                            <option value="in">is any of</option>
+                          </select>
+                          <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </div>
+                        <div class="value-cell">
+                          <div class="chip-box">
+                            <div class="chips-scroll">
+                              <span class="chip">
+                                <span>Restricted regions</span>
+                                <button type="button" class="chip-remove" data-action="remove-tag" data-node-id="rule-2-2" data-tag="Restricted regions" aria-label="Remove Restricted regions">×</button>
+                              </span>
+                            </div>
+                            <button type="button" class="chip-trigger" data-action="toggle-popover" data-node-id="rule-2-2" aria-expanded="false">+ Select ▾</button>
+                          </div>
+                        </div>
+                        <button type="button" class="icon-del" data-action="remove" data-node-id="rule-2-2" aria-label="Remove rule 2.2" title="Remove rule">
+                          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- OR Gate -->
+            <div class="tree-gate" aria-hidden="true">
+              <span class="gate-pill gate-pill-or">OR</span>
+              <div class="gate-rule"><span class="gate-note">alternative branch</span></div>
+            </div>
+
+            <!-- Branch 3: Standalone Root Rule -->
+            <div class="tree-slot is-last is-single-rule">
+              <div class="rule-row top-level" data-node-id="rule-3">
+                <span class="rule-index">3</span>
+                <div class="select-wrap">
+                  <select class="field-select" data-action="change-field" data-node-id="rule-3" aria-label="Rule 3 field">
+                    <option value="annual_revenue">Annual revenue</option>
+                    <option value="operating_tenure">Operating tenure (months)</option>
+                    <option value="collateral_ratio">Collateral ratio</option>
+                    <option value="primary_jurisdiction">Primary jurisdiction</option>
+                    <option value="guarantor_tier" selected>Guarantor tier</option>
+                  </select>
+                  <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="select-wrap">
+                  <select class="op-select" data-action="change-op" data-node-id="rule-3" aria-label="Rule 3 operator">
+                    <option value="eq" selected>is</option>
+                    <option value="neq">is not</option>
+                  </select>
+                  <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <div class="value-cell">
+                  <div class="select-wrap">
+                    <svg class="enum-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M8 1.5L13.5 3.8V7.8C13.5 11.1 11.1 13.5 8 14.5C4.9 13.5 2.5 11.1 2.5 7.8V3.8L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                      <path d="M5.7 8.1L7.3 9.7L10.5 6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <select class="enum-select" data-action="change-enum" data-node-id="rule-3" aria-label="Guarantor tier">
+                      <option value="Institutional" selected>Institutional</option>
+                      <option value="Rated corporate">Rated corporate</option>
+                      <option value="Sovereign / Agency">Sovereign / Agency</option>
+                      <option value="Personal (HNW)">Personal (HNW)</option>
+                      <option value="Unrated sponsor">Unrated sponsor</option>
+                    </select>
+                    <svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </div>
+                <button type="button" class="icon-del" data-action="remove" data-node-id="rule-3" aria-label="Remove rule 3" title="Remove rule">
+                  <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Structural Legend Footer -->
+        <div class="root-footer">
+          <div class="legend">
+            <span class="legend-title">Scope key</span>
+            <span class="legend-item">
+              <span class="swatch-line swatch-dashed" aria-hidden="true"></span>
+              <span>ANY (OR) · dashed rail</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch-line swatch-solid" aria-hidden="true"></span>
+              <span>ALL (AND) · solid rail</span>
+            </span>
+            <span class="legend-item">
+              <span class="swatch-paren" aria-hidden="true">(n)</span>
+              <span>Parenthesized subgroup</span>
+            </span>
+          </div>
+          <span class="footer-tip">Hover any row to trace its English clause</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Plain-Language Summary & Policy Footprint -->
+    <aside class="side-pane" aria-label="Live plain-language policy summary">
+
+      <!-- Card 1: Plain-language English Summary + Parenthesized Expression -->
+      <div class="side-card summary-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 3.5H13.5M2.5 7H11.5M2.5 10.5H13.5M2.5 14H8.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            Plain-language summary
+          </h2>
+          <span class="live-pill"><span class="live-dot" aria-hidden="true"></span>Live</span>
+        </div>
+
+        <div class="summary-body">
+          <div id="english-summary">
+            <p class="summary-lead">Pre-qualify this commercial loan if <strong>any</strong> of the following <strong>3</strong> branches holds:</p>
+            <div class="sum-root" style="margin-top:8px;">
+              <div class="sum-clause is-group-and" data-summary-for="grp-a">
+                <div class="sum-clause-head">
+                  <span class="sum-id">(1)</span>
+                  <div>
+                    <span class="sum-paren">(</span>
+                    <span class="sum-field">Annual revenue</span> <span class="sum-op-word">is at least</span> <span class="sum-val">$420,000</span>
+                    <span class="sum-inline-op sum-inline-and">AND</span>
+                    <span class="sum-field">Operating tenure (months)</span> <span class="sum-op-word">is greater than</span> <span class="sum-val">18</span>
+                    <span class="sum-paren">)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sum-divider is-or" aria-hidden="true">
+                <span class="sum-divider-tag is-or">OR</span>
+              </div>
+
+              <div class="sum-clause is-group-and" data-summary-for="grp-b">
+                <div class="sum-clause-head">
+                  <span class="sum-id">(2)</span>
+                  <div>
+                    <span class="sum-paren">(</span>
+                    <span class="sum-field">Collateral ratio</span> <span class="sum-op-word">is at least</span> <span class="sum-val">1.25×</span>
+                    <span class="sum-inline-op sum-inline-and">AND</span>
+                    <span class="sum-field">Primary jurisdiction</span> <span class="sum-op-word">is none of</span> <span class="sum-val">Restricted regions</span>
+                    <span class="sum-paren">)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sum-divider is-or" aria-hidden="true">
+                <span class="sum-divider-tag is-or">OR</span>
+              </div>
+
+              <div class="sum-clause is-leaf" data-summary-for="rule-3">
+                <div class="sum-clause-head">
+                  <span class="sum-id">3</span>
+                  <div>
+                    <span class="sum-field">Guarantor tier</span> <span class="sum-op-word">is</span> <span class="sum-val">Institutional</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="expr-section">
+            <div class="expr-head">
+              <span class="expr-label">Parenthesized logic</span>
+              <button type="button" class="mini-btn" id="copy-expr-btn" data-action="copy-expr">Copy</button>
+            </div>
+            <pre class="expr-box" id="logic-expression">(Annual revenue ≥ $420,000
+  AND Operating tenure (months) &gt; 18)
+OR (Collateral ratio ≥ 1.25×
+  AND Primary jurisdiction NOT IN
+      {Restricted regions})
+OR Guarantor tier = Institutional</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Metrics & Qualifying Paths -->
+      <div class="side-card footprint-card">
+        <div class="card-head">
+          <h2 class="card-title">Policy footprint</h2>
+          <span class="code-pill" id="depth-badge">Depth 2</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-cell">
+            <span class="metric-num" id="stat-branches">3</span>
+            <span class="metric-lbl">Top branches</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-num" id="stat-rules">5</span>
+            <span class="metric-lbl">Leaf rules</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-num" id="stat-subgroups">2</span>
+            <span class="metric-lbl">Subgroups</span>
+          </div>
+        </div>
+        <div class="paths-wrap">
+          <div class="paths-title">
+            <span>Qualifying paths</span>
+            <span id="paths-count">3 routes</span>
+          </div>
+          <div id="paths-list" style="display:flex;flex-direction:column;gap:5px;">
+            <div class="path-row">
+              <span class="path-tag">Route 1</span>
+              <span class="path-text">Rev ≥ $420k &amp; Tenure &gt; 18 mo</span>
+            </div>
+            <div class="path-row">
+              <span class="path-tag">Route 2</span>
+              <span class="path-text">Collateral ≥ 1.25× &amp; excl. Restricted</span>
+            </div>
+            <div class="path-row">
+              <span class="path-tag">Route 3</span>
+              <span class="path-text">Guarantor = Institutional</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Pressable Primary Save / Apply Bar -->
+  <footer class="action-bar">
+    <div class="save-status">
+      <span class="status-indicator is-saved" id="save-indicator">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="save-status-text">All changes saved</span>
+      </span>
+      <span class="save-meta" id="save-meta">
+        <strong>POL-CL-204 · v4.2</strong> — 5 rules across 2 subgroups · Ready to apply
+      </span>
+    </div>
+    <div class="action-buttons">
+      <button type="button" class="btn-secondary" id="copy-summary-btn" data-action="copy-summary">Copy English</button>
+      <button type="button" class="btn-secondary" id="revert-btn" data-action="revert" disabled>Revert changes</button>
+      <button type="button" class="btn-primary" id="apply-btn" data-action="apply">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 8.4L6.4 11.8L13 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span id="apply-btn-label">Save &amp; Apply policy</span>
+      </button>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const FIELD_DEFS = {
+    annual_revenue: {
+      label: "Annual revenue",
+      type: "currency",
+      operators: [
+        { value: "gte", label: "at least", english: "is at least", symbol: "≥" },
+        { value: "gt", label: "greater than", english: "is greater than", symbol: ">" },
+        { value: "lte", label: "at most", english: "is at most", symbol: "≤" },
+        { value: "lt", label: "less than", english: "is less than", symbol: "<" },
+        { value: "eq", label: "equals", english: "equals", symbol: "=" }
+      ],
+      defaultOp: "gte",
+      defaultValue: 420000
+    },
+    operating_tenure: {
+      label: "Operating tenure (months)",
+      type: "integer",
+      step: 1,
+      min: 0,
+      unit: "mo",
+      operators: [
+        { value: "gt", label: "greater than", english: "is greater than", symbol: ">" },
+        { value: "gte", label: "at least", english: "is at least", symbol: "≥" },
+        { value: "lt", label: "less than", english: "is less than", symbol: "<" },
+        { value: "lte", label: "at most", english: "is at most", symbol: "≤" },
+        { value: "eq", label: "equals", english: "equals", symbol: "=" }
+      ],
+      defaultOp: "gt",
+      defaultValue: 18
+    },
+    collateral_ratio: {
+      label: "Collateral ratio",
+      type: "decimal",
+      step: 0.05,
+      min: 0,
+      unit: "×",
+      operators: [
+        { value: "gte", label: "at least", english: "is at least", symbol: "≥" },
+        { value: "gt", label: "greater than", english: "is greater than", symbol: ">" },
+        { value: "lte", label: "at most", english: "is at most", symbol: "≤" },
+        { value: "lt", label: "less than", english: "is less than", symbol: "<" },
+        { value: "eq", label: "equals", english: "equals", symbol: "=" }
+      ],
+      defaultOp: "gte",
+      defaultValue: 1.25
+    },
+    primary_jurisdiction: {
+      label: "Primary jurisdiction",
+      type: "multi_enum",
+      options: [
+        "Restricted regions",
+        "Sanctioned territories",
+        "High-risk offshore",
+        "Unlicensed states",
+        "Non-treaty jurisdictions"
+      ],
+      operators: [
+        { value: "not_in", label: "is none of", english: "is none of", symbol: "NOT IN" },
+        { value: "in", label: "is any of", english: "is any of", symbol: "IN" }
+      ],
+      defaultOp: "not_in",
+      defaultValue: ["Restricted regions"]
+    },
+    guarantor_tier: {
+      label: "Guarantor tier",
+      type: "enum",
+      options: [
+        "Institutional",
+        "Rated corporate",
+        "Sovereign / Agency",
+        "Personal (HNW)",
+        "Unrated sponsor"
+      ],
+      operators: [
+        { value: "eq", label: "is", english: "is", symbol: "=" },
+        { value: "neq", label: "is not", english: "is not", symbol: "≠" }
+      ],
+      defaultOp: "eq",
+      defaultValue: "Institutional"
+    }
+  };
+
+  const FIELD_ORDER = Object.keys(FIELD_DEFS);
+
+  const INITIAL_POLICY = {
+    id: "root",
+    kind: "group",
+    op: "OR",
+    children: [
+      {
+        id: "grp-a",
+        kind: "group",
+        op: "AND",
+        children: [
+          { id: "rule-1-1", kind: "rule", field: "annual_revenue", op: "gte", value: 420000 },
+          { id: "rule-1-2", kind: "rule", field: "operating_tenure", op: "gt", value: 18 }
+        ]
+      },
+      {
+        id: "grp-b",
+        kind: "group",
+        op: "AND",
+        children: [
+          { id: "rule-2-1", kind: "rule", field: "collateral_ratio", op: "gte", value: 1.25 },
+          { id: "rule-2-2", kind: "rule", field: "primary_jurisdiction", op: "not_in", value: ["Restricted regions"] }
+        ]
+      },
+      {
+        id: "rule-3",
+        kind: "rule",
+        field: "guarantor_tier",
+        op: "eq",
+        value: "Institutional"
+      }
+    ]
+  };
+
+  let uidCounter = 100;
+  let versionMajor = 4;
+  let versionMinor = 2;
+  let state = clone(INITIAL_POLICY);
+  let savedSnapshot = JSON.stringify(state);
+  let openPopoverNodeId = null;
+  let appliedTimer = null;
+  let lastSavedNote = "Ready to apply";
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function nextId(prefix) {
+    uidCounter += 1;
+    return prefix + "-" + uidCounter;
+  }
+
+  function getOpMeta(fieldKey, opValue) {
+    const def = FIELD_DEFS[fieldKey];
+    return def.operators.find((o) => o.value === opValue) || def.operators[0];
+  }
+
+  function formatNumberCommas(n) {
+    const num = Number(n);
+    if (!Number.isFinite(num)) return "0";
+    const hasFraction = Math.abs(num % 1) > 1e-9;
+    return num.toLocaleString("en-US", hasFraction ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 0 });
+  }
+
+  function formatDecimal(n) {
+    const num = Number(n);
+    if (!Number.isFinite(num)) return "0.00";
+    return num.toFixed(2);
+  }
+
+  function formatValueHuman(rule) {
+    const def = FIELD_DEFS[rule.field];
+    if (def.type === "currency") return "$" + formatNumberCommas(rule.value);
+    if (def.type === "integer") return String(Math.round(Number(rule.value) || 0));
+    if (def.type === "decimal") return formatDecimal(rule.value) + "×";
+    if (def.type === "multi_enum") {
+      return rule.value.length ? rule.value.join(", ") : "(none selected)";
+    }
+    return String(rule.value);
+  }
+
+  function formatValueCompact(rule) {
+    const def = FIELD_DEFS[rule.field];
+    if (def.type === "currency") {
+      const n = Number(rule.value) || 0;
+      if (n >= 1000000) return "$" + (n / 1000000).toFixed(n % 1000000 === 0 ? 0 : 1) + "M";
+      if (n >= 1000) return "$" + Math.round(n / 1000) + "k";
+      return "$" + n;
+    }
+    if (def.type === "integer") return (Math.round(Number(rule.value) || 0)) + " mo";
+    if (def.type === "decimal") return formatDecimal(rule.value) + "×";
+    if (def.type === "multi_enum") {
+      if (!rule.value.length) return "∅";
+      const first = rule.value[0].replace(" regions", "").replace(" territories", "");
+      return rule.value.length === 1 ? first : first + " +" + (rule.value.length - 1);
+    }
+    return String(rule.value);
+  }
+
+  function findNodeAndParent(nodeId, current = state, parent = null, index = -1) {
+    if (current.id === nodeId) return { node: current, parent, index };
+    if (current.kind === "group") {
+      for (let i = 0; i < current.children.length; i += 1) {
+        const hit = findNodeAndParent(nodeId, current.children[i], current, i);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+
+  function countStats(node, depth = 0) {
+    if (node.kind === "rule") return { rules: 1, subgroups: 0, maxDepth: depth };
+    let rules = 0;
+    let subgroups = depth > 0 ? 1 : 0;
+    let maxDepth = depth;
+    for (const child of node.children) {
+      const s = countStats(child, depth + 1);
+      rules += s.rules;
+      subgroups += s.subgroups;
+      if (s.maxDepth > maxDepth) maxDepth = s.maxDepth;
+    }
+    return { rules, subgroups, maxDepth };
+  }
+
+  function subgroupLetter(index) {
+    return String.fromCharCode(65 + (index % 26));
+  }
+
+  function pickDefaultRuleForGroup(group) {
+    const used = new Set(group.children.filter((c) => c.kind === "rule").map((c) => c.field));
+    const fieldKey = FIELD_ORDER.find((k) => !used.has(k)) || "annual_revenue";
+    const def = FIELD_DEFS[fieldKey];
+    return {
+      id: nextId("rule"),
+      kind: "rule",
+      field: fieldKey,
+      op: def.defaultOp,
+      value: clone(def.defaultValue)
+    };
+  }
+
+  function isDirty() {
+    return JSON.stringify(state) !== savedSnapshot;
+  }
+
+  function getValidationIssues(node = state, issues = []) {
+    if (node.kind === "group") {
+      if (node.children.length === 0) {
+        issues.push({ id: node.id, msg: node.id === "root" ? "Root group has no rules" : "Subgroup is empty" });
+      }
+      for (const ch of node.children) getValidationIssues(ch, issues);
+    } else if (node.field === "primary_jurisdiction" && node.value.length === 0) {
+      issues.push({ id: node.id, msg: "Select at least one jurisdiction set" });
+    }
+    return issues;
+  }
+
+  function svgCaret() {
+    return '<svg class="select-caret" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  function svgOrIcon(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 6H4.5M4.5 6L7.5 2.5H10.5M4.5 6L7.5 9.5H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  function svgAndIcon(size) {
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1.5 3H10.5M1.5 6H10.5M1.5 9H10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  }
+
+  function renderValueControl(rule) {
+    const def = FIELD_DEFS[rule.field];
+    if (def.type === "currency") {
+      return (
+        '<div class="typed-input is-currency">' +
+          '<span class="adorn adorn-left" aria-hidden="true">$</span>' +
+          '<input type="text" inputmode="decimal" value="' + esc(formatNumberCommas(rule.value)) + '" data-currency-input data-node-id="' + esc(rule.id) + '" aria-label="' + esc(def.label) + ' in US dollars">' +
+          '<span class="adorn adorn-right" aria-hidden="true">USD</span>' +
+        '</div>'
+      );
+    }
+    if (def.type === "integer") {
+      return (
+        '<div class="typed-input is-stepper">' +
+          '<button type="button" class="step-btn" data-action="step" data-delta="-1" data-node-id="' + esc(rule.id) + '" aria-label="Decrease ' + esc(def.label) + ' by 1">−</button>' +
+          '<input type="text" inputmode="numeric" value="' + esc(String(Math.round(Number(rule.value) || 0))) + '" data-int-input data-node-id="' + esc(rule.id) + '" aria-label="' + esc(def.label) + '">' +
+          '<span class="adorn-unit-inline" aria-hidden="true">' + esc(def.unit) + '</span>' +
+          '<button type="button" class="step-btn" data-action="step" data-delta="1" data-node-id="' + esc(rule.id) + '" aria-label="Increase ' + esc(def.label) + ' by 1">+</button>' +
+        '</div>'
+      );
+    }
+    if (def.type === "decimal") {
+      return (
+        '<div class="typed-input is-stepper">' +
+          '<button type="button" class="step-btn" data-action="step" data-delta="-' + def.step + '" data-node-id="' + esc(rule.id) + '" aria-label="Decrease ' + esc(def.label) + ' by ' + def.step + '">−</button>' +
+          '<input type="text" inputmode="decimal" value="' + esc(formatDecimal(rule.value)) + '" data-dec-input data-node-id="' + esc(rule.id) + '" aria-label="' + esc(def.label) + '">' +
+          '<span class="adorn-unit-inline" aria-hidden="true">' + esc(def.unit) + '</span>' +
+          '<button type="button" class="step-btn" data-action="step" data-delta="' + def.step + '" data-node-id="' + esc(rule.id) + '" aria-label="Increase ' + esc(def.label) + ' by ' + def.step + '">+</button>' +
+        '</div>'
+      );
+    }
+    if (def.type === "multi_enum") {
+      const chips = rule.value.length
+        ? rule.value.map((tag) =>
+            '<span class="chip"><span>' + esc(tag) + '</span>' +
+            '<button type="button" class="chip-remove" data-action="remove-tag" data-node-id="' + esc(rule.id) + '" data-tag="' + esc(tag) + '" aria-label="Remove ' + esc(tag) + '">×</button></span>'
+          ).join("")
+        : '<span class="chip-empty">None selected</span>';
+
+      const isOpen = openPopoverNodeId === rule.id;
+      const popover = isOpen
+        ? '<div class="popover" data-popover="' + esc(rule.id) + '" role="dialog" aria-label="Select jurisdictions">' +
+            '<div class="popover-head"><span>Jurisdiction sets</span><button type="button" class="mini-btn" data-action="close-popover">Done</button></div>' +
+            def.options.map((opt) => {
+              const checked = rule.value.includes(opt) ? " checked" : "";
+              return '<label class="popover-item"><input type="checkbox" data-action="toggle-tag" data-node-id="' + esc(rule.id) + '" data-tag="' + esc(opt) + '"' + checked + '><span>' + esc(opt) + '</span></label>';
+            }).join("") +
+          '</div>'
+        : "";
+
+      return (
+        '<div class="chip-box">' +
+          '<div class="chips-scroll">' + chips + '</div>' +
+          '<button type="button" class="chip-trigger" data-action="toggle-popover" data-node-id="' + esc(rule.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '">+ Select ▾</button>' +
+        '</div>' + popover
+      );
+    }
+    return (
+      '<div class="select-wrap">' +
+        '<svg class="enum-icon" width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+          '<path d="M8 1.5L13.5 3.8V7.8C13.5 11.1 11.1 13.5 8 14.5C4.9 13.5 2.5 11.1 2.5 7.8V3.8L8 1.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<path d="M5.7 8.1L7.3 9.7L10.5 6.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</svg>' +
+        '<select class="enum-select" data-action="change-enum" data-node-id="' + esc(rule.id) + '" aria-label="' + esc(def.label) + '">' +
+          def.options.map((opt) => '<option value="' + esc(opt) + '"' + (rule.value === opt ? " selected" : "") + '>' + esc(opt) + '</option>').join("") +
+        '</select>' +
+        svgCaret() +
+      '</div>'
+    );
+  }
+
+  function renderRuleRow(rule, indexLabel, isTopLevel) {
+    const def = FIELD_DEFS[rule.field];
+    const fieldOpts = FIELD_ORDER.map((key) =>
+      '<option value="' + key + '"' + (rule.field === key ? " selected" : "") + '>' + esc(FIELD_DEFS[key].label) + '</option>'
+    ).join("");
+    const opOpts = def.operators.map((op) =>
+      '<option value="' + op.value + '"' + (rule.op === op.value ? " selected" : "") + '>' + esc(op.label) + '</option>'
+    ).join("");
+
+    return (
+      '<div class="rule-row' + (isTopLevel ? " top-level" : "") + '" data-node-id="' + esc(rule.id) + '">' +
+        '<span class="rule-index">' + esc(indexLabel) + '</span>' +
+        '<div class="select-wrap"><select class="field-select" data-action="change-field" data-node-id="' + esc(rule.id) + '" aria-label="Rule ' + esc(indexLabel) + ' field">' + fieldOpts + '</select>' + svgCaret() + '</div>' +
+        '<div class="select-wrap"><select class="op-select" data-action="change-op" data-node-id="' + esc(rule.id) + '" aria-label="Rule ' + esc(indexLabel) + ' operator">' + opOpts + '</select>' + svgCaret() + '</div>' +
+        '<div class="value-cell">' + renderValueControl(rule) + '</div>' +
+        '<button type="button" class="icon-del" data-action="remove" data-node-id="' + esc(rule.id) + '" aria-label="Remove rule ' + esc(indexLabel) + '" title="Remove rule">' +
+          '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5L10.5 10.5M10.5 3.5L3.5 10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>' +
+        '</button>' +
+      '</div>'
+    );
+  }
+
+  function renderGroupChildren(group, prefix, depth, siblingSubgroupCounter) {
+    if (group.children.length === 0) {
+      return (
+        '<div class="empty-group">' +
+          '<span>No conditions in this group yet.</span>' +
+          '<button type="button" class="act-btn act-btn-add" data-action="add-rule" data-node-id="' + esc(group.id) + '">+ Add rule</button>' +
+        '</div>'
+      );
+    }
+
+    const listClass = depth === 0 ? "depth-0" : (depth === 1 ? "depth-1" : "depth-deep");
+    let html = '<div class="tree-list ' + listClass + '" data-op="' + group.op + '">';
+    const gateNote = group.op === "OR" ? "alternative branch" : "both required";
+    const gateNoteMulti = group.op === "OR" ? "alternative branch" : "all required";
+    const noteText = group.children.length > 2 ? gateNoteMulti : gateNote;
+
+    group.children.forEach((child, i) => {
+      const idxLabel = prefix ? prefix + "." + (i + 1) : String(i + 1);
+      const isFirst = i === 0;
+      const isLast = i === group.children.length - 1;
+      const slotClasses = ["tree-slot"];
+      if (isFirst) slotClasses.push("is-first");
+      if (isLast) slotClasses.push("is-last");
+      if (child.kind === "rule" && depth === 0) slotClasses.push("is-single-rule");
+
+      if (i > 0) {
+        const pillClass = group.op === "OR" ? "gate-pill-or" : "gate-pill-and";
+        html += (
+          '<div class="tree-gate" aria-hidden="true">' +
+            '<span class="gate-pill ' + pillClass + '">' + group.op + '</span>' +
+            '<div class="gate-rule"><span class="gate-note">' + noteText + '</span></div>' +
+          '</div>'
+        );
+      }
+
+      if (child.kind === "rule") {
+        html += '<div class="' + slotClasses.join(" ") + '">' + renderRuleRow(child, idxLabel, depth === 0) + '</div>';
+      } else {
+        const letter = subgroupLetter(siblingSubgroupCounter.count);
+        siblingSubgroupCounter.count += 1;
+        const ruleCount = child.children.length;
+        const countLabel = ruleCount === 1 ? "1 item" : ruleCount + (child.children.every((c) => c.kind === "rule") ? " rules" : " items");
+        html += (
+          '<div class="' + slotClasses.join(" ") + '">' +
+            '<div class="group-card" data-op="' + child.op + '" data-node-id="' + esc(child.id) + '">' +
+              '<div class="group-header">' +
+                '<div class="header-left">' +
+                  '<span class="scope-tag scope-tag-sub">(' + esc(idxLabel) + ')</span>' +
+                  '<span class="group-title">Subgroup ' + letter + '</span>' +
+                  '<div class="logic-toggle" role="group" aria-label="Subgroup ' + letter + ' logic">' +
+                    '<button type="button" class="logic-btn' + (child.op === "AND" ? " active" : "") + '" data-action="set-op" data-node-id="' + esc(child.id) + '" data-set-op="AND" aria-pressed="' + (child.op === "AND") + '">' + svgAndIcon(11) + ' All (AND)</button>' +
+                    '<button type="button" class="logic-btn' + (child.op === "OR" ? " active" : "") + '" data-action="set-op" data-node-id="' + esc(child.id) + '" data-set-op="OR" aria-pressed="' + (child.op === "OR") + '">' + svgOrIcon(11) + ' Any (OR)</button>' +
+                  '</div>' +
+                  '<span class="count-pill">' + esc(countLabel) + '</span>' +
+                '</div>' +
+                '<div class="header-right">' +
+                  '<button type="button" class="act-btn act-btn-add" data-action="add-rule" data-node-id="' + esc(child.id) + '">+ Add rule</button>' +
+                  '<button type="button" class="act-btn act-btn-add" data-action="add-subgroup" data-node-id="' + esc(child.id) + '">+ Add subgroup</button>' +
+                  '<span class="act-btn-sep" aria-hidden="true"></span>' +
+                  '<button type="button" class="act-btn" data-action="ungroup" data-node-id="' + esc(child.id) + '" title="Lift child rules into parent group">Ungroup</button>' +
+                  '<button type="button" class="act-btn act-btn-danger" data-action="remove" data-node-id="' + esc(child.id) + '">Remove</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="group-body">' + renderGroupChildren(child, idxLabel, depth + 1, siblingSubgroupCounter) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function renderTree() {
+    const rootEl = document.getElementById("root-editor");
+    rootEl.setAttribute("data-op", state.op);
+
+    const orBtn = rootEl.querySelector('.root-header [data-set-op="OR"]');
+    const andBtn = rootEl.querySelector('.root-header [data-set-op="AND"]');
+    orBtn.classList.toggle("active", state.op === "OR");
+    orBtn.setAttribute("aria-pressed", state.op === "OR" ? "true" : "false");
+    andBtn.classList.toggle("active", state.op === "AND");
+    andBtn.setAttribute("aria-pressed", state.op === "AND" ? "true" : "false");
+
+    const n = state.children.length;
+    document.getElementById("root-count-pill").textContent = n === 1 ? "1 branch" : n + " branches";
+    rootEl.querySelector(".root-header .group-meta").textContent =
+      state.op === "OR" ? "At least 1 branch must pass" : "Every branch must pass";
+
+    const mount = document.getElementById("rule-tree-mount");
+    mount.innerHTML = renderGroupChildren(state, "", 0, { count: 0 });
+
+    if (openPopoverNodeId) {
+      const pop = mount.querySelector('[data-popover="' + openPopoverNodeId + '"]');
+      if (pop) {
+        const rect = pop.getBoundingClientRect();
+        if (rect.bottom > window.innerHeight - 72) {
+          pop.classList.add("open-up");
+        }
+      }
+    }
+  }
+
+  function renderSummaryInline(node) {
+    if (node.kind === "rule") {
+      const def = FIELD_DEFS[node.field];
+      const opMeta = getOpMeta(node.field, node.op);
+      return (
+        '<span class="sum-field">' + esc(def.label) + '</span> ' +
+        '<span class="sum-op-word">' + esc(opMeta.english) + '</span> ' +
+        '<span class="sum-val">' + esc(formatValueHuman(node)) + '</span>'
+      );
+    }
+    if (node.children.length === 0) {
+      return '<span class="sum-op-word">(empty group)</span>';
+    }
+    const opClass = node.op === "AND" ? "sum-inline-and" : "sum-inline-or";
+    const blockClass = node.op === "AND" ? "is-and" : "is-or";
+    const parts = node.children.map((ch) => {
+      if (ch.kind === "rule") return renderSummaryInline(ch);
+      return '<div class="sum-nested-block ' + blockClass + '">' + renderSummaryInline(ch) + '</div>';
+    });
+    return '<span class="sum-paren">(</span> ' + parts.join(' <span class="sum-inline-op ' + opClass + '">' + node.op + '</span> ') + ' <span class="sum-paren">)</span>';
+  }
+
+  function renderEnglishSummary() {
+    const container = document.getElementById("english-summary");
+    const count = state.children.length;
+    if (count === 0) {
+      container.innerHTML = '<p class="summary-lead">No conditions defined. Add at least one rule or subgroup to evaluate applicants.</p>';
+      return;
+    }
+
+    let quant = "any";
+    if (state.op === "ALL" || state.op === "AND") {
+      quant = count === 2 ? "both" : "all";
+    } else {
+      quant = count === 2 ? "either" : "any";
+    }
+    const noun = count === 1 ? "branch" : "branches";
+    const verb = count === 1 ? "holds" : (quant === "all" || quant === "both" ? "hold" : "holds");
+    const lead = count === 1
+      ? 'Pre-qualify this commercial loan if the following condition holds:'
+      : 'Pre-qualify this commercial loan if <strong>' + quant + '</strong> of the following <strong>' + count + '</strong> ' + noun + ' ' + verb + ':';
+
+    let body = '<p class="summary-lead">' + lead + '</p><div class="sum-root" style="margin-top:8px;">';
+    state.children.forEach((child, i) => {
+      if (i > 0) {
+        const cls = state.op === "OR" ? "is-or" : "is-and";
+        body += '<div class="sum-divider ' + cls + '" aria-hidden="true"><span class="sum-divider-tag ' + cls + '">' + state.op + '</span></div>';
+      }
+      if (child.kind === "group") {
+        const cls = child.op === "AND" ? "is-group-and" : "is-group-or";
+        body += (
+          '<div class="sum-clause ' + cls + '" data-summary-for="' + esc(child.id) + '">' +
+            '<div class="sum-clause-head">' +
+              '<span class="sum-id">(' + (i + 1) + ')</span>' +
+              '<div>' + renderSummaryInline(child) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      } else {
+        body += (
+          '<div class="sum-clause is-leaf" data-summary-for="' + esc(child.id) + '">' +
+            '<div class="sum-clause-head">' +
+              '<span class="sum-id">' + (i + 1) + '</span>' +
+              '<div>' + renderSummaryInline(child) + '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+    });
+    body += '</div>';
+    container.innerHTML = body;
+  }
+
+  function formatRuleExpr(rule) {
+    const def = FIELD_DEFS[rule.field];
+    const opMeta = getOpMeta(rule.field, rule.op);
+    if (def.type === "multi_enum") {
+      const vals = rule.value.length ? "{" + rule.value.join(", ") + "}" : "{}";
+      return def.label + " " + opMeta.symbol + "\n      " + vals;
+    }
+    return def.label + " " + opMeta.symbol + " " + formatValueHuman(rule);
+  }
+
+  function formatExprNode(node, indent) {
+    if (node.kind === "rule") return formatRuleExpr(node);
+    if (node.children.length === 0) return "(empty)";
+    const pad = "  ".repeat(indent);
+    const innerPad = "  ".repeat(indent + 1);
+    const lines = node.children.map((ch, idx) => {
+      const piece = formatExprNode(ch, indent + 1);
+      if (idx === 0) return piece;
+      return node.op + " " + piece;
+    });
+    if (indent === 0) {
+      return lines.join("\n");
+    }
+    return "(" + lines.join("\n" + pad + "  ") + ")";
+  }
+
+  function buildPlainTextEnglish(node, depth = 0) {
+    if (node.kind === "rule") {
+      const def = FIELD_DEFS[node.field];
+      const opMeta = getOpMeta(node.field, node.op);
+      return def.label + " " + opMeta.english + " " + formatValueHuman(node);
+    }
+    if (node.children.length === 0) return "(empty group)";
+    const sep = " " + node.op + " ";
+    const parts = node.children.map((c) => buildPlainTextEnglish(c, depth + 1));
+    if (depth === 0) {
+      const word = node.op === "OR" ? "any" : "all";
+      return "Pre-qualify if " + word + " of: " + parts.join(sep);
+    }
+    return "(" + parts.join(sep) + ")";
+  }
+
+  function compactLabelForRule(rule) {
+    const opMeta = getOpMeta(rule.field, rule.op);
+    const shortField = {
+      annual_revenue: "Rev",
+      operating_tenure: "Tenure",
+      collateral_ratio: "Collateral",
+      primary_jurisdiction: "excl.",
+      guarantor_tier: "Guarantor"
+    }[rule.field];
+
+    if (rule.field === "primary_jurisdiction") {
+      const tag = rule.value.length
+        ? rule.value[0].replace(" regions", "").replace(" territories", "")
+        : "none";
+      const extra = rule.value.length > 1 ? " +" + (rule.value.length - 1) : "";
+      return (rule.op === "not_in" ? "excl. " : "in ") + tag + extra;
+    }
+    return shortField + " " + opMeta.symbol + " " + formatValueCompact(rule);
+  }
+
+  function computeDNF(node, limit = 12) {
+    if (node.kind === "rule") return [[node]];
+    if (node.children.length === 0) return [];
+    if (node.op === "OR") {
+      let out = [];
+      for (const ch of node.children) {
+        out = out.concat(computeDNF(ch, limit));
+        if (out.length >= limit) break;
+      }
+      return out.slice(0, limit);
+    }
+    let acc = [[]];
+    for (const ch of node.children) {
+      const sub = computeDNF(ch, limit);
+      if (sub.length === 0) continue;
+      const next = [];
+      for (const left of acc) {
+        for (const right of sub) {
+          next.push(left.concat(right));
+          if (next.length >= limit) return next;
+        }
+      }
+      acc = next;
+    }
+    return acc;
+  }
+
+  function renderMetaAndPaths() {
+    const stats = countStats(state, 0);
+    document.getElementById("stat-branches").textContent = String(state.children.length);
+    document.getElementById("stat-rules").textContent = String(stats.rules);
+    document.getElementById("stat-subgroups").textContent = String(stats.subgroups);
+    document.getElementById("depth-badge").textContent = "Depth " + stats.maxDepth;
+
+    document.getElementById("logic-expression").textContent = formatExprNode(state, 0);
+
+    const paths = computeDNF(state, 8);
+    const list = document.getElementById("paths-list");
+    document.getElementById("paths-count").textContent =
+      paths.length === 0 ? "0 routes" : (paths.length === 1 ? "1 route" : (paths.length >= 8 ? "8+ routes" : paths.length + " routes"));
+
+    if (paths.length === 0) {
+      list.innerHTML = '<div class="path-row"><span class="path-text" style="color:var(--ink-muted)">Add rules to calculate qualifying routes.</span></div>';
+    } else {
+      const shown = paths.slice(0, 4);
+      list.innerHTML = shown.map((combo, idx) =>
+        '<div class="path-row">' +
+          '<span class="path-tag">Route ' + (idx + 1) + '</span>' +
+          '<span class="path-text">' + esc(combo.map(compactLabelForRule).join(" & ")) + '</span>' +
+        '</div>'
+      ).join("") + (paths.length > 4
+        ? '<div class="path-row"><span class="path-text" style="color:var(--ink-muted);font-size:11px;">+ ' + (paths.length - 4) + ' additional combinations</span></div>'
+        : "");
+    }
+
+    updateSaveBar(stats);
+  }
+
+  function updateSaveBar(statsOverride) {
+    const stats = statsOverride || countStats(state, 0);
+    const dirty = isDirty();
+    const indicator = document.getElementById("save-indicator");
+    const statusText = document.getElementById("save-status-text");
+    const meta = document.getElementById("save-meta");
+    const revertBtn = document.getElementById("revert-btn");
+    const badge = document.getElementById("header-version-badge");
+    const issues = getValidationIssues();
+
+    indicator.classList.remove("is-saved", "is-dirty", "is-warn");
+    if (issues.length > 0) {
+      indicator.classList.add("is-warn");
+      statusText.textContent = issues.length === 1 ? "1 issue to fix" : issues.length + " issues to fix";
+    } else if (dirty) {
+      indicator.classList.add("is-dirty");
+      statusText.textContent = "Unsaved changes";
+    } else {
+      indicator.classList.add("is-saved");
+      statusText.textContent = "All changes saved";
+    }
+
+    const ver = "v" + versionMajor + "." + versionMinor;
+    const ruleWord = stats.rules === 1 ? "rule" : "rules";
+    const grpWord = stats.subgroups === 1 ? "subgroup" : "subgroups";
+    meta.innerHTML =
+      "<strong>POL-CL-204 · " + ver + "</strong> — " +
+      stats.rules + " " + ruleWord + " across " + stats.subgroups + " " + grpWord + " · " +
+      (issues.length ? esc(issues[0].msg) : (dirty ? "Pending apply" : esc(lastSavedNote)));
+
+    badge.innerHTML = '<span class="dot" aria-hidden="true"></span>Active · ' + ver;
+    revertBtn.disabled = !dirty;
+  }
+
+  function renderSummaryAndMetaOnly() {
+    renderEnglishSummary();
+    renderMetaAndPaths();
+  }
+
+  function renderAll() {
+    renderTree();
+    renderSummaryAndMetaOnly();
+  }
+
+  function flashHighlight(selector, attr) {
+    document.querySelectorAll(".is-highlighted").forEach((el) => el.classList.remove("is-highlighted"));
+    if (!attr) return;
+    const editorTarget = document.querySelector('#root-editor [data-node-id="' + attr + '"]');
+    const sumTarget = document.querySelector('#english-summary [data-summary-for="' + attr + '"]');
+    if (editorTarget) editorTarget.classList.add("is-highlighted");
+    if (sumTarget) sumTarget.classList.add("is-highlighted");
+  }
+
+  function copyWithFeedback(btn, text, doneLabel) {
+    const original = btn.textContent;
+    const done = () => {
+      btn.textContent = doneLabel;
+      setTimeout(() => { btn.textContent = original; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      done();
+    }
+  }
+
+  /* Event Delegation */
+  document.addEventListener("click", (e) => {
+    const target = e.target;
+
+    if (openPopoverNodeId && !target.closest(".value-cell")) {
+      openPopoverNodeId = null;
+      renderTree();
+    }
+
+    const btn = target.closest("[data-action]");
+    if (!btn) return;
+
+    const action = btn.getAttribute("data-action");
+    const nodeId = btn.getAttribute("data-node-id");
+
+    if (action === "set-op") {
+      const hit = findNodeAndParent(nodeId);
+      const newOp = btn.getAttribute("data-set-op");
+      if (hit && hit.node.kind === "group" && hit.node.op !== newOp) {
+        hit.node.op = newOp;
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === "add-rule") {
+      const hit = findNodeAndParent(nodeId);
+      if (hit && hit.node.kind === "group") {
+        hit.node.children.push(pickDefaultRuleForGroup(hit.node));
+        openPopoverNodeId = null;
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === "add-subgroup") {
+      const hit = findNodeAndParent(nodeId);
+      if (hit && hit.node.kind === "group") {
+        const subOp = hit.node.op === "OR" ? "AND" : "OR";
+        const newGrp = {
+          id: nextId("grp"),
+          kind: "group",
+          op: subOp,
+          children: []
+        };
+        newGrp.children.push(pickDefaultRuleForGroup(newGrp));
+        hit.node.children.push(newGrp);
+        openPopoverNodeId = null;
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === "ungroup") {
+      const hit = findNodeAndParent(nodeId);
+      if (hit && hit.parent && hit.node.kind === "group") {
+        hit.parent.children.splice(hit.index, 1, ...hit.node.children);
+        openPopoverNodeId = null;
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === "remove") {
+      const hit = findNodeAndParent(nodeId);
+      if (hit && hit.parent) {
+        hit.parent.children.splice(hit.index, 1);
+        if (openPopoverNodeId === nodeId) openPopoverNodeId = null;
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === "step") {
+      const hit = findNodeAndParent(nodeId);
+      if (!hit || hit.node.kind !== "rule") return;
+      const def = FIELD_DEFS[hit.node.field];
+      const delta = Number(btn.getAttribute("data-delta"));
+      const next = Math.max(def.min || 0, (Number(hit.node.value) || 0) + delta);
+      hit.node.value = def.type === "decimal" ? Math.round(next * 100) / 100 : Math.round(next);
+      const input = document.querySelector('input[data-node-id="' + nodeId + '"]');
+      if (input) {
+        input.value = def.type === "decimal" ? formatDecimal(hit.node.value) : String(hit.node.value);
+      }
+      renderSummaryAndMetaOnly();
+      return;
+    }
+
+    if (action === "toggle-popover") {
+      openPopoverNodeId = openPopoverNodeId === nodeId ? null : nodeId;
+      renderTree();
+      return;
+    }
+
+    if (action === "close-popover") {
+      openPopoverNodeId = null;
+      renderTree();
+      return;
+    }
+
+    if (action === "remove-tag") {
+      const hit = findNodeAndParent(nodeId);
+      const tag = btn.getAttribute("data-tag");
+      if (hit && hit.node.kind === "rule" && Array.isArray(hit.node.value)) {
+        hit.node.value = hit.node.value.filter((t) => t !== tag);
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === "copy-expr") {
+      copyWithFeedback(btn, document.getElementById("logic-expression").textContent, "Copied");
+      return;
+    }
+
+    if (action === "copy-summary") {
+      copyWithFeedback(btn, buildPlainTextEnglish(state, 0), "Copied!");
+      return;
+    }
+
+    if (action === "revert") {
+      state = JSON.parse(savedSnapshot);
+      openPopoverNodeId = null;
+      lastSavedNote = "Reverted to saved policy";
+      renderAll();
+      return;
+    }
+
+    if (action === "apply") {
+      const issues = getValidationIssues();
+      document.querySelectorAll(".needs-attention").forEach((el) => el.classList.remove("needs-attention"));
+      if (issues.length > 0) {
+        issues.forEach((iss) => {
+          const el = document.querySelector('#root-editor [data-node-id="' + iss.id + '"]');
+          if (el) el.classList.add("needs-attention");
+        });
+        updateSaveBar();
+        return;
+      }
+
+      const wasDirty = isDirty();
+      if (wasDirty) {
+        versionMinor += 1;
+        savedSnapshot = JSON.stringify(state);
+      }
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      lastSavedNote = (wasDirty ? "Applied" : "Confirmed") + " at " + hh + ":" + mm;
+
+      const applyBtn = document.getElementById("apply-btn");
+      const applyLbl = document.getElementById("apply-btn-label");
+      applyBtn.classList.add("is-applied");
+      applyLbl.textContent = wasDirty ? "Policy applied" : "Policy confirmed";
+      if (appliedTimer) clearTimeout(appliedTimer);
+      appliedTimer = setTimeout(() => {
+        applyBtn.classList.remove("is-applied");
+        applyLbl.textContent = "Save & Apply policy";
+      }, 1700);
+      updateSaveBar();
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    const action = t.getAttribute("data-action");
+    const nodeId = t.getAttribute("data-node-id");
+    if (!action || !nodeId) return;
+
+    const hit = findNodeAndParent(nodeId);
+    if (!hit || hit.node.kind !== "rule") return;
+
+    if (action === "change-field") {
+      const newField = t.value;
+      const def = FIELD_DEFS[newField];
+      hit.node.field = newField;
+      hit.node.op = def.defaultOp;
+      hit.node.value = clone(def.defaultValue);
+      openPopoverNodeId = null;
+      renderAll();
+      return;
+    }
+
+    if (action === "change-op") {
+      hit.node.op = t.value;
+      renderSummaryAndMetaOnly();
+      return;
+    }
+
+    if (action === "change-enum") {
+      hit.node.value = t.value;
+      renderSummaryAndMetaOnly();
+      return;
+    }
+
+    if (action === "toggle-tag") {
+      const tag = t.getAttribute("data-tag");
+      if (t.checked) {
+        if (!hit.node.value.includes(tag)) hit.node.value.push(tag);
+      } else {
+        hit.node.value = hit.node.value.filter((x) => x !== tag);
+      }
+      renderAll();
+    }
+  });
+
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    const nodeId = t.getAttribute("data-node-id");
+    if (!nodeId) return;
+    const hit = findNodeAndParent(nodeId);
+    if (!hit || hit.node.kind !== "rule") return;
+
+    if (t.hasAttribute("data-currency-input")) {
+      const cleaned = t.value.replace(/[^0-9.]/g, "");
+      const parsed = parseFloat(cleaned);
+      hit.node.value = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+      renderSummaryAndMetaOnly();
+    } else if (t.hasAttribute("data-int-input")) {
+      const cleaned = t.value.replace(/[^0-9]/g, "");
+      const parsed = parseInt(cleaned, 10);
+      hit.node.value = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+      renderSummaryAndMetaOnly();
+    } else if (t.hasAttribute("data-dec-input")) {
+      const cleaned = t.value.replace(/[^0-9.]/g, "");
+      const parsed = parseFloat(cleaned);
+      hit.node.value = Number.isFinite(parsed) ? Math.max(0, Math.round(parsed * 100) / 100) : 0;
+      renderSummaryAndMetaOnly();
+    }
+  });
+
+  document.addEventListener("blur", (e) => {
+    const t = e.target;
+    const nodeId = t.getAttribute && t.getAttribute("data-node-id");
+    if (!nodeId) return;
+    const hit = findNodeAndParent(nodeId);
+    if (!hit || hit.node.kind !== "rule") return;
+
+    if (t.hasAttribute("data-currency-input")) {
+      t.value = formatNumberCommas(hit.node.value);
+    } else if (t.hasAttribute("data-int-input")) {
+      t.value = String(Math.round(Number(hit.node.value) || 0));
+    } else if (t.hasAttribute("data-dec-input")) {
+      t.value = formatDecimal(hit.node.value);
+    }
+  }, true);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && openPopoverNodeId) {
+      openPopoverNodeId = null;
+      renderTree();
+    }
+  });
+
+  /* Subtle bidirectional hover highlighting between tree nodes & English clauses */
+  document.addEventListener("mouseover", (e) => {
+    const sum = e.target.closest("[data-summary-for]");
+    if (sum) {
+      flashHighlight(null, sum.getAttribute("data-summary-for"));
+      return;
+    }
+    const row = e.target.closest("#rule-tree-mount .rule-row, #rule-tree-mount .group-card");
+    if (row) {
+      const id = row.getAttribute("data-node-id");
+      const target = document.querySelector('#english-summary [data-summary-for="' + id + '"]')
+        ? id
+        : (row.closest(".group-card") ? row.closest(".group-card").getAttribute("data-node-id") : null);
+      flashHighlight(null, target);
+      return;
+    }
+    flashHighlight(null, null);
+  });
+
+  document.addEventListener("mouseleave", () => flashHighlight(null, null));
+})();
+</script>
+</body>
+</html>
