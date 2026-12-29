@@ -1,0 +1,1653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linden Insurance Ops — Disagreement Adjudication</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-verdict: #fafcfd;
+      --border: #d5dce2;
+      --border-light: #e2e8ee;
+      --border-strong: #b9c5d1;
+
+      --ink: #14212b;
+      --ink-2: #3d4f60;
+      --ink-3: #4e5e6e;
+
+      --accent: #1d4d4a;
+      --accent-hover: #163b39;
+      --accent-soft: #edf4f3;
+      --accent-border: #1d4d4a;
+
+      --ev-bg: #eef2f6;
+      --ev-border: #64748b;
+      --ev-tag-bg: #e2e8f0;
+      --ev-tag-border: #94a3b8;
+      --ev-pulse: #334155;
+
+      --conflict-ink: #7d330c;
+      --conflict-border: #b55420;
+      --conflict-bg-a: #fef8f4;
+      --conflict-bg-b: #f9ebe2;
+
+      --match-ink: #175038;
+      --match-border: #2a7a57;
+      --match-bg: #eef7f3;
+
+      --radius-lg: 8px;
+      --radius-md: 6px;
+      --radius-sm: 4px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Top bar */
+    .topbar {
+      height: 46px;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .divider-slash {
+      color: var(--border-strong);
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-3);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .meta-mono {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--ink);
+      font-size: 11px;
+    }
+
+    .meta-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--border-strong);
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .blind-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .progress-pill.is-complete {
+      background: var(--match-bg);
+      border-color: var(--match-border);
+      color: var(--match-ink);
+    }
+
+    /* Main workspace */
+    .workspace {
+      padding: 12px 20px 14px;
+      display: grid;
+      grid-template-columns: 382px minmax(0, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .col-left,
+    .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    /* Shared card style */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-head {
+      padding: 7px 14px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 36px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+    }
+
+    .subtle-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-3);
+      font-size: 10.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .head-note {
+      font-size: 11px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    /* Left rail: adjuster note */
+    .card-note {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .note-meta {
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .note-body {
+      padding: 12px 15px;
+      font-size: 12px;
+      line-height: 1.52;
+      color: var(--ink);
+      flex: 1 1 auto;
+    }
+
+    .note-body p {
+      margin: 0 0 9px;
+    }
+
+    .note-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .ev {
+      background: var(--ev-bg);
+      color: var(--ink);
+      border-bottom: 2px solid var(--ev-border);
+      padding: 1px 2px;
+      border-radius: 2px;
+      transition: background-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .ev.is-active {
+      background: #dce4ec;
+      border-bottom-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(51, 65, 85, 0.25);
+    }
+
+    .ev-tag {
+      display: inline-block;
+      margin-right: 4px;
+      padding: 0 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.45;
+      color: #1e293b;
+      background: var(--ev-tag-bg);
+      border: 1px solid var(--ev-tag-border);
+      border-radius: 3px;
+      vertical-align: 1px;
+    }
+
+    .note-attachments {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--ink-2);
+    }
+
+    .attach-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .attach-label {
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+
+    .attach-val {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink);
+    }
+
+    /* Left rail: evidence key */
+    .ev-key-list {
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ev-key-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 3px 4px;
+      border-radius: var(--radius-sm);
+      font-size: 11.2px;
+      color: var(--ink-2);
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .ev-key-row:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-light);
+    }
+
+    .ev-key-row:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .fairness-bar {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 10.8px;
+      line-height: 1.38;
+      color: var(--ink-3);
+    }
+
+    .fairness-bar svg {
+      flex: 0 0 14px;
+      margin-top: 1px;
+      color: var(--ink-2);
+    }
+
+    /* Right column: Comparison table card */
+    .card-compare .card-head {
+      min-height: 40px;
+      padding: 6px 14px;
+    }
+
+    .compare-legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .legend-pill.is-match {
+      color: var(--match-ink);
+      background: var(--match-bg);
+      border: 1.5px solid var(--match-border);
+    }
+
+    .legend-pill.is-conflict {
+      color: var(--conflict-ink);
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--conflict-bg-a),
+        var(--conflict-bg-a) 4px,
+        var(--conflict-bg-b) 4px,
+        var(--conflict-bg-b) 8px
+      );
+      border: 1.5px dashed var(--conflict-border);
+    }
+
+    .legend-count {
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .cmp-table col.col-field { width: 11.4%; }
+    .cmp-table col.col-ann   { width: 25.3%; }
+    .cmp-table col.col-stat  { width: 11.0%; }
+    .cmp-table col.col-verd  { width: 27.0%; }
+
+    .cmp-table thead th {
+      padding: 7px 11px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .cmp-table thead th.th-field {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+    }
+
+    .cmp-table thead th.th-ann {
+      border-left: 1px solid var(--border-light);
+    }
+
+    .cmp-table thead th.th-stat {
+      text-align: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      border-left: 1px solid var(--border-light);
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+
+    .cmp-table thead th.th-verd {
+      border-left: 2px solid var(--border-strong);
+      background: #f2f5f7;
+    }
+
+    .th-sub {
+      display: block;
+      margin-top: 1px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+
+    .cmp-table tbody tr + tr td,
+    .cmp-table tbody tr + tr th {
+      border-top: 1px solid var(--border-light);
+    }
+
+    .cmp-table tbody th,
+    .cmp-table tbody td {
+      vertical-align: top;
+      padding: 9px 11px;
+    }
+
+    .cmp-field {
+      text-align: left;
+      background: var(--surface);
+    }
+
+    .field-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .field-ref {
+      display: block;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+
+    .field-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-top: 7px;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--ink-3);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .field-state.is-done {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Strictly symmetric styling for Annotator 1 and Annotator 2 */
+    .ann-cell {
+      background: var(--surface);
+      border-left: 1px solid var(--border-light);
+    }
+
+    .ann-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .pick-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: #f1f5f9;
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .ev-refs {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .ev-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 4px;
+      border-radius: 3px;
+      border: 1px solid var(--ev-tag-border);
+      background: var(--ev-tag-bg);
+      color: #1e293b;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .ev-chip:hover {
+      border-color: var(--ev-pulse);
+      background: #d3dce6;
+    }
+
+    .ev-chip:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .ann-rationale {
+      margin: 0;
+      font-size: 11.2px;
+      line-height: 1.38;
+      color: var(--ink-2);
+    }
+
+    /* Field-level Match vs Conflict cell */
+    .cmp-table tbody td.stat-cell {
+      vertical-align: middle;
+      text-align: center;
+      border-left: 1px solid var(--border-light);
+      padding: 8px 6px;
+      background: var(--surface);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 74px;
+      padding: 5px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+    }
+
+    .status-badge.is-conflict {
+      color: var(--conflict-ink);
+      border: 1.5px dashed var(--conflict-border);
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--conflict-bg-a),
+        var(--conflict-bg-a) 5px,
+        var(--conflict-bg-b) 5px,
+        var(--conflict-bg-b) 10px
+      );
+    }
+
+    .status-badge.is-match {
+      color: var(--match-ink);
+      border: 1.5px solid var(--match-border);
+      background: var(--match-bg);
+    }
+
+    .status-pair {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    /* Final Verdict column */
+    .verdict-cell {
+      border-left: 2px solid var(--border-strong);
+      background: var(--surface-verdict);
+      padding: 8px 11px;
+    }
+
+    .verdict-fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .verdict-opt {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 26px;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11.75px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .verdict-opt:hover {
+      background: var(--surface-subtle);
+      border-color: var(--ink-3);
+    }
+
+    .verdict-opt input[type="radio"] {
+      margin: 0;
+      width: 13px;
+      height: 13px;
+      flex: 0 0 13px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .verdict-opt:has(input:checked),
+    .verdict-opt.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .verdict-opt:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Root cause card */
+    .card-rootcause .card-head {
+      min-height: 34px;
+      padding: 6px 14px;
+    }
+
+    .rc-body {
+      padding: 9px 14px 11px;
+    }
+
+    .rc-grid {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .rc-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .rc-card:hover {
+      background: var(--surface-subtle);
+      border-color: var(--ink-3);
+    }
+
+    .rc-card input[type="radio"] {
+      margin: 2px 0 0;
+      width: 13px;
+      height: 13px;
+      flex: 0 0 13px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .rc-card:has(input:checked),
+    .rc-card.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+
+    .rc-card:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .rc-text {
+      min-width: 0;
+    }
+
+    .rc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .rc-title-row svg {
+      flex: 0 0 13px;
+      color: var(--ink-2);
+    }
+
+    .rc-desc {
+      display: block;
+      margin-top: 3px;
+      font-size: 10.9px;
+      line-height: 1.34;
+      color: var(--ink-2);
+    }
+
+    /* Decision rationale & action bar */
+    .card-rationale .card-head {
+      min-height: 32px;
+      padding: 5px 14px;
+    }
+
+    .cite-tools {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+
+    .cite-btn {
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--ev-tag-border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+
+    .cite-btn:hover {
+      background: var(--ev-tag-bg);
+      border-color: var(--ink-2);
+    }
+
+    .cite-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .char-count {
+      margin-left: 8px;
+      padding-left: 9px;
+      border-left: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-3);
+      min-width: 52px;
+      text-align: right;
+    }
+
+    .rationale-wrap {
+      padding: 8px 14px 9px;
+    }
+
+    .rationale-input {
+      width: 100%;
+      height: 50px;
+      padding: 7px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.4;
+      resize: none;
+    }
+
+    .rationale-input::placeholder {
+      color: var(--ink-3);
+      opacity: 0.9;
+    }
+
+    .rationale-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
+      border-color: var(--accent);
+    }
+
+    .action-bar {
+      padding: 7px 14px;
+      min-height: 42px;
+      border-top: 1px solid var(--border-light);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .validation-msg {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 auto;
+      font-size: 11.2px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .validation-msg .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: 0 0 7px;
+      background: var(--border-strong);
+    }
+
+    .validation-msg.is-ready {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .validation-msg.is-ready .status-dot {
+      background: var(--accent);
+    }
+
+    .validation-msg.is-saved {
+      color: var(--match-ink);
+      font-weight: 700;
+    }
+
+    .validation-msg.is-saved .status-dot {
+      background: var(--match-border);
+    }
+
+    .validation-msg.is-escalated {
+      color: var(--conflict-ink);
+      font-weight: 700;
+    }
+
+    .validation-msg.is-escalated .status-dot {
+      background: var(--conflict-border);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 11.75px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-ghost {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+    }
+
+    .btn-ghost:hover {
+      background: #e6ebef;
+      color: var(--ink);
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background: #eef2f5;
+    }
+
+    .btn-primary {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #e2e8ee;
+      border-color: var(--border-strong);
+      color: var(--ink-3);
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .meta-strip {
+        display: none;
+      }
+      .cmp-table {
+        table-layout: auto;
+      }
+      .rc-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-group">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect width="24" height="24" rx="5" fill="#1D4D4A"/>
+          <path d="M12 5.2L6.6 10.6C6.1 11.1 6.1 12.1 6.8 12.6L12 16.2L17.2 12.6C17.9 12.1 17.9 11.1 17.4 10.6L12 5.2Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M12 8.2V18.8" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Linden Insurance Ops</span>
+        <span class="divider-slash" aria-hidden="true">/</span>
+        <h1 class="page-title">Disagreement Adjudication</h1>
+      </div>
+
+      <div class="meta-strip" aria-label="Claim metadata">
+        <span>Claim <span class="meta-mono">#CLM-482910</span></span>
+        <span class="meta-sep" aria-hidden="true"></span>
+        <span>HO-3 · Note <span class="meta-mono">#3</span></span>
+        <span class="meta-sep" aria-hidden="true"></span>
+        <span>Queue <span class="meta-mono">4 / 19</span></span>
+      </div>
+
+      <div class="status-group">
+        <span class="blind-pill" title="Annotator identities, titles, and submission order are withheld">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 2.5V13.5M5 13.5H11M2.5 5H13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M3.5 5L1.8 9.2H5.2L3.5 5ZM12.5 5L10.8 9.2H14.2L12.5 5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+          Blind Review · Equal Weight
+        </span>
+        <span class="progress-pill" id="progressPill" aria-live="polite">0 / 3 Resolved</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Rail: Full Adjuster Note + Neutral Evidence Key -->
+      <aside class="col-left" aria-label="Adjuster note and evidence key">
+        <section class="card card-note">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <h2 class="card-title">Field Adjuster Note</h2>
+              <span class="subtle-tag">Unedited source</span>
+            </div>
+            <span class="head-note">Neutral highlights</span>
+          </div>
+
+          <div class="note-meta">
+            <span>Inspected Mar 14, 2026 · 09:40 CST</span>
+            <span>Single-Family HO-3</span>
+          </div>
+
+          <div class="note-body" id="noteBody">
+            <p>
+              Met policyholder on site following March 12 severe line (NOAA summary notes 48 mph peak gusts and brief 1 in. hail).
+              <mark class="ev" data-ev="E1"><span class="ev-tag">E1</span>South and west asphalt roof slopes show scattered hail bruising, granule loss at ridge flashing, and several soft spots needing shingle review.</mark>
+              One roof-edge photo (<span class="meta-mono">IMG_0418</span>) was slightly motion-blurred; hail-gauge close-ups are clear.
+            </p>
+            <p>
+              <mark class="ev" data-ev="E2"><span class="ev-tag">E2</span>Attic crawl found dry roof decking and no active interior drip at inspection time. Heavy rain is forecast within 48 hours; a temporary tarp was advised pending mitigation.</mark>
+            </p>
+            <p>
+              <mark class="ev" data-ev="E3"><span class="ev-tag">E3</span>Rear yard has ~60 ft of detached wood privacy fence downed toward the east lot line with three snapped posts (base wear visible).</mark>
+              <mark class="ev" data-ev="E4"><span class="ev-tag">E4</span>Policyholder asked if roof and fence share one limit; dwelling vs. other-structures allocation and wind/hail split were not confirmed on site.</mark>
+            </p>
+          </div>
+
+          <div class="note-attachments">
+            <div class="attach-row">
+              <span class="attach-label">Photos</span>
+              <span class="attach-val">4 attached (3 clear · 1 blurred)</span>
+            </div>
+            <div class="attach-row">
+              <span class="attach-label">Linked docs</span>
+              <span class="attach-val">NOAA Log #0312 · Policy HO-3</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head">
+            <h2 class="card-title">Neutral Evidence Key</h2>
+            <span class="head-note">Click to locate</span>
+          </div>
+          <div class="ev-key-list">
+            <button type="button" class="ev-key-row" data-ev="E1">
+              <span class="ev-tag">E1</span>
+              <span>Roof bruising · 1 in. hail &amp; 48 mph gusts</span>
+            </button>
+            <button type="button" class="ev-key-row" data-ev="E2">
+              <span class="ev-tag">E2</span>
+              <span>Dry attic today · rain in 48h · tarp advised</span>
+            </button>
+            <button type="button" class="ev-key-row" data-ev="E3">
+              <span class="ev-tag">E3</span>
+              <span>Detached 60 ft wood fence · 3 snapped posts</span>
+            </button>
+            <button type="button" class="ev-key-row" data-ev="E4">
+              <span class="ev-tag">E4</span>
+              <span>Dwelling vs. other-structures split open</span>
+            </button>
+          </div>
+          <div class="fairness-bar">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.25" stroke="currentColor" stroke-width="1.3"/>
+              <path d="M8 7.2V11.2M8 4.8V5.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>Blind adjudication active: annotator identities, roles, and order are withheld. No label is pre-selected.</span>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Column: Comparison + Verdict, Root Cause, Rationale -->
+      <div class="col-right">
+        <form id="adjudicationForm" novalidate style="display:flex;flex-direction:column;gap:12px;">
+          <!-- Comparison & Final Verdict Card -->
+          <section class="card card-compare" aria-labelledby="compareHeading">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <h2 class="card-title" id="compareHeading">Field-Level Label Comparison</h2>
+                <span class="subtle-tag">3 fields · all conflicted</span>
+              </div>
+              <div class="compare-legend" aria-label="Comparison status key">
+                <span class="legend-pill is-match">
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M2 4.2H10M2 7.8H10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                  MATCH <span class="legend-count">0</span>
+                </span>
+                <span class="legend-pill is-conflict">
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M2 4.2H10M2 7.8H10M8.2 1.8L3.8 10.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  </svg>
+                  CONFLICT <span class="legend-count">3</span>
+                </span>
+              </div>
+            </div>
+
+            <table class="cmp-table">
+              <colgroup>
+                <col class="col-field">
+                <col class="col-ann">
+                <col class="col-stat">
+                <col class="col-ann">
+                <col class="col-verd">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th scope="col" class="th-field">Field</th>
+                  <th scope="col" class="th-ann">
+                    Annotator 1
+                    <span class="th-sub">Independent pass</span>
+                  </th>
+                  <th scope="col" class="th-stat">Compare</th>
+                  <th scope="col" class="th-ann">
+                    Annotator 2
+                    <span class="th-sub">Independent pass</span>
+                  </th>
+                  <th scope="col" class="th-verd">
+                    Final Verdict
+                    <span class="th-sub">Unselected · Select 1 per field</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Row 1: Peril -->
+                <tr data-field="peril">
+                  <th scope="row" class="cmp-field">
+                    <span class="field-name">Peril</span>
+                    <span class="field-ref">§3.1 Cause</span>
+                    <span class="field-state" id="state-peril">Required</span>
+                  </th>
+                  <td class="ann-cell">
+                    <div class="ann-top">
+                      <span class="pick-chip">Hail Damage</span>
+                      <span class="ev-refs">
+                        <button type="button" class="ev-chip" data-ev="E1">E1</button>
+                      </span>
+                    </div>
+                    <p class="ann-rationale">Roof slopes show hail bruising and soft spots matching the 1 in. hail log on the primary dwelling structure.</p>
+                  </td>
+                  <td class="stat-cell">
+                    <span class="status-badge is-conflict" role="img" aria-label="Conflict: Annotator 1 and Annotator 2 disagree on Peril">
+                      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M2.2 5H11.8M2.2 9H11.8M9.5 2L4.5 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                      </svg>
+                      CONFLICT
+                    </span>
+                    <span class="status-pair">A1 ≠ A2</span>
+                  </td>
+                  <td class="ann-cell">
+                    <div class="ann-top">
+                      <span class="pick-chip">Windstorm</span>
+                      <span class="ev-refs">
+                        <button type="button" class="ev-chip" data-ev="E1">E1</button>
+                        <button type="button" class="ev-chip" data-ev="E3">E3</button>
+                      </span>
+                    </div>
+                    <p class="ann-rationale">48 mph gusts downed 60 ft of privacy fence; note does not separate wind from hail contribution.</p>
+                  </td>
+                  <td class="verdict-cell">
+                    <fieldset class="verdict-fieldset">
+                      <legend class="sr-only">Final verdict for Peril</legend>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_peril" value="Hail Damage">
+                        <span>Hail Damage</span>
+                      </label>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_peril" value="Multi-Peril (Both)">
+                        <span>Multi-Peril (Both)</span>
+                      </label>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_peril" value="Windstorm">
+                        <span>Windstorm</span>
+                      </label>
+                    </fieldset>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Urgency -->
+                <tr data-field="urgency">
+                  <th scope="row" class="cmp-field">
+                    <span class="field-name">Urgency</span>
+                    <span class="field-ref">§4.2 SLA</span>
+                    <span class="field-state" id="state-urgency">Required</span>
+                  </th>
+                  <td class="ann-cell">
+                    <div class="ann-top">
+                      <span class="pick-chip">Immediate</span>
+                      <span class="ev-refs">
+                        <button type="button" class="ev-chip" data-ev="E2">E2</button>
+                      </span>
+                    </div>
+                    <p class="ann-rationale">Heavy rain forecast within 48 hours and adjuster advised a temporary tarp to prevent water entry.</p>
+                  </td>
+                  <td class="stat-cell">
+                    <span class="status-badge is-conflict" role="img" aria-label="Conflict: Annotator 1 and Annotator 2 disagree on Urgency">
+                      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M2.2 5H11.8M2.2 9H11.8M9.5 2L4.5 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                      </svg>
+                      CONFLICT
+                    </span>
+                    <span class="status-pair">A1 ≠ A2</span>
+                  </td>
+                  <td class="ann-cell">
+                    <div class="ann-top">
+                      <span class="pick-chip">Routine</span>
+                      <span class="ev-refs">
+                        <button type="button" class="ev-chip" data-ev="E2">E2</button>
+                      </span>
+                    </div>
+                    <p class="ann-rationale">Attic crawl showed dry roof decking with no active interior leak or immediate safety hazard observed.</p>
+                  </td>
+                  <td class="verdict-cell">
+                    <fieldset class="verdict-fieldset">
+                      <legend class="sr-only">Final verdict for Urgency</legend>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_urgency" value="Routine">
+                        <span>Routine</span>
+                      </label>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_urgency" value="Priority (48h)">
+                        <span>Priority (48h)</span>
+                      </label>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_urgency" value="Immediate">
+                        <span>Immediate</span>
+                      </label>
+                    </fieldset>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Coverage Flag -->
+                <tr data-field="coverage">
+                  <th scope="row" class="cmp-field">
+                    <span class="field-name">Coverage Flag</span>
+                    <span class="field-ref">§5.1 Form</span>
+                    <span class="field-state" id="state-coverage">Required</span>
+                  </th>
+                  <td class="ann-cell">
+                    <div class="ann-top">
+                      <span class="pick-chip">Standard</span>
+                      <span class="ev-refs">
+                        <button type="button" class="ev-chip" data-ev="E1">E1</button>
+                        <button type="button" class="ev-chip" data-ev="E4">E4</button>
+                      </span>
+                    </div>
+                    <p class="ann-rationale">Main reported damage is attached dwelling roof shingles handled under standard HO-3 Coverage A.</p>
+                  </td>
+                  <td class="stat-cell">
+                    <span class="status-badge is-conflict" role="img" aria-label="Conflict: Annotator 1 and Annotator 2 disagree on Coverage Flag">
+                      <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                        <path d="M2.2 5H11.8M2.2 9H11.8M9.5 2L4.5 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                      </svg>
+                      CONFLICT
+                    </span>
+                    <span class="status-pair">A1 ≠ A2</span>
+                  </td>
+                  <td class="ann-cell">
+                    <div class="ann-top">
+                      <span class="pick-chip">Sub-limit</span>
+                      <span class="ev-refs">
+                        <button type="button" class="ev-chip" data-ev="E3">E3</button>
+                        <button type="button" class="ev-chip" data-ev="E4">E4</button>
+                      </span>
+                    </div>
+                    <p class="ann-rationale">Detached backyard fence triggers Coverage B other-structures sub-limit review; allocation left open.</p>
+                  </td>
+                  <td class="verdict-cell">
+                    <fieldset class="verdict-fieldset">
+                      <legend class="sr-only">Final verdict for Coverage Flag</legend>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_coverage" value="Split (Dwelling / OS)">
+                        <span>Split (Dwelling / OS)</span>
+                      </label>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_coverage" value="Standard">
+                        <span>Standard</span>
+                      </label>
+                      <label class="verdict-opt">
+                        <input type="radio" name="verdict_coverage" value="Sub-limit">
+                        <span>Sub-limit</span>
+                      </label>
+                    </fieldset>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <!-- Separate Root-Cause Classification Card -->
+          <section class="card card-rootcause" aria-labelledby="rootCauseHeading">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <h2 class="card-title" id="rootCauseHeading">Disagreement Root Cause</h2>
+                <span class="subtle-tag">Separate from label verdict</span>
+              </div>
+              <span class="head-note">Required · Diagnostic only</span>
+            </div>
+
+            <div class="rc-body">
+              <fieldset class="rc-grid">
+                <legend class="sr-only">Primary root cause of the disagreement</legend>
+
+                <label class="rc-card">
+                  <input type="radio" name="root_cause" value="guideline_ambiguity">
+                  <span class="rc-text">
+                    <span class="rc-title-row">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M8 13.5V8M8 8L3.5 3.5M8 8L12.5 3.5M3.5 6.8V3.5H6.8M9.2 3.5H12.5V6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                      Guideline Ambiguity
+                    </span>
+                    <span class="rc-desc">Rubric unclear on dual peril, forecast risk, or mixed-structure split.</span>
+                  </span>
+                </label>
+
+                <label class="rc-card">
+                  <input type="radio" name="root_cause" value="reviewer_mistake">
+                  <span class="rc-text">
+                    <span class="rc-title-row">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/>
+                        <path d="M8 4.8V8.5M8 11V11.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                      Reviewer Mistake
+                    </span>
+                    <span class="rc-desc">Rule is clear; one or both labels misread stated facts in this note.</span>
+                  </span>
+                </label>
+
+                <label class="rc-card">
+                  <input type="radio" name="root_cause" value="damaged_source_data">
+                  <span class="rc-text">
+                    <span class="rc-title-row">
+                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M3.2 2.2H9.8L12.8 5.2V13.8H3.2V2.2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                        <path d="M6.2 7.5L9.8 11.1M9.8 7.5L6.2 11.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                      </svg>
+                      Damaged Source Data
+                    </span>
+                    <span class="rc-desc">Blurred photo, missing split, or incomplete note blocks firm judgment.</span>
+                  </span>
+                </label>
+              </fieldset>
+            </div>
+          </section>
+
+          <!-- Decision Rationale & Submit Card -->
+          <section class="card card-rationale" aria-labelledby="rationaleHeading">
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <label class="card-title" id="rationaleHeading" for="rationaleInput">Decision Rationale</label>
+                <span class="subtle-tag">Required</span>
+              </div>
+              <div class="cite-tools">
+                <span>Insert ref:</span>
+                <button type="button" class="cite-btn" data-insert="[E1]">[E1]</button>
+                <button type="button" class="cite-btn" data-insert="[E2]">[E2]</button>
+                <button type="button" class="cite-btn" data-insert="[E3]">[E3]</button>
+                <button type="button" class="cite-btn" data-insert="[E4]">[E4]</button>
+                <span class="char-count" id="charCount">0 / 400</span>
+              </div>
+            </div>
+
+            <div class="rationale-wrap">
+              <textarea
+                id="rationaleInput"
+                class="rationale-input"
+                maxlength="400"
+                placeholder="State the evidence and guideline basis for your final labels, and briefly note why the disagreement occurred (e.g., dual peril, forecast rain, detached fence)."
+              ></textarea>
+            </div>
+
+            <div class="action-bar">
+              <div class="validation-msg" id="validationMsg" aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="validationText">Pending: 3 labels, root cause, rationale</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+                <button type="button" class="btn btn-secondary" id="escalateBtn">Escalate</button>
+                <button type="submit" class="btn btn-primary" id="submitBtn" disabled>Record Adjudication</button>
+              </div>
+            </div>
+          </section>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var form = document.getElementById("adjudicationForm");
+      var progressPill = document.getElementById("progressPill");
+      var rationale = document.getElementById("rationaleInput");
+      var charCount = document.getElementById("charCount");
+      var validationMsg = document.getElementById("validationMsg");
+      var validationText = document.getElementById("validationText");
+      var submitBtn = document.getElementById("submitBtn");
+      var resetBtn = document.getElementById("resetBtn");
+      var escalateBtn = document.getElementById("escalateBtn");
+
+      var verdictGroups = [
+        { name: "verdict_peril", stateId: "state-peril" },
+        { name: "verdict_urgency", stateId: "state-urgency" },
+        { name: "verdict_coverage", stateId: "state-coverage" }
+      ];
+
+      function syncCheckedClasses() {
+        var opts = form.querySelectorAll(".verdict-opt, .rc-card");
+        for (var i = 0; i < opts.length; i++) {
+          var input = opts[i].querySelector("input[type='radio']");
+          if (input && input.checked) {
+            opts[i].classList.add("is-selected");
+          } else {
+            opts[i].classList.remove("is-selected");
+          }
+        }
+      }
+
+      function setBanner(mode, text) {
+        validationMsg.classList.remove("is-ready", "is-saved", "is-escalated");
+        if (mode) {
+          validationMsg.classList.add(mode);
+        }
+        validationText.textContent = text;
+      }
+
+      function updateState(keepFeedback) {
+        syncCheckedClasses();
+
+        var resolvedCount = 0;
+        for (var i = 0; i < verdictGroups.length; i++) {
+          var g = verdictGroups[i];
+          var chosen = form.querySelector("input[name='" + g.name + "']:checked");
+          var badge = document.getElementById(g.stateId);
+          if (chosen) {
+            resolvedCount++;
+            badge.textContent = "Selected";
+            badge.classList.add("is-done");
+          } else {
+            badge.textContent = "Required";
+            badge.classList.remove("is-done");
+          }
+        }
+
+        progressPill.textContent = resolvedCount + " / 3 Resolved";
+        if (resolvedCount === 3) {
+          progressPill.classList.add("is-complete");
+        } else {
+          progressPill.classList.remove("is-complete");
+        }
+
+        var len = rationale.value.length;
+        charCount.textContent = len + " / 400";
+
+        var rootCause = form.querySelector("input[name='root_cause']:checked");
+        var rationaleOk = rationale.value.trim().length >= 10;
+
+        var missing = [];
+        var remainingLabels = 3 - resolvedCount;
+        if (remainingLabels > 0) {
+          missing.push(remainingLabels + (remainingLabels === 1 ? " label" : " labels"));
+        }
+        if (!rootCause) {
+          missing.push("root cause");
+        }
+        if (!rationaleOk) {
+          missing.push(len === 0 ? "rationale" : "brief rationale (10+ chars)");
+        }
+
+        var ready = missing.length === 0;
+        submitBtn.disabled = !ready;
+
+        if (!keepFeedback) {
+          if (ready) {
+            setBanner("is-ready", "Ready to record final verdict and root cause.");
+          } else {
+            setBanner("", "Pending: " + missing.join(", "));
+          }
+        }
+      }
+
+      function highlightEvidence(evId) {
+        var marks = document.querySelectorAll(".ev");
+        for (var i = 0; i < marks.length; i++) {
+          marks[i].classList.remove("is-active");
+        }
+        if (!evId) return;
+        var target = document.querySelector(".ev[data-ev='" + evId + "']");
+        if (target) {
+          target.classList.add("is-active");
+        }
+      }
+
+      var evTriggers = document.querySelectorAll("[data-ev]");
+      for (var i = 0; i < evTriggers.length; i++) {
+        if (evTriggers[i].tagName === "MARK") continue;
+        evTriggers[i].addEventListener("mouseenter", function () {
+          highlightEvidence(this.getAttribute("data-ev"));
+        });
+        evTriggers[i].addEventListener("mouseleave", function () {
+          highlightEvidence("");
+        });
+        evTriggers[i].addEventListener("click", function () {
+          var id = this.getAttribute("data-ev");
+          highlightEvidence(id);
+        });
+        evTriggers[i].addEventListener("focus", function () {
+          highlightEvidence(this.getAttribute("data-ev"));
+        });
+        evTriggers[i].addEventListener("blur", function () {
+          highlightEvidence("");
+        });
+      }
+
+      var citeBtns = form.querySelectorAll(".cite-btn");
+      for (var j = 0; j < citeBtns.length; j++) {
+        citeBtns[j].addEventListener("click", function () {
+          var token = this.getAttribute("data-insert");
+          var start = rationale.selectionStart || rationale.value.length;
+          var end = rationale.selectionEnd || rationale.value.length;
+          var before = rationale.value.slice(0, start);
+          var after = rationale.value.slice(end);
+          var prefix = before.length > 0 && !/\s$/.test(before) ? " " : "";
+          var suffix = after.length > 0 && !/^\s/.test(after) ? " " : "";
+          var next = (before + prefix + token + suffix + after).slice(0, 400);
+          rationale.value = next;
+          rationale.focus();
+          updateState(false);
+        });
+      }
+
+      form.addEventListener("change", function () {
+        updateState(false);
+      });
+
+      rationale.addEventListener("input", function () {
+        updateState(false);
+      });
+
+      resetBtn.addEventListener("click", function () {
+        form.reset();
+        rationale.value = "";
+        highlightEvidence("");
+        updateState(false);
+      });
+
+      escalateBtn.addEventListener("click", function () {
+        setBanner("is-escalated", "Flagged for Ops Lead review — no final labels recorded.");
+      });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (submitBtn.disabled) return;
+        setBanner("is-saved", "Adjudication recorded — 3 final labels and root cause saved.");
+      });
+
+      updateState(false);
+    })();
+  </script>
+</body>
+</html>

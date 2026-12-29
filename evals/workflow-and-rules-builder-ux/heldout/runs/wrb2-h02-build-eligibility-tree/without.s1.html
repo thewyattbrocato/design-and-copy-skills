@@ -1,0 +1,3256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Commercial Loan Pre-Qualification Policy — Rule Editor</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    --canvas: #f2f4f8;
+    --surface: #ffffff;
+    --surface-sub: #f4f7fb;
+    --surface-sub-hdr: #e9eef5;
+    --surface-well: #f8fafc;
+
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #475569;
+    --ink-muted: #64748b;
+
+    --border: #cbd5e1;
+    --border-light: #e2e8f0;
+    --border-strong: #64748b;
+    --spine: #1e293b;
+    --spine-sub: #475569;
+
+    --accent: #1b4fd6;
+    --accent-hover: #1540b0;
+    --accent-active: #10328c;
+    --accent-soft: #eff4ff;
+    --accent-ring: rgba(27, 79, 214, 0.22);
+
+    --ok: #0f766e;
+    --ok-soft: #f0fdfa;
+    --ok-border: #99f6e4;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --warn-border: #fde68a;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --danger-border: #fecaca;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink);
+    background: var(--canvas);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .app-shell {
+    height: 100vh;
+    min-height: 760px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--canvas);
+  }
+
+  /* ── Top Header ── */
+  .app-header {
+    flex: 0 0 54px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.02);
+    z-index: 20;
+  }
+
+  .hdr-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--ink);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .hdr-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+  }
+
+  .breadcrumb .sep {
+    color: #94a3b8;
+  }
+
+  .page-title {
+    font-size: 15.5px;
+    font-weight: 650;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .hdr-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 25px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-well);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .meta-pill.mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .meta-pill.status-active {
+    background: var(--ok-soft);
+    border-color: var(--ok-border);
+    color: #115e59;
+  }
+
+  .meta-pill.status-draft {
+    background: var(--warn-soft);
+    border-color: var(--warn-border);
+    color: #92400e;
+  }
+
+  .status-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+
+  /* ── Workspace Grid ── */
+  .workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 378px;
+    gap: 18px;
+    padding: 14px 20px 12px;
+    overflow: hidden;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .col-head {
+    flex: 0 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding: 0 2px;
+  }
+
+  .section-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .section-sub {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .col-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .col-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .col-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+
+  /* ── Group Cards & Unmistakable Non-Color Scoping ── */
+  .group-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .group-card.root-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--ink);
+    border-radius: 9px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .group-card.subgroup {
+    background: var(--surface-sub);
+    border: 1.5px solid var(--border-strong);
+    border-left: 4px solid var(--ink-2);
+    border-radius: 7px;
+  }
+
+  .group-card.subgroup.depth-3 {
+    background: #eef2f7;
+    border-style: dashed;
+    border-left-style: solid;
+    border-left-width: 4px;
+    border-left-color: var(--ink-3);
+  }
+
+  .group-card.is-linked {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  .group-card.subgroup.is-linked {
+    background: #f0f5ff;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border-light);
+    min-width: 0;
+  }
+
+  .root-group > .group-header {
+    height: 44px;
+    background: var(--surface);
+    border-radius: 6px 6px 0 0;
+    border-bottom-color: var(--border);
+  }
+
+  .subgroup > .group-header {
+    height: 36px;
+    background: var(--surface-sub-hdr);
+    border-radius: 2px 5px 0 0;
+    border-bottom-color: #cbd5e1;
+    padding: 0 9px;
+  }
+
+  .grp-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .scope-id {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .root-group > .group-header .scope-id {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .subgroup > .group-header .scope-id {
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--ink-2);
+  }
+
+  .scope-role {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .scope-paren-hint {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin-left: -4px;
+  }
+
+  .scope-end-tag {
+    position: absolute;
+    right: 10px;
+    bottom: -8px;
+    background: var(--surface-sub);
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Segmented Logic Toggle (Match ANY / Match ALL) */
+  .op-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    background: var(--canvas);
+    border: 1px solid #94a3b8;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .subgroup > .group-header .op-toggle {
+    background: #dfe6f0;
+    border-radius: 5px;
+  }
+
+  .op-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: background-color 110ms ease, color 110ms ease;
+  }
+
+  .subgroup > .group-header .op-btn {
+    height: 20px;
+    padding: 0 7px;
+    font-size: 10.5px;
+  }
+
+  .op-btn:hover:not([aria-pressed="true"]) {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.65);
+  }
+
+  .op-btn[aria-pressed="true"] {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.16);
+  }
+
+  .op-btn[data-op="AND"][aria-pressed="true"] {
+    background: #fff;
+    color: var(--ink);
+    outline: 1.5px solid var(--ink);
+    outline-offset: -1.5px;
+    border-radius: 3px;
+  }
+
+  .op-sym {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    opacity: 0.9;
+  }
+
+  /* Group Header Action Buttons */
+  .grp-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .btn-xs {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 550;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 110ms ease, background-color 110ms ease, color 110ms ease;
+  }
+
+  .subgroup > .group-header .btn-xs {
+    height: 24px;
+    padding: 0 7px;
+    font-size: 10.5px;
+  }
+
+  .btn-xs:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .btn-xs.btn-danger-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-3);
+  }
+
+  .btn-xs.btn-danger-ghost:hover {
+    border-color: var(--danger-border);
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .btn-xs svg, .btn-icon svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ── Tree Spine & Elbow Connectors ── */
+  .group-children {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .root-group > .group-children {
+    padding: 14px 12px 14px 48px;
+    --line-color: var(--spine);
+    --line-w: 2px;
+    --line-style: solid;
+    --gutter-x: -24px;
+    --elbow-w: 24px;
+    --pad-top: 14px;
+  }
+
+  .subgroup > .group-children {
+    padding: 10px 10px 14px 48px;
+    --line-color: var(--spine-sub);
+    --line-w: 1.5px;
+    --line-style: dashed;
+    --gutter-x: -24px;
+    --elbow-w: 24px;
+    --pad-top: 10px;
+  }
+
+  .branch-item {
+    position: relative;
+    min-width: 0;
+  }
+
+  /* Horizontal elbow connecting vertical spine to child card */
+  .branch-item::after {
+    content: "";
+    position: absolute;
+    left: var(--gutter-x);
+    width: var(--elbow-w);
+    height: 0;
+    border-top: var(--line-w) var(--line-style) var(--line-color);
+    top: 22px;
+    pointer-events: none;
+  }
+
+  .branch-item.is-subgroup::after {
+    top: 19px;
+  }
+
+  /* Vertical spine segments */
+  .branch-item::before {
+    content: "";
+    position: absolute;
+    left: var(--gutter-x);
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: var(--line-w) var(--line-style) var(--line-color);
+    pointer-events: none;
+  }
+
+  .branch-item:first-child::before {
+    top: calc(var(--pad-top) * -1);
+  }
+
+  .branch-item:last-child::before {
+    bottom: auto;
+    height: 23px;
+  }
+
+  .branch-item.is-subgroup:last-child::before {
+    height: 20px;
+  }
+
+  .branch-item:only-child::before {
+    top: calc(var(--pad-top) * -1);
+    bottom: auto;
+    height: calc(var(--pad-top) + 23px);
+  }
+
+  .branch-item.is-subgroup:only-child::before {
+    height: calc(var(--pad-top) + 20px);
+  }
+
+  /* Operator Junction Chip centered directly on spine */
+  .op-junction {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .root-group > .group-children > .op-junction {
+    height: 28px;
+  }
+
+  .subgroup > .group-children > .op-junction {
+    height: 22px;
+  }
+
+  .op-junction::before {
+    content: "";
+    position: absolute;
+    left: var(--gutter-x);
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: var(--line-w) var(--line-style) var(--line-color);
+  }
+
+  .op-junction::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: transparent;
+    margin-left: 20px;
+  }
+
+  .root-group > .group-children > .op-junction::after {
+    background: linear-gradient(to right, rgba(203, 213, 225, 0.85), rgba(203, 213, 225, 0.15));
+  }
+
+  .op-chip {
+    position: absolute;
+    left: var(--gutter-x);
+    transform: translateX(-50%);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  /* OR chip: inverted solid dark pill (rounded capsule) */
+  .op-chip.is-or {
+    min-width: 40px;
+    height: 19px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 9.5px;
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  .subgroup .op-chip.is-or {
+    box-shadow: 0 0 0 2px var(--surface-sub);
+  }
+
+  /* AND chip: sharp white outlined rectangle */
+  .op-chip.is-and {
+    min-width: 40px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--ink-2);
+    font-size: 9.5px;
+  }
+
+  /* Empty group notice */
+  .empty-group {
+    padding: 12px 14px;
+    border: 1.5px dashed var(--border);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink-muted);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* ── Rule Row ── */
+  .rule-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 5px 8px 5px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.025);
+    transition: border-color 110ms ease, box-shadow 110ms ease, background-color 110ms ease;
+    min-width: 0;
+  }
+
+  .branch-item.is-root-rule > .rule-row {
+    min-height: 46px;
+    border-width: 1px;
+    border-color: #94a3b8;
+  }
+
+  .rule-row:hover {
+    border-color: #94a3b8;
+  }
+
+  .rule-row.is-linked {
+    border-color: var(--accent) !important;
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  .rule-row.is-invalid {
+    border-color: var(--danger);
+    background: #fff9f9;
+    box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.12);
+  }
+
+  .rule-id {
+    flex: 0 0 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    border-radius: 4px;
+    background: var(--canvas);
+    border: 1px solid var(--border-light);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .branch-item.is-root-rule > .rule-row .rule-id {
+    background: #eef2f6;
+    border-color: #cbd5e1;
+    color: var(--ink);
+  }
+
+  /* Controls */
+  .ctrl-select {
+    appearance: none;
+    height: 30px;
+    padding: 0 24px 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background-color: var(--surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23475569' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    min-width: 0;
+    transition: border-color 110ms ease, box-shadow 110ms ease;
+  }
+
+  .ctrl-select:hover {
+    border-color: var(--border-strong);
+  }
+
+  .field-select {
+    flex: 0 0 226px;
+    font-weight: 550;
+  }
+
+  .op-select {
+    flex: 0 0 116px;
+    background-color: var(--surface-well);
+    color: var(--ink-2);
+    font-weight: 550;
+  }
+
+  .value-slot {
+    flex: 1 1 0;
+    min-width: 176px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .root-rule-tag {
+    flex: 0 0 auto;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    background: var(--surface-well);
+    border: 1px solid var(--border-light);
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* Data-Type Specific Input Groups */
+  .input-group {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: 30px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    overflow: hidden;
+    transition: border-color 110ms ease, box-shadow 110ms ease;
+  }
+
+  .input-group:hover {
+    border-color: var(--border-strong);
+  }
+
+  .input-group:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  .input-group.is-err {
+    border-color: var(--danger);
+  }
+
+  .input-affix {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    background: var(--surface-well);
+    color: var(--ink-3);
+    font-size: 11.5px;
+    font-weight: 600;
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .input-affix.prefix {
+    border-right: 1px solid var(--border-light);
+    min-width: 28px;
+  }
+
+  .input-affix.suffix {
+    border-left: 1px solid var(--border-light);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    color: var(--ink-muted);
+    padding: 0 7px;
+  }
+
+  .input-affix.unit-sym {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-2);
+    min-width: 28px;
+  }
+
+  .num-input {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 48px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 0 9px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .num-input.align-right {
+    text-align: right;
+  }
+
+  .num-input.align-center {
+    text-align: center;
+  }
+
+  /* Hide native number spinners */
+  .num-input::-webkit-outer-spin-button,
+  .num-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .num-input[type=number] {
+    -moz-appearance: textfield;
+  }
+
+  .stepper-btn {
+    appearance: none;
+    flex: 0 0 28px;
+    border: 0;
+    background: var(--surface-well);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 100ms ease, color 100ms ease;
+  }
+
+  .stepper-btn:first-child {
+    border-right: 1px solid var(--border-light);
+  }
+
+  .stepper-btn:last-child {
+    border-left: 1px solid var(--border-light);
+  }
+
+  .stepper-btn:hover {
+    background: #e2e8f0;
+    color: var(--ink);
+  }
+
+  .stepper-btn:active {
+    background: #cbd5e1;
+  }
+
+  /* Multi-select Tag Control */
+  .multi-ctrl {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    width: 100%;
+    min-height: 30px;
+    padding: 3px 6px 3px 5px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 110ms ease, box-shadow 110ms ease;
+    text-align: left;
+  }
+
+  .multi-ctrl:hover {
+    border-color: var(--border-strong);
+  }
+
+  .multi-ctrl.is-open {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 4px 0 7px;
+    border-radius: 4px;
+    background: #eef2f6;
+    border: 1px solid #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--ink);
+    max-width: 100%;
+  }
+
+  .tag-chip-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .tag-remove {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    padding: 0;
+  }
+
+  .tag-remove:hover {
+    background: #cbd5e1;
+    color: var(--ink);
+  }
+
+  .multi-placeholder {
+    font-size: 11.5px;
+    color: var(--danger);
+    padding-left: 4px;
+  }
+
+  .multi-caret {
+    flex: 0 0 18px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
+  }
+
+  /* Enum Select inside value-slot */
+  .enum-select {
+    width: 100%;
+    font-weight: 550;
+  }
+
+  /* Delete Icon Button */
+  .btn-icon {
+    appearance: none;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-left: auto;
+    transition: color 110ms ease, background-color 110ms ease, border-color 110ms ease;
+  }
+
+  .btn-icon:hover {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+  }
+
+  /* ── Scope & Notation Guide Bar ── */
+  .scope-legend {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .legend-title {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .legend-rail {
+    display: inline-block;
+    width: 14px;
+    height: 0;
+    border-top: 2px solid var(--spine);
+  }
+
+  .legend-rail.dashed {
+    border-top: 1.5px dashed var(--spine-sub);
+  }
+
+  .legend-chip-or {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .legend-chip-and {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: #fff;
+    color: var(--ink);
+    border: 1.5px solid var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .legend-id {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border: 1px solid var(--ink-2);
+    border-radius: 3px;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  /* ── Right Column Cards ── */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 36px;
+    padding: 0 13px;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--surface-well);
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 650;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .panel-badge {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-3);
+  }
+
+  .summary-content {
+    padding: 11px 13px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .summary-lead {
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--ink-3);
+  }
+
+  .summary-prose {
+    padding: 10px 12px;
+    background: var(--surface-well);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--ink);
+    border-radius: 6px;
+    font-size: 12.25px;
+    line-height: 1.56;
+    color: var(--ink-2);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sum-group {
+    position: relative;
+    display: block;
+    padding: 3px 6px 3px 7px;
+    margin: 0 -4px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    transition: background-color 110ms ease, border-color 110ms ease;
+  }
+
+  .sum-group.is-linked {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+
+  .sum-paren {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1;
+  }
+
+  .sum-gtag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    vertical-align: super;
+    margin: 0 2px 0 1px;
+  }
+
+  .sum-rule {
+    display: inline;
+    padding: 1px 2px;
+    border-radius: 3px;
+    transition: background-color 110ms ease;
+  }
+
+  .sum-rule.is-linked {
+    background: #dbeafe;
+    color: var(--ink);
+  }
+
+  .sum-val {
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sum-op-and {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 4px;
+    margin: 0 2px;
+    height: 15px;
+    border: 1.25px solid var(--ink-2);
+    border-radius: 2.5px;
+    background: #fff;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    vertical-align: middle;
+  }
+
+  .sum-op-or-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 2px;
+  }
+
+  .sum-op-or-line::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-light);
+  }
+
+  .sum-op-or {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    vertical-align: middle;
+  }
+
+  .summary-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 13px;
+    border-top: 1px solid var(--border-light);
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: #fcfdff;
+  }
+
+  /* Qualification Paths Card */
+  .paths-body {
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .path-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    background: var(--surface-well);
+    cursor: default;
+    transition: border-color 110ms ease, background-color 110ms ease;
+  }
+
+  .path-row:hover, .path-row.is-linked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .path-badge {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: #fff;
+    border: 1.25px solid var(--ink-2);
+    color: var(--ink);
+    margin-top: 1px;
+  }
+
+  .path-detail {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .path-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--ink);
+  }
+
+  .path-mode {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .path-expr {
+    font-size: 11.25px;
+    color: var(--ink-3);
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .path-join {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .path-join::before, .path-join::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border-light);
+  }
+
+  /* Policy Health & Metrics Card */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .metric-cell {
+    padding: 9px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    border-right: 1px solid var(--border-light);
+  }
+
+  .metric-cell:last-child {
+    border-right: 0;
+  }
+
+  .metric-val {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .metric-val.is-ok {
+    color: var(--ok);
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+  }
+
+  .metric-val.is-err {
+    color: var(--danger);
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+  }
+
+  .metric-lbl {
+    font-size: 10px;
+    font-weight: 550;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .health-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    font-size: 11px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Bottom Save / Apply Bar ── */
+  .save-bar {
+    flex: 0 0 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.04);
+    z-index: 30;
+  }
+
+  .save-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .status-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .status-indicator .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ok);
+    flex-shrink: 0;
+  }
+
+  .status-indicator.is-dirty .dot {
+    background: #d97706;
+  }
+
+  .status-indicator.is-error .dot {
+    background: var(--danger);
+  }
+
+  .bar-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-light);
+    flex-shrink: 0;
+  }
+
+  .save-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .save-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .kbd-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-well);
+    color: var(--ink-2);
+  }
+
+  .btn-secondary {
+    appearance: none;
+    height: 36px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 110ms ease, background-color 110ms ease, color 110ms ease;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    color: var(--ink);
+    background: var(--surface-well);
+  }
+
+  .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 16px;
+    border: 1px solid #163ea8;
+    border-bottom: 2px solid #0e2d80;
+    border-radius: 7px;
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 650;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(27, 79, 214, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    transition: background-color 110ms ease, transform 70ms ease, box-shadow 110ms ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-primary:active {
+    background: var(--accent-active);
+    transform: translateY(1px);
+    border-bottom-width: 1px;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.2);
+  }
+
+  .btn-primary.is-applied {
+    background: var(--ok);
+    border-color: #0d5e58;
+    border-bottom-color: #0a4642;
+  }
+
+  .btn-primary svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* ── Shared Floating Multi-Select Popover ── */
+  .popover {
+    position: fixed;
+    z-index: 900;
+    width: 268px;
+    background: var(--surface);
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    padding: 6px;
+  }
+
+  .popover[hidden] {
+    display: none;
+  }
+
+  .popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 6px 6px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 4px;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--ink-3);
+  }
+
+  .popover-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .pop-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  .pop-opt:hover {
+    background: var(--surface-well);
+  }
+
+  .pop-opt input[type="checkbox"] {
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .pop-opt-meta {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .popover-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 6px 2px;
+    border-top: 1px solid var(--border-light);
+    margin-top: 4px;
+  }
+
+  .pop-note {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  /* ── Toast / Undo Notification ── */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 72px;
+    transform: translate(-50%, 8px);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 13px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+
+  .toast-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toast-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  /* Accessible Focus Rings */
+  button:focus-visible,
+  select:focus-visible,
+  .multi-ctrl:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top Header -->
+  <header class="app-header">
+    <div class="hdr-left">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2.25" width="5" height="3.25" rx="0.8" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="9" y="6.35" width="5" height="3.25" rx="0.8" stroke="currentColor" stroke-width="1.4"/>
+          <rect x="9" y="11" width="5" height="2.75" rx="0.8" fill="currentColor"/>
+          <path d="M4.5 5.5V12.4H8.6M4.5 8H8.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="hdr-titles">
+        <div class="breadcrumb">
+          <span>Commercial Lending</span>
+          <span class="sep">/</span>
+          <span>Credit Policies</span>
+          <span class="sep">/</span>
+          <span>Pre-Qualification</span>
+        </div>
+        <h1 class="page-title">Commercial Loan Pre-Qualification Policy</h1>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <span class="meta-pill mono">POL-CL-204</span>
+      <span class="meta-pill status-active" id="header-version-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="header-version-text">v2.4 · Active</span>
+      </span>
+      <span class="meta-pill">Production</span>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Nested Rule Editor -->
+    <section class="col" aria-label="Conditional rule editor">
+      <div class="col-head">
+        <span class="section-kicker">Rule Logic Tree</span>
+        <span class="section-sub" id="editor-subhead">Root OR · 2 subgroups · 5 rules</span>
+      </div>
+      <div class="col-scroll" id="editor-scroll">
+        <div id="editor-root">
+          <!-- Static-first pre-rendered tree (hydrated seamlessly by JS) -->
+          <div class="group-card root-group" data-group-id="g-root" role="group" aria-label="Root group Match ANY">
+            <div class="group-header">
+              <div class="grp-meta">
+                <span class="scope-id">G1</span>
+                <span class="scope-role">Root</span>
+                <div class="op-toggle" role="group" aria-label="Root group operator">
+                  <button type="button" class="op-btn" data-action="set-op" data-group-id="g-root" data-op="OR" aria-pressed="true">Match ANY <span class="op-sym">∨</span></button>
+                  <button type="button" class="op-btn" data-action="set-op" data-group-id="g-root" data-op="AND" aria-pressed="false">Match ALL <span class="op-sym">∧</span></button>
+                </div>
+              </div>
+              <div class="grp-actions">
+                <button type="button" class="btn-xs" data-action="add-rule" data-group-id="g-root">
+                  <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.25V9.75M2.25 6H9.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  Add rule
+                </button>
+                <button type="button" class="btn-xs" data-action="add-subgroup" data-group-id="g-root">
+                  <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.25V9.75M2.25 6H9.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  Add subgroup
+                </button>
+              </div>
+            </div>
+
+            <div class="group-children">
+              <!-- Branch 1: Subgroup 1.1 -->
+              <div class="branch-item is-subgroup">
+                <div class="group-card subgroup" data-group-id="g-1" role="group" aria-label="Subgroup G1.1 Match ALL">
+                  <div class="group-header">
+                    <div class="grp-meta">
+                      <span class="scope-id">G1.1</span>
+                      <span class="scope-role">Subgroup</span>
+                      <span class="scope-paren-hint" aria-hidden="true">(</span>
+                      <div class="op-toggle" role="group" aria-label="Subgroup G1.1 operator">
+                        <button type="button" class="op-btn" data-action="set-op" data-group-id="g-1" data-op="ALL" aria-pressed="true" style="display:none"></button>
+                        <button type="button" class="op-btn" data-action="set-op" data-group-id="g-1" data-op="AND" aria-pressed="true">Match ALL <span class="op-sym">∧</span></button>
+                        <button type="button" class="op-btn" data-action="set-op" data-group-id="g-1" data-op="OR" aria-pressed="false">Match ANY <span class="op-sym">∨</span></button>
+                      </div>
+                    </div>
+                    <div class="grp-actions">
+                      <button type="button" class="btn-xs" data-action="add-rule" data-group-id="g-1">
+                        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.25V9.75M2.25 6H9.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        Add rule
+                      </button>
+                      <button type="button" class="btn-xs" data-action="add-subgroup" data-group-id="g-1">
+                        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.25V9.75M2.25 6H9.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        Add subgroup
+                      </button>
+                      <button type="button" class="btn-xs" data-action="ungroup" data-group-id="g-1" title="Promote children into parent group">
+                        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 3.5H10M2 8.5H10M4.5 6L2 6M8.5 6L10 6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                        Ungroup
+                      </button>
+                      <button type="button" class="btn-xs btn-danger-ghost" data-action="remove" data-node-id="g-1" title="Remove subgroup G1.1">
+                        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 3.5H9.75M4.5 3.5V2.25H7.5V3.5M3.25 3.5L3.75 9.75H8.25L8.75 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                  <div class="group-children">
+                    <!-- Rule 1.1a -->
+                    <div class="branch-item">
+                      <div class="rule-row" data-rule-id="r-1">
+                        <span class="rule-id">1.1a</span>
+                        <select class="ctrl-select field-select" data-role="field" data-rule-id="r-1" aria-label="Rule 1.1a field">
+                          <option value="annual_revenue" selected>Annual revenue</option>
+                          <option value="operating_tenure">Operating tenure (months)</option>
+                          <option value="collateral_ratio">Collateral ratio</option>
+                          <option value="primary_jurisdiction">Primary jurisdiction</option>
+                          <option value="guarantor_tier">Guarantor tier</option>
+                        </select>
+                        <select class="ctrl-select op-select" data-role="op" data-rule-id="r-1" aria-label="Rule 1.1a operator">
+                          <option value="at least" selected>at least</option>
+                          <option value="greater than">greater than</option>
+                          <option value="at most">at most</option>
+                          <option value="less than">less than</option>
+                          <option value="equal to">equal to</option>
+                        </select>
+                        <div class="value-slot">
+                          <div class="input-group">
+                            <span class="input-affix prefix">$</span>
+                            <input type="text" inputmode="numeric" class="num-input align-right" data-role="currency-val" data-rule-id="r-1" value="420,000" aria-label="Annual revenue amount in USD">
+                            <span class="input-affix suffix">USD</span>
+                          </div>
+                        </div>
+                        <button type="button" class="btn-icon" data-action="remove" data-node-id="r-1" title="Remove rule 1.1a" aria-label="Remove rule 1.1a">
+                          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 3.5H9.75M4.5 3.5V2.25H7.5V3.5M3.25 3.5L3.75 9.75H8.25L8.75 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="op-junction" aria-hidden="true">
+                      <span class="op-chip is-and">∧ AND</span>
+                    </div>
+
+                    <!-- Rule 1.1b -->
+                    <div class="branch-item">
+                      <div class="rule-row" data-rule-id="r-2">
+                        <span class="rule-id">1.1b</span>
+                        <select class="ctrl-select field-select" data-role="field" data-rule-id="r-2" aria-label="Rule 1.1b field">
+                          <option value="annual_revenue">Annual revenue</option>
+                          <option value="operating_tenure" selected>Operating tenure (months)</option>
+                          <option value="collateral_ratio">Collateral ratio</option>
+                          <option value="primary_jurisdiction">Primary jurisdiction</option>
+                          <option value="guarantor_tier">Guarantor tier</option>
+                        </select>
+                        <select class="ctrl-select op-select" data-role="op" data-rule-id="r-2" aria-label="Rule 1.1b operator">
+                          <option value="at least">at least</option>
+                          <option value="greater than" selected>greater than</option>
+                          <option value="at most">at most</option>
+                          <option value="less than">less than</option>
+                          <option value="equal to">equal to</option>
+                        </select>
+                        <div class="value-slot">
+                          <div class="input-group">
+                            <button type="button" class="stepper-btn" data-action="step-dec" data-rule-id="r-2" aria-label="Decrease operating tenure">−</button>
+                            <input type="number" step="1" min="0" class="num-input align-center" data-role="int-val" data-rule-id="r-2" value="18" aria-label="Operating tenure in months">
+                            <span class="input-affix suffix">mo</span>
+                            <button type="button" class="stepper-btn" data-action="step-inc" data-rule-id="r-2" aria-label="Increase operating tenure">+</button>
+                          </div>
+                        </div>
+                        <button type="button" class="btn-icon" data-action="remove" data-node-id="r-2" title="Remove rule 1.1b" aria-label="Remove rule 1.1b">
+                          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 3.5H9.75M4.5 3.5V2.25H7.5V3.5M3.25 3.5L3.75 9.75H8.25L8.75 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="scope-end-tag" aria-hidden="true">) end G1.1</span>
+                </div>
+              </div>
+
+              <div class="op-junction" aria-hidden="true">
+                <span class="op-chip is-or">OR ∨</span>
+              </div>
+
+              <!-- Branch 2: Subgroup 1.2 -->
+              <div class="branch-item is-subgroup">
+                <div class="group-card subgroup" data-group-id="g-2" role="group" aria-label="Subgroup G1.2 Match ALL">
+                  <div class="group-header">
+                    <div class="grp-meta">
+                      <span class="scope-id">G1.2</span>
+                      <span class="scope-role">Subgroup</span>
+                      <span class="scope-paren-hint" aria-hidden="true">(</span>
+                      <div class="op-toggle" role="group" aria-label="Subgroup G1.2 operator">
+                        <button type="button" class="op-btn" data-action="set-op" data-group-id="g-2" data-op="AND" aria-pressed="true">Match ALL <span class="op-sym">∧</span></button>
+                        <button type="button" class="op-btn" data-action="set-op" data-group-id="g-2" data-op="OR" aria-pressed="false">Match ANY <span class="op-sym">∨</span></button>
+                      </div>
+                    </div>
+                    <div class="grp-actions">
+                      <button type="button" class="btn-xs" data-action="add-rule" data-group-id="g-2">
+                        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.25V9.75M2.25 6H9.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        Add rule
+                      </button>
+                      <button type="button" class="btn-xs" data-action="add-subgroup" data-group-id="g-2">
+                        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.25V9.75M2.25 6H9.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        Add subgroup
+                      </button>
+                      <button type="button" class="btn-xs" data-action="ungroup" data-group-id="g-2" title="Promote children into parent group">
+                        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 3.5H10M2 8.5H10M4.5 6L2 6M8.5 6L10 6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+                        Ungroup
+                      </button>
+                      <button type="button" class="btn-xs btn-danger-ghost" data-action="remove" data-node-id="g-2" title="Remove subgroup G1.2">
+                        <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 3.5H9.75M4.5 3.5V2.25H7.5V3.5M3.25 3.5L3.75 9.75H8.25L8.75 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                  <div class="group-children">
+                    <!-- Rule 1.2a -->
+                    <div class="branch-item">
+                      <div class="rule-row" data-rule-id="r-3">
+                        <span class="rule-id">1.2a</span>
+                        <select class="ctrl-select field-select" data-role="field" data-rule-id="r-3" aria-label="Rule 1.2a field">
+                          <option value="annual_revenue">Annual revenue</option>
+                          <option value="operating_tenure">Operating tenure (months)</option>
+                          <option value="collateral_ratio" selected>Collateral ratio</option>
+                          <option value="primary_jurisdiction">Primary jurisdiction</option>
+                          <option value="guarantor_tier">Guarantor tier</option>
+                        </select>
+                        <select class="ctrl-select op-select" data-role="op" data-rule-id="r-3" aria-label="Rule 1.2a operator">
+                          <option value="at least" selected>at least</option>
+                          <option value="greater than">greater than</option>
+                          <option value="at most">at most</option>
+                          <option value="less than">less than</option>
+                          <option value="equal to">equal to</option>
+                        </select>
+                        <div class="value-slot">
+                          <div class="input-group">
+                            <button type="button" class="stepper-btn" data-action="step-dec" data-rule-id="r-3" aria-label="Decrease collateral ratio">−</button>
+                            <input type="number" step="0.05" min="0" class="num-input align-center" data-role="ratio-val" data-rule-id="r-3" value="1.25" aria-label="Collateral coverage ratio">
+                            <span class="input-affix suffix unit-sym">×</span>
+                            <button type="button" class="stepper-btn" data-action="step-inc" data-rule-id="r-3" aria-label="Increase collateral ratio">+</button>
+                          </div>
+                        </div>
+                        <button type="button" class="btn-icon" data-action="remove" data-node-id="r-3" title="Remove rule 1.2a" aria-label="Remove rule 1.2a">
+                          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 3.5H9.75M4.5 3.5V2.25H7.5V3.5M3.25 3.5L3.75 9.75H8.25L8.75 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="op-junction" aria-hidden="true">
+                      <span class="op-chip is-and">∧ AND</span>
+                    </div>
+
+                    <!-- Rule 1.2b -->
+                    <div class="branch-item">
+                      <div class="rule-row" data-rule-id="r-4">
+                        <span class="rule-id">1.2b</span>
+                        <select class="ctrl-select field-select" data-role="field" data-rule-id="r-4" aria-label="Rule 1.2b field">
+                          <option value="annual_revenue">Annual revenue</option>
+                          <option value="operating_tenure">Operating tenure (months)</option>
+                          <option value="collateral_ratio">Collateral ratio</option>
+                          <option value="primary_jurisdiction" selected>Primary jurisdiction</option>
+                          <option value="guarantor_tier">Guarantor tier</option>
+                        </select>
+                        <select class="ctrl-select op-select" data-role="op" data-rule-id="r-4" aria-label="Rule 1.2b operator">
+                          <option value="is none of" selected>is none of</option>
+                          <option value="is any of">is any of</option>
+                        </select>
+                        <div class="value-slot">
+                          <div class="multi-ctrl" role="button" tabindex="0" data-action="open-multi" data-rule-id="r-4" aria-haspopup="listbox" aria-expanded="false" aria-label="Primary jurisdiction set selector">
+                            <span class="tag-list">
+                              <span class="tag-chip">
+                                <span class="tag-chip-text">Restricted regions</span>
+                                <button type="button" class="tag-remove" data-action="remove-tag" data-rule-id="r-4" data-tag="Restricted regions" aria-label="Remove Restricted regions">×</button>
+                              </span>
+                            </span>
+                            <span class="multi-caret" aria-hidden="true">
+                              <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                          </div>
+                        </div>
+                        <button type="button" class="btn-icon" data-action="remove" data-node-id="r-4" title="Remove rule 1.2b" aria-label="Remove rule 1.2b">
+                          <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 3.5H9.75M4.5 3.5V2.25H7.5V3.5M3.25 3.5L3.75 9.75H8.25L8.75 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="scope-end-tag" aria-hidden="true">) end G1.2</span>
+                </div>
+              </div>
+
+              <div class="op-junction" aria-hidden="true">
+                <span class="op-chip is-or">OR ∨</span>
+              </div>
+
+              <!-- Branch 3: Single Rule 1.3 -->
+              <div class="branch-item is-root-rule">
+                <div class="rule-row" data-rule-id="r-5">
+                  <span class="rule-id">1.3</span>
+                  <select class="ctrl-select field-select" data-role="field" data-rule-id="r-5" aria-label="Rule 1.3 field">
+                    <option value="annual_revenue">Annual revenue</option>
+                    <option value="operating_tenure">Operating tenure (months)</option>
+                    <option value="collateral_ratio">Collateral ratio</option>
+                    <option value="primary_jurisdiction">Primary jurisdiction</option>
+                    <option value="guarantor_tier" selected>Guarantor tier</option>
+                  </select>
+                  <select class="ctrl-select op-select" data-role="op" data-rule-id="r-5" aria-label="Rule 1.3 operator">
+                    <option value="is" selected>is</option>
+                    <option value="is not">is not</option>
+                  </select>
+                  <div class="value-slot">
+                    <select class="ctrl-select enum-select" data-role="enum-val" data-rule-id="r-5" aria-label="Guarantor tier value">
+                      <option value="Institutional" selected>Institutional</option>
+                      <option value="Investment grade">Investment grade</option>
+                      <option value="Corporate parent">Corporate parent</option>
+                      <option value="Personal (secured)">Personal (secured)</option>
+                      <option value="Unsecured / None">Unsecured / None</option>
+                    </select>
+                  </div>
+                  <span class="root-rule-tag">Direct</span>
+                  <button type="button" class="btn-icon" data-action="remove" data-node-id="r-5" title="Remove rule 1.3" aria-label="Remove rule 1.3">
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 3.5H9.75M4.5 3.5V2.25H7.5V3.5M3.25 3.5L3.75 9.75H8.25L8.75 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Non-color Structural Notation Legend -->
+        <div class="scope-legend" aria-label="Scope notation guide">
+          <span class="legend-title">Scope Key</span>
+          <div class="legend-items">
+            <span class="legend-item">
+              <span class="legend-rail" aria-hidden="true"></span>
+              <span class="legend-chip-or">OR ∨</span>
+              <span>Solid rail &amp; capsule = Match ANY</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-rail dashed" aria-hidden="true"></span>
+              <span class="legend-chip-and">∧ AND</span>
+              <span>Dashed inset rail &amp; sharp chip = Match ALL</span>
+            </span>
+            <span class="legend-item">
+              <span class="legend-id">G1.1</span>
+              <span>Framed parentheses link to summary</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Live Plain-Language Summary & Structure -->
+    <aside class="col" aria-label="Live policy summary and structure">
+      <div class="col-head">
+        <span class="section-kicker">Plain-Language Preview</span>
+        <span class="section-sub">Live translation</span>
+      </div>
+      <div class="col-scroll">
+        <div class="right-stack">
+          <!-- Card 1: Plain-Language Summary -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">English summary</span>
+              <button type="button" class="btn-xs" id="copy-summary-btn">
+                <svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="6.25" height="6.25" rx="1" stroke="currentColor" stroke-width="1.25"/><path d="M2.25 7.5V2.75C2.25 2.47 2.47 2.25 2.75 2.25H7.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+                <span id="copy-summary-lbl">Copy</span>
+              </button>
+            </div>
+            <div class="summary-content" aria-live="polite" aria-atomic="true">
+              <div class="summary-lead">Pre-qualify a commercial loan application when:</div>
+              <div class="summary-prose" id="summary-body">
+                <div class="sum-group" data-group-id="g-1">
+                  <span class="sum-paren">(</span><span class="sum-gtag">1.1</span>
+                  <span class="sum-rule" data-rule-id="r-1">Annual revenue is at least <span class="sum-val">$420,000</span></span>
+                  <span class="sum-op-and">AND</span>
+                  <span class="sum-rule" data-rule-id="r-2">Operating tenure (months) is greater than <span class="sum-val">18</span></span>
+                  <span class="sum-paren">)</span>
+                </div>
+                <div class="sum-op-or-line"><span class="sum-op-or">OR</span></div>
+                <div class="sum-group" data-group-id="g-2">
+                  <span class="sum-paren">(</span><span class="sum-gtag">1.2</span>
+                  <span class="sum-rule" data-rule-id="r-3">Collateral ratio is at least <span class="sum-val">1.25</span></span>
+                  <span class="sum-op-and">AND</span>
+                  <span class="sum-rule" data-rule-id="r-4">Primary jurisdiction is none of <span class="sum-val">Restricted regions</span></span>
+                  <span class="sum-paren">)</span>
+                </div>
+                <div class="sum-op-or-line"><span class="sum-op-or">OR</span></div>
+                <div class="sum-group" data-rule-id="r-5">
+                  <span class="sum-rule" data-rule-id="r-5">Guarantor tier is <span class="sum-val">Institutional</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="summary-foot">
+              <span>Parentheses mirror group nesting verbatim</span>
+              <span>Hover to highlight</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Qualification Paths -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Qualification paths</span>
+              <span class="panel-badge" id="paths-badge">3 paths · ANY</span>
+            </div>
+            <div class="paths-body" id="paths-body">
+              <div class="path-row" data-group-id="g-1">
+                <span class="path-badge">G1.1</span>
+                <div class="path-detail">
+                  <div class="path-head">
+                    <span>Path 1</span>
+                    <span class="path-mode">ALL 2 required</span>
+                  </div>
+                  <div class="path-expr">Annual revenue ≥ $420,000 · Tenure &gt; 18 mo</div>
+                </div>
+              </div>
+              <div class="path-join">OR</div>
+              <div class="path-row" data-group-id="g-2">
+                <span class="path-badge">G1.2</span>
+                <div class="path-detail">
+                  <div class="path-head">
+                    <span>Path 2</span>
+                    <span class="path-mode">ALL 2 required</span>
+                  </div>
+                  <div class="path-expr">Collateral ratio ≥ 1.25× · Juris. none of Restricted regions</div>
+                </div>
+              </div>
+              <div class="path-join">OR</div>
+              <div class="path-row" data-rule-id="r-5">
+                <span class="path-badge">1.3</span>
+                <div class="path-detail">
+                  <div class="path-head">
+                    <span>Path 3</span>
+                    <span class="path-mode">Single condition</span>
+                  </div>
+                  <div class="path-expr">Guarantor tier is Institutional</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Policy Health & Metrics -->
+          <div class="panel">
+            <div class="metrics-grid">
+              <div class="metric-cell">
+                <span class="metric-val" id="m-rules">5</span>
+                <span class="metric-lbl">Rules</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-val" id="m-groups">3</span>
+                <span class="metric-lbl">Groups</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-val" id="m-depth">2</span>
+                <span class="metric-lbl">Max Depth</span>
+              </div>
+              <div class="metric-cell">
+                <span class="metric-val is-ok" id="m-valid">
+                  <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M3.7 6.1L5.25 7.6L8.3 4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Valid
+                </span>
+                <span class="metric-lbl">Schema</span>
+              </div>
+            </div>
+            <div class="health-note">
+              <span id="health-audit">Last applied Dec 18, 2026</span>
+              <span id="health-conflicts">0 type conflicts</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Sticky Primary Save / Apply Bar -->
+  <footer class="save-bar" role="region" aria-label="Policy save controls">
+    <div class="save-status">
+      <span class="status-indicator" id="save-indicator">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="save-status-text">Policy up to date</span>
+      </span>
+      <span class="bar-divider" aria-hidden="true"></span>
+      <span class="save-meta" id="save-meta-text">Root Match ANY · 2 subgroups · 5 rules · v2.4 active</span>
+    </div>
+    <div class="save-actions">
+      <span class="kbd-hint"><kbd>⌘S</kbd> to apply</span>
+      <button type="button" class="btn-secondary" id="reset-btn" disabled>Discard changes</button>
+      <button type="button" class="btn-primary" id="save-btn">
+        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M2.5 7.2L5.5 10.2L11.5 3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span id="save-btn-label">Save &amp; Apply Policy</span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<!-- Shared Fixed Multi-Select Popover (never clipped by scroll containers) -->
+<div class="popover" id="multi-popover" role="listbox" aria-multiselectable="true" hidden>
+  <div class="popover-head">
+    <span>Select jurisdictions or sets</span>
+    <span id="pop-count">1 selected</span>
+  </div>
+  <div class="popover-list" id="pop-list"></div>
+  <div class="popover-foot">
+    <span class="pop-note">Type: multi-select set</span>
+    <button type="button" class="btn-xs" id="pop-done-btn">Done</button>
+  </div>
+</div>
+
+<!-- Floating Toast / Undo -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toast-msg"></span>
+  <button type="button" class="toast-btn" id="toast-undo-btn" hidden>Undo</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const FIELDS = {
+    annual_revenue: {
+      label: 'Annual revenue',
+      shortLabel: 'Annual revenue',
+      type: 'currency',
+      ops: ['at least', 'greater than', 'at most', 'less than', 'equal to'],
+      defaultOp: 'at least',
+      defaultValue: 420000
+    },
+    operating_tenure: {
+      label: 'Operating tenure (months)',
+      shortLabel: 'Tenure',
+      type: 'integer',
+      unit: 'mo',
+      step: 1,
+      min: 0,
+      ops: ['at least', 'greater than', 'at most', 'less than', 'equal to'],
+      defaultOp: 'greater than',
+      defaultValue: 18
+    },
+    collateral_ratio: {
+      label: 'Collateral ratio',
+      shortLabel: 'Collateral ratio',
+      type: 'decimal',
+      unit: '×',
+      step: 0.05,
+      min: 0,
+      ops: ['at least', 'greater than', 'at most', 'less than', 'equal to'],
+      defaultOp: 'at least',
+      defaultValue: 1.25
+    },
+    primary_jurisdiction: {
+      label: 'Primary jurisdiction',
+      shortLabel: 'Juris.',
+      type: 'multiselect',
+      ops: ['is none of', 'is any of'],
+      defaultOp: 'is none of',
+      defaultValue: ['Restricted regions'],
+      options: [
+        { value: 'Restricted regions', meta: '3 zones' },
+        { value: 'OFAC-sanctioned', meta: 'Preset' },
+        { value: 'High-risk offshore', meta: 'Preset' },
+        { value: 'Emerging markets (Tier 3)', meta: 'Region' },
+        { value: 'United States', meta: 'Country' },
+        { value: 'Canada', meta: 'Country' },
+        { value: 'United Kingdom', meta: 'Country' },
+        { value: 'European Union', meta: 'Region' }
+      ]
+    },
+    guarantor_tier: {
+      label: 'Guarantor tier',
+      shortLabel: 'Guarantor tier',
+      type: 'enum',
+      ops: ['is', 'is not'],
+      defaultOp: 'is',
+      defaultValue: 'Institutional',
+      options: [
+        'Institutional',
+        'Investment grade',
+        'Corporate parent',
+        'Personal (secured)',
+        'Unsecured / None'
+      ]
+    }
+  };
+
+  const OP_SYMBOL = {
+    'at least': '≥',
+    'greater than': '>',
+    'at most': '≤',
+    'less than': '<',
+    'equal to': '=',
+    'is': 'is',
+    'is not': 'is not',
+    'is none of': 'none of',
+    'is any of': 'any of'
+  };
+
+  const DEFAULT_POLICY = {
+    id: 'g-root',
+    kind: 'group',
+    op: 'OR',
+    children: [
+      {
+        id: 'g-1',
+        kind: 'group',
+        op: 'AND',
+        children: [
+          { id: 'r-1', kind: 'rule', field: 'annual_revenue', op: 'at least', value: 420000 },
+          { id: 'r-2', kind: 'rule', field: 'operating_tenure', op: 'greater than', value: 18 }
+        ]
+      },
+      {
+        id: 'g-2',
+        kind: 'group',
+        op: 'AND',
+        children: [
+          { id: 'r-3', kind: 'rule', field: 'collateral_ratio', op: 'at least', value: 1.25 },
+          { id: 'r-4', kind: 'rule', field: 'primary_jurisdiction', op: 'is none of', value: ['Restricted regions'] }
+        ]
+      },
+      { id: 'r-5', kind: 'rule', field: 'guarantor_tier', op: 'is', value: 'Institutional' }
+    ]
+  };
+
+  let seq = 100;
+  let versionMinor = 4;
+  let lastSavedLabel = 'Dec 18, 2026';
+  let state = clone(DEFAULT_POLICY);
+  let savedSnapshot = JSON.stringify(state);
+  let undoSnapshot = null;
+  let toastTimer = null;
+  let saveFlashTimer = null;
+  let activeMultiRuleId = null;
+  let activeMultiTrigger = null;
+
+  const editorRoot = document.getElementById('editor-root');
+  const summaryBody = document.getElementById('summary-body');
+  const pathsBody = document.getElementById('paths-body');
+  const pathsBadge = document.getElementById('paths-badge');
+  const editorSubhead = document.getElementById('editor-subhead');
+  const headerVersionPill = document.getElementById('header-version-pill');
+  const headerVersionText = document.getElementById('header-version-text');
+  const mRules = document.getElementById('m-rules');
+  const mGroups = document.getElementById('m-groups');
+  const mDepth = document.getElementById('m-depth');
+  const mValid = document.getElementById('m-valid');
+  const healthAudit = document.getElementById('health-audit');
+  const healthConflicts = document.getElementById('health-conflicts');
+  const saveIndicator = document.getElementById('save-indicator');
+  const saveStatusText = document.getElementById('save-status-text');
+  const saveMetaText = document.getElementById('save-meta-text');
+  const resetBtn = document.getElementById('reset-btn');
+  const saveBtn = document.getElementById('save-btn');
+  const saveBtnLabel = document.getElementById('save-btn-label');
+  const copyBtn = document.getElementById('copy-summary-btn');
+  const copyLbl = document.getElementById('copy-summary-lbl');
+  const popover = document.getElementById('multi-popover');
+  const popList = document.getElementById('pop-list');
+  const popCount = document.getElementById('pop-count');
+  const popDoneBtn = document.getElementById('pop-done-btn');
+  const toastEl = document.getElementById('toast');
+  const toastMsg = document.getElementById('toast-msg');
+  const toastUndoBtn = document.getElementById('toast-undo-btn');
+
+  // Remove hidden duplicate dummy button if present from static markup
+  document.querySelectorAll('button[data-op="ALL"]').forEach((el) => el.remove());
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function nextId(prefix) {
+    seq += 1;
+    return prefix + '-' + seq;
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatCurrency(val) {
+    if (val === '' || val === null || val === undefined || Number.isNaN(Number(val))) return '';
+    return Number(val).toLocaleString('en-US', { maximumFractionDigits: 0 });
+  }
+
+  function formatRatio(val) {
+    if (val === '' || val === null || val === undefined || Number.isNaN(Number(val))) return '';
+    const num = Number(val);
+    return Number.isInteger(num) ? num.toFixed(2) : num.toFixed(2).replace(/(\.\d{2})\d*$/, '$1');
+  }
+
+  function parseCurrency(raw) {
+    const cleaned = String(raw).replace(/[^0-9.-]/g, '');
+    if (cleaned === '' || cleaned === '-' || cleaned === '.') return NaN;
+    return Number(cleaned);
+  }
+
+  function findNode(node, targetId, parent = null, index = -1) {
+    if (node.id === targetId) return { node, parent, index };
+    if (node.kind === 'group') {
+      for (let i = 0; i < node.children.length; i++) {
+        const found = findNode(node.children[i], targetId, node, i);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  function isRuleValid(rule) {
+    const meta = FIELDS[rule.field];
+    if (!meta) return false;
+    if (meta.type === 'currency' || meta.type === 'integer' || meta.type === 'decimal') {
+      return typeof rule.value === 'number' && Number.isFinite(rule.value) && rule.value >= 0;
+    }
+    if (meta.type === 'multiselect') {
+      return Array.isArray(rule.value) && rule.value.length > 0;
+    }
+    if (meta.type === 'enum') {
+      return typeof rule.value === 'string' && rule.value.length > 0;
+    }
+    return true;
+  }
+
+  function computeStats(node, depth = 1) {
+    if (node.kind === 'rule') {
+      const ok = isRuleValid(node);
+      return { rules: 1, groups: 0, subgroups: 0, maxDepth: depth - 1, invalid: ok ? 0 : 1, emptyGroups: 0 };
+    }
+    const res = {
+      rules: 0,
+      groups: 1,
+      subgroups: depth > 1 ? 1 : 0,
+      maxDepth: depth,
+      invalid: 0,
+      emptyGroups: node.children.length === 0 ? 1 : 0
+    };
+    for (const child of node.children) {
+      const sub = computeStats(child, depth + 1);
+      res.rules += sub.rules;
+      res.groups += sub.groups;
+      res.subgroups += sub.subgroups;
+      res.maxDepth = Math.max(res.maxDepth, sub.maxDepth);
+      res.invalid += sub.invalid;
+      res.emptyGroups += sub.emptyGroups;
+    }
+    return res;
+  }
+
+  function valueText(rule) {
+    const meta = FIELDS[rule.field];
+    if (meta.type === 'currency') {
+      return Number.isFinite(rule.value) ? '$' + formatCurrency(rule.value) : '(missing)';
+    }
+    if (meta.type === 'integer') {
+      return Number.isFinite(rule.value) ? String(Math.round(rule.value)) : '(missing)';
+    }
+    if (meta.type === 'decimal') {
+      return Number.isFinite(rule.value) ? formatRatio(rule.value) : '(missing)';
+    }
+    if (meta.type === 'multiselect') {
+      if (!Array.isArray(rule.value) || rule.value.length === 0) return '(none selected)';
+      return rule.value.join(', ');
+    }
+    return rule.value || '(missing)';
+  }
+
+  function plainClause(node, isRoot = false) {
+    if (node.kind === 'rule') {
+      const meta = FIELDS[node.field];
+      return `${meta.label} is ${ruleOpProse(node)} ${valueText(node)}`.replace('is is ', 'is ').replace('is is not ', 'is not ').replace('is is none of ', 'is none of ').replace('is is any of ', 'is any of ');
+    }
+    if (node.children.length === 0) return '(no conditions)';
+    const inner = node.children.map((c) => plainClause(c, false)).join(` ${node.op} `);
+    if (isRoot) return inner;
+    return node.children.length >= 2 ? `(${inner})` : inner;
+  }
+
+  function ruleOpProse(rule) {
+    return rule.op;
+  }
+
+  function ruleProseParts(rule) {
+    const meta = FIELDS[rule.field];
+    const op = rule.op;
+    const prefix = op.startsWith('is') ? `${meta.label} ${op} ` : `${meta.label} is ${op} `;
+    return { prefix, val: valueText(rule) };
+  }
+
+  function letterIndex(idx) {
+    return String.fromCharCode(97 + (idx % 26));
+  }
+
+  function svgPlus() {
+    return '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 2.25V9.75M2.25 6H9.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+  }
+
+  function svgTrash() {
+    return '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.25 3.5H9.75M4.5 3.5V2.25H7.5V3.5M3.25 3.5L3.75 9.75H8.25L8.75 3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  function svgUngroup() {
+    return '<svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2 3.5H10M2 8.5H10M4.5 6L2 6M8.5 6L10 6" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>';
+  }
+
+  function renderValueControl(rule) {
+    const meta = FIELDS[rule.field];
+    const errCls = isRuleValid(rule) ? '' : ' is-err';
+    if (meta.type === 'currency') {
+      const display = Number.isFinite(rule.value) ? formatCurrency(rule.value) : '';
+      return `<div class="input-group${errCls}">
+        <span class="input-affix prefix">$</span>
+        <input type="text" inputmode="numeric" class="num-input align-right" data-role="currency-val" data-rule-id="${esc(rule.id)}" value="${esc(display)}" placeholder="0" aria-label="${esc(meta.label)} in USD">
+        <span class="input-affix suffix">USD</span>
+      </div>`;
+    }
+    if (meta.type === 'integer') {
+      const display = Number.isFinite(rule.value) ? String(Math.round(rule.value)) : '';
+      return `<div class="input-group${errCls}">
+        <button type="button" class="stepper-btn" data-action="step-dec" data-rule-id="${esc(rule.id)}" aria-label="Decrease ${esc(meta.label)}">−</button>
+        <input type="number" step="1" min="0" class="num-input align-center" data-role="int-val" data-rule-id="${esc(rule.id)}" value="${esc(display)}" aria-label="${esc(meta.label)}">
+        <span class="input-affix suffix">${esc(meta.unit)}</span>
+        <button type="button" class="stepper-btn" data-action="step-inc" data-rule-id="${esc(rule.id)}" aria-label="Increase ${esc(meta.label)}">+</button>
+      </div>`;
+    }
+    if (meta.type === 'decimal') {
+      const display = Number.isFinite(rule.value) ? formatRatio(rule.value) : '';
+      return `<div class="input-group${errCls}">
+        <button type="button" class="stepper-btn" data-action="step-dec" data-rule-id="${esc(rule.id)}" aria-label="Decrease ${esc(meta.label)}">−</button>
+        <input type="number" step="0.05" min="0" class="num-input align-center" data-role="ratio-val" data-rule-id="${esc(rule.id)}" value="${esc(display)}" aria-label="${esc(meta.label)}">
+        <span class="input-affix suffix unit-sym">${esc(meta.unit)}</span>
+        <button type="button" class="stepper-btn" data-action="step-inc" data-rule-id="${esc(rule.id)}" aria-label="Increase ${esc(meta.label)}">+</button>
+      </div>`;
+    }
+    if (meta.type === 'multiselect') {
+      const arr = Array.isArray(rule.value) ? rule.value : [];
+      const chips = arr.length
+        ? arr.map((tag) => `<span class="tag-chip"><span class="tag-chip-text">${esc(tag)}</span><button type="button" class="tag-remove" data-action="remove-tag" data-rule-id="${esc(rule.id)}" data-tag="${esc(tag)}" aria-label="Remove ${esc(tag)}">×</button></span>`).join('')
+        : '<span class="multi-placeholder">Select at least one…</span>';
+      return `<div class="multi-ctrl${activeMultiRuleId === rule.id ? ' is-open' : ''}" role="button" tabindex="0" data-action="open-multi" data-rule-id="${esc(rule.id)}" aria-haspopup="listbox" aria-expanded="${activeMultiRuleId === rule.id ? 'true' : 'false'}" aria-label="${esc(meta.label)} set selector">
+        <span class="tag-list">${chips}</span>
+        <span class="multi-caret" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>`;
+    }
+    const opts = meta.options.map((opt) => `<option value="${esc(opt)}"${opt === rule.value ? ' selected' : ''}>${esc(opt)}</option>`).join('');
+    return `<select class="ctrl-select enum-select" data-role="enum-val" data-rule-id="${esc(rule.id)}" aria-label="${esc(meta.label)} value">${opts}</select>`;
+  }
+
+  function renderRuleRow(rule, labelId, isRootChild) {
+    const meta = FIELDS[rule.field];
+    const invalidCls = isRuleValid(rule) ? '' : ' is-invalid';
+    const fieldOpts = Object.keys(FIELDS).map((k) => `<option value="${k}"${k === rule.field ? ' selected' : ''}>${esc(FIELDS[k].label)}</option>`).join('');
+    const opOpts = meta.ops.map((o) => `<option value="${esc(o)}"${o === rule.op ? ' selected' : ''}>${esc(o)}</option>`).join('');
+    return `<div class="branch-item${isRootChild ? ' is-root-rule' : ''}">
+      <div class="rule-row${invalidCls}" data-rule-id="${esc(rule.id)}">
+        <span class="rule-id">${esc(labelId)}</span>
+        <select class="ctrl-select field-select" data-role="field" data-rule-id="${esc(rule.id)}" aria-label="Rule ${esc(labelId)} field">${fieldOpts}</select>
+        <select class="ctrl-select op-select" data-role="op" data-rule-id="${esc(rule.id)}" aria-label="Rule ${esc(labelId)} operator">${opOpts}</select>
+        <div class="value-slot">${renderValueControl(rule)}</div>
+        ${isRootChild ? '<span class="root-rule-tag">Direct</span>' : ''}
+        <button type="button" class="btn-icon" data-action="remove" data-node-id="${esc(rule.id)}" title="Remove rule ${esc(labelId)}" aria-label="Remove rule ${esc(labelId)}">${svgTrash()}</button>
+      </div>
+    </div>`;
+  }
+
+  function renderGroup(group, pathNums, depth) {
+    const isRoot = depth === 1;
+    const gCode = 'G' + pathNums.join('.');
+    const roleLabel = isRoot ? 'Root' : 'Subgroup';
+    const isOr = group.op === 'OR';
+    const classes = isRoot
+      ? 'group-card root-group'
+      : `group-card subgroup${depth >= 3 ? ' depth-3' : ''}`;
+
+    const opToggle = isRoot
+      ? `<div class="op-toggle" role="group" aria-label="Root group operator">
+          <button type="button" class="op-btn" data-action="set-op" data-group-id="${esc(group.id)}" data-op="OR" aria-pressed="${isOr}">Match ANY <span class="op-sym">∨</span></button>
+          <button type="button" class="op-btn" data-action="set-op" data-group-id="${esc(group.id)}" data-op="AND" aria-pressed="${!isOr}">Match ALL <span class="op-sym">∧</span></button>
+        </div>`
+      : `<div class="op-toggle" role="group" aria-label="Subgroup ${esc(gCode)} operator">
+          <button type="button" class="op-btn" data-action="set-op" data-group-id="${esc(group.id)}" data-op="AND" aria-pressed="${!isOr}">Match ALL <span class="op-sym">∧</span></button>
+          <button type="button" class="op-btn" data-action="set-op" data-group-id="${esc(group.id)}" data-op="OR" aria-pressed="${isOr}">Match ANY <span class="op-sym">∨</span></button>
+        </div>`;
+
+    const actions = `<div class="grp-actions">
+      <button type="button" class="btn-xs" data-action="add-rule" data-group-id="${esc(group.id)}">${svgPlus()} Add rule</button>
+      <button type="button" class="btn-xs" data-action="add-subgroup" data-group-id="${esc(group.id)}">${svgPlus()} Add subgroup</button>
+      ${isRoot ? '' : `<button type="button" class="btn-xs" data-action="ungroup" data-group-id="${esc(group.id)}" title="Promote children into parent group">${svgUngroup()} Ungroup</button>
+      <button type="button" class="btn-xs btn-danger-ghost" data-action="remove" data-node-id="${esc(group.id)}" title="Remove subgroup ${esc(gCode)}">${svgTrash()} Remove</button>`}
+    </div>`;
+
+    let childrenHtml = '';
+    if (group.children.length === 0) {
+      childrenHtml = `<div class="empty-group">
+        <span>No rules in ${esc(gCode)}. Add a condition or remove this group.</span>
+        <button type="button" class="btn-xs" data-action="add-rule" data-group-id="${esc(group.id)}">${svgPlus()} Add rule</button>
+      </div>`;
+    } else {
+      const chipHtml = isOr
+        ? '<div class="op-junction" aria-hidden="true"><span class="op-chip is-or">OR ∨</span></div>'
+        : '<div class="op-junction" aria-hidden="true"><span class="op-chip is-and">∧ AND</span></div>';
+
+      childrenHtml = group.children.map((child, idx) => {
+        const piece = child.kind === 'group'
+          ? `<div class="branch-item is-subgroup">${renderGroup(child, pathNums.concat(idx + 1), depth + 1)}</div>`
+          : renderRuleRow(
+              child,
+              isRoot ? pathNums.concat(idx + 1).join('.') : pathNums.join('.') + letterIndex(idx),
+              isRoot
+            );
+        return idx < group.children.length - 1 ? piece + chipHtml : piece;
+      }).join('');
+    }
+
+    return `<div class="${classes}" data-group-id="${esc(group.id)}" role="group" aria-label="${esc(roleLabel + ' ' + gCode + ' Match ' + (isOr ? 'ANY' : 'ALL'))}">
+      <div class="group-header">
+        <div class="grp-meta">
+          <span class="scope-id">${esc(gCode)}</span>
+          <span class="scope-role">${roleLabel}</span>
+          ${isRoot ? '' : '<span class="scope-paren-hint" aria-hidden="true">(</span>'}
+          ${opToggle}
+        </div>
+        ${actions}
+      </div>
+      <div class="group-children">${childrenHtml}</div>
+      ${isRoot ? '' : `<span class="scope-end-tag" aria-hidden="true">) end ${esc(gCode)}</span>`}
+    </div>`;
+  }
+
+  function renderSummaryNode(node, pathNums, depth) {
+    if (node.kind === 'rule') {
+      const parts = ruleProseParts(node);
+      return `<span class="sum-rule" data-rule-id="${esc(node.id)}">${esc(parts.prefix)}<span class="sum-val">${esc(parts.val)}</span></span>`;
+    }
+    const isRoot = depth === 1;
+    const isOr = node.op === 'OR';
+    const gTag = pathNums.join('.');
+    if (node.children.length === 0) {
+      return `<div class="sum-group" data-group-id="${esc(node.id)}"><span class="sum-paren">(</span><span class="sum-gtag">${esc(gTag)}</span><em>empty group</em><span class="sum-paren">)</span></div>`;
+    }
+
+    if (isRoot) {
+      const sep = isOr
+        ? '<div class="sum-op-or-line"><span class="sum-op-or">OR</span></div>'
+        : '<div class="sum-op-or-line"><span class="sum-op-and">AND</span></div>';
+      return node.children.map((child, idx) => {
+        const inner = child.kind === 'group'
+          ? renderSummaryNode(child, pathNums.concat(idx + 1), depth + 1)
+          : `<div class="sum-group" data-rule-id="${esc(child.id)}">${renderSummaryNode(child, pathNums.concat(idx + 1), depth + 1)}</div>`;
+        return idx < node.children.length - 1 ? inner + sep : inner;
+      }).join('');
+    }
+
+    const opInline = isOr
+      ? ' <span class="sum-op-or" style="margin:0 2px;vertical-align:middle">OR</span> '
+      : ' <span class="sum-op-and">AND</span> ';
+    const inner = node.children.map((child, idx) => renderSummaryNode(child, pathNums.concat(idx + 1), depth + 1)).join(opInline);
+    if (node.children.length >= 2) {
+      return `<div class="sum-group" data-group-id="${esc(node.id)}"><span class="sum-paren">(</span><span class="sum-gtag">${esc(gTag)}</span> ${inner} <span class="sum-paren">)</span></div>`;
+    }
+    return `<div class="sum-group" data-group-id="${esc(node.id)}">${inner}</div>`;
+  }
+
+  function compactRuleExpr(rule) {
+    const meta = FIELDS[rule.field];
+    const opSym = OP_SYMBOL[rule.op] || rule.op;
+    let val = valueText(rule);
+    if (meta.type === 'integer') val += ' ' + meta.unit;
+    if (meta.type === 'decimal') val += meta.unit;
+    return `${meta.shortLabel} ${opSym} ${val}`;
+  }
+
+  function compactNodeExpr(node) {
+    if (node.kind === 'rule') return compactRuleExpr(node);
+    if (node.children.length === 0) return 'No conditions';
+    const joined = node.children.map((c) => c.kind === 'group' && c.children.length > 1 ? '(' + compactNodeExpr(c) + ')' : compactNodeExpr(c));
+    return joined.join(node.op === 'AND' ? ' · ' : ' OR ');
+  }
+
+  function renderPaths() {
+    const rootIsOr = state.op === 'OR';
+    const count = state.children.length;
+    pathsBadge.textContent = `${count} ${count === 1 ? 'path' : 'paths'} · ${rootIsOr ? 'ANY' : 'ALL'}`;
+    if (count === 0) {
+      pathsBody.innerHTML = '<div style="font-size:12px;color:#64748b;padding:8px 4px;">No active qualification paths. Add a rule or subgroup to begin.</div>';
+      return;
+    }
+    const joiner = `<div class="path-join">${state.op}</div>`;
+    pathsBody.innerHTML = state.children.map((child, idx) => {
+      const code = child.kind === 'group' ? 'G1.' + (idx + 1) : '1.' + (idx + 1);
+      const attr = child.kind === 'group' ? `data-group-id="${esc(child.id)}"` : `data-rule-id="${esc(child.id)}"`;
+      let modeText = 'Single condition';
+      if (child.kind === 'group') {
+        const subStats = computeStats(child, 2);
+        if (child.children.length === 0) modeText = 'Empty';
+        else modeText = `${child.op === 'AND' ? 'ALL' : 'ANY'} ${subStats.rules} ${subStats.rules === 1 ? 'rule' : 'rules'}`;
+      }
+      const row = `<div class="path-row" ${attr}>
+        <span class="path-badge">${esc(code)}</span>
+        <div class="path-detail">
+          <div class="path-head">
+            <span>Path ${idx + 1}</span>
+            <span class="path-mode">${esc(modeText)}</span>
+          </div>
+          <div class="path-expr">${esc(compactNodeExpr(child))}</div>
+        </div>
+      </div>`;
+      return idx < count - 1 ? row + joiner : row;
+    }).join('');
+  }
+
+  function updateDerivedUI() {
+    const stats = computeStats(state, 1);
+    const isDirty = JSON.stringify(state) !== savedSnapshot;
+    const hasErr = stats.invalid > 0 || stats.emptyGroups > 0;
+    const verLabel = `v2.${versionMinor}`;
+
+    summaryBody.innerHTML = renderSummaryNode(state, [1], 1);
+    renderPaths();
+
+    const subWord = stats.subgroups === 1 ? 'subgroup' : 'subgroups';
+    const ruleWord = stats.rules === 1 ? 'rule' : 'rules';
+    editorSubhead.textContent = `Root ${state.op} · ${stats.subgroups} ${subWord} · ${stats.rules} ${ruleWord}`;
+
+    mRules.textContent = String(stats.rules);
+    mGroups.textContent = String(stats.groups);
+    mDepth.textContent = String(stats.maxDepth);
+
+    if (hasErr) {
+      mValid.className = 'metric-val is-err';
+      const issueCount = stats.invalid + stats.emptyGroups;
+      mValid.innerHTML = `<svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.5V6.6M6 8.6V8.65" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg> ${issueCount} issue${issueCount === 1 ? '' : 's'}`;
+      healthConflicts.textContent = stats.invalid > 0 ? `${stats.invalid} missing value${stats.invalid === 1 ? '' : 's'}` : `${stats.emptyGroups} empty group`;
+    } else {
+      mValid.className = 'metric-val is-ok';
+      mValid.innerHTML = '<svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="5" stroke="currentColor" stroke-width="1.3"/><path d="M3.7 6.1L5.25 7.6L8.3 4.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg> Valid';
+      healthConflicts.textContent = '0 type conflicts';
+    }
+
+    healthAudit.textContent = `Last applied ${lastSavedLabel}`;
+
+    if (hasErr) {
+      saveIndicator.className = 'status-indicator is-error';
+      saveStatusText.textContent = 'Validation required';
+    } else if (isDirty) {
+      saveIndicator.className = 'status-indicator is-dirty';
+      saveStatusText.textContent = 'Unsaved changes';
+    } else {
+      saveIndicator.className = 'status-indicator';
+      saveStatusText.textContent = 'Policy up to date';
+    }
+
+    headerVersionPill.className = isDirty ? 'meta-pill status-draft' : 'meta-pill status-active';
+    headerVersionText.textContent = isDirty ? `${verLabel} · Editing` : `${verLabel} · Active`;
+
+    saveMetaText.textContent = `Root Match ${state.op === 'OR' ? 'ANY' : 'ALL'} · ${stats.subgroups} ${subWord} · ${stats.rules} ${ruleWord} · ${verLabel} ${isDirty ? 'draft' : 'active'}`;
+    resetBtn.disabled = !isDirty;
+  }
+
+  function renderAll() {
+    closePopover();
+    editorRoot.innerHTML = renderGroup(state, [1], 1);
+    updateDerivedUI();
+  }
+
+  function showToast(message, allowUndo = false) {
+    toastMsg.textContent = message;
+    toastUndoBtn.hidden = !allowUndo;
+    toastEl.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+    }, allowUndo ? 5500 : 2800);
+  }
+
+  function defaultRuleForGroup(group) {
+    const existingFields = new Set(group.children.filter((c) => c.kind === 'rule').map((c) => c.field));
+    const preferredOrder = ['annual_revenue', 'operating_tenure', 'collateral_ratio', 'guarantor_tier', 'primary_jurisdiction'];
+    const field = preferredOrder.find((f) => !existingFields.has(f)) || 'annual_revenue';
+    const meta = FIELDS[field];
+    return {
+      id: nextId('r'),
+      kind: 'rule',
+      field,
+      op: meta.defaultOp,
+      value: Array.isArray(meta.defaultValue) ? meta.defaultValue.slice() : meta.defaultValue
+    };
+  }
+
+  function setLinkedHighlight(attrName, id, on) {
+    if (!id) return;
+    document.querySelectorAll(`[${attrName}="${CSS.escape(id)}"]`).forEach((el) => {
+      el.classList.toggle('is-linked', on);
+    });
+  }
+
+  // Hover sync across editor, summary, and qualification paths
+  let currentHover = null;
+  function handleHoverMove(e) {
+    const ruleEl = e.target.closest('[data-rule-id]');
+    const groupEl = !ruleEl ? e.target.closest('[data-group-id]') : null;
+    const next = ruleEl
+      ? { attr: 'data-rule-id', id: ruleEl.getAttribute('data-rule-id') }
+      : (groupEl && groupEl.getAttribute('data-group-id') !== 'g-root'
+          ? { attr: 'data-group-id', id: groupEl.getAttribute('data-group-id') }
+          : null);
+
+    if (currentHover && next && currentHover.attr === next.attr && currentHover.id === next.id) return;
+    if (currentHover) setLinkedHighlight(currentHover.attr, currentHover.id, false);
+    currentHover = next;
+    if (currentHover) setLinkedHighlight(currentHover.attr, currentHover.id, true);
+  }
+
+  function clearHover() {
+    if (currentHover) {
+      setLinkedHighlight(currentHover.attr, currentHover.id, false);
+      currentHover = null;
+    }
+  }
+
+  [editorRoot, summaryBody, pathsBody].forEach((container) => {
+    container.addEventListener('pointerover', handleHoverMove);
+    container.addEventListener('pointerleave', clearHover);
+  });
+
+  // Multi-select Popover
+  function renderPopoverContent(rule) {
+    const meta = FIELDS[rule.field];
+    const selected = Array.isArray(rule.value) ? rule.value : [];
+    popCount.textContent = `${selected.length} selected`;
+    popList.innerHTML = meta.options.map((opt) => {
+      const checked = selected.includes(opt.value) ? ' checked' : '';
+      return `<label class="pop-opt">
+        <input type="checkbox" value="${esc(opt.value)}"${checked}>
+        <span>${esc(opt.value)}</span>
+        <span class="pop-opt-meta">${esc(opt.meta)}</span>
+      </label>`;
+    }).join('');
+  }
+
+  function openPopover(ruleId, triggerEl) {
+    if (activeMultiRuleId === ruleId) {
+      closePopover();
+      return;
+    }
+    const found = findNode(state, ruleId);
+    if (!found) return;
+    activeMultiRuleId = ruleId;
+    activeMultiTrigger = triggerEl;
+    triggerEl.classList.add('is-open');
+    triggerEl.setAttribute('aria-expanded', 'true');
+    renderPopoverContent(found.node);
+    popover.hidden = false;
+
+    const rect = triggerEl.getBoundingClientRect();
+    const popW = 268;
+    const popH = popover.offsetHeight || 260;
+    let left = Math.min(window.innerWidth - popW - 12, Math.max(12, rect.left));
+    let top = rect.bottom + 6;
+    if (top + popH > window.innerHeight - 66) {
+      top = Math.max(12, rect.top - popH - 6);
+    }
+    popover.style.left = left + 'px';
+    popover.style.top = top + 'px';
+  }
+
+  function closePopover() {
+    if (activeMultiTrigger) {
+      activeMultiTrigger.classList.remove('is-open');
+      activeMultiTrigger.setAttribute('aria-expanded', 'false');
+    }
+    activeMultiRuleId = null;
+    activeMultiTrigger = null;
+    popover.hidden = true;
+  }
+
+  popList.addEventListener('change', (e) => {
+    if (e.target.type !== 'checkbox' || !activeMultiRuleId) return;
+    const found = findNode(state, activeMultiRuleId);
+    if (!found) return;
+    const val = e.target.value;
+    const arr = Array.isArray(found.node.value) ? found.node.value.slice() : [];
+    if (e.target.checked) {
+      if (!arr.includes(val)) arr.push(val);
+    } else {
+      const idx = arr.indexOf(val);
+      if (idx >= 0) arr.splice(idx, 1);
+    }
+    found.node.value = arr;
+    renderPopoverContent(found.node);
+    refreshRuleRowValueOnly(found.node);
+    updateDerivedUI();
+  });
+
+  popDoneBtn.addEventListener('click', closePopover);
+
+  document.addEventListener('click', (e) => {
+    if (popover.hidden) return;
+    if (popover.contains(e.target)) return;
+    if (activeMultiTrigger && activeMultiTrigger.contains(e.target)) return;
+    closePopover();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !popover.hidden) {
+      closePopover();
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      handleSave();
+    }
+  });
+
+  function refreshRuleRowValueOnly(rule) {
+    const rowEl = editorRoot.querySelector(`.rule-row[data-rule-id="${CSS.escape(rule.id)}"]`);
+    if (!rowEl) return;
+    rowEl.classList.toggle('is-invalid', !isRuleValid(rule));
+    const slot = rowEl.querySelector('.value-slot');
+    if (slot) {
+      slot.innerHTML = renderValueControl(rule);
+      if (activeMultiRuleId === rule.id) {
+        activeMultiTrigger = slot.querySelector('.multi-ctrl');
+      }
+    }
+  }
+
+  // Editor Click Actions
+  editorRoot.addEventListener('click', (e) => {
+    const tagRemove = e.target.closest('[data-action="remove-tag"]');
+    if (tagRemove) {
+      e.stopPropagation();
+      const ruleId = tagRemove.getAttribute('data-rule-id');
+      const tag = tagRemove.getAttribute('data-tag');
+      const found = findNode(state, ruleId);
+      if (found && Array.isArray(found.node.value)) {
+        found.node.value = found.node.value.filter((t) => t !== tag);
+        if (activeMultiRuleId === ruleId) renderPopoverContent(found.node);
+        refreshRuleRowValueOnly(found.node);
+        updateDerivedUI();
+      }
+      return;
+    }
+
+    const trigger = e.target.closest('[data-action]');
+    if (!trigger) return;
+    const action = trigger.getAttribute('data-action');
+
+    if (action === 'set-op') {
+      const groupId = trigger.getAttribute('data-group-id');
+      const op = trigger.getAttribute('data-op');
+      const found = findNode(state, groupId);
+      if (found && found.node.kind === 'group' && found.node.op !== op) {
+        found.node.op = op;
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === 'add-rule') {
+      const groupId = trigger.getAttribute('data-group-id');
+      const found = findNode(state, groupId);
+      if (found && found.node.kind === 'group') {
+        found.node.children.push(defaultRuleForGroup(found.node));
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === 'add-subgroup') {
+      const groupId = trigger.getAttribute('data-group-id');
+      const found = findNode(state, groupId);
+      if (found && found.node.kind === 'group') {
+        const oppositeOp = found.node.op === 'OR' ? 'AND' : 'OR';
+        const newSub = {
+          id: nextId('g'),
+          kind: 'group',
+          op: oppositeOp,
+          children: []
+        };
+        newSub.children.push(defaultRuleForGroup(newSub));
+        found.node.children.push(newSub);
+        renderAll();
+      }
+      return;
+    }
+
+    if (action === 'ungroup') {
+      const groupId = trigger.getAttribute('data-group-id');
+      const found = findNode(state, groupId);
+      if (found && found.parent && found.node.kind === 'group') {
+        undoSnapshot = clone(state);
+        const kids = found.node.children.slice();
+        found.parent.children.splice(found.index, 1, ...kids);
+        renderAll();
+        showToast(kids.length ? `Ungrouped ${kids.length} item${kids.length === 1 ? '' : 's'} into parent` : 'Removed empty subgroup', true);
+      }
+      return;
+    }
+
+    if (action === 'remove') {
+      const nodeId = trigger.getAttribute('data-node-id');
+      const found = findNode(state, nodeId);
+      if (found && found.parent) {
+        undoSnapshot = clone(state);
+        const wasGroup = found.node.kind === 'group';
+        found.parent.children.splice(found.index, 1);
+        renderAll();
+        showToast(wasGroup ? 'Subgroup removed' : 'Rule removed', true);
+      }
+      return;
+    }
+
+    if (action === 'step-dec' || action === 'step-inc') {
+      const ruleId = trigger.getAttribute('data-rule-id');
+      const found = findNode(state, ruleId);
+      if (!found) return;
+      const meta = FIELDS[found.node.field];
+      const delta = (action === 'step-inc' ? 1 : -1) * (meta.step || 1);
+      const curr = Number.isFinite(found.node.value) ? found.node.value : 0;
+      const rawNext = Math.max(meta.min || 0, curr + delta);
+      found.node.value = meta.type === 'decimal' ? Math.round(rawNext * 100) / 100 : Math.round(rawNext);
+      const input = editorRoot.querySelector(`input[data-rule-id="${CSS.escape(ruleId)}"]`);
+      if (input) {
+        input.value = meta.type === 'decimal' ? formatRatio(found.node.value) : String(found.node.value);
+      }
+      const row = editorRoot.querySelector(`.rule-row[data-rule-id="${CSS.escape(ruleId)}"]`);
+      if (row) row.classList.toggle('is-invalid', !isRuleValid(found.node));
+      updateDerivedUI();
+      return;
+    }
+
+    if (action === 'open-multi') {
+      const ruleId = trigger.getAttribute('data-rule-id');
+      openPopover(ruleId, trigger);
+    }
+  });
+
+  editorRoot.addEventListener('keydown', (e) => {
+    const trigger = e.target.closest('.multi-ctrl[data-action="open-multi"]');
+    if (trigger && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      openPopover(trigger.getAttribute('data-rule-id'), trigger);
+    }
+  });
+
+  // Field / Operator / Enum Change Events
+  editorRoot.addEventListener('change', (e) => {
+    const role = e.target.getAttribute('data-role');
+    const ruleId = e.target.getAttribute('data-rule-id');
+    if (!role || !ruleId) return;
+    const found = findNode(state, ruleId);
+    if (!found || found.node.kind !== 'rule') return;
+
+    if (role === 'field') {
+      const newField = e.target.value;
+      const meta = FIELDS[newField];
+      found.node.field = newField;
+      found.node.op = meta.defaultOp;
+      found.node.value = Array.isArray(meta.defaultValue) ? meta.defaultValue.slice() : meta.defaultValue;
+      renderAll();
+      return;
+    }
+
+    if (role === 'op') {
+      found.node.op = e.target.value;
+      updateDerivedUI();
+      return;
+    }
+
+    if (role === 'enum-val') {
+      found.node.value = e.target.value;
+      updateDerivedUI();
+    }
+  });
+
+  // Live Typing in Numeric / Currency Inputs (without breaking focus)
+  editorRoot.addEventListener('input', (e) => {
+    const role = e.target.getAttribute('data-role');
+    const ruleId = e.target.getAttribute('data-rule-id');
+    if (!role || !ruleId) return;
+    const found = findNode(state, ruleId);
+    if (!found || found.node.kind !== 'rule') return;
+
+    if (role === 'currency-val') {
+      const parsed = parseCurrency(e.target.value);
+      found.node.value = parsed;
+    } else if (role === 'int-val') {
+      found.node.value = e.target.value === '' ? NaN : Math.round(Number(e.target.value));
+    } else if (role === 'ratio-val') {
+      found.node.value = e.target.value === '' ? NaN : Number(e.target.value);
+    } else {
+      return;
+    }
+
+    const row = editorRoot.querySelector(`.rule-row[data-rule-id="${CSS.escape(ruleId)}"]`);
+    const group = e.target.closest('.input-group');
+    const valid = isRuleValid(found.node);
+    if (row) row.classList.toggle('is-invalid', !valid);
+    if (group) group.classList.toggle('is-err', !valid);
+    updateDerivedUI();
+  });
+
+  // Format currency and ratio cleanly on blur
+  editorRoot.addEventListener('blur', (e) => {
+    const role = e.target.getAttribute('data-role');
+    const ruleId = e.target.getAttribute('data-rule-id');
+    if (!role || !ruleId) return;
+    const found = findNode(state, ruleId);
+    if (!found) return;
+    if (role === 'currency-val' && Number.isFinite(found.node.value)) {
+      e.target.value = formatCurrency(found.node.value);
+    } else if (role === 'ratio-val' && Number.isFinite(found.node.value)) {
+      e.target.value = formatRatio(found.node.value);
+    } else if (role === 'int-val' && Number.isFinite(found.node.value)) {
+      e.target.value = String(Math.round(found.node.value));
+    }
+  }, true);
+
+  // Toast Undo
+  toastUndoBtn.addEventListener('click', () => {
+    if (!undoSnapshot) return;
+    state = undoSnapshot;
+    undoSnapshot = null;
+    toastEl.classList.remove('is-visible');
+    renderAll();
+    showToast('Change undone', false);
+  });
+
+  // Copy Plain-Language Summary
+  copyBtn.addEventListener('click', () => {
+    const text = 'Pre-qualify when ' + plainClause(state, true) + '.';
+    const done = () => {
+      copyLbl.textContent = 'Copied';
+      setTimeout(() => { copyLbl.textContent = 'Copy'; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  });
+
+  function fallbackCopy(text, cb) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      cb();
+    } catch (_) {
+      showToast('Copy unavailable in this browser');
+    }
+  }
+
+  // Discard Changes
+  resetBtn.addEventListener('click', () => {
+    undoSnapshot = clone(state);
+    state = JSON.parse(savedSnapshot);
+    renderAll();
+    showToast('Reverted to saved policy', true);
+  });
+
+  // Save & Apply Policy
+  function handleSave() {
+    closePopover();
+    const stats = computeStats(state, 1);
+    if (stats.invalid > 0 || stats.emptyGroups > 0) {
+      const msg = stats.invalid > 0
+        ? `Fix ${stats.invalid} invalid rule value${stats.invalid === 1 ? '' : 's'} before applying`
+        : `Remove or populate ${stats.emptyGroups} empty group${stats.emptyGroups === 1 ? '' : 's'} before applying`;
+      showToast(msg, false);
+      const firstBad = editorRoot.querySelector('.rule-row.is-invalid input, .rule-row.is-invalid .multi-ctrl');
+      if (firstBad) firstBad.focus();
+      return;
+    }
+
+    const wasDirty = JSON.stringify(state) !== savedSnapshot;
+    if (wasDirty) {
+      versionMinor += 1;
+      savedSnapshot = JSON.stringify(state);
+      const now = new Date();
+      lastSavedLabel = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + ' today';
+    }
+
+    updateDerivedUI();
+    saveBtn.classList.add('is-applied');
+    saveBtnLabel.textContent = wasDirty ? `Applied v2.${versionMinor}` : `Verified v2.${versionMinor}`;
+    showToast(wasDirty ? `Policy v2.${versionMinor} saved and applied to pre-qualification` : `Policy v2.${versionMinor} verified — all rules valid`, false);
+
+    clearTimeout(saveFlashTimer);
+    saveFlashTimer = setTimeout(() => {
+      saveBtn.classList.remove('is-applied');
+      saveBtnLabel.textContent = 'Save & Apply Policy';
+    }, 2200);
+  }
+
+  saveBtn.addEventListener('click', handleSave);
+})();
+</script>
+</body>
+</html>

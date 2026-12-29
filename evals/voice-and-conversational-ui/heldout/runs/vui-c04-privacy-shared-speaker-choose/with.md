@@ -1,0 +1,8 @@
+1. **(A) Speak full details aloud immediately.**
+Public transit arrival times carry no privacy risk, so everyone in the shared kitchen benefits from hearing the answer right away while hands are busy. Adding verification or pushing the time to a phone introduces unnecessary friction for a harmless, read-only lookup. Folding the recognized route number into the spoken answer lets listeners confirm it heard the right bus without adding a separate confirmation turn, while keeping barge-in open if they already have what they need.
+
+2. **(B) Speak a brief neutral headline and push private details to the companion phone/screen.**
+Lab messages contain sensitive health information, and nearby guests in a shared living room can overhear anything the speaker reads aloud. Requiring user verification alone still leaks private content to the room the moment it is spoken, so audio playback is the wrong channel for the message body. Announcing a neutral notice that a new message is ready and pushing the details to the companion phone keeps the spoken turn brief while protecting privacy.
+
+3. **(C) Require caller/user verification before speaking sensitive details.**
+Because the headset is phone-free, there is no companion screen available for a private push, and speaking a recovery code unverified creates an immediate account-takeover risk. Requiring verification first ensures only the account owner can trigger delivery of a high-stakes credential. After confirming both identity and private in-ear listening rather than open playback in the co-working space, read the code in short grouped chunks so the listener captures it cleanly without repeated exposure.

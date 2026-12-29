@@ -1,0 +1,2556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valley Co-op — Seasonal Wholesale Produce Price Grid</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --bg-canvas: #f4f6f3;
+    --bg-chrome: #fafbf9;
+    --bg-surface: #ffffff;
+    --bg-header: #eef1ed;
+    --bg-calc: #f5f7f5;
+    --bg-discontinued: #eaeeea;
+    --bg-footer: #f0f3ef;
+
+    --border-grid: #d4dcd3;
+    --border-chrome: #cdd5cc;
+    --border-strong: #9faaa0;
+    --border-divider: #b3beb2;
+
+    --ink-primary: #172018;
+    --ink-secondary: #48564a;
+    --ink-muted: #566458;
+    --ink-discontinued: #3f4a41;
+
+    --brand: #1f5c3a;
+    --brand-soft: #e6f0ea;
+
+    --nav-ring: #1d4ed8;
+    --nav-tint: #eff5ff;
+    --range-tint: #e2edff;
+
+    --edit-ring: #172018;
+    --edit-halo: rgba(180, 83, 9, 0.28);
+    --edit-accent: #9a4708;
+    --edit-soft: #fef5e7;
+
+    --err-ring: #b91c1c;
+    --err-soft: #fef2f2;
+
+    --paste-tint: #eaf4ee;
+    --paste-border: #1f5c3a;
+
+    --col1-w: 44px;
+    --col2-w: 292px;
+    --tier-w: 122px;
+    --avg-w: 120px;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-primary);
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Focus styles for chrome buttons */
+  button:focus-visible {
+    outline: 2px solid var(--nav-ring);
+    outline-offset: 2px;
+  }
+
+  /* ── Top Toolbar ─────────────────────────────────────────── */
+  .topbar {
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 24px;
+    background: var(--bg-chrome);
+    border-bottom: 1px solid var(--border-chrome);
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--brand);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .brand-sep {
+    color: var(--border-strong);
+    font-weight: 400;
+  }
+
+  .brand-subtitle {
+    font-size: 13.5px;
+    font-weight: 450;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .season-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--brand);
+    background: var(--brand-soft);
+    border: 1px solid #c2dacb;
+    white-space: nowrap;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 1px solid var(--border-divider);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 100ms ease, border-color 100ms ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: #edf1ec;
+    border-color: var(--border-strong);
+  }
+
+  .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .btn-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .save-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brand);
+    flex-shrink: 0;
+  }
+
+  .save-status.is-dirty .save-dot {
+    background: var(--edit-accent);
+  }
+
+  /* ── Conditional Batch Feedback Banner ───────────────────── */
+  .batch-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 24px;
+    background: var(--brand-soft);
+    border-bottom: 1px solid #b8d3c2;
+    color: var(--ink-primary);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .batch-banner.is-visible {
+    display: flex;
+  }
+
+  .batch-banner.has-errors {
+    background: var(--err-soft);
+    border-bottom-color: #e5b3b3;
+  }
+
+  .banner-msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .banner-link {
+    background: none;
+    border: none;
+    padding: 2px 6px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  .batch-banner.has-errors .banner-link-err {
+    color: var(--err-ring);
+  }
+
+  .banner-dismiss {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .banner-dismiss:hover {
+    background: rgba(23, 32, 24, 0.08);
+    color: var(--ink-primary);
+  }
+
+  /* ── Formula / Detail Bar ────────────────────────────────── */
+  .formula-bar {
+    flex: 0 0 40px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 24px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-chrome);
+  }
+
+  .mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 58px;
+    justify-content: center;
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .mode-badge.mode-nav {
+    background: var(--nav-ring);
+    color: #ffffff;
+  }
+
+  .mode-badge.mode-edit {
+    background: var(--edit-ring);
+    color: #ffffff;
+    box-shadow: 0 0 0 2px var(--edit-halo);
+  }
+
+  .mode-badge.mode-locked {
+    background: var(--bg-discontinued);
+    color: var(--ink-discontinued);
+    border: 1px solid var(--border-strong);
+  }
+
+  .mode-badge.mode-error {
+    background: var(--err-ring);
+    color: #ffffff;
+  }
+
+  .coord-chip {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 4px;
+    background: #f2f4f1;
+    border: 1px solid var(--border-grid);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .formula-divider {
+    width: 1px;
+    height: 18px;
+    background: var(--border-grid);
+    flex-shrink: 0;
+  }
+
+  .formula-value {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-value.is-note {
+    font-family: var(--font-sans);
+    color: var(--ink-secondary);
+  }
+
+  .formula-value.is-error {
+    font-family: var(--font-sans);
+    font-weight: 550;
+    color: var(--err-ring);
+  }
+
+  .formula-hint {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ── Main Grid Workspace ─────────────────────────────────── */
+  .grid-stage {
+    flex: 1;
+    min-height: 0;
+    padding: 18px 24px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: auto;
+  }
+
+  .grid-card {
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    background: var(--bg-surface);
+    border: 1px solid #c5cfc4;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(23, 32, 24, 0.05);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .grid-scroll {
+    width: 100%;
+    overflow: auto;
+  }
+
+  /* ── Semantic Editable Grid Table ────────────────────────── */
+  table.grid {
+    width: 100%;
+    min-width: 1080px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--bg-surface);
+  }
+
+  table.grid col.col-num { width: var(--col1-w); }
+  table.grid col.col-sku { width: var(--col2-w); }
+  table.grid col.col-tier { width: var(--tier-w); }
+  table.grid col.col-avg { width: var(--avg-w); }
+  table.grid col.col-notes { width: auto; }
+
+  table.grid caption {
+    caption-side: top;
+    text-align: left;
+    background: var(--bg-chrome);
+    border-bottom: 1px solid var(--border-grid);
+    padding: 0;
+  }
+
+  .caption-row {
+    height: 38px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .caption-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    letter-spacing: -0.005em;
+    white-space: nowrap;
+  }
+
+  .caption-unit {
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .caption-meta {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Header Cells */
+  table.grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 50px;
+    padding: 6px 12px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border-divider);
+    border-right: 1px solid var(--border-grid);
+    vertical-align: middle;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  table.grid thead th:last-child {
+    border-right: none;
+  }
+
+  table.grid thead th.num-col {
+    text-align: right;
+  }
+
+  table.grid thead th.col-idx-hdr {
+    text-align: center;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 6px 4px;
+  }
+
+  table.grid thead th.col-avg-hdr {
+    background: #e6eae5;
+    border-left: 1px solid var(--border-divider);
+  }
+
+  .th-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.2;
+  }
+
+  .th-stack.align-right {
+    align-items: flex-end;
+  }
+
+  .th-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    letter-spacing: 0.01em;
+  }
+
+  .calc-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 5px;
+    height: 15px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    background: #f5f7f5;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+
+  /* Sticky Columns (avoid broad position:relative on base td/th!) */
+  table.grid tbody td:not(.sticky-col),
+  table.grid tfoot td:not(.sticky-col) {
+    position: relative;
+  }
+
+  table.grid .sticky-col-1 {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+  }
+
+  table.grid .sticky-col-2 {
+    position: sticky;
+    left: var(--col1-w);
+    z-index: 2;
+    border-right: 1px solid var(--border-divider);
+    box-shadow: 2px 0 4px -2px rgba(23, 32, 24, 0.09);
+  }
+
+  table.grid thead th.sticky-col-1,
+  table.grid thead th.sticky-col-2 {
+    z-index: 5;
+  }
+
+  /* Body Rows & Cells */
+  table.grid tbody tr {
+    height: 54px;
+  }
+
+  table.grid tbody th,
+  table.grid tbody td {
+    height: 54px;
+    border-bottom: 1px solid var(--border-grid);
+    border-right: 1px solid var(--border-grid);
+    background: var(--bg-surface);
+    vertical-align: middle;
+    padding: 0;
+    color: var(--ink-primary);
+  }
+
+  table.grid tbody td:last-child {
+    border-right: none;
+  }
+
+  table.grid tbody td.row-num {
+    text-align: center;
+    background: #f7f9f6;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    user-select: none;
+  }
+
+  table.grid tbody th.sku-cell {
+    text-align: left;
+    padding: 7px 12px;
+    font-weight: 400;
+    background: var(--bg-surface);
+  }
+
+  .sku-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .sku-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .sku-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sku-meta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .disc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    background: #dfe4df;
+    border: 1px solid #7d897e;
+    color: #2c362e;
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Data Cell Display Layout */
+  table.grid tbody td.data-cell {
+    cursor: cell;
+    outline: none;
+    user-select: none;
+    z-index: 1;
+  }
+
+  .cell-inner {
+    height: 100%;
+    width: 100%;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .cell-inner.align-right {
+    justify-content: flex-end;
+  }
+
+  .cell-inner.align-left {
+    justify-content: flex-start;
+  }
+
+  .cell-value {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cell-value.is-empty {
+    color: var(--ink-muted);
+  }
+
+  .cell-value.is-note {
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .cell-glyph {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    color: var(--ink-muted);
+    margin-right: auto;
+  }
+
+  .cell-fx {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: #627064;
+    margin-right: auto;
+    user-select: none;
+  }
+
+  .cell-err-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    color: var(--err-ring);
+    margin-right: auto;
+  }
+
+  /* Calculated Avg Column */
+  table.grid tbody td.is-calc {
+    background: var(--bg-calc);
+    border-left: 1px solid var(--border-divider);
+    cursor: default;
+  }
+
+  table.grid tbody td.is-calc .cell-value {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  /* Discontinued Read-Only Row — multiple non-color cues */
+  table.grid tbody tr.is-discontinued th,
+  table.grid tbody tr.is-discontinued td {
+    background-color: var(--bg-discontinued);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 6px,
+      rgba(50, 62, 52, 0.065) 6px,
+      rgba(50, 62, 52, 0.065) 7px
+    );
+    color: var(--ink-discontinued);
+  }
+
+  table.grid tbody tr.is-discontinued td.row-num {
+    background-color: #e4e8e4;
+  }
+
+  table.grid tbody tr.is-discontinued .sku-name {
+    color: var(--ink-discontinued);
+    font-weight: 550;
+  }
+
+  table.grid tbody tr.is-discontinued .sku-meta {
+    color: #49554b;
+  }
+
+  table.grid tbody tr.is-discontinued td.data-cell {
+    cursor: not-allowed;
+  }
+
+  table.grid tbody tr.is-discontinued .cell-glyph {
+    color: #49554b;
+  }
+
+  /* Subtle hover on editable cells */
+  table.grid tbody tr:not(.is-discontinued) td.data-cell:not(.is-calc):not(.is-active):not(.is-editing):not(.in-range):hover {
+    background: #f8faf8;
+  }
+
+  /* Multi-cell Range Selection */
+  table.grid tbody td.in-range:not(.is-active):not(.is-editing) {
+    background-color: var(--range-tint);
+    background-image: none;
+  }
+
+  table.grid tbody tr.is-discontinued td.in-range:not(.is-active):not(.is-editing) {
+    background-color: #dce4f0;
+  }
+
+  table.grid tbody td.sel-top    { box-shadow: inset 0 1.5px 0 0 var(--nav-ring); }
+  table.grid tbody td.sel-right  { box-shadow: inset -1.5px 0 0 0 var(--nav-ring); }
+  table.grid tbody td.sel-bottom { box-shadow: inset 0 -1.5px 0 0 var(--nav-ring); }
+  table.grid tbody td.sel-left   { box-shadow: inset 1.5px 0 0 0 var(--nav-ring); }
+
+  /* Combined perimeter shadows built via CSS vars */
+  table.grid tbody td.in-range {
+    --st: inset 0 0 0 0 transparent;
+    --sr: inset 0 0 0 0 transparent;
+    --sb: inset 0 0 0 0 transparent;
+    --sl: inset 0 0 0 0 transparent;
+    box-shadow: var(--st), var(--sr), var(--sb), var(--sl);
+  }
+  table.grid tbody td.in-range.sel-top    { --st: inset 0 1.5px 0 0 var(--nav-ring); }
+  table.grid tbody td.in-range.sel-right  { --sr: inset -1.5px 0 0 0 var(--nav-ring); }
+  table.grid tbody td.in-range.sel-bottom { --sb: inset 0 -1.5px 0 0 var(--nav-ring); }
+  table.grid tbody td.in-range.sel-left   { --sl: inset 1.5px 0 0 0 var(--nav-ring); }
+
+  /* Recently Pasted Footprint */
+  table.grid tbody td.is-pasted {
+    background-color: var(--paste-tint);
+    background-image: none;
+    outline: 1px dashed var(--paste-border);
+    outline-offset: -1px;
+  }
+
+  table.grid tbody td.is-pasted-skipped {
+    outline: 1px dashed #6b776d;
+    outline-offset: -1px;
+  }
+
+  /* Validation Error Cell */
+  table.grid tbody td.is-invalid {
+    background-color: var(--err-soft);
+    background-image: none;
+    box-shadow: inset 0 0 0 2px var(--err-ring);
+    z-index: 2;
+  }
+
+  /* Navigation-Mode Active Focus Ring (distinct from Edit Mode) */
+  table.grid tbody td.data-cell.is-active {
+    z-index: 2;
+    background-color: var(--nav-tint);
+    background-image: none;
+    box-shadow: inset 0 0 0 2px var(--nav-ring);
+  }
+
+  table.grid tbody td.data-cell.is-active::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 6px;
+    height: 6px;
+    background: var(--nav-ring);
+    border-top: 1px solid #ffffff;
+    border-left: 1px solid #ffffff;
+    pointer-events: none;
+  }
+
+  /* Active Read-only / Discontinued Cell Focus Ring (no blue fill handle) */
+  table.grid tbody td.data-cell.is-active.is-readonly {
+    background-color: #e6eae6;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 6px,
+      rgba(50, 62, 52, 0.065) 6px,
+      rgba(50, 62, 52, 0.065) 7px
+    );
+    box-shadow: inset 0 0 0 2px #334155;
+  }
+
+  table.grid tbody td.data-cell.is-active.is-readonly::after {
+    display: none;
+  }
+
+  /* Active Invalid Cell preserves error cue */
+  table.grid tbody td.data-cell.is-active.is-invalid {
+    background-color: var(--err-soft);
+    box-shadow: inset 0 0 0 2px var(--err-ring);
+  }
+
+  table.grid tbody td.data-cell.is-active.is-invalid::after {
+    background: var(--err-ring);
+  }
+
+  /* Edit Mode Cell (distinct recessed white well + thick dark frame + amber halo) */
+  table.grid tbody td.data-cell.is-editing {
+    z-index: 4;
+    background: var(--bg-surface);
+    background-image: none;
+    overflow: visible;
+    box-shadow: none;
+  }
+
+  table.grid tbody td.data-cell.is-editing::after {
+    display: none;
+  }
+
+  .cell-editor {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0 12px;
+    margin: 0;
+    border: 2px solid var(--edit-ring);
+    border-radius: 0;
+    outline: none;
+    background: #ffffff;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    caret-color: var(--edit-accent);
+    box-shadow: 0 0 0 3px var(--edit-halo), inset 0 1px 3px rgba(23, 32, 24, 0.16);
+  }
+
+  .cell-editor.align-right {
+    text-align: right;
+  }
+
+  .cell-editor.align-left {
+    text-align: left;
+    font-size: 12px;
+  }
+
+  .cell-editor.is-editor-error {
+    border-color: var(--err-ring);
+    box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.22), inset 0 1px 3px rgba(185, 28, 28, 0.12);
+    caret-color: var(--err-ring);
+  }
+
+  /* Summary Footer Row (tfoot) */
+  table.grid tfoot tr {
+    height: 46px;
+  }
+
+  table.grid tfoot th,
+  table.grid tfoot td {
+    height: 46px;
+    background: var(--bg-header);
+    border-top: 2px solid #8a9789;
+    border-right: 1px solid var(--border-grid);
+    vertical-align: middle;
+    color: var(--ink-primary);
+    font-weight: 650;
+    padding: 0 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.grid tfoot td:last-child {
+    border-right: none;
+  }
+
+  table.grid tfoot td.row-num {
+    padding: 0;
+    text-align: center;
+    background: #e6eae5;
+    color: var(--ink-muted);
+  }
+
+  table.grid tfoot th.sum-label {
+    text-align: left;
+    background: var(--bg-header);
+    font-size: 12.5px;
+    font-weight: 650;
+  }
+
+  .sum-label-sub {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  table.grid tfoot td.num-col {
+    text-align: right;
+    font-size: 13px;
+  }
+
+  table.grid tfoot td.col-avg-sum {
+    background: #e3e8e2;
+    border-left: 1px solid var(--border-divider);
+  }
+
+  table.grid tfoot td.sum-note {
+    font-size: 11.5px;
+    font-weight: 450;
+    color: var(--ink-muted);
+  }
+
+  /* Footnote under table card */
+  .sheet-footnote {
+    margin: 10px 2px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  /* ── Bottom Status & Keyboard Hint Bar ───────────────────── */
+  .statusbar {
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 24px;
+    background: var(--bg-footer);
+    border-top: 1px solid var(--border-chrome);
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .status-stat {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .status-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border-divider);
+  }
+
+  .undo-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .btn-compact {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .kbd-hints {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+    color: var(--ink-secondary);
+  }
+
+  .hint-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: #ffffff;
+    border: 1px solid #b8c2b7;
+    box-shadow: 0 1px 0 #cbd3ca;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    line-height: 1;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-secondary);
+  }
+
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .swatch-nav {
+    background: var(--nav-tint);
+    box-shadow: inset 0 0 0 2px var(--nav-ring);
+  }
+
+  .swatch-nav::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 4px;
+    height: 4px;
+    background: var(--nav-ring);
+  }
+
+  .swatch-edit {
+    background: #ffffff;
+    border: 1.5px solid var(--edit-ring);
+    box-shadow: 0 0 0 2px var(--edit-halo);
+  }
+
+  .swatch-edit::after {
+    content: "";
+    width: 1.5px;
+    height: 8px;
+    background: var(--edit-accent);
+  }
+
+  .swatch-lock {
+    background-color: var(--bg-discontinued);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 3px,
+      rgba(50, 62, 52, 0.16) 3px,
+      rgba(50, 62, 52, 0.16) 4px
+    );
+    border: 1px solid #8a9789;
+    color: var(--ink-discontinued);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <header class="topbar" role="banner">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 13C4.2 8.2 7.2 4.6 13.5 3C12.7 8.4 9.6 11.6 4.5 12.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2.5 13L8.2 7.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1 class="brand-title">Valley Co-op <span class="brand-sep">/</span> <span class="brand-subtitle">Seasonal Wholesale Produce</span></h1>
+      <span class="season-chip">Fall 2026</span>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" class="btn" id="copyTsvBtn" title="Copy selected range (or full sheet) as raw TSV">
+        <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="5" y="5" width="8.5" height="8.5" rx="1.2" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M3 10.5V3.7C3 3.04 3.54 2.5 4.2 2.5H11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span id="copyTsvLabel">Copy TSV</span>
+      </button>
+      <div class="save-status" id="saveStatus" role="status" aria-live="polite">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="saveStatusText">All changes saved</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conditional Batch Paste / Clear Summary Banner -->
+  <div class="batch-banner" id="batchBanner" role="status" aria-live="polite">
+    <div class="banner-msg">
+      <span id="batchBannerText"></span>
+    </div>
+    <div class="banner-actions">
+      <button type="button" class="banner-link banner-link-err" id="jumpErrBtn" hidden>Jump to error</button>
+      <button type="button" class="banner-link" id="undoBatchBtn">Undo paste</button>
+      <button type="button" class="banner-dismiss" id="dismissBannerBtn" aria-label="Dismiss summary">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Formula / Active Cell Detail Bar -->
+  <div class="formula-bar" aria-label="Active cell detail bar">
+    <span class="mode-badge mode-nav" id="modeBadge">NAV</span>
+    <span class="coord-chip" id="coordChip">Bartlett Pears · Tier B</span>
+    <span class="formula-divider" aria-hidden="true"></span>
+    <span class="formula-value" id="formulaValue">39.50</span>
+    <span class="formula-hint" id="formulaHint">Enter, F2, or double-click to edit</span>
+  </div>
+
+  <!-- Main Grid Stage -->
+  <main class="grid-stage">
+    <div class="grid-card">
+      <div class="grid-scroll" id="gridScroll">
+        <table class="grid" id="priceGrid" role="grid" aria-multiselectable="true" aria-labelledby="gridCaption">
+          <caption id="gridCaption">
+            <div class="caption-row">
+              <span class="caption-title">Seasonal Wholesale Price Matrix <span class="caption-unit">· All amounts in USD per case</span></span>
+              <span class="caption-meta">8 SKUs · 7 active, 1 discontinued</span>
+            </div>
+          </caption>
+          <colgroup>
+            <col class="col-num">
+            <col class="col-sku">
+            <col class="col-tier">
+            <col class="col-tier">
+            <col class="col-tier">
+            <col class="col-tier">
+            <col class="col-avg">
+            <col class="col-notes">
+          </colgroup>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader" class="col-idx-hdr sticky-col sticky-col-1">#</th>
+              <th scope="col" role="columnheader" class="sticky-col sticky-col-2">
+                <div class="th-stack">
+                  <span>Produce / SKU</span>
+                  <span class="th-sub">Code · Pack</span>
+                </div>
+              </th>
+              <th scope="col" role="columnheader" class="num-col">
+                <div class="th-stack align-right">
+                  <span>Tier A</span>
+                  <span class="th-sub">Distributor</span>
+                </div>
+              </th>
+              <th scope="col" role="columnheader" class="num-col">
+                <div class="th-stack align-right">
+                  <span>Tier B</span>
+                  <span class="th-sub">Grocery</span>
+                </div>
+              </th>
+              <th scope="col" role="columnheader" class="num-col">
+                <div class="th-stack align-right">
+                  <span>Tier C</span>
+                  <span class="th-sub">Restaurant</span>
+                </div>
+              </th>
+              <th scope="col" role="columnheader" class="num-col">
+                <div class="th-stack align-right">
+                  <span>Farmstand</span>
+                  <span class="th-sub">Direct</span>
+                </div>
+              </th>
+              <th scope="col" role="columnheader" class="num-col col-avg-hdr">
+                <div class="th-stack align-right">
+                  <span>Avg</span>
+                  <span class="calc-tag">Calc</span>
+                </div>
+              </th>
+              <th scope="col" role="columnheader">
+                <div class="th-stack">
+                  <span>Notes</span>
+                  <span class="th-sub">Season &amp; grade</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" id="gridBody">
+            <!-- Row 1 -->
+            <tr role="row" data-r="0">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1">1</td>
+              <th scope="row" role="rowheader" class="sku-cell sticky-col sticky-col-2">
+                <div class="sku-wrap">
+                  <div class="sku-top"><span class="sku-name">Honeycrisp Apples</span></div>
+                  <span class="sku-meta">VC-101 · 40 lb carton</span>
+                </div>
+              </th>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="0" data-c="0"><div class="cell-inner align-right"><span class="cell-value">48.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="0" data-c="1"><div class="cell-inner align-right"><span class="cell-value">52.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="0" data-c="2"><div class="cell-inner align-right"><span class="cell-value">56.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="0" data-c="3"><div class="cell-inner align-right"><span class="cell-value">63.00</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-calc is-readonly" data-r="0" data-c="4"><div class="cell-inner align-right"><span class="cell-fx" aria-hidden="true">fx</span><span class="cell-value">54.75</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="0" data-c="5"><div class="cell-inner align-left"><span class="cell-value is-note">Peak harvest; organic certified</span></div></td>
+            </tr>
+            <!-- Row 2 — Initial Keyboard Navigation Focus on Tier B (39.50) -->
+            <tr role="row" data-r="1">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1">2</td>
+              <th scope="row" role="rowheader" class="sku-cell sticky-col sticky-col-2">
+                <div class="sku-wrap">
+                  <div class="sku-top"><span class="sku-name">Bartlett Pears</span></div>
+                  <span class="sku-meta">VC-104 · 44 lb box</span>
+                </div>
+              </th>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="1" data-c="0"><div class="cell-inner align-right"><span class="cell-value">36.00</span></div></td>
+              <td role="gridcell" tabindex="0" aria-selected="true" class="data-cell is-active" data-r="1" data-c="1"><div class="cell-inner align-right"><span class="cell-value">39.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="1" data-c="2"><div class="cell-inner align-right"><span class="cell-value">42.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="1" data-c="3"><div class="cell-inner align-right"><span class="cell-value">48.00</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-calc is-readonly" data-r="1" data-c="4"><div class="cell-inner align-right"><span class="cell-fx" aria-hidden="true">fx</span><span class="cell-value">41.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="1" data-c="5"><div class="cell-inner align-left"><span class="cell-value is-note">Cold-stored; firm grade A</span></div></td>
+            </tr>
+            <!-- Row 3 -->
+            <tr role="row" data-r="2">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1">3</td>
+              <th scope="row" role="rowheader" class="sku-cell sticky-col sticky-col-2">
+                <div class="sku-wrap">
+                  <div class="sku-top"><span class="sku-name">Delicata Squash</span></div>
+                  <span class="sku-meta">VC-208 · 35 lb crate</span>
+                </div>
+              </th>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="2" data-c="0"><div class="cell-inner align-right"><span class="cell-value">28.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="2" data-c="1"><div class="cell-inner align-right"><span class="cell-value">31.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="2" data-c="2"><div class="cell-inner align-right"><span class="cell-value">34.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="2" data-c="3"><div class="cell-inner align-right"><span class="cell-value">40.00</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-calc is-readonly" data-r="2" data-c="4"><div class="cell-inner align-right"><span class="cell-fx" aria-hidden="true">fx</span><span class="cell-value">33.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="2" data-c="5"><div class="cell-inner align-left"><span class="cell-value is-note">Cured 14 days; thin edible skin</span></div></td>
+            </tr>
+            <!-- Row 4 -->
+            <tr role="row" data-r="3">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1">4</td>
+              <th scope="row" role="rowheader" class="sku-cell sticky-col sticky-col-2">
+                <div class="sku-wrap">
+                  <div class="sku-top"><span class="sku-name">Lacinato Kale</span></div>
+                  <span class="sku-meta">VC-312 · 24 bunch</span>
+                </div>
+              </th>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="3" data-c="0"><div class="cell-inner align-right"><span class="cell-value">24.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="3" data-c="1"><div class="cell-inner align-right"><span class="cell-value">26.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="3" data-c="2"><div class="cell-inner align-right"><span class="cell-value">29.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="3" data-c="3"><div class="cell-inner align-right"><span class="cell-value">34.50</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-calc is-readonly" data-r="3" data-c="4"><div class="cell-inner align-right"><span class="cell-fx" aria-hidden="true">fx</span><span class="cell-value">28.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="3" data-c="5"><div class="cell-inner align-left"><span class="cell-value is-note">Field-cut Mon/Thu; top-iced</span></div></td>
+            </tr>
+            <!-- Row 5 -->
+            <tr role="row" data-r="4">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1">5</td>
+              <th scope="row" role="rowheader" class="sku-cell sticky-col sticky-col-2">
+                <div class="sku-wrap">
+                  <div class="sku-top"><span class="sku-name">Sugar Pie Pumpkins</span></div>
+                  <span class="sku-meta">VC-215 · 40 lb bin</span>
+                </div>
+              </th>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="4" data-c="0"><div class="cell-inner align-right"><span class="cell-value">22.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="4" data-c="1"><div class="cell-inner align-right"><span class="cell-value">24.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="4" data-c="2"><div class="cell-inner align-right"><span class="cell-value">27.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="4" data-c="3"><div class="cell-inner align-right"><span class="cell-value">31.00</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-calc is-readonly" data-r="4" data-c="4"><div class="cell-inner align-right"><span class="cell-fx" aria-hidden="true">fx</span><span class="cell-value">26.25</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="4" data-c="5"><div class="cell-inner align-left"><span class="cell-value is-note">Baking grade, 3–5 lb each</span></div></td>
+            </tr>
+            <!-- Row 6 -->
+            <tr role="row" data-r="5">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1">6</td>
+              <th scope="row" role="rowheader" class="sku-cell sticky-col sticky-col-2">
+                <div class="sku-wrap">
+                  <div class="sku-top"><span class="sku-name">Purple Top Turnips</span></div>
+                  <span class="sku-meta">VC-402 · 25 lb sack</span>
+                </div>
+              </th>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="5" data-c="0"><div class="cell-inner align-right"><span class="cell-value">19.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="5" data-c="1"><div class="cell-inner align-right"><span class="cell-value">21.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="5" data-c="2"><div class="cell-inner align-right"><span class="cell-value">24.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="5" data-c="3"><div class="cell-inner align-right"><span class="cell-value">27.50</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-calc is-readonly" data-r="5" data-c="4"><div class="cell-inner align-right"><span class="cell-fx" aria-hidden="true">fx</span><span class="cell-value">23.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="5" data-c="5"><div class="cell-inner align-left"><span class="cell-value is-note">Topped, washed, bulk packed</span></div></td>
+            </tr>
+            <!-- Row 7 — Discontinued Read-Only Row -->
+            <tr role="row" data-r="6" class="is-discontinued" aria-label="Early Girl Tomatoes, discontinued, read-only">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1">7</td>
+              <th scope="row" role="rowheader" class="sku-cell sticky-col sticky-col-2">
+                <div class="sku-wrap">
+                  <div class="sku-top">
+                    <span class="sku-name">Early Girl Tomatoes</span>
+                    <span class="disc-badge">
+                      <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="M4 12L12 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                      </svg>
+                      Discontinued
+                    </span>
+                  </div>
+                  <span class="sku-meta">VC-119 · 20 lb flat · Read-only</span>
+                </div>
+              </th>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-readonly" data-r="6" data-c="0" title="Discontinued SKU — read-only">
+                <div class="cell-inner align-right">
+                  <svg class="cell-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span class="cell-value">34.00</span>
+                </div>
+              </td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-readonly" data-r="6" data-c="1" title="Discontinued SKU — read-only">
+                <div class="cell-inner align-right">
+                  <svg class="cell-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span class="cell-value">37.00</span>
+                </div>
+              </td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-readonly" data-r="6" data-c="2" title="Discontinued SKU — read-only">
+                <div class="cell-inner align-right">
+                  <svg class="cell-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span class="cell-value">40.00</span>
+                </div>
+              </td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-readonly" data-r="6" data-c="3" title="Discontinued SKU — read-only">
+                <div class="cell-inner align-right">
+                  <svg class="cell-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span class="cell-value">45.00</span>
+                </div>
+              </td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-calc is-readonly" data-r="6" data-c="4" title="Discontinued SKU — calculated read-only">
+                <div class="cell-inner align-right">
+                  <svg class="cell-glyph" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span class="cell-value">39.00</span>
+                </div>
+              </td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-readonly" data-r="6" data-c="5" title="Discontinued SKU — read-only">
+                <div class="cell-inner align-left">
+                  <svg class="cell-glyph" style="margin-right:0;" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                  <span class="cell-value is-note">Season ended · Archived prices</span>
+                </div>
+              </td>
+            </tr>
+            <!-- Row 8 -->
+            <tr role="row" data-r="7">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1">8</td>
+              <th scope="row" role="rowheader" class="sku-cell sticky-col sticky-col-2">
+                <div class="sku-wrap">
+                  <div class="sku-top"><span class="sku-name">Butternut Squash</span></div>
+                  <span class="sku-meta">VC-220 · 40 lb crate</span>
+                </div>
+              </th>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="7" data-c="0"><div class="cell-inner align-right"><span class="cell-value">26.00</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="7" data-c="1"><div class="cell-inner align-right"><span class="cell-value">28.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="7" data-c="2"><div class="cell-inner align-right"><span class="cell-value">31.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="7" data-c="3"><div class="cell-inner align-right"><span class="cell-value">36.00</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="data-cell is-calc is-readonly" data-r="7" data-c="4"><div class="cell-inner align-right"><span class="cell-fx" aria-hidden="true">fx</span><span class="cell-value">30.50</span></div></td>
+              <td role="gridcell" tabindex="-1" class="data-cell" data-r="7" data-c="5"><div class="cell-inner align-left"><span class="cell-value is-note">Long storage; steady supply</span></div></td>
+            </tr>
+          </tbody>
+          <tfoot role="rowgroup">
+            <tr role="row" aria-readonly="true">
+              <td role="gridcell" aria-readonly="true" class="row-num sticky-col sticky-col-1" aria-label="Summary">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.5 3H4.5L9.2 8L4.5 13H12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </td>
+              <th scope="row" role="rowheader" class="sum-label sticky-col sticky-col-2">
+                Active Avg
+                <span class="sum-label-sub" id="activeCountSub">Excludes discontinued (7 active)</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="num-col" id="colAvg0">29.00</td>
+              <td role="gridcell" aria-readonly="true" class="num-col" id="colAvg1">32.00</td>
+              <td role="gridcell" aria-readonly="true" class="num-col" id="colAvg2">35.00</td>
+              <td role="gridcell" aria-readonly="true" class="num-col" id="colAvg3">40.00</td>
+              <td role="gridcell" aria-readonly="true" class="num-col col-avg-sum" id="colAvg4">34.00</td>
+              <td role="gridcell" aria-readonly="true" class="sum-note">Read-only summary row</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="sheet-footnote">
+      <span>TSV copy exports raw numbers; paste skips discontinued rows and calculated averages without overwriting them.</span>
+      <span style="white-space: nowrap;">Effective Oct 1 – Dec 15, 2026</span>
+    </div>
+  </main>
+
+  <!-- Bottom Status Bar & Keyboard Hint Strip -->
+  <footer class="statusbar" role="contentinfo">
+    <div class="status-left">
+      <span class="status-stat" id="selectionSummary">1 cell selected</span>
+      <span class="status-sep" aria-hidden="true"></span>
+      <div class="undo-group">
+        <button type="button" class="btn btn-compact" id="undoBtn" disabled aria-label="Undo last change">
+          <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M5.5 3.5L2.5 6.5L5.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2.5 6.5H9.5C11.71 6.5 13.5 8.29 13.5 10.5C13.5 11.6 13.05 12.6 12.33 13.33" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Undo
+        </button>
+        <button type="button" class="btn btn-compact" id="redoBtn" disabled aria-label="Redo last undone change">
+          <svg class="btn-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M10.5 3.5L13.5 6.5L10.5 9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13.5 6.5H6.5C4.29 6.5 2.5 8.29 2.5 10.5C2.5 11.6 2.95 12.6 3.67 13.33" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Redo
+        </button>
+      </div>
+    </div>
+
+    <div class="kbd-hints" aria-label="Keyboard navigation shortcuts">
+      <span class="hint-item"><kbd>Arrows</kbd> Move</span>
+      <span class="hint-item"><kbd>Enter/F2</kbd> Edit</span>
+      <span class="hint-item"><kbd>Esc</kbd> Cancel</span>
+      <span class="hint-item"><kbd>Cmd/Ctrl+Z</kbd> Undo</span>
+    </div>
+
+    <div class="legend" aria-label="Cell state legend">
+      <span class="legend-item"><span class="swatch swatch-nav" aria-hidden="true"></span>Focus (Nav)</span>
+      <span class="legend-item"><span class="swatch swatch-edit" aria-hidden="true"></span>Edit</span>
+      <span class="legend-item">
+        <span class="swatch swatch-lock" aria-hidden="true">
+          <svg width="8" height="8" viewBox="0 0 16 16" fill="none"><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.9"/><path d="M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        </span>
+        Read-only
+      </span>
+    </div>
+  </footer>
+
+  <!-- Screen Reader Polite Live Region -->
+  <div id="liveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="errDescriptions" class="sr-only"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const COL_NAMES = ["Tier A", "Tier B", "Tier C", "Farmstand", "Avg", "Notes"];
+  const NUM_COLS = 6;
+  const ROWS = [
+    { sku: "Honeycrisp Apples",   discontinued: false, values: [48.00, 52.00, 56.00, 63.00, null, "Peak harvest; organic certified"] },
+    { sku: "Bartlett Pears",      discontinued: false, values: [36.00, 39.50, 42.50, 48.00, null, "Cold-stored; firm grade A"] },
+    { sku: "Delicata Squash",     discontinued: false, values: [28.00, 31.50, 34.50, 40.00, null, "Cured 14 days; thin edible skin"] },
+    { sku: "Lacinato Kale",       discontinued: false, values: [24.00, 26.50, 29.00, 34.50, null, "Field-cut Mon/Thu; top-iced"] },
+    { sku: "Sugar Pie Pumpkins",  discontinued: false, values: [22.00, 24.50, 27.50, 31.00, null, "Baking grade, 3–5 lb each"] },
+    { sku: "Purple Top Turnips",  discontinued: false, values: [19.00, 21.50, 24.00, 27.50, null, "Topped, washed, bulk packed"] },
+    { sku: "Early Girl Tomatoes", discontinued: true,  values: [34.00, 37.00, 40.00, 45.00, null, "Season ended · Archived prices"] },
+    { sku: "Butternut Squash",    discontinued: false, values: [26.00, 28.50, 31.50, 36.00, null, "Long storage; steady supply"] }
+  ];
+  const NUM_ROWS = ROWS.length;
+
+  const gridEl = document.getElementById("priceGrid");
+  const modeBadge = document.getElementById("modeBadge");
+  const coordChip = document.getElementById("coordChip");
+  const formulaValue = document.getElementById("formulaValue");
+  const formulaHint = document.getElementById("formulaHint");
+  const selectionSummary = document.getElementById("selectionSummary");
+  const undoBtn = document.getElementById("undoBtn");
+  const redoBtn = document.getElementById("redoBtn");
+  const copyTsvBtn = document.getElementById("copyTsvBtn");
+  const copyTsvLabel = document.getElementById("copyTsvLabel");
+  const saveStatus = document.getElementById("saveStatus");
+  const saveStatusText = document.getElementById("saveStatusText");
+  const batchBanner = document.getElementById("batchBanner");
+  const batchBannerText = document.getElementById("batchBannerText");
+  const jumpErrBtn = document.getElementById("jumpErrBtn");
+  const undoBatchBtn = document.getElementById("undoBatchBtn");
+  const dismissBannerBtn = document.getElementById("dismissBannerBtn");
+  const liveRegion = document.getElementById("liveRegion");
+  const errDescriptions = document.getElementById("errDescriptions");
+  const activeCountSub = document.getElementById("activeCountSub");
+
+  // Map (r,c) -> <td>
+  const cellMap = [];
+  for (let r = 0; r < NUM_ROWS; r++) {
+    cellMap[r] = [];
+    for (let c = 0; c < NUM_COLS; c++) {
+      cellMap[r][c] = gridEl.querySelector(`td[data-r="${r}"][data-c="${c}"]`);
+    }
+  }
+
+  // Per-cell validation error state: key "r:c" -> string message
+  const errors = new Map();
+  let active = { r: 1, c: 1 };
+  let anchor = { r: 1, c: 1 };
+  let editing = null; // { r, c, originalVal, inputEl, cancelling, committing }
+  let dragging = false;
+  let undoStack = [];
+  let redoStack = [];
+  let savedVersion = 0;
+  let currentVersion = 0;
+  let lastBatchErrCoord = null;
+  let pastedCoords = new Set();
+  let pastedSkippedCoords = new Set();
+
+  function announce(msg) {
+    liveRegion.textContent = "";
+    requestAnimationFrame(() => {
+      liveRegion.textContent = msg;
+    });
+  }
+
+  function isReadOnly(r, c) {
+    return ROWS[r].discontinued || c === 4;
+  }
+
+  function coordLabel(r, c) {
+    return `${ROWS[r].sku} · ${COL_NAMES[c]}`;
+  }
+
+  function formatNum(v) {
+    if (v === null || v === undefined || v === "") return "";
+    return Number(v).toFixed(2);
+  }
+
+  function parsePrice(raw) {
+    const cleaned = String(raw).trim().replace(/^[$€£]\s*/, "").replace(/,/g, "").replace(/\s+/g, "");
+    if (cleaned === "") return { ok: true, value: null };
+    if (!/^-?\d+(\.\d+)?$/.test(cleaned)) {
+      return { ok: false, error: "Enter a number from 0 to 9999.99" };
+    }
+    const n = Number(cleaned);
+    if (!Number.isFinite(n) || n < 0 || n > 9999.99) {
+      return { ok: false, error: "Price must be between 0 and 9999.99" };
+    }
+    return { ok: true, value: Math.round(n * 100) / 100 };
+  }
+
+  function computeRowAvg(r) {
+    const vals = [];
+    for (let c = 0; c < 4; c++) {
+      const v = ROWS[r].values[c];
+      if (typeof v === "number" && Number.isFinite(v)) vals.push(v);
+    }
+    if (vals.length === 0) return { avg: null, count: 0 };
+    const sum = vals.reduce((a, b) => a + b, 0);
+    return { avg: sum / vals.length, count: vals.length };
+  }
+
+  function lockSvg() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "cell-glyph");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("aria-hidden", "true");
+    const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    rect.setAttribute("x", "3.2"); rect.setAttribute("y", "7");
+    rect.setAttribute("width", "9.6"); rect.setAttribute("height", "6.8");
+    rect.setAttribute("rx", "1.4"); rect.setAttribute("stroke", "currentColor"); rect.setAttribute("stroke-width", "1.5");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M5.4 7V5.2a2.6 2.6 0 0 1 5.2 0V7");
+    path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "1.5"); path.setAttribute("stroke-linecap", "round");
+    svg.appendChild(rect);
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function warnSvg() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "cell-err-icon");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M8 2.2L14 13H2L8 2.2Z");
+    path.setAttribute("stroke", "currentColor"); path.setAttribute("stroke-width", "1.5"); path.setAttribute("stroke-linejoin", "round");
+    const line = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    line.setAttribute("d", "M8 6.4v3.2M8 11.4h.01");
+    line.setAttribute("stroke", "currentColor"); line.setAttribute("stroke-width", "1.5"); line.setAttribute("stroke-linecap", "round");
+    svg.appendChild(path);
+    svg.appendChild(line);
+    return svg;
+  }
+
+  function renderCellContent(r, c) {
+    const td = cellMap[r][c];
+    if (editing && editing.r === r && editing.c === c) return;
+    td.textContent = "";
+    const inner = document.createElement("div");
+    inner.className = "cell-inner " + (c === 5 ? "align-left" : "align-right");
+
+    const key = `${r}:${c}`;
+    const errMsg = errors.get(key);
+    const val = ROWS[r].values[c];
+    const span = document.createElement("span");
+    span.className = "cell-value";
+
+    if (errMsg) {
+      inner.appendChild(warnSvg());
+      td.setAttribute("aria-invalid", "true");
+      const errId = `err-${r}-${c}`;
+      td.setAttribute("aria-errormessage", errId);
+      td.setAttribute("title", errMsg);
+      td.classList.add("is-invalid");
+    } else {
+      td.removeAttribute("aria-invalid");
+      td.removeAttribute("aria-errormessage");
+      td.classList.remove("is-invalid");
+      if (ROWS[r].discontinued) {
+        td.setAttribute("title", c === 4 ? "Discontinued SKU — calculated read-only" : "Discontinued SKU — read-only");
+      } else {
+        td.removeAttribute("title");
+      }
+    }
+
+    if (ROWS[r].discontinued) {
+      const g = lockSvg();
+      if (c === 5) g.style.marginRight = "0";
+      inner.appendChild(g);
+    } else if (c === 4 && !errMsg) {
+      const fx = document.createElement("span");
+      fx.className = "cell-fx";
+      fx.setAttribute("aria-hidden", "true");
+      fx.textContent = "fx";
+      inner.appendChild(fx);
+    }
+
+    if (c === 5) {
+      span.classList.add("is-note");
+      span.textContent = val || "—";
+      if (!val) span.classList.add("is-empty");
+    } else if (c === 4) {
+      const { avg, count } = computeRowAvg(r);
+      if (avg === null) {
+        span.textContent = "—";
+        span.classList.add("is-empty");
+      } else {
+        span.textContent = count < 4 ? `${avg.toFixed(2)}*` : avg.toFixed(2);
+      }
+    } else {
+      if (val === null || val === undefined || val === "") {
+        span.textContent = "—";
+        span.classList.add("is-empty");
+      } else {
+        span.textContent = formatNum(val);
+      }
+    }
+
+    inner.appendChild(span);
+    td.appendChild(inner);
+  }
+
+  function renderErrorDescriptions() {
+    errDescriptions.textContent = "";
+    errors.forEach((msg, key) => {
+      const [r, c] = key.split(":").map(Number);
+      const div = document.createElement("div");
+      div.id = `err-${r}-${c}`;
+      div.textContent = `${coordLabel(r, c)}: ${msg}`;
+      errDescriptions.appendChild(div);
+    });
+  }
+
+  function recalcTotals() {
+    for (let r = 0; r < NUM_ROWS; r++) {
+      ROWS[r].values[4] = computeRowAvg(r).avg;
+      renderCellContent(r, 4);
+    }
+
+    let pricedRows = 0;
+    const activeAverages = [];
+    for (let c = 0; c < 4; c++) {
+      const vals = [];
+      for (let r = 0; r < NUM_ROWS; r++) {
+        if (ROWS[r].discontinued) continue;
+        const v = ROWS[r].values[c];
+        if (typeof v === "number" && Number.isFinite(v)) vals.push(v);
+      }
+      const el = document.getElementById(`colAvg${c}`);
+      if (vals.length === 0) {
+        el.textContent = "—";
+      } else {
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        el.textContent = avg.toFixed(2);
+        activeAverages.push(avg);
+      }
+    }
+
+    const rowAvgs = [];
+    for (let r = 0; r < NUM_ROWS; r++) {
+      if (ROWS[r].discontinued) continue;
+      const v = ROWS[r].values[4];
+      if (typeof v === "number" && Number.isFinite(v)) {
+        rowAvgs.push(v);
+        pricedRows++;
+      }
+    }
+    const overallEl = document.getElementById("colAvg4");
+    overallEl.textContent = rowAvgs.length ? (rowAvgs.reduce((a, b) => a + b, 0) / rowAvgs.length).toFixed(2) : "—";
+    activeCountSub.textContent = pricedRows === 7
+      ? "Excludes discontinued (7 active)"
+      : `Excludes discontinued (${pricedRows} of 7 priced)`;
+  }
+
+  function getSelectionBounds() {
+    return {
+      minR: Math.min(anchor.r, active.r),
+      maxR: Math.max(anchor.r, active.r),
+      minC: Math.min(anchor.c, active.c),
+      maxC: Math.max(anchor.c, active.c)
+    };
+  }
+
+  function clearPasteHighlights() {
+    if (pastedCoords.size === 0 && pastedSkippedCoords.size === 0) return;
+    pastedCoords.forEach((key) => {
+      const [r, c] = key.split(":").map(Number);
+      cellMap[r][c].classList.remove("is-pasted");
+    });
+    pastedSkippedCoords.forEach((key) => {
+      const [r, c] = key.split(":").map(Number);
+      cellMap[r][c].classList.remove("is-pasted-skipped");
+    });
+    pastedCoords.clear();
+    pastedSkippedCoords.clear();
+  }
+
+  function updateSelectionUI() {
+    const { minR, maxR, minC, maxC } = getSelectionBounds();
+    const isMulti = minR !== maxR || minC !== maxC;
+    let count = 0;
+    const nums = [];
+
+    for (let r = 0; r < NUM_ROWS; r++) {
+      for (let c = 0; c < NUM_COLS; c++) {
+        const td = cellMap[r][c];
+        const inRange = r >= minR && r <= maxR && c >= minC && c <= maxC;
+        const isActive = r === active.r && c === active.c;
+        const isEd = editing && editing.r === r && editing.c === c;
+
+        td.classList.toggle("is-active", isActive && !isEd);
+        td.classList.toggle("in-range", isMulti && inRange);
+        td.classList.toggle("sel-top", isMulti && inRange && r === minR);
+        td.classList.toggle("sel-bottom", isMulti && inRange && r === maxR);
+        td.classList.toggle("sel-left", isMulti && inRange && c === minC);
+        td.classList.toggle("sel-right", isMulti && inRange && c === maxC);
+
+        td.setAttribute("tabindex", isActive && !isEd ? "0" : "-1");
+        if (inRange) {
+          td.setAttribute("aria-selected", "true");
+          count++;
+          if (c < 5 && typeof ROWS[r].values[c] === "number" && Number.isFinite(ROWS[r].values[c])) {
+            nums.push(ROWS[r].values[c]);
+          }
+        } else {
+          td.removeAttribute("aria-selected");
+        }
+      }
+    }
+
+    if (isMulti) {
+      if (nums.length > 0) {
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const avg = sum / nums.length;
+        selectionSummary.textContent = `${count} cells selected · Sum ${sum.toFixed(2)} · Avg ${avg.toFixed(2)}`;
+      } else {
+        selectionSummary.textContent = `${count} cells selected`;
+      }
+    } else {
+      selectionSummary.textContent = "1 cell selected";
+    }
+
+    updateFormulaBar();
+  }
+
+  function updateFormulaBar(draftText, draftErr) {
+    const { r, c } = active;
+    const { minR, maxR, minC, maxC } = getSelectionBounds();
+    const isMulti = !editing && (minR !== maxR || minC !== maxC);
+
+    coordChip.textContent = isMulti
+      ? `${maxR - minR + 1}×${maxC - minC + 1} range (${ROWS[minR].sku})`
+      : coordLabel(r, c);
+
+    formulaValue.classList.remove("is-note", "is-error");
+
+    if (editing) {
+      if (draftErr) {
+        modeBadge.className = "mode-badge mode-error";
+        modeBadge.textContent = "ERROR";
+        formulaValue.textContent = draftErr;
+        formulaValue.classList.add("is-error");
+        formulaHint.textContent = "Fix value or press Esc to revert";
+      } else {
+        modeBadge.className = "mode-badge mode-edit";
+        modeBadge.textContent = "EDIT";
+        formulaValue.textContent = draftText !== undefined ? draftText : "";
+        formulaHint.textContent = "Enter saves & moves down · Esc cancels";
+      }
+      return;
+    }
+
+    const errMsg = errors.get(`${r}:${c}`);
+    if (errMsg) {
+      modeBadge.className = "mode-badge mode-error";
+      modeBadge.textContent = "ERROR";
+      formulaValue.textContent = errMsg;
+      formulaValue.classList.add("is-error");
+      formulaHint.textContent = "Enter or F2 to fix invalid cell";
+      return;
+    }
+
+    if (isReadOnly(r, c)) {
+      modeBadge.className = "mode-badge mode-locked";
+      modeBadge.textContent = "LOCKED";
+      if (ROWS[r].discontinued) {
+        formulaValue.textContent = c === 5
+          ? `Read-only — Discontinued SKU · ${ROWS[r].values[c]}`
+          : `Read-only — Discontinued SKU (archived value ${c === 4 ? computeRowAvg(r).avg.toFixed(2) : formatNum(ROWS[r].values[c])})`;
+      } else {
+        const { avg, count } = computeRowAvg(r);
+        formulaValue.textContent = avg === null
+          ? "=AVERAGE(Tier A..Farmstand) → —"
+          : `=AVERAGE(Tier A..Farmstand) → ${avg.toFixed(2)}${count < 4 ? ` (${count} of 4 tiers)` : ""}`;
+      }
+      formulaValue.classList.add("is-note");
+      formulaHint.textContent = "Protected from edits and paste";
+      return;
+    }
+
+    modeBadge.className = "mode-badge mode-nav";
+    modeBadge.textContent = "NAV";
+    const val = ROWS[r].values[c];
+    if (c === 5) {
+      formulaValue.textContent = val || "(empty)";
+      formulaValue.classList.add("is-note");
+    } else {
+      formulaValue.textContent = val === null ? "(empty)" : formatNum(val);
+    }
+    formulaHint.textContent = "Enter, F2, or double-click to edit";
+  }
+
+  function updateHistoryUI() {
+    undoBtn.disabled = undoStack.length === 0;
+    redoBtn.disabled = redoStack.length === 0;
+    const dirtyDiff = currentVersion !== savedVersion;
+    saveStatus.classList.toggle("is-dirty", dirtyDiff);
+    saveStatusText.textContent = dirtyDiff
+      ? `Unsaved changes (${Math.abs(currentVersion - savedVersion)} edit${Math.abs(currentVersion - savedVersion) === 1 ? "" : "s"})`
+      : "All changes saved";
+  }
+
+  function moveTo(r, c, extend, focusDom) {
+    const nr = Math.max(0, Math.min(NUM_ROWS - 1, r));
+    const nc = Math.max(0, Math.min(NUM_COLS - 1, c));
+    active = { r: nr, c: nc };
+    if (!extend) {
+      anchor = { r: nr, c: nc };
+      clearPasteHighlights();
+    }
+    updateSelectionUI();
+    if (focusDom !== false) {
+      cellMap[nr][nc].focus({ preventScroll: false });
+    }
+  }
+
+  function pushTransaction(tx) {
+    undoStack.push(tx);
+    redoStack = [];
+    currentVersion++;
+    updateHistoryUI();
+  }
+
+  function applyChanges(changes, direction) {
+    for (const ch of changes) {
+      const val = direction === "undo" ? ch.oldVal : ch.newVal;
+      const err = direction === "undo" ? ch.oldErr : ch.newErr;
+      ROWS[ch.r].values[ch.c] = val;
+      const key = `${ch.r}:${ch.c}`;
+      if (err) errors.set(key, err);
+      else errors.delete(key);
+      renderCellContent(ch.r, ch.c);
+    }
+    renderErrorDescriptions();
+    recalcTotals();
+  }
+
+  function performUndo() {
+    if (undoStack.length === 0) return;
+    if (editing) cancelEdit();
+    const tx = undoStack.pop();
+    applyChanges(tx.changes, "undo");
+    redoStack.push(tx);
+    currentVersion--;
+    clearPasteHighlights();
+    batchBanner.classList.remove("is-visible");
+    moveTo(tx.anchor.r, tx.anchor.c, false, true);
+    updateHistoryUI();
+    announce(`Undid ${tx.label}`);
+  }
+
+  function performRedo() {
+    if (redoStack.length === 0) return;
+    if (editing) cancelEdit();
+    const tx = redoStack.pop();
+    applyChanges(tx.changes, "redo");
+    undoStack.push(tx);
+    currentVersion++;
+    clearPasteHighlights();
+    batchBanner.classList.remove("is-visible");
+    moveTo(tx.anchor.r, tx.anchor.c, false, true);
+    updateHistoryUI();
+    announce(`Redid ${tx.label}`);
+  }
+
+  function enterEdit(r, c, initialDraft, selectAll) {
+    if (isReadOnly(r, c)) {
+      announce(`${coordLabel(r, c)} is read-only`);
+      return;
+    }
+    if (editing) return;
+    clearPasteHighlights();
+
+    const td = cellMap[r][c];
+    const origVal = ROWS[r].values[c];
+    const rawStr = initialDraft !== undefined
+      ? initialDraft
+      : (c === 5 ? (origVal || "") : (origVal === null ? "" : formatNum(origVal)));
+
+    const input = document.createElement("input");
+    input.type = "text";
+    if (c < 4) input.setAttribute("inputmode", "decimal");
+    input.className = "cell-editor " + (c === 5 ? "align-left" : "align-right");
+    input.value = rawStr;
+    input.setAttribute("aria-label", `Editing ${coordLabel(r, c)}`);
+
+    editing = { r, c, originalVal: origVal, inputEl: input, cancelling: false, committing: false };
+
+    td.textContent = "";
+    td.classList.remove("is-active");
+    td.classList.add("is-editing");
+    td.setAttribute("tabindex", "-1");
+    td.appendChild(input);
+
+    input.focus();
+    if (selectAll) {
+      input.select();
+    } else {
+      const len = input.value.length;
+      input.setSelectionRange(len, len);
+    }
+
+    input.addEventListener("input", () => {
+      if (!editing) return;
+      input.classList.remove("is-editor-error");
+      updateFormulaBar(input.value);
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (!editing || e.isComposing) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        editing.cancelling = true;
+        cancelEdit();
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        editing.committing = true;
+        const ok = commitEdit({ move: "down" });
+        if (!ok && editing) editing.committing = false;
+        return;
+      }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        e.stopPropagation();
+        editing.committing = true;
+        const ok = commitEdit({ move: e.shiftKey ? "left" : "right" });
+        if (!ok && editing) editing.committing = false;
+        return;
+      }
+      // Allow Arrow keys, Home/End, Backspace/Delete natively inside text input
+    });
+
+    input.addEventListener("blur", () => {
+      if (!editing || editing.cancelling || editing.committing) return;
+      editing.committing = true;
+      commitEdit({ move: "none", allowRevertOnInvalid: true });
+    });
+
+    updateFormulaBar(rawStr);
+    announce(`Editing ${coordLabel(r, c)}, current value ${origVal === null || origVal === "" ? "empty" : origVal}`);
+  }
+
+  function finishEditDOM(r, c) {
+    const td = cellMap[r][c];
+    td.classList.remove("is-editing");
+    editing = null;
+    renderCellContent(r, c);
+  }
+
+  function cancelEdit() {
+    if (!editing) return;
+    const { r, c, originalVal } = editing;
+    finishEditDOM(r, c);
+    updateSelectionUI();
+    cellMap[r][c].focus({ preventScroll: true });
+    announce(`Cancelled edit on ${coordLabel(r, c)}; reverted to ${originalVal === null || originalVal === "" ? "empty" : originalVal}`);
+  }
+
+  function commitEdit(opts) {
+    if (!editing) return true;
+    const { r, c, originalVal, inputEl } = editing;
+    const raw = inputEl.value;
+    const key = `${r}:${c}`;
+    const prevErr = errors.get(key) || null;
+
+    let newVal;
+    if (c < 4) {
+      const parsed = parsePrice(raw);
+      if (!parsed.ok) {
+        if (opts && opts.allowRevertOnInvalid) {
+          errors.set(key, parsed.error);
+          finishEditDOM(r, c);
+          renderErrorDescriptions();
+          updateSelectionUI();
+          announce(`${coordLabel(r, c)} error: ${parsed.error}`);
+          return true;
+        }
+        inputEl.classList.add("is-editor-error");
+        updateFormulaBar(raw, parsed.error);
+        announce(`${coordLabel(r, c)} error: ${parsed.error}`);
+        return false;
+      }
+      newVal = parsed.value;
+    } else {
+      newVal = raw.replace(/\r?\n/g, " ").trim();
+    }
+
+    const valChanged = newVal !== originalVal;
+    const errCleared = prevErr !== null;
+
+    ROWS[r].values[c] = newVal;
+    errors.delete(key);
+    finishEditDOM(r, c);
+    renderErrorDescriptions();
+
+    if (valChanged || errCleared) {
+      pushTransaction({
+        label: `edit on ${coordLabel(r, c)}`,
+        anchor: { r, c },
+        changes: [{ r, c, oldVal: originalVal, newVal, oldErr: prevErr, newErr: null }]
+      });
+      recalcTotals();
+    }
+
+    let targetR = r;
+    let targetC = c;
+    if (opts && opts.move === "down") {
+      targetR = Math.min(NUM_ROWS - 1, r + 1);
+    } else if (opts && opts.move === "right") {
+      if (c < NUM_COLS - 1) targetC = c + 1;
+      else if (r < NUM_ROWS - 1) { targetR = r + 1; targetC = 0; }
+    } else if (opts && opts.move === "left") {
+      if (c > 0) targetC = c - 1;
+      else if (r > 0) { targetR = r - 1; targetC = NUM_COLS - 1; }
+    }
+
+    const shouldFocus = !(opts && opts.move === "none");
+    moveTo(targetR, targetC, false, shouldFocus);
+    if (valChanged) {
+      announce(`Saved ${newVal === null || newVal === "" ? "empty" : (c < 4 ? formatNum(newVal) : newVal)} in ${coordLabel(r, c)}`);
+    }
+    return true;
+  }
+
+  function clearSelectedCells() {
+    const { minR, maxR, minC, maxC } = getSelectionBounds();
+    const changes = [];
+    let skipped = 0;
+
+    for (let r = minR; r <= maxR; r++) {
+      for (let c = minC; c <= maxC; c++) {
+        if (isReadOnly(r, c)) {
+          skipped++;
+          continue;
+        }
+        const oldVal = ROWS[r].values[c];
+        const newVal = c === 5 ? "" : null;
+        const oldErr = errors.get(`${r}:${c}`) || null;
+        if (oldVal !== newVal || oldErr !== null) {
+          changes.push({ r, c, oldVal, newVal, oldErr, newErr: null });
+        }
+      }
+    }
+
+    if (changes.length === 0) {
+      if (skipped > 0) announce(`Read-only: ${skipped} locked cell${skipped === 1 ? "" : "s"} skipped`);
+      return;
+    }
+
+    applyChanges(changes, "redo");
+    pushTransaction({
+      label: `clear of ${changes.length} cell${changes.length === 1 ? "" : "s"}`,
+      anchor: { r: minR, c: minC },
+      changes
+    });
+    updateSelectionUI();
+
+    const summary = skipped > 0
+      ? `Cleared ${changes.length} cell${changes.length === 1 ? "" : "s"}; ${skipped} locked skipped`
+      : `Cleared ${changes.length} cell${changes.length === 1 ? "" : "s"}`;
+    showBanner(summary, false, "Undo clear");
+    announce(summary);
+  }
+
+  function escapeTsvCell(val) {
+    const s = val === null || val === undefined ? "" : String(val);
+    if (/[\t\r\n"]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+    return s;
+  }
+
+  function serializeSelection(forceFullSheet) {
+    let minR, maxR, minC, maxC;
+    const bounds = getSelectionBounds();
+    const isSingle = bounds.minR === bounds.maxR && bounds.minC === bounds.maxC;
+    if (forceFullSheet && isSingle) {
+      minR = 0; maxR = NUM_ROWS - 1; minC = 0; maxC = NUM_COLS - 1;
+    } else {
+      ({ minR, maxR, minC, maxC } = bounds);
+    }
+
+    const tsvLines = [];
+    const htmlRows = [];
+    if (forceFullSheet && isSingle) {
+      tsvLines.push(["Produce", ...COL_NAMES].map(escapeTsvCell).join("\t"));
+      htmlRows.push(`<tr>${["Produce", ...COL_NAMES].map((h) => `<th>${h}</th>`).join("")}</tr>`);
+    }
+
+    for (let r = minR; r <= maxR; r++) {
+      const cells = [];
+      const hcells = [];
+      if (forceFullSheet && isSingle) {
+        cells.push(escapeTsvCell(ROWS[r].sku));
+        hcells.push(`<td>${escapeHtml(ROWS[r].sku)}</td>`);
+      }
+      for (let c = minC; c <= maxC; c++) {
+        const v = c === 4 ? computeRowAvg(r).avg : ROWS[r].values[c];
+        const raw = v === null || v === undefined ? "" : (c < 5 ? Number(v).toFixed(2) : v);
+        cells.push(escapeTsvCell(raw));
+        hcells.push(`<td>${escapeHtml(raw)}</td>`);
+      }
+      tsvLines.push(cells.join("\t"));
+      htmlRows.push(`<tr>${hcells.join("")}</tr>`);
+    }
+
+    return {
+      tsv: tsvLines.join("\n"),
+      html: `<table><tbody>${htmlRows.join("")}</tbody></table>`,
+      rows: maxR - minR + 1,
+      cols: maxC - minC + 1
+    };
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function parseTsv(text) {
+    const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\n$/, "");
+    if (normalized === "") return [];
+    const rows = [];
+    let row = [];
+    let field = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < normalized.length; i++) {
+      const ch = normalized[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (normalized[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"' && field === "") inQuotes = true;
+        else if (ch === "\t") { row.push(field); field = ""; }
+        else if (ch === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+        else field += ch;
+      }
+    }
+    row.push(field);
+    rows.push(row);
+    return rows;
+  }
+
+  function showBanner(msg, hasErr, undoText) {
+    batchBannerText.textContent = msg;
+    batchBanner.classList.toggle("has-errors", !!hasErr);
+    batchBanner.classList.add("is-visible");
+    jumpErrBtn.hidden = !lastBatchErrCoord || !hasErr;
+    undoBatchBtn.textContent = undoText || "Undo paste";
+  }
+
+  function handlePasteMatrix(matrix) {
+    if (!matrix || matrix.length === 0) return;
+    clearPasteHighlights();
+
+    const { minR, minC } = getSelectionBounds();
+    const changes = [];
+    let applied = 0;
+    let skipped = 0;
+    let clipped = 0;
+    const errCoords = [];
+    lastBatchErrCoord = null;
+
+    for (let dr = 0; dr < matrix.length; dr++) {
+      const line = matrix[dr];
+      for (let dc = 0; dc < line.length; dc++) {
+        const tr = minR + dr;
+        const tc = minC + dc;
+        if (tr >= NUM_ROWS || tc >= NUM_COLS) {
+          clipped++;
+          continue;
+        }
+        const key = `${tr}:${tc}`;
+        if (isReadOnly(tr, tc)) {
+          skipped++;
+          pastedSkippedCoords.add(key);
+          cellMap[tr][tc].classList.add("is-pasted-skipped");
+          continue;
+        }
+
+        const raw = line[dc];
+        const oldVal = ROWS[tr].values[tc];
+        const oldErr = errors.get(key) || null;
+
+        if (tc < 4) {
+          const parsed = parsePrice(raw);
+          if (!parsed.ok) {
+            errCoords.push(coordLabel(tr, tc));
+            if (!lastBatchErrCoord) lastBatchErrCoord = { r: tr, c: tc };
+            changes.push({ r: tr, c: tc, oldVal, newVal: oldVal, oldErr, newErr: parsed.error });
+            pastedCoords.add(key);
+            cellMap[tr][tc].classList.add("is-pasted");
+            continue;
+          }
+          applied++;
+          changes.push({ r: tr, c: tc, oldVal, newVal: parsed.value, oldErr, newErr: null });
+          pastedCoords.add(key);
+          cellMap[tr][tc].classList.add("is-pasted");
+        } else {
+          const cleaned = String(raw).replace(/\r?\n/g, " ").trim();
+          applied++;
+          changes.push({ r: tr, c: tc, oldVal, newVal: cleaned, oldErr, newErr: null });
+          pastedCoords.add(key);
+          cellMap[tr][tc].classList.add("is-pasted");
+        }
+      }
+    }
+
+    if (changes.length > 0) {
+      applyChanges(changes, "redo");
+      pushTransaction({
+        label: `paste of ${applied} cell${applied === 1 ? "" : "s"}`,
+        anchor: { r: minR, c: minC },
+        changes
+      });
+    }
+
+    const parts = [`Pasted ${applied} cell${applied === 1 ? "" : "s"}`];
+    if (skipped > 0) parts.push(`${skipped} locked skipped`);
+    if (clipped > 0) parts.push(`${clipped} outside bounds ignored`);
+    if (errCoords.length > 0) {
+      const sample = errCoords.slice(0, 2).join(", ");
+      const more = errCoords.length > 2 ? ` (+${errCoords.length - 2} more)` : "";
+      parts.push(`${errCoords.length} error${errCoords.length === 1 ? "" : "s"} in ${sample}${more}`);
+    }
+
+    const summary = parts.join(" · ");
+    showBanner(summary, errCoords.length > 0, "Undo paste");
+    updateSelectionUI();
+    announce(summary);
+  }
+
+  // ── Event Binding ─────────────────────────────────────────
+  gridEl.addEventListener("keydown", (e) => {
+    if (editing || e.isComposing) return;
+    const mod = e.metaKey || e.ctrlKey;
+
+    if (mod && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      if (e.shiftKey) performRedo();
+      else performUndo();
+      return;
+    }
+    if (mod && e.key.toLowerCase() === "y") {
+      e.preventDefault();
+      performRedo();
+      return;
+    }
+
+    if (e.key === "ArrowUp")    { e.preventDefault(); moveTo(active.r - 1, active.c, e.shiftKey); return; }
+    if (e.key === "ArrowDown")  { e.preventDefault(); moveTo(active.r + 1, active.c, e.shiftKey); return; }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); moveTo(active.r, active.c - 1, e.shiftKey); return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); moveTo(active.r, active.c + 1, e.shiftKey); return; }
+    if (e.key === "Home")       { e.preventDefault(); moveTo(mod ? 0 : active.r, 0, e.shiftKey); return; }
+    if (e.key === "End")        { e.preventDefault(); moveTo(mod ? NUM_ROWS - 1 : active.r, NUM_COLS - 1, e.shiftKey); return; }
+
+    if (e.key === "Enter") {
+      e.preventDefault();
+      enterEdit(active.r, active.c, undefined, true);
+      return;
+    }
+    if (e.key === "F2") {
+      e.preventDefault();
+      enterEdit(active.r, active.c, undefined, false);
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      anchor = { r: active.r, c: active.c };
+      clearPasteHighlights();
+      updateSelectionUI();
+      announce("Selection collapsed");
+      return;
+    }
+    if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      clearSelectedCells();
+      return;
+    }
+    if (e.key === "Tab") {
+      // Allow single-stop exit from the grid cleanly
+      return;
+    }
+
+    // Type-to-edit on printable character
+    if (!mod && !e.altKey && e.key.length === 1) {
+      e.preventDefault();
+      enterEdit(active.r, active.c, e.key, false);
+    }
+  });
+
+  // Pointer selection
+  gridEl.addEventListener("mousedown", (e) => {
+    const td = e.target.closest("td.data-cell");
+    if (!td) return;
+    if (editing && editing.inputEl.contains(e.target)) return;
+
+    const r = Number(td.dataset.r);
+    const c = Number(td.dataset.c);
+
+    if (e.shiftKey) {
+      e.preventDefault();
+      moveTo(r, c, true, true);
+      return;
+    }
+
+    // Let blur run naturally if switching away from an editor
+    if (editing) {
+      active = { r, c };
+      anchor = { r, c };
+      setTimeout(() => {
+        if (!editing) moveTo(r, c, false, true);
+      }, 0);
+      return;
+    }
+
+    dragging = true;
+    moveTo(r, c, false, true);
+  });
+
+  gridEl.addEventListener("mouseover", (e) => {
+    if (!dragging || editing) return;
+    const td = e.target.closest("td.data-cell");
+    if (!td) return;
+    const r = Number(td.dataset.r);
+    const c = Number(td.dataset.c);
+    if (r !== active.r || c !== active.c) {
+      moveTo(r, c, true, false);
+    }
+  });
+
+  window.addEventListener("mouseup", () => {
+    dragging = false;
+  });
+
+  gridEl.addEventListener("dblclick", (e) => {
+    const td = e.target.closest("td.data-cell");
+    if (!td) return;
+    const r = Number(td.dataset.r);
+    const c = Number(td.dataset.c);
+    moveTo(r, c, false, true);
+    enterEdit(r, c, undefined, false);
+  });
+
+  // Global clipboard handlers when focus is inside grid and not editing text
+  document.addEventListener("copy", (e) => {
+    if (editing || !gridEl.contains(document.activeElement)) return;
+    const data = serializeSelection(false);
+    e.preventDefault();
+    e.clipboardData.setData("text/plain", data.tsv);
+    e.clipboardData.setData("text/html", data.html);
+    announce(`Copied ${data.rows} row${data.rows === 1 ? "" : "s"} by ${data.cols} column${data.cols === 1 ? "" : "s"}`);
+  });
+
+  document.addEventListener("paste", (e) => {
+    if (editing || !gridEl.contains(document.activeElement)) return;
+    e.preventDefault();
+    const html = e.clipboardData.getData("text/html");
+    let matrix = null;
+    if (html && html.includes("<table")) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const trs = Array.from(doc.querySelectorAll("tr"));
+      if (trs.length > 0) {
+        matrix = trs.map((tr) => Array.from(tr.querySelectorAll("th, td")).map((el) => el.textContent));
+      }
+    }
+    if (!matrix) {
+      const text = e.clipboardData.getData("text/plain");
+      matrix = parseTsv(text);
+    }
+    handlePasteMatrix(matrix);
+  });
+
+  // Toolbar & footer buttons
+  copyTsvBtn.addEventListener("click", () => {
+    const data = serializeSelection(true);
+    const done = () => {
+      copyTsvLabel.textContent = "Copied TSV";
+      announce(`Copied ${data.rows} row${data.rows === 1 ? "" : "s"} by ${data.cols} column${data.cols === 1 ? "" : "s"} as TSV`);
+      setTimeout(() => { copyTsvLabel.textContent = "Copy TSV"; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(data.tsv).then(done).catch(() => {
+        fallbackCopy(data.tsv);
+        done();
+      });
+    } else {
+      fallbackCopy(data.tsv);
+      done();
+    }
+  });
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+  }
+
+  undoBtn.addEventListener("click", performUndo);
+  redoBtn.addEventListener("click", performRedo);
+  undoBatchBtn.addEventListener("click", performUndo);
+  dismissBannerBtn.addEventListener("click", () => {
+    batchBanner.classList.remove("is-visible");
+    clearPasteHighlights();
+    cellMap[active.r][active.c].focus({ preventScroll: true });
+  });
+  jumpErrBtn.addEventListener("click", () => {
+    if (lastBatchErrCoord) moveTo(lastBatchErrCoord.r, lastBatchErrCoord.c, false, true);
+  });
+
+  // Global Undo/Redo shortcut even when button or chrome holds focus outside input
+  window.addEventListener("keydown", (e) => {
+    if (editing || gridEl.contains(document.activeElement)) return;
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      if (e.shiftKey) performRedo();
+      else performUndo();
+    }
+  });
+
+  // Initialize computed model values and keep initial static visual state pristine
+  recalcTotals();
+  updateSelectionUI();
+  updateHistoryUI();
+})();
+</script>
+</body>
+</html>

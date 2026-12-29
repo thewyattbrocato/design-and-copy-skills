@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linden Insurance Ops — Disagreement Adjudication</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #f1efea;
+    --surface: #ffffff;
+    --surface-subtle: #faf9f6;
+    --surface-well: #f6f4ef;
+    --border: #d8d4ca;
+    --border-soft: #e6e3db;
+    --border-strong: #c2bdb2;
+    --ink: #1b2420;
+    --ink-secondary: #4c5751;
+    --ink-muted: #616c66;
+    --brand: #2c4a3e;
+    --brand-hover: #21382f;
+    --brand-tint: #edf3f0;
+    --brand-border: #b9ccc2;
+    --excerpt-bg: #ebe8df;
+    --excerpt-line: #7a7465;
+    --excerpt-tag-bg: #dfdcd1;
+    --excerpt-tag-ink: #343d38;
+    --excerpt-active-bg: #e3dfd2;
+    --excerpt-active-ring: #3d4742;
+    --conflict-ink: #6e2d0c;
+    --conflict-border: #8f3d14;
+    --conflict-bg: #fbf0e6;
+    --conflict-hatch-a: #8f3d14;
+    --conflict-hatch-b: #f6dfd0;
+    --match-ink: #233c32;
+    --match-border: #2c4a3e;
+    --match-bg: #edf3f0;
+    --radius: 10px;
+    --radius-sm: 6px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top Header */
+  .topbar {
+    height: 52px;
+    padding: 0 22px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--brand);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .brand-sep {
+    color: var(--border-strong);
+    font-weight: 300;
+    font-size: 15px;
+  }
+
+  .page-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .topbar-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .claim-pill {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface-well);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .queue-meta {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .meta-divider {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+  }
+
+  .blind-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-tint);
+    border: 1px solid var(--brand-border);
+    border-radius: 999px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
+  /* Main Workspace */
+  .workspace {
+    padding: 14px 22px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .col-evidence {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .col-adjudicate {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  /* Card Base */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .card-head {
+    height: 42px;
+    padding: 0 16px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .card-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .note-id {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+    background: #efede7;
+    border: 1px solid var(--border-soft);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  /* Adjuster Note Card */
+  .excerpt-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .excerpt-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--excerpt-tag-ink);
+    background: var(--excerpt-bg);
+    border: 1px solid #c9c4b7;
+    border-radius: 4px;
+    padding: 2px 7px;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+
+  .excerpt-chip:hover,
+  .excerpt-chip:focus-visible {
+    outline: none;
+    background: var(--excerpt-active-bg);
+    border-color: var(--excerpt-active-ring);
+  }
+
+  .note-meta-strip {
+    min-height: 30px;
+    padding: 5px 16px;
+    border-bottom: 1px dashed #e1ded5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+
+  .note-meta-strip strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .note-body {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.54;
+    color: #212a26;
+  }
+
+  .note-body p {
+    margin: 0;
+  }
+
+  mark.excerpt {
+    background: var(--excerpt-bg);
+    color: inherit;
+    padding: 1px 4px 1px 2px;
+    border-radius: 3px;
+    border-bottom: 2px solid var(--excerpt-line);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background 120ms ease, box-shadow 120ms ease;
+  }
+
+  mark.excerpt.is-emphasized {
+    background: var(--excerpt-active-bg);
+    box-shadow: 0 0 0 1.5px var(--excerpt-active-ring);
+  }
+
+  .excerpt-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--excerpt-tag-ink);
+    background: var(--excerpt-tag-bg);
+    border: 1px solid #c2bdb0;
+    border-radius: 3px;
+    padding: 0 4px;
+    margin-right: 4px;
+    vertical-align: 1px;
+    letter-spacing: 0.02em;
+  }
+
+  .note-foot {
+    min-height: 29px;
+    padding: 4px 16px;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Comparison Card */
+  .compare-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .summary-pills {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .sum-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .sum-pill.is-match {
+    color: var(--match-ink);
+    background: var(--match-bg);
+    border: 1px solid var(--match-border);
+  }
+
+  .sum-pill.is-conflict {
+    color: var(--conflict-ink);
+    background: var(--conflict-bg);
+    border: 1.5px dashed var(--conflict-border);
+  }
+
+  .cmp-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    flex: 1;
+  }
+
+  .cmp-table col.col-field {
+    width: 124px;
+  }
+
+  .cmp-table col.col-status {
+    width: 110px;
+  }
+
+  .cmp-table col.col-ann {
+    width: auto;
+  }
+
+  .cmp-table thead th {
+    height: 44px;
+    padding: 6px 12px;
+    text-align: left;
+    font-weight: 600;
+    border-bottom: 1.5px solid var(--border);
+    background: var(--surface);
+    vertical-align: middle;
+  }
+
+  .cmp-table thead th.th-label {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding-left: 16px;
+  }
+
+  .cmp-table thead th.th-status {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  .cmp-table thead th.th-ann {
+    background: #f7f6f2;
+    border-left: 1px solid var(--border-soft);
+    padding: 6px 14px;
+  }
+
+  .cmp-table thead th.th-ann-2 {
+    border-left: 1px dashed #cbc7bc;
+  }
+
+  .ann-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ann-avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    background: #e9e6de;
+    border: 1px solid #cbc6b9;
+    color: #27312c;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ann-title-wrap {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .ann-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .ann-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .cmp-table tbody td {
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+  }
+
+  .cmp-table tbody tr.row-conflict td {
+    height: 49px;
+    background: var(--surface);
+  }
+
+  .cmp-table tbody td.field-cell {
+    position: relative;
+    padding: 8px 10px 8px 17px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .cmp-table tbody tr.row-conflict td.field-cell::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--conflict-hatch-a) 0 3px,
+      var(--conflict-hatch-b) 3px 6px
+    );
+    border-right: 1px solid #d7ad92;
+  }
+
+  .cmp-table tbody td.status-cell {
+    text-align: center;
+    padding: 6px 6px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .status-pill.is-conflict {
+    color: var(--conflict-ink);
+    background: var(--conflict-bg);
+    border: 1.5px dashed var(--conflict-border);
+  }
+
+  .status-pill.is-match {
+    color: var(--match-ink);
+    background: var(--match-bg);
+    border: 1px solid var(--match-border);
+  }
+
+  .cmp-table tbody td.val-cell {
+    padding: 8px 14px;
+    border-left: 1px solid var(--border-soft);
+  }
+
+  .cmp-table tbody td.val-cell-2 {
+    border-left: 1px dashed #cbc7bc;
+  }
+
+  .val-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .val-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .val-cue {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    background: var(--surface-well);
+    border: 1px solid #e0dcd2;
+    border-radius: 4px;
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+
+  .val-cue[data-link-excerpt] {
+    cursor: pointer;
+  }
+
+  .val-cue[data-link-excerpt]:hover {
+    border-color: var(--excerpt-active-ring);
+    background: var(--excerpt-bg);
+    color: var(--ink);
+  }
+
+  /* Rationale Row */
+  .cmp-table tbody tr.row-rationale td {
+    background: var(--surface-subtle);
+    border-bottom: 0;
+    vertical-align: top;
+    padding: 11px 14px;
+  }
+
+  .cmp-table tbody tr.row-rationale td.rat-lead {
+    padding-left: 16px;
+  }
+
+  .cmp-table tbody tr.row-rationale td.rat-cell {
+    border-left: 1px solid var(--border-soft);
+  }
+
+  .cmp-table tbody tr.row-rationale td.rat-cell-2 {
+    border-left: 1px dashed #cbc7bc;
+  }
+
+  .rat-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    margin-bottom: 4px;
+  }
+
+  .rat-lead-note {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ink-muted);
+  }
+
+  .rat-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+    margin-bottom: 4px;
+  }
+
+  .rat-quote {
+    margin: 0;
+    font-size: 11.75px;
+    line-height: 1.44;
+    color: #27312c;
+  }
+
+  .compare-foot {
+    min-height: 34px;
+    padding: 5px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .legend-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mini-swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  .mini-swatch.match {
+    color: var(--match-ink);
+    background: var(--match-bg);
+    border: 1px solid var(--match-border);
+  }
+
+  .mini-swatch.conflict {
+    color: var(--conflict-ink);
+    background: var(--conflict-bg);
+    border: 1px dashed var(--conflict-border);
+  }
+
+  /* Right Column: Adjudication Form */
+  .adjudicate-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .progress-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    background: #efede7;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .progress-pill.is-complete {
+    color: var(--brand);
+    background: var(--brand-tint);
+    border-color: var(--brand-border);
+  }
+
+  .form-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-section {
+    padding: 11px 18px 12px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .form-section.cause-section {
+    background: #fcfbf9;
+  }
+
+  .form-section.rationale-section {
+    border-bottom: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+
+  .sec-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+
+  .sec-hint {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  fieldset.field-group {
+    border: 0;
+    margin: 0 0 10px 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  fieldset.field-group:last-of-type {
+    margin-bottom: 0;
+  }
+
+  .group-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .group-req {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--conflict-ink);
+  }
+
+  .group-req.is-done {
+    color: var(--brand);
+  }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .opt-pill {
+    position: relative;
+    height: 36px;
+    padding: 0 9px;
+    border: 1px solid #cbc7bc;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 110ms ease, background 110ms ease;
+    white-space: nowrap;
+  }
+
+  .opt-pill:hover {
+    border-color: #8f9691;
+    background: #faf9f6;
+  }
+
+  .opt-pill input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid #8a918c;
+    border-radius: 50%;
+    background: var(--surface);
+    flex-shrink: 0;
+    display: grid;
+    place-content: center;
+  }
+
+  .opt-pill input[type="radio"]::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--surface);
+    transform: scale(0);
+    transition: transform 90ms ease;
+  }
+
+  .opt-pill input[type="radio"]:checked {
+    border-color: var(--brand);
+    background: var(--brand);
+  }
+
+  .opt-pill input[type="radio"]:checked::after {
+    transform: scale(1);
+  }
+
+  .opt-pill.is-selected,
+  .opt-pill:has(input[type="radio"]:checked) {
+    border-color: var(--brand);
+    background: var(--brand-tint);
+    font-weight: 600;
+    color: #162921;
+  }
+
+  .opt-pill:focus-within {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+
+  /* Root Cause Controls */
+  .cause-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cause-card {
+    position: relative;
+    padding: 7px 11px;
+    border: 1px solid #cbc7bc;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    transition: border-color 110ms ease, background 110ms ease;
+  }
+
+  .cause-card:hover {
+    border-color: #8f9691;
+    background: #faf9f6;
+  }
+
+  .cause-card input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    width: 13px;
+    height: 13px;
+    border: 1.5px solid #8a918c;
+    border-radius: 50%;
+    background: var(--surface);
+    flex-shrink: 0;
+    display: grid;
+    place-content: center;
+  }
+
+  .cause-card input[type="radio"]::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--surface);
+    transform: scale(0);
+    transition: transform 90ms ease;
+  }
+
+  .cause-card input[type="radio"]:checked {
+    border-color: var(--brand);
+    background: var(--brand);
+  }
+
+  .cause-card input[type="radio"]:checked::after {
+    transform: scale(1);
+  }
+
+  .cause-card.is-selected,
+  .cause-card:has(input[type="radio"]:checked) {
+    border-color: var(--brand);
+    background: var(--brand-tint);
+  }
+
+  .cause-card:focus-within {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+
+  .cause-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .cause-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .cause-desc {
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.25;
+  }
+
+  /* Decision Rationale */
+  .rationale-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .rationale-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+
+  .char-count {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rationale-box {
+    width: 100%;
+    min-height: 78px;
+    flex: 1;
+    resize: none;
+    border: 1px solid #cbc7bc;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  .rationale-box::placeholder {
+    color: #77807b;
+  }
+
+  .rationale-box:focus {
+    outline: 2px solid var(--brand);
+    outline-offset: 0;
+    border-color: var(--brand);
+  }
+
+  /* Footer Actions */
+  .form-foot {
+    padding: 10px 18px 12px;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .status-line {
+    font-size: 11px;
+    color: var(--ink-secondary);
+    margin: 0 0 8px 0;
+    min-height: 15px;
+  }
+
+  .status-line.is-ok {
+    color: var(--brand);
+    font-weight: 600;
+  }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    height: 34px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+    white-space: nowrap;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-well);
+    border-color: #9e998e;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-secondary);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover {
+    background: var(--surface-well);
+    color: var(--ink);
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: var(--brand);
+    color: #ffffff;
+    border: 1px solid var(--brand);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--brand-hover);
+  }
+
+  .btn-primary:disabled {
+    background: #dcdfd9;
+    border-color: #c8cec8;
+    color: #606a64;
+    cursor: not-allowed;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-cluster">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f5f3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21V9"/>
+          <path d="M12 9C12 5 16 3 20 3C20 8 17.5 12 12 12"/>
+          <path d="M12 12C6.5 12 4 8 4 3C8 3 12 5 12 9"/>
+        </svg>
+      </span>
+      <span class="brand-name">Linden Insurance Ops</span>
+      <span class="brand-sep" aria-hidden="true">/</span>
+      <span class="page-title">Disagreement Adjudication</span>
+    </div>
+    <div class="topbar-meta">
+      <span class="claim-pill">CLM-2026-048192</span>
+      <span class="queue-meta">HO-3 Homeowners &middot; Item 4 of 11</span>
+      <span class="meta-divider" aria-hidden="true"></span>
+      <span class="blind-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v18"/>
+          <path d="M5 7h14"/>
+          <path d="M5 7l-2.5 6a3 3 0 0 0 5 0L5 7z"/>
+          <path d="M19 7l-2.5 6a3 3 0 0 0 5 0L19 7z"/>
+        </svg>
+        Blind Review
+      </span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Column: Evidence & Side-by-Side Comparison -->
+    <div class="col-evidence">
+      <article class="card" aria-labelledby="note-heading">
+        <div class="card-head">
+          <div class="card-title-group">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4c5751" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="8" y1="13" x2="16" y2="13"/>
+              <line x1="8" y1="17" x2="13" y2="17"/>
+            </svg>
+            <h1 id="note-heading" class="card-title">Full Adjuster Note</h1>
+            <span class="note-id">NOTE-8841</span>
+          </div>
+          <div class="excerpt-nav" aria-label="Highlighted note excerpts">
+            <span>Neutral excerpts:</span>
+            <button type="button" class="excerpt-chip" data-focus-excerpt="e1">E1 Roof</button>
+            <button type="button" class="excerpt-chip" data-focus-excerpt="e2">E2 Fence</button>
+          </div>
+        </div>
+
+        <div class="note-meta-strip">
+          <span>Policyholder: <strong>M. Delgado</strong></span>
+          <span>Loss Date: <strong>Dec 26, 2026</strong></span>
+          <span>Property: <strong>412 Cedarbrook Ln, Westview</strong></span>
+          <span>Policy: <strong>HO-3</strong></span>
+        </div>
+
+        <div class="note-body">
+          <p>
+            Inspected single-story frame residence following the overnight storm cell. On the west-facing asphalt roof slope, documented
+            <mark class="excerpt" data-excerpt="e1"><span class="excerpt-tag">E1</span>clusters of soft roof hail bruising with scattered granule displacement across 18–22 shingles</mark>.
+            No exposed decking or active interior ceiling staining was observed. Forecast calls for freeze-thaw precipitation within 36 hours; homeowner has not yet installed a temporary tarp.
+          </p>
+          <p>
+            Along the south perimeter, documented
+            <mark class="excerpt" data-excerpt="e2"><span class="excerpt-tag">E2</span>a downed backyard wood fence &mdash; roughly 28 linear feet detached from two cracked cedar posts</mark>,
+            leaving the yard open to an adjacent drainage easement. No damage to the detached shed or neighboring structure, and no emergency utility hazards were found. Four site photos attached (P-01 to P-04); glare on P-03 partially obscures the fence-post base.
+          </p>
+        </div>
+
+        <div class="note-foot">
+          <span>Field Report #14 &middot; Filed Dec 27, 2026, 14:22 CST &middot; 4 photos attached (P-01 to P-04)</span>
+          <span>Complete text shown &middot; Neutral excerpt styling</span>
+        </div>
+      </article>
+
+      <section class="card compare-card" aria-labelledby="cmp-heading">
+        <div class="card-head">
+          <div class="card-title-group">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4c5751" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="7" height="16" rx="1"/>
+              <rect x="14" y="4" width="7" height="16" rx="1"/>
+            </svg>
+            <h2 id="cmp-heading" class="card-title">Annotation Comparison</h2>
+            <span class="card-sub">Two independent passes</span>
+          </div>
+          <div class="summary-pills">
+            <span class="sum-pill is-match">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <polyline points="8.5 12.5 11 15 15.5 9.5"/>
+              </svg>
+              Match: 0
+            </span>
+            <span class="sum-pill is-conflict">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 9h14"/>
+                <path d="M5 15h14"/>
+                <path d="M15 5l-6 14"/>
+              </svg>
+              Conflict: 3
+            </span>
+          </div>
+        </div>
+
+        <table class="cmp-table">
+          <colgroup>
+            <col class="col-field">
+            <col class="col-status">
+            <col class="col-ann">
+            <col class="col-ann">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col" class="th-label">Field</th>
+              <th scope="col" class="th-status">Status</th>
+              <th scope="col" class="th-ann">
+                <div class="ann-head">
+                  <span class="ann-avatar" aria-hidden="true">A1</span>
+                  <span class="ann-title-wrap">
+                    <span class="ann-name">Annotator 1</span>
+                    <span class="ann-sub">Independent pass</span>
+                  </span>
+                </div>
+              </th>
+              <th scope="col" class="th-ann th-ann-2">
+                <div class="ann-head">
+                  <span class="ann-avatar" aria-hidden="true">A2</span>
+                  <span class="ann-title-wrap">
+                    <span class="ann-name">Annotator 2</span>
+                    <span class="ann-sub">Independent pass</span>
+                  </span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-conflict">
+              <th scope="row" class="field-cell">Peril</th>
+              <td class="status-cell">
+                <span class="status-pill is-conflict">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M5 9h14"/>
+                    <path d="M5 15h14"/>
+                    <path d="M15 5l-6 14"/>
+                  </svg>
+                  Conflict
+                </span>
+              </td>
+              <td class="val-cell">
+                <div class="val-inner">
+                  <span class="val-text">Hail Damage</span>
+                  <span class="val-cue" data-link-excerpt="e1">E1 &middot; Roof</span>
+                </div>
+              </td>
+              <td class="val-cell val-cell-2">
+                <div class="val-inner">
+                  <span class="val-text">Windstorm</span>
+                  <span class="val-cue" data-link-excerpt="e2">E2 &middot; Fence</span>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="row-conflict">
+              <th scope="row" class="field-cell">Urgency</th>
+              <td class="status-cell">
+                <span class="status-pill is-conflict">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M5 9h14"/>
+                    <path d="M5 15h14"/>
+                    <path d="M15 5l-6 14"/>
+                  </svg>
+                  Conflict
+                </span>
+              </td>
+              <td class="val-cell">
+                <div class="val-inner">
+                  <span class="val-text">Immediate</span>
+                  <span class="val-cue">36h storm</span>
+                </div>
+              </td>
+              <td class="val-cell val-cell-2">
+                <div class="val-inner">
+                  <span class="val-text">Routine</span>
+                  <span class="val-cue">No leak</span>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="row-conflict">
+              <th scope="row" class="field-cell">Coverage Flag</th>
+              <td class="status-cell">
+                <span class="status-pill is-conflict">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M5 9h14"/>
+                    <path d="M5 15h14"/>
+                    <path d="M15 5l-6 14"/>
+                  </svg>
+                  Conflict
+                </span>
+              </td>
+              <td class="val-cell">
+                <div class="val-inner">
+                  <span class="val-text">Standard</span>
+                  <span class="val-cue">Dwelling</span>
+                </div>
+              </td>
+              <td class="val-cell val-cell-2">
+                <div class="val-inner">
+                  <span class="val-text">Sub-limit</span>
+                  <span class="val-cue">Fence</span>
+                </div>
+              </td>
+            </tr>
+
+            <tr class="row-rationale">
+              <td colspan="2" class="rat-lead">
+                <div class="rat-kicker">Annotator Rationales</div>
+                <p class="rat-lead-note">Submitted separately before adjudication. Displayed with equal weight and no pre-selected winner.</p>
+              </td>
+              <td class="rat-cell">
+                <span class="rat-tag">A1 &middot; RATIONALE</span>
+                <p class="rat-quote">&ldquo;Roof hail bruising across 18–22 shingles drives primary dwelling loss; freeze-thaw within 36 hours warrants immediate review.&rdquo;</p>
+              </td>
+              <td class="rat-cell rat-cell-2">
+                <span class="rat-tag">A2 &middot; RATIONALE</span>
+                <p class="rat-quote">&ldquo;Downed 28 ft wood fence points to windstorm under other-structures sub-limit; with no active leak, routine handling applies.&rdquo;</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="compare-foot">
+          <div class="legend-group">
+            <span>Status key:</span>
+            <span class="legend-item">
+              <span class="mini-swatch match">&#10003; Match</span>
+              <span>solid border</span>
+            </span>
+            <span class="legend-item">
+              <span class="mini-swatch conflict">&ne; Conflict</span>
+              <span>dashed + hatch</span>
+            </span>
+          </div>
+          <span>Neutral order &middot; Identities hidden</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Neutral Final Verdict Form -->
+    <div class="col-adjudicate">
+      <section class="card adjudicate-card" aria-labelledby="adj-heading">
+        <div class="card-head">
+          <div class="card-title-group">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4c5751" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <h2 id="adj-heading" class="card-title">Final Adjudication</h2>
+          </div>
+          <span id="verdict-progress" class="progress-pill">0 / 3 selected</span>
+        </div>
+
+        <form id="adjudication-form" class="form-body" novalidate>
+          <!-- Verdict Fields (all unselected on load) -->
+          <div class="form-section">
+            <div class="sec-head">
+              <span class="sec-kicker">Final Verdict</span>
+              <span class="sec-hint">All fields start unselected</span>
+            </div>
+
+            <fieldset class="field-group">
+              <legend class="group-legend">
+                <span>Peril</span>
+                <span class="group-req" data-req="peril">&ne; Conflict &middot; required</span>
+              </legend>
+              <div class="option-grid">
+                <label class="opt-pill">
+                  <input type="radio" name="peril" value="Hail Damage">
+                  <span>Hail Damage</span>
+                </label>
+                <label class="opt-pill">
+                  <input type="radio" name="peril" value="Multi-peril">
+                  <span>Multi-peril</span>
+                </label>
+                <label class="opt-pill">
+                  <input type="radio" name="peril" value="Windstorm">
+                  <span>Windstorm</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend class="group-legend">
+                <span>Urgency</span>
+                <span class="group-req" data-req="urgency">&ne; Conflict &middot; required</span>
+              </legend>
+              <div class="option-grid">
+                <label class="opt-pill">
+                  <input type="radio" name="urgency" value="Immediate">
+                  <span>Immediate</span>
+                </label>
+                <label class="opt-pill">
+                  <input type="radio" name="urgency" value="Priority">
+                  <span>Priority</span>
+                </label>
+                <label class="opt-pill">
+                  <input type="radio" name="urgency" value="Routine">
+                  <span>Routine</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="field-group">
+              <legend class="group-legend">
+                <span>Coverage Flag</span>
+                <span class="group-req" data-req="coverage">&ne; Conflict &middot; required</span>
+              </legend>
+              <div class="option-grid">
+                <label class="opt-pill">
+                  <input type="radio" name="coverage" value="Split Review">
+                  <span>Split Review</span>
+                </label>
+                <label class="opt-pill">
+                  <input type="radio" name="coverage" value="Standard">
+                  <span>Standard</span>
+                </label>
+                <label class="opt-pill">
+                  <input type="radio" name="coverage" value="Sub-limit">
+                  <span>Sub-limit</span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Separate Root-Cause Classification -->
+          <div class="form-section cause-section">
+            <div class="sec-head">
+              <span class="sec-kicker">Disagreement Root Cause</span>
+              <span class="sec-hint" id="cause-req">Separate &middot; required</span>
+            </div>
+
+            <fieldset class="field-group">
+              <legend class="sr-only">Classify the root cause of the disagreement</legend>
+              <div class="cause-list">
+                <label class="cause-card">
+                  <input type="radio" name="root_cause" value="Guideline ambiguity">
+                  <span class="cause-copy">
+                    <span class="cause-name">Guideline ambiguity</span>
+                    <span class="cause-desc">Rules do not clarify overlapping peril or fence sub-limit calls.</span>
+                  </span>
+                </label>
+                <label class="cause-card">
+                  <input type="radio" name="root_cause" value="Reviewer mistake">
+                  <span class="cause-copy">
+                    <span class="cause-name">Reviewer mistake</span>
+                    <span class="cause-desc">Clear guideline or note fact was misread or misapplied.</span>
+                  </span>
+                </label>
+                <label class="cause-card">
+                  <input type="radio" name="root_cause" value="Damaged source data">
+                  <span class="cause-copy">
+                    <span class="cause-name">Damaged source data</span>
+                    <span class="cause-desc">Photo glare, missing info, or contradictory field-note text.</span>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+          </div>
+
+          <!-- Decision Rationale -->
+          <div class="form-section rationale-section">
+            <div class="rationale-head">
+              <label for="decision-rationale" class="rationale-label">Decision Rationale</label>
+              <span id="char-count" class="char-count">0 / 280</span>
+            </div>
+            <textarea
+              id="decision-rationale"
+              name="rationale"
+              class="rationale-box"
+              maxlength="280"
+              placeholder="Cite note excerpts (E1, E2) and policy guideline supporting the final labels..."
+            ></textarea>
+          </div>
+
+          <div class="form-foot">
+            <p id="form-status" class="status-line">Select 3 verdicts, 1 root cause, and enter a brief rationale to record.</p>
+            <div class="btn-row">
+              <button type="button" id="btn-clear" class="btn btn-ghost">Clear</button>
+              <button type="button" id="btn-draft" class="btn btn-secondary">Save Draft</button>
+              <button type="submit" id="btn-submit" class="btn btn-primary" disabled>Record Final Verdict</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var form = document.getElementById("adjudication-form");
+    var progressPill = document.getElementById("verdict-progress");
+    var causeReq = document.getElementById("cause-req");
+    var rationale = document.getElementById("decision-rationale");
+    var charCount = document.getElementById("char-count");
+    var statusLine = document.getElementById("form-status");
+    var btnSubmit = document.getElementById("btn-submit");
+    var btnDraft = document.getElementById("btn-draft");
+    var btnClear = document.getElementById("btn-clear");
+    var verdictNames = ["peril", "urgency", "coverage"];
+
+    function getChecked(name) {
+      return form.querySelector('input[name="' + name + '"]:checked');
+    }
+
+    function syncSelectionClasses() {
+      var labels = form.querySelectorAll(".opt-pill, .cause-card");
+      for (var i = 0; i < labels.length; i++) {
+        var input = labels[i].querySelector("input");
+        labels[i].classList.toggle("is-selected", Boolean(input && input.checked));
+      }
+    }
+
+    function updateState() {
+      syncSelectionClasses();
+      var chosen = 0;
+      for (var i = 0; i < verdictNames.length; i++) {
+        var name = verdictNames[i];
+        var picked = getChecked(name);
+        var reqEl = form.querySelector('[data-req="' + name + '"]');
+        if (picked) {
+          chosen += 1;
+          reqEl.textContent = "Selected";
+          reqEl.classList.add("is-done");
+        } else {
+          reqEl.textContent = "\u2260 Conflict \u00b7 required";
+          reqEl.classList.remove("is-done");
+        }
+      }
+
+      progressPill.textContent = chosen + " / 3 selected";
+      progressPill.classList.toggle("is-complete", chosen === 3);
+
+      var rootPicked = getChecked("root_cause");
+      if (rootPicked) {
+        causeReq.textContent = "Selected";
+        causeReq.style.color = "#2c4a3e";
+      } else {
+        causeReq.textContent = "Separate \u00b7 required";
+        causeReq.style.color = "";
+      }
+
+      var len = rationale.value.length;
+      charCount.textContent = len + " / 280";
+
+      var hasRationale = rationale.value.trim().length > 0;
+      var ready = chosen === 3 && Boolean(rootPicked) && hasRationale;
+      btnSubmit.disabled = !ready;
+
+      statusLine.classList.remove("is-ok");
+      if (ready) {
+        statusLine.textContent = "Ready to record final verdict for CLM-2026-048192.";
+      } else {
+        var missing = [];
+        if (chosen < 3) missing.push((3 - chosen) + " verdict" + (3 - chosen === 1 ? "" : "s"));
+        if (!rootPicked) missing.push("root cause");
+        if (!hasRationale) missing.push("rationale");
+        statusLine.textContent = "Remaining: " + missing.join(", ") + ".";
+      }
+    }
+
+    form.addEventListener("change", updateState);
+    rationale.addEventListener("input", updateState);
+
+    btnClear.addEventListener("click", function () {
+      form.reset();
+      updateState();
+      statusLine.textContent = "Selections cleared. All fields start unselected.";
+    });
+
+    btnDraft.addEventListener("click", function () {
+      statusLine.classList.add("is-ok");
+      statusLine.textContent = "Draft retained in session (no external request sent).";
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (btnSubmit.disabled) return;
+      statusLine.classList.add("is-ok");
+      statusLine.textContent = "Verdict recorded locally for CLM-2026-048192 (root cause: " + getChecked("root_cause").value + ").";
+    });
+
+    function setExcerptHighlight(key, active) {
+      var marks = document.querySelectorAll('mark.excerpt[data-excerpt="' + key + '"]');
+      for (var i = 0; i < marks.length; i++) {
+        marks[i].classList.toggle("is-emphasized", active);
+      }
+    }
+
+    var triggers = document.querySelectorAll("[data-focus-excerpt], [data-link-excerpt]");
+    for (var j = 0; j < triggers.length; j++) {
+      (function (el) {
+        var key = el.getAttribute("data-focus-excerpt") || el.getAttribute("data-link-excerpt");
+        el.addEventListener("mouseenter", function () { setExcerptHighlight(key, true); });
+        el.addEventListener("mouseleave", function () { setExcerptHighlight(key, false); });
+        el.addEventListener("focus", function () { setExcerptHighlight(key, true); });
+        el.addEventListener("blur", function () { setExcerptHighlight(key, false); });
+      })(triggers[j]);
+    }
+  })();
+</script>
+</body>
+</html>

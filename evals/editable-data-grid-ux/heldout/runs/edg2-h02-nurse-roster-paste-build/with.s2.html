@@ -1,0 +1,2396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ward 4 East · Shift Schedule Grid</title>
+<style>
+  :root {
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --app-bg: #f3f5f8;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --header-bg: #f1f5f9;
+    --tfoot-bg: #f4f6f9;
+
+    --grid-line: #d8e0e8;
+    --chrome-border: #cbd5e1;
+    --frozen-edge: #94a3b8;
+
+    --ink-primary: #0f172a;
+    --ink-secondary: #334155;
+    --ink-muted: #475569;
+
+    --sel-bg: #eff6ff;
+    --sel-col-header: #e0edff;
+    --sel-border: #1d4ed8;
+    --active-ring: #0f172a;
+
+    --updated-bg: #ecfdf5;
+    --updated-ink: #065f46;
+    --updated-badge-bg: #d1fae5;
+
+    --locked-bg: #f1f5f9;
+    --locked-stripe: #e2e8f0;
+    --locked-sel-bg: #e7eef6;
+    --locked-sel-stripe: #d1dce9;
+    --locked-ink: #1e293b;
+
+    --banner-bg: #f0fdf4;
+    --banner-border: #bbf7d0;
+    --banner-accent: #0f766e;
+
+    --banner-info-bg: #f1f5f9;
+    --banner-info-border: #cbd5e1;
+    --banner-info-accent: #334155;
+
+    --error-ink: #991b1b;
+    --error-border: #b91c1c;
+    --error-bg: #fef2f2;
+
+    --w-nurse: 236px;
+    --w-unit: 124px;
+    --w-day: 114px;
+    --w-hrs: 88px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--app-bg);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.3;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app-shell {
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--app-bg);
+  }
+
+  /* ── Top Toolbar (48px) ── */
+  .toolbar {
+    flex: 0 0 48px;
+    height: 48px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--chrome-border);
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    background: var(--ink-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .app-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .toolbar-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--chrome-border);
+    flex-shrink: 0;
+  }
+
+  .toolbar-meta {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    appearance: none;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--chrome-border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.1s ease, border-color 0.1s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    border-color: #94a3b8;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--sel-border);
+    outline-offset: 1px;
+  }
+
+  .btn:disabled {
+    color: #64748b;
+    background: var(--surface-subtle);
+    border-color: #e2e8f0;
+    cursor: not-allowed;
+    opacity: 0.72;
+  }
+
+  .btn-banner {
+    height: 28px;
+    padding: 0 11px;
+    border-color: #0f766e;
+    background: #ffffff;
+    color: #0f524d;
+    font-weight: 600;
+  }
+
+  .btn-banner:hover:not(:disabled) {
+    background: #e6f7f4;
+    border-color: #0d5e58;
+  }
+
+  .btn-banner-neutral {
+    border-color: #64748b;
+    color: var(--ink-primary);
+  }
+
+  .btn-banner-neutral:hover:not(:disabled) {
+    background: #e2e8f0;
+    border-color: #334155;
+  }
+
+  .btn-icon {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    justify-content: center;
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+  }
+
+  .btn-icon:hover:not(:disabled) {
+    background: rgba(15, 23, 42, 0.08);
+    border-color: transparent;
+  }
+
+  .kbd-inline {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    padding: 1px 4px;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    background: #f8fafc;
+  }
+
+  /* ── Reconciliation Banner (44px) ── */
+  .paste-banner {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 6px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--banner-bg);
+    border-bottom: 1px solid var(--banner-border);
+    border-left: 4px solid var(--banner-accent);
+  }
+
+  .paste-banner.is-neutral {
+    background: var(--banner-info-bg);
+    border-bottom-color: var(--banner-info-border);
+    border-left-color: var(--banner-info-accent);
+  }
+
+  .paste-banner.is-error {
+    background: var(--error-bg);
+    border-bottom-color: #fecaca;
+    border-left-color: var(--error-border);
+  }
+
+  .paste-banner[hidden] {
+    display: none;
+  }
+
+  .banner-copy {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    color: var(--ink-primary);
+    font-size: 12.5px;
+  }
+
+  .banner-icon {
+    flex-shrink: 0;
+    color: var(--banner-accent);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .paste-banner.is-neutral .banner-icon {
+    color: var(--ink-secondary);
+  }
+
+  .paste-banner.is-error .banner-icon {
+    color: var(--error-border);
+  }
+
+  .banner-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .banner-strong {
+    font-weight: 650;
+    color: var(--ink-primary);
+  }
+
+  .banner-counts {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #064e3b;
+  }
+
+  .paste-banner.is-neutral .banner-counts {
+    color: var(--ink-primary);
+  }
+
+  .paste-banner.is-error .banner-counts {
+    color: var(--error-ink);
+  }
+
+  .banner-detail {
+    color: var(--ink-secondary);
+  }
+
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── Formula / Detail Bar (36px) ── */
+  .formula-bar {
+    flex: 0 0 36px;
+    height: 36px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--chrome-border);
+  }
+
+  .coord-chip {
+    min-width: 112px;
+    height: 24px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--chrome-border);
+    border-radius: 4px;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .fx-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  .formula-divider {
+    width: 1px;
+    height: 18px;
+    background: var(--chrome-border);
+    flex-shrink: 0;
+  }
+
+  .formula-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-raw {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--ink-primary);
+  }
+
+  .formula-desc {
+    color: var(--ink-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-error {
+    color: var(--error-ink);
+    font-weight: 600;
+  }
+
+  .mode-indicator {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--ink-secondary);
+  }
+
+  .mode-indicator.is-editing {
+    border-color: var(--sel-border);
+    background: var(--sel-bg);
+    color: #1e3a8a;
+  }
+
+  /* ── Main Grid Area ── */
+  .grid-viewport {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .grid-frame {
+    max-height: 100%;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--chrome-border);
+    border-radius: 4px;
+    overflow: auto;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  table.grid {
+    width: 100%;
+    min-width: 1246px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    color: var(--ink-primary);
+    background: var(--surface);
+  }
+
+  table.grid caption {
+    caption-side: top;
+    text-align: left;
+    padding: 0;
+    border-bottom: 1px solid var(--grid-line);
+    background: var(--surface-subtle);
+  }
+
+  .caption-inner {
+    height: 32px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .caption-title {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .caption-note {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Base cells — NO position: relative here so sticky panes never break */
+  table.grid th,
+  table.grid td {
+    box-sizing: border-box;
+    border-right: 1px solid var(--grid-line);
+    border-bottom: 1px solid var(--grid-line);
+    padding: 0;
+    vertical-align: middle;
+    font-weight: normal;
+  }
+
+  table.grid th:last-child,
+  table.grid td:last-child {
+    border-right: 0;
+  }
+
+  table.grid tfoot tr:last-child th,
+  table.grid tfoot tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* Frozen headers & leading Nurse / Unit columns */
+  table.grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 46px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--frozen-edge);
+    color: var(--ink-primary);
+    user-select: none;
+  }
+
+  table.grid thead th.in-sel-col {
+    background: var(--sel-col-header);
+    box-shadow: inset 0 -2px 0 0 var(--sel-border);
+  }
+
+  table.grid .col-nurse {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    width: var(--w-nurse);
+    background: var(--surface);
+  }
+
+  table.grid .col-unit {
+    position: sticky;
+    left: var(--w-nurse);
+    z-index: 2;
+    width: var(--w-unit);
+    background: var(--surface);
+    border-right: 2px solid var(--frozen-edge);
+    box-shadow: 4px 0 8px -5px rgba(15, 23, 42, 0.16);
+  }
+
+  table.grid thead th.col-nurse,
+  table.grid thead th.col-unit {
+    z-index: 4;
+    background: var(--header-bg);
+  }
+
+  table.grid tbody tr {
+    height: 52px;
+  }
+
+  table.grid tbody th.col-nurse,
+  table.grid tbody td.col-unit {
+    background: #fcfdff;
+  }
+
+  table.grid tbody tr.in-sel-row th.col-nurse {
+    background: #f1f6fd;
+  }
+
+  table.grid tbody tr.in-sel-row td.col-unit {
+    background: #f1f6fd;
+  }
+
+  table.grid tfoot th,
+  table.grid tfoot td {
+    height: 34px;
+    background: var(--tfoot-bg);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+  }
+
+  table.grid tfoot tr:first-child th,
+  table.grid tfoot tr:first-child td {
+    border-top: 2px solid var(--frozen-edge);
+  }
+
+  table.grid tfoot th.col-nurse,
+  table.grid tfoot td.col-unit {
+    background: var(--tfoot-bg);
+  }
+
+  /* Header inner layouts */
+  .th-inner {
+    height: 100%;
+    padding: 0 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    white-space: nowrap;
+  }
+
+  .th-inner.align-left {
+    align-items: flex-start;
+    padding-left: 12px;
+  }
+
+  .th-inner.align-right {
+    align-items: flex-end;
+    padding-right: 12px;
+  }
+
+  .th-primary {
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .th-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .in-sel-col .th-sub {
+    color: #1e40af;
+    font-weight: 600;
+  }
+
+  /* Body cell wrappers (safe containing block for badges/inputs) */
+  .cell-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 6px;
+    user-select: none;
+  }
+
+  .nurse-inner {
+    align-items: flex-start;
+    padding: 0 10px 0 12px;
+    gap: 1px;
+  }
+
+  .nurse-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .nurse-role {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .unit-inner {
+    align-items: flex-start;
+    padding: 0 10px;
+  }
+
+  .unit-text {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  /* Shift cells */
+  table.grid tbody td.shift-cell {
+    cursor: cell;
+    background: var(--surface);
+  }
+
+  table.grid tbody td.shift-cell:hover:not(.is-selected):not(.is-locked):not(.is-updated) {
+    background: #f8fafc;
+  }
+
+  .shift-code {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+    color: var(--ink-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .shift-sub {
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.1;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  td.shift-off .shift-code {
+    font-weight: 500;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+  }
+
+  td.shift-night .shift-code {
+    color: #1e293b;
+  }
+
+  /* Non-color styling for locked PTO cells: diagonal hatch + padlock + label */
+  table.grid tbody td.is-locked {
+    cursor: default;
+    background-color: var(--locked-bg);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--locked-bg) 0px,
+      var(--locked-bg) 5px,
+      var(--locked-stripe) 5px,
+      var(--locked-stripe) 7px
+    );
+  }
+
+  td.is-locked .shift-code {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--locked-ink);
+  }
+
+  td.is-locked .shift-sub {
+    font-size: 10px;
+    font-weight: 600;
+    color: #334155;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  /* Updated cell from paste (non-color check + previous value label + soft wash) */
+  table.grid tbody td.is-updated {
+    background: var(--updated-bg);
+  }
+
+  td.is-updated .shift-sub {
+    color: var(--updated-ink);
+    font-weight: 600;
+    background: var(--updated-badge-bg);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  /* Selection range rectangle (single continuous outer border via inset shadows) */
+  table.grid tbody td.is-selected {
+    --b-top: 0 0 0 0 transparent;
+    --b-right: 0 0 0 0 transparent;
+    --b-bottom: 0 0 0 0 transparent;
+    --b-left: 0 0 0 0 transparent;
+    box-shadow: var(--b-top), var(--b-right), var(--b-bottom), var(--b-left);
+  }
+
+  table.grid tbody td.is-selected:not(.is-locked):not(.is-updated) {
+    background: var(--sel-bg);
+  }
+
+  table.grid tbody td.is-selected.is-locked {
+    background-color: var(--locked-sel-bg);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--locked-sel-bg) 0px,
+      var(--locked-sel-bg) 5px,
+      var(--locked-sel-stripe) 5px,
+      var(--locked-sel-stripe) 7px
+    );
+  }
+
+  table.grid tbody td.is-selected.range-top {
+    --b-top: inset 0 2px 0 0 var(--sel-border);
+  }
+  table.grid tbody td.is-selected.range-right {
+    --b-right: inset -2px 0 0 0 var(--sel-border);
+  }
+  table.grid tbody td.is-selected.range-bottom {
+    --b-bottom: inset 0 -2px 0 0 var(--sel-border);
+  }
+  table.grid tbody td.is-selected.range-left {
+    --b-left: inset 2px 0 0 0 var(--sel-border);
+  }
+
+  /* Active navigation focus cell — strictly distinct from range border */
+  table.grid tbody th:focus,
+  table.grid tbody td:focus {
+    outline: none;
+  }
+
+  table.grid tbody th.is-active,
+  table.grid tbody td.is-active {
+    outline: 2px solid var(--active-ring);
+    outline-offset: -4px;
+  }
+
+  /* Invalid cell cue (non-color dashed border + warning marker) */
+  table.grid tbody td.is-invalid {
+    background: var(--error-bg) !important;
+    outline: 2px dashed var(--error-border) !important;
+    outline-offset: -3px !important;
+  }
+
+  .invalid-flag {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    color: var(--error-border);
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* Edit mode input — exact cell bounds, zero dual-focus */
+  .cell-editor {
+    width: calc(100% - 6px);
+    height: calc(100% - 6px);
+    border: 2px solid var(--sel-border);
+    border-radius: 2px;
+    background: #ffffff;
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-transform: uppercase;
+    padding: 0 4px;
+    margin: 0;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
+  }
+
+  /* Derived weekly hours column */
+  table.grid tbody td.col-hrs {
+    background: var(--surface-subtle);
+    cursor: default;
+  }
+
+  .hrs-inner {
+    height: 100%;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  /* Coverage summary rows in tfoot */
+  .tfoot-label {
+    height: 100%;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    font-weight: 650;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .tfoot-meta {
+    height: 100%;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .tfoot-num {
+    height: 100%;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    color: var(--ink-primary);
+  }
+
+  .tfoot-total {
+    height: 100%;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  /* ── Bottom Status Bar (36px) ── */
+  .status-bar {
+    flex: 0 0 36px;
+    height: 36px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border-top: 1px solid var(--chrome-border);
+  }
+
+  .status-left {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .status-btn {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .save-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .save-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #0f766e;
+    flex-shrink: 0;
+  }
+
+  .save-dot.is-dirty {
+    background: #b45309;
+  }
+
+  /* ── Restrained Legend & Shortcut Footer (26px) ── */
+  .legend-footer {
+    flex: 0 0 26px;
+    height: 26px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--surface-subtle);
+    border-top: 1px solid #e2e8f0;
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 15px;
+    padding: 0 3px;
+    border-radius: 2px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .swatch-locked {
+    background-color: var(--locked-bg);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--locked-bg) 0px,
+      var(--locked-bg) 3px,
+      #cbd5e1 3px,
+      #cbd5e1 4.5px
+    );
+    border-color: #94a3b8;
+  }
+
+  .swatch-updated {
+    background: var(--updated-bg);
+    border-color: #6ee7b7;
+    color: var(--updated-ink);
+  }
+
+  .swatch-range {
+    background: var(--sel-bg);
+    border: 1.5px solid var(--sel-border);
+  }
+
+  .shortcut-strip {
+    color: var(--ink-muted);
+    font-size: 11px;
+  }
+
+  /* Compact SVG helpers */
+  .ico {
+    display: block;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Single-line compact toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="ico" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M8 2.5v11M2.5 8h11"/>
+        </svg>
+      </span>
+      <h1 class="app-title">Ward 4 East · Shift Schedule</h1>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <span class="toolbar-meta">Week of Dec 28, 2026 – Jan 3, 2027 · 8 RNs</span>
+    </div>
+    <div class="toolbar-right">
+      <button type="button" class="btn" id="btn-copy" title="Copy selected range as TSV (Ctrl/Cmd+C)">
+        <svg class="ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5.5" y="5.5" width="8" height="8" rx="1.2"/>
+          <path d="M10.5 5.5V3.7A1.2 1.2 0 0 0 9.3 2.5H3.7A1.2 1.2 0 0 0 2.5 3.7v5.6a1.2 1.2 0 0 0 1.2 1.2h1.8"/>
+        </svg>
+        <span>Copy TSV</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Non-blocking batch paste status / reconciliation banner -->
+  <section class="paste-banner" id="paste-banner" aria-label="Paste reconciliation summary">
+    <div class="banner-copy">
+      <span class="banner-icon" id="banner-icon" aria-hidden="true">
+        <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8" cy="8" r="6.5"/>
+          <path d="M5.2 8.2l1.9 1.9 3.7-4"/>
+        </svg>
+      </span>
+      <div class="banner-text" id="banner-text">
+        <span class="banner-strong">Paste complete:</span>
+        <span class="banner-counts">7 updated, 2 locked skipped, 9 total</span>
+        <span class="banner-detail">— Tue–Thu (Sofia Morales–Hannah Lindstrom); PTO preserved in Sofia · Wed, Hannah · Thu.</span>
+      </div>
+    </div>
+    <div class="banner-actions">
+      <button type="button" class="btn btn-banner" id="btn-banner-undo">
+        <svg class="ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 6.5h6.2a3.3 3.3 0 0 1 0 6.6H7.5"/>
+          <path d="M6 4L3.2 6.5 6 9"/>
+        </svg>
+        <span>Undo paste</span>
+      </button>
+      <button type="button" class="btn btn-icon" id="btn-banner-dismiss" aria-label="Dismiss status notice" title="Dismiss">
+        <svg class="ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- Formula / cell detail bar docked directly above grid headers -->
+  <div class="formula-bar" aria-label="Active cell details">
+    <span class="coord-chip" id="formula-coord">Sofia · Tue</span>
+    <span class="fx-label" id="formula-fx">VAL</span>
+    <span class="formula-divider" aria-hidden="true"></span>
+    <div class="formula-content" id="formula-content">
+      <span class="formula-raw" id="formula-raw">D</span>
+      <span class="formula-desc" id="formula-desc">Day shift (07:00–19:00) · Updated from OFF via clipboard paste</span>
+      <span class="formula-error" id="grid-error-msg" hidden></span>
+    </div>
+    <span class="mode-indicator" id="mode-indicator">Navigation</span>
+  </div>
+
+  <!-- Main spreadsheet workspace -->
+  <main class="grid-viewport">
+    <div class="grid-frame" id="grid-frame">
+      <table class="grid" id="shift-grid" role="grid" aria-multiselectable="true" aria-rowcount="11" aria-colcount="10">
+        <colgroup>
+          <col style="width: 236px;">
+          <col style="width: 124px;">
+          <col style="width: 114px;">
+          <col style="width: 114px;">
+          <col style="width: 114px;">
+          <col style="width: 114px;">
+          <col style="width: 114px;">
+          <col style="width: 114px;">
+          <col style="width: 114px;">
+          <col style="width: 88px;">
+        </colgroup>
+        <caption>
+          <div class="caption-inner">
+            <span class="caption-title">Inpatient Nursing Roster · 12-hour shifts (D Day 07:00–19:00, N Night 19:00–07:00, OFF, PTO locked)</span>
+            <span class="caption-note">Weekly hours exclude approved PTO</span>
+          </div>
+        </caption>
+        <thead role="rowgroup">
+          <tr role="row" aria-rowindex="1">
+            <th scope="col" role="columnheader" class="col-nurse">
+              <div class="th-inner align-left">
+                <span class="th-primary">Nurse</span>
+                <span class="th-sub">Frozen column</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader" class="col-unit">
+              <div class="th-inner align-left">
+                <span class="th-primary">Unit</span>
+                <span class="th-sub">Frozen column</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader" data-header-col="2">
+              <div class="th-inner">
+                <span class="th-primary">Mon</span>
+                <span class="th-sub">Dec 28</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader" data-header-col="3" class="in-sel-col">
+              <div class="th-inner">
+                <span class="th-primary">Tue</span>
+                <span class="th-sub">Dec 29</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader" data-header-col="4" class="in-sel-col">
+              <div class="th-inner">
+                <span class="th-primary">Wed</span>
+                <span class="th-sub">Dec 30</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader" data-header-col="5" class="in-sel-col">
+              <div class="th-inner">
+                <span class="th-primary">Thu</span>
+                <span class="th-sub">Dec 31</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader" data-header-col="6">
+              <div class="th-inner">
+                <span class="th-primary">Fri</span>
+                <span class="th-sub">Jan 1</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader" data-header-col="7">
+              <div class="th-inner">
+                <span class="th-primary">Sat</span>
+                <span class="th-sub">Jan 2</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader" data-header-col="8">
+              <div class="th-inner">
+                <span class="th-primary">Sun</span>
+                <span class="th-sub">Jan 3</span>
+              </div>
+            </th>
+            <th scope="col" role="columnheader">
+              <div class="th-inner align-right">
+                <span class="th-primary">
+                  <svg class="ico" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3.2" y="7" width="9.6" height="7" rx="1.4"/>
+                    <path d="M5.4 7V5a2.6 2.6 0 0 1 5.2 0v2"/>
+                  </svg>
+                  Hrs
+                </span>
+                <span class="th-sub">Calc · 12h</span>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup" id="grid-body"></tbody>
+        <tfoot role="rowgroup" id="grid-foot"></tfoot>
+      </table>
+    </div>
+  </main>
+
+  <!-- Restrained bottom status bar -->
+  <footer class="status-bar">
+    <div class="status-left" id="status-summary">
+      9 cells selected (3×3 · Tue–Thu) · 7 updated, 2 locked skipped · Total 336 hrs
+    </div>
+    <div class="status-right">
+      <button type="button" class="btn status-btn" id="btn-undo" title="Undo last change (Ctrl/Cmd+Z)">
+        <svg class="ico" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 6.5h6.2a3.3 3.3 0 0 1 0 6.6H7.5"/>
+          <path d="M6 4L3.2 6.5 6 9"/>
+        </svg>
+        <span>Undo</span>
+      </button>
+      <button type="button" class="btn status-btn" id="btn-redo" disabled title="Redo (Ctrl/Cmd+Shift+Z)">
+        <svg class="ico" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12.5 6.5H6.3a3.3 3.3 0 0 0 0 6.6h2.2"/>
+          <path d="M10 4l2.8 2.5L10 9"/>
+        </svg>
+        <span>Redo</span>
+      </button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <span class="save-state" id="save-state">
+        <span class="save-dot is-dirty" id="save-dot" aria-hidden="true"></span>
+        <span id="save-text">7 unsaved changes</span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Subtle legend & keyboard shortcut key -->
+  <div class="legend-footer" aria-label="Cell key and keyboard shortcuts">
+    <div class="legend-items">
+      <span class="legend-item"><span class="swatch">D</span> Day (07–19)</span>
+      <span class="legend-item"><span class="swatch">N</span> Night (19–07)</span>
+      <span class="legend-item"><span class="swatch" style="color:#475569;font-weight:500;">OFF</span> Off duty</span>
+      <span class="legend-item">
+        <span class="swatch swatch-locked" aria-hidden="true">
+          <svg class="ico" width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3.2" y="7" width="9.6" height="7" rx="1.4"/>
+            <path d="M5.4 7V5a2.6 2.6 0 0 1 5.2 0v2"/>
+          </svg>
+        </span>
+        PTO Locked
+      </span>
+      <span class="legend-item"><span class="swatch swatch-updated">✓</span> Updated by paste</span>
+      <span class="legend-item"><span class="swatch swatch-range"></span> Selected range</span>
+    </div>
+    <div class="shortcut-strip">
+      Arrows move · Shift+Arrows select · Enter / F2 edit · Esc cancel · Ctrl/Cmd+Z undo
+    </div>
+  </div>
+</div>
+
+<!-- Single polite live region for assistive-tech announcements -->
+<div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const DAYS = [
+    { key: "Mon", date: "Dec 28" },
+    { key: "Tue", date: "Dec 29" },
+    { key: "Wed", date: "Dec 30" },
+    { key: "Thu", date: "Dec 31" },
+    { key: "Fri", date: "Jan 1"  },
+    { key: "Sat", date: "Jan 2"  },
+    { key: "Sun", date: "Jan 3"  }
+  ];
+
+  const VALID_CODES = new Set(["D", "N", "OFF"]);
+  const FIRST_SHIFT_COL = 2;
+  const LAST_SHIFT_COL = 8;
+  const HRS_COL = 9;
+  const TOTAL_COLS = 10;
+
+  // Initial post-paste schedule state (8 nurses × 7 days).
+  // Pasted 3×3 block: Rows 2–4 (Sofia Morales, James Okafor, Hannah Lindstrom) × Cols 3–5 (Tue–Thu).
+  // 7 editable cells updated; 2 locked PTO cells (Sofia · Wed, Hannah · Thu) preserved untouched.
+  const nurses = [
+    { name: "Maya Patel, RN",       short: "Maya",   role: "Charge · BSN", unit: "4E Med-Surg",  shifts: ["D",   "D",   "OFF", "D",   "OFF", "OFF", "D"]   },
+    { name: "David Chen, RN",       short: "David",  role: "BSN",          unit: "4E Med-Surg",  shifts: ["PTO", "OFF", "D",   "D",   "D",   "OFF", "OFF"] },
+    { name: "Sofia Morales, RN",    short: "Sofia",  role: "BSN",          unit: "4E Step-Down", shifts: ["D",   "D",   "PTO", "D",   "OFF", "OFF", "OFF"] },
+    { name: "James Okafor, RN",     short: "James",  role: "ADN",          unit: "4E Step-Down", shifts: ["OFF", "N",   "N",   "N",   "OFF", "OFF", "OFF"] },
+    { name: "Hannah Lindstrom, RN", short: "Hannah", role: "BSN",          unit: "4E Telemetry", shifts: ["OFF", "D",   "D",   "PTO", "OFF", "D",   "OFF"] },
+    { name: "Priya Nair, RN",       short: "Priya",  role: "RN-BC",        unit: "4E Telemetry", shifts: ["N",   "N",   "OFF", "OFF", "PTO", "N",   "N"]   },
+    { name: "Marcus Brooks, RN",    short: "Marcus", role: "BSN",          unit: "4E Med-Surg",  shifts: ["N",   "OFF", "N",   "N",   "N",   "OFF", "PTO"] },
+    { name: "Keiko Tanaka, RN",     short: "Keiko",  role: "Charge · MSN", unit: "4E Obs",       shifts: ["D",   "OFF", "D",   "OFF", "D",   "D",   "OFF"] }
+  ];
+
+  // Track the exact initial completed paste transaction so Undo paste reverts all 7 edits atomically.
+  const initialPasteTx = {
+    type: "paste",
+    anchor: { r: 2, c: 3 },
+    end: { r: 4, c: 5 },
+    changes: [
+      { r: 2, c: 3, oldVal: "OFF", newVal: "D" },
+      { r: 2, c: 5, oldVal: "OFF", newVal: "D" },
+      { r: 3, c: 3, oldVal: "OFF", newVal: "N" },
+      { r: 3, c: 4, oldVal: "D",   newVal: "N" },
+      { r: 3, c: 5, oldVal: "OFF", newVal: "N" },
+      { r: 4, c: 3, oldVal: "N",   newVal: "D" },
+      { r: 4, c: 4, oldVal: "OFF", newVal: "D" }
+    ],
+    skipped: [
+      { r: 2, c: 4, attempted: "D"   },
+      { r: 4, c: 5, attempted: "OFF" }
+    ],
+    total: 9,
+    clipped: 0,
+    invalidCoords: []
+  };
+
+  let state = {
+    focus: { r: 2, c: 3 },
+    anchor: { r: 2, c: 3 },
+    selEnd: { r: 4, c: 5 },
+    hasRange: true,
+    editing: null, // { r, c, originalVal, cancelling }
+    dragging: false,
+    // Maps "r,c" -> previous value for recently pasted cells
+    updatedMap: new Map(),
+    // Set of "r,c" for locked PTO cells skipped during the active paste
+    skippedSet: new Set(),
+    // Brief invalid cell feedback map "r,c" -> message
+    invalidMap: new Map(),
+    undoStack: [initialPasteTx],
+    redoStack: [],
+    banner: {
+      visible: true,
+      variant: "success", // "success" | "neutral" | "error"
+      title: "Paste complete:",
+      counts: "7 updated, 2 locked skipped, 9 total",
+      detail: "— Tue–Thu (Sofia Morales–Hannah Lindstrom); PTO preserved in Sofia · Wed, Hannah · Thu.",
+      action: "undo" // "undo" | "redo" | null
+    }
+  };
+
+  function seedPasteVisualsFromTx(tx) {
+    state.updatedMap.clear();
+    state.skippedSet.clear();
+    if (!tx || tx.type !== "paste") return;
+    tx.changes.forEach(function (ch) {
+      state.updatedMap.set(key(ch.r, ch.c), ch.oldVal);
+    });
+    tx.skipped.forEach(function (sk) {
+      state.skippedSet.add(key(sk.r, sk.c));
+    });
+  }
+
+  seedPasteVisualsFromTx(initialPasteTx);
+
+  const LOCK_SVG = '<svg class="ico" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="7" rx="1.4"/><path d="M5.4 7V5a2.6 2.6 0 0 1 5.2 0v2"/></svg>';
+  const CHECK_SVG = '<svg class="ico" width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+  const WARN_SVG = '<svg class="ico" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.3v3.2M8 11.4h.01"/></svg>';
+
+  const gridEl = document.getElementById("shift-grid");
+  const tbodyEl = document.getElementById("grid-body");
+  const tfootEl = document.getElementById("grid-foot");
+  const liveRegion = document.getElementById("live-region");
+
+  const bannerEl = document.getElementById("paste-banner");
+  const bannerIcon = document.getElementById("banner-icon");
+  const bannerText = document.getElementById("banner-text");
+  const btnBannerUndo = document.getElementById("btn-banner-undo");
+  const btnBannerDismiss = document.getElementById("btn-banner-dismiss");
+
+  const formulaCoord = document.getElementById("formula-coord");
+  const formulaFx = document.getElementById("formula-fx");
+  const formulaRaw = document.getElementById("formula-raw");
+  const formulaDesc = document.getElementById("formula-desc");
+  const errorMsgEl = document.getElementById("grid-error-msg");
+  const modeIndicator = document.getElementById("mode-indicator");
+
+  const statusSummary = document.getElementById("status-summary");
+  const btnUndo = document.getElementById("btn-undo");
+  const btnRedo = document.getElementById("btn-redo");
+  const btnCopy = document.getElementById("btn-copy");
+  const saveDot = document.getElementById("save-dot");
+  const saveText = document.getElementById("save-text");
+
+  function key(r, c) {
+    return r + "," + c;
+  }
+
+  function announce(msg) {
+    liveRegion.textContent = "";
+    window.setTimeout(function () {
+      liveRegion.textContent = msg;
+    }, 10);
+  }
+
+  function getSelectionBounds() {
+    const rMin = Math.min(state.anchor.r, state.selEnd.r);
+    const rMax = Math.max(state.anchor.r, state.selEnd.r);
+    const cMin = Math.min(state.anchor.c, state.selEnd.c);
+    const cMax = Math.max(state.anchor.c, state.selEnd.c);
+    return { rMin, rMax, cMin, cMax };
+  }
+
+  function isSelectedCell(r, c) {
+    if (!state.hasRange) return false;
+    const b = getSelectionBounds();
+    return r >= b.rMin && r <= b.rMax && c >= b.cMin && c <= b.cMax;
+  }
+
+  function isLockedCell(r, c) {
+    if (c < FIRST_SHIFT_COL || c > LAST_SHIFT_COL) return true;
+    return nurses[r].shifts[c - FIRST_SHIFT_COL] === "PTO";
+  }
+
+  function getCellValue(r, c) {
+    if (c === 0) return nurses[r].name;
+    if (c === 1) return nurses[r].unit;
+    if (c === HRS_COL) return String(calcNurseHours(r));
+    return nurses[r].shifts[c - FIRST_SHIFT_COL];
+  }
+
+  function calcNurseHours(r) {
+    return nurses[r].shifts.reduce(function (sum, v) {
+      return sum + (v === "D" || v === "N" ? 12 : 0);
+    }, 0);
+  }
+
+  function calcDayCounts(code) {
+    return DAYS.map(function (_, dIdx) {
+      let n = 0;
+      for (let r = 0; r < nurses.length; r++) {
+        if (nurses[r].shifts[dIdx] === code) n++;
+      }
+      return n;
+    });
+  }
+
+  function coordLabel(r, c) {
+    if (c === 0) return nurses[r].short + " · Nurse";
+    if (c === 1) return nurses[r].short + " · Unit";
+    if (c === HRS_COL) return nurses[r].short + " · Hrs";
+    return nurses[r].short + " · " + DAYS[c - FIRST_SHIFT_COL].key;
+  }
+
+  function countUnsavedChanges() {
+    // Compare active schedule against pre-paste baseline so status reflects true delta.
+    const base = nurses.map(function (n) { return n.shifts.slice(); });
+    for (let i = state.undoStack.length - 1; i >= 0; i--) {
+      const tx = state.undoStack[i];
+      tx.changes.forEach(function (ch) {
+        base[ch.r][ch.c - FIRST_SHIFT_COL] = ch.oldVal;
+      });
+    }
+    let diff = 0;
+    for (let r = 0; r < nurses.length; r++) {
+      for (let d = 0; d < DAYS.length; d++) {
+        if (nurses[r].shifts[d] !== base[r][d]) diff++;
+      }
+    }
+    return diff;
+  }
+
+  function renderHeaderHighlights() {
+    const b = state.hasRange ? getSelectionBounds() : null;
+    const headers = gridEl.querySelectorAll("thead th[data-header-col]");
+    headers.forEach(function (th) {
+      const col = Number(th.getAttribute("data-header-col"));
+      const active = b && col >= b.cMin && col <= b.cMax;
+      th.classList.toggle("in-sel-col", Boolean(active));
+    });
+  }
+
+  function renderBody(restoreFocus) {
+    const b = state.hasRange ? getSelectionBounds() : null;
+    const frag = document.createDocumentFragment();
+
+    for (let r = 0; r < nurses.length; r++) {
+      const nurse = nurses[r];
+      const tr = document.createElement("tr");
+      tr.setAttribute("role", "row");
+      tr.setAttribute("aria-rowindex", String(r + 2));
+      if (b && r >= b.rMin && r <= b.rMax) {
+        tr.classList.add("in-sel-row");
+      }
+
+      // Col 0: Frozen Nurse row header
+      const thNurse = document.createElement("th");
+      thNurse.setAttribute("scope", "row");
+      thNurse.setAttribute("role", "rowheader");
+      thNurse.setAttribute("aria-readonly", "true");
+      thNurse.setAttribute("data-r", String(r));
+      thNurse.setAttribute("data-c", "0");
+      thNurse.className = "col-nurse";
+      const nurseActive = state.focus.r === r && state.focus.c === 0 && !state.editing;
+      thNurse.tabIndex = nurseActive ? 0 : -1;
+      if (nurseActive) thNurse.classList.add("is-active");
+      thNurse.innerHTML =
+        '<div class="cell-inner nurse-inner">' +
+          '<span class="nurse-name">' + escapeHtml(nurse.name) + '</span>' +
+          '<span class="nurse-role">' + escapeHtml(nurse.role) + '</span>' +
+        '</div>';
+      tr.appendChild(thNurse);
+
+      // Col 1: Frozen Unit cell
+      const tdUnit = document.createElement("td");
+      tdUnit.setAttribute("role", "gridcell");
+      tdUnit.setAttribute("aria-readonly", "true");
+      tdUnit.setAttribute("data-r", String(r));
+      tdUnit.setAttribute("data-c", "1");
+      tdUnit.className = "col-unit";
+      const unitActive = state.focus.r === r && state.focus.c === 1 && !state.editing;
+      tdUnit.tabIndex = unitActive ? 0 : -1;
+      if (unitActive) tdUnit.classList.add("is-active");
+      tdUnit.innerHTML =
+        '<div class="cell-inner unit-inner">' +
+          '<span class="unit-text">' + escapeHtml(nurse.unit) + '</span>' +
+        '</div>';
+      tr.appendChild(tdUnit);
+
+      // Cols 2–8: Mon–Sun shift cells
+      for (let d = 0; d < DAYS.length; d++) {
+        const c = d + FIRST_SHIFT_COL;
+        const val = nurse.shifts[d];
+        const cellKey = key(r, c);
+        const locked = val === "PTO";
+        const selected = isSelectedCell(r, c);
+        const isEditingThis = state.editing && state.editing.r === r && state.editing.c === c;
+        const isFocus = state.focus.r === r && state.focus.c === c;
+        const updatedPrev = state.updatedMap.get(cellKey);
+        const wasSkipped = locked && state.skippedSet.has(cellKey);
+        const invalidMsg = state.invalidMap.get(cellKey);
+
+        const td = document.createElement("td");
+        td.setAttribute("role", "gridcell");
+        td.setAttribute("data-r", String(r));
+        td.setAttribute("data-c", String(c));
+        td.setAttribute("aria-selected", selected ? "true" : "false");
+        td.className = "shift-cell";
+
+        if (locked) {
+          td.setAttribute("aria-readonly", "true");
+          td.classList.add("is-locked");
+        } else if (val === "OFF") {
+          td.classList.add("shift-off");
+        } else if (val === "N") {
+          td.classList.add("shift-night");
+        }
+
+        if (updatedPrev !== undefined && !locked) {
+          td.classList.add("is-updated");
+        }
+
+        if (selected && b) {
+          td.classList.add("is-selected");
+          if (r === b.rMin) td.classList.add("range-top");
+          if (r === b.rMax) td.classList.add("range-bottom");
+          if (c === b.cMin) td.classList.add("range-left");
+          if (c === b.cMax) td.classList.add("range-right");
+        }
+
+        if (invalidMsg) {
+          td.setAttribute("aria-invalid", "true");
+          td.setAttribute("aria-errormessage", "grid-error-msg");
+          td.classList.add("is-invalid");
+        }
+
+        if (isFocus && !isEditingThis) {
+          td.tabIndex = 0;
+          td.classList.add("is-active");
+        } else {
+          td.tabIndex = -1;
+        }
+
+        const inner = document.createElement("div");
+        inner.className = "cell-inner";
+
+        if (isEditingThis) {
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "cell-editor";
+          input.value = state.editing.draft;
+          input.setAttribute("aria-label", coordLabel(r, c) + " shift code (D, N, or OFF)");
+          input.autocomplete = "off";
+          input.spellcheck = false;
+          inner.appendChild(input);
+        } else if (locked) {
+          inner.innerHTML =
+            '<span class="shift-code">' + LOCK_SVG + '<span>PTO</span></span>' +
+            '<span class="shift-sub">' + (wasSkipped ? "Skipped · locked" : "Locked") + '</span>';
+        } else if (updatedPrev !== undefined) {
+          inner.innerHTML =
+            '<span class="shift-code">' + escapeHtml(val) + '</span>' +
+            '<span class="shift-sub">' + CHECK_SVG + '<span>was ' + escapeHtml(updatedPrev) + '</span></span>';
+        } else {
+          const sub = val === "D" ? "Day" : val === "N" ? "Night" : "Off duty";
+          inner.innerHTML =
+            '<span class="shift-code">' + escapeHtml(val) + '</span>' +
+            '<span class="shift-sub">' + sub + '</span>';
+        }
+
+        if (invalidMsg && !isEditingThis) {
+          const flag = document.createElement("span");
+          flag.className = "invalid-flag";
+          flag.title = invalidMsg;
+          flag.innerHTML = WARN_SVG;
+          inner.appendChild(flag);
+        }
+
+        td.appendChild(inner);
+        tr.appendChild(td);
+      }
+
+      // Col 9: Read-only calculated Weekly Hours
+      const hrs = calcNurseHours(r);
+      const tdHrs = document.createElement("td");
+      tdHrs.setAttribute("role", "gridcell");
+      tdHrs.setAttribute("aria-readonly", "true");
+      tdHrs.setAttribute("data-r", String(r));
+      tdHrs.setAttribute("data-c", String(HRS_COL));
+      tdHrs.className = "col-hrs";
+      const hrsActive = state.focus.r === r && state.focus.c === HRS_COL && !state.editing;
+      tdHrs.tabIndex = hrsActive ? 0 : -1;
+      if (hrsActive) tdHrs.classList.add("is-active");
+      tdHrs.innerHTML = '<div class="hrs-inner">' + hrs + '</div>';
+      tr.appendChild(tdHrs);
+
+      frag.appendChild(tr);
+    }
+
+    tbodyEl.innerHTML = "";
+    tbodyEl.appendChild(frag);
+
+    if (restoreFocus) {
+      if (state.editing) {
+        const input = tbodyEl.querySelector("input.cell-editor");
+        if (input) {
+          input.focus();
+          if (state.editing.selectAll) {
+            input.select();
+          } else {
+            const len = input.value.length;
+            input.setSelectionRange(len, len);
+          }
+          bindEditorEvents(input);
+        }
+      } else {
+        const active = getCellElement(state.focus.r, state.focus.c);
+        if (active) active.focus();
+      }
+    }
+  }
+
+  function renderFooter() {
+    const dCounts = calcDayCounts("D");
+    const nCounts = calcDayCounts("N");
+    const dHrs = dCounts.reduce(function (a, b) { return a + b; }, 0) * 12;
+    const nHrs = nCounts.reduce(function (a, b) { return a + b; }, 0) * 12;
+
+    const buildRow = function (rowIndex, label, counts, totalHrs) {
+      const cells = counts.map(function (cnt) {
+        return '<td><div class="tfoot-num">' + cnt + '</div></td>';
+      }).join("");
+      return (
+        '<tr role="row" aria-rowindex="' + rowIndex + '">' +
+          '<th scope="row" role="rowheader" class="col-nurse" aria-readonly="true"><div class="tfoot-label">' + label + '</div></th>' +
+          '<td class="col-unit" aria-readonly="true"><div class="tfoot-meta">' + LOCK_SVG + '<span>Calculated</span></div></td>' +
+          cells +
+          '<td aria-readonly="true"><div class="tfoot-total">' + totalHrs + '</div></td>' +
+        '</tr>'
+      );
+    };
+
+    tfootEl.innerHTML =
+      buildRow(10, "Day (D) coverage", dCounts, dHrs) +
+      buildRow(11, "Night (N) coverage", nCounts, nHrs);
+  }
+
+  function renderFormulaBar() {
+    const { r, c } = state.focus;
+    formulaCoord.textContent = coordLabel(r, c);
+
+    const err = state.invalidMap.get(key(r, c));
+    if (state.editing) {
+      formulaFx.textContent = "EDIT";
+      formulaRaw.textContent = state.editing.draft || "(empty)";
+      formulaDesc.textContent = "Enter D, N, or OFF · Enter saves & moves down · Esc cancels";
+      errorMsgEl.hidden = true;
+      modeIndicator.textContent = "Edit mode";
+      modeIndicator.classList.add("is-editing");
+      return;
+    }
+
+    modeIndicator.textContent = "Navigation";
+    modeIndicator.classList.remove("is-editing");
+
+    if (err) {
+      formulaFx.textContent = "ERR";
+      formulaRaw.textContent = getCellValue(r, c);
+      formulaDesc.hidden = true;
+      errorMsgEl.textContent = err;
+      errorMsgEl.hidden = false;
+      return;
+    }
+
+    formulaDesc.hidden = false;
+    errorMsgEl.hidden = true;
+
+    if (c === 0) {
+      formulaFx.textContent = "ID";
+      formulaRaw.textContent = nurses[r].name;
+      formulaDesc.textContent = "Read-only · " + nurses[r].role + " (" + nurses[r].unit + ")";
+    } else if (c === 1) {
+      formulaFx.textContent = "ID";
+      formulaRaw.textContent = nurses[r].unit;
+      formulaDesc.textContent = "Read-only · Assigned inpatient unit";
+    } else if (c === HRS_COL) {
+      const hrs = calcNurseHours(r);
+      const count = hrs / 12;
+      formulaFx.textContent = "fx";
+      formulaRaw.textContent = "=COUNT_SHIFTS(Mon:Sun) * 12";
+      formulaDesc.textContent = "→ " + hrs + " hrs (" + count + " active shifts; read-only)";
+    } else {
+      const val = nurses[r].shifts[c - FIRST_SHIFT_COL];
+      const cellKey = key(r, c);
+      const updatedPrev = state.updatedMap.get(cellKey);
+      const skipped = val === "PTO" && state.skippedSet.has(cellKey);
+      formulaFx.textContent = val === "PTO" ? "LOCK" : "VAL";
+      formulaRaw.textContent = val;
+      if (skipped) {
+        formulaDesc.textContent = "Read-only · Approved PTO (preserved untouched during paste)";
+      } else if (val === "PTO") {
+        formulaDesc.textContent = "Read-only · Approved PTO (locked from editing and paste)";
+      } else if (updatedPrev !== undefined) {
+        const label = val === "D" ? "Day shift (07:00–19:00)" : val === "N" ? "Night shift (19:00–07:00)" : "Off duty";
+        formulaDesc.textContent = label + " · Updated from " + updatedPrev + " via clipboard paste";
+      } else {
+        formulaDesc.textContent = val === "D" ? "Day shift (07:00–19:00)" : val === "N" ? "Night shift (19:00–07:00)" : "Off duty (0 hrs)";
+      }
+    }
+  }
+
+  function renderBanner() {
+    if (!state.banner.visible) {
+      bannerEl.hidden = true;
+      return;
+    }
+    bannerEl.hidden = false;
+    bannerEl.classList.remove("is-neutral", "is-error");
+    if (state.banner.variant === "neutral") {
+      bannerEl.classList.add("is-neutral");
+      bannerIcon.innerHTML =
+        '<svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 7v4M8 4.8h.01"/></svg>';
+    } else if (state.banner.variant === "error") {
+      bannerEl.classList.add("is-error");
+      bannerIcon.innerHTML =
+        '<svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.3v3.2M8 11.4h.01"/></svg>';
+    } else {
+      bannerIcon.innerHTML =
+        '<svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.5"/><path d="M5.2 8.2l1.9 1.9 3.7-4"/></svg>';
+    }
+
+    bannerText.innerHTML =
+      '<span class="banner-strong">' + escapeHtml(state.banner.title) + '</span> ' +
+      '<span class="banner-counts">' + escapeHtml(state.banner.counts) + '</span> ' +
+      '<span class="banner-detail">' + escapeHtml(state.banner.detail) + '</span>';
+
+    if (state.banner.action === "undo" && state.undoStack.length > 0) {
+      btnBannerUndo.hidden = false;
+      btnBannerUndo.className = "btn btn-banner";
+      btnBannerUndo.innerHTML =
+        '<svg class="ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5h6.2a3.3 3.3 0 0 1 0 6.6H7.5"/><path d="M6 4L3.2 6.5 6 9"/></svg>' +
+        '<span>Undo paste</span>';
+      btnBannerUndo.onclick = undo;
+    } else if (state.banner.action === "redo" && state.redoStack.length > 0) {
+      btnBannerUndo.hidden = false;
+      btnBannerUndo.className = "btn btn-banner btn-banner-neutral";
+      btnBannerUndo.innerHTML =
+        '<svg class="ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 6.5H6.3a3.3 3.3 0 0 0 0 6.6h2.2"/><path d="M10 4l2.8 2.5L10 9"/></svg>' +
+        '<span>Redo paste</span>';
+      btnBannerUndo.onclick = redo;
+    } else {
+      btnBannerUndo.hidden = true;
+    }
+  }
+
+  function renderStatusBar() {
+    const totalHrs = nurses.reduce(function (sum, _, r) { return sum + calcNurseHours(r); }, 0);
+    if (state.hasRange) {
+      const b = getSelectionBounds();
+      const rows = b.rMax - b.rMin + 1;
+      const cols = b.cMax - b.cMin + 1;
+      const count = rows * cols;
+      let updatedInSel = 0;
+      let lockedInSel = 0;
+      for (let r = b.rMin; r <= b.rMax; r++) {
+        for (let c = b.cMin; c <= b.cMax; c++) {
+          if (state.updatedMap.has(key(r, c))) updatedInSel++;
+          if (isLockedCell(r, c)) lockedInSel++;
+        }
+      }
+      const dStart = DAYS[b.cMin - FIRST_SHIFT_COL].key;
+      const dEnd = DAYS[b.cMax - FIRST_SHIFT_COL].key;
+      const colLabel = dStart === dEnd ? dStart : dStart + "–" + dEnd;
+      const parts = [count + " cells selected (" + rows + "×" + cols + " · " + colLabel + ")"];
+      if (updatedInSel > 0) parts.push(updatedInSel + " updated");
+      if (lockedInSel > 0) parts.push(lockedInSel + " locked" + (state.skippedSet.size > 0 && updatedInSel > 0 ? " skipped" : ""));
+      parts.push("Total " + totalHrs + " hrs");
+      statusSummary.textContent = parts.join(" · ");
+    } else {
+      statusSummary.textContent = coordLabel(state.focus.r, state.focus.c) + " · Total " + totalHrs + " hrs";
+    }
+
+    btnUndo.disabled = state.undoStack.length === 0;
+    btnRedo.disabled = state.redoStack.length === 0;
+
+    const unsaved = countUnsavedChanges();
+    if (unsaved === 0) {
+      saveDot.classList.remove("is-dirty");
+      saveText.textContent = "All changes saved";
+    } else {
+      saveDot.classList.add("is-dirty");
+      saveText.textContent = unsaved + " unsaved " + (unsaved === 1 ? "change" : "changes");
+    }
+  }
+
+  function renderAll(restoreFocus) {
+    renderHeaderHighlights();
+    renderBody(restoreFocus);
+    renderFooter();
+    renderFormulaBar();
+    renderBanner();
+    renderStatusBar();
+  }
+
+  function getCellElement(r, c) {
+    return tbodyEl.querySelector('[data-r="' + r + '"][data-c="' + c + '"]');
+  }
+
+  function moveFocus(r, c, extendRange) {
+    const nr = Math.max(0, Math.min(nurses.length - 1, r));
+    const nc = Math.max(0, Math.min(TOTAL_COLS - 1, c));
+    state.focus = { r: nr, c: nc };
+    if (extendRange && nc >= FIRST_SHIFT_COL && nc <= LAST_SHIFT_COL && state.anchor.c >= FIRST_SHIFT_COL && state.anchor.c <= LAST_SHIFT_COL) {
+      state.selEnd = { r: nr, c: nc };
+      state.hasRange = !(state.anchor.r === state.selEnd.r && state.anchor.c === state.selEnd.c);
+    } else {
+      state.anchor = { r: nr, c: nc };
+      state.selEnd = { r: nr, c: nc };
+      state.hasRange = false;
+    }
+    renderAll(true);
+  }
+
+  function enterEditMode(r, c, initialDraft, selectAll) {
+    if (isLockedCell(r, c)) {
+      announce(coordLabel(r, c) + " is read-only.");
+      return;
+    }
+    const current = nurses[r].shifts[c - FIRST_SHIFT_COL];
+    state.editing = {
+      r: r,
+      c: c,
+      originalVal: current,
+      draft: initialDraft !== undefined ? initialDraft : current,
+      selectAll: Boolean(selectAll),
+      cancelling: false
+    };
+    state.invalidMap.delete(key(r, c));
+    renderAll(true);
+    announce("Editing " + coordLabel(r, c) + ", current value " + current);
+  }
+
+  function cancelEdit() {
+    if (!state.editing) return;
+    const { r, c, originalVal } = state.editing;
+    state.editing.cancelling = true;
+    state.editing = null;
+    renderAll(true);
+    announce("Cancelled edit on " + coordLabel(r, c) + "; reverted to " + originalVal);
+  }
+
+  function commitEdit(rawVal, moveAfter) {
+    if (!state.editing || state.editing.cancelling) return;
+    const { r, c, originalVal } = state.editing;
+    const cleaned = String(rawVal || "").trim().toUpperCase();
+    state.editing = null;
+
+    if (!VALID_CODES.has(cleaned)) {
+      const msg = "Invalid code '" + (cleaned || "empty") + "' on " + coordLabel(r, c) + ". Use D, N, or OFF.";
+      state.invalidMap.set(key(r, c), msg);
+      renderAll(true);
+      announce(msg);
+      return;
+    }
+
+    state.invalidMap.delete(key(r, c));
+
+    if (cleaned !== originalVal) {
+      const tx = {
+        type: "edit",
+        anchor: { r: r, c: c },
+        end: { r: r, c: c },
+        changes: [{ r: r, c: c, oldVal: originalVal, newVal: cleaned }],
+        skipped: [],
+        total: 1,
+        clipped: 0,
+        invalidCoords: []
+      };
+      nurses[r].shifts[c - FIRST_SHIFT_COL] = cleaned;
+      state.undoStack.push(tx);
+      state.redoStack = [];
+      state.updatedMap.delete(key(r, c));
+      state.skippedSet.clear();
+      announce("Updated " + coordLabel(r, c) + " to " + cleaned);
+    }
+
+    if (moveAfter === "down") {
+      moveFocus(Math.min(nurses.length - 1, r + 1), c, false);
+    } else if (moveAfter === "right") {
+      moveFocus(r, Math.min(LAST_SHIFT_COL, c + 1), false);
+    } else if (moveAfter === "left") {
+      moveFocus(r, Math.max(FIRST_SHIFT_COL, c - 1), false);
+    } else {
+      renderAll(true);
+    }
+  }
+
+  function bindEditorEvents(input) {
+    input.addEventListener("input", function () {
+      if (state.editing) {
+        state.editing.draft = input.value;
+        formulaRaw.textContent = input.value || "(empty)";
+      }
+    });
+
+    input.addEventListener("keydown", function (e) {
+      if (e.isComposing) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelEdit();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        commitEdit(input.value, "down");
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        e.stopPropagation();
+        commitEdit(input.value, e.shiftKey ? "left" : "right");
+      }
+    });
+
+    input.addEventListener("blur", function () {
+      if (!state.editing || state.editing.cancelling) return;
+      commitEdit(input.value, null);
+    });
+  }
+
+  function clearSelectedEditableCells() {
+    const b = state.hasRange ? getSelectionBounds() : {
+      rMin: state.focus.r, rMax: state.focus.r,
+      cMin: state.focus.c, cMax: state.focus.c
+    };
+    const changes = [];
+    const skipped = [];
+    for (let r = b.rMin; r <= b.rMax; r++) {
+      for (let c = b.cMin; c <= b.cMax; c++) {
+        if (c < FIRST_SHIFT_COL || c > LAST_SHIFT_COL) continue;
+        if (isLockedCell(r, c)) {
+          skipped.push({ r: r, c: c, attempted: "OFF" });
+        } else {
+          const oldVal = nurses[r].shifts[c - FIRST_SHIFT_COL];
+          if (oldVal !== "OFF") {
+            nurses[r].shifts[c - FIRST_SHIFT_COL] = "OFF";
+            changes.push({ r: r, c: c, oldVal: oldVal, newVal: "OFF" });
+          }
+        }
+      }
+    }
+    if (changes.length === 0) {
+      announce(skipped.length > 0 ? "All selected cells are locked PTO." : "Selected cells are already OFF.");
+      return;
+    }
+    const tx = {
+      type: "clear",
+      anchor: { r: b.rMin, c: b.cMin },
+      end: { r: b.rMax, c: b.cMax },
+      changes: changes,
+      skipped: skipped,
+      total: (b.rMax - b.rMin + 1) * (b.cMax - b.cMin + 1),
+      clipped: 0,
+      invalidCoords: []
+    };
+    state.undoStack.push(tx);
+    state.redoStack = [];
+    state.updatedMap.clear();
+    state.skippedSet.clear();
+    state.banner = {
+      visible: true,
+      variant: "neutral",
+      title: "Range set to OFF:",
+      counts: changes.length + " updated" + (skipped.length ? ", " + skipped.length + " locked skipped" : "") + ", " + tx.total + " total",
+      detail: skipped.length ? "— Locked PTO cells preserved untouched." : "",
+      action: "undo"
+    };
+    renderAll(true);
+    announce("Cleared " + changes.length + " cells to OFF" + (skipped.length ? "; " + skipped.length + " locked PTO skipped" : ""));
+  }
+
+  function undo() {
+    if (state.editing) cancelEdit();
+    if (state.undoStack.length === 0) return;
+    const tx = state.undoStack.pop();
+    tx.changes.forEach(function (ch) {
+      nurses[ch.r].shifts[ch.c - FIRST_SHIFT_COL] = ch.oldVal;
+    });
+    state.redoStack.push(tx);
+    state.updatedMap.clear();
+    state.skippedSet.clear();
+    state.invalidMap.clear();
+    state.focus = { r: tx.anchor.r, c: tx.anchor.c };
+    state.anchor = { r: tx.anchor.r, c: tx.anchor.c };
+    state.selEnd = { r: tx.end.r, c: tx.end.c };
+    state.hasRange = !(tx.anchor.r === tx.end.r && tx.anchor.c === tx.end.c);
+
+    if (tx.type === "paste") {
+      state.banner = {
+        visible: true,
+        variant: "neutral",
+        title: "Undid paste:",
+        counts: tx.changes.length + " restored, " + tx.skipped.length + " locked untouched, " + tx.total + " total",
+        detail: "— Pre-paste schedule restored in one step.",
+        action: "redo"
+      };
+      announce("Undid paste of " + tx.changes.length + " cells; " + tx.skipped.length + " locked PTO cells remained unchanged.");
+    } else {
+      state.banner = {
+        visible: true,
+        variant: "neutral",
+        title: "Undid last edit:",
+        counts: tx.changes.length + " cell restored",
+        detail: "— " + coordLabel(tx.anchor.r, tx.anchor.c) + " reverted.",
+        action: "redo"
+      };
+      announce("Undid last change on " + coordLabel(tx.anchor.r, tx.anchor.c));
+    }
+    renderAll(true);
+  }
+
+  function redo() {
+    if (state.editing) cancelEdit();
+    if (state.redoStack.length === 0) return;
+    const tx = state.redoStack.pop();
+    tx.changes.forEach(function (ch) {
+      nurses[ch.r].shifts[ch.c - FIRST_SHIFT_COL] = ch.newVal;
+    });
+    state.undoStack.push(tx);
+    state.focus = { r: tx.anchor.r, c: tx.anchor.c };
+    state.anchor = { r: tx.anchor.r, c: tx.anchor.c };
+    state.selEnd = { r: tx.end.r, c: tx.end.c };
+    state.hasRange = !(tx.anchor.r === tx.end.r && tx.anchor.c === tx.end.c);
+
+    if (tx.type === "paste") {
+      seedPasteVisualsFromTx(tx);
+      state.banner = {
+        visible: true,
+        variant: "success",
+        title: "Paste complete:",
+        counts: tx.changes.length + " updated, " + tx.skipped.length + " locked skipped, " + tx.total + " total",
+        detail: tx.skipped.length ? "— Protected PTO cells preserved untouched (" + tx.skipped.map(function (s) { return coordLabel(s.r, s.c); }).join(", ") + ")." : "",
+        action: "undo"
+      };
+      announce("Redid paste: " + tx.changes.length + " updated, " + tx.skipped.length + " locked skipped, " + tx.total + " total.");
+    } else {
+      state.updatedMap.clear();
+      state.skippedSet.clear();
+      state.banner.visible = false;
+      announce("Redid change on " + coordLabel(tx.anchor.r, tx.anchor.c));
+    }
+    renderAll(true);
+  }
+
+  function serializeSelectionTSV() {
+    const b = state.hasRange ? getSelectionBounds() : {
+      rMin: state.focus.r, rMax: state.focus.r,
+      cMin: state.focus.c, cMax: state.focus.c
+    };
+    const rows = [];
+    const htmlRows = [];
+    for (let r = b.rMin; r <= b.rMax; r++) {
+      const vals = [];
+      const tds = [];
+      for (let c = b.cMin; c <= b.cMax; c++) {
+        const raw = getCellValue(r, c);
+        const escaped = /[\t\n"]/.test(raw) ? '"' + raw.replace(/"/g, '""') + '"' : raw;
+        vals.push(escaped);
+        tds.push("<td>" + escapeHtml(raw) + "</td>");
+      }
+      rows.push(vals.join("\t"));
+      htmlRows.push("<tr>" + tds.join("") + "</tr>");
+    }
+    return {
+      rows: b.rMax - b.rMin + 1,
+      cols: b.cMax - b.cMin + 1,
+      tsv: rows.join("\n"),
+      html: "<table>" + htmlRows.join("") + "</table>"
+    };
+  }
+
+  function copySelection() {
+    const out = serializeSelectionTSV();
+    if (navigator.clipboard && navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
+      try {
+        const item = new ClipboardItem({
+          "text/plain": new Blob([out.tsv], { type: "text/plain" }),
+          "text/html": new Blob([out.html], { type: "text/html" })
+        });
+        navigator.clipboard.write([item]).catch(function () {});
+      } catch (err) {
+        if (navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(out.tsv).catch(function () {});
+        }
+      }
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out.tsv).catch(function () {});
+    }
+    announce("Copied " + out.rows + " rows by " + out.cols + " columns.");
+    state.banner = {
+      visible: true,
+      variant: "neutral",
+      title: "Copied TSV:",
+      counts: out.rows + "×" + out.cols + " (" + (out.rows * out.cols) + " cells)",
+      detail: "— Clean shift codes serialized without status labels.",
+      action: state.undoStack.length > 0 ? "undo" : null
+    };
+    renderBanner();
+  }
+
+  function parseClipboardMatrix(clipboardData) {
+    const plain = (clipboardData.getData("text/plain") || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const trimmed = plain.replace(/\n$/, "");
+    if (!trimmed) return [];
+    return trimmed.split("\n").map(function (line) {
+      return line.split("\t");
+    });
+  }
+
+  function handlePasteMatrix(matrix) {
+    if (!matrix.length) return;
+    const b = state.hasRange ? getSelectionBounds() : {
+      rMin: state.focus.r, rMax: state.focus.r,
+      cMin: state.focus.c, cMax: state.focus.c
+    };
+    const startR = b.rMin;
+    const startC = b.cMin;
+    if (startC < FIRST_SHIFT_COL || startC > LAST_SHIFT_COL) {
+      announce("Select a shift column (Mon–Sun) before pasting.");
+      return;
+    }
+
+    const changes = [];
+    const skipped = [];
+    const invalidCoords = [];
+    let unchanged = 0;
+    let clipped = 0;
+    let total = 0;
+    let maxR = startR;
+    let maxC = startC;
+
+    for (let dr = 0; dr < matrix.length; dr++) {
+      for (let dc = 0; dc < matrix[dr].length; dc++) {
+        total++;
+        const tr = startR + dr;
+        const tc = startC + dc;
+        if (tr >= nurses.length || tc > LAST_SHIFT_COL) {
+          clipped++;
+          continue;
+        }
+        maxR = Math.max(maxR, tr);
+        maxC = Math.max(maxC, tc);
+        const raw = String(matrix[dr][dc] || "").trim().toUpperCase();
+        if (isLockedCell(tr, tc)) {
+          skipped.push({ r: tr, c: tc, attempted: raw });
+          continue;
+        }
+        if (!VALID_CODES.has(raw)) {
+          invalidCoords.push(coordLabel(tr, tc));
+          state.invalidMap.set(key(tr, tc), "Invalid pasted value '" + (raw || "empty") + "'. Use D, N, or OFF.");
+          continue;
+        }
+        state.invalidMap.delete(key(tr, tc));
+        const oldVal = nurses[tr].shifts[tc - FIRST_SHIFT_COL];
+        if (oldVal !== raw) {
+          nurses[tr].shifts[tc - FIRST_SHIFT_COL] = raw;
+          changes.push({ r: tr, c: tc, oldVal: oldVal, newVal: raw });
+        } else {
+          unchanged++;
+        }
+      }
+    }
+
+    const tx = {
+      type: "paste",
+      anchor: { r: startR, c: startC },
+      end: { r: maxR, c: maxC },
+      changes: changes,
+      skipped: skipped,
+      total: total,
+      clipped: clipped,
+      invalidCoords: invalidCoords
+    };
+
+    if (changes.length > 0) {
+      state.undoStack.push(tx);
+      state.redoStack = [];
+    }
+    seedPasteVisualsFromTx(tx);
+    state.focus = { r: startR, c: startC };
+    state.anchor = { r: startR, c: startC };
+    state.selEnd = { r: maxR, c: maxC };
+    state.hasRange = !(startR === maxR && startC === maxC);
+
+    const parts = [(changes.length + unchanged) + " updated"];
+    if (skipped.length > 0) parts.push(skipped.length + " locked skipped");
+    if (clipped > 0) parts.push(clipped + " clipped outside bounds");
+    if (invalidCoords.length > 0) parts.push(invalidCoords.length + " invalid (" + invalidCoords.join(", ") + ")");
+    parts.push(total + " total");
+
+    state.banner = {
+      visible: true,
+      variant: invalidCoords.length > 0 ? "error" : "success",
+      title: invalidCoords.length > 0 ? "Paste needs review:" : "Paste complete:",
+      counts: parts.join(", "),
+      detail: skipped.length > 0 ? "— PTO preserved in " + skipped.map(function (s) { return coordLabel(s.r, s.c); }).join(", ") + "." : "",
+      action: changes.length > 0 ? "undo" : null
+    };
+    renderAll(true);
+    announce("Pasted: " + parts.join(", ") + ".");
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Pointer selection & double-click editing
+  tbodyEl.addEventListener("mousedown", function (e) {
+    const cell = e.target.closest("[data-r][data-c]");
+    if (!cell || state.editing) return;
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const r = Number(cell.getAttribute("data-r"));
+    const c = Number(cell.getAttribute("data-c"));
+    if (e.shiftKey && c >= FIRST_SHIFT_COL && c <= LAST_SHIFT_COL) {
+      moveFocus(r, c, true);
+    } else {
+      moveFocus(r, c, false);
+      if (c >= FIRST_SHIFT_COL && c <= LAST_SHIFT_COL) {
+        state.dragging = true;
+      }
+    }
+  });
+
+  tbodyEl.addEventListener("mousemove", function (e) {
+    if (!state.dragging || state.editing) return;
+    const cell = e.target.closest("[data-r][data-c]");
+    if (!cell) return;
+    const r = Number(cell.getAttribute("data-r"));
+    const c = Number(cell.getAttribute("data-c"));
+    if (c < FIRST_SHIFT_COL || c > LAST_SHIFT_COL) return;
+    if (r === state.focus.r && c === state.focus.c) return;
+    moveFocus(r, c, true);
+  });
+
+  window.addEventListener("mouseup", function () {
+    state.dragging = false;
+  });
+
+  tbodyEl.addEventListener("dblclick", function (e) {
+    const cell = e.target.closest("[data-r][data-c]");
+    if (!cell || state.editing) return;
+    const r = Number(cell.getAttribute("data-r"));
+    const c = Number(cell.getAttribute("data-c"));
+    enterEditMode(r, c, undefined, false);
+  });
+
+  // Grid keyboard navigation state machine
+  tbodyEl.addEventListener("keydown", function (e) {
+    if (state.editing || e.isComposing) return;
+    const { r, c } = state.focus;
+
+    if ((e.metaKey || e.ctrlKey) && !e.altKey) {
+      const lower = e.key.toLowerCase();
+      if (lower === "z") {
+        e.preventDefault();
+        if (e.shiftKey) redo(); else undo();
+        return;
+      }
+      if (lower === "y") {
+        e.preventDefault();
+        redo();
+        return;
+      }
+      if (lower === "c") {
+        e.preventDefault();
+        copySelection();
+        return;
+      }
+    }
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      moveFocus(r - 1, c, e.shiftKey);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      moveFocus(r + 1, c, e.shiftKey);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      moveFocus(r, c - 1, e.shiftKey);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      moveFocus(r, c + 1, e.shiftKey);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      moveFocus(e.ctrlKey || e.metaKey ? 0 : r, e.ctrlKey || e.metaKey ? 0 : FIRST_SHIFT_COL, false);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      moveFocus(e.ctrlKey || e.metaKey ? nurses.length - 1 : r, e.ctrlKey || e.metaKey ? HRS_COL : LAST_SHIFT_COL, false);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      enterEditMode(r, c, undefined, true);
+    } else if (e.key === "F2") {
+      e.preventDefault();
+      enterEditMode(r, c, undefined, false);
+    } else if (e.key === "Escape") {
+      if (state.hasRange) {
+        e.preventDefault();
+        state.anchor = { r: r, c: c };
+        state.selEnd = { r: r, c: c };
+        state.hasRange = false;
+        renderAll(true);
+        announce("Selection collapsed to " + coordLabel(r, c));
+      }
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      clearSelectedEditableCells();
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      enterEditMode(r, c, e.key.toUpperCase(), false);
+    }
+  });
+
+  // Clipboard paste handler (bounded, non-destructive to locked PTO cells)
+  document.addEventListener("paste", function (e) {
+    if (state.editing || !e.clipboardData) return;
+    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    const matrix = parseClipboardMatrix(e.clipboardData);
+    if (matrix.length > 0) {
+      e.preventDefault();
+      handlePasteMatrix(matrix);
+    }
+  });
+
+  // Global button bindings
+  btnUndo.addEventListener("click", undo);
+  btnRedo.addEventListener("click", redo);
+  btnCopy.addEventListener("click", copySelection);
+  btnBannerDismiss.addEventListener("click", function () {
+    state.banner.visible = false;
+    renderBanner();
+  });
+
+  // Initial render (exact post-paste state with 3×3 range selected on Tue–Thu)
+  renderAll(false);
+})();
+</script>
+</body>
+</html>

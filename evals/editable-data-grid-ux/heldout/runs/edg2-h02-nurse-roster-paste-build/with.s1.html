@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ward 4B — Shift Assignment Grid</title>
+<style>
+  :root {
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --bg-app: #f3f5f8;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-header: #f1f5f9;
+    --bg-header-active: #e2eff3;
+    --bg-row-active: #f2f8fa;
+    --bg-selected: #e6f2f5;
+    --bg-pasted: #e2f2ee;
+    --bg-banner: #ebf5f7;
+    --bg-banner-undone: #f8f5ec;
+
+    --ink-primary: #0f172a;
+    --ink-secondary: #334155;
+    --ink-muted: #475569;
+    --ink-accent: #0b4f5e;
+    --ink-pasted: #0d4f43;
+    --ink-error: #991b1b;
+
+    --border-grid: #d5dde6;
+    --border-strong: #94a3b8;
+    --border-pane: #7f91a5;
+    --accent: #0f5f73;
+    --accent-hover: #0a4959;
+    --focus-ring: #0f172a;
+    --pasted-ring: #0f766e;
+    --error-accent: #b91c1c;
+
+    --col-nurse: 232px;
+    --col-unit: 118px;
+    --col-day: 112px;
+    --col-shifts: 104px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--ink-primary);
+    background: var(--bg-app);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-app);
+  }
+
+  /* ---------- Top Toolbar (44px) ---------- */
+  .toolbar {
+    height: 44px;
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-grid);
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background: var(--ink-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 24px;
+  }
+
+  .toolbar-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .toolbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border-grid);
+    flex: 0 0 1px;
+  }
+
+  .toolbar-period {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toolbar-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--bg-header);
+    border-color: var(--ink-secondary);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-accent {
+    border-color: var(--accent);
+    color: var(--ink-accent);
+    background: #ffffff;
+  }
+
+  .btn-accent:hover:not(:disabled) {
+    background: #dcecf0;
+    border-color: var(--accent-hover);
+    color: #083944;
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    padding: 0 6px;
+    height: 26px;
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: rgba(15, 23, 42, 0.08);
+    border-color: transparent;
+    color: var(--ink-primary);
+  }
+
+  /* ---------- Non-blocking Reconciliation Banner (42px) ---------- */
+  .reconcile-banner {
+    min-height: 42px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 20px;
+    background: var(--bg-banner);
+    border-bottom: 1px solid #b3cfd7;
+    border-left: 4px solid var(--accent);
+    color: var(--ink-primary);
+  }
+
+  .reconcile-banner.is-undone {
+    background: var(--bg-banner-undone);
+    border-bottom-color: #d6cbb2;
+    border-left-color: #7c5c1f;
+  }
+
+  .reconcile-banner.is-error {
+    background: #fef2f2;
+    border-bottom-color: #f3c1c1;
+    border-left-color: var(--error-accent);
+  }
+
+  .reconcile-banner[hidden] {
+    display: none;
+  }
+
+  .banner-body {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  .banner-icon {
+    flex: 0 0 16px;
+    color: var(--ink-accent);
+  }
+
+  .reconcile-banner.is-undone .banner-icon {
+    color: #6b4e16;
+  }
+
+  .reconcile-banner.is-error .banner-icon {
+    color: var(--ink-error);
+  }
+
+  .banner-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .banner-text strong {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .banner-sep {
+    color: var(--ink-muted);
+    margin: 0 4px;
+  }
+
+  .banner-detail {
+    color: var(--ink-secondary);
+  }
+
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+
+  /* ---------- Formula / Detail Bar (36px) ---------- */
+  .formula-bar {
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: stretch;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .formula-ref {
+    width: 196px;
+    flex: 0 0 196px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 0 20px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    background: var(--bg-subtle);
+    border-right: 1px solid var(--border-grid);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-fx {
+    width: 34px;
+    flex: 0 0 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    border-right: 1px solid var(--border-grid);
+    user-select: none;
+  }
+
+  .formula-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-code {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--ink-primary);
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+  }
+
+  .formula-note {
+    color: var(--ink-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-note.is-error {
+    color: var(--ink-error);
+    font-weight: 600;
+  }
+
+  /* ---------- Main Grid Workspace ---------- */
+  .grid-workspace {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 20px 10px;
+    overflow: hidden;
+  }
+
+  .grid-card {
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .grid-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    background: var(--bg-surface);
+  }
+
+  /* ---------- Semantic Editable Grid Table ---------- */
+  table.grid {
+    width: 100%;
+    min-width: 1238px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    background: var(--bg-surface);
+  }
+
+  table.grid col.col-nurse { width: var(--col-nurse); }
+  table.grid col.col-unit { width: var(--col-unit); }
+  table.grid col.col-day { width: var(--col-day); }
+  table.grid col.col-shifts { width: var(--col-shifts); }
+
+  table.grid caption {
+    caption-side: top;
+    text-align: left;
+    height: 34px;
+    padding: 0 12px;
+    line-height: 33px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-grid);
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .caption-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .caption-title {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .caption-codes {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .caption-codes strong {
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  /* Shared cell borders: light vertical + horizontal rules */
+  table.grid th,
+  table.grid td {
+    padding: 0;
+    margin: 0;
+    vertical-align: middle;
+    border-right: 1px solid var(--border-grid);
+    border-bottom: 1px solid var(--border-grid);
+    background: var(--bg-surface);
+  }
+
+  table.grid tr > *:last-child {
+    border-right: 0;
+  }
+
+  /* Column headers (sticky top) */
+  table.grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: 48px;
+    padding: 6px 10px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border-strong);
+    text-align: left;
+    font-weight: 700;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  table.grid thead th.day-col {
+    text-align: center;
+  }
+
+  table.grid thead th.shifts-col {
+    text-align: right;
+    background: #ebeff4;
+  }
+
+  table.grid thead th.col-in-selection {
+    background: var(--bg-header-active);
+    box-shadow: inset 0 -2px 0 0 var(--accent);
+  }
+
+  .th-main {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink-primary);
+  }
+
+  .th-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Frozen leading columns: Nurse (left: 0) & Unit (left: 232px) */
+  table.grid th.sticky-col-1,
+  table.grid td.sticky-col-1 {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--bg-surface);
+  }
+
+  table.grid th.sticky-col-2,
+  table.grid td.sticky-col-2 {
+    position: sticky;
+    left: var(--col-nurse);
+    z-index: 2;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-pane);
+    box-shadow: 3px 0 5px -3px rgba(15, 23, 42, 0.14);
+  }
+
+  /* Corner headers stay above both axes */
+  table.grid thead th.sticky-col-1,
+  table.grid thead th.sticky-col-2 {
+    z-index: 4;
+    background: var(--bg-header);
+  }
+
+  /* Body row heights */
+  table.grid tbody tr {
+    height: 48px;
+  }
+
+  /* Row headers */
+  table.grid tbody th.row-nurse {
+    padding: 0 12px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--ink-primary);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  table.grid tbody tr.row-in-selection th.row-nurse,
+  table.grid tbody tr.row-in-selection td.cell-unit {
+    background: var(--bg-row-active);
+  }
+
+  table.grid tbody tr.row-in-selection th.row-nurse {
+    box-shadow: inset 3px 0 0 0 var(--accent);
+  }
+
+  .nurse-name {
+    display: block;
+    font-weight: 600;
+    color: var(--ink-primary);
+    line-height: 1.25;
+  }
+
+  .nurse-role {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    line-height: 1.2;
+  }
+
+  table.grid tbody td.cell-unit {
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Editable shift gridcells */
+  table.grid tbody td.cell-shift {
+    height: 48px;
+    cursor: default;
+    user-select: none;
+    background: var(--bg-surface);
+  }
+
+  table.grid tbody td.cell-shift:hover:not(.is-locked):not(.is-editing) {
+    background: #f5f9fb;
+  }
+
+  table.grid tbody td.cell-shift:focus {
+    outline: none;
+  }
+
+  .cell-inner {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    padding: 4px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .cell-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .shift-code {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    letter-spacing: 0.01em;
+  }
+
+  .shift-word {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .shift-glyph {
+    flex: 0 0 12px;
+    color: var(--ink-secondary);
+  }
+
+  .cell-shift[data-value="OFF"] .shift-code {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  .cell-sub {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  /* Locked PTO cells — non-color diagonal hatch + padlock + label */
+  table.grid tbody td.cell-shift.is-locked {
+    background-color: #edf1f5;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #edf1f5 0px,
+      #edf1f5 5px,
+      #dee5ec 5px,
+      #dee5ec 6.5px
+    );
+    cursor: not-allowed;
+  }
+
+  table.grid tbody td.cell-shift.is-locked .shift-code {
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  table.grid tbody td.cell-shift.is-locked .lock-icon {
+    color: var(--ink-secondary);
+    flex: 0 0 12px;
+  }
+
+  table.grid tbody td.cell-shift.is-locked .cell-sub {
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  /* Recently pasted (updated) cells inside the range */
+  table.grid tbody td.cell-shift.is-pasted {
+    background: var(--bg-pasted);
+  }
+
+  table.grid tbody td.cell-shift.is-pasted .cell-sub {
+    color: var(--ink-pasted);
+    font-weight: 600;
+  }
+
+  /* Locked PTO cells preserved untouched (skipped during paste) */
+  table.grid tbody td.cell-shift.is-locked.is-skipped {
+    background-color: #e6ebf0;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #e6ebf0 0px,
+      #e6ebf0 4px,
+      #d1dae4 4px,
+      #d1dae4 5.5px
+    );
+  }
+
+  table.grid tbody td.cell-shift.is-locked.is-skipped .cell-inner::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px dashed #475569;
+    pointer-events: none;
+  }
+
+  table.grid tbody td.cell-shift.is-locked.is-skipped .cell-sub {
+    color: var(--ink-primary);
+    font-weight: 700;
+  }
+
+  /* Contiguous multi-cell selection bounding frame (no layout shift) */
+  table.grid tbody td.is-selected {
+    box-shadow:
+      inset 0 var(--st, 0px) 0 0 var(--accent),
+      inset 0 calc(var(--sb, 0px) * -1) 0 0 var(--accent),
+      inset var(--sl, 0px) 0 0 0 var(--accent),
+      inset calc(var(--sr, 0px) * -1) 0 0 0 var(--accent);
+  }
+
+  table.grid tbody td.cell-shift.is-selected:not(.is-pasted):not(.is-locked) {
+    background: var(--bg-selected);
+  }
+
+  table.grid tbody td.sel-top { --st: 2px; }
+  table.grid tbody td.sel-bottom { --sb: 2px; }
+  table.grid tbody td.sel-left { --sl: 2px; }
+  table.grid tbody td.sel-right { --sr: 2px; }
+
+  /* Active navigation roving-focus cell (distinct solid ring inside cell) */
+  table.grid tbody td.is-active .cell-inner {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -4px;
+  }
+
+  /* Single-cell selection without multi-cell box */
+  table.grid tbody td.is-active:not(.is-range-member) .cell-inner {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  /* Validation error marker (non-color dashed ring + message) */
+  table.grid tbody td.is-invalid .cell-inner {
+    outline: 2px dashed var(--error-accent);
+    outline-offset: -3px;
+  }
+
+  /* Inline editor mounted ONLY in Edit mode (never permanently in cells) */
+  table.grid tbody td.is-editing {
+    background: #ffffff !important;
+    padding: 0;
+  }
+
+  .cell-editor {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    padding: 0 8px;
+    border: 2px solid var(--focus-ring);
+    border-radius: 2px;
+    background: #ffffff;
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    outline: none;
+  }
+
+  /* Calculated read-only Shifts column */
+  table.grid tbody td.cell-shifts {
+    padding: 0 12px 0 8px;
+    background: var(--bg-subtle);
+    font-variant-numeric: tabular-nums;
+    cursor: default;
+  }
+
+  table.grid tbody td.cell-shifts:focus {
+    outline: none;
+  }
+
+  table.grid tbody td.cell-shifts.is-active {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .shifts-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .shift-delta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-pasted);
+    white-space: nowrap;
+  }
+
+  .shift-num {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    text-align: right;
+  }
+
+  /* Summary tfoot rows */
+  table.grid tfoot tr {
+    height: 33px;
+  }
+
+  table.grid tfoot tr:first-child th,
+  table.grid tfoot tr:first-child td {
+    border-top: 2px solid var(--border-strong);
+  }
+
+  table.grid tfoot th,
+  table.grid tfoot td {
+    background: var(--bg-header);
+    font-size: 12px;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  table.grid tfoot tr:last-child th,
+  table.grid tfoot tr:last-child td {
+    border-bottom: 0;
+  }
+
+  table.grid tfoot th.sticky-col-1 {
+    background: var(--bg-header);
+    padding: 0 12px;
+    text-align: left;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  table.grid tfoot td.sticky-col-2 {
+    background: var(--bg-header);
+    padding: 0 10px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  table.grid tfoot td.foot-num {
+    padding: 0 12px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  table.grid tfoot td.foot-total {
+    padding: 0 12px;
+    text-align: right;
+    font-weight: 700;
+    background: #e5ebf1;
+    color: var(--ink-primary);
+  }
+
+  /* ---------- Unobtrusive Visual Key below grid ---------- */
+  .legend-row {
+    height: 28px;
+    flex: 0 0 28px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    padding: 0 2px;
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 14px;
+    border-radius: 2px;
+    border: 1px solid var(--border-strong);
+    display: inline-block;
+    flex: 0 0 16px;
+  }
+
+  .swatch-pasted {
+    background: var(--bg-pasted);
+    border-color: var(--pasted-ring);
+  }
+
+  .swatch-locked {
+    background-color: #edf1f5;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #edf1f5 0px,
+      #edf1f5 3px,
+      #cfd7e1 3px,
+      #cfd7e1 4.5px
+    );
+    border-color: #64748b;
+  }
+
+  .swatch-skipped {
+    background-color: #e6ebf0;
+    background-image: repeating-linear-gradient(
+      -45deg,
+      #e6ebf0 0px,
+      #e6ebf0 3px,
+      #cbd5e1 3px,
+      #cbd5e1 4.5px
+    );
+    border: 1px dashed #475569;
+  }
+
+  .swatch-range {
+    background: transparent;
+    border: 2px solid var(--accent);
+  }
+
+  .swatch-focus {
+    background: #ffffff;
+    border: 2px solid var(--focus-ring);
+  }
+
+  .legend-hint {
+    white-space: nowrap;
+    color: var(--ink-muted);
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 1px 4px;
+    border: 1px solid #cbd5e1;
+    border-bottom-width: 2px;
+    border-radius: 3px;
+    background: #ffffff;
+    color: var(--ink-secondary);
+  }
+
+  /* ---------- Bottom Status Bar (36px) ---------- */
+  .status-bar {
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-grid);
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--border-grid);
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .status-btn {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  .save-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin-left: 6px;
+  }
+
+  .save-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #0f766e;
+    display: inline-block;
+  }
+
+  .save-dot.is-saved {
+    background: #475569;
+  }
+
+  /* Screen-reader only live region */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/>
+        </svg>
+      </span>
+      <h1 class="toolbar-title">Ward 4B — Shift Schedule</h1>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <span class="toolbar-period">Mon Dec 28, 2026 – Sun Jan 3, 2027</span>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <span class="toolbar-meta">8 nurses · 4 units</span>
+    </div>
+    <div class="toolbar-right">
+      <button type="button" class="btn" id="btn-copy-tsv" title="Copy selected range as tab-separated values (Ctrl/Cmd+C)">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="5" y="5" width="9" height="9" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M3 11H2.5A1.5 1.5 0 0 1 1 9.5v-7A1.5 1.5 0 0 1 2.5 1h7A1.5 1.5 0 0 1 11 2.5V3" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        Copy TSV
+      </button>
+    </div>
+  </header>
+
+  <!-- Non-blocking Paste Reconciliation Banner -->
+  <div class="reconcile-banner" id="reconcile-banner" role="status" aria-live="polite">
+    <div class="banner-body">
+      <svg class="banner-icon" id="banner-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.75" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M5.2 8.2l1.9 1.9 3.8-4.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="banner-text" id="banner-text">
+        <strong>Paste complete:</strong> <strong>7 updated</strong>, <strong>2 locked skipped</strong> (<strong>9 total</strong>)<span class="banner-sep">·</span><span class="banner-detail">Tue–Thu on Priya Nair, David Okafor, Hannah Lindholm — preserved locked PTO at Priya Thu &amp; David Wed</span>
+      </div>
+    </div>
+    <div class="banner-actions">
+      <button type="button" class="btn btn-accent" id="btn-undo-paste">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M6 3L2 7l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2.5 7H10a4 4 0 0 1 0 8H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Undo paste
+      </button>
+      <button type="button" class="btn btn-ghost" id="btn-dismiss-banner" aria-label="Dismiss paste summary" title="Dismiss">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Formula / Active Cell Detail Bar -->
+  <div class="formula-bar" aria-label="Active cell details">
+    <div class="formula-ref" id="formula-ref">Priya Nair · Tue</div>
+    <div class="formula-fx" id="formula-badge" aria-hidden="true">VAL</div>
+    <div class="formula-value" id="formula-value">
+      <span class="formula-code" id="formula-code">D</span>
+      <span class="formula-note" id="formula-note">Day shift · Updated from OFF by last paste (3×3 range Tue–Thu active)</span>
+    </div>
+  </div>
+
+  <!-- Editable Data Grid -->
+  <main class="grid-workspace">
+    <div class="grid-card">
+      <div class="grid-scroll" id="grid-scroll">
+        <table class="grid" id="shift-grid" role="grid" aria-multiselectable="true" aria-labelledby="grid-caption-title">
+          <colgroup>
+            <col class="col-nurse">
+            <col class="col-unit">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-shifts">
+          </colgroup>
+          <caption>
+            <span class="caption-inner">
+              <span class="caption-title" id="grid-caption-title">Inpatient Nursing Roster — Week of Dec 28, 2026</span>
+              <span class="caption-codes">Codes: <strong>D</strong> Day · <strong>N</strong> Night · <strong>OFF</strong> Off · <strong>PTO</strong> Locked leave</span>
+            </span>
+          </caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader" class="sticky-col-1">
+                <span class="th-main">Nurse</span>
+                <span class="th-sub">Frozen</span>
+              </th>
+              <th scope="col" role="columnheader" class="sticky-col-2">
+                <span class="th-main">Unit</span>
+                <span class="th-sub">Frozen</span>
+              </th>
+              <th scope="col" role="columnheader" class="day-col" data-col="0">
+                <span class="th-main">Mon</span>
+                <span class="th-sub">Dec 28</span>
+              </th>
+              <th scope="col" role="columnheader" class="day-col col-in-selection" data-col="1">
+                <span class="th-main">Tue</span>
+                <span class="th-sub">Dec 29</span>
+              </th>
+              <th scope="col" role="columnheader" class="day-col col-in-selection" data-col="2">
+                <span class="th-main">Wed</span>
+                <span class="th-sub">Dec 30</span>
+              </th>
+              <th scope="col" role="columnheader" class="day-col col-in-selection" data-col="3">
+                <span class="th-main">Thu</span>
+                <span class="th-sub">Dec 31</span>
+              </th>
+              <th scope="col" role="columnheader" class="day-col" data-col="4">
+                <span class="th-main">Fri</span>
+                <span class="th-sub">Jan 1</span>
+              </th>
+              <th scope="col" role="columnheader" class="day-col" data-col="5">
+                <span class="th-main">Sat</span>
+                <span class="th-sub">Jan 2</span>
+              </th>
+              <th scope="col" role="columnheader" class="day-col" data-col="6">
+                <span class="th-main">Sun</span>
+                <span class="th-sub">Jan 3</span>
+              </th>
+              <th scope="col" role="columnheader" class="shifts-col" data-col="7">
+                <span class="th-main">Shifts</span>
+                <span class="th-sub">
+                  <svg width="9" height="9" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <rect x="3" y="7" width="10" height="7" rx="1.2" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8"/>
+                  </svg>
+                  D+N Calc
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" id="grid-body">
+            <!-- Row 0: Elena Morales -->
+            <tr role="row" data-row="0">
+              <th scope="row" role="rowheader" class="sticky-col-1 row-nurse">
+                <span class="nurse-name">Elena Morales</span>
+                <span class="nurse-role">RN, BSN</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="sticky-col-2 cell-unit">Med-Surg</td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="0" data-col="0" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="0" data-col="1" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="0" data-col="2" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="0" data-col="3" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="0" data-col="4" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="0" data-col="5" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="0" data-col="6" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shifts" data-row="0" data-col="7"><div class="shifts-wrap"><span class="shift-num">5</span></div></td>
+            </tr>
+            <!-- Row 1: Marcus Chen -->
+            <tr role="row" data-row="1">
+              <th scope="row" role="rowheader" class="sticky-col-1 row-nurse">
+                <span class="nurse-name">Marcus Chen</span>
+                <span class="nurse-role">RN, BSN</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="sticky-col-2 cell-unit">Med-Surg</td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="1" data-col="0" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="1" data-col="1" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="1" data-col="2" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="1" data-col="3" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shift is-locked" data-row="1" data-col="4" data-value="PTO"><div class="cell-inner"><span class="cell-main"><svg class="lock-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6"/></svg><span class="shift-code">PTO</span></span><span class="cell-sub">Locked</span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="1" data-col="5" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="1" data-col="6" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shifts" data-row="1" data-col="7"><div class="shifts-wrap"><span class="shift-num">4</span></div></td>
+            </tr>
+            <!-- Row 2: Priya Nair (in 3x3 paste range Tue–Thu) -->
+            <tr role="row" data-row="2" class="row-in-selection">
+              <th scope="row" role="rowheader" class="sticky-col-1 row-nurse">
+                <span class="nurse-name">Priya Nair</span>
+                <span class="nurse-role">RN, CEN</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="sticky-col-2 cell-unit">Telemetry</td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="2" data-col="0" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="0" aria-selected="true" class="cell-shift is-pasted is-selected is-range-member sel-top sel-left is-active" data-row="2" data-col="1" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span><span class="cell-sub">✓ was OFF</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-selected="true" class="cell-shift is-pasted is-selected is-range-member sel-top" data-row="2" data-col="2" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span><span class="cell-sub">✓ was N</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" aria-selected="true" class="cell-shift is-locked is-skipped is-selected is-range-member sel-top sel-right" data-row="2" data-col="3" data-value="PTO"><div class="cell-inner"><span class="cell-main"><svg class="lock-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6"/></svg><span class="shift-code">PTO</span></span><span class="cell-sub">Locked · skipped</span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="2" data-col="4" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="2" data-col="5" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="2" data-col="6" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shifts" data-row="2" data-col="7"><div class="shifts-wrap"><span class="shift-delta">3→</span><span class="shift-num">4</span></div></td>
+            </tr>
+            <!-- Row 3: David Okafor (in 3x3 paste range Tue–Thu) -->
+            <tr role="row" data-row="3" class="row-in-selection">
+              <th scope="row" role="rowheader" class="sticky-col-1 row-nurse">
+                <span class="nurse-name">David Okafor</span>
+                <span class="nurse-role">RN, BSN</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="sticky-col-2 cell-unit">Telemetry</td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="3" data-col="0" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-selected="true" class="cell-shift is-pasted is-selected is-range-member sel-left" data-row="3" data-col="1" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span><span class="cell-sub">✓ was OFF</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" aria-selected="true" class="cell-shift is-locked is-skipped is-selected is-range-member" data-row="3" data-col="2" data-value="PTO"><div class="cell-inner"><span class="cell-main"><svg class="lock-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6"/></svg><span class="shift-code">PTO</span></span><span class="cell-sub">Locked · skipped</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-selected="true" class="cell-shift is-pasted is-selected is-range-member sel-right" data-row="3" data-col="3" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span><span class="cell-sub">✓ was D</span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="3" data-col="4" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="3" data-col="5" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="3" data-col="6" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shifts" data-row="3" data-col="7"><div class="shifts-wrap"><span class="shift-delta">2→</span><span class="shift-num">3</span></div></td>
+            </tr>
+            <!-- Row 4: Hannah Lindholm (in 3x3 paste range Tue–Thu) -->
+            <tr role="row" data-row="4" class="row-in-selection">
+              <th scope="row" role="rowheader" class="sticky-col-1 row-nurse">
+                <span class="nurse-name">Hannah Lindholm</span>
+                <span class="nurse-role">RN, CCRN</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="sticky-col-2 cell-unit">Step-Down</td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="4" data-col="0" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-selected="true" class="cell-shift is-pasted is-selected is-range-member sel-bottom sel-left" data-row="4" data-col="1" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span><span class="cell-sub">✓ was D</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-selected="true" class="cell-shift is-pasted is-selected is-range-member sel-bottom" data-row="4" data-col="2" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span><span class="cell-sub">✓ was D</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-selected="true" class="cell-shift is-pasted is-selected is-range-member sel-bottom sel-right" data-row="4" data-col="3" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span><span class="cell-sub">✓ was N</span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="4" data-col="4" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="4" data-col="5" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="4" data-col="6" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shifts" data-row="4" data-col="7"><div class="shifts-wrap"><span class="shift-delta">6→</span><span class="shift-num">4</span></div></td>
+            </tr>
+            <!-- Row 5: Sofia Reyes -->
+            <tr role="row" data-row="5">
+              <th scope="row" role="rowheader" class="sticky-col-1 row-nurse">
+                <span class="nurse-name">Sofia Reyes</span>
+                <span class="nurse-role">RN, BSN</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="sticky-col-2 cell-unit">Step-Down</td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="5" data-col="0" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="5" data-col="1" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="5" data-col="2" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="5" data-col="3" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="5" data-col="4" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="5" data-col="5" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shift is-locked" data-row="5" data-col="6" data-value="PTO"><div class="cell-inner"><span class="cell-main"><svg class="lock-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6"/></svg><span class="shift-code">PTO</span></span><span class="cell-sub">Locked</span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shifts" data-row="5" data-col="7"><div class="shifts-wrap"><span class="shift-num">4</span></div></td>
+            </tr>
+            <!-- Row 6: Thomas Gallagher -->
+            <tr role="row" data-row="6">
+              <th scope="row" role="rowheader" class="sticky-col-1 row-nurse">
+                <span class="nurse-name">Thomas Gallagher</span>
+                <span class="nurse-role">RN, CCRN</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="sticky-col-2 cell-unit">ICU</td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="6" data-col="0" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="6" data-col="1" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="6" data-col="2" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="6" data-col="3" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="6" data-col="4" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="6" data-col="5" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="6" data-col="6" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shifts" data-row="6" data-col="7"><div class="shifts-wrap"><span class="shift-num">5</span></div></td>
+            </tr>
+            <!-- Row 7: Amina Patel -->
+            <tr role="row" data-row="7">
+              <th scope="row" role="rowheader" class="sticky-col-1 row-nurse">
+                <span class="nurse-name">Amina Patel</span>
+                <span class="nurse-role">RN, BSN</span>
+              </th>
+              <td role="gridcell" aria-readonly="true" class="sticky-col-2 cell-unit">ICU</td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shift is-locked" data-row="7" data-col="0" data-value="PTO"><div class="cell-inner"><span class="cell-main"><svg class="lock-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6"/></svg><span class="shift-code">PTO</span></span><span class="cell-sub">Locked</span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="7" data-col="1" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="7" data-col="2" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="7" data-col="3" data-value="OFF"><div class="cell-inner"><span class="cell-main"><span class="shift-code">OFF</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="7" data-col="4" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="7" data-col="5" data-value="N"><div class="cell-inner"><span class="cell-main"><span class="shift-code">N</span><span class="shift-word">Night</span></span></div></td>
+              <td role="gridcell" tabindex="-1" class="cell-shift" data-row="7" data-col="6" data-value="D"><div class="cell-inner"><span class="cell-main"><span class="shift-code">D</span><span class="shift-word">Day</span></span></div></td>
+              <td role="gridcell" tabindex="-1" aria-readonly="true" class="cell-shifts" data-row="7" data-col="7"><div class="shifts-wrap"><span class="shift-num">5</span></div></td>
+            </tr>
+          </tbody>
+          <tfoot role="rowgroup" id="grid-foot">
+            <tr role="row">
+              <th scope="row" role="rowheader" class="sticky-col-1">Day staffed (D)</th>
+              <td class="sticky-col-2">Count</td>
+              <td class="foot-num" data-foot="D" data-col="0">3</td>
+              <td class="foot-num" data-foot="D" data-col="1">3</td>
+              <td class="foot-num" data-foot="D" data-col="2">3</td>
+              <td class="foot-num" data-foot="D" data-col="3">2</td>
+              <td class="foot-num" data-foot="D" data-col="4">3</td>
+              <td class="foot-num" data-foot="D" data-col="5">3</td>
+              <td class="foot-num" data-foot="D" data-col="6">3</td>
+              <td class="foot-total" id="foot-total-D">20</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader" class="sticky-col-1">Night staffed (N)</th>
+              <td class="sticky-col-2">Count</td>
+              <td class="foot-num" data-foot="N" data-col="0">2</td>
+              <td class="foot-num" data-foot="N" data-col="1">3</td>
+              <td class="foot-num" data-foot="N" data-col="2">2</td>
+              <td class="foot-num" data-foot="N" data-col="3">2</td>
+              <td class="foot-num" data-foot="N" data-col="4">1</td>
+              <td class="foot-num" data-foot="N" data-col="5">2</td>
+              <td class="foot-num" data-foot="N" data-col="6">2</td>
+              <td class="foot-total" id="foot-total-N">14</td>
+            </tr>
+            <tr role="row">
+              <th scope="row" role="rowheader" class="sticky-col-1">Locked PTO</th>
+              <td class="sticky-col-2">Read-only</td>
+              <td class="foot-num" data-foot="PTO" data-col="0">1</td>
+              <td class="foot-num" data-foot="PTO" data-col="1">0</td>
+              <td class="foot-num" data-foot="PTO" data-col="2">1</td>
+              <td class="foot-num" data-foot="PTO" data-col="3">1</td>
+              <td class="foot-num" data-foot="PTO" data-col="4">1</td>
+              <td class="foot-num" data-foot="PTO" data-col="5">0</td>
+              <td class="foot-num" data-foot="PTO" data-col="6">1</td>
+              <td class="foot-total" id="foot-total-PTO">5</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Unobtrusive State Key (outside formula bar) -->
+    <div class="legend-row" aria-label="Cell state key">
+      <div class="legend-items">
+        <span class="legend-item"><span class="swatch swatch-range" aria-hidden="true"></span>Selected range (3×3)</span>
+        <span class="legend-item"><span class="swatch swatch-focus" aria-hidden="true"></span>Active cell</span>
+        <span class="legend-item"><span class="swatch swatch-pasted" aria-hidden="true"></span>Updated by paste (7)</span>
+        <span class="legend-item"><span class="swatch swatch-skipped" aria-hidden="true"></span>Locked PTO, skipped (2)</span>
+        <span class="legend-item"><span class="swatch swatch-locked" aria-hidden="true"></span>Locked PTO (read-only)</span>
+      </div>
+      <span class="legend-hint">
+        <span class="kbd">Arrows</span> move · <span class="kbd">Shift+Arrow</span> select · <span class="kbd">Enter</span>/<span class="kbd">F2</span> edit · <span class="kbd">Esc</span> cancel · <span class="kbd">Ctrl+Z</span> undo
+      </span>
+    </div>
+  </main>
+
+  <!-- Bottom Status Bar -->
+  <footer class="status-bar">
+    <div class="status-left" id="status-selection">
+      <span>9 cells selected (Tue–Thu · 3×3)</span>
+      <span class="status-sep" aria-hidden="true"></span>
+      <span>7 updated · 2 locked PTO skipped</span>
+      <span class="status-sep" aria-hidden="true"></span>
+      <span>Weekly D+N shifts: <strong id="status-total-shifts">34</strong></span>
+    </div>
+    <div class="status-right">
+      <button type="button" class="btn status-btn" id="btn-undo">Undo</button>
+      <button type="button" class="btn status-btn" id="btn-redo" disabled>Redo</button>
+      <span class="save-state" id="save-state">
+        <span class="save-dot" id="save-dot" aria-hidden="true"></span>
+        <span id="save-label">Unsaved paste (7 cells)</span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Polite Live Region -->
+  <div class="sr-only" id="live-region" aria-live="polite" aria-atomic="true"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const NURSES = [
+    "Elena Morales", "Marcus Chen", "Priya Nair", "David Okafor",
+    "Hannah Lindholm", "Sofia Reyes", "Thomas Gallagher", "Amina Patel"
+  ];
+  const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const DATES = ["Dec 28", "Dec 29", "Dec 30", "Dec 31", "Jan 1", "Jan 2", "Jan 3"];
+  const VALID_CODES = new Set(["D", "N", "OFF"]);
+  const ROW_COUNT = NURSES.length;
+  const DAY_COUNT = DAYS.length;
+  const MAX_COL = DAY_COUNT; // col 7 is read-only Shifts calc column
+
+  const LOCK_SVG = '<svg class="lock-icon" width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.2" stroke="currentColor" stroke-width="1.6"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+  // Initial post-paste state matching the static HTML exactly
+  const data = [
+    ["D", "D", "D", "OFF", "OFF", "N", "N"],
+    ["N", "N", "OFF", "OFF", "PTO", "D", "D"],
+    ["D", "D", "D", "PTO", "OFF", "OFF", "D"],
+    ["OFF", "N", "PTO", "N", "N", "OFF", "OFF"],
+    ["D", "OFF", "OFF", "D", "D", "D", "OFF"],
+    ["OFF", "D", "N", "N", "OFF", "D", "PTO"],
+    ["N", "OFF", "D", "D", "D", "OFF", "N"],
+    ["PTO", "N", "N", "OFF", "D", "N", "D"]
+  ];
+  const locked = data.map(row => row.map(v => v === "PTO"));
+
+  // Per-cell metadata for the most recent paste visualization
+  const pastedPrev = new Map();     // "r,c" -> previous code
+  const skippedCells = new Set();   // "r,c"
+  const rowPrevShifts = new Map();  // row -> previous D+N count
+
+  // Seed initial atomic paste transaction so Undo paste works immediately
+  const INITIAL_PASTE_CHANGES = [
+    { r: 2, c: 1, oldVal: "OFF", newVal: "D" },
+    { r: 2, c: 2, oldVal: "N", newVal: "D" },
+    { r: 3, c: 1, oldVal: "OFF", newVal: "N" },
+    { r: 3, c: 3, oldVal: "D", newVal: "N" },
+    { r: 4, c: 1, oldVal: "D", newVal: "OFF" },
+    { r: 4, c: 2, oldVal: "D", newVal: "OFF" },
+    { r: 4, c: 3, oldVal: "N", newVal: "D" }
+  ];
+  const INITIAL_SKIPPED = [
+    { r: 2, c: 3 },
+    { r: 3, c: 2 }
+  ];
+
+  INITIAL_PASTE_CHANGES.forEach(ch => pastedPrev.set(`${ch.r},${ch.c}`, ch.oldVal));
+  INITIAL_SKIPPED.forEach(s => skippedCells.add(`${s.r},${s.c}`));
+  rowPrevShifts.set(2, 3);
+  rowPrevShifts.set(3, 2);
+  rowPrevShifts.set(4, 6);
+
+  const undoStack = [{
+    type: "paste",
+    label: "paste",
+    anchor: { r: 2, c: 1 },
+    rangeEnd: { r: 4, c: 3 },
+    changes: INITIAL_PASTE_CHANGES,
+    skipped: INITIAL_SKIPPED,
+    clipped: 0,
+    invalid: [],
+    prevRowShifts: { 2: 3, 3: 2, 4: 6 }
+  }];
+  const redoStack = [];
+
+  // Selection & edit state
+  let anchor = { r: 2, c: 1 };
+  let focusCell = { r: 2, c: 1 };
+  let editing = null; // { r, c, input, cancelling }
+  let dragging = false;
+
+  const gridBody = document.getElementById("grid-body");
+  const banner = document.getElementById("reconcile-banner");
+  const bannerText = document.getElementById("banner-text");
+  const btnUndoPaste = document.getElementById("btn-undo-paste");
+  const btnDismiss = document.getElementById("btn-dismiss-banner");
+  const btnUndo = document.getElementById("btn-undo");
+  const btnRedo = document.getElementById("btn-redo");
+  const btnCopy = document.getElementById("btn-copy-tsv");
+  const formulaRef = document.getElementById("formula-ref");
+  const formulaBadge = document.getElementById("formula-badge");
+  const formulaCode = document.getElementById("formula-code");
+  const formulaNote = document.getElementById("formula-note");
+  const statusSelection = document.getElementById("status-selection");
+  const saveDot = document.getElementById("save-dot");
+  const saveLabel = document.getElementById("save-label");
+  const liveRegion = document.getElementById("live-region");
+
+  function announce(msg) {
+    liveRegion.textContent = "";
+    requestAnimationFrame(() => { liveRegion.textContent = msg; });
+  }
+
+  function getCellEl(r, c) {
+    return gridBody.querySelector(`td[data-row="${r}"][data-col="${c}"]`);
+  }
+
+  function getBounds() {
+    return {
+      rMin: Math.min(anchor.r, focusCell.r),
+      rMax: Math.max(anchor.r, focusCell.r),
+      cMin: Math.min(anchor.c, focusCell.c),
+      cMax: Math.max(anchor.c, focusCell.c)
+    };
+  }
+
+  function countRowShifts(r) {
+    let n = 0;
+    for (let c = 0; c < DAY_COUNT; c++) {
+      if (data[r][c] === "D" || data[r][c] === "N") n++;
+    }
+    return n;
+  }
+
+  function renderCellContent(r, c) {
+    const td = getCellEl(r, c);
+    if (!td) return;
+    if (c === MAX_COL) {
+      const count = countRowShifts(r);
+      const prev = rowPrevShifts.get(r);
+      const deltaHtml = (prev !== undefined && prev !== count)
+        ? `<span class="shift-delta">${prev}→</span>` : "";
+      td.innerHTML = `<div class="shifts-wrap">${deltaHtml}<span class="shift-num">${count}</span></div>`;
+      return;
+    }
+
+    const val = data[r][c];
+    const key = `${r},${c}`;
+    const isLocked = locked[r][c];
+    const isSkipped = skippedCells.has(key);
+    const prev = pastedPrev.get(key);
+
+    td.dataset.value = val;
+    td.classList.toggle("is-locked", isLocked);
+    td.classList.toggle("is-skipped", isLocked && isSkipped);
+    td.classList.toggle("is-pasted", !isLocked && prev !== undefined);
+
+    if (isLocked) {
+      td.setAttribute("aria-readonly", "true");
+      td.innerHTML = `<div class="cell-inner"><span class="cell-main">${LOCK_SVG}<span class="shift-code">PTO</span></span><span class="cell-sub">${isSkipped ? "Locked · skipped" : "Locked"}</span></div>`;
+    } else {
+      td.removeAttribute("aria-readonly");
+      const word = val === "D" ? `<span class="shift-word">Day</span>` : val === "N" ? `<span class="shift-word">Night</span>` : "";
+      const sub = prev !== undefined ? `<span class="cell-sub">✓ was ${prev}</span>` : "";
+      td.innerHTML = `<div class="cell-inner"><span class="cell-main"><span class="shift-code">${val}</span>${word}</span>${sub}</div>`;
+    }
+  }
+
+  function renderTotals() {
+    let totalD = 0, totalN = 0, totalPto = 0;
+    for (let c = 0; c < DAY_COUNT; c++) {
+      let d = 0, n = 0, pto = 0;
+      for (let r = 0; r < ROW_COUNT; r++) {
+        if (data[r][c] === "D") d++;
+        else if (data[r][c] === "N") n++;
+        else if (data[r][c] === "PTO") pto++;
+      }
+      totalD += d;
+      totalN += n;
+      totalPto += pto;
+      document.querySelector(`[data-foot="D"][data-col="${c}"]`).textContent = d;
+      document.querySelector(`[data-foot="N"][data-col="${c}"]`).textContent = n;
+      document.querySelector(`[data-foot="PTO"][data-col="${c}"]`).textContent = pto;
+    }
+    document.getElementById("foot-total-D").textContent = totalD;
+    document.getElementById("foot-total-N").textContent = totalN;
+    document.getElementById("foot-total-PTO").textContent = totalPto;
+    for (let r = 0; r < ROW_COUNT; r++) renderCellContent(r, MAX_COL);
+    return totalD + totalN;
+  }
+
+  function renderSelectionAndFocus(moveDomFocus = false) {
+    const b = getBounds();
+    const isRange = b.rMin !== b.rMax || b.cMin !== b.cMax;
+
+    // Header & row highlights
+    document.querySelectorAll("thead th[data-col]").forEach(th => {
+      const col = Number(th.dataset.col);
+      th.classList.toggle("col-in-selection", col >= b.cMin && col <= b.cMax);
+    });
+    document.querySelectorAll("tbody tr[data-row]").forEach(tr => {
+      const row = Number(tr.dataset.row);
+      tr.classList.toggle("row-in-selection", row >= b.rMin && row <= b.rMax);
+    });
+
+    // Cell states & single roving tabindex
+    gridBody.querySelectorAll("td[data-col]").forEach(td => {
+      const r = Number(td.dataset.row);
+      const c = Number(td.dataset.col);
+      const inSel = r >= b.rMin && r <= b.rMax && c >= b.cMin && c <= b.cMax;
+      const isAct = r === focusCell.r && c === focusCell.c;
+
+      td.tabIndex = (isAct && !editing) ? 0 : -1;
+      td.classList.toggle("is-active", isAct);
+      td.classList.toggle("is-range-member", inSel && isRange);
+      td.classList.toggle("is-selected", inSel && isRange);
+      td.classList.toggle("sel-top", inSel && isRange && r === b.rMin);
+      td.classList.toggle("sel-bottom", inSel && isRange && r === b.rMax);
+      td.classList.toggle("sel-left", inSel && isRange && c === b.cMin);
+      td.classList.toggle("sel-right", inSel && isRange && c === b.cMax);
+
+      if (inSel && isRange) td.setAttribute("aria-selected", "true");
+      else td.removeAttribute("aria-selected");
+    });
+
+    updateFormulaBar();
+    updateStatusBar();
+
+    if (moveDomFocus && !editing) {
+      const el = getCellEl(focusCell.r, focusCell.c);
+      if (el) el.focus();
+    }
+  }
+
+  function updateFormulaBar(errorText = null) {
+    const { r, c } = focusCell;
+    const isShiftsCol = c === MAX_COL;
+    const coord = isShiftsCol ? `${NURSES[r]} · Shifts` : `${NURSES[r]} · ${DAYS[c]}`;
+    formulaRef.textContent = coord;
+    formulaNote.classList.toggle("is-error", Boolean(errorText));
+
+    if (errorText) {
+      formulaBadge.textContent = "ERR";
+      formulaCode.textContent = "!";
+      formulaNote.textContent = errorText;
+      return;
+    }
+
+    if (isShiftsCol) {
+      const total = countRowShifts(r);
+      const d = data[r].filter(v => v === "D").length;
+      const n = data[r].filter(v => v === "N").length;
+      formulaBadge.textContent = "fx";
+      formulaCode.textContent = String(total);
+      formulaNote.textContent = `Read-only: COUNTIF(Mon:Sun, "D" or "N") = ${d} Day + ${n} Night`;
+      return;
+    }
+
+    const val = data[r][c];
+    const key = `${r},${c}`;
+    formulaBadge.textContent = locked[r][c] ? "LOCK" : "VAL";
+    formulaCode.textContent = val;
+
+    if (locked[r][c]) {
+      formulaNote.textContent = skippedCells.has(key)
+        ? "Read-only: approved PTO lock — preserved untouched during last paste"
+        : "Read-only: approved PTO lock (cannot be edited or overwritten by paste)";
+    } else if (pastedPrev.has(key)) {
+      const label = val === "D" ? "Day shift" : val === "N" ? "Night shift" : "Off duty";
+      formulaNote.textContent = `${label} · Updated from ${pastedPrev.get(key)} by last paste`;
+    } else {
+      const label = val === "D" ? "Day shift" : val === "N" ? "Night shift" : "Off duty";
+      formulaNote.textContent = `${label} · ${DAYS[c]} ${DATES[c]}, 2026${DATES[c].startsWith("Jan") ? "" : ""}`.replace("2026", DATES[c].startsWith("Jan") ? "2027" : "2026");
+    }
+  }
+
+  function updateStatusBar() {
+    const b = getBounds();
+    const rows = b.rMax - b.rMin + 1;
+    const cols = b.cMax - b.cMin + 1;
+    const cellCount = rows * cols;
+    const totalWeekly = renderTotals();
+
+    let rangeSummary;
+    if (cellCount > 1) {
+      const daySpan = b.cMax < DAY_COUNT
+        ? (b.cMin === b.cMax ? DAYS[b.cMin] : `${DAYS[b.cMin]}–${DAYS[b.cMax]}`)
+        : `${DAYS[Math.min(b.cMin, DAY_COUNT - 1)]}–Shifts`;
+      rangeSummary = `${cellCount} cells selected (${daySpan} · ${rows}×${cols})`;
+    } else {
+      rangeSummary = `1 cell selected (${NURSES[b.rMin]}, ${b.cMin === MAX_COL ? "Shifts" : DAYS[b.cMin]})`;
+    }
+
+    let pasteStats = "";
+    let lockedInSel = 0;
+    let pastedInSel = 0;
+    for (let r = b.rMin; r <= b.rMax; r++) {
+      for (let c = b.cMin; c <= Math.min(b.cMax, DAY_COUNT - 1); c++) {
+        if (locked[r][c] && skippedCells.has(`${r},${c}`)) lockedInSel++;
+        else if (pastedPrev.has(`${r},${c}`)) pastedInSel++;
+      }
+    }
+    if (pastedInSel || lockedInSel) {
+      pasteStats = `<span class="status-sep" aria-hidden="true"></span><span>${pastedInSel} updated · ${lockedInSel} locked PTO skipped</span>`;
+    }
+
+    statusSelection.innerHTML =
+      `<span>${rangeSummary}</span>${pasteStats}<span class="status-sep" aria-hidden="true"></span><span>Weekly D+N shifts: <strong id="status-total-shifts">${totalWeekly}</strong></span>`;
+
+    btnUndo.disabled = undoStack.length === 0;
+    btnRedo.disabled = redoStack.length === 0;
+
+    if (undoStack.length === 0) {
+      saveDot.classList.add("is-saved");
+      saveLabel.textContent = "No unsaved edits";
+    } else {
+      saveDot.classList.remove("is-saved");
+      const top = undoStack[undoStack.length - 1];
+      saveLabel.textContent = top.type === "paste"
+        ? `Unsaved paste (${top.changes.length} cells)`
+        : `Unsaved changes (${undoStack.length})`;
+    }
+  }
+
+  function showBanner(mode, html, showUndoBtn = false, undoLabel = "Undo paste") {
+    banner.hidden = false;
+    banner.classList.toggle("is-undone", mode === "undone");
+    banner.classList.toggle("is-error", mode === "error");
+    bannerText.innerHTML = html;
+    btnUndoPaste.hidden = !showUndoBtn;
+    btnUndoPaste.lastChild.textContent = ` ${undoLabel}`;
+  }
+
+  function clearPasteMarks() {
+    pastedPrev.clear();
+    skippedCells.clear();
+    rowPrevShifts.clear();
+    for (let r = 0; r < ROW_COUNT; r++) {
+      for (let c = 0; c < DAY_COUNT; c++) renderCellContent(r, c);
+      renderCellContent(r, MAX_COL);
+    }
+  }
+
+  function undoLast() {
+    if (!undoStack.length) return;
+    if (editing) cancelEdit();
+    const tx = undoStack.pop();
+    redoStack.push(tx);
+
+    clearPasteMarks();
+    tx.changes.forEach(ch => {
+      data[ch.r][ch.c] = ch.oldVal;
+      renderCellContent(ch.r, ch.c);
+    });
+
+    anchor = { ...tx.anchor };
+    focusCell = { ...tx.anchor };
+    renderTotals();
+    renderSelectionAndFocus(true);
+
+    if (tx.type === "paste") {
+      const skippedCount = tx.skipped.length;
+      const msg = `Undid paste: reverted <strong>${tx.changes.length} updated</strong> cells; <strong>${skippedCount} locked PTO</strong> cells remained untouched (${tx.changes.length + skippedCount} total).`;
+      showBanner("undone", `<strong>Paste undone:</strong> reverted <strong>${tx.changes.length} updated</strong> cells · <strong>${skippedCount} locked PTO</strong> untouched`, false);
+      announce(`Undid paste of ${tx.changes.length} cells; ${skippedCount} locked PTO cells remained untouched.`);
+    } else {
+      showBanner("undone", `<strong>Undid ${tx.label}:</strong> restored <strong>${tx.changes.length}</strong> cell${tx.changes.length === 1 ? "" : "s"}.`, false);
+      announce(`Undid ${tx.label}.`);
+    }
+  }
+
+  function redoLast() {
+    if (!redoStack.length) return;
+    if (editing) cancelEdit();
+    const tx = redoStack.pop();
+    undoStack.push(tx);
+
+    clearPasteMarks();
+    if (tx.type === "paste") {
+      tx.changes.forEach(ch => {
+        data[ch.r][ch.c] = ch.newVal;
+        pastedPrev.set(`${ch.r},${ch.c}`, ch.oldVal);
+        renderCellContent(ch.r, ch.c);
+      });
+      tx.skipped.forEach(s => {
+        skippedCells.add(`${s.r},${s.c}`);
+        renderCellContent(s.r, s.c);
+      });
+      if (tx.prevRowShifts) {
+        Object.entries(tx.prevRowShifts).forEach(([r, v]) => rowPrevShifts.set(Number(r), v));
+      }
+      anchor = { ...tx.anchor };
+      focusCell = { ...tx.anchor };
+      if (tx.rangeEnd) {
+        // Keep focus on anchor while displaying full pasted rectangle
+        anchor = { ...tx.rangeEnd };
+      }
+      const total = tx.changes.length + tx.skipped.length + (tx.clipped || 0) + (tx.invalid ? tx.invalid.length : 0);
+      showBanner(
+        "ok",
+        `<strong>Paste complete:</strong> <strong>${tx.changes.length} updated</strong>, <strong>${tx.skipped.length} locked skipped</strong> (<strong>${total} total</strong>)<span class="banner-sep">·</span><span class="banner-detail">Redid last paste</span>`,
+        true,
+        "Undo paste"
+      );
+      announce(`Redid paste: ${tx.changes.length} updated, ${tx.skipped.length} locked skipped.`);
+    } else {
+      tx.changes.forEach(ch => {
+        data[ch.r][ch.c] = ch.newVal;
+        renderCellContent(ch.r, ch.c);
+      });
+      anchor = { ...tx.anchor };
+      focusCell = { ...tx.anchor };
+      showBanner("ok", `<strong>Redid ${tx.label}:</strong> updated <strong>${tx.changes.length}</strong> cell${tx.changes.length === 1 ? "" : "s"}.`, false);
+    }
+
+    renderTotals();
+    renderSelectionAndFocus(true);
+  }
+
+  // ---------- Edit Mode (mutually exclusive focus, Escape blur guard) ----------
+  function enterEdit(r, c, initialChar = null) {
+    if (c === MAX_COL || locked[r][c]) {
+      const reason = c === MAX_COL
+        ? "Calculated Shifts column is read-only."
+        : `${NURSES[r]} · ${DAYS[c]} is locked (PTO) and cannot be edited.`;
+      updateFormulaBar(reason);
+      announce(reason);
+      return;
+    }
+
+    const td = getCellEl(r, c);
+    if (!td) return;
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "cell-editor";
+    input.maxLength = 3;
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.setAttribute("aria-label", `Edit shift code for ${NURSES[r]}, ${DAYS[c]}. Enter D, N, or OFF.`);
+    input.value = initialChar !== null ? initialChar : data[r][c];
+
+    editing = { r, c, input, cancelling: false };
+    td.tabIndex = -1;
+    td.classList.add("is-editing");
+    td.appendChild(input);
+    input.focus();
+    if (initialChar === null) input.select();
+    else input.setSelectionRange(input.value.length, input.value.length);
+
+    announce(`Editing ${NURSES[r]}, ${DAYS[c]}, current value ${data[r][c]}`);
+
+    input.addEventListener("keydown", e => {
+      if (e.isComposing) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelEdit();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        if (commitEdit()) {
+          const nextR = Math.min(ROW_COUNT - 1, r + 1);
+          anchor = { r: nextR, c };
+          focusCell = { r: nextR, c };
+          renderSelectionAndFocus(true);
+        }
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        e.stopPropagation();
+        const dir = e.shiftKey ? -1 : 1;
+        if (commitEdit()) {
+          let nextC = c + dir;
+          let nextR = r;
+          if (nextC > DAY_COUNT - 1) { nextC = 0; nextR = Math.min(ROW_COUNT - 1, r + 1); }
+          if (nextC < 0) { nextC = DAY_COUNT - 1; nextR = Math.max(0, r - 1); }
+          anchor = { r: nextR, c: nextC };
+          focusCell = { r: nextR, c: nextC };
+          renderSelectionAndFocus(true);
+        }
+      }
+    });
+
+    input.addEventListener("blur", () => {
+      if (!editing || editing.cancelling) return;
+      commitEdit();
+    });
+  }
+
+  function finishEditDom() {
+    if (!editing) return null;
+    const { r, c, input } = editing;
+    const td = getCellEl(r, c);
+    editing = null;
+    if (input.parentNode) input.parentNode.removeChild(input);
+    if (td) {
+      td.classList.remove("is-editing", "is-invalid");
+      td.removeAttribute("aria-invalid");
+    }
+    return td;
+  }
+
+  function cancelEdit() {
+    if (!editing) return;
+    editing.cancelling = true;
+    const { r, c } = editing;
+    const orig = data[r][c];
+    const td = finishEditDom();
+    renderCellContent(r, c);
+    renderSelectionAndFocus(false);
+    if (td) { td.tabIndex = 0; td.focus(); }
+    announce(`Cancelled edit on ${NURSES[r]}, ${DAYS[c]}; reverted to ${orig}.`);
+  }
+
+  function commitEdit() {
+    if (!editing) return false;
+    const { r, c, input } = editing;
+    const raw = input.value.trim().toUpperCase();
+    const td = getCellEl(r, c);
+
+    if (!VALID_CODES.has(raw)) {
+      if (td) {
+        td.classList.add("is-invalid");
+        td.setAttribute("aria-invalid", "true");
+      }
+      const msg = `${NURSES[r]} · ${DAYS[c]} error: enter D, N, or OFF (got "${input.value.trim() || "blank"}").`;
+      updateFormulaBar(msg);
+      announce(msg);
+      input.focus();
+      input.select();
+      return false;
+    }
+
+    const oldVal = data[r][c];
+    editing.cancelling = true;
+    finishEditDom();
+
+    if (raw !== oldVal) {
+      clearPasteMarks();
+      const prevShiftCount = countRowShifts(r);
+      data[r][c] = raw;
+      undoStack.push({
+        type: "edit",
+        label: "edit",
+        anchor: { r, c },
+        changes: [{ r, c, oldVal, newVal: raw }],
+        skipped: []
+      });
+      redoStack.length = 0;
+      rowPrevShifts.set(r, prevShiftCount);
+      renderCellContent(r, c);
+      renderTotals();
+      announce(`Updated ${NURSES[r]}, ${DAYS[c]} to ${raw}.`);
+    }
+    renderSelectionAndFocus(true);
+    return true;
+  }
+
+  // ---------- TSV Copy & Bounded Non-destructive Paste ----------
+  function serializeTSV() {
+    const b = getBounds();
+    const endCol = Math.min(b.cMax, DAY_COUNT - 1);
+    const lines = [];
+    for (let r = b.rMin; r <= b.rMax; r++) {
+      const cols = [];
+      for (let c = b.cMin; c <= endCol; c++) cols.push(data[r][c]);
+      lines.push(cols.join("\t"));
+    }
+    return { tsv: lines.join("\n"), rows: b.rMax - b.rMin + 1, cols: endCol - b.cMin + 1 };
+  }
+
+  async function handleCopy(evt = null) {
+    const { tsv, rows, cols } = serializeTSV();
+    if (evt && evt.clipboardData) {
+      evt.clipboardData.setData("text/plain", tsv);
+      evt.preventDefault();
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(tsv); } catch (_) { /* sandboxed fallback */ }
+    }
+    showBanner("ok", `<strong>Copied ${rows}×${cols} range</strong> (${rows * cols} cells) as tab-separated shift codes.`, false);
+    announce(`Copied ${rows} rows by ${cols} columns.`);
+  }
+
+  function handlePasteText(text) {
+    if (!text) return;
+    const cleaned = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\n+$/, "");
+    if (!cleaned) return;
+    const matrix = cleaned.split("\n").map(line => line.split("\t"));
+
+    const startR = getBounds().rMin;
+    const startC = Math.min(getBounds().cMin, DAY_COUNT - 1);
+
+    const changes = [];
+    const skipped = [];
+    const invalid = [];
+    let clipped = 0;
+    const prevRowShifts = {};
+
+    clearPasteMarks();
+
+    for (let dr = 0; dr < matrix.length; dr++) {
+      for (let dc = 0; dc < matrix[dr].length; dc++) {
+        const r = startR + dr;
+        const c = startC + dc;
+        if (r >= ROW_COUNT || c >= DAY_COUNT) {
+          clipped++;
+          continue;
+        }
+        if (locked[r][c]) {
+          skipped.push({ r, c });
+          skippedCells.add(`${r},${c}`);
+          renderCellContent(r, c);
+          continue;
+        }
+        const val = matrix[dr][dc].trim().toUpperCase();
+        if (!VALID_CODES.has(val)) {
+          invalid.push(`${NURSES[r].split(" ")[0]} ${DAYS[c]}`);
+          continue;
+        }
+        if (prevRowShifts[r] === undefined) prevRowShifts[r] = countRowShifts(r);
+        const oldVal = data[r][c];
+        data[r][c] = val;
+        changes.push({ r, c, oldVal, newVal: val });
+        pastedPrev.set(`${r},${c}`, oldVal);
+        renderCellContent(r, c);
+      }
+    }
+
+    Object.entries(prevRowShifts).forEach(([r, v]) => rowPrevShifts.set(Number(r), v));
+
+    const endR = Math.min(ROW_COUNT - 1, startR + matrix.length - 1);
+    const maxCols = Math.max(...matrix.map(row => row.length));
+    const endC = Math.min(DAY_COUNT - 1, startC + maxCols - 1);
+
+    anchor = { r: endR, c: endC };
+    focusCell = { r: startR, c: startC };
+
+    if (changes.length > 0) {
+      undoStack.push({
+        type: "paste",
+        label: "paste",
+        anchor: { r: startR, c: startC },
+        rangeEnd: { r: endR, c: endC },
+        changes,
+        skipped,
+        clipped,
+        invalid,
+        prevRowShifts
+      });
+      redoStack.length = 0;
+    }
+
+    renderTotals();
+    renderSelectionAndFocus(true);
+
+    const total = changes.length + skipped.length + clipped + invalid.length;
+    const parts = [`<strong>${changes.length} updated</strong>`];
+    if (skipped.length) parts.push(`<strong>${skipped.length} locked skipped</strong>`);
+    if (clipped) parts.push(`<strong>${clipped} outside bounds clipped</strong>`);
+    if (invalid.length) parts.push(`<strong>${invalid.length} invalid</strong> (${invalid.join(", ")})`);
+
+    showBanner(
+      invalid.length ? "error" : "ok",
+      `<strong>Paste complete:</strong> ${parts.join(", ")} (<strong>${total} total</strong>)`,
+      changes.length > 0,
+      "Undo paste"
+    );
+    announce(`Pasted: ${changes.length} updated, ${skipped.length} locked skipped, ${clipped} clipped, ${invalid.length} invalid. ${total} total.`);
+  }
+
+  // ---------- Event Wiring ----------
+  gridBody.addEventListener("pointerdown", e => {
+    const td = e.target.closest("td[data-row][data-col]");
+    if (!td || editing) return;
+    if (e.button !== 0) return;
+    const r = Number(td.dataset.row);
+    const c = Number(td.dataset.col);
+    if (e.shiftKey) {
+      focusCell = { r, c };
+    } else {
+      anchor = { r, c };
+      focusCell = { r, c };
+    }
+    dragging = true;
+    renderSelectionAndFocus(true);
+  });
+
+  gridBody.addEventListener("pointerenter", e => {
+    if (!dragging || editing) return;
+    const td = e.target.closest("td[data-row][data-col]");
+    if (!td) return;
+    focusCell = { r: Number(td.dataset.row), c: Number(td.dataset.col) };
+    renderSelectionAndFocus(false);
+  }, true);
+
+  window.addEventListener("pointerup", () => { dragging = false; });
+
+  gridBody.addEventListener("dblclick", e => {
+    const td = e.target.closest("td[data-row][data-col]");
+    if (!td || editing) return;
+    const r = Number(td.dataset.row);
+    const c = Number(td.dataset.col);
+    anchor = { r, c };
+    focusCell = { r, c };
+    renderSelectionAndFocus(false);
+    enterEdit(r, c, null);
+  });
+
+  gridBody.addEventListener("keydown", e => {
+    if (editing || e.isComposing) return;
+    const mod = e.metaKey || e.ctrlKey;
+
+    if (mod && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      if (e.shiftKey) redoLast();
+      else undoLast();
+      return;
+    }
+    if (mod && e.key.toLowerCase() === "y") {
+      e.preventDefault();
+      redoLast();
+      return;
+    }
+
+    let nextR = focusCell.r;
+    let nextC = focusCell.c;
+
+    if (e.key === "ArrowUp") nextR = Math.max(0, nextR - 1);
+    else if (e.key === "ArrowDown") nextR = Math.min(ROW_COUNT - 1, nextR + 1);
+    else if (e.key === "ArrowLeft") nextC = Math.max(0, nextC - 1);
+    else if (e.key === "ArrowRight") nextC = Math.min(MAX_COL, nextC + 1);
+    else if (e.key === "Home") {
+      nextC = 0;
+      if (mod) nextR = 0;
+    } else if (e.key === "End") {
+      nextC = MAX_COL;
+      if (mod) nextR = ROW_COUNT - 1;
+    } else if (e.key === "Enter" || e.key === "F2") {
+      e.preventDefault();
+      enterEdit(focusCell.r, focusCell.c, null);
+      return;
+    } else if (e.key === "Escape") {
+      anchor = { ...focusCell };
+      renderSelectionAndFocus(false);
+      return;
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      const b = getBounds();
+      const changes = [];
+      let skippedCount = 0;
+      for (let r = b.rMin; r <= b.rMax; r++) {
+        for (let c = b.cMin; c <= Math.min(b.cMax, DAY_COUNT - 1); c++) {
+          if (locked[r][c]) { skippedCount++; continue; }
+          if (data[r][c] !== "OFF") {
+            changes.push({ r, c, oldVal: data[r][c], newVal: "OFF" });
+            data[r][c] = "OFF";
+            renderCellContent(r, c);
+          }
+        }
+      }
+      if (changes.length) {
+        clearPasteMarks();
+        undoStack.push({ type: "clear", label: "clear", anchor: { r: b.rMin, c: b.cMin }, changes, skipped: [] });
+        redoStack.length = 0;
+        renderTotals();
+        renderSelectionAndFocus(false);
+        const msg = skippedCount
+          ? `Set ${changes.length} cell${changes.length === 1 ? "" : "s"} to OFF; ${skippedCount} locked PTO skipped.`
+          : `Set ${changes.length} cell${changes.length === 1 ? "" : "s"} to OFF.`;
+        showBanner("ok", msg, true, "Undo");
+        announce(msg);
+      } else if (skippedCount) {
+        announce(`${skippedCount} locked PTO cells skipped.`);
+      }
+      return;
+    } else if (!mod && !e.altKey && e.key.length === 1) {
+      e.preventDefault();
+      enterEdit(focusCell.r, focusCell.c, e.key.toUpperCase());
+      return;
+    } else {
+      return;
+    }
+
+    e.preventDefault();
+    focusCell = { r: nextR, c: nextC };
+    if (!e.shiftKey) anchor = { r: nextR, c: nextC };
+    renderSelectionAndFocus(true);
+  });
+
+  document.addEventListener("copy", e => {
+    if (editing) return;
+    const grid = document.getElementById("shift-grid");
+    if (grid.contains(document.activeElement)) handleCopy(e);
+  });
+
+  document.addEventListener("paste", e => {
+    if (editing) return;
+    const grid = document.getElementById("shift-grid");
+    if (!grid.contains(document.activeElement)) return;
+    const text = e.clipboardData ? e.clipboardData.getData("text/plain") : "";
+    if (!text) return;
+    e.preventDefault();
+    handlePasteText(text);
+  });
+
+  btnUndoPaste.addEventListener("click", undoLast);
+  btnUndo.addEventListener("click", undoLast);
+  btnRedo.addEventListener("click", redoLast);
+  btnCopy.addEventListener("click", () => handleCopy(null));
+  btnDismiss.addEventListener("click", () => { banner.hidden = true; });
+
+  // Sync interactive controls cleanly without disturbing initial static state
+  btnUndo.disabled = false;
+  btnRedo.disabled = true;
+})();
+</script>
+</body>
+</html>

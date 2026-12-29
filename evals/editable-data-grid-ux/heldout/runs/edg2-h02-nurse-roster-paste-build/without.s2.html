@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ward Roster — Shift Assignment Grid</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --bg-canvas: #eef2f6;
+    --surface: #ffffff;
+    --surface-frozen: #f8fafc;
+    --surface-subtle: #f1f5f9;
+    --border-light: #e2e8f0;
+    --border-mid: #cbd5e1;
+    --freeze-divider: #94a3b8;
+
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #475569;
+    --ink-muted: #64748b;
+
+    --brand: #0b6e82;
+    --brand-dark: #085565;
+    --brand-soft: #e7f4f7;
+    --brand-border: #9bd0db;
+
+    --ok: #0f766e;
+    --ok-soft: #ecfdf5;
+    --ok-border: #0d9488;
+    --ok-ring: rgba(13, 148, 136, 0.22);
+
+    --day-bg: #eff6ff;
+    --day-border: #bfdbfe;
+    --day-ink: #1e40af;
+
+    --night-bg: #1e293b;
+    --night-border: #0f172a;
+    --night-ink: #f8fafc;
+
+    --skip-ink: #78350f;
+    --skip-border: #b45309;
+    --skip-bg-a: #fffbeb;
+    --skip-bg-b: #f3e4b2;
+
+    --pto-ink: #334155;
+    --pto-border: #64748b;
+    --pto-bg-a: #f8fafc;
+    --pto-bg-b: #e2e8f0;
+
+    --sel-outline: #0b6e82;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg-canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Single-screen 1280x800 shell */
+  .app {
+    width: 100%;
+    height: 100%;
+    max-width: 1280px;
+    max-height: 800px;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-canvas);
+    overflow: hidden;
+  }
+
+  /* Top application bar */
+  .topbar {
+    height: 48px;
+    flex-shrink: 0;
+    background: #0f2530;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    border-bottom: 1px solid #091820;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #1289a1, #0b5d6e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .brand-title h1 {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+  }
+
+  .brand-sep {
+    color: #4b6b7a;
+    font-size: 13px;
+  }
+
+  .brand-sub {
+    font-size: 12px;
+    color: #b7ccd5;
+    font-weight: 500;
+  }
+
+  .topbar-center {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 7px;
+    padding: 3px 6px;
+    flex-shrink: 0;
+  }
+
+  .week-btn {
+    width: 22px;
+    height: 22px;
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .week-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+
+  .week-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #f1f5f9;
+    padding: 0 5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .draft-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fde68a;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .draft-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fbbf24;
+  }
+
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 10px;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    white-space: nowrap;
+  }
+
+  .user-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #225466;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #e2f1f5;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .user-name {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    font-weight: 500;
+  }
+
+  /* Secondary toolbar */
+  .toolbar {
+    height: 44px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-mid);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    gap: 12px;
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .filter-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+    color: var(--ink-muted);
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-light);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-3);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .seg-btn .cnt {
+    font-variant-numeric: tabular-nums;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .seg-btn.active .cnt {
+    color: var(--brand);
+  }
+
+  .seg-btn:hover:not(.active) {
+    color: var(--ink);
+  }
+
+  .toolbar-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-light);
+    flex-shrink: 0;
+  }
+
+  .edit-mode-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border-mid);
+    background: var(--surface);
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    background: var(--surface-frozen);
+    border-color: #94a3b8;
+    color: var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand-dark);
+    color: #ffffff;
+  }
+
+  .btn-primary:hover {
+    background: var(--brand-dark);
+    border-color: #064452;
+    color: #ffffff;
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--brand);
+    display: none;
+  }
+
+  .btn-ghost.visible {
+    display: inline-flex;
+  }
+
+  .btn-ghost:hover {
+    background: var(--brand-soft);
+    border-color: transparent;
+  }
+
+  /* Main workspace */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 18px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Non-blocking reconciliation status banner */
+  .recon-banner {
+    flex-shrink: 0;
+    background: #fefcf6;
+    border: 1px solid #e2cfa2;
+    border-left: 4px solid #b45309;
+    border-radius: 8px;
+    padding: 9px 12px 9px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+
+  .recon-banner.is-undone {
+    background: #f4f9fb;
+    border-color: #a8d2dc;
+    border-left-color: var(--brand);
+  }
+
+  .recon-banner.is-hidden {
+    display: none;
+  }
+
+  .recon-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .recon-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: #fef3c7;
+    border: 1px solid #e8cb84;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .recon-banner.is-undone .recon-icon {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+    color: var(--brand);
+  }
+
+  .recon-text {
+    min-width: 0;
+  }
+
+  .recon-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .recon-scope {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    background: rgba(15, 23, 42, 0.06);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .recon-sub {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .recon-sub strong {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .recon-metrics {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .metric-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .metric-updated {
+    background: var(--ok-soft);
+    border-color: #6ee7b7;
+    color: #065f46;
+  }
+
+  .metric-skipped {
+    background: #fffbeb;
+    border: 1.5px dashed #b45309;
+    color: #78350f;
+  }
+
+  .metric-total {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: var(--ink-2);
+  }
+
+  .recon-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding-left: 10px;
+    border-left: 1px solid rgba(15, 23, 42, 0.1);
+  }
+
+  .btn-undo {
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid #0f172a;
+    background: #0f172a;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 650;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+  }
+
+  .btn-undo:hover {
+    background: #1e293b;
+  }
+
+  .btn-undo:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 3px;
+    padding: 0 4px;
+    line-height: 15px;
+  }
+
+  .btn-dismiss {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .btn-dismiss:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--ink);
+  }
+
+  /* Grid Card */
+  .grid-card {
+    flex: 1;
+    min-height: 0;
+    background: var(--surface);
+    border: 1px solid var(--border-mid);
+    border-radius: 9px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .grid-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  table.roster {
+    width: 100%;
+    height: 100%;
+    min-width: 1242px;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  col.col-nurse { width: 214px; }
+  col.col-unit  { width: 118px; }
+  col.col-day   { width: 116px; }
+  col.col-hrs   { width: 98px; }
+
+  /* Sticky frozen columns */
+  .sticky-1 {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+  }
+
+  .sticky-2 {
+    position: sticky;
+    left: 214px;
+    z-index: 4;
+    border-right: 2px solid var(--freeze-divider) !important;
+    box-shadow: 5px 0 9px -5px rgba(15, 23, 42, 0.16);
+  }
+
+  .sticky-span {
+    position: sticky;
+    left: 0;
+    z-index: 6;
+    border-right: 2px solid var(--freeze-divider) !important;
+    box-shadow: 5px 0 9px -5px rgba(15, 23, 42, 0.16);
+  }
+
+  thead .sticky-1,
+  thead .sticky-2,
+  thead .sticky-span {
+    z-index: 8;
+  }
+
+  /* Header rows */
+  thead tr.band-row th {
+    height: 23px;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 0 12px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  thead tr.band-row th.frozen-band {
+    background: #e9eff5;
+    color: var(--ink-3);
+  }
+
+  .band-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  thead tr.band-row th.paste-band {
+    background: var(--brand);
+    color: #ffffff;
+    text-align: center;
+    border-bottom-color: var(--brand-dark);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    padding: 0 6px;
+  }
+
+  table.roster.is-undone thead tr.band-row th.paste-band {
+    background: #cbd5e1;
+    color: #334155;
+    border-bottom-color: #94a3b8;
+  }
+
+  thead tr.band-row th.wknd-band {
+    background: #eef2f6;
+    color: #475569;
+    text-align: center;
+    border-left: 1px solid var(--border-light);
+    padding: 0 4px;
+  }
+
+  thead tr.band-row th.hrs-band {
+    text-align: center;
+    border-left: 1px solid var(--border-light);
+    padding: 0 4px;
+  }
+
+  thead tr.col-head th {
+    height: 41px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-mid);
+    border-right: 1px solid var(--border-light);
+    padding: 0 10px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+
+  thead tr.col-head th.sticky-1,
+  thead tr.col-head th.sticky-2 {
+    background: var(--surface-frozen);
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    padding: 0 12px;
+  }
+
+  thead tr.col-head th.day-th {
+    text-align: center;
+    padding: 0 4px;
+  }
+
+  thead tr.col-head th.day-th.in-sel {
+    background: var(--brand-soft);
+    border-bottom: 2px solid var(--brand);
+  }
+
+  table.roster.is-undone thead tr.col-head th.day-th.in-sel {
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--border-mid);
+  }
+
+  thead tr.col-head th.day-th.is-wknd {
+    background: #f3f6fa;
+  }
+
+  .day-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .day-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  .day-th.in-sel .day-name {
+    color: var(--brand-dark);
+  }
+
+  table.roster.is-undone .day-th.in-sel .day-name {
+    color: var(--ink);
+  }
+
+  .day-date {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .day-ratio {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-top: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead tr.col-head th.hrs-th {
+    border-right: none;
+    border-left: 1px solid var(--border-mid);
+    text-align: center;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    padding: 0 4px;
+  }
+
+  /* Body rows */
+  tbody tr {
+    height: 55px;
+    transition: opacity 0.14s ease;
+  }
+
+  tbody tr.dimmed {
+    opacity: 0.34;
+  }
+
+  tbody tr:hover td.sticky-1,
+  tbody tr:hover td.sticky-2 {
+    background: #f1f6fa;
+  }
+
+  tbody tr:hover td.shift-td:not(.sel-cell) {
+    background: #fafcfe;
+  }
+
+  tbody td {
+    border-bottom: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-light);
+    padding: 0;
+    vertical-align: middle;
+    background: var(--surface);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 1px solid var(--border-mid);
+  }
+
+  /* Frozen Nurse cell */
+  td.nurse-td {
+    background: var(--surface-frozen);
+    padding: 0 12px;
+  }
+
+  tbody tr.row-in-sel td.nurse-td {
+    background: #f1f8fa;
+    box-shadow: inset 3px 0 0 0 var(--brand);
+  }
+
+  table.roster.is-undone tbody tr.row-in-sel td.nurse-td {
+    background: var(--surface-frozen);
+    box-shadow: none;
+  }
+
+  .nurse-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .av-ms { background: #e0f2fe; color: #075985; }
+  .av-tl { background: #ede9fe; color: #5b21b6; }
+  .av-fl { background: #fef3c7; color: #92400e; }
+
+  .nurse-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .nurse-name {
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+  }
+
+  .nurse-meta {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .row-tag {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+    border: 1px solid var(--brand-border);
+    padding: 0 4px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    flex-shrink: 0;
+  }
+
+  table.roster.is-undone .row-tag {
+    color: var(--ink-muted);
+    background: var(--surface-subtle);
+    border-color: var(--border-mid);
+  }
+
+  /* Frozen Unit cell */
+  td.unit-td {
+    background: var(--surface-frozen);
+    padding: 0 10px;
+  }
+
+  tbody tr.row-in-sel td.unit-td {
+    background: #f1f8fa;
+  }
+
+  table.roster.is-undone tbody tr.row-in-sel td.unit-td {
+    background: var(--surface-frozen);
+  }
+
+  .unit-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 650;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .unit-shape {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+  }
+
+  .u-medsurg {
+    background: #f0f9ff;
+    color: #0c4a6e;
+    border-color: #bae6fd;
+  }
+  .u-medsurg .unit-shape {
+    background: #0284c7;
+    border-radius: 50%;
+  }
+
+  .u-telemetry {
+    background: #f5f3ff;
+    color: #4c1d95;
+    border-color: #ddd6fe;
+  }
+  .u-telemetry .unit-shape {
+    background: #7c3aed;
+    border-radius: 1px;
+  }
+
+  .u-float {
+    background: #fffbeb;
+    color: #78350f;
+    border-color: #fde68a;
+  }
+  .u-float .unit-shape {
+    background: #d97706;
+    transform: rotate(45deg);
+    border-radius: 1px;
+  }
+
+  .unit-fte {
+    display: block;
+    font-size: 10px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+    padding-left: 1px;
+  }
+
+  /* Shift cells */
+  td.shift-td {
+    padding: 5px 6px;
+    position: relative;
+  }
+
+  td.shift-td.is-wknd {
+    background: #f8fafc;
+  }
+
+  /* Seamless 3x3 rectangular paste selection */
+  td.shift-td.sel-cell {
+    background: #ebf5f8;
+    --st: 0 0 0 0 transparent;
+    --sb: 0 0 0 0 transparent;
+    --sl: 0 0 0 0 transparent;
+    --sr: 0 0 0 0 transparent;
+    box-shadow: var(--st), var(--sb), var(--sl), var(--sr);
+    z-index: 2;
+  }
+
+  table.roster.is-undone td.shift-td.sel-cell {
+    background: #f4f6f9;
+    --sel-outline: #64748b;
+  }
+
+  td.shift-td.sel-top    { --st: inset 0 2.5px 0 0 var(--sel-outline); }
+  td.shift-td.sel-bottom { --sb: inset 0 -2.5px 0 0 var(--sel-outline); }
+  td.shift-td.sel-left   { --sl: inset 2.5px 0 0 0 var(--sel-outline); }
+  td.shift-td.sel-right  { --sr: inset -2.5px 0 0 0 var(--sel-outline); }
+
+  td.shift-td.sel-bottom.sel-right::after {
+    content: "";
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 8px;
+    height: 8px;
+    background: var(--sel-outline);
+    border: 1.5px solid #ffffff;
+    border-radius: 1px;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* Cell interactive chip */
+  .cell-chip {
+    width: 100%;
+    height: 43px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    position: relative;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.08s ease, box-shadow 0.12s ease;
+    font-family: var(--font-sans);
+    padding: 0 4px;
+  }
+
+  .cell-chip:hover {
+    filter: brightness(0.975);
+  }
+
+  .cell-chip:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+
+  .chip-main {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    line-height: 1;
+  }
+
+  .chip-code {
+    font-size: 13px;
+    font-weight: 750;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip-sub {
+    font-size: 9.5px;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Day (D) */
+  .cell-chip.code-D {
+    background: var(--day-bg);
+    border-color: var(--day-border);
+    color: var(--day-ink);
+  }
+  .cell-chip.code-D .chip-sub {
+    color: #3b63a8;
+  }
+
+  /* Night (N) */
+  .cell-chip.code-N {
+    background: var(--night-bg);
+    border-color: var(--night-border);
+    color: var(--night-ink);
+  }
+  .cell-chip.code-N .chip-sub {
+    color: #94a3b8;
+  }
+
+  /* OFF */
+  .cell-chip.code-OFF {
+    background: transparent;
+    border-color: transparent;
+    color: #64748b;
+  }
+  .cell-chip.code-OFF:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+  .cell-chip.code-OFF .chip-code {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+  }
+  .cell-chip.code-OFF .chip-sub {
+    color: #94a3b8;
+  }
+
+  /* Updated cells: checkmark badge + explicit 'was X' label + teal border */
+  .cell-chip.is-updated {
+    box-shadow: 0 0 0 1px var(--ok-border), 0 2px 5px var(--ok-ring);
+  }
+
+  .cell-chip.code-D.is-updated {
+    background: #ecfaf7;
+    border-color: var(--ok-border);
+    color: #0b4f4a;
+  }
+  .cell-chip.code-D.is-updated .chip-sub {
+    color: #0f766e;
+    font-weight: 650;
+  }
+
+  .cell-chip.code-N.is-updated {
+    background: #132a33;
+    border-color: #14b8a6;
+    color: #ffffff;
+  }
+  .cell-chip.code-N.is-updated .chip-sub {
+    color: #5eead4;
+    font-weight: 650;
+  }
+
+  .cell-chip.code-OFF.is-updated {
+    background: #f0fdfa;
+    border-color: var(--ok-border);
+    color: #0f172a;
+  }
+  .cell-chip.code-OFF.is-updated .chip-code {
+    font-size: 12px;
+    font-weight: 750;
+  }
+  .cell-chip.code-OFF.is-updated .chip-sub {
+    color: #0f766e;
+    font-weight: 650;
+  }
+
+  .updated-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #0f766e;
+    border: 1.5px solid #ffffff;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.22);
+    pointer-events: none;
+  }
+
+  /* Locked PTO — non-color cues: diagonal hatch + dashed border + padlock + text */
+  .cell-chip.code-PTO {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--pto-bg-a),
+      var(--pto-bg-a) 5px,
+      var(--pto-bg-b) 5px,
+      var(--pto-bg-b) 10px
+    );
+    border: 1.5px dashed var(--pto-border);
+    color: var(--pto-ink);
+    cursor: not-allowed;
+  }
+
+  .cell-chip.code-PTO:hover {
+    filter: none;
+  }
+
+  .cell-chip.code-PTO .chip-code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .cell-chip.code-PTO .chip-sub {
+    font-size: 8.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #475569;
+  }
+
+  /* Skipped locked PTO inside pasted range — elevated non-color contrast */
+  .cell-chip.code-PTO.is-skipped {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--skip-bg-a),
+      var(--skip-bg-a) 4px,
+      var(--skip-bg-b) 4px,
+      var(--skip-bg-b) 8px
+    );
+    border: 2px dashed var(--skip-border);
+    color: var(--skip-ink);
+    box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.12);
+  }
+
+  .cell-chip.code-PTO.is-skipped .chip-sub {
+    background: #78350f;
+    color: #fffbeb;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    line-height: 1.25;
+    margin-top: 1px;
+  }
+
+  @keyframes lockedPulse {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+  }
+  .cell-chip.is-shaking {
+    animation: lockedPulse 0.22s ease-in-out;
+  }
+
+  /* Weekly hours column */
+  td.hrs-td {
+    border-right: none;
+    border-left: 1px solid var(--border-mid);
+    text-align: center;
+    padding: 0 6px;
+    background: #fafcfe;
+  }
+
+  .hrs-val {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hrs-note {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+  }
+
+  .hrs-note.delta-up {
+    color: var(--ok);
+    font-weight: 650;
+  }
+
+  /* Staffing footer row */
+  tfoot tr td {
+    height: 46px;
+    background: #f1f5f9;
+    border-top: 1px solid var(--border-mid);
+    border-right: 1px solid var(--border-light);
+    vertical-align: middle;
+    padding: 0 6px;
+  }
+
+  tfoot td.sticky-span {
+    background: #e9eff5;
+    padding: 0 12px;
+  }
+
+  .foot-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+  }
+
+  .foot-sub {
+    display: block;
+    font-size: 10px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .staff-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .staff-counts {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cnt-d { color: #1e40af; }
+  .cnt-n { color: #0f172a; }
+  .cnt-sep { color: #94a3b8; font-weight: 400; }
+
+  .staff-bar {
+    width: 68px;
+    height: 4px;
+    background: #cbd5e1;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+
+  .bar-d { background: #3b82f6; height: 100%; }
+  .bar-n { background: #1e293b; height: 100%; }
+
+  tfoot td.hrs-foot {
+    border-right: none;
+    border-left: 1px solid var(--border-mid);
+    text-align: center;
+  }
+
+  .hrs-foot-val {
+    font-size: 12.5px;
+    font-weight: 750;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hrs-foot-sub {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  /* Bottom legend & status bar */
+  .statusbar {
+    height: 38px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border-mid);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    white-space: nowrap;
+  }
+
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+  }
+
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    font-weight: 750;
+    line-height: 1;
+  }
+
+  .sw-d { background: var(--day-bg); border: 1px solid var(--day-border); color: var(--day-ink); }
+  .sw-n { background: var(--night-bg); border: 1px solid var(--night-border); color: #fff; }
+  .sw-off { background: #f8fafc; border: 1px solid #cbd5e1; color: #64748b; }
+  .sw-pto {
+    background: repeating-linear-gradient(-45deg, #f8fafc, #f8fafc 3px, #dde4ec 3px, #dde4ec 6px);
+    border: 1.5px dashed #64748b;
+    color: #334155;
+    font-family: var(--font-mono);
+    gap: 2px;
+  }
+  .sw-skip {
+    background: repeating-linear-gradient(-45deg, #fffbeb, #fffbeb 3px, #f2e1aa 3px, #f2e1aa 6px);
+    border: 1.5px dashed #b45309;
+    color: #78350f;
+    font-family: var(--font-mono);
+    gap: 2px;
+  }
+  .sw-upd {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border-radius: 50%;
+    background: #0f766e;
+    color: #ffffff;
+  }
+  .sw-sel {
+    width: 18px;
+    height: 14px;
+    padding: 0;
+    background: #ebf5f8;
+    border: 2px solid var(--sel-outline);
+    border-radius: 2px;
+  }
+
+  .status-right {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-size: 11px;
+  }
+
+  .status-toast {
+    font-weight: 600;
+    color: var(--brand-dark);
+  }
+  .status-toast.warn {
+    color: #92400e;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Top Application Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="6.25" y="2" width="3.5" height="12" rx="1" fill="#ffffff"/>
+          <rect x="2" y="6.25" width="12" height="3.5" rx="1" fill="#ffffff"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <h1>Ward Roster</h1>
+        <span class="brand-sep">/</span>
+        <span class="brand-sub">St. Jude General · Wing 4B (Med-Surg &amp; Telemetry)</span>
+      </div>
+    </div>
+
+    <div class="topbar-center" aria-label="Schedule week">
+      <button class="week-btn" type="button" title="Previous week" aria-label="Previous week">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M10 3.5L5.5 8 10 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <span class="week-label">Wk 53 · Dec 28, 2026 – Jan 3, 2027</span>
+      <button class="week-btn" type="button" title="Next week" aria-label="Next week">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+
+    <div class="topbar-right">
+      <span class="draft-pill"><span class="draft-dot" aria-hidden="true"></span>Draft · Unsaved changes</span>
+      <div class="user-chip">
+        <span class="user-avatar" aria-hidden="true">CM</span>
+        <span class="user-name">C. Mercer, RN Mgr</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Secondary Toolbar -->
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <span class="filter-label">Unit</span>
+      <div class="segmented" role="group" aria-label="Highlight unit">
+        <button class="seg-btn active" type="button" data-filter="all">All <span class="cnt">8</span></button>
+        <button class="seg-btn" type="button" data-filter="Med-Surg">Med-Surg <span class="cnt">3</span></button>
+        <button class="seg-btn" type="button" data-filter="Telemetry">Telemetry <span class="cnt">3</span></button>
+        <button class="seg-btn" type="button" data-filter="Float">Float <span class="cnt">2</span></button>
+      </div>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <span class="edit-mode-hint">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M11.6 2.4l2 2-8.2 8.2-2.6.6.6-2.6 8.2-8.2z" stroke="#0b6e82" stroke-width="1.4" stroke-linejoin="round"/></svg>
+        Inline edit · Click unlocked cell to cycle <strong>D / N / OFF</strong>
+      </span>
+    </div>
+
+    <div class="toolbar-right">
+      <button class="btn btn-ghost" id="showBannerBtn" type="button">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5M8 11h.01" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Last paste summary
+      </button>
+      <button class="btn" type="button">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.5m0 0L5 7m3 3l3-3M2.5 12v1a1 1 0 001 1h9a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Export CSV
+      </button>
+      <button class="btn btn-primary" type="button">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Publish schedule
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Non-blocking Paste Reconciliation Status Banner -->
+    <section class="recon-banner" id="reconBanner" role="status" aria-live="polite" aria-label="Clipboard paste reconciliation summary">
+      <div class="recon-left">
+        <div class="recon-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none">
+            <rect x="4" y="4" width="12" height="13.5" rx="2" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M7.5 4V3a1 1 0 011-1h3a1 1 0 011 1v1" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M7.2 11.2l1.9 1.9 3.8-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="recon-text">
+          <div class="recon-title">
+            <span id="reconHeading">Clipboard paste completed — 2 locked PTO cells preserved</span>
+            <span class="recon-scope">Tue–Thu · Rows 3–5</span>
+          </div>
+          <div class="recon-sub" id="reconSub">
+            Kept locked PTO untouched: <strong>Elena Morales (Wed)</strong> &amp; <strong>David Okafor (Thu)</strong>.
+          </div>
+        </div>
+      </div>
+
+      <div class="recon-metrics">
+        <span class="metric-pill metric-updated">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          7 updated
+        </span>
+        <span class="metric-pill metric-skipped">
+          <svg width="10" height="11" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M4.3 7V4.8a2.7 2.7 0 015.4 0V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          2 locked skipped
+        </span>
+        <span class="metric-pill metric-total">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 2v12M10 2v12M2 6h12M2 10h12" stroke="currentColor" stroke-width="1.2"/></svg>
+          9 total
+        </span>
+      </div>
+
+      <div class="recon-actions">
+        <button class="btn-undo" id="undoBtn" type="button">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 3.5L2 7l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 7h7.3a3.7 3.7 0 010 7.4H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span id="undoLabel">Undo paste</span>
+          <span class="kbd">⌘Z</span>
+        </button>
+        <button class="btn-dismiss" id="dismissBtn" type="button" title="Dismiss banner" aria-label="Dismiss status banner">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Inline-Editable Hospital Ward Shift Grid (pre-populated static HTML + interactive JS) -->
+    <section class="grid-card" aria-label="Hospital ward weekly shift schedule">
+      <div class="grid-scroll">
+        <table class="roster" id="rosterTable">
+          <colgroup>
+            <col class="col-nurse">
+            <col class="col-unit">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-day">
+            <col class="col-hrs">
+          </colgroup>
+          <thead>
+            <tr class="band-row">
+              <th colspan="2" class="frozen-band sticky-span">
+                <span class="band-inline">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2L14 6.5l-2 1-2.5 2.5.5 3-1.5 1.5-3-3L2 15l-.5-.5L5 11l-3-3L3.5 6.5l3 .5L9 4.5l.5-2.5z" fill="currentColor"/></svg>
+                  Frozen Columns
+                </span>
+              </th>
+              <th></th>
+              <th colspan="3" class="paste-band" id="pasteBand">
+                <span class="band-inline" id="pasteBandText">Selected Paste Range · 3 × 3 (7 Updated · 2 Skipped)</span>
+              </th>
+              <th></th>
+              <th colspan="2" class="wknd-band">Weekend</th>
+              <th class="hrs-band">Weekly</th>
+            </tr>
+            <tr class="col-head">
+              <th class="sticky-1">Nurse</th>
+              <th class="sticky-2">Unit</th>
+              <th class="day-th" data-day="0"><div class="day-top"><span class="day-name">Mon</span><span class="day-date">28</span></div><span class="day-ratio" data-ratio="0">2D · 1N</span></th>
+              <th class="day-th in-sel" data-day="1"><div class="day-top"><span class="day-name">Tue</span><span class="day-date">29</span></div><span class="day-ratio" data-ratio="1">3D · 2N</span></th>
+              <th class="day-th in-sel" data-day="2"><div class="day-top"><span class="day-name">Wed</span><span class="day-date">30</span></div><span class="day-ratio" data-ratio="2">2D · 2N</span></th>
+              <th class="day-th in-sel" data-day="3"><div class="day-top"><span class="day-name">Thu</span><span class="day-date">31</span></div><span class="day-ratio" data-ratio="3">2D · 1N</span></th>
+              <th class="day-th" data-day="4"><div class="day-top"><span class="day-name">Fri</span><span class="day-date">1</span></div><span class="day-ratio" data-ratio="4">2D · 1N</span></th>
+              <th class="day-th is-wknd" data-day="5"><div class="day-top"><span class="day-name">Sat</span><span class="day-date">2</span></div><span class="day-ratio" data-ratio="5">2D · 1N</span></th>
+              <th class="day-th is-wknd" data-day="6"><div class="day-top"><span class="day-name">Sun</span><span class="day-date">3</span></div><span class="day-ratio" data-ratio="6">2D · 1N</span></th>
+              <th class="hrs-th">Hours</th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody">
+
+            <!-- Row 1: Hannah Kowalski -->
+            <tr data-row="0" data-unit="Med-Surg">
+              <td class="nurse-td sticky-1">
+                <div class="nurse-wrap">
+                  <span class="avatar av-ms" aria-hidden="true">HK</span>
+                  <div class="nurse-info">
+                    <div class="nurse-name">Hannah Kowalski</div>
+                    <div class="nurse-meta">RN, BSN · Charge</div>
+                  </div>
+                </div>
+              </td>
+              <td class="unit-td sticky-2">
+                <span class="unit-badge u-medsurg"><span class="unit-shape" aria-hidden="true"></span>Med-Surg</span>
+                <span class="unit-fte">0.9 FTE · Days</span>
+              </td>
+              <td class="shift-td" data-r="0" data-c="0"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td" data-r="0" data-c="1"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td" data-r="0" data-c="2"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td" data-r="0" data-c="3"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="0" data-c="4"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="0" data-c="5"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="0" data-c="6"><button type="button" class="cell-chip code-PTO" aria-label="Hannah Kowalski, Sun: locked PTO"><span class="chip-main"><svg width="10" height="11" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M4.3 7V4.8a2.7 2.7 0 015.4 0V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="chip-code">PTO</span></span><span class="chip-sub">Locked</span></button></td>
+              <td class="hrs-td" data-hrs="0"><span class="hrs-val">36h</span><span class="hrs-note">+12h PTO</span></td>
+            </tr>
+
+            <!-- Row 2: Marcus Bellamy -->
+            <tr data-row="1" data-unit="Telemetry">
+              <td class="nurse-td sticky-1">
+                <div class="nurse-wrap">
+                  <span class="avatar av-tl" aria-hidden="true">MB</span>
+                  <div class="nurse-info">
+                    <div class="nurse-name">Marcus Bellamy</div>
+                    <div class="nurse-meta">RN, CEN · Preceptor</div>
+                  </div>
+                </div>
+              </td>
+              <td class="unit-td sticky-2">
+                <span class="unit-badge u-telemetry"><span class="unit-shape" aria-hidden="true"></span>Telemetry</span>
+                <span class="unit-fte">0.9 FTE · Nights</span>
+              </td>
+              <td class="shift-td" data-r="1" data-c="0"><button type="button" class="cell-chip code-N"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">19–07</span></button></td>
+              <td class="shift-td" data-r="1" data-c="1"><button type="button" class="cell-chip code-N"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">19–07</span></button></td>
+              <td class="shift-td" data-r="1" data-c="2"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="1" data-c="3"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="1" data-c="4"><button type="button" class="cell-chip code-N"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">19–07</span></button></td>
+              <td class="shift-td is-wknd" data-r="1" data-c="5"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="1" data-c="6"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="hrs-td" data-hrs="1"><span class="hrs-val">36h</span><span class="hrs-note">3 shifts</span></td>
+            </tr>
+
+            <!-- Row 3: Elena Morales (In 3x3 paste range: Tue updated, Wed PTO skipped, Thu updated) -->
+            <tr data-row="2" data-unit="Med-Surg" class="row-in-sel">
+              <td class="nurse-td sticky-1">
+                <div class="nurse-wrap">
+                  <span class="avatar av-ms" aria-hidden="true">EM</span>
+                  <div class="nurse-info">
+                    <div class="nurse-name">Elena Morales</div>
+                    <div class="nurse-meta">RN, BSN <span class="row-tag">R3</span></div>
+                  </div>
+                </div>
+              </td>
+              <td class="unit-td sticky-2">
+                <span class="unit-badge u-medsurg"><span class="unit-shape" aria-hidden="true"></span>Med-Surg</span>
+                <span class="unit-fte">0.9 FTE · Days</span>
+              </td>
+              <td class="shift-td" data-r="2" data-c="0"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td sel-cell sel-top sel-left" data-r="2" data-c="1"><button type="button" class="cell-chip code-D is-updated" aria-label="Elena Morales, Tue: D, updated from OFF"><span class="updated-badge" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">was OFF</span></button></td>
+              <td class="shift-td sel-cell sel-top" data-r="2" data-c="2"><button type="button" class="cell-chip code-PTO is-skipped" aria-label="Elena Morales, Wed: locked PTO, skipped during paste"><span class="chip-main"><svg width="10" height="11" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M4.3 7V4.8a2.7 2.7 0 015.4 0V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="chip-code">PTO</span></span><span class="chip-sub">Skipped</span></button></td>
+              <td class="shift-td sel-cell sel-top sel-right" data-r="2" data-c="3"><button type="button" class="cell-chip code-OFF is-updated" aria-label="Elena Morales, Thu: OFF, updated from D"><span class="updated-badge" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">was D</span></button></td>
+              <td class="shift-td" data-r="2" data-c="4"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td is-wknd" data-r="2" data-c="5"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="2" data-c="6"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="hrs-td" data-hrs="2"><span class="hrs-val">36h</span><span class="hrs-note">+12h PTO</span></td>
+            </tr>
+
+            <!-- Row 4: David Okafor (In 3x3 paste range: Tue updated, Wed updated, Thu PTO skipped) -->
+            <tr data-row="3" data-unit="Telemetry" class="row-in-sel">
+              <td class="nurse-td sticky-1">
+                <div class="nurse-wrap">
+                  <span class="avatar av-tl" aria-hidden="true">DO</span>
+                  <div class="nurse-info">
+                    <div class="nurse-name">David Okafor</div>
+                    <div class="nurse-meta">RN, PCCN <span class="row-tag">R4</span></div>
+                  </div>
+                </div>
+              </td>
+              <td class="unit-td sticky-2">
+                <span class="unit-badge u-telemetry"><span class="unit-shape" aria-hidden="true"></span>Telemetry</span>
+                <span class="unit-fte">0.9 FTE · Nights</span>
+              </td>
+              <td class="shift-td" data-r="3" data-c="0"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td sel-cell sel-left" data-r="3" data-c="1"><button type="button" class="cell-chip code-N is-updated" aria-label="David Okafor, Tue: N, updated from OFF"><span class="updated-badge" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">was OFF</span></button></td>
+              <td class="shift-td sel-cell" data-r="3" data-c="2"><button type="button" class="cell-chip code-N is-updated" aria-label="David Okafor, Wed: N, updated from OFF"><span class="updated-badge" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">was OFF</span></button></td>
+              <td class="shift-td sel-cell sel-right" data-r="3" data-c="3"><button type="button" class="cell-chip code-PTO is-skipped" aria-label="David Okafor, Thu: locked PTO, skipped during paste"><span class="chip-main"><svg width="10" height="11" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M4.3 7V4.8a2.7 2.7 0 015.4 0V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="chip-code">PTO</span></span><span class="chip-sub">Skipped</span></button></td>
+              <td class="shift-td" data-r="3" data-c="4"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="3" data-c="5"><button type="button" class="cell-chip code-N"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">19–07</span></button></td>
+              <td class="shift-td is-wknd" data-r="3" data-c="6"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="hrs-td" data-hrs="3"><span class="hrs-val">36h</span><span class="hrs-note delta-up">+24h paste</span></td>
+            </tr>
+
+            <!-- Row 5: Priya Nair (In 3x3 paste range: Tue/Wed/Thu all updated) -->
+            <tr data-row="4" data-unit="Float" class="row-in-sel">
+              <td class="nurse-td sticky-1">
+                <div class="nurse-wrap">
+                  <span class="avatar av-fl" aria-hidden="true">PN</span>
+                  <div class="nurse-info">
+                    <div class="nurse-name">Priya Nair</div>
+                    <div class="nurse-meta">RN, MSN <span class="row-tag">R5</span></div>
+                  </div>
+                </div>
+              </td>
+              <td class="unit-td sticky-2">
+                <span class="unit-badge u-float"><span class="unit-shape" aria-hidden="true"></span>Float</span>
+                <span class="unit-fte">0.9 FTE · Days</span>
+              </td>
+              <td class="shift-td" data-r="4" data-c="0"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td sel-cell sel-bottom sel-left" data-r="4" data-c="1"><button type="button" class="cell-chip code-D is-updated" aria-label="Priya Nair, Tue: D, updated from OFF"><span class="updated-badge" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">was OFF</span></button></td>
+              <td class="shift-td sel-cell sel-bottom" data-r="4" data-c="2"><button type="button" class="cell-chip code-OFF is-updated" aria-label="Priya Nair, Wed: OFF, updated from D"><span class="updated-badge" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">was D</span></button></td>
+              <td class="shift-td sel-cell sel-bottom sel-right" data-r="4" data-c="3"><button type="button" class="cell-chip code-D is-updated" aria-label="Priya Nair, Thu: D, updated from OFF"><span class="updated-badge" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">was OFF</span></button></td>
+              <td class="shift-td" data-r="4" data-c="4"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="4" data-c="5"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td is-wknd" data-r="4" data-c="6"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="hrs-td" data-hrs="4"><span class="hrs-val">36h</span><span class="hrs-note delta-up">+12h paste</span></td>
+            </tr>
+
+            <!-- Row 6: Caleb Lindstrom -->
+            <tr data-row="5" data-unit="Med-Surg">
+              <td class="nurse-td sticky-1">
+                <div class="nurse-wrap">
+                  <span class="avatar av-ms" aria-hidden="true">CL</span>
+                  <div class="nurse-info">
+                    <div class="nurse-name">Caleb Lindstrom</div>
+                    <div class="nurse-meta">RN, BSN</div>
+                  </div>
+                </div>
+              </td>
+              <td class="unit-td sticky-2">
+                <span class="unit-badge u-medsurg"><span class="unit-shape" aria-hidden="true"></span>Med-Surg</span>
+                <span class="unit-fte">0.9 FTE · Days</span>
+              </td>
+              <td class="shift-td" data-r="5" data-c="0"><button type="button" class="cell-chip code-PTO" aria-label="Caleb Lindstrom, Mon: locked PTO"><span class="chip-main"><svg width="10" height="11" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M4.3 7V4.8a2.7 2.7 0 015.4 0V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="chip-code">PTO</span></span><span class="chip-sub">Locked</span></button></td>
+              <td class="shift-td" data-r="5" data-c="1"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="5" data-c="2"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td" data-r="5" data-c="3"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="5" data-c="4"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td is-wknd" data-r="5" data-c="5"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td is-wknd" data-r="5" data-c="6"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="hrs-td" data-hrs="5"><span class="hrs-val">36h</span><span class="hrs-note">+12h PTO</span></td>
+            </tr>
+
+            <!-- Row 7: Sofia Benitez -->
+            <tr data-row="6" data-unit="Telemetry">
+              <td class="nurse-td sticky-1">
+                <div class="nurse-wrap">
+                  <span class="avatar av-tl" aria-hidden="true">SB</span>
+                  <div class="nurse-info">
+                    <div class="nurse-name">Sofia Benitez</div>
+                    <div class="nurse-meta">RN, CCRN</div>
+                  </div>
+                </div>
+              </td>
+              <td class="unit-td sticky-2">
+                <span class="unit-badge u-telemetry"><span class="unit-shape" aria-hidden="true"></span>Telemetry</span>
+                <span class="unit-fte">0.9 FTE · Nights</span>
+              </td>
+              <td class="shift-td" data-r="6" data-c="0"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="6" data-c="1"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="6" data-c="2"><button type="button" class="cell-chip code-N"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">19–07</span></button></td>
+              <td class="shift-td" data-r="6" data-c="3"><button type="button" class="cell-chip code-N"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">19–07</span></button></td>
+              <td class="shift-td" data-r="6" data-c="4"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="6" data-c="5"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="6" data-c="6"><button type="button" class="cell-chip code-N"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="chip-code">N</span></span><span class="chip-sub">19–07</span></button></td>
+              <td class="hrs-td" data-hrs="6"><span class="hrs-val">36h</span><span class="hrs-note">3 shifts</span></td>
+            </tr>
+
+            <!-- Row 8: Jordan Sato -->
+            <tr data-row="7" data-unit="Float">
+              <td class="nurse-td sticky-1">
+                <div class="nurse-wrap">
+                  <span class="avatar av-fl" aria-hidden="true">JS</span>
+                  <div class="nurse-info">
+                    <div class="nurse-name">Jordan Sato</div>
+                    <div class="nurse-meta">RN · Cross-trained</div>
+                  </div>
+                </div>
+              </td>
+              <td class="unit-td sticky-2">
+                <span class="unit-badge u-float"><span class="unit-shape" aria-hidden="true"></span>Float</span>
+                <span class="unit-fte">0.9 FTE · Days</span>
+              </td>
+              <td class="shift-td" data-r="7" data-c="0"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td" data-r="7" data-c="1"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="7" data-c="2"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td" data-r="7" data-c="3"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="shift-td" data-r="7" data-c="4"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="7" data-c="5"><button type="button" class="cell-chip code-OFF"><span class="chip-main"><span class="chip-code">OFF</span></span><span class="chip-sub">Off</span></button></td>
+              <td class="shift-td is-wknd" data-r="7" data-c="6"><button type="button" class="cell-chip code-D"><span class="chip-main"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span class="chip-code">D</span></span><span class="chip-sub">07–19</span></button></td>
+              <td class="hrs-td" data-hrs="7"><span class="hrs-val">36h</span><span class="hrs-note">3 shifts</span></td>
+            </tr>
+
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" class="sticky-span">
+                <span class="foot-title">Shift Coverage</span>
+                <span class="foot-sub">Active floor RNs (excl. PTO)</span>
+              </td>
+              <td data-foot="0"><div class="staff-stack"><span class="staff-counts"><span class="cnt-d">2D</span><span class="cnt-sep">/</span><span class="cnt-n">1N</span></span><span class="staff-bar" aria-hidden="true"><span class="bar-d" style="width:33%"></span><span class="bar-n" style="width:17%"></span></span></div></td>
+              <td data-foot="1"><div class="staff-stack"><span class="staff-counts"><span class="cnt-d">3D</span><span class="cnt-sep">/</span><span class="cnt-n">2N</span></span><span class="staff-bar" aria-hidden="true"><span class="bar-d" style="width:50%"></span><span class="bar-n" style="width:33%"></span></span></div></td>
+              <td data-foot="2"><div class="staff-stack"><span class="staff-counts"><span class="cnt-d">2D</span><span class="cnt-sep">/</span><span class="cnt-n">2N</span></span><span class="staff-bar" aria-hidden="true"><span class="bar-d" style="width:33%"></span><span class="bar-n" style="width:33%"></span></span></div></td>
+              <td data-foot="3"><div class="staff-stack"><span class="staff-counts"><span class="cnt-d">2D</span><span class="cnt-sep">/</span><span class="cnt-n">1N</span></span><span class="staff-bar" aria-hidden="true"><span class="bar-d" style="width:33%"></span><span class="bar-n" style="width:17%"></span></span></div></td>
+              <td data-foot="4"><div class="staff-stack"><span class="staff-counts"><span class="cnt-d">2D</span><span class="cnt-sep">/</span><span class="cnt-n">1N</span></span><span class="staff-bar" aria-hidden="true"><span class="bar-d" style="width:33%"></span><span class="bar-n" style="width:17%"></span></span></div></td>
+              <td data-foot="5"><div class="staff-stack"><span class="staff-counts"><span class="cnt-d">2D</span><span class="cnt-sep">/</span><span class="cnt-n">1N</span></span><span class="staff-bar" aria-hidden="true"><span class="bar-d" style="width:33%"></span><span class="bar-n" style="width:17%"></span></span></div></td>
+              <td data-foot="6"><div class="staff-stack"><span class="staff-counts"><span class="cnt-d">2D</span><span class="cnt-sep">/</span><span class="cnt-n">1N</span></span><span class="staff-bar" aria-hidden="true"><span class="bar-d" style="width:33%"></span><span class="bar-n" style="width:17%"></span></span></div></td>
+              <td class="hrs-foot">
+                <span class="hrs-foot-val" id="totalHrs">288h</span>
+                <span class="hrs-foot-sub" id="totalPto">48h PTO</span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Legend & Status Strip -->
+  <footer class="statusbar">
+    <div class="legend" aria-label="Shift code legend">
+      <span class="leg-item"><span class="swatch sw-d">D</span> Day (07–19)</span>
+      <span class="leg-item"><span class="swatch sw-n">N</span> Night (19–07)</span>
+      <span class="leg-item"><span class="swatch sw-off">OFF</span> Off duty</span>
+      <span class="leg-item">
+        <span class="swatch sw-pto">
+          <svg width="8" height="9" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M4.3 7V4.8a2.7 2.7 0 015.4 0V7" stroke="currentColor" stroke-width="1.8"/></svg>
+          PTO
+        </span>
+        Locked (hatched)
+      </span>
+      <span class="leg-item">
+        <span class="swatch sw-skip">
+          <svg width="8" height="9" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><path d="M4.3 7V4.8a2.7 2.7 0 015.4 0V7" stroke="currentColor" stroke-width="1.8"/></svg>
+          PTO
+        </span>
+        Skipped on paste
+      </span>
+      <span class="leg-item">
+        <span class="swatch sw-upd" aria-hidden="true">
+          <svg width="9" height="9" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        Updated
+      </span>
+      <span class="leg-item"><span class="swatch sw-sel" aria-hidden="true"></span> 3×3 paste</span>
+    </div>
+
+    <div class="status-right">
+      <span id="statusMsg" class="status-toast">Paste: 7 updated · 2 locked skipped · 9 total</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var NURSES = [
+    { name: "Hannah Kowalski", pre: ["D","D","D","OFF","OFF","OFF","PTO"] },
+    { name: "Marcus Bellamy",  pre: ["N","N","OFF","OFF","N","OFF","OFF"] },
+    { name: "Elena Morales",   pre: ["OFF","OFF","PTO","D","D","OFF","D"] },
+    { name: "David Okafor",    pre: ["OFF","OFF","OFF","PTO","OFF","N","OFF"] },
+    { name: "Priya Nair",      pre: ["OFF","OFF","D","OFF","OFF","D","OFF"] },
+    { name: "Caleb Lindstrom", pre: ["PTO","OFF","D","OFF","D","D","OFF"] },
+    { name: "Sofia Benitez",   pre: ["OFF","OFF","N","N","OFF","OFF","N"] },
+    { name: "Jordan Sato",     pre: ["D","OFF","OFF","D","OFF","OFF","D"] }
+  ];
+
+  // Clipboard 3x3 pasted onto rows 3-5 (indices 2..4), Tue-Thu (indices 1..3)
+  var PASTE_POST = {
+    "2,1": "D",   // Elena Tue: OFF -> D (updated 1)
+    "2,2": "PTO", // Elena Wed: locked PTO preserved (skipped 1, clipboard had D)
+    "2,3": "OFF", // Elena Thu: D -> OFF (updated 2)
+    "3,1": "N",   // David Tue: OFF -> N (updated 3)
+    "3,2": "N",   // David Wed: OFF -> N (updated 4)
+    "3,3": "PTO", // David Thu: locked PTO preserved (skipped 2, clipboard had N)
+    "4,1": "D",   // Priya Tue: OFF -> D (updated 5)
+    "4,2": "OFF", // Priya Wed: D -> OFF (updated 6)
+    "4,3": "D"    // Priya Thu: OFF -> D (updated 7)
+  };
+
+  var ICONS = {
+    sun: '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="3.1" stroke="currentColor" stroke-width="1.6"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+    moon: '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.8 10.2A5.2 5.2 0 015.8 3.2a5.2 5.2 0 107 7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    lock: '<svg width="10" height="11" viewBox="0 0 14 16" fill="none" aria-hidden="true"><rect x="2" y="7" width="10" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><path d="M4.3 7V4.8a2.7 2.7 0 015.4 0V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    check: '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  var DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var pasteApplied = true;
+  var state = NURSES.map(function (n, r) {
+    return n.pre.map(function (code, c) {
+      var k = r + "," + c;
+      return PASTE_POST[k] !== undefined ? PASTE_POST[k] : code;
+    });
+  });
+
+  function inPasteRange(r, c) {
+    return r >= 2 && r <= 4 && c >= 1 && c <= 3;
+  }
+
+  function renderCell(r, c) {
+    var td = document.querySelector('td.shift-td[data-r="' + r + '"][data-c="' + c + '"]');
+    var code = state[r][c];
+    var pre = NURSES[r].pre[c];
+    var isUpdated = pasteApplied && inPasteRange(r, c) && pre !== "PTO" && code !== pre;
+    var isSkipped = pasteApplied && inPasteRange(r, c) && pre === "PTO";
+
+    var classes = ["cell-chip", "code-" + code];
+    if (isUpdated) classes.push("is-updated");
+    if (isSkipped) classes.push("is-skipped");
+
+    var iconHtml = "";
+    var subText = "";
+    if (code === "D") {
+      iconHtml = ICONS.sun;
+      subText = isUpdated ? "was " + pre : "07–19";
+    } else if (code === "N") {
+      iconHtml = ICONS.moon;
+      subText = isUpdated ? "was " + pre : "19–07";
+    } else if (code === "OFF") {
+      subText = isUpdated ? "was " + pre : "Off";
+    } else {
+      iconHtml = ICONS.lock;
+      subText = isSkipped ? "Skipped" : "Locked";
+    }
+
+    var badge = isUpdated
+      ? '<span class="updated-badge" aria-hidden="true">' + ICONS.check + '</span>'
+      : "";
+
+    var aria = NURSES[r].name + ", " + DAY_NAMES[c] + ": " + code;
+    if (isSkipped) aria += " (locked PTO, skipped during paste)";
+    else if (code === "PTO") aria += " (locked PTO)";
+    else if (isUpdated) aria += " (updated from " + pre + ")";
+
+    td.innerHTML =
+      '<button type="button" class="' + classes.join(" ") + '" aria-label="' + aria + '">' +
+        badge +
+        '<span class="chip-main">' + iconHtml + '<span class="chip-code">' + code + '</span></span>' +
+        '<span class="chip-sub">' + subText + '</span>' +
+      '</button>';
+
+    bindCell(td.firstChild, r, c);
+  }
+
+  function renderSummaries() {
+    var grandHrs = 0;
+    var grandPto = 0;
+
+    for (var r = 0; r < NURSES.length; r++) {
+      var hrs = 0;
+      var pto = 0;
+      var preHrs = 0;
+      for (var c = 0; c < 7; c++) {
+        if (state[r][c] === "D" || state[r][c] === "N") hrs += 12;
+        if (state[r][c] === "PTO") pto += 12;
+        if (NURSES[r].pre[c] === "D" || NURSES[r].pre[c] === "N") preHrs += 12;
+      }
+      grandHrs += hrs;
+      grandPto += pto;
+
+      var htd = document.querySelector('td.hrs-td[data-hrs="' + r + '"]');
+      var noteHtml;
+      if (pasteApplied && hrs !== preHrs) {
+        var diff = hrs - preHrs;
+        noteHtml = '<span class="hrs-note delta-up">' + (diff > 0 ? "+" : "") + diff + 'h paste</span>';
+      } else if (pto > 0) {
+        noteHtml = '<span class="hrs-note">+' + pto + 'h PTO</span>';
+      } else {
+        noteHtml = '<span class="hrs-note">' + (hrs / 12) + ' shifts</span>';
+      }
+      htd.innerHTML = '<span class="hrs-val">' + hrs + 'h</span>' + noteHtml;
+    }
+
+    for (var d = 0; d < 7; d++) {
+      var cntD = 0;
+      var cntN = 0;
+      for (var rr = 0; rr < NURSES.length; rr++) {
+        if (state[rr][d] === "D") cntD++;
+        if (state[rr][d] === "N") cntN++;
+      }
+      var ratioEl = document.querySelector('[data-ratio="' + d + '"]');
+      if (ratioEl) ratioEl.textContent = cntD + "D · " + cntN + "N";
+
+      var ftd = document.querySelector('td[data-foot="' + d + '"]');
+      var pD = Math.round((cntD / 6) * 100);
+      var pN = Math.round((cntN / 6) * 100);
+      ftd.innerHTML =
+        '<div class="staff-stack">' +
+          '<span class="staff-counts"><span class="cnt-d">' + cntD + 'D</span><span class="cnt-sep">/</span><span class="cnt-n">' + cntN + 'N</span></span>' +
+          '<span class="staff-bar" aria-hidden="true"><span class="bar-d" style="width:' + pD + '%"></span><span class="bar-n" style="width:' + pN + '%"></span></span>' +
+        '</div>';
+    }
+
+    document.getElementById("totalHrs").textContent = grandHrs + "h";
+    document.getElementById("totalPto").textContent = grandPto + "h PTO";
+  }
+
+  function setStatus(msg, isWarn) {
+    var el = document.getElementById("statusMsg");
+    el.textContent = msg;
+    el.className = "status-toast" + (isWarn ? " warn" : "");
+  }
+
+  function bindCell(btn, r, c) {
+    btn.addEventListener("click", function () {
+      var code = state[r][c];
+      if (code === "PTO") {
+        btn.classList.remove("is-shaking");
+        void btn.offsetWidth;
+        btn.classList.add("is-shaking");
+        setStatus("Locked PTO cannot be edited inline (" + NURSES[r].name + ", " + DAY_NAMES[c] + ").", true);
+        return;
+      }
+      var next = code === "D" ? "N" : code === "N" ? "OFF" : "D";
+      state[r][c] = next;
+      renderCell(r, c);
+      renderSummaries();
+      setStatus("Updated " + NURSES[r].name + " (" + DAY_NAMES[c] + "): " + code + " → " + next, false);
+    });
+  }
+
+  function togglePaste() {
+    var banner = document.getElementById("reconBanner");
+    var table = document.getElementById("rosterTable");
+    var heading = document.getElementById("reconHeading");
+    var sub = document.getElementById("reconSub");
+    var undoLabel = document.getElementById("undoLabel");
+    var bandText = document.getElementById("pasteBandText");
+
+    banner.classList.remove("is-hidden");
+    document.getElementById("showBannerBtn").classList.remove("visible");
+
+    if (pasteApplied) {
+      pasteApplied = false;
+      Object.keys(PASTE_POST).forEach(function (k) {
+        var p = k.split(",");
+        var r = +p[0], c = +p[1];
+        if (NURSES[r].pre[c] !== "PTO") state[r][c] = NURSES[r].pre[c];
+      });
+      banner.classList.add("is-undone");
+      table.classList.add("is-undone");
+      heading.textContent = "Paste undone — 7 cells restored to previous shifts";
+      sub.innerHTML = "<strong>Elena Morales (Wed)</strong> &amp; <strong>David Okafor (Thu)</strong> remained locked PTO throughout.";
+      undoLabel.textContent = "Redo paste";
+      bandText.textContent = "Range Tue–Thu · 3 × 3 (Paste Undone)";
+      setStatus("Paste undone — 7 cells restored · 2 locked PTO untouched", false);
+    } else {
+      pasteApplied = true;
+      Object.keys(PASTE_POST).forEach(function (k) {
+        var p = k.split(",");
+        var r = +p[0], c = +p[1];
+        state[r][c] = PASTE_POST[k];
+      });
+      banner.classList.remove("is-undone");
+      table.classList.remove("is-undone");
+      heading.textContent = "Clipboard paste completed — 2 locked PTO cells preserved";
+      sub.innerHTML = "Kept locked PTO untouched: <strong>Elena Morales (Wed)</strong> &amp; <strong>David Okafor (Thu)</strong>.";
+      undoLabel.textContent = "Undo paste";
+      bandText.textContent = "Selected Paste Range · 3 × 3 (7 Updated · 2 Skipped)";
+      setStatus("Paste: 7 updated · 2 locked skipped · 9 total", false);
+    }
+
+    for (var r = 2; r <= 4; r++) {
+      for (var c = 1; c <= 3; c++) renderCell(r, c);
+    }
+    renderSummaries();
+  }
+
+  // Bind pre-rendered cells without altering initial DOM
+  document.querySelectorAll("td.shift-td").forEach(function (td) {
+    var btn = td.querySelector("button.cell-chip");
+    if (btn) bindCell(btn, +td.getAttribute("data-r"), +td.getAttribute("data-c"));
+  });
+
+  document.getElementById("undoBtn").addEventListener("click", togglePaste);
+
+  document.getElementById("dismissBtn").addEventListener("click", function () {
+    document.getElementById("reconBanner").classList.add("is-hidden");
+    document.getElementById("showBannerBtn").classList.add("visible");
+  });
+
+  document.getElementById("showBannerBtn").addEventListener("click", function () {
+    document.getElementById("reconBanner").classList.remove("is-hidden");
+    document.getElementById("showBannerBtn").classList.remove("visible");
+  });
+
+  document.querySelectorAll(".seg-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".seg-btn").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      var unit = btn.getAttribute("data-filter");
+      document.querySelectorAll("#rosterBody tr").forEach(function (tr) {
+        tr.classList.toggle("dimmed", unit !== "all" && tr.getAttribute("data-unit") !== unit);
+      });
+    });
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      togglePaste();
+    }
+  });
+})();
+</script>
+</body>
+</html>

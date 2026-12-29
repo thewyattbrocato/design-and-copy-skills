@@ -1,0 +1,2518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DockOps — Freight-Dock Exception Routing</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg-backdrop: #e2e8f0;
+    --bg-canvas: #f3f6fa;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --border: #d8e0ea;
+    --border-strong: #c2ccd9;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    --indigo: #4f46e5;
+    --indigo-soft: #eef2ff;
+    --indigo-border: #c7d2fe;
+
+    --sky: #0284c7;
+    --sky-soft: #f0f9ff;
+    --sky-border: #bae6fd;
+
+    --amber: #b45309;
+    --amber-stroke: #d97706;
+    --amber-soft: #fffbeb;
+    --amber-border: #fcd34d;
+
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --teal-border: #99f6e4;
+
+    --emerald: #059669;
+    --emerald-soft: #ecfdf5;
+    --emerald-border: #6ee7b7;
+
+    --red: #dc2626;
+    --red-dark: #991b1b;
+    --red-soft: #fef2f2;
+    --red-border: #fecaca;
+    --red-ring: rgba(220, 38, 38, 0.13);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-sans);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  .app {
+    width: 1280px;
+    height: 800px;
+    max-width: 100vw;
+    max-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-canvas);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16);
+  }
+
+  @media (max-width: 1280px) and (max-height: 800px) {
+    .app { box-shadow: none; }
+  }
+
+  /* ── Top Header Bar (52px) ── */
+  .topbar {
+    height: 52px;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px 0 16px;
+    z-index: 40;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: linear-gradient(145deg, #4f46e5, #3730a3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 1px 3px rgba(79,70,229,0.3);
+    flex-shrink: 0;
+  }
+
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .crumb-muted {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .crumb-sep {
+    color: #cbd5e1;
+    font-weight: 400;
+  }
+
+  .crumb-title {
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.015em;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 21px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+    margin-left: 2px;
+  }
+
+  .status-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #94a3b8;
+  }
+
+  .status-pill.ready {
+    background: var(--emerald-soft);
+    border-color: var(--emerald-border);
+    color: #065f46;
+  }
+
+  .status-pill.ready .dot {
+    background: var(--emerald);
+  }
+
+  .seg-tabs {
+    display: inline-flex;
+    align-items: center;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 3px;
+    border-radius: 8px;
+    gap: 2px;
+  }
+
+  .seg-tab {
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .seg-tab:hover {
+    color: var(--text);
+  }
+
+  .seg-tab.active {
+    background: #ffffff;
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: #f1f5f9;
+    color: var(--text);
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .icon-btn:disabled:hover {
+    background: transparent;
+    color: var(--text-secondary);
+  }
+
+  .hdr-divider {
+    width: 1px;
+    height: 20px;
+    background: #e2e8f0;
+    margin: 0 3px;
+  }
+
+  .btn {
+    height: 31px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn-secondary {
+    background: #ffffff;
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.04);
+  }
+
+  .btn-secondary:hover {
+    background: #f8fafc;
+    border-color: #94a3b8;
+  }
+
+  .btn-publish {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid var(--border-strong);
+  }
+
+  .btn-publish:hover {
+    background: #e2e8f0;
+  }
+
+  .btn-publish .err-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+  }
+
+  .btn-publish.ready {
+    background: var(--indigo);
+    border-color: #4338ca;
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.35);
+  }
+
+  .btn-publish.ready:hover {
+    background: #4338ca;
+  }
+
+  /* ── Workspace (712px) ── */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── Canvas Stage ── */
+  .canvas-stage {
+    position: absolute;
+    inset: 0;
+    background-color: var(--bg-canvas);
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.10) 1px, transparent 1px),
+      radial-gradient(circle, #c7d1de 1.05px, transparent 1.15px);
+    background-size: 100px 100px, 100px 100px, 20px 20px;
+    background-position: -1px -1px, -1px -1px, 0 0;
+    overflow: hidden;
+    cursor: default;
+    user-select: none;
+  }
+
+  .canvas-stage.pan-mode {
+    cursor: grab;
+  }
+
+  .canvas-stage.panning {
+    cursor: grabbing;
+  }
+
+  /* Transformable World Layer */
+  .canvas-world {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 932px;
+    height: 712px;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .edges-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 932px;
+    height: 712px;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .edge-path {
+    fill: none;
+    stroke-linecap: round;
+    transition: stroke 0.2s ease, opacity 0.2s ease;
+  }
+
+  /* Branch Pills on Edges */
+  .edge-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .edge-label .e-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .edge-label.hold {
+    background: var(--amber-soft);
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+  }
+
+  .edge-label.hold .e-dot {
+    background: #d97706;
+  }
+
+  .edge-label.clear {
+    background: var(--emerald-soft);
+    border: 1.5px solid #10b981;
+    color: #065f46;
+  }
+
+  .edge-label.clear .e-dot {
+    background: #059669;
+  }
+
+  .edge-label.blocked {
+    height: 19px;
+    padding: 0 7px;
+    font-size: 10px;
+    font-weight: 600;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    box-shadow: 0 1px 2px rgba(220, 38, 38, 0.06);
+  }
+
+  /* ── Workflow Nodes ── */
+  .node {
+    position: absolute;
+    z-index: 5;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.05),
+      0 6px 16px -4px rgba(15, 23, 42, 0.06);
+    cursor: pointer;
+    overflow: visible;
+    transition: border-color 0.16s ease, box-shadow 0.18s ease, transform 0.16s ease;
+  }
+
+  .node:hover {
+    border-color: #94a3b8;
+    box-shadow:
+      0 2px 4px rgba(15, 23, 42, 0.06),
+      0 10px 22px -6px rgba(15, 23, 42, 0.10);
+  }
+
+  .node.selected {
+    border-color: var(--indigo);
+    box-shadow:
+      0 0 0 3px rgba(79, 70, 229, 0.14),
+      0 10px 24px -6px rgba(79, 70, 229, 0.16);
+    z-index: 8;
+  }
+
+  .node.has-error {
+    border: 1.5px solid var(--red);
+    box-shadow:
+      0 1px 3px rgba(220, 38, 38, 0.08),
+      0 6px 16px -4px rgba(220, 38, 38, 0.14);
+  }
+
+  .node.has-error.selected {
+    border: 1.5px solid var(--red);
+    box-shadow:
+      0 0 0 4px var(--red-ring),
+      0 10px 24px -6px rgba(220, 38, 38, 0.22);
+  }
+
+  @keyframes jumpPulse {
+    0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.42), 0 10px 24px -6px rgba(220, 38, 38, 0.24); }
+    65% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0), 0 10px 24px -6px rgba(220, 38, 38, 0.24); }
+    100% { box-shadow: 0 0 0 4px var(--red-ring), 0 10px 24px -6px rgba(220, 38, 38, 0.22); }
+  }
+
+  .node.pulse {
+    animation: jumpPulse 0.7s ease-out;
+  }
+
+  .node-stripe {
+    height: 3px;
+    border-radius: 9px 9px 0 0;
+    width: 100%;
+  }
+
+  .node.cat-trigger .node-stripe { background: var(--indigo); }
+  .node.cat-transform .node-stripe { background: var(--sky); }
+  .node.cat-condition .node-stripe { background: #d97706; }
+  .node.cat-action .node-stripe { background: var(--teal); }
+  .node.has-error .node-stripe { background: var(--red); }
+
+  .node-body {
+    padding: 8px 12px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .node-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .cat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cat-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .cat-trigger .cat-icon { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
+  .cat-trigger .cat-tag { color: var(--indigo); }
+
+  .cat-transform .cat-icon { background: var(--sky-soft); color: var(--sky); border: 1px solid var(--sky-border); }
+  .cat-transform .cat-tag { color: #0369a1; }
+
+  .cat-condition .cat-icon { background: var(--amber-soft); color: #d97706; border: 1px solid var(--amber-border); }
+  .cat-condition .cat-tag { color: var(--amber); }
+
+  .cat-action .cat-icon { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .cat-action .cat-tag { color: var(--teal); }
+
+  .node-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    line-height: 14px;
+    white-space: nowrap;
+  }
+
+  .node-chip.ok {
+    background: var(--emerald-soft);
+    color: #047857;
+    border: 1px solid #a7f3d0;
+  }
+
+  .node-chip.ok .c-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--emerald);
+  }
+
+  .node-chip.neutral {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+
+  .node-chip.error {
+    background: var(--red-soft);
+    color: var(--red);
+    border: 1px solid var(--red-border);
+    font-weight: 700;
+  }
+
+  .node-title {
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--text);
+    letter-spacing: -0.015em;
+    line-height: 18px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-summary {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    letter-spacing: -0.01em;
+    line-height: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-summary.cond-pill {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    font-size: 10.5px;
+    line-height: 14px;
+    margin-top: 1px;
+  }
+
+  .node-summary.error-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    margin-top: 2px;
+    border-radius: 6px;
+    background: var(--red-soft);
+    border: 1px solid var(--red-border);
+    color: var(--red-dark);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 14px;
+  }
+
+  .node-summary.ok-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 7px;
+    margin-top: 2px;
+    border-radius: 6px;
+    background: var(--teal-soft);
+    border: 1px solid var(--teal-border);
+    color: var(--teal);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 14px;
+  }
+
+  /* Branch sub-labels inside Customs Hold? above dual output ports */
+  .port-micro-row {
+    position: absolute;
+    bottom: 6px;
+    left: 0;
+    right: 0;
+    height: 12px;
+    pointer-events: none;
+  }
+
+  .port-micro {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  /* Directional Port Handles */
+  .port {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9;
+  }
+
+  /* Input ports: crisp white socket with colored directional ring */
+  .port.in {
+    background: #ffffff;
+    border: 2px solid #64748b;
+    box-shadow: 0 0 0 2px #f3f6fa;
+  }
+
+  .port.in.amber { border-color: #d97706; }
+  .port.in.emerald { border-color: #059669; }
+  .port.in.red { border-color: var(--red); }
+
+  /* Output ports: solid filled directional dot */
+  .port.out {
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.16), 0 1px 2px rgba(15, 23, 42, 0.18);
+  }
+
+  .port.out.indigo { background: var(--indigo); }
+  .port.out.sky { background: var(--sky); }
+  .port.out.amber { background: #d97706; }
+  .port.out.emerald { background: #059669; }
+  .port.out.teal { background: var(--teal); }
+  .port.out.red { background: var(--red); }
+
+  /* ── Floating Canvas Controls ── */
+  .tool-rail {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .rail-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .rail-btn:hover {
+    background: #f1f5f9;
+    color: var(--text);
+  }
+
+  .rail-btn.active {
+    background: var(--indigo-soft);
+    color: var(--indigo);
+  }
+
+  .rail-sep {
+    height: 1px;
+    background: #e2e8f0;
+    margin: 2px 4px;
+  }
+
+  .canvas-meta-pill {
+    position: absolute;
+    top: 16px;
+    right: 364px;
+    z-index: 20;
+    height: 30px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    transition: right 0.24s var(--ease);
+  }
+
+  .canvas-meta-pill.expanded {
+    right: 16px;
+  }
+
+  .canvas-meta-pill .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--emerald);
+  }
+
+  /* Compact Corner Zoom HUD */
+  .zoom-hud {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    z-index: 20;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 5px;
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .hud-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .hud-btn:hover {
+    background: #f1f5f9;
+    color: var(--text);
+  }
+
+  .hud-readout {
+    min-width: 46px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    padding: 0 2px;
+  }
+
+  .hud-sep {
+    width: 1px;
+    height: 18px;
+    background: #e2e8f0;
+    margin: 0 4px;
+  }
+
+  .hud-fit {
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .hud-fit:hover {
+    background: #f1f5f9;
+    color: var(--text);
+  }
+
+  /* Small Minimap */
+  .minimap {
+    position: absolute;
+    bottom: 16px;
+    right: 364px;
+    width: 156px;
+    height: 126px;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: right 0.24s var(--ease);
+  }
+
+  .minimap.expanded {
+    right: 16px;
+  }
+
+  .minimap-hdr {
+    height: 21px;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .minimap-hdr span:last-child {
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #94a3b8;
+  }
+
+  .minimap-body {
+    flex: 1;
+    background: #f3f6fa;
+    padding: 3px;
+    cursor: crosshair;
+  }
+
+  .minimap-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ── Right-Side Slide-Over Inspector (348px) ── */
+  .inspector {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 348px;
+    z-index: 30;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(0);
+    transition: transform 0.24s var(--ease);
+  }
+
+  .inspector.closed {
+    transform: translateX(100%);
+    pointer-events: none;
+  }
+
+  .insp-hdr {
+    padding: 12px 16px 11px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .insp-hdr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .insp-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .insp-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 5px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .insp-cat-pill.action { background: var(--teal-soft); color: var(--teal); border: 1px solid var(--teal-border); }
+  .insp-cat-pill.trigger { background: var(--indigo-soft); color: var(--indigo); border: 1px solid var(--indigo-border); }
+  .insp-cat-pill.transform { background: var(--sky-soft); color: #0369a1; border: 1px solid var(--sky-border); }
+  .insp-cat-pill.condition { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+
+  .insp-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .insp-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .insp-id {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #94a3b8;
+  }
+
+  .insp-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: background 0.14s ease, color 0.14s ease;
+  }
+
+  .insp-close:hover {
+    background: #f1f5f9;
+    color: var(--text);
+  }
+
+  .insp-content {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .insp-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 10px;
+    background: var(--red-soft);
+    border: 1px solid var(--red-border);
+    border-left: 3px solid var(--red);
+    border-radius: 7px;
+    flex-shrink: 0;
+  }
+
+  .insp-alert.hidden {
+    display: none;
+  }
+
+  .insp-alert svg {
+    color: var(--red);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .insp-alert-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--red-dark);
+    line-height: 16px;
+  }
+
+  .insp-alert-desc {
+    font-size: 11px;
+    color: #b91c1c;
+    line-height: 15px;
+    margin-top: 1px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .req-star {
+    color: var(--red);
+    margin-left: 2px;
+    font-weight: 700;
+  }
+
+  .field-hint {
+    font-size: 10.5px;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+
+  .field-error-msg {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--red);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 14px;
+  }
+
+  .field-error-msg.hidden {
+    display: none;
+  }
+
+  .input, .select, .textarea {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--text);
+    padding: 0 10px;
+    height: 34px;
+    outline: none;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--indigo);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  }
+
+  .input.invalid {
+    border: 1.5px solid var(--red);
+    background: #fffafa;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.09);
+  }
+
+  .input.invalid:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+  }
+
+  .input.mono, .textarea.mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .input::placeholder {
+    color: #94a3b8;
+  }
+
+  .textarea {
+    height: 60px;
+    padding: 7px 9px;
+    resize: none;
+    line-height: 1.45;
+  }
+
+  .auth-box {
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+  }
+
+  .auth-box .auth-kind {
+    font-weight: 600;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .auth-box .auth-val {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* Upstream Variable Chips */
+  .vars-section {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .vars-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .vars-hdr span:last-child {
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #94a3b8;
+  }
+
+  .var-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .var-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 23px;
+    padding: 0 7px;
+    border-radius: 5px;
+    border: 1px solid #dbe2ec;
+    background: #f8fafc;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    color: #1e293b;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    white-space: nowrap;
+  }
+
+  .var-chip:hover {
+    background: var(--indigo-soft);
+    border-color: var(--indigo-border);
+    color: #3730a3;
+  }
+
+  .var-chip.copied {
+    background: var(--emerald-soft);
+    border-color: var(--emerald-border);
+    color: #065f46;
+  }
+
+  .var-chip .v-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .var-chip.src-trigger .v-dot { background: var(--indigo); }
+  .var-chip.src-transform .v-dot { background: var(--sky); }
+  .var-chip.src-condition .v-dot { background: #d97706; }
+  .var-chip.src-action .v-dot { background: var(--teal); }
+
+  .vars-legend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 1px;
+  }
+
+  .vars-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .vars-legend i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Compact Policy Row */
+  .policy-strip {
+    margin-top: auto;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .policy-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .policy-item label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .policy-item span {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px 0 3px;
+    border-radius: 999px;
+    background: var(--indigo-soft);
+    border: 1px solid var(--indigo-border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--indigo);
+  }
+
+  .toggle-pill .knob {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--indigo);
+  }
+
+  .toggle-pill.off {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+    color: #64748b;
+    padding: 0 3px 0 8px;
+    flex-direction: row-reverse;
+  }
+
+  .toggle-pill.off .knob {
+    background: #94a3b8;
+  }
+
+  .insp-footer {
+    height: 50px;
+    flex-shrink: 0;
+    padding: 0 16px;
+    border-top: 1px solid #e2e8f0;
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .insp-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-sm {
+    height: 29px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-sm.ghost {
+    color: var(--text-secondary);
+    border: 1px solid transparent;
+  }
+
+  .btn-sm.ghost:hover {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+
+  .btn-sm.outline {
+    background: #ffffff;
+    border: 1px solid var(--border-strong);
+    color: #334155;
+  }
+
+  .btn-sm.outline:hover:not(:disabled) {
+    background: #f1f5f9;
+  }
+
+  .btn-sm.outline:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .btn-sm.primary {
+    background: var(--indigo);
+    color: #ffffff;
+    border: 1px solid #4338ca;
+  }
+
+  .btn-sm.primary:hover {
+    background: #4338ca;
+  }
+
+  /* Read-only node summary info box for non-Notify-Broker nodes */
+  .readonly-kv {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+
+  .kv-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    gap: 8px;
+  }
+
+  .kv-k { color: var(--text-muted); font-weight: 500; }
+  .kv-v { color: var(--text); font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+
+  /* ── Bottom Persistent Diagnostics Bar (36px) ── */
+  .diag-bar {
+    height: 36px;
+    flex-shrink: 0;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 40;
+    font-size: 11.5px;
+  }
+
+  .diag-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .diag-err-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 9px 0 8px;
+    border-radius: 6px;
+    background: var(--red-soft);
+    border: 1px solid #f87171;
+    color: var(--red-dark);
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: background 0.14s ease, box-shadow 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .diag-err-btn:hover {
+    background: #fee2e2;
+    box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.12);
+  }
+
+  .diag-err-btn .e-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  .diag-err-btn.clean {
+    background: var(--emerald-soft);
+    border-color: var(--emerald-border);
+    color: #065f46;
+  }
+
+  .diag-err-btn.clean .e-dot {
+    background: var(--emerald);
+  }
+
+  .diag-msg-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 5px;
+    transition: background 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+  }
+
+  .diag-msg-link:hover {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+
+  .diag-msg-link strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .diag-jump {
+    color: var(--red);
+    font-weight: 600;
+    margin-left: 2px;
+  }
+
+  .diag-sep {
+    width: 1px;
+    height: 14px;
+    background: #cbd5e1;
+  }
+
+  .diag-warn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .diag-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text-muted);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .diag-right strong {
+    color: #475569;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div class="app" role="application" aria-label="DockOps visual workflow builder">
+
+  <!-- ══ Top Header Bar ══ -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <rect x="2" y="2" width="4.5" height="4.5" rx="1.2" fill="currentColor"/>
+          <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1.2" fill="currentColor" opacity="0.9"/>
+          <rect x="9.5" y="2" width="4.5" height="4.5" rx="1.2" fill="currentColor" opacity="0.55"/>
+          <path d="M6.5 4.25H9.5M4.25 6.5V10.5C4.25 11.3284 4.92157 12 5.75 12H9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="crumbs">
+        <span class="crumb-muted">DockOps</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-muted">Freight Routing</span>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-title">Exception Routing — Dock B</span>
+      </div>
+      <span class="status-pill" id="flowStatusPill"><span class="dot"></span>Draft · v2.4</span>
+    </div>
+
+    <div class="seg-tabs" role="tablist" aria-label="Workspace view">
+      <button class="seg-tab active" role="tab" aria-selected="true" type="button" data-tab="Builder">Builder</button>
+      <button class="seg-tab" role="tab" aria-selected="false" type="button" data-tab="Runs">Runs</button>
+      <button class="seg-tab" role="tab" aria-selected="false" type="button" data-tab="Versions">Versions</button>
+    </div>
+
+    <div class="topbar-right">
+      <button class="icon-btn" type="button" title="Undo" aria-label="Undo" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+      </button>
+      <button class="icon-btn" type="button" title="Redo" aria-label="Redo" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+      </button>
+      <div class="hdr-divider"></div>
+      <button class="btn btn-secondary" type="button" id="testFlowBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        Test Flow
+      </button>
+      <button class="btn btn-publish" type="button" id="publishBtn" title="Resolve 1 validation error before publishing">
+        Publish
+        <span class="err-count-badge" id="publishBadge">1</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ══ Main Workspace ══ -->
+  <main class="workspace">
+
+    <!-- Canvas Stage -->
+    <section class="canvas-stage" id="canvasStage" aria-label="Workflow canvas">
+
+      <!-- Left Slim Tool Rail -->
+      <div class="tool-rail" aria-label="Canvas tools">
+        <button class="rail-btn active" type="button" id="toolSelect" title="Select tool (V)" aria-label="Select tool">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 4 7.07 17 2.51-7.39L21 11.07z"/></svg>
+        </button>
+        <button class="rail-btn" type="button" id="toolPan" title="Pan canvas (H)" aria-label="Pan canvas">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+        </button>
+        <div class="rail-sep"></div>
+        <button class="rail-btn" type="button" id="toolAdd" title="Add step" aria-label="Add step">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="rail-btn" type="button" id="toolAlign" title="Auto-layout flow" aria-label="Auto-layout">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="5" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/><rect x="14" y="16" width="7" height="5" rx="1"/><path d="M12 8v4m-5.5 4v-2.5A1.5 1.5 0 0 1 8 12h8a1.5 1.5 0 0 1 1.5 1.5V16"/></svg>
+        </button>
+        <button class="rail-btn active" type="button" id="toolSnap" title="Grid snap: ON" aria-label="Toggle grid snap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="5" r="1.4"/><circle cx="12" cy="5" r="1.4"/><circle cx="19" cy="5" r="1.4"/><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/><circle cx="5" cy="19" r="1.4"/><circle cx="12" cy="19" r="1.4"/><circle cx="19" cy="19" r="1.4"/></svg>
+        </button>
+      </div>
+
+      <!-- Subtle Canvas Status Pill -->
+      <div class="canvas-meta-pill" id="canvasMetaPill">
+        <span class="live-dot"></span>
+        <span>6 nodes · 2 branches · Snap 20px</span>
+      </div>
+
+      <!-- Transformable 2D World (932 x 712 native coordinate space) -->
+      <div class="canvas-world" id="canvasWorld">
+
+        <!-- Directional SVG Connectors -->
+        <svg class="edges-svg" viewBox="0 0 932 712" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1.5 L9 5 L1 8.5 Z" fill="#64748b"/>
+            </marker>
+            <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1.5 L9 5 L1 8.5 Z" fill="#d97706"/>
+            </marker>
+            <marker id="arr-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1.5 L9 5 L1 8.5 Z" fill="#059669"/>
+            </marker>
+            <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+              <path d="M1 1.5 L9 5 L1 8.5 Z" fill="#dc2626"/>
+            </marker>
+          </defs>
+
+          <!-- Shipment Scanned -> Verify Manifest -->
+          <path class="edge-path" d="M 466 109 L 466 140" stroke="#64748b" stroke-width="1.85" marker-end="url(#arr-slate)"/>
+
+          <!-- Verify Manifest -> Customs Hold? -->
+          <path class="edge-path" d="M 466 229 L 466 260" stroke="#64748b" stroke-width="1.85" marker-end="url(#arr-slate)"/>
+
+          <!-- Customs Hold? [Hold] -> Notify Broker -->
+          <path class="edge-path" d="M 396 359 C 396 396, 310 390, 310 427" stroke="#d97706" stroke-width="2.1" marker-end="url(#arr-amber)"/>
+
+          <!-- Customs Hold? [Clear] -> Release Bay -->
+          <path class="edge-path" d="M 536 359 C 536 396, 622 390, 622 427" stroke="#059669" stroke-width="2.1" marker-end="url(#arr-emerald)"/>
+
+          <!-- Notify Broker -> Archive Audit (blocked dashed while error active) -->
+          <path class="edge-path" id="edgeNotifyArchive" d="M 310 531 C 310 564, 434 554, 434 587" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.72" marker-end="url(#arr-red)"/>
+
+          <!-- Release Bay -> Archive Audit -->
+          <path class="edge-path" d="M 622 521 C 622 558, 498 548, 498 587" stroke="#64748b" stroke-width="1.85" marker-end="url(#arr-slate)"/>
+        </svg>
+
+        <!-- Edge Labels -->
+        <div class="edge-label hold" style="left: 353px; top: 393px;"><span class="e-dot"></span>Hold</div>
+        <div class="edge-label clear" style="left: 579px; top: 393px;"><span class="e-dot"></span>Clear</div>
+        <div class="edge-label blocked" id="blockedBadge" style="left: 372px; top: 559px;">Blocked</div>
+
+        <!-- Node 1: Shipment Scanned (Trigger) -->
+        <article class="node cat-trigger" data-node="scanned" style="left: 346px; top: 26px; width: 240px; height: 78px;" tabindex="0" aria-label="Shipment Scanned trigger node">
+          <div class="node-stripe"></div>
+          <div class="node-body">
+            <div class="node-meta">
+              <span class="cat-tag">
+                <span class="cat-icon">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+                </span>
+                Trigger
+              </span>
+              <span class="node-chip ok"><span class="c-dot"></span>Active</span>
+            </div>
+            <div class="node-title">Shipment Scanned</div>
+            <div class="node-summary">Dock B · Scanner #04 · GS1-128</div>
+          </div>
+          <span class="port out indigo" style="left: 50%; top: 100%;"></span>
+        </article>
+
+        <!-- Node 2: Verify Manifest (Transform) -->
+        <article class="node cat-transform" data-node="manifest" style="left: 346px; top: 146px; width: 240px; height: 78px;" tabindex="0" aria-label="Verify Manifest transform node">
+          <span class="port in" style="left: 50%; top: 0%;"></span>
+          <div class="node-stripe"></div>
+          <div class="node-body">
+            <div class="node-meta">
+              <span class="cat-tag">
+                <span class="cat-icon">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                </span>
+                Transform
+              </span>
+              <span class="node-chip neutral">EDI 856</span>
+            </div>
+            <div class="node-title">Verify Manifest</div>
+            <div class="node-summary">Normalize schema · 6 checksum rules</div>
+          </div>
+          <span class="port out sky" style="left: 50%; top: 100%;"></span>
+        </article>
+
+        <!-- Node 3: Customs Hold? (Condition Split) -->
+        <article class="node cat-condition" data-node="customs" style="left: 338px; top: 266px; width: 256px; height: 88px;" tabindex="0" aria-label="Customs Hold condition split node">
+          <span class="port in" style="left: 50%; top: 0%;"></span>
+          <div class="node-stripe"></div>
+          <div class="node-body">
+            <div class="node-meta">
+              <span class="cat-tag">
+                <span class="cat-icon">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M6 9v6"/><path d="M18 15v-2a4 4 0 0 0-4-4H6"/></svg>
+                </span>
+                Condition
+              </span>
+              <span class="node-chip neutral">2 branches</span>
+            </div>
+            <div class="node-title">Customs Hold?</div>
+            <div class="node-summary cond-pill">customs.status == "HOLD"</div>
+          </div>
+          <div class="port-micro-row">
+            <span class="port-micro" style="left: 58px; color: #b45309;">Hold</span>
+            <span class="port-micro" style="left: 198px; color: #047857;">Clear</span>
+          </div>
+          <span class="port out amber" style="left: 58px; top: 100%;"></span>
+          <span class="port out emerald" style="left: 198px; top: 100%;"></span>
+        </article>
+
+        <!-- Node 4: Notify Broker (Action — Selected, Error State) -->
+        <article class="node cat-action has-error selected" id="nodeNotify" data-node="notify" style="left: 182px; top: 434px; width: 256px; height: 92px;" tabindex="0" aria-label="Notify Broker action node, error: missing broker endpoint URL">
+          <span class="port in amber" id="portNotifyIn" style="left: 50%; top: 0%;"></span>
+          <div class="node-stripe"></div>
+          <div class="node-body">
+            <div class="node-meta">
+              <span class="cat-tag">
+                <span class="cat-icon">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                </span>
+                Action
+              </span>
+              <span class="node-chip error" id="notifyStatusChip">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                Error
+              </span>
+            </div>
+            <div class="node-title">Notify Broker</div>
+            <div class="node-summary error-bar" id="notifySummary">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+              <span>Missing broker endpoint URL</span>
+            </div>
+          </div>
+          <span class="port out red" id="portNotifyOut" style="left: 50%; top: 100%;"></span>
+        </article>
+
+        <!-- Node 5: Release Bay (Action) -->
+        <article class="node cat-action" data-node="release" style="left: 494px; top: 434px; width: 256px; height: 82px;" tabindex="0" aria-label="Release Bay action node">
+          <span class="port in emerald" style="left: 50%; top: 0%;"></span>
+          <div class="node-stripe"></div>
+          <div class="node-body">
+            <div class="node-meta">
+              <span class="cat-tag">
+                <span class="cat-icon">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                </span>
+                Action
+              </span>
+              <span class="node-chip ok"><span class="c-dot"></span>Ready</span>
+            </div>
+            <div class="node-title">Release Bay</div>
+            <div class="node-summary">Bay 12 · Unlock door · WMS sync</div>
+          </div>
+          <span class="port out teal" style="left: 50%; top: 100%;"></span>
+        </article>
+
+        <!-- Node 6: Archive Audit (Action) -->
+        <article class="node cat-action" data-node="archive" style="left: 342px; top: 594px; width: 248px; height: 78px;" tabindex="0" aria-label="Archive Audit action node">
+          <span class="port in red" id="portArchiveInL" style="left: 92px; top: 0%;"></span>
+          <span class="port in" style="left: 156px; top: 0%;"></span>
+          <div class="node-stripe"></div>
+          <div class="node-body">
+            <div class="node-meta">
+              <span class="cat-tag">
+                <span class="cat-icon">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+                </span>
+                Action
+              </span>
+              <span class="node-chip neutral">S3 WORM</span>
+            </div>
+            <div class="node-title">Archive Audit</div>
+            <div class="node-summary">s3://dock-audit · 7y retention</div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Compact Corner Zoom HUD -->
+      <div class="zoom-hud" aria-label="Canvas zoom controls">
+        <button class="hud-btn" type="button" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+        </button>
+        <span class="hud-readout" id="zoomReadout">100%</span>
+        <button class="hud-btn" type="button" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <div class="hud-sep"></div>
+        <button class="hud-fit" type="button" id="fitScreenBtn" title="Fit entire flow to screen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+          Fit to Screen
+        </button>
+      </div>
+
+      <!-- Small Minimap -->
+      <div class="minimap" id="minimap" aria-label="Workflow minimap">
+        <div class="minimap-hdr">
+          <span>Minimap</span>
+          <span>6 nodes</span>
+        </div>
+        <div class="minimap-body" id="minimapBody" title="Click to pan canvas">
+          <svg class="minimap-svg" id="minimapSvg" viewBox="0 0 932 712" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+            <!-- Minimap Edges -->
+            <path d="M 466 104 L 466 146" stroke="#94a3b8" stroke-width="14"/>
+            <path d="M 466 224 L 466 266" stroke="#94a3b8" stroke-width="14"/>
+            <path d="M 396 354 C 396 396, 310 390, 310 434" stroke="#d97706" stroke-width="16" fill="none"/>
+            <path d="M 536 354 C 536 396, 622 390, 622 434" stroke="#059669" stroke-width="16" fill="none"/>
+            <path id="mmEdgeNotify" d="M 310 526 C 310 564, 434 554, 434 594" stroke="#dc2626" stroke-width="14" stroke-dasharray="26 20" fill="none"/>
+            <path d="M 622 516 C 622 558, 498 548, 498 594" stroke="#94a3b8" stroke-width="14" fill="none"/>
+
+            <!-- Minimap Nodes -->
+            <rect x="346" y="26" width="240" height="78" rx="18" fill="#eef2ff" stroke="#4f46e5" stroke-width="14"/>
+            <rect x="346" y="146" width="240" height="78" rx="18" fill="#f0f9ff" stroke="#0284c7" stroke-width="14"/>
+            <rect x="338" y="266" width="256" height="88" rx="18" fill="#fffbeb" stroke="#d97706" stroke-width="14"/>
+            <rect id="mmNotifyNode" x="182" y="434" width="256" height="92" rx="18" fill="#fef2f2" stroke="#dc2626" stroke-width="20"/>
+            <circle id="mmNotifyDot" cx="430" cy="438" r="24" fill="#dc2626"/>
+            <rect x="494" y="434" width="256" height="82" rx="18" fill="#f0fdfa" stroke="#0f766e" stroke-width="14"/>
+            <rect x="342" y="594" width="248" height="78" rx="18" fill="#f0fdfa" stroke="#0f766e" stroke-width="14"/>
+
+            <!-- Live Viewport Indicator -->
+            <rect id="mmViewport" x="8" y="8" width="916" height="696" rx="14" fill="rgba(79,70,229,0.06)" stroke="#4f46e5" stroke-width="10" stroke-dasharray="28 18"/>
+          </svg>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ══ Right-Side Contextual Slide-Over Inspector (348px) ══ -->
+    <aside class="inspector" id="inspector" aria-label="Node configuration inspector">
+      <div class="insp-hdr">
+        <div class="insp-hdr-top">
+          <div class="insp-badges">
+            <span class="insp-cat-pill action" id="inspCatPill">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              <span id="inspCatText">Action</span>
+            </span>
+            <span class="node-chip error" id="inspStatePill">1 error</span>
+          </div>
+          <button class="insp-close" type="button" id="inspCloseBtn" title="Close inspector" aria-label="Close inspector">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="insp-title-row">
+          <h2 class="insp-title" id="inspTitle">Notify Broker</h2>
+          <span class="insp-id" id="inspId">node_notify_broker</span>
+        </div>
+      </div>
+
+      <!-- Primary Static Body: Notify Broker Configuration -->
+      <div class="insp-content" id="inspBodyNotify">
+        <div class="insp-alert" id="inspAlert" role="alert">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+          <div>
+            <div class="insp-alert-title">Broker Endpoint URL is required</div>
+            <div class="insp-alert-desc">Enter a valid HTTPS webhook URL before publishing Dock B routing.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="brokerUrlInput">
+            <span>Broker Endpoint URL<span class="req-star">*</span></span>
+            <span class="field-hint">HTTPS only</span>
+          </label>
+          <input
+            type="url"
+            id="brokerUrlInput"
+            class="input mono invalid"
+            placeholder="https://broker.example.com/webhooks/hold"
+            value=""
+            autocomplete="off"
+            spellcheck="false"
+            aria-invalid="true"
+            aria-describedby="brokerUrlErr"
+          >
+          <div class="field-error-msg" id="brokerUrlErr">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+            Required field is empty
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="httpMethod">HTTP Method</label>
+            <select id="httpMethod" class="select">
+              <option value="POST" selected>POST</option>
+              <option value="PUT">PUT</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="timeoutMs">Timeout</label>
+            <input id="timeoutMs" class="input mono" type="text" value="5000 ms">
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>Authentication</span>
+            <span class="field-hint">Vault secret</span>
+          </div>
+          <div class="auth-box">
+            <span class="auth-kind">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linecap="round"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              Bearer Token
+            </span>
+            <span class="auth-val">whsec_••••9f2a</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="payloadBox">
+            <span>Payload Template</span>
+            <span class="field-hint">application/json</span>
+          </label>
+          <textarea id="payloadBox" class="textarea mono" spellcheck="false">{ "shipment": "{{scan.id}}",
+  "reason": "{{customs.reason}}",
+  "dock_bay": "{{scan.dock_bay}}" }</textarea>
+        </div>
+
+        <!-- Upstream Variable Chips -->
+        <div class="vars-section">
+          <div class="vars-hdr">
+            <span>Upstream Variables</span>
+            <span>Click chip to insert</span>
+          </div>
+          <div class="var-row">
+            <button type="button" class="var-chip src-trigger" data-var="{{scan.id}}" title="From Shipment Scanned · e.g. SHP-44821"><span class="v-dot"></span>{{scan.id}}</button>
+            <button type="button" class="var-chip src-trigger" data-var="{{scan.dock_bay}}" title="From Shipment Scanned · e.g. B-12"><span class="v-dot"></span>{{scan.dock_bay}}</button>
+            <button type="button" class="var-chip src-trigger" data-var="{{scan.carrier}}" title="From Shipment Scanned · e.g. MAERSK"><span class="v-dot"></span>{{scan.carrier}}</button>
+          </div>
+          <div class="var-row">
+            <button type="button" class="var-chip src-transform" data-var="{{manifest.hash}}" title="From Verify Manifest · SHA-256"><span class="v-dot"></span>{{manifest.hash}}</button>
+            <button type="button" class="var-chip src-transform" data-var="{{manifest.weight_kg}}" title="From Verify Manifest · e.g. 1420.5"><span class="v-dot"></span>{{manifest.weight_kg}}</button>
+          </div>
+          <div class="var-row">
+            <button type="button" class="var-chip src-condition" data-var="{{customs.reason}}" title="From Customs Hold? · e.g. HS_MISMATCH"><span class="v-dot"></span>{{customs.reason}}</button>
+            <button type="button" class="var-chip src-condition" data-var="{{customs.hold_code}}" title="From Customs Hold? · e.g. CBP-409"><span class="v-dot"></span>{{customs.hold_code}}</button>
+          </div>
+          <div class="vars-legend">
+            <span><i style="background:#4f46e5"></i>Scanned</span>
+            <span><i style="background:#0284c7"></i>Manifest</span>
+            <span><i style="background:#d97706"></i>Customs</span>
+          </div>
+        </div>
+
+        <div class="policy-strip">
+          <div class="policy-item">
+            <label>Retry Policy</label>
+            <span>3 attempts · exp. backoff</span>
+          </div>
+          <button type="button" class="toggle-pill" id="retryToggle" aria-pressed="true">
+            <span class="knob"></span>ON
+          </button>
+        </div>
+      </div>
+
+      <!-- Contextual Read-Only Preview for Other Selected Nodes -->
+      <div class="insp-content" id="inspBodyOther" style="display: none;">
+        <div class="field">
+          <span class="field-label">Active Configuration</span>
+          <div class="readonly-kv" id="inspOtherKv"></div>
+        </div>
+        <div class="vars-section" id="inspOtherVarsWrap">
+          <div class="vars-hdr">
+            <span>Available Upstream Variables</span>
+            <span>Lineage</span>
+          </div>
+          <div class="var-row" id="inspOtherVars"></div>
+        </div>
+        <div class="policy-strip">
+          <div class="policy-item">
+            <label>Health Check</label>
+            <span style="color:#047857;">Validated · No errors</span>
+          </div>
+          <button type="button" class="btn-sm outline" id="backToErrorBtn">View error node</button>
+        </div>
+      </div>
+
+      <div class="insp-footer">
+        <button type="button" class="btn-sm outline" id="testStepBtn" disabled title="Configure Broker Endpoint URL first">Test step</button>
+        <div class="insp-footer-right">
+          <button type="button" class="btn-sm ghost" id="resetUrlBtn">Reset</button>
+          <button type="button" class="btn-sm primary" id="doneInspBtn">Done</button>
+        </div>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- ══ Bottom Persistent Diagnostics Bar (36px) ══ -->
+  <footer class="diag-bar" role="status" aria-live="polite">
+    <div class="diag-left">
+      <button type="button" class="diag-err-btn" id="diagErrBtn" title="Jump directly to Notify Broker">
+        <span class="e-dot"></span>
+        <span id="diagErrCount">1 error</span>
+      </button>
+      <button type="button" class="diag-msg-link" id="diagJumpBtn">
+        <strong id="diagNodeName">Notify Broker</strong>
+        <span id="diagMsgText">— Missing required Broker Endpoint URL</span>
+        <span class="diag-jump" id="diagJumpText">Jump to node →</span>
+      </button>
+      <span class="diag-sep"></span>
+      <span class="diag-warn">0 warnings</span>
+    </div>
+    <div class="diag-right">
+      <span id="diagToast">Dock B · <strong>Auto-saved</strong></span>
+      <span>6 nodes · 6 edges</span>
+      <span>Validated just now</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  const WORLD_W = 932;
+  const WORLD_H = 712;
+
+  const canvasStage = document.getElementById('canvasStage');
+  const canvasWorld = document.getElementById('canvasWorld');
+  const zoomReadout = document.getElementById('zoomReadout');
+  const mmViewport = document.getElementById('mmViewport');
+  const minimap = document.getElementById('minimap');
+  const minimapBody = document.getElementById('minimapBody');
+  const canvasMetaPill = document.getElementById('canvasMetaPill');
+
+  const inspector = document.getElementById('inspector');
+  const inspCatPill = document.getElementById('inspCatPill');
+  const inspCatText = document.getElementById('inspCatText');
+  const inspStatePill = document.getElementById('inspStatePill');
+  const inspTitle = document.getElementById('inspTitle');
+  const inspId = document.getElementById('inspId');
+  const inspBodyNotify = document.getElementById('inspBodyNotify');
+  const inspBodyOther = document.getElementById('inspBodyOther');
+  const inspOtherKv = document.getElementById('inspOtherKv');
+  const inspOtherVarsWrap = document.getElementById('inspOtherVarsWrap');
+  const inspOtherVars = document.getElementById('inspOtherVars');
+  const inspAlert = document.getElementById('inspAlert');
+
+  const brokerUrlInput = document.getElementById('brokerUrlInput');
+  const brokerUrlErr = document.getElementById('brokerUrlErr');
+  const payloadBox = document.getElementById('payloadBox');
+  const nodeNotify = document.getElementById('nodeNotify');
+  const notifyStatusChip = document.getElementById('notifyStatusChip');
+  const notifySummary = document.getElementById('notifySummary');
+  const portNotifyOut = document.getElementById('portNotifyOut');
+  const portArchiveInL = document.getElementById('portArchiveInL');
+  const edgeNotifyArchive = document.getElementById('edgeNotifyArchive');
+  const blockedBadge = document.getElementById('blockedBadge');
+  const mmNotifyNode = document.getElementById('mmNotifyNode');
+  const mmNotifyDot = document.getElementById('mmNotifyDot');
+  const mmEdgeNotify = document.getElementById('mmEdgeNotify');
+
+  const diagErrBtn = document.getElementById('diagErrBtn');
+  const diagJumpBtn = document.getElementById('diagJumpBtn');
+  const diagErrCount = document.getElementById('diagErrCount');
+  const diagNodeName = document.getElementById('diagNodeName');
+  const diagMsgText = document.getElementById('diagMsgText');
+  const diagJumpText = document.getElementById('diagJumpText');
+  const diagToast = document.getElementById('diagToast');
+  const publishBtn = document.getElementById('publishBtn');
+  const flowStatusPill = document.getElementById('flowStatusPill');
+  const testStepBtn = document.getElementById('testStepBtn');
+
+  let zoom = 1;
+  let panX = 0;
+  let panY = 0;
+  let panMode = false;
+  let isPanning = false;
+  let panStart = { x: 0, y: 0, px: 0, py: 0 };
+  let selectedNode = 'notify';
+  let lastFocusedField = payloadBox;
+  let hasError = true;
+  let inspectorOpen = true;
+
+  const NODE_META = {
+    scanned: {
+      cat: 'Trigger', catClass: 'trigger', title: 'Shipment Scanned', id: 'node_shipment_scanned',
+      kv: [['Location', 'Dock B'], ['Device', 'Scanner #04'], ['Symbology', 'GS1-128 / QR'], ['Mode', 'Live webhook stream']],
+      vars: []
+    },
+    manifest: {
+      cat: 'Transform', catClass: 'transform', title: 'Verify Manifest', id: 'node_verify_manifest',
+      kv: [['Schema', 'EDI 856 v4010'], ['Rules', '6 checksum checks'], ['Output', 'Normalized JSON'], ['Timeout', '2000 ms']],
+      vars: [
+        { k: '{{scan.id}}', src: 'trigger' },
+        { k: '{{scan.dock_bay}}', src: 'trigger' },
+        { k: '{{scan.carrier}}', src: 'trigger' }
+      ]
+    },
+    customs: {
+      cat: 'Condition', catClass: 'condition', title: 'Customs Hold?', id: 'node_customs_hold',
+      kv: [['Expression', 'customs.status == "HOLD"'], ['Branch 1 (Hold)', 'Notify Broker'], ['Branch 2 (Clear)', 'Release Bay'], ['Fallback', 'Route to Hold']],
+      vars: [
+        { k: '{{scan.id}}', src: 'trigger' },
+        { k: '{{manifest.hash}}', src: 'transform' },
+        { k: '{{manifest.weight_kg}}', src: 'transform' }
+      ]
+    },
+    notify: {
+      cat: 'Action', catClass: 'action', title: 'Notify Broker', id: 'node_notify_broker'
+    },
+    release: {
+      cat: 'Action', catClass: 'action', title: 'Release Bay', id: 'node_release_bay',
+      kv: [['Target', 'Bay Door 12'], ['Hardware', 'PLC Gate Unlock'], ['System', 'Dock WMS Sync'], ['Retries', '2 attempts']],
+      vars: [
+        { k: '{{scan.id}}', src: 'trigger' },
+        { k: '{{scan.dock_bay}}', src: 'trigger' },
+        { k: '{{manifest.hash}}', src: 'transform' }
+      ]
+    },
+    archive: {
+      cat: 'Action', catClass: 'action', title: 'Archive Audit', id: 'node_archive_audit',
+      kv: [['Bucket', 's3://dock-audit/2026'], ['Storage', 'Object Lock (WORM)'], ['Retention', '7 years'], ['Format', 'GZIP JSONL']],
+      vars: [
+        { k: '{{scan.id}}', src: 'trigger' },
+        { k: '{{manifest.hash}}', src: 'transform' },
+        { k: '{{customs.reason}}', src: 'condition' }
+      ]
+    }
+  };
+
+  function visibleStageWidth() {
+    const total = canvasStage.clientWidth || 1280;
+    return inspectorOpen ? Math.max(400, total - 348) : total;
+  }
+
+  function applyTransform() {
+    canvasWorld.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    zoomReadout.textContent = `${Math.round(zoom * 100)}%`;
+
+    const vw = visibleStageWidth();
+    const vh = canvasStage.clientHeight || WORLD_H;
+    const x = Math.max(0, Math.min(WORLD_W, -panX / zoom));
+    const y = Math.max(0, Math.min(WORLD_H, -panY / zoom));
+    const w = Math.max(80, Math.min(WORLD_W, vw / zoom));
+    const h = Math.max(60, Math.min(WORLD_H, vh / zoom));
+    mmViewport.setAttribute('x', x);
+    mmViewport.setAttribute('y', y);
+    mmViewport.setAttribute('width', w);
+    mmViewport.setAttribute('height', h);
+  }
+
+  function fitToScreen() {
+    const vw = visibleStageWidth();
+    const vh = canvasStage.clientHeight || WORLD_H;
+    zoom = Math.min(1, Math.max(0.6, Math.min(vw / WORLD_W, vh / WORLD_H)));
+    if (zoom > 0.96) zoom = 1;
+    panX = (vw - WORLD_W * zoom) / 2;
+    panY = (vh - WORLD_H * zoom) / 2;
+    applyTransform();
+  }
+
+  function setZoom(next, center) {
+    const clamped = Math.min(1.6, Math.max(0.55, next));
+    const vw = visibleStageWidth();
+    const vh = canvasStage.clientHeight || WORLD_H;
+    const cx = center ? center.x : vw / 2;
+    const cy = center ? center.y : vh / 2;
+    const wx = (cx - panX) / zoom;
+    const wy = (cy - panY) / zoom;
+    zoom = clamped;
+    panX = cx - wx * zoom;
+    panY = cy - wy * zoom;
+    applyTransform();
+  }
+
+  function openInspector() {
+    inspectorOpen = true;
+    inspector.classList.remove('closed');
+    minimap.classList.remove('expanded');
+    canvasMetaPill.classList.remove('expanded');
+  }
+
+  function closeInspector() {
+    inspectorOpen = false;
+    inspector.classList.add('closed');
+    minimap.classList.add('expanded');
+    canvasMetaPill.classList.add('expanded');
+  }
+
+  function selectNode(key) {
+    selectedNode = key;
+    document.querySelectorAll('.node').forEach(el => {
+      el.classList.toggle('selected', el.dataset.node === key);
+    });
+    const meta = NODE_META[key];
+    inspTitle.textContent = meta.title;
+    inspId.textContent = meta.id;
+    inspCatText.textContent = meta.cat;
+    inspCatPill.className = `insp-cat-pill ${meta.catClass}`;
+
+    if (key === 'notify') {
+      inspBodyNotify.style.display = 'flex';
+      inspBodyOther.style.display = 'none';
+      testStepBtn.style.display = 'inline-flex';
+      document.getElementById('resetUrlBtn').style.display = 'inline-flex';
+      inspStatePill.className = hasError ? 'node-chip error' : 'node-chip ok';
+      inspStatePill.innerHTML = hasError ? '1 error' : '<span class="c-dot"></span>Valid';
+    } else {
+      inspBodyNotify.style.display = 'none';
+      inspBodyOther.style.display = 'flex';
+      testStepBtn.style.display = 'none';
+      document.getElementById('resetUrlBtn').style.display = 'none';
+      inspStatePill.className = 'node-chip ok';
+      inspStatePill.innerHTML = '<span class="c-dot"></span>Valid';
+      inspOtherKv.innerHTML = meta.kv.map(([k, v]) => `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v">${v}</span></div>`).join('');
+      if (meta.vars.length) {
+        inspOtherVarsWrap.style.display = 'flex';
+        inspOtherVars.innerHTML = meta.vars.map(v => `<span class="var-chip src-${v.src}"><span class="v-dot"></span>${v.k}</span>`).join('');
+      } else {
+        inspOtherVarsWrap.style.display = 'none';
+      }
+    }
+    openInspector();
+  }
+
+  function showDiagNote(html) {
+    diagToast.innerHTML = html;
+  }
+
+  function jumpToNotifyBroker() {
+    selectNode('notify');
+    const vw = visibleStageWidth();
+    const vh = canvasStage.clientHeight || WORLD_H;
+    // Center Notify Broker (x: 310, y: 480) comfortably if off-screen or zoomed
+    if (zoom !== 1 || Math.abs(panX) > 40 || Math.abs(panY) > 40) {
+      zoom = 1;
+      panX = (vw - WORLD_W) / 2;
+      panY = (vh - WORLD_H) / 2;
+      applyTransform();
+    }
+    nodeNotify.classList.remove('pulse');
+    void nodeNotify.offsetWidth;
+    nodeNotify.classList.add('pulse');
+    setTimeout(() => brokerUrlInput.focus(), 140);
+  }
+
+  function isValidHttpsUrl(val) {
+    try {
+      const u = new URL(val.trim());
+      return u.protocol === 'https:' && u.hostname.includes('.');
+    } catch {
+      return false;
+    }
+  }
+
+  function syncValidationState() {
+    const val = brokerUrlInput.value.trim();
+    const valid = isValidHttpsUrl(val);
+    hasError = !valid;
+
+    brokerUrlInput.classList.toggle('invalid', hasError);
+    brokerUrlInput.setAttribute('aria-invalid', String(hasError));
+    inspAlert.classList.toggle('hidden', !hasError);
+    brokerUrlErr.classList.toggle('hidden', !hasError);
+    nodeNotify.classList.toggle('has-error', hasError);
+    testStepBtn.disabled = hasError;
+    testStepBtn.title = hasError ? 'Configure Broker Endpoint URL first' : 'Send sample hold payload';
+
+    if (hasError) {
+      brokerUrlErr.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg> ${val ? 'Must be a valid https:// URL' : 'Required field is empty'}`;
+      notifyStatusChip.className = 'node-chip error';
+      notifyStatusChip.innerHTML = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg> Error`;
+      notifySummary.className = 'node-summary error-bar';
+      notifySummary.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg><span>Missing broker endpoint URL</span>`;
+      portNotifyOut.className = 'port out red';
+      portArchiveInL.className = 'port in red';
+      edgeNotifyArchive.setAttribute('stroke', '#dc2626');
+      edgeNotifyArchive.setAttribute('stroke-dasharray', '5 4');
+      edgeNotifyArchive.setAttribute('opacity', '0.72');
+      edgeNotifyArchive.setAttribute('marker-end', 'url(#arr-red)');
+      blockedBadge.style.display = 'inline-flex';
+      mmNotifyNode.setAttribute('fill', '#fef2f2');
+      mmNotifyNode.setAttribute('stroke', '#dc2626');
+      mmNotifyDot.style.display = 'block';
+      mmEdgeNotify.setAttribute('stroke', '#dc2626');
+      mmEdgeNotify.setAttribute('stroke-dasharray', '26 20');
+      diagErrBtn.classList.remove('clean');
+      diagErrCount.textContent = '1 error';
+      diagNodeName.textContent = 'Notify Broker';
+      diagMsgText.textContent = '— Missing required Broker Endpoint URL';
+      diagJumpText.style.display = 'inline';
+      publishBtn.classList.remove('ready');
+      publishBtn.innerHTML = 'Publish <span class="err-count-badge" id="publishBadge">1</span>';
+      publishBtn.title = 'Resolve 1 validation error before publishing';
+      flowStatusPill.classList.remove('ready');
+      flowStatusPill.innerHTML = '<span class="dot"></span>Draft · v2.4';
+      if (selectedNode === 'notify') {
+        inspStatePill.className = 'node-chip error';
+        inspStatePill.textContent = '1 error';
+      }
+    } else {
+      const host = new URL(val).hostname;
+      notifyStatusChip.className = 'node-chip ok';
+      notifyStatusChip.innerHTML = '<span class="c-dot"></span>Ready';
+      notifySummary.className = 'node-summary ok-bar';
+      notifySummary.textContent = `POST · ${host}`;
+      portNotifyOut.className = 'port out teal';
+      portArchiveInL.className = 'port in';
+      edgeNotifyArchive.setAttribute('stroke', '#64748b');
+      edgeNotifyArchive.removeAttribute('stroke-dasharray');
+      edgeNotifyArchive.setAttribute('opacity', '1');
+      edgeNotifyArchive.setAttribute('marker-end', 'url(#arr-slate)');
+      blockedBadge.style.display = 'none';
+      mmNotifyNode.setAttribute('fill', '#f0fdfa');
+      mmNotifyNode.setAttribute('stroke', '#0f766e');
+      mmNotifyDot.style.display = 'none';
+      mmEdgeNotify.setAttribute('stroke', '#94a3b8');
+      mmEdgeNotify.removeAttribute('stroke-dasharray');
+      diagErrBtn.classList.add('clean');
+      diagErrCount.textContent = '0 errors';
+      diagNodeName.textContent = 'All checks passing';
+      diagMsgText.textContent = '— Ready to publish Dock B flow';
+      diagJumpText.style.display = 'none';
+      publishBtn.classList.add('ready');
+      publishBtn.textContent = 'Publish';
+      publishBtn.title = 'Publish Dock B exception routing flow';
+      flowStatusPill.classList.add('ready');
+      flowStatusPill.innerHTML = '<span class="dot"></span>Ready · v2.4';
+      if (selectedNode === 'notify') {
+        inspStatePill.className = 'node-chip ok';
+        inspStatePill.innerHTML = '<span class="c-dot"></span>Valid';
+      }
+    }
+  }
+
+  // Node clicks
+  document.querySelectorAll('.node').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      selectNode(el.dataset.node);
+    });
+  });
+
+  // Track last focused input for variable chip insertion
+  [brokerUrlInput, payloadBox].forEach(el => {
+    el.addEventListener('focus', () => { lastFocusedField = el; });
+  });
+
+  // Upstream variable chip insertion
+  document.querySelectorAll('.var-chip[data-var]').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const token = chip.dataset.var;
+      const target = lastFocusedField || payloadBox;
+      const start = target.selectionStart ?? target.value.length;
+      const end = target.selectionEnd ?? target.value.length;
+      target.value = target.value.slice(0, start) + token + target.value.slice(end);
+      target.focus();
+      target.setSelectionRange(start + token.length, start + token.length);
+      if (target === brokerUrlInput) syncValidationState();
+      chip.classList.add('copied');
+      showDiagNote(`Inserted <strong>${token}</strong>`);
+      setTimeout(() => chip.classList.remove('copied'), 650);
+    });
+  });
+
+  brokerUrlInput.addEventListener('input', syncValidationState);
+  document.getElementById('resetUrlBtn').addEventListener('click', () => {
+    brokerUrlInput.value = '';
+    syncValidationState();
+    showDiagNote('Reset <strong>Notify Broker</strong> URL');
+  });
+
+  // Retry toggle
+  const retryToggle = document.getElementById('retryToggle');
+  retryToggle.addEventListener('click', () => {
+    const isOn = retryToggle.getAttribute('aria-pressed') === 'true';
+    retryToggle.setAttribute('aria-pressed', String(!isOn));
+    retryToggle.classList.toggle('off', isOn);
+    retryToggle.innerHTML = `<span class="knob"></span>${isOn ? 'OFF' : 'ON'}`;
+  });
+
+  // Inspector close / back / done
+  document.getElementById('inspCloseBtn').addEventListener('click', closeInspector);
+  document.getElementById('doneInspBtn').addEventListener('click', closeInspector);
+  document.getElementById('backToErrorBtn').addEventListener('click', jumpToNotifyBroker);
+
+  // Diagnostics bar jump triggers
+  diagErrBtn.addEventListener('click', () => {
+    if (hasError) jumpToNotifyBroker();
+    else showDiagNote('Flow valid · <strong>0 errors</strong>');
+  });
+  diagJumpBtn.addEventListener('click', () => {
+    if (hasError) jumpToNotifyBroker();
+  });
+
+  // Header buttons
+  publishBtn.addEventListener('click', () => {
+    if (hasError) jumpToNotifyBroker();
+    else showDiagNote('Published <strong>Exception Routing — Dock B</strong>');
+  });
+  document.getElementById('testFlowBtn').addEventListener('click', () => {
+    if (hasError) {
+      showDiagNote('Test blocked · <strong>1 error</strong> in Notify Broker');
+      jumpToNotifyBroker();
+    } else {
+      showDiagNote('Test passed · <strong>6/6 nodes</strong> succeeded');
+    }
+  });
+  testStepBtn.addEventListener('click', () => {
+    showDiagNote('Webhook test <strong>200 OK</strong> · 142ms');
+  });
+
+  // Segmented tabs
+  document.querySelectorAll('.seg-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.seg-tab').forEach(t => {
+        t.classList.toggle('active', t === tab);
+        t.setAttribute('aria-selected', String(t === tab));
+      });
+      if (tab.dataset.tab !== 'Builder') {
+        showDiagNote(`Previewing <strong>${tab.dataset.tab}</strong> (canvas kept live)`);
+      } else {
+        showDiagNote('Dock B · <strong>Auto-saved</strong>');
+      }
+    });
+  });
+
+  // Tool rail toggles
+  const toolSelect = document.getElementById('toolSelect');
+  const toolPan = document.getElementById('toolPan');
+  const toolSnap = document.getElementById('toolSnap');
+  toolSelect.addEventListener('click', () => {
+    panMode = false;
+    toolSelect.classList.add('active');
+    toolPan.classList.remove('active');
+    canvasStage.classList.remove('pan-mode');
+  });
+  toolPan.addEventListener('click', () => {
+    panMode = true;
+    toolPan.classList.add('active');
+    toolSelect.classList.remove('active');
+    canvasStage.classList.add('pan-mode');
+  });
+  toolSnap.addEventListener('click', () => {
+    toolSnap.classList.toggle('active');
+    const on = toolSnap.classList.contains('active');
+    canvasMetaPill.querySelector('span:last-child').textContent = `6 nodes · 2 branches · Snap ${on ? '20px' : 'OFF'}`;
+  });
+  document.getElementById('toolAlign').addEventListener('click', fitToScreen);
+  document.getElementById('toolAdd').addEventListener('click', () => {
+    showDiagNote('Drag a node onto the canvas to add a step');
+  });
+
+  // Zoom HUD controls
+  document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(zoom + 0.1));
+  document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(zoom - 0.1));
+  document.getElementById('fitScreenBtn').addEventListener('click', fitToScreen);
+
+  // Canvas drag-to-pan
+  canvasStage.addEventListener('mousedown', e => {
+    if (e.target.closest('.node, .tool-rail, .zoom-hud, .minimap, .canvas-meta-pill')) return;
+    if (!panMode && e.button !== 1) return;
+    isPanning = true;
+    panStart = { x: e.clientX, y: e.clientY, px: panX, py: panY };
+    canvasStage.classList.add('panning');
+  });
+  window.addEventListener('mousemove', e => {
+    if (!isPanning) return;
+    panX = panStart.px + (e.clientX - panStart.x);
+    panY = panStart.py + (e.clientY - panStart.y);
+    applyTransform();
+  });
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    canvasStage.classList.remove('panning');
+  });
+
+  // Wheel zoom
+  canvasStage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const rect = canvasStage.getBoundingClientRect();
+    setZoom(zoom + (e.deltaY < 0 ? 0.06 : -0.06), { x: e.clientX - rect.left, y: e.clientY - rect.top });
+  }, { passive: false });
+
+  // Minimap click-to-pan
+  minimapBody.addEventListener('click', e => {
+    const svg = document.getElementById('minimapSvg');
+    const r = svg.getBoundingClientRect();
+    const wx = ((e.clientX - r.left) / r.width) * WORLD_W;
+    const wy = ((e.clientY - r.top) / r.height) * WORLD_H;
+    const vw = visibleStageWidth();
+    const vh = canvasStage.clientHeight || WORLD_H;
+    panX = vw / 2 - wx * zoom;
+    panY = vh / 2 - wy * zoom;
+    applyTransform();
+  });
+
+  applyTransform();
+})();
+</script>
+</body>
+</html>

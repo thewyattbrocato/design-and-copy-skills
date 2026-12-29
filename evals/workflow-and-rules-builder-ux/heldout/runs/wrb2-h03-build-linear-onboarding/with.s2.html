@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equipment calibration reminder — Automation Builder</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --bg-workspace: #F3F5F8;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F7F8FB;
+    --bg-header: #FFFFFF;
+
+    --border-light: #E2E6EE;
+    --border-default: #CBD3DF;
+    --border-strong: #9AA7BA;
+
+    --ink-primary: #141A24;
+    --ink-secondary: #435063;
+    --ink-muted: #586578;
+
+    --accent: #0D5C6B;
+    --accent-hover: #0A4A56;
+    --accent-soft: #E8F3F5;
+    --accent-border: #6BAAB6;
+    --accent-ring: rgba(13, 92, 107, 0.20);
+
+    --trigger-bg: #FEF3E2;
+    --trigger-border: #D9A44F;
+    --trigger-ink: #774004;
+
+    --filter-bg: #EDF2FB;
+    --filter-border: #7893C8;
+    --filter-ink: #203D78;
+
+    --action-bg: #E8F3F5;
+    --action-border: #5FA0AC;
+    --action-ink: #0A4D59;
+
+    --delay-bg: #F2EFF9;
+    --delay-border: #8F80BC;
+    --delay-ink: #3E2E6D;
+
+    --ok-bg: #EAF5EE;
+    --ok-border: #6DA982;
+    --ok-ink: #17572F;
+
+    --test-bg: #FFFDF6;
+    --test-chip-bg: #FFF1CF;
+    --test-border: #9F590B;
+    --test-ink: #663600;
+    --test-stripe-a: #B56610;
+    --test-stripe-b: #FCE9C2;
+
+    --live-bg: #EAF5EE;
+    --live-border: #256F44;
+    --live-ink: #144D2B;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-pill: 999px;
+
+    --shadow-card: 0 1px 2px rgba(20, 26, 36, 0.04);
+    --shadow-selected: 0 0 0 3px var(--accent-ring), 0 4px 12px rgba(13, 92, 107, 0.10);
+    --shadow-pop: 0 10px 28px rgba(20, 26, 36, 0.14), 0 2px 6px rgba(20, 26, 36, 0.06);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink-primary);
+    background: var(--bg-workspace);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* App Shell — exact 1280x800 budget: 56 + 646 + 98 = 800 */
+  .app {
+    width: 100%;
+    height: 100vh;
+    min-height: 800px;
+    max-height: 100vh;
+    display: grid;
+    grid-template-rows: 56px minmax(0, 1fr) 98px;
+    overflow: hidden;
+    background: var(--bg-workspace);
+  }
+
+  @media (max-height: 799px), (max-width: 1120px) {
+    .app {
+      height: auto;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+
+  /* Top Header */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--border-light);
+    z-index: 10;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .title-block {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .workflow-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .state-pill.is-live-badge {
+    background: var(--live-bg);
+    border-color: var(--live-border);
+    color: var(--live-ink);
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .breadcrumb .sep { color: var(--border-strong); }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  /* Segmented Mode Switcher: Design | Test · Dry-run | Live */
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--bg-workspace);
+    border: 1px solid var(--border-default);
+    gap: 2px;
+  }
+
+  .mode-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 550;
+    padding: 4px 10px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .mode-btn:hover {
+    color: var(--ink-primary);
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  .mode-btn[aria-pressed="true"][data-mode="design"] {
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card);
+  }
+
+  .mode-btn[aria-pressed="true"][data-mode="test"] {
+    background: var(--test-chip-bg);
+    color: var(--test-ink);
+    border-color: var(--test-border);
+    font-weight: 650;
+  }
+
+  .mode-btn[aria-pressed="true"][data-mode="live"] {
+    background: var(--live-bg);
+    color: var(--live-ink);
+    border-color: var(--live-border);
+    font-weight: 650;
+  }
+
+  .diag-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-ink);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .diag-btn:hover { filter: brightness(0.97); }
+
+  .btn-primary {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 120ms ease;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-secondary {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-weight: 550;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+  }
+
+  /* Main Split Workspace: Linear Spine (left) + Contextual Inspector (right) */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 446px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left Pane: Strictly Sequential Linear Step Spine */
+  .spine-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg-workspace);
+    overflow: hidden;
+  }
+
+  .spine-subheader {
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    background: #ECEFF4;
+    border-bottom: 1px solid var(--border-light);
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+
+  .spine-meta-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+
+  .spine-meta-left .flow-hint {
+    color: var(--ink-muted);
+    font-weight: 450;
+  }
+
+  .topology-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 550;
+  }
+
+  .spine-scroll {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 28px;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .spine-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 568px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .spine-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Compact Step Card */
+  .step-card {
+    appearance: none;
+    width: 100%;
+    min-height: 80px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 9px 15px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-default);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    position: relative;
+    transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  }
+
+  .step-card:hover {
+    border-color: var(--border-strong);
+  }
+
+  .step-card.is-selected {
+    border-color: var(--accent);
+    background: #FCFEFF;
+    box-shadow: var(--shadow-selected);
+  }
+
+  /* Distinct left edge shape cue on selected step for non-color scanning */
+  .step-card.is-selected::before {
+    content: "";
+    position: absolute;
+    left: -1.5px;
+    top: 10px;
+    bottom: 10px;
+    width: 4px;
+    border-radius: 0 3px 3px 0;
+    background: var(--accent);
+  }
+
+  .step-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .step-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--bg-workspace);
+    border: 1px solid var(--border-default);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+
+  .step-card.is-selected .step-num {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    line-height: 1.4;
+  }
+
+  .role-trigger {
+    background: var(--trigger-bg);
+    border: 1px solid var(--trigger-border);
+    color: var(--trigger-ink);
+  }
+
+  .role-filter {
+    background: var(--filter-bg);
+    border: 1px dashed var(--filter-border);
+    color: var(--filter-ink);
+  }
+
+  .role-action {
+    background: var(--action-bg);
+    border: 1px solid var(--action-border);
+    color: var(--action-ink);
+  }
+
+  .role-delay {
+    background: var(--delay-bg);
+    border: 1px dotted var(--delay-border);
+    color: var(--delay-ink);
+  }
+
+  .step-card-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .selected-tag {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+
+  .step-card.is-selected .selected-tag {
+    display: inline-flex;
+  }
+
+  .dry-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .dry-chip.is-pass {
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-ink);
+  }
+
+  .dry-chip.is-sim {
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--action-ink);
+  }
+
+  .dry-chip.is-skip {
+    background: var(--delay-bg);
+    border: 1px dashed var(--delay-border);
+    color: var(--delay-ink);
+  }
+
+  .step-title {
+    font-size: 14.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    line-height: 1.25;
+  }
+
+  .step-summary {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.28;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Explicit Inline `+` Insert Connector Between Consecutive Steps */
+  .connector {
+    height: 36px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .connector::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 4px;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: #BAC5D5;
+  }
+
+  .connector-arrow {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #8B99AE;
+    line-height: 0;
+    pointer-events: none;
+  }
+
+  .insert-btn {
+    appearance: none;
+    position: relative;
+    z-index: 2;
+    width: 22px;
+    height: 22px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: var(--bg-surface);
+    border: 1.5px solid #96A5BA;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(20, 26, 36, 0.08);
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease, transform 120ms ease;
+  }
+
+  .insert-btn::after {
+    content: "";
+    position: absolute;
+    inset: -7px;
+  }
+
+  .insert-btn:hover,
+  .insert-btn:focus-visible,
+  .insert-btn[aria-expanded="true"] {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    transform: scale(1.08);
+  }
+
+  .insert-hint-label {
+    position: absolute;
+    left: calc(50% + 18px);
+    top: calc(50% - 2px);
+    transform: translateY(-50%);
+    font-size: 10.5px;
+    font-weight: 550;
+    color: var(--ink-muted);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    transition: opacity 120ms ease;
+  }
+
+  .insert-btn:hover + .insert-hint-label,
+  .insert-btn:focus-visible + .insert-hint-label {
+    opacity: 1;
+  }
+
+  /* Inline Insert Popover */
+  .insert-popover {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 22px);
+    transform: translateY(-50%);
+    z-index: 30;
+    width: 246px;
+    padding: 8px;
+    border-radius: var(--radius-md);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .insert-popover.is-up {
+    top: auto;
+    bottom: -6px;
+    transform: none;
+  }
+
+  .insert-popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 6px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 5px;
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--ink-secondary);
+  }
+
+  .pop-close {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .pop-close:hover { background: var(--bg-workspace); color: var(--ink-primary); }
+
+  .pop-opt {
+    appearance: none;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 7px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--ink-primary);
+  }
+
+  .pop-opt:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+
+  .pop-opt small {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .pop-note {
+    margin: 5px 6px 1px;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    line-height: 1.3;
+  }
+
+  /* Right-Side Contextual Configuration Inspector */
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-default);
+    overflow: hidden;
+  }
+
+  .inspector-header {
+    flex-shrink: 0;
+    padding: 11px 20px 10px;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--bg-surface);
+  }
+
+  .inspector-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+
+  .inspector-pos {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-left: 6px;
+  }
+
+  .reorder-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .icon-btn {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .icon-btn:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .inspector-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    line-height: 1.25;
+  }
+
+  .inspector-body {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    overflow-y: auto;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field-row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .field-label {
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--ink-secondary);
+  }
+
+  .field-meta {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .token-input {
+    min-height: 36px;
+    padding: 5px 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .var-token {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px 2px 6px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--action-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .origin-tag {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: #FFFFFF;
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
+  }
+
+  .text-input,
+  .select-input,
+  .textarea-input {
+    width: 100%;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    line-height: 1.4;
+    transition: border-color 120ms ease;
+  }
+
+  .text-input {
+    height: 35px;
+    padding: 0 10px;
+  }
+
+  .select-input {
+    height: 35px;
+    padding: 0 8px;
+  }
+
+  .text-input:hover, .select-input:hover, .textarea-input:hover {
+    border-color: var(--border-strong);
+  }
+
+  .textarea-input {
+    height: 78px;
+    padding: 7px 10px;
+    resize: none;
+  }
+
+  .chip-tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .insert-chip {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    color: var(--ink-secondary);
+    font-size: 11px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+
+  .insert-chip:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  .insert-chip .chip-src {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+
+  .check-card {
+    height: 35px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--ink-primary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .check-card input {
+    margin: 0;
+    accent-color: var(--accent);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+
+  /* Dry-run sample output card inside inspector */
+  .sample-box {
+    margin-top: 2px;
+    padding: 9px 12px 9px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--test-bg);
+    border: 1px solid #DFBF86;
+    border-left: 4px solid var(--test-border);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .sample-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 1px;
+  }
+
+  .sample-box-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--test-ink);
+  }
+
+  .sample-box-flag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 0 5px;
+    border-radius: 3px;
+    background: var(--test-chip-bg);
+    border: 1px solid #D9A958;
+    color: var(--test-ink);
+  }
+
+  .sample-line {
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sample-line strong {
+    color: var(--ink-primary);
+    font-weight: 600;
+  }
+
+  .sample-note {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    margin-top: 1px;
+  }
+
+  /* Inspector Filter rule group styling (for progressive step-2 inspection) */
+  .rule-group-box {
+    border: 1px dashed var(--filter-border);
+    border-radius: var(--radius-sm);
+    background: #F6F9FE;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rule-group-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 650;
+    color: var(--filter-ink);
+  }
+
+  .match-pill {
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--filter-ink);
+    color: #FFFFFF;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .rule-row {
+    display: grid;
+    grid-template-columns: 1.1fr 0.65fr 1fr;
+    gap: 6px;
+  }
+
+  .inspector-note-box {
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-light);
+    font-size: 12px;
+    color: var(--ink-secondary);
+    line-height: 1.4;
+  }
+
+  .inspector-footer {
+    flex-shrink: 0;
+    height: 50px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border-light);
+  }
+
+  .valid-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ok-ink);
+  }
+
+  .footer-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* Bottom Test / Dry-Run Preview Strip (unmistakably distinct from Live mode) */
+  .dryrun-strip {
+    display: flex;
+    flex-direction: column;
+    background: var(--test-bg);
+    border-top: 1px solid #D9B472;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dryrun-stripe {
+    height: 4px;
+    flex-shrink: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--test-stripe-a),
+      var(--test-stripe-a) 6px,
+      var(--test-stripe-b) 6px,
+      var(--test-stripe-b) 12px
+    );
+  }
+
+  .dryrun-strip[data-view-mode="design"] {
+    background: var(--bg-subtle);
+    border-top-color: var(--border-default);
+  }
+
+  .dryrun-strip[data-view-mode="design"] .dryrun-stripe {
+    background: var(--border-default);
+  }
+
+  .dryrun-strip[data-view-mode="live"] {
+    background: #F4FAF6;
+    border-top-color: var(--live-border);
+  }
+
+  .dryrun-strip[data-view-mode="live"] .dryrun-stripe {
+    background: var(--live-border);
+  }
+
+  .dryrun-inner {
+    flex: 1;
+    padding: 8px 20px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 0;
+  }
+
+  .dryrun-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 22px;
+  }
+
+  .dryrun-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .mode-banner-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--test-chip-bg);
+    border: 1.5px solid var(--test-border);
+    color: var(--test-ink);
+    font-size: 10.5px;
+    font-weight: 750;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .dryrun-strip[data-view-mode="design"] .mode-banner-badge {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    color: var(--ink-secondary);
+  }
+
+  .dryrun-strip[data-view-mode="live"] .mode-banner-badge {
+    background: var(--live-bg);
+    border-color: var(--live-border);
+    color: var(--live-ink);
+  }
+
+  .sample-payload-label {
+    font-size: 11.5px;
+    color: var(--ink-primary);
+    font-weight: 550;
+    white-space: nowrap;
+  }
+
+  .sample-payload-label code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #FFFFFF;
+    border: 1px solid var(--border-default);
+    color: var(--ink-secondary);
+  }
+
+  .no-side-effects {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--test-ink);
+    white-space: nowrap;
+  }
+
+  .dryrun-strip[data-view-mode="design"] .no-side-effects { color: var(--ink-muted); }
+  .dryrun-strip[data-view-mode="live"] .no-side-effects { color: var(--live-ink); }
+
+  .dryrun-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .dryrun-steps-row {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    height: 48px;
+  }
+
+  .dry-arrow {
+    width: 18px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9AA7BA;
+  }
+
+  .dry-step {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .dry-step:hover { border-color: var(--border-strong); }
+
+  .dry-step.is-selected {
+    border: 1.5px solid var(--accent);
+    background: #F6FBFC;
+    box-shadow: 0 0 0 2px var(--accent-ring);
+  }
+
+  .dry-step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .dry-step-role {
+    font-size: 10.5px;
+    font-weight: 650;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .dry-step-label {
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Subtle floating feedback toast (shown only after interaction) */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 110px;
+    z-index: 60;
+    max-width: 390px;
+    padding: 9px 13px;
+    border-radius: 8px;
+    background: var(--ink-primary);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: var(--shadow-pop);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition: opacity 160ms ease, transform 160ms ease;
+  }
+
+  .toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3h6"></path>
+          <path d="M10 3v6l-5.2 8.6A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-3.4L14 9V3"></path>
+          <path d="M7.5 16h9"></path>
+        </svg>
+      </div>
+      <div class="title-block">
+        <div class="title-row">
+          <h1 class="workflow-title">Equipment calibration reminder</h1>
+          <span class="state-pill" id="liveStatePill">Draft · Not live</span>
+        </div>
+        <div class="breadcrumb">
+          <span>Automations</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>Lab Equipment</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>5 sequential steps</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span>Draft saved</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="mode-switch" role="group" aria-label="Editor mode">
+        <button type="button" class="mode-btn" data-mode="design" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+          </svg>
+          Design
+        </button>
+        <button type="button" class="mode-btn" data-mode="test" aria-pressed="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v5.5L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 8.5V3"></path>
+          </svg>
+          Test · Dry-run
+        </button>
+        <button type="button" class="mode-btn" data-mode="live" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="7"></circle>
+            <circle cx="12" cy="12" r="2.2" fill="currentColor"></circle>
+          </svg>
+          Live
+        </button>
+      </div>
+
+      <button type="button" class="diag-btn" id="diagBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"></path>
+          <polyline points="22 4 12 14 9 11"></polyline>
+        </svg>
+        0 issues
+      </button>
+
+      <button type="button" class="btn-primary" id="activateBtn">Activate</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Linear Spine + Right Configuration Inspector -->
+  <main class="workspace">
+    <section class="spine-pane" aria-label="Sequential workflow steps">
+      <div class="spine-subheader">
+        <div class="spine-meta-left">
+          <span>Step sequence</span>
+          <span class="flow-hint">Trigger → Filter → Action → Delay → Action</span>
+        </div>
+        <span class="topology-tag">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="3" x2="12" y2="21"></line>
+            <polyline points="8 17 12 21 16 17"></polyline>
+          </svg>
+          Strictly linear · No branches or merges
+        </span>
+      </div>
+
+      <div class="spine-scroll">
+        <ol class="spine-list" id="spineList">
+          <!-- Step 1: Trigger -->
+          <li class="spine-item">
+            <button type="button" class="step-card" data-step="1">
+              <div class="step-top-row">
+                <div class="step-badges">
+                  <span class="step-num">1</span>
+                  <span class="role-badge role-trigger">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                    </svg>
+                    Trigger
+                  </span>
+                </div>
+                <div class="step-card-right">
+                  <span class="dry-chip is-pass">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Sample triggered
+                  </span>
+                  <span class="selected-tag">Selected</span>
+                </div>
+              </div>
+              <div class="step-title">Calibration certificate expiring</div>
+              <div class="step-summary">Source: Equipment calibration registry · Emits asset &amp; supervisor fields</div>
+            </button>
+
+            <div class="connector">
+              <button type="button" class="insert-btn" data-insert-after="1" aria-expanded="false" aria-label="Insert step between Step 1 and Step 2" title="Insert step between Step 1 and Step 2">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              <span class="insert-hint-label">Insert step</span>
+              <span class="connector-arrow" aria-hidden="true">
+                <svg width="9" height="6" viewBox="0 0 9 6" fill="currentColor"><path d="M4.5 6L0.2 0.5h8.6L4.5 6z"></path></svg>
+              </span>
+            </div>
+          </li>
+
+          <!-- Step 2: Filter -->
+          <li class="spine-item">
+            <button type="button" class="step-card" data-step="2">
+              <div class="step-top-row">
+                <div class="step-badges">
+                  <span class="step-num">2</span>
+                  <span class="role-badge role-filter">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"></polygon>
+                    </svg>
+                    Filter
+                  </span>
+                </div>
+                <div class="step-card-right">
+                  <span class="dry-chip is-pass">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Sample passed
+                  </span>
+                  <span class="selected-tag">Selected</span>
+                </div>
+              </div>
+              <div class="step-title">Asset class is Lab Scale</div>
+              <div class="step-summary">Match ALL · Continues only when asset class equals “Lab Scale”</div>
+            </button>
+
+            <div class="connector">
+              <button type="button" class="insert-btn" data-insert-after="2" aria-expanded="false" aria-label="Insert step between Step 2 and Step 3" title="Insert step between Step 2 and Step 3">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              <span class="insert-hint-label">Insert step</span>
+              <span class="connector-arrow" aria-hidden="true">
+                <svg width="9" height="6" viewBox="0 0 9 6" fill="currentColor"><path d="M4.5 6L0.2 0.5h8.6L4.5 6z"></path></svg>
+              </span>
+            </div>
+          </li>
+
+          <!-- Step 3: Action (Selected by default in static HTML) -->
+          <li class="spine-item">
+            <button type="button" class="step-card is-selected" data-step="3" aria-current="step">
+              <div class="step-top-row">
+                <div class="step-badges">
+                  <span class="step-num">3</span>
+                  <span class="role-badge role-action">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                      <path d="m22 7-10 6L2 7"></path>
+                    </svg>
+                    Action
+                  </span>
+                </div>
+                <div class="step-card-right">
+                  <span class="dry-chip is-sim">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.2" fill="currentColor"></circle></svg>
+                    Simulated
+                  </span>
+                  <span class="selected-tag">Selected</span>
+                </div>
+              </div>
+              <div class="step-title">Email lab supervisor</div>
+              <div class="step-summary">To: Lab supervisor email (Step 1) · Subject &amp; certificate link configured</div>
+            </button>
+
+            <div class="connector">
+              <button type="button" class="insert-btn" data-insert-after="3" aria-expanded="false" aria-label="Insert step between Step 3 and Step 4" title="Insert step between Step 3 and Step 4">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              <span class="insert-hint-label">Insert step</span>
+              <span class="connector-arrow" aria-hidden="true">
+                <svg width="9" height="6" viewBox="0 0 9 6" fill="currentColor"><path d="M4.5 6L0.2 0.5h8.6L4.5 6z"></path></svg>
+              </span>
+            </div>
+          </li>
+
+          <!-- Step 4: Delay -->
+          <li class="spine-item">
+            <button type="button" class="step-card" data-step="4">
+              <div class="step-top-row">
+                <div class="step-badges">
+                  <span class="step-num">4</span>
+                  <span class="role-badge role-delay">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="9"></circle>
+                      <polyline points="12 7 12 12 15.5 14"></polyline>
+                    </svg>
+                    Delay
+                  </span>
+                </div>
+                <div class="step-card-right">
+                  <span class="dry-chip is-skip">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+                    Wait skipped
+                  </span>
+                  <span class="selected-tag">Selected</span>
+                </div>
+              </div>
+              <div class="step-title">Wait 3 business days</div>
+              <div class="step-summary">Pauses sequence for 3 business days · Skipped during dry-run preview</div>
+            </button>
+
+            <div class="connector">
+              <button type="button" class="insert-btn" data-insert-after="4" aria-expanded="false" aria-label="Insert step between Step 4 and Step 5" title="Insert step between Step 4 and Step 5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+              <span class="insert-hint-label">Insert step</span>
+              <span class="connector-arrow" aria-hidden="true">
+                <svg width="9" height="6" viewBox="0 0 9 6" fill="currentColor"><path d="M4.5 6L0.2 0.5h8.6L4.5 6z"></path></svg>
+              </span>
+            </div>
+          </li>
+
+          <!-- Step 5: Action -->
+          <li class="spine-item">
+            <button type="button" class="step-card" data-step="5">
+              <div class="step-top-row">
+                <div class="step-badges">
+                  <span class="step-num">5</span>
+                  <span class="role-badge role-action">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="4" y="4" width="16" height="17" rx="2"></rect>
+                      <path d="M9 4V2h6v2"></path>
+                      <line x1="8" y1="11" x2="16" y2="11"></line>
+                      <line x1="8" y1="15" x2="13" y2="15"></line>
+                    </svg>
+                    Action
+                  </span>
+                </div>
+                <div class="step-card-right">
+                  <span class="dry-chip is-sim">
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.2" fill="currentColor"></circle></svg>
+                    Simulated
+                  </span>
+                  <span class="selected-tag">Selected</span>
+                </div>
+              </div>
+              <div class="step-title">Open maintenance work order</div>
+              <div class="step-summary">Queue: Maintenance work orders · Linked to asset &amp; certificate record</div>
+            </button>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Right-Side Configuration Inspector (Static-first for selected Step 3: Email lab supervisor) -->
+    <aside class="inspector" aria-label="Step configuration inspector">
+      <div class="inspector-header" id="inspectorHeader">
+        <div class="inspector-meta-row">
+          <div>
+            <span class="role-badge role-action" id="inspRoleBadge">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-10 6L2 7"></path>
+              </svg>
+              Action
+            </span>
+            <span class="inspector-pos" id="inspStepPos">Step 3 of 5</span>
+          </div>
+          <div class="reorder-group" role="group" aria-label="Reorder selected step">
+            <button type="button" class="icon-btn" id="moveUpBtn" title="Move step earlier" aria-label="Move Email lab supervisor earlier">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+            </button>
+            <button type="button" class="icon-btn" id="moveDownBtn" title="Move step later" aria-label="Move Email lab supervisor later">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
+        </div>
+        <h2 class="inspector-title" id="inspTitle">Email lab supervisor</h2>
+      </div>
+
+      <div class="inspector-body" id="inspectorBody">
+        <div class="field">
+          <div class="field-row-between">
+            <label class="field-label" for="recipientInput">Recipient (To)</label>
+            <span class="field-meta">Mapped from Trigger</span>
+          </div>
+          <div class="token-input" id="recipientInput" tabindex="0" role="textbox" aria-readonly="true" aria-label="Recipient mapped to Lab supervisor email from Step 1">
+            <span class="var-token">
+              <span class="origin-tag">S1</span>
+              Lab supervisor email
+            </span>
+            <span class="field-meta">Single recipient</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row-between">
+            <label class="field-label" for="emailSubject">Subject line</label>
+            <span class="field-meta">Required</span>
+          </div>
+          <input id="emailSubject" class="text-input" type="text" value="Calibration expiring: [Asset name] ([Asset ID])">
+        </div>
+
+        <div class="field">
+          <div class="field-row-between">
+            <span class="field-label">Insert upstream field</span>
+            <span class="field-meta">Click chip to append</span>
+          </div>
+          <div class="chip-tray" role="group" aria-label="Upstream variable chips">
+            <button type="button" class="insert-chip" data-token="[Asset ID]"><span class="chip-src">S1</span>Asset ID</button>
+            <button type="button" class="insert-chip" data-token="[Asset name]"><span class="chip-src">S1</span>Asset name</button>
+            <button type="button" class="insert-chip" data-token="[Expiry date]"><span class="chip-src">S1</span>Expiry date</button>
+            <button type="button" class="insert-chip" data-token="[Certificate ID]"><span class="chip-src">S1</span>Certificate ID</button>
+            <button type="button" class="insert-chip" data-token="[Asset class]"><span class="chip-src">S2</span>Asset class</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row-between">
+            <label class="field-label" for="emailBody">Message body</label>
+            <span class="field-meta">Plain text + link</span>
+          </div>
+          <textarea id="emailBody" class="textarea-input">The calibration certificate for [Asset name] ([Asset ID]) is approaching expiration (expiry: [Expiry date]). Please review the linked certificate and coordinate recalibration.</textarea>
+        </div>
+
+        <div class="two-col">
+          <div class="field">
+            <label class="field-label" for="senderSelect">Sender profile</label>
+            <select id="senderSelect" class="select-input">
+              <option selected>Lab Operations (placeholder)</option>
+              <option>Equipment Desk (placeholder)</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="field-label">Attachment option</span>
+            <label class="check-card" for="includeCert">
+              <input id="includeCert" type="checkbox" checked>
+              Include certificate link
+            </label>
+          </div>
+        </div>
+
+        <div class="sample-box" aria-label="Dry-run sample output for Email lab supervisor">
+          <div class="sample-box-head">
+            <span class="sample-box-title">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 3h6"></path>
+                <path d="M10 3v5.5L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 8.5V3"></path>
+              </svg>
+              DRY-RUN SAMPLE OUTPUT
+            </span>
+            <span class="sample-box-flag">No email sent</span>
+          </div>
+          <div class="sample-line"><strong>To:</strong> supervisor.sample@example.org <span>(sample)</span></div>
+          <div class="sample-line"><strong>Subject:</strong> <span id="previewSubjectLine">Calibration expiring: Analytical Balance (LS-204)</span></div>
+          <div class="sample-note">Simulated with sample payload · Distinct from Live mode.</div>
+        </div>
+      </div>
+
+      <div class="inspector-footer">
+        <span class="valid-status" id="validStatus">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"></path>
+            <polyline points="22 4 12 14 9 11"></polyline>
+          </svg>
+          Step valid · Ready
+        </span>
+        <div class="footer-actions">
+          <button type="button" class="btn-secondary" id="testStepBtn">Test step</button>
+          <button type="button" class="btn-secondary" id="saveStepBtn">Save step</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Compact Test / Dry-Run Preview Strip -->
+  <section class="dryrun-strip" id="dryrunStrip" data-view-mode="test" aria-label="Test dry-run preview strip">
+    <div class="dryrun-stripe" aria-hidden="true"></div>
+    <div class="dryrun-inner">
+      <div class="dryrun-header">
+        <div class="dryrun-title-group">
+          <span class="mode-banner-badge" id="stripBadge">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3h6"></path>
+              <path d="M10 3v5.5L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 8.5V3"></path>
+            </svg>
+            DRY-RUN PREVIEW
+          </span>
+          <span class="sample-payload-label">Sample payload: <code>LS-204 · Analytical Balance · Lab Scale</code></span>
+          <span class="no-side-effects" id="stripNotice">Not Live · No emails or work orders sent</span>
+        </div>
+        <div class="dryrun-actions">
+          <button type="button" class="btn-secondary" id="rerunBtn" style="padding:3px 9px;font-size:11.5px;">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+              <polyline points="3 3 3 8 8 8"></polyline>
+            </svg>
+            Re-run sample
+          </button>
+        </div>
+      </div>
+
+      <div class="dryrun-steps-row" role="list" aria-label="Sample step outcomes">
+        <button type="button" class="dry-step" data-step="1" role="listitem">
+          <div class="dry-step-top">
+            <span class="dry-step-role">1 · Trigger</span>
+            <span class="dry-chip is-pass">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Triggered
+            </span>
+          </div>
+          <div class="dry-step-label">Calibration certificate expiring</div>
+        </button>
+
+        <span class="dry-arrow" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </span>
+
+        <button type="button" class="dry-step" data-step="2" role="listitem">
+          <div class="dry-step-top">
+            <span class="dry-step-role">2 · Filter</span>
+            <span class="dry-chip is-pass">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              Passed
+            </span>
+          </div>
+          <div class="dry-step-label">Asset class is Lab Scale</div>
+        </button>
+
+        <span class="dry-arrow" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </span>
+
+        <button type="button" class="dry-step is-selected" data-step="3" role="listitem" aria-current="step">
+          <div class="dry-step-top">
+            <span class="dry-step-role">3 · Action</span>
+            <span class="dry-chip is-sim">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.2" fill="currentColor"></circle></svg>
+              Simulated
+            </span>
+          </div>
+          <div class="dry-step-label">Email lab supervisor</div>
+        </button>
+
+        <span class="dry-arrow" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </span>
+
+        <button type="button" class="dry-step" data-step="4" role="listitem">
+          <div class="dry-step-top">
+            <span class="dry-step-role">4 · Delay</span>
+            <span class="dry-chip is-skip">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+              Skipped wait
+            </span>
+          </div>
+          <div class="dry-step-label">Wait 3 business days</div>
+        </button>
+
+        <span class="dry-arrow" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </span>
+
+        <button type="button" class="dry-step" data-step="5" role="listitem">
+          <div class="dry-step-top">
+            <span class="dry-step-role">5 · Action</span>
+            <span class="dry-chip is-sim">
+              <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.2" fill="currentColor"></circle></svg>
+              Simulated
+            </span>
+          </div>
+          <div class="dry-step-label">Open maintenance work order</div>
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  var toastTimer;
+  var activeStep = 3;
+  var activePopover = null;
+  var emailState = {
+    subject: "Calibration expiring: [Asset name] ([Asset ID])",
+    body: "The calibration certificate for [Asset name] ([Asset ID]) is approaching expiration (expiry: [Expiry date]). Please review the linked certificate and coordinate recalibration.",
+    sender: "Lab Operations (placeholder)",
+    includeCert: true
+  };
+  var lastFocusedField = "subject";
+
+  var sampleMap = {
+    "[Asset ID]": "LS-204",
+    "[Asset name]": "Analytical Balance",
+    "[Expiry date]": "Sample date",
+    "[Certificate ID]": "CERT-SAMPLE-09",
+    "[Asset class]": "Lab Scale"
+  };
+
+  function resolveSample(text) {
+    var out = text;
+    Object.keys(sampleMap).forEach(function (k) {
+      out = out.split(k).join(sampleMap[k]);
+    });
+    return out;
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.classList.remove("is-visible");
+    }, 2800);
+  }
+
+  var inspectorBody = document.getElementById("inspectorBody");
+  var inspTitle = document.getElementById("inspTitle");
+  var inspRoleBadge = document.getElementById("inspRoleBadge");
+  var inspStepPos = document.getElementById("inspStepPos");
+  var moveUpBtn = document.getElementById("moveUpBtn");
+  var moveDownBtn = document.getElementById("moveDownBtn");
+  var initialEmailHTML = inspectorBody.innerHTML;
+
+  var stepMeta = {
+    1: {
+      role: "Trigger", cls: "role-trigger", title: "Calibration certificate expiring",
+      pos: "Step 1 of 5", canUp: false, canDown: false,
+      icon: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>',
+      render: function () {
+        return '<div class="field"><label class="field-label" for="trigSource">Event source</label>' +
+          '<select id="trigSource" class="select-input"><option selected>Equipment calibration registry</option><option>External certificate feed (placeholder)</option></select></div>' +
+          '<div class="field"><span class="field-label">Lead window</span>' +
+          '<div class="inspector-note-box">No numeric lead-day threshold set in this preview. Uses incoming expiring-certificate events from the registry.</div></div>' +
+          '<div class="field"><span class="field-label">Emitted upstream fields</span>' +
+          '<div class="chip-tray">' +
+          '<span class="var-token"><span class="origin-tag">S1</span>Asset ID</span>' +
+          '<span class="var-token"><span class="origin-tag">S1</span>Asset name</span>' +
+          '<span class="var-token"><span class="origin-tag">S1</span>Asset class</span>' +
+          '<span class="var-token"><span class="origin-tag">S1</span>Expiry date</span>' +
+          '<span class="var-token"><span class="origin-tag">S1</span>Lab supervisor email</span>' +
+          '</div></div>' +
+          '<div class="sample-box"><div class="sample-box-head"><span class="sample-box-title">DRY-RUN SAMPLE EVENT</span><span class="sample-box-flag">Sample payload</span></div>' +
+          '<div class="sample-line"><strong>Asset:</strong> Analytical Balance (LS-204)</div>' +
+          '<div class="sample-line"><strong>Asset class:</strong> Lab Scale</div>' +
+          '<div class="sample-note">Trigger slot stays pinned as Step 1.</div></div>';
+      }
+    },
+    2: {
+      role: "Filter", cls: "role-filter", title: "Asset class is Lab Scale",
+      pos: "Step 2 of 5", canUp: false, canDown: true,
+      icon: '<polygon points="22 3 2 3 10 12.5 10 19 14 21 14 12.5 22 3"></polygon>',
+      render: function () {
+        return '<div class="rule-group-box">' +
+          '<div class="rule-group-head"><span class="match-pill">ALL</span><span>Continue only when every condition matches</span></div>' +
+          '<div class="rule-row">' +
+          '<select class="select-input" aria-label="Field"><option selected>Asset class</option><option>Asset ID</option></select>' +
+          '<select class="select-input" aria-label="Operator"><option selected>is</option><option>is not</option></select>' +
+          '<select class="select-input" aria-label="Value"><option selected>Lab Scale</option><option>Centrifuge (placeholder)</option></select>' +
+          '</div></div>' +
+          '<div class="field"><span class="field-label">Plain-language summary</span>' +
+          '<div class="inspector-note-box">Only proceed when <strong>Asset class</strong> is <strong>Lab Scale</strong>. Non-matching assets stop here with no parallel branch.</div></div>' +
+          '<div class="sample-box"><div class="sample-box-head"><span class="sample-box-title">DRY-RUN EVALUATION</span><span class="sample-box-flag">Passed</span></div>' +
+          '<div class="sample-line"><strong>Input:</strong> Lab Scale equals “Lab Scale”</div>' +
+          '<div class="sample-line"><strong>Result:</strong> Continues to Step 3 (Email lab supervisor)</div>' +
+          '<div class="sample-note">Evaluated against sample payload only.</div></div>';
+      }
+    },
+    3: {
+      role: "Action", cls: "role-action", title: "Email lab supervisor",
+      pos: "Step 3 of 5", canUp: true, canDown: true,
+      icon: '<rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path>',
+      render: function () { return initialEmailHTML; }
+    },
+    4: {
+      role: "Delay", cls: "role-delay", title: "Wait 3 business days",
+      pos: "Step 4 of 5", canUp: true, canDown: true,
+      icon: '<circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline>',
+      render: function () {
+        return '<div class="two-col">' +
+          '<div class="field"><label class="field-label" for="delayVal">Duration</label><input id="delayVal" class="text-input" type="number" min="1" value="3"></div>' +
+          '<div class="field"><label class="field-label" for="delayUnit">Unit</label><select id="delayUnit" class="select-input"><option selected>business days</option><option>hours</option><option>days</option></select></div></div>' +
+          '<div class="field"><span class="field-label">Execution behavior</span>' +
+          '<div class="inspector-note-box">Pauses this sequence for <strong>3 business days</strong> after emailing the lab supervisor, then advances directly to Step 5.</div></div>' +
+          '<div class="sample-box"><div class="sample-box-head"><span class="sample-box-title">DRY-RUN BEHAVIOR</span><span class="sample-box-flag">Skipped wait</span></div>' +
+          '<div class="sample-line"><strong>Wait duration:</strong> 3 business days</div>' +
+          '<div class="sample-line"><strong>Preview mode:</strong> Fast-forwarded straight to Step 5</div>' +
+          '<div class="sample-note">No real delay occurs during dry-run testing.</div></div>';
+      }
+    },
+    5: {
+      role: "Action", cls: "role-action", title: "Open maintenance work order",
+      pos: "Step 5 of 5", canUp: true, canDown: false,
+      icon: '<rect x="4" y="4" width="16" height="17" rx="2"></rect><path d="M9 4V2h6v2"></path><line x1="8" y1="11" x2="16" y2="11"></line><line x1="8" y1="15" x2="13" y2="15"></line>',
+      render: function () {
+        return '<div class="field"><label class="field-label" for="woQueue">Target queue</label>' +
+          '<select id="woQueue" class="select-input"><option selected>Maintenance work orders</option><option>Calibration team queue (placeholder)</option></select></div>' +
+          '<div class="field"><label class="field-label" for="woTitle">Work order title</label>' +
+          '<input id="woTitle" class="text-input" type="text" value="Recalibrate [Asset name] ([Asset ID])"></div>' +
+          '<div class="field"><span class="field-label">Linked records</span>' +
+          '<div class="chip-tray">' +
+          '<span class="var-token"><span class="origin-tag">S1</span>Asset ID</span>' +
+          '<span class="var-token"><span class="origin-tag">S1</span>Certificate ID</span>' +
+          '<span class="var-token"><span class="origin-tag">S1</span>Expiry date</span>' +
+          '</div></div>' +
+          '<div class="sample-box"><div class="sample-box-head"><span class="sample-box-title">DRY-RUN SAMPLE OUTPUT</span><span class="sample-box-flag">No order created</span></div>' +
+          '<div class="sample-line"><strong>Title:</strong> Recalibrate Analytical Balance (LS-204)</div>' +
+          '<div class="sample-line"><strong>Queue:</strong> Maintenance work orders</div>' +
+          '<div class="sample-note">Simulated draft only · Distinct from Live mode.</div></div>';
+      }
+    }
+  };
+
+  function bindEmailControls() {
+    var subj = document.getElementById("emailSubject");
+    var body = document.getElementById("emailBody");
+    var sender = document.getElementById("senderSelect");
+    var cert = document.getElementById("includeCert");
+    var prev = document.getElementById("previewSubjectLine");
+    if (!subj) return;
+
+    subj.value = emailState.subject;
+    body.value = emailState.body;
+    sender.value = emailState.sender;
+    cert.checked = emailState.includeCert;
+    prev.textContent = resolveSample(subj.value);
+
+    subj.addEventListener("focus", function () { lastFocusedField = "subject"; });
+    body.addEventListener("focus", function () { lastFocusedField = "body"; });
+
+    subj.addEventListener("input", function () {
+      emailState.subject = subj.value;
+      prev.textContent = resolveSample(subj.value);
+    });
+    body.addEventListener("input", function () { emailState.body = body.value; });
+    sender.addEventListener("change", function () { emailState.sender = sender.value; });
+    cert.addEventListener("change", function () { emailState.includeCert = cert.checked; });
+
+    document.querySelectorAll(".insert-chip").forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var tok = chip.getAttribute("data-token");
+        var target = lastFocusedField === "body" ? body : subj;
+        var sep = target.value && !target.value.endsWith(" ") ? " " : "";
+        target.value = target.value + sep + tok;
+        target.focus();
+        if (target === subj) {
+          emailState.subject = subj.value;
+          prev.textContent = resolveSample(subj.value);
+        } else {
+          emailState.body = body.value;
+        }
+        showToast("Inserted " + tok + " into " + lastFocusedField + ".");
+      });
+    });
+  }
+
+  function selectStep(num) {
+    activeStep = Number(num);
+    document.querySelectorAll(".step-card, .dry-step").forEach(function (el) {
+      var match = Number(el.getAttribute("data-step")) === activeStep;
+      el.classList.toggle("is-selected", match);
+      if (match) { el.setAttribute("aria-current", "step"); }
+      else { el.removeAttribute("aria-current"); }
+    });
+    var meta = stepMeta[activeStep];
+    inspTitle.textContent = meta.title;
+    inspStepPos.textContent = meta.pos;
+    inspRoleBadge.className = "role-badge " + meta.cls;
+    inspRoleBadge.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + meta.icon + "</svg> " + meta.role;
+    moveUpBtn.disabled = !meta.canUp;
+    moveDownBtn.disabled = !meta.canDown;
+    moveUpBtn.setAttribute("aria-label", "Move " + meta.title + " earlier");
+    moveDownBtn.setAttribute("aria-label", "Move " + meta.title + " later");
+    inspectorBody.innerHTML = meta.render();
+    if (activeStep === 3) bindEmailControls();
+  }
+
+  bindEmailControls();
+
+  document.querySelectorAll(".step-card, .dry-step").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      closePopover();
+      selectStep(btn.getAttribute("data-step"));
+    });
+  });
+
+  document.getElementById("spineList").addEventListener("keydown", function (e) {
+    if (!e.target.classList.contains("step-card")) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      var next = e.key === "ArrowDown" ? Math.min(5, activeStep + 1) : Math.max(1, activeStep - 1);
+      selectStep(next);
+      var card = document.querySelector('.step-card[data-step="' + next + '"]');
+      if (card) card.focus();
+    }
+  });
+
+  function closePopover() {
+    if (activePopover) {
+      var btn = activePopover.parentElement.querySelector(".insert-btn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      activePopover.remove();
+      activePopover = null;
+    }
+  }
+
+  document.querySelectorAll(".insert-btn").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var after = Number(btn.getAttribute("data-insert-after"));
+      var wasOpen = btn.getAttribute("aria-expanded") === "true";
+      closePopover();
+      if (wasOpen) return;
+
+      btn.setAttribute("aria-expanded", "true");
+      var pop = document.createElement("div");
+      pop.className = "insert-popover" + (after === 4 ? " is-up" : "");
+      pop.setAttribute("role", "menu");
+      pop.innerHTML =
+        '<div class="insert-popover-head"><span>Insert between Step ' + after + ' &amp; Step ' + (after + 1) + '</span>' +
+        '<button type="button" class="pop-close" aria-label="Close menu">&times;</button></div>' +
+        '<button type="button" class="pop-opt" role="menuitem" data-kind="Action"><span class="role-badge role-action">Action</span><span>Send notification or update<small>Runs sequentially after Step ' + after + '</small></span></button>' +
+        '<button type="button" class="pop-opt" role="menuitem" data-kind="Filter"><span class="role-badge role-filter">Filter</span><span>Check asset condition<small>Stops sequence if unmatched</small></span></button>' +
+        '<button type="button" class="pop-opt" role="menuitem" data-kind="Delay"><span class="role-badge role-delay">Delay</span><span>Wait before next step<small>Pauses sequential flow</small></span></button>' +
+        '<div class="pop-note">Preview only: this view stays fixed to the 5 requested steps.</div>';
+      btn.parentElement.appendChild(pop);
+      activePopover = pop;
+
+      pop.querySelector(".pop-close").addEventListener("click", function () {
+        closePopover();
+        btn.focus();
+      });
+      pop.querySelectorAll(".pop-opt").forEach(function (opt) {
+        opt.addEventListener("click", function () {
+          var kind = opt.getAttribute("data-kind");
+          closePopover();
+          btn.focus();
+          showToast(kind + " insert point selected between Step " + after + " and Step " + (after + 1) + " (preview only).");
+        });
+      });
+    });
+  });
+
+  document.addEventListener("click", function (e) {
+    if (activePopover && !activePopover.contains(e.target)) closePopover();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && activePopover) closePopover();
+  });
+
+  var strip = document.getElementById("dryrunStrip");
+  var stripBadge = document.getElementById("stripBadge");
+  var stripNotice = document.getElementById("stripNotice");
+  var livePill = document.getElementById("liveStatePill");
+
+  document.querySelectorAll(".mode-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var mode = btn.getAttribute("data-mode");
+      document.querySelectorAll(".mode-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      strip.setAttribute("data-view-mode", mode);
+      if (mode === "design") {
+        stripBadge.textContent = "DESIGN MODE";
+        stripNotice.textContent = "Authoring view · Last dry-run shown below";
+        livePill.textContent = "Draft · Not live";
+        livePill.classList.remove("is-live-badge");
+        showToast("Switched to Design mode (draft editing).");
+      } else if (mode === "test") {
+        stripBadge.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"></path><path d="M10 3v5.5L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 8.5V3"></path></svg> DRY-RUN PREVIEW';
+        stripNotice.textContent = "Not Live · No emails or work orders sent";
+        livePill.textContent = "Draft · Not live";
+        livePill.classList.remove("is-live-badge");
+        showToast("Dry-run mode active: sample payload only, no live side effects.");
+      } else {
+        stripBadge.textContent = "LIVE VIEW (DRAFT)";
+        stripNotice.textContent = "Not yet published · Click Activate to run live";
+        livePill.textContent = "Draft · Ready to activate";
+        livePill.classList.add("is-live-badge");
+        showToast("Live view preview: workflow remains a draft until activated.");
+      }
+    });
+  });
+
+  moveUpBtn.addEventListener("click", function () {
+    showToast("Reorder preview: Step " + activeStep + " stays locked in sequence for this static view.");
+  });
+  moveDownBtn.addEventListener("click", function () {
+    showToast("Reorder preview: Step " + activeStep + " stays locked in sequence for this static view.");
+  });
+  document.getElementById("diagBtn").addEventListener("click", function () {
+    showToast("All 5 sequential steps passed validation · 0 blocking errors.");
+  });
+  document.getElementById("activateBtn").addEventListener("click", function () {
+    showToast("All checks passed. Ready to activate (no live automation started in preview).");
+  });
+  document.getElementById("rerunBtn").addEventListener("click", function () {
+    showToast("Sample payload re-run complete: Triggered → Passed → Simulated → Skipped wait → Simulated.");
+  });
+  document.getElementById("testStepBtn").addEventListener("click", function () {
+    showToast("Simulated Step " + activeStep + " (“" + stepMeta[activeStep].title + "”) with sample payload.");
+  });
+  document.getElementById("saveStepBtn").addEventListener("click", function () {
+    showToast("Saved draft settings for “" + stepMeta[activeStep].title + "”.");
+  });
+})();
+</script>
+</body>
+</html>

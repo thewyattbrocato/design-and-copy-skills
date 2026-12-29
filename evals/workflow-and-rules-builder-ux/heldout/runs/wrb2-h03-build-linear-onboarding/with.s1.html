@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipment Calibration Reminder — Automation Builder</title>
+<style>
+  :root {
+    --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    /* Clinical lab slate neutrals */
+    --bg-canvas: #F3F5F8;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #F8FAFC;
+    --bg-muted: #EEF1F5;
+    --border: #D8DFE8;
+    --border-strong: #BFC9D6;
+    --ink: #101828;
+    --ink-2: #344054;
+    --ink-3: #526071;
+    --ink-4: #667587;
+
+    /* Role accents (always paired with icon + text label) */
+    --trigger-fg: #0C5868;
+    --trigger-bg: #E6F3F6;
+    --trigger-bd: #B1D5DE;
+    --trigger-bar: #0E6E82;
+
+    --filter-fg: #483A8C;
+    --filter-bg: #EFEDFA;
+    --filter-bd: #CAC2EC;
+    --filter-bar: #5B4CB0;
+
+    --action-fg: #184A85;
+    --action-bg: #EAF2FC;
+    --action-bd: #B6D0EE;
+    --action-bar: #16487D;
+
+    --delay-fg: #7A4704;
+    --delay-bg: #FDF3E2;
+    --delay-bd: #E8CAA0;
+    --delay-bar: #B46A0B;
+
+    /* Mode accents (Dry-run vs Live) */
+    --dry-bg: #FFFBF2;
+    --dry-bg-2: #FEF5E3;
+    --dry-bd: #C8821B;
+    --dry-bd-soft: #E8CBA0;
+    --dry-fg: #7A4600;
+    --dry-pill-bg: #FDEAC4;
+
+    --ok-fg: #125E41;
+    --ok-bg: #E7F5EE;
+    --ok-bd: #AEDBC7;
+
+    --live-fg: #475467;
+    --live-bg: #EEF2F6;
+    --live-bd: #CBD5E1;
+
+    --focus-ring: 0 0 0 3px rgba(22, 72, 125, 0.22);
+    --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --selected-shadow: 0 3px 12px rgba(22, 72, 125, 0.13), 0 0 0 3px rgba(22, 72, 125, 0.14);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--ink);
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  /* App Shell — exact 1280×800 budget: 50 + 664 + 86 = 800px */
+  .app {
+    height: 100vh;
+    width: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-rows: 50px minmax(0, 1fr) 86px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Top Header (50px) ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 18px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 20;
+    min-width: 0;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: #102A43;
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    flex: 0 0 28px;
+  }
+
+  .title-group {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .crumb {
+    font-size: 12px;
+    color: var(--ink-4);
+    font-weight: 500;
+  }
+
+  .crumb-sep {
+    color: #A0ACB9;
+    font-size: 12px;
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .draft-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .draft-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink-3);
+    background: transparent;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+
+  /* Segmented Mode Switch */
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 7px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+
+  .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    white-space: nowrap;
+    transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .mode-btn:hover {
+    color: var(--ink);
+  }
+
+  .mode-btn[aria-pressed="true"] {
+    background: var(--bg-surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.10);
+  }
+
+  .mode-btn.mode-dry[aria-pressed="true"] {
+    background: var(--dry-pill-bg);
+    color: var(--dry-fg);
+    box-shadow: inset 0 0 0 1px var(--dry-bd-soft);
+  }
+
+  .live-state-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: 1.5px solid #667587;
+  }
+
+  .diag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--ink-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .diag-btn:hover {
+    border-color: var(--border-strong);
+    background: var(--bg-muted);
+  }
+
+  .diag-count-note {
+    color: var(--dry-fg);
+    font-weight: 600;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+
+  .btn-secondary {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-subtle);
+    border-color: #98A6B8;
+  }
+
+  .btn-primary {
+    background: #16487D;
+    border: 1px solid #123A65;
+    color: #FFFFFF;
+  }
+
+  .btn-primary:hover {
+    background: #123B67;
+  }
+
+  .divider-v {
+    width: 1px;
+    height: 20px;
+    background: var(--border);
+  }
+
+  /* ── Main Split Workspace (664px) ── */
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left Pane: Vertical Linear Step Spine (no canvas grid/minimap/zoom HUD) */
+  .spine-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    background: var(--bg-canvas);
+    overflow: hidden;
+  }
+
+  .spine-subbar {
+    height: 36px;
+    flex: 0 0 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    border-bottom: 1px solid #E2E7EE;
+    background: #F6F8FA;
+  }
+
+  .spine-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .topology-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    text-transform: none;
+    color: var(--ink-2);
+  }
+
+  .kbd-hint {
+    font-size: 11px;
+    color: var(--ink-4);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+  }
+
+  .spine-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 28px;
+    overflow: hidden;
+  }
+
+  .spine-list {
+    width: 100%;
+    max-width: 590px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* Compact Step Card (82px exact — 5 × 82 = 410px) */
+  .step-card {
+    width: 100%;
+    height: 82px;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 13px;
+    padding: 9px 14px 9px 15px;
+    text-align: left;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--card-shadow);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+  }
+
+  .step-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--step-bar, var(--border-strong));
+  }
+
+  .step-card:hover {
+    border-color: #9FB0C4;
+  }
+
+  .step-card[data-role="trigger"] { --step-bar: var(--trigger-bar); --role-fg: var(--trigger-fg); --role-bg: var(--trigger-bg); --role-bd: var(--trigger-bd); }
+  .step-card[data-role="filter"]  { --step-bar: var(--filter-bar);  --role-fg: var(--filter-fg);  --role-bg: var(--filter-bg);  --role-bd: var(--filter-bd); }
+  .step-card[data-role="action"]  { --step-bar: var(--action-bar);  --role-fg: var(--action-fg);  --role-bg: var(--action-bg);  --role-bd: var(--action-bd); }
+  .step-card[data-role="delay"]   { --step-bar: var(--delay-bar);   --role-fg: var(--delay-fg);   --role-bg: var(--delay-bg);   --role-bd: var(--delay-bd); }
+
+  .step-card.is-selected {
+    border-color: var(--action-bar);
+    background: #F6F9FE;
+    box-shadow: inset 0 0 0 1px var(--action-bar), var(--selected-shadow);
+  }
+
+  .step-card.is-pulsing {
+    outline: 2px solid var(--dry-bd);
+    outline-offset: 2px;
+  }
+
+  .step-icon-tile {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--role-bg);
+    border: 1px solid var(--role-bd);
+    color: var(--role-fg);
+    display: grid;
+    place-items: center;
+    flex: 0 0 36px;
+  }
+
+  .step-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .step-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-3);
+    letter-spacing: 0.02em;
+  }
+
+  .role-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--role-bg);
+    border: 1px solid var(--role-bd);
+    color: var(--role-fg);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+  }
+
+  .step-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .step-summary {
+    font-size: 12px;
+    color: var(--ink-3);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .step-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+
+  .state-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .step-card.is-selected .state-chip {
+    background: #16487D;
+    border-color: #16487D;
+    color: #FFFFFF;
+  }
+
+  .state-chip .chip-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .step-placeholder-tag {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--dry-fg);
+    background: var(--dry-bg-2);
+    border: 1px dashed var(--dry-bd-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .step-slot-tag {
+    font-size: 10px;
+    color: var(--ink-4);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;
+  }
+
+  /* Explicit Inline + Insert Connector (38px exact — 4 × 38 = 152px) */
+  .connector {
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .connector-stem {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(-50%);
+    background: #BCC6D4;
+    pointer-events: none;
+  }
+
+  .connector-arrow {
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #8E9CAD;
+    pointer-events: none;
+  }
+
+  .insert-btn {
+    position: relative;
+    z-index: 2;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--bg-surface);
+    border: 1.5px solid #8F9FB3;
+    color: var(--ink-2);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+    transition: border-color 120ms ease, background 120ms ease, color 120ms ease, transform 120ms ease;
+  }
+
+  /* Expanded forgiving hit area */
+  .insert-btn::before {
+    content: "";
+    position: absolute;
+    inset: -6px -14px;
+  }
+
+  .insert-btn:hover,
+  .insert-btn:focus-visible,
+  .insert-btn[aria-expanded="true"] {
+    background: #EAF2FC;
+    border-color: #16487D;
+    color: #16487D;
+    transform: scale(1.06);
+  }
+
+  .insert-label {
+    position: absolute;
+    left: calc(50% + 18px);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-4);
+    background: var(--bg-canvas);
+    padding: 1px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: color 120ms ease;
+  }
+
+  .connector:hover .insert-label,
+  .connector:focus-within .insert-label {
+    color: #16487D;
+  }
+
+  /* Sequence End Cap (32px exact — total spine 410 + 152 + 32 = 594px inside 612px) */
+  .sequence-end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .end-stem {
+    width: 2px;
+    height: 10px;
+    background: #C7D0DC;
+  }
+
+  .end-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #EAEFF5;
+    border: 1px solid var(--border);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: 0.015em;
+  }
+
+  /* ── Right Pane: Contextual Configuration Inspector (440 × 664px) ── */
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border);
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .inspector-head {
+    flex: 0 0 auto;
+    padding: 9px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    background: #FAFBFD;
+  }
+
+  .inspector-head-left {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .inspector-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .inspector-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .inspector-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    padding-top: 2px;
+  }
+
+  .icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--ink-2);
+    display: grid;
+    place-items: center;
+  }
+
+  .icon-btn:hover:not(:disabled) {
+    background: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Budget: 664 - 59 (head) - 42 (foot) = 563px available; content = ~536px */
+  .inspector-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 11px 18px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .field-row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .field-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    line-height: 1.3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .label-tag {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--dry-fg);
+    background: var(--dry-bg-2);
+    border: 1px dashed var(--dry-bd-soft);
+    border-radius: 3px;
+    padding: 0 5px;
+    line-height: 15px;
+  }
+
+  .label-optional {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-4);
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .control,
+  .textarea {
+    width: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.38;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .control {
+    height: 30px;
+    padding: 0 10px;
+  }
+
+  .control-sm {
+    height: 28px;
+  }
+
+  .control.has-end-badge {
+    padding-right: 84px;
+  }
+
+  .control.mono {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .control:hover,
+  .textarea:hover {
+    border-color: #96A4B6;
+  }
+
+  .control:focus,
+  .textarea:focus {
+    outline: none;
+    border-color: var(--action-bar);
+    box-shadow: var(--focus-ring);
+  }
+
+  .input-end-badge {
+    position: absolute;
+    right: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--dry-fg);
+    background: var(--dry-pill-bg);
+    border: 1px solid var(--dry-bd-soft);
+    border-radius: 4px;
+    padding: 1px 6px;
+    pointer-events: none;
+  }
+
+  .field-help {
+    font-size: 11px;
+    color: var(--ink-4);
+    line-height: 1.3;
+  }
+
+  .textarea {
+    height: 114px;
+    padding: 7px 10px;
+    resize: none;
+    font-size: 11.5px;
+    line-height: 1.42;
+  }
+
+  /* Upstream Token Chips — guaranteed single row inside 384px */
+  .tokens-box {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .tokens-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tokens-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    overflow: hidden;
+  }
+
+  .token-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 6px 0 3px;
+    border-radius: 4px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+  }
+
+  .token-chip:hover {
+    border-color: var(--action-bar);
+    background: var(--action-bg);
+    color: var(--action-fg);
+  }
+
+  .token-step {
+    display: inline-grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    background: var(--trigger-bg);
+    color: var(--trigger-fg);
+  }
+
+  .token-step.from-2 {
+    background: var(--filter-bg);
+    color: var(--filter-fg);
+  }
+
+  .checks-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    height: 18px;
+  }
+
+  .check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .check-label input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: #16487D;
+    margin: 0;
+  }
+
+  .safeguard-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--dry-bg);
+    border: 1px dashed var(--dry-bd-soft);
+    border-left: 3px solid var(--dry-bd);
+    color: var(--dry-fg);
+    font-size: 11px;
+    line-height: 1.36;
+  }
+
+  .inspector-foot {
+    flex: 0 0 42px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    border-top: 1px solid var(--border);
+    background: #FAFBFD;
+  }
+
+  .save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .foot-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* Secondary step panels (progressive JS switch) */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .rule-group-box {
+    border: 1px solid var(--filter-bd);
+    background: #FAF9FE;
+    border-radius: 7px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .rule-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--filter-fg);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .rule-sentence {
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    line-height: 1.45;
+  }
+
+  .kv-box {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg-subtle);
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11.5px;
+  }
+
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .kv-key { color: var(--ink-3); }
+  .kv-val { color: var(--ink); font-weight: 600; font-family: var(--font-mono); font-size: 11px; }
+
+  /* ── Compact Test / Dry-Run Preview Strip (86px) ── */
+  .dryrun-strip {
+    background: var(--dry-bg);
+    border-top: 2px dashed var(--dry-bd);
+    padding: 8px 18px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 15;
+    min-width: 0;
+  }
+
+  .dryrun-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 22px;
+  }
+
+  .dryrun-top-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .dryrun-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 4px;
+    background: var(--dry-pill-bg);
+    border: 1px solid var(--dry-bd-soft);
+    color: var(--dry-fg);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .dryrun-meta {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .dryrun-meta code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    background: #FFFFFF;
+    border: 1px solid var(--dry-bd-soft);
+    padding: 0 5px;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+
+  .live-off-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--live-bg);
+    border: 1px solid var(--live-bd);
+    color: var(--live-fg);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .dryrun-top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .dryrun-time {
+    font-size: 10.5px;
+    color: var(--ink-4);
+  }
+
+  .strip-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 4px;
+    border: 1px solid var(--dry-bd-soft);
+    background: #FFFFFF;
+    color: var(--dry-fg);
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+
+  .strip-action-btn:hover {
+    background: var(--dry-bg-2);
+    border-color: var(--dry-bd);
+  }
+
+  .dryrun-steps {
+    display: grid;
+    grid-template-columns: 1fr 14px 1fr 14px 1fr 14px 1fr 14px 1fr;
+    align-items: center;
+    gap: 4px;
+    height: 39px;
+  }
+
+  .dry-cell {
+    height: 39px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--dry-bd-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    text-align: left;
+    min-width: 0;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+
+  .dry-cell:hover {
+    border-color: var(--dry-bd);
+  }
+
+  .dry-cell.is-selected {
+    border-color: var(--action-bar);
+    background: #F4F8FE;
+    box-shadow: inset 0 0 0 1px var(--action-bar);
+  }
+
+  .dry-cell.is-active-sim {
+    border-color: var(--dry-bd);
+    background: var(--dry-pill-bg);
+  }
+
+  .dry-cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .dry-step-id {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .dry-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 0 5px;
+    height: 15px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .dry-status.st-matched { background: var(--trigger-bg); color: var(--trigger-fg); border: 1px solid var(--trigger-bd); }
+  .dry-status.st-passed  { background: var(--ok-bg);      color: var(--ok-fg);      border: 1px solid var(--ok-bd); }
+  .dry-status.st-sim     { background: var(--dry-pill-bg); color: var(--dry-fg);    border: 1px dashed var(--dry-bd); }
+  .dry-status.st-wait    { background: var(--delay-bg);   color: var(--delay-fg);   border: 1px solid var(--delay-bd); }
+
+  .dry-cell-sub {
+    font-size: 10.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dry-arrow {
+    color: #B49A74;
+    display: grid;
+    place-items: center;
+  }
+
+  /* ── Progressive Popovers & Status Toast (hidden on static load) ── */
+  .popover {
+    position: fixed;
+    z-index: 60;
+    width: 280px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    box-shadow: 0 12px 28px rgba(16, 24, 40, 0.14);
+    padding: 8px;
+  }
+
+  .popover[hidden] {
+    display: none;
+  }
+
+  .popover-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-4);
+    padding: 4px 8px 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 4px;
+  }
+
+  .popover-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 5px;
+    text-align: left;
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  .popover-item:hover {
+    background: var(--bg-muted);
+  }
+
+  .popover-item small {
+    display: block;
+    font-size: 10.5px;
+    color: var(--ink-4);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 98px;
+    left: 24px;
+    z-index: 70;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: #102A43;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, 0.22);
+    max-width: 460px;
+  }
+
+  .toast[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ══ Top Header (50px) ══ -->
+  <header class="topbar" aria-label="Automation header">
+    <div class="topbar-left">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 11.5L6.5 4.5L10.5 11.5H2.5Z"/>
+          <circle cx="12.5" cy="4.5" r="1.8"/>
+          <path d="M9.5 11.5H14"/>
+        </svg>
+      </div>
+      <div class="title-group">
+        <span class="crumb">Automations</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <h1 class="page-title">Equipment Calibration Reminder</h1>
+      </div>
+      <span class="draft-pill">
+        <span class="dot" aria-hidden="true"></span>
+        <span>Draft · Saved</span>
+      </span>
+    </div>
+
+    <div class="topbar-right">
+      <div class="mode-switch" role="group" aria-label="Automation mode">
+        <button class="mode-btn" type="button" data-mode="design" aria-pressed="true">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11.5 2.5L13.5 4.5L5.5 12.5H3.5V10.5L11.5 2.5Z"/>
+          </svg>
+          Design
+        </button>
+        <button class="mode-btn mode-dry" type="button" data-mode="dry-run" aria-pressed="false">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2.5H10M6.8 2.5V6.2L3.6 11.6A1.3 1.3 0 0 0 4.7 13.5H11.3A1.3 1.3 0 0 0 12.4 11.6L9.2 6.2V2.5"/>
+          </svg>
+          Dry-run
+        </button>
+        <button class="mode-btn mode-live" type="button" data-mode="live" aria-pressed="false">
+          <span class="live-state-dot" aria-hidden="true"></span>
+          Live · Off
+        </button>
+      </div>
+
+      <button class="diag-btn" type="button" id="diagBtn" aria-expanded="false" aria-controls="diagPopover">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#125E41" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="6"/>
+          <path d="M5.5 8.2L7.2 9.9L10.7 6.3"/>
+        </svg>
+        <span>0 errors</span>
+        <span aria-hidden="true">·</span>
+        <span class="diag-count-note">1 placeholder</span>
+      </button>
+
+      <div class="divider-v" aria-hidden="true"></div>
+
+      <button class="btn btn-secondary" type="button" id="runHeaderBtn">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 3.2L12.2 8L5 12.8V3.2Z"/>
+        </svg>
+        Run dry-run
+      </button>
+
+      <button class="btn btn-primary" type="button" id="activateBtn">Activate</button>
+    </div>
+  </header>
+
+  <!-- ══ Main Split Workspace (664px) ══ -->
+  <div class="workspace">
+
+    <!-- Left Pane: Strictly Sequential Linear Step Spine -->
+    <main class="spine-pane" aria-label="Sequential workflow steps">
+      <div class="spine-subbar">
+        <div class="spine-label">
+          <span>Sequence · 5 sequential steps</span>
+          <span class="topology-tag">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="8" cy="3" r="1.6"/>
+              <path d="M8 4.6V11.4"/>
+              <circle cx="8" cy="13" r="1.6"/>
+            </svg>
+            Single linear path · No branches
+          </span>
+        </div>
+        <div class="kbd-hint" aria-hidden="true">
+          <span class="kbd">↑</span><span class="kbd">↓</span> select
+          <span>·</span>
+          <span class="kbd">Tab</span> to <span class="kbd">+</span> insert
+        </div>
+      </div>
+
+      <div class="spine-scroll">
+        <ol class="spine-list" id="spineList" aria-label="Calibration reminder steps">
+
+          <!-- Step 1: Trigger -->
+          <li class="step-item">
+            <button type="button" class="step-card" data-step="1" data-role="trigger" aria-pressed="false">
+              <span class="step-icon-tile" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M11.2 2.5L4.5 11H10L8.8 17.5L15.5 9H10L11.2 2.5Z"/>
+                </svg>
+              </span>
+              <span class="step-main">
+                <span class="step-meta">
+                  <span class="step-num">01</span>
+                  <span class="role-badge">
+                    <svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.4 1.5L3 9.2h4.4L6.6 14.5 13 6.8H8.6l.8-5.3z"/></svg>
+                    Trigger
+                  </span>
+                </span>
+                <span class="step-title">Calibration certificate expiring</span>
+                <span class="step-summary">Event source: Calibration registry · Emits asset &amp; certificate fields</span>
+              </span>
+              <span class="step-right">
+                <span class="state-chip">Entry</span>
+                <span class="step-slot-tag">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.4"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+                  Fixed first
+                </span>
+              </span>
+            </button>
+          </li>
+
+          <!-- Inline + Insert 1→2 -->
+          <li class="connector" aria-label="Insert slot between step 1 and step 2">
+            <span class="connector-stem" aria-hidden="true"></span>
+            <span class="connector-arrow" aria-hidden="true"></span>
+            <button type="button" class="insert-btn" data-insert-after="1" aria-label="Insert step between step 1 and step 2" aria-expanded="false" aria-controls="insertPopover">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.2V12.8M3.2 8H12.8"/>
+              </svg>
+            </button>
+            <span class="insert-label" aria-hidden="true">Insert step</span>
+          </li>
+
+          <!-- Step 2: Filter -->
+          <li class="step-item">
+            <button type="button" class="step-card" data-step="2" data-role="filter" aria-pressed="false">
+              <span class="step-icon-tile" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 4.5H17L11.6 10.8V15.5L8.4 17V10.8L3 4.5Z"/>
+                </svg>
+              </span>
+              <span class="step-main">
+                <span class="step-meta">
+                  <span class="step-num">02</span>
+                  <span class="role-badge">
+                    <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 3h11.6L9.4 8.2V13l-2.8 1.2V8.2L2.2 3z"/></svg>
+                    Filter
+                  </span>
+                </span>
+                <span class="step-title">Asset class is Lab Scale</span>
+                <span class="step-summary">Continues only when Asset class equals “Lab Scale”</span>
+              </span>
+              <span class="step-right">
+                <span class="state-chip">Condition</span>
+                <span class="step-slot-tag">Stops if unmatched</span>
+              </span>
+            </button>
+          </li>
+
+          <!-- Inline + Insert 2→3 -->
+          <li class="connector" aria-label="Insert slot between step 2 and step 3">
+            <span class="connector-stem" aria-hidden="true"></span>
+            <span class="connector-arrow" aria-hidden="true"></span>
+            <button type="button" class="insert-btn" data-insert-after="2" aria-label="Insert step between step 2 and step 3" aria-expanded="false" aria-controls="insertPopover">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.2V12.8M3.2 8H12.8"/>
+              </svg>
+            </button>
+            <span class="insert-label" aria-hidden="true">Insert step</span>
+          </li>
+
+          <!-- Step 3: Action (Selected by default) -->
+          <li class="step-item">
+            <button type="button" class="step-card is-selected" data-step="3" data-role="action" aria-pressed="true">
+              <span class="step-icon-tile" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2.5" y="4.5" width="15" height="11" rx="1.8"/>
+                  <path d="M3 5.5L10 10.8L17 5.5"/>
+                </svg>
+              </span>
+              <span class="step-main">
+                <span class="step-meta">
+                  <span class="step-num">03</span>
+                  <span class="role-badge">
+                    <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.4"/><path d="M2.5 4.2L8 8.5l5.5-4.3"/></svg>
+                    Action
+                  </span>
+                </span>
+                <span class="step-title">Email lab supervisor</span>
+                <span class="step-summary">To: lab-supervisor@example.org · Uses asset &amp; certificate tokens</span>
+              </span>
+              <span class="step-right">
+                <span class="state-chip">
+                  <span class="chip-dot" aria-hidden="true"></span>
+                  Editing
+                </span>
+                <span class="step-placeholder-tag">Placeholder To</span>
+              </span>
+            </button>
+          </li>
+
+          <!-- Inline + Insert 3→4 -->
+          <li class="connector" aria-label="Insert slot between step 3 and step 4">
+            <span class="connector-stem" aria-hidden="true"></span>
+            <span class="connector-arrow" aria-hidden="true"></span>
+            <button type="button" class="insert-btn" data-insert-after="3" aria-label="Insert step between step 3 and step 4" aria-expanded="false" aria-controls="insertPopover">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.2V12.8M3.2 8H12.8"/>
+              </svg>
+            </button>
+            <span class="insert-label" aria-hidden="true">Insert step</span>
+          </li>
+
+          <!-- Step 4: Delay -->
+          <li class="step-item">
+            <button type="button" class="step-card" data-step="4" data-role="delay" aria-pressed="false">
+              <span class="step-icon-tile" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="10" cy="10" r="7.2"/>
+                  <path d="M10 6V10.2L12.8 11.8"/>
+                </svg>
+              </span>
+              <span class="step-main">
+                <span class="step-meta">
+                  <span class="step-num">04</span>
+                  <span class="role-badge">
+                    <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.2 1.4"/></svg>
+                    Delay
+                  </span>
+                </span>
+                <span class="step-title">Wait 3 business days</span>
+                <span class="step-summary">Pauses sequence for 3 business days before continuing</span>
+              </span>
+              <span class="step-right">
+                <span class="state-chip">Timer</span>
+                <span class="step-slot-tag">Sequential pause</span>
+              </span>
+            </button>
+          </li>
+
+          <!-- Inline + Insert 4→5 -->
+          <li class="connector" aria-label="Insert slot between step 4 and step 5">
+            <span class="connector-stem" aria-hidden="true"></span>
+            <span class="connector-arrow" aria-hidden="true"></span>
+            <button type="button" class="insert-btn" data-insert-after="4" aria-label="Insert step between step 4 and step 5" aria-expanded="false" aria-controls="insertPopover">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.2V12.8M3.2 8H12.8"/>
+              </svg>
+            </button>
+            <span class="insert-label" aria-hidden="true">Insert step</span>
+          </li>
+
+          <!-- Step 5: Action -->
+          <li class="step-item">
+            <button type="button" class="step-card" data-step="5" data-role="action" aria-pressed="false">
+              <span class="step-icon-tile" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="3.5" width="12" height="14" rx="1.6"/>
+                  <path d="M7.5 3.5V2.8A.8.8 0 0 1 8.3 2h3.4a.8.8 0 0 1 .8.8v.7"/>
+                  <path d="M7.2 9.2H12.8M7.2 12.6H11"/>
+                </svg>
+              </span>
+              <span class="step-main">
+                <span class="step-meta">
+                  <span class="step-num">05</span>
+                  <span class="role-badge">
+                    <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="2.8" width="10" height="11.2" rx="1.4"/><path d="M5.6 7h4.8M5.6 10h3.2"/></svg>
+                    Action
+                  </span>
+                </span>
+                <span class="step-title">Open maintenance work order</span>
+                <span class="step-summary">Creates work order linked to the triggering asset record</span>
+              </span>
+              <span class="step-right">
+                <span class="state-chip">Terminal</span>
+                <span class="step-slot-tag">Creates record</span>
+              </span>
+            </button>
+          </li>
+
+        </ol>
+
+        <div class="sequence-end" aria-hidden="true">
+          <span class="end-stem"></span>
+          <span class="end-pill">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8.2L6.5 11.7L13 4.8"/></svg>
+            End of sequence · Single path
+          </span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Pane: Contextual Configuration Inspector (440px) -->
+    <aside class="inspector" id="inspector" aria-label="Selected step configuration">
+      <div class="inspector-head">
+        <div class="inspector-head-left">
+          <div class="inspector-eyebrow">
+            <span id="inspRolePill" class="role-badge" style="--role-bg:var(--action-bg);--role-fg:var(--action-fg);--role-bd:var(--action-bd);">
+              <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.4"/><path d="M2.5 4.2L8 8.5l5.5-4.3"/></svg>
+              <span>Action</span>
+            </span>
+            <span id="inspStepCount">Step 3 of 5</span>
+          </div>
+          <h2 class="inspector-title" id="inspTitle">Email lab supervisor</h2>
+        </div>
+        <div class="inspector-tools">
+          <button type="button" class="icon-btn" id="moveUpBtn" title="Move step up" aria-label="Move step up">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10L8 6L12 10"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="moveDownBtn" title="Move step down" aria-label="Move step down">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6L8 10L12 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Static-first full configuration for Step 3: Email lab supervisor -->
+      <div class="inspector-body" id="inspectorBody">
+        <div class="field">
+          <label class="field-label" for="emailStepName">Step label</label>
+          <input class="control" id="emailStepName" type="text" value="Email lab supervisor">
+        </div>
+
+        <div class="field">
+          <div class="field-row-between">
+            <label class="field-label" for="emailTo">
+              To (recipient)
+              <span class="label-tag">Replace before Live</span>
+            </label>
+            <span class="label-optional">Required</span>
+          </div>
+          <div class="input-wrap">
+            <input class="control mono has-end-badge" id="emailTo" type="email" value="lab-supervisor@example.org">
+            <span class="input-end-badge">Placeholder</span>
+          </div>
+          <span class="field-help">Sample role alias — replace before activating live workflow.</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row-between">
+            <label class="field-label" for="emailCc">Cc</label>
+            <span class="label-optional">Optional</span>
+          </div>
+          <input class="control control-sm mono" id="emailCc" type="text" placeholder="e.g. quality-team@example.org">
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="emailSubject">Subject template</label>
+          <input class="control" id="emailSubject" type="text" value="Calibration certificate expiring: {{Asset ID}}">
+        </div>
+
+        <div class="tokens-box" aria-label="Upstream tokens from steps 1 and 2">
+          <div class="tokens-eyebrow">
+            <span>Upstream tokens (Steps 1–2)</span>
+            <span style="text-transform:none;letter-spacing:0;font-weight:500;">Click to insert</span>
+          </div>
+          <div class="tokens-row">
+            <button type="button" class="token-chip" data-token="{{Asset ID}}" title="From Step 1"><span class="token-step">1</span>Asset ID</button>
+            <button type="button" class="token-chip" data-token="{{Cert ID}}" title="From Step 1"><span class="token-step">1</span>Cert ID</button>
+            <button type="button" class="token-chip" data-token="{{Expiry date}}" title="From Step 1"><span class="token-step">1</span>Expiry date</button>
+            <button type="button" class="token-chip" data-token="{{Asset class}}" title="From Step 2"><span class="token-step from-2">2</span>Asset class</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row-between">
+            <label class="field-label" for="emailBody">Message body</label>
+            <span class="label-optional">Plain text</span>
+          </div>
+          <textarea class="textarea" id="emailBody">Hello Lab Supervisor,
+
+Asset {{Asset ID}} ({{Asset class}}) has an expiring certificate.
+Cert ID: {{Cert ID}} · Expiry: {{Expiry date}}
+
+Review before Step 4 waits 3 business days to open a work order.</textarea>
+        </div>
+
+        <div class="checks-row">
+          <label class="check-label">
+            <input type="checkbox" checked>
+            Attach certificate reference
+          </label>
+          <label class="check-label">
+            <input type="checkbox">
+            Request read receipt
+          </label>
+        </div>
+
+        <div class="safeguard-note" role="note">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 14px;margin-top:1px;" aria-hidden="true">
+            <path d="M6 2.5H10M6.8 2.5V6.2L3.6 11.6A1.3 1.3 0 0 0 4.7 13.5H11.3A1.3 1.3 0 0 0 12.4 11.6L9.2 6.2V2.5"/>
+          </svg>
+          <span><strong>Dry-run safe:</strong> In Test / Dry-run mode, this email is rendered locally for preview and never sent to external recipients.</span>
+        </div>
+      </div>
+
+      <div class="inspector-foot">
+        <span class="save-status" id="saveStatus">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#125E41" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.2L6.5 11.7L13 4.8"/></svg>
+          Draft saved locally
+        </span>
+        <div class="foot-actions">
+          <button type="button" class="btn btn-secondary" id="revertBtn" style="height:26px;font-size:11.5px;padding:0 10px;">Revert</button>
+          <button type="button" class="btn btn-primary" id="saveStepBtn" style="height:26px;font-size:11.5px;padding:0 10px;">Save step</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ══ Compact Test / Dry-Run Preview Strip (86px) ══ -->
+  <section class="dryrun-strip" id="dryrunStrip" aria-label="Dry-run test preview strip">
+    <div class="dryrun-top">
+      <div class="dryrun-top-left">
+        <span class="dryrun-badge">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2.5H10M6.8 2.5V6.2L3.6 11.6A1.3 1.3 0 0 0 4.7 13.5H11.3A1.3 1.3 0 0 0 12.4 11.6L9.2 6.2V2.5"/>
+          </svg>
+          Dry-run · Sample payload
+        </span>
+        <span class="dryrun-meta">Sample asset: <code>sample-scale-01</code> (Lab Scale · Expiring)</span>
+        <span class="live-off-pill">
+          <span class="live-state-dot" aria-hidden="true"></span>
+          Live mode: Off — no emails or work orders sent
+        </span>
+      </div>
+      <div class="dryrun-top-right">
+        <span class="dryrun-time" id="dryrunTime">Simulated snapshot (not live telemetry)</span>
+        <button type="button" class="strip-action-btn" id="rerunStripBtn">
+          <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M13 8a5 5 0 1 1-1.3-3.4M13 3.2V6.6H9.6"/>
+          </svg>
+          Re-run sample
+        </button>
+      </div>
+    </div>
+
+    <div class="dryrun-steps" aria-label="Sample step outcomes">
+      <button type="button" class="dry-cell" data-dry-step="1">
+        <span class="dry-cell-top">
+          <span class="dry-step-id">1 · Trigger</span>
+          <span class="dry-status st-matched">
+            <svg width="8" height="8" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5l9 5.5-9 5.5z"/></svg>
+            Matched
+          </span>
+        </span>
+        <span class="dry-cell-sub">Sample expiring event</span>
+      </button>
+
+      <span class="dry-arrow" aria-hidden="true">
+        <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8L6 12.5"/></svg>
+      </span>
+
+      <button type="button" class="dry-cell" data-dry-step="2">
+        <span class="dry-cell-top">
+          <span class="dry-step-id">2 · Filter</span>
+          <span class="dry-status st-passed">
+            <svg width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.2L6.5 11.7L13 4.8"/></svg>
+            Passed
+          </span>
+        </span>
+        <span class="dry-cell-sub">Class is Lab Scale</span>
+      </button>
+
+      <span class="dry-arrow" aria-hidden="true">
+        <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8L6 12.5"/></svg>
+      </span>
+
+      <button type="button" class="dry-cell is-selected" data-dry-step="3">
+        <span class="dry-cell-top">
+          <span class="dry-step-id">3 · Action</span>
+          <span class="dry-status st-sim">
+            <svg width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>
+            Simulated
+          </span>
+        </span>
+        <span class="dry-cell-sub">Email previewed, not sent</span>
+      </button>
+
+      <span class="dry-arrow" aria-hidden="true">
+        <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8L6 12.5"/></svg>
+      </span>
+
+      <button type="button" class="dry-cell" data-dry-step="4">
+        <span class="dry-cell-top">
+          <span class="dry-step-id">4 · Delay</span>
+          <span class="dry-status st-wait">
+            <svg width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4l4.5 4L3 12M8.5 4L13 8l-4.5 4"/></svg>
+            Fast-fwd
+          </span>
+        </span>
+        <span class="dry-cell-sub">Wait 3 business days</span>
+      </button>
+
+      <span class="dry-arrow" aria-hidden="true">
+        <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5L10.5 8L6 12.5"/></svg>
+      </span>
+
+      <button type="button" class="dry-cell" data-dry-step="5">
+        <span class="dry-cell-top">
+          <span class="dry-step-id">5 · Action</span>
+          <span class="dry-status st-sim">
+            <svg width="8" height="8" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="5"/><circle cx="8" cy="8" r="1.8" fill="currentColor"/></svg>
+            Simulated
+          </span>
+        </span>
+        <span class="dry-cell-sub">WO payload, not created</span>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- Progressive Popover: Inline + Insert Menu -->
+<div class="popover" id="insertPopover" role="menu" hidden>
+  <div class="popover-title" id="insertPopoverTitle">Insert step between steps</div>
+  <button type="button" class="popover-item" role="menuitem" data-insert-kind="Filter condition">
+    <span class="step-icon-tile" style="width:26px;height:26px;flex:0 0 26px;--role-bg:var(--filter-bg);--role-bd:var(--filter-bd);--role-fg:var(--filter-fg);border-radius:6px;">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 4.5H17L11.6 10.8V15.5L8.4 17V10.8L3 4.5Z"/></svg>
+    </span>
+    <span><strong>Filter condition</strong><small>Stop sequence unless criteria match</small></span>
+  </button>
+  <button type="button" class="popover-item" role="menuitem" data-insert-kind="Send email / alert">
+    <span class="step-icon-tile" style="width:26px;height:26px;flex:0 0 26px;--role-bg:var(--action-bg);--role-bd:var(--action-bd);--role-fg:var(--action-fg);border-radius:6px;">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="4.5" width="15" height="11" rx="1.8"/><path d="M3 5.5L10 10.8L17 5.5"/></svg>
+    </span>
+    <span><strong>Send email / alert</strong><small>Notify a role or team alias</small></span>
+  </button>
+  <button type="button" class="popover-item" role="menuitem" data-insert-kind="Delay / wait">
+    <span class="step-icon-tile" style="width:26px;height:26px;flex:0 0 26px;--role-bg:var(--delay-bg);--role-bd:var(--delay-bd);--role-fg:var(--delay-fg);border-radius:6px;">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="10" cy="10" r="7.2"/><path d="M10 6V10.2L12.8 11.8"/></svg>
+    </span>
+    <span><strong>Delay / wait</strong><small>Pause before running the next step</small></span>
+  </button>
+  <button type="button" class="popover-item" role="menuitem" data-insert-kind="Create work order">
+    <span class="step-icon-tile" style="width:26px;height:26px;flex:0 0 26px;--role-bg:var(--action-bg);--role-bd:var(--action-bd);--role-fg:var(--action-fg);border-radius:6px;">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="3.5" width="12" height="14" rx="1.6"/><path d="M7.2 9.2H12.8M7.2 12.6H11"/></svg>
+    </span>
+    <span><strong>Create work order</strong><small>Open a linked maintenance record</small></span>
+  </button>
+</div>
+
+<!-- Progressive Popover: Diagnostics / Activate Review -->
+<div class="popover" id="diagPopover" style="width:320px;" role="dialog" aria-label="Checks and activation review" hidden>
+  <div class="popover-title">Pre-activation checks · 5 steps</div>
+  <button type="button" class="popover-item" id="jumpStep3Btn" style="background:var(--dry-bg);border:1px dashed var(--dry-bd-soft);margin-bottom:4px;">
+    <span style="color:var(--dry-fg);font-weight:700;font-size:10.5px;flex:0 0 auto;">NOTE</span>
+    <span><strong>Step 3: Email lab supervisor</strong><small>Recipient uses placeholder address. Replace before going Live.</small></span>
+  </button>
+  <div style="padding:5px 8px 3px;font-size:11px;color:var(--ink-3);">
+    All 5 sequential steps passed structural validation (0 blocking errors).
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(() => {
+  const inspectorBody = document.getElementById('inspectorBody');
+  const inspTitle = document.getElementById('inspTitle');
+  const inspStepCount = document.getElementById('inspStepCount');
+  const inspRolePill = document.getElementById('inspRolePill');
+  const moveUpBtn = document.getElementById('moveUpBtn');
+  const moveDownBtn = document.getElementById('moveDownBtn');
+  const saveStatus = document.getElementById('saveStatus');
+  const toast = document.getElementById('toast');
+  const insertPopover = document.getElementById('insertPopover');
+  const insertPopoverTitle = document.getElementById('insertPopoverTitle');
+  const diagPopover = document.getElementById('diagPopover');
+  const diagBtn = document.getElementById('diagBtn');
+  const activateBtn = document.getElementById('activateBtn');
+  const runHeaderBtn = document.getElementById('runHeaderBtn');
+  const rerunStripBtn = document.getElementById('rerunStripBtn');
+  const dryrunTime = document.getElementById('dryrunTime');
+
+  const step3Markup = inspectorBody.innerHTML;
+  let lastFocusedFieldId = 'emailBody';
+  let currentStep = 3;
+  let toastTimer = null;
+
+  const roleIcons = {
+    trigger: '<svg width="9" height="9" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M9.4 1.5L3 9.2h4.4L6.6 14.5 13 6.8H8.6l.8-5.3z"/></svg>',
+    filter: '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 3h11.6L9.4 8.2V13l-2.8 1.2V8.2L2.2 3z"/></svg>',
+    email: '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1.4"/><path d="M2.5 4.2L8 8.5l5.5-4.3"/></svg>',
+    delay: '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.6V8l2.2 1.4"/></svg>',
+    workorder: '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="2.8" width="10" height="11.2" rx="1.4"/><path d="M5.6 7h4.8M5.6 10h3.2"/></svg>'
+  };
+
+  const stepMeta = {
+    1: {
+      role: 'Trigger',
+      icon: roleIcons.trigger,
+      roleStyle: '--role-bg:var(--trigger-bg);--role-fg:var(--trigger-fg);--role-bd:var(--trigger-bd);',
+      title: 'Calibration certificate expiring',
+      html: `
+        <div class="field">
+          <label class="field-label" for="s1Name">Step label</label>
+          <input class="control" id="s1Name" type="text" value="Calibration certificate expiring">
+        </div>
+        <div class="field">
+          <label class="field-label" for="s1Src">Event source</label>
+          <select class="control" id="s1Src"><option selected>Equipment Calibration Registry</option></select>
+        </div>
+        <div class="kv-box">
+          <div class="kv-row"><span class="kv-key">Trigger slot</span><span class="kv-val">Fixed first (Step 1)</span></div>
+          <div class="kv-row"><span class="kv-key">Event state</span><span class="kv-val">Certificate expiring</span></div>
+          <div class="kv-row"><span class="kv-key">Emitted fields</span><span class="kv-val">Asset ID, Cert ID, Expiry, Class</span></div>
+        </div>
+        <div class="safeguard-note">
+          <span><strong>Dry-run note:</strong> Uses sample record <code>sample-scale-01</code> instead of subscribing to live registry events.</span>
+        </div>`
+    },
+    2: {
+      role: 'Filter',
+      icon: roleIcons.filter,
+      roleStyle: '--role-bg:var(--filter-bg);--role-fg:var(--filter-fg);--role-bd:var(--filter-bd);',
+      title: 'Asset class is Lab Scale',
+      html: `
+        <div class="field">
+          <label class="field-label" for="s2Name">Step label</label>
+          <input class="control" id="s2Name" type="text" value="Asset class is Lab Scale">
+        </div>
+        <div class="rule-group-box">
+          <div class="rule-group-head">
+            <span>Match ALL conditions</span>
+            <span style="font-weight:500;text-transform:none;letter-spacing:0;">1 rule</span>
+          </div>
+          <div class="grid-2">
+            <select class="control" aria-label="Filter field"><option selected>Asset class</option></select>
+            <select class="control" aria-label="Filter operator"><option selected>is</option><option>is not</option></select>
+          </div>
+          <select class="control" aria-label="Filter value"><option selected>Lab Scale</option></select>
+        </div>
+        <div class="rule-sentence"><strong>Summary:</strong> Continue to Step 3 only when <strong>Asset class</strong> is <strong>Lab Scale</strong>. Unmatched assets stop cleanly with no email or work order created.</div>`
+    },
+    3: {
+      role: 'Action',
+      icon: roleIcons.email,
+      roleStyle: '--role-bg:var(--action-bg);--role-fg:var(--action-fg);--role-bd:var(--action-bd);',
+      title: 'Email lab supervisor',
+      html: step3Markup
+    },
+    4: {
+      role: 'Delay',
+      icon: roleIcons.delay,
+      roleStyle: '--role-bg:var(--delay-bg);--role-fg:var(--delay-fg);--role-bd:var(--delay-bd);',
+      title: 'Wait 3 business days',
+      html: `
+        <div class="field">
+          <label class="field-label" for="s4Name">Step label</label>
+          <input class="control" id="s4Name" type="text" value="Wait 3 business days">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="s4Amount">Duration</label>
+            <input class="control mono" id="s4Amount" type="number" min="1" value="3">
+          </div>
+          <div class="field">
+            <label class="field-label" for="s4Unit">Unit</label>
+            <select class="control" id="s4Unit"><option selected>business days</option><option>calendar days</option><option>hours</option></select>
+          </div>
+        </div>
+        <div class="rule-sentence"><strong>Behavior:</strong> Pauses execution sequentially for <strong>3 business days</strong> after Step 3 before advancing to Step 5.</div>
+        <div class="safeguard-note">
+          <span><strong>Dry-run note:</strong> Wait intervals are fast-forwarded in Test mode so downstream preview steps render immediately.</span>
+        </div>`
+    },
+    5: {
+      role: 'Action',
+      icon: roleIcons.workorder,
+      roleStyle: '--role-bg:var(--action-bg);--role-fg:var(--action-fg);--role-bd:var(--action-bd);',
+      title: 'Open maintenance work order',
+      html: `
+        <div class="field">
+          <label class="field-label" for="s5Name">Step label</label>
+          <input class="control" id="s5Name" type="text" value="Open maintenance work order">
+        </div>
+        <div class="field">
+          <label class="field-label" for="s5Target">Target system</label>
+          <select class="control" id="s5Target"><option selected>Maintenance Work Orders (linked asset)</option></select>
+        </div>
+        <div class="kv-box">
+          <div class="kv-row"><span class="kv-key">Asset link</span><span class="kv-val">{{Asset ID}}</span></div>
+          <div class="kv-row"><span class="kv-key">Certificate ref</span><span class="kv-val">{{Cert ID}}</span></div>
+          <div class="kv-row"><span class="kv-key">Work order title</span><span class="kv-val">Calibration: {{Asset ID}}</span></div>
+        </div>
+        <div class="safeguard-note">
+          <span><strong>Dry-run note:</strong> Generates the work order payload for review without creating a live maintenance ticket.</span>
+        </div>`
+    }
+  };
+
+  function showToast(message) {
+    toast.textContent = message;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+  }
+
+  function closePopovers() {
+    insertPopover.hidden = true;
+    diagPopover.hidden = true;
+    diagBtn.setAttribute('aria-expanded', 'false');
+    document.querySelectorAll('.insert-btn').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  }
+
+  function bindStep3Tokens() {
+    const bodyEl = document.getElementById('emailBody');
+    const subjEl = document.getElementById('emailSubject');
+    if (bodyEl) bodyEl.addEventListener('focus', () => { lastFocusedFieldId = 'emailBody'; });
+    if (subjEl) subjEl.addEventListener('focus', () => { lastFocusedFieldId = 'emailSubject'; });
+
+    inspectorBody.querySelectorAll('.token-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const target = document.getElementById(lastFocusedFieldId) || bodyEl;
+        if (!target) return;
+        const tok = chip.dataset.token;
+        const start = target.selectionStart ?? target.value.length;
+        const end = target.selectionEnd ?? target.value.length;
+        target.value = target.value.slice(0, start) + tok + target.value.slice(end);
+        target.focus();
+        target.setSelectionRange(start + tok.length, start + tok.length);
+        saveStatus.textContent = 'Unsaved edits';
+      });
+    });
+  }
+
+  function selectStep(num) {
+    currentStep = num;
+    const meta = stepMeta[num];
+    if (!meta) return;
+
+    document.querySelectorAll('.step-card').forEach(card => {
+      const n = Number(card.dataset.step);
+      const active = n === num;
+      card.classList.toggle('is-selected', active);
+      card.setAttribute('aria-pressed', String(active));
+      const chip = card.querySelector('.state-chip');
+      if (chip) {
+        if (active) {
+          chip.innerHTML = '<span class="chip-dot" aria-hidden="true"></span>Editing';
+        } else {
+          const labels = { 1: 'Entry', 2: 'Condition', 3: 'Email', 4: 'Timer', 5: 'Terminal' };
+          chip.textContent = labels[n];
+        }
+      }
+    });
+
+    document.querySelectorAll('.dry-cell').forEach(cell => {
+      cell.classList.toggle('is-selected', Number(cell.dataset.dryStep) === num);
+    });
+
+    inspRolePill.setAttribute('style', meta.roleStyle);
+    inspRolePill.innerHTML = `${meta.icon}<span>${meta.role}</span>`;
+    inspStepCount.textContent = `Step ${num} of 5`;
+    inspTitle.textContent = meta.title;
+    inspectorBody.innerHTML = meta.html;
+    moveUpBtn.disabled = num <= 2;
+    moveDownBtn.disabled = num === 1 || num >= 5;
+    if (num === 3) bindStep3Tokens();
+  }
+
+  bindStep3Tokens();
+
+  document.querySelectorAll('.step-card').forEach(card => {
+    card.addEventListener('click', () => {
+      closePopovers();
+      selectStep(Number(card.dataset.step));
+    });
+    card.addEventListener('keydown', (e) => {
+      const n = Number(card.dataset.step);
+      if (e.key === 'ArrowDown' && n < 5) {
+        e.preventDefault();
+        document.querySelector(`.step-card[data-step="${n + 1}"]`)?.focus();
+        selectStep(n + 1);
+      } else if (e.key === 'ArrowUp' && n > 1) {
+        e.preventDefault();
+        document.querySelector(`.step-card[data-step="${n - 1}"]`)?.focus();
+        selectStep(n - 1);
+      }
+    });
+  });
+
+  document.querySelectorAll('.dry-cell').forEach(cell => {
+    cell.addEventListener('click', () => {
+      closePopovers();
+      selectStep(Number(cell.dataset.dryStep));
+    });
+  });
+
+  document.querySelectorAll('.insert-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const after = Number(btn.dataset.insertAfter);
+      const wasOpen = !insertPopover.hidden && btn.getAttribute('aria-expanded') === 'true';
+      closePopovers();
+      if (wasOpen) return;
+
+      const r = btn.getBoundingClientRect();
+      insertPopoverTitle.textContent = `Insert between Step ${after} & Step ${after + 1}`;
+      insertPopover.style.left = `${Math.min(r.right + 12, window.innerWidth - 300)}px`;
+      insertPopover.style.top = `${Math.max(58, Math.min(r.top - 24, window.innerHeight - 300))}px`;
+      insertPopover.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+    });
+  });
+
+  insertPopover.querySelectorAll('.popover-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const kind = item.dataset.insertKind;
+      closePopovers();
+      showToast(`Preview mode: “${kind}” insert menu ready (sequence kept at 5 steps).`);
+    });
+  });
+
+  function openDiagPopover(anchor) {
+    const r = anchor.getBoundingClientRect();
+    diagPopover.style.left = `${Math.max(12, Math.min(r.right - 320, window.innerWidth - 332))}px`;
+    diagPopover.style.top = `${r.bottom + 6}px`;
+    diagPopover.hidden = false;
+    diagBtn.setAttribute('aria-expanded', 'true');
+  }
+
+  diagBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasOpen = !diagPopover.hidden;
+    closePopovers();
+    if (!wasOpen) openDiagPopover(diagBtn);
+  });
+
+  activateBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closePopovers();
+    openDiagPopover(activateBtn);
+    showToast('Review placeholder recipient on Step 3 before switching to Live mode.');
+  });
+
+  document.getElementById('jumpStep3Btn').addEventListener('click', () => {
+    closePopovers();
+    selectStep(3);
+    const toInput = document.getElementById('emailTo');
+    if (toInput) { toInput.focus(); toInput.select(); }
+  });
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      closePopovers();
+      const mode = btn.dataset.mode;
+      if (mode === 'live') {
+        openDiagPopover(activateBtn);
+        showToast('Live mode stays Off until placeholder recipient on Step 3 is replaced.');
+        return;
+      }
+      document.querySelectorAll('.mode-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+      if (mode === 'dry-run') {
+        runSampleSimulation();
+      } else {
+        showToast('Design mode active — edits stay in draft.');
+      }
+    });
+  });
+
+  function runSampleSimulation() {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      dryrunTime.textContent = 'Sample re-run complete (Live off)';
+      showToast('Dry-run complete using sample asset sample-scale-01. Zero live side effects.');
+      return;
+    }
+    [1, 2, 3, 4, 5].forEach((step, idx) => {
+      setTimeout(() => {
+        document.querySelectorAll('.dry-cell').forEach(c => c.classList.toggle('is-active-sim', Number(c.dataset.dryStep) === step));
+        document.querySelectorAll('.step-card').forEach(c => c.classList.toggle('is-pulsing', Number(c.dataset.step) === step));
+        if (idx === 4) {
+          setTimeout(() => {
+            document.querySelectorAll('.dry-cell').forEach(c => c.classList.remove('is-active-sim'));
+            document.querySelectorAll('.step-card').forEach(c => c.classList.remove('is-pulsing'));
+            dryrunTime.textContent = 'Sample re-run complete (Live off)';
+            showToast('Dry-run complete using sample asset sample-scale-01. No emails or work orders sent.');
+          }, 240);
+        }
+      }, idx * 160);
+    });
+  }
+
+  runHeaderBtn.addEventListener('click', runSampleSimulation);
+  rerunStripBtn.addEventListener('click', runSampleSimulation);
+
+  moveUpBtn.addEventListener('click', () => {
+    showToast(currentStep <= 2 ? 'Step 1 is locked as the Trigger.' : 'Sequence kept in fixed order for this preview.');
+  });
+  moveDownBtn.addEventListener('click', () => {
+    showToast('Sequence kept in fixed order for this preview.');
+  });
+
+  document.getElementById('saveStepBtn').addEventListener('click', () => {
+    saveStatus.innerHTML = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="#125E41" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.2L6.5 11.7L13 4.8"/></svg> Draft saved locally';
+    showToast(`Saved draft changes for Step ${currentStep}.`);
+  });
+
+  document.getElementById('revertBtn').addEventListener('click', () => {
+    selectStep(currentStep);
+    showToast(`Reverted Step ${currentStep} to saved draft values.`);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!insertPopover.contains(e.target) && !diagPopover.contains(e.target)) {
+      closePopovers();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePopovers();
+  });
+})();
+</script>
+</body>
+</html>

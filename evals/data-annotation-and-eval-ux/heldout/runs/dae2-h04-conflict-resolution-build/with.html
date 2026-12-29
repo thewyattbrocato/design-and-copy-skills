@@ -1,0 +1,2008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linden Insurance Ops — Disagreement Adjudication</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-canvas: #F3F5F7;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-muted: #EEF2F5;
+      --border: #DCE2E8;
+      --border-strong: #C3CDD7;
+      --ink: #16202A;
+      --ink-secondary: #3B4B5B;
+      --ink-muted: #526273;
+      --brand: #1B4952;
+      --brand-hover: #14383F;
+      --brand-tint: #EDF4F5;
+      --hl-bg: #ECEFF3;
+      --hl-line: #64748B;
+      --hl-tag-bg: #DCE3EA;
+      --hl-tag-ink: #1E2D3D;
+      --match-bg: #EFF6F2;
+      --match-border: #B3CEC0;
+      --match-ink: #1F4E35;
+      --conflict-bg: #FCF4E8;
+      --conflict-border: #D9BC91;
+      --conflict-ink: #72470F;
+      --warn-bg: #FEF6EE;
+      --warn-border: #DFBA92;
+      --warn-ink: #6D3B10;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --radius-sm: 5px;
+      --radius-md: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      min-height: 100vh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      height: 46px;
+      padding: 0 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .crumb-sep {
+      color: #9AA6B2;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    .page-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .claim-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      white-space: nowrap;
+    }
+
+    .blind-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .queue-counter {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .queue-counter strong {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .btn-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 29px;
+      padding: 0 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-header:hover {
+      background: var(--bg-subtle);
+      border-color: #9AA8B6;
+    }
+
+    .btn-header:focus-visible,
+    .btn-primary:focus-visible,
+    .btn-secondary:focus-visible,
+    .btn-exit:focus-visible,
+    .cite-chip:focus-visible,
+    .drawer-close:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .keycap {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg-muted);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 0 4px;
+      line-height: 15px;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      flex: 1;
+      padding: 12px 20px 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .neutral-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--bg-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+
+    /* Source Adjuster Note Card */
+    .note-meta {
+      padding: 5px 16px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .note-meta span strong {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .note-body {
+      padding: 12px 16px 13px;
+      font-size: 13px;
+      line-height: 1.68;
+      color: #1B2733;
+    }
+
+    .note-body p {
+      margin: 0 0 8px;
+      max-width: 96ch;
+    }
+
+    .note-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    mark.hl {
+      background: var(--hl-bg);
+      color: inherit;
+      padding: 1px 2px 1px;
+      border-bottom: 2px solid var(--hl-line);
+      border-radius: 2px 2px 0 0;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      transition: background 0.14s ease, border-color 0.14s ease, outline-color 0.14s ease;
+    }
+
+    mark.hl.is-focused {
+      background: #DFEBEE;
+      border-bottom-color: var(--brand);
+      outline: 2px solid var(--brand);
+      outline-offset: 1px;
+    }
+
+    .ex-tag {
+      display: inline-block;
+      margin-left: 3px;
+      padding: 0 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 14px;
+      vertical-align: 1px;
+      color: var(--hl-tag-ink);
+      background: var(--hl-tag-bg);
+      border: 1px solid #B8C4D0;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    mark.hl.is-focused .ex-tag {
+      background: var(--brand);
+      color: #FFFFFF;
+      border-color: var(--brand);
+    }
+
+    /* Comparison Table Card */
+    .compare-card {
+      flex: 1;
+    }
+
+    .summary-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      line-height: 1.3;
+    }
+
+    .status-pill.is-match {
+      background: var(--match-bg);
+      border-color: var(--match-border);
+      color: var(--match-ink);
+    }
+
+    .status-pill.is-conflict {
+      background: var(--conflict-bg);
+      border-color: var(--conflict-border);
+      color: var(--conflict-ink);
+    }
+
+    .cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .cmp-table col.col-field {
+      width: 17.7%;
+    }
+
+    .cmp-table col.col-status {
+      width: 13.7%;
+    }
+
+    .cmp-table col.col-annotator {
+      width: 34.3%;
+    }
+
+    .cmp-table thead th {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      vertical-align: middle;
+    }
+
+    .cmp-table thead th.ann-col-head {
+      border-left: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12.5px;
+    }
+
+    .ann-head-inner {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .anon-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg-muted);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .cmp-table tbody tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cmp-table tbody tr.row-match {
+      background: #FAFCFB;
+    }
+
+    .cmp-table tbody td {
+      padding: 9px 12px;
+      vertical-align: middle;
+    }
+
+    .cmp-table tbody td.ann-cell {
+      border-left: 1px solid var(--border);
+    }
+
+    .field-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .pick-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .pick-value.is-matched {
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .pick-evidence {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Rationales Band (strictly equal widths matching table columns) */
+    .rationales-band {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 31.4% 34.3% 34.3%;
+      background: #FCFDFE;
+      min-height: 102px;
+    }
+
+    .rat-stub {
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+
+    .rat-stub-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rat-stub-note {
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--ink-muted);
+    }
+
+    .rat-cell {
+      padding: 11px 12px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .rat-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #243342;
+    }
+
+    .cite-chip {
+      display: inline-block;
+      padding: 0 4px;
+      margin: 0 1px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 15px;
+      color: var(--hl-tag-ink);
+      background: var(--hl-tag-bg);
+      border: 1px solid #B8C4D0;
+      border-radius: 3px;
+      cursor: pointer;
+      vertical-align: 1px;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+
+    .cite-chip:hover,
+    .cite-chip.is-active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #FFFFFF;
+    }
+
+    .compare-footer {
+      padding: 6px 16px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Right Column: Final Verdict Card */
+    .verdict-header {
+      padding: 9px 16px 8px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .verdict-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .verdict-header-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .verdict-form {
+      flex: 1;
+      padding: 10px 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .agreed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      background: var(--match-bg);
+      border: 1px solid var(--match-border);
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      color: var(--match-ink);
+    }
+
+    .agreed-row strong {
+      font-weight: 700;
+    }
+
+    fieldset.verdict-group,
+    fieldset.root-cause-group {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+
+    legend.field-legend {
+      float: left;
+      width: 100%;
+      padding: 0;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .req-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .rule-ref {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg-muted);
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+
+    .pill-grid {
+      clear: both;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .opt-pill {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 31px;
+      padding: 4px 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .opt-pill:hover {
+      background: var(--bg-subtle);
+      border-color: #8E9EAE;
+    }
+
+    .opt-pill:has(input:checked),
+    .opt-pill.is-selected {
+      background: var(--brand-tint);
+      border-color: var(--brand);
+      color: var(--brand);
+      font-weight: 600;
+    }
+
+    .opt-pill:has(input:focus-visible) {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .custom-radio {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 13px;
+      height: 13px;
+      margin: 0;
+      border-radius: 50%;
+      border: 1.5px solid #8A99A8;
+      background: #FFFFFF;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: border-color 0.12s ease, border-width 0.12s ease;
+    }
+
+    .custom-radio:checked {
+      border: 4px solid var(--brand);
+      background: #FFFFFF;
+    }
+
+    .custom-radio:focus-visible {
+      outline: none;
+    }
+
+    .inline-rule {
+      margin: 3px 0 0;
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .section-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 1px 0;
+    }
+
+    /* Separate Root-Cause Selector */
+    .rc-list {
+      clear: both;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rc-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .rc-option:hover {
+      background: var(--bg-subtle);
+      border-color: #8E9EAE;
+    }
+
+    .rc-option:has(input:checked),
+    .rc-option.is-selected {
+      background: var(--brand-tint);
+      border-color: var(--brand);
+    }
+
+    .rc-option:has(input:focus-visible) {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .rc-copy {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .rc-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .rc-desc {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Rationale Box */
+    .rationale-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rationale-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rationale-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .char-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-muted);
+    }
+
+    .rationale-input {
+      width: 100%;
+      height: 64px;
+      padding: 7px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--ink);
+      resize: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .rationale-input::placeholder {
+      color: #708090;
+    }
+
+    .rationale-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 2px rgba(27, 73, 82, 0.16);
+    }
+
+    .input-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Inline Validation Notice */
+    .form-notice {
+      padding: 5px 9px;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      line-height: 1.35;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .form-notice[hidden] {
+      display: none;
+    }
+
+    /* Operational Exits Row (separated from valid classes) */
+    .exit-row {
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .exit-caption {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .exit-buttons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-exit {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 26px;
+      padding: 0 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn-exit:hover {
+      background: var(--bg-muted);
+      border-color: #8E9EAE;
+      color: var(--ink);
+    }
+
+    /* Primary Actions Footer */
+    .action-row {
+      margin-top: auto;
+      padding-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-status {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .action-buttons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-secondary {
+      height: 33px;
+      padding: 0 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .btn-primary {
+      height: 33px;
+      padding: 0 14px;
+      background: var(--brand);
+      border: 1px solid var(--brand);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      color: #FFFFFF;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    /* Inline Guidelines Drawer (hidden on initial load) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.24);
+      z-index: 40;
+    }
+
+    .drawer-backdrop[hidden],
+    .guidelines-drawer[hidden],
+    .toast-bar[hidden],
+    .export-preview[hidden] {
+      display: none;
+    }
+
+    .guidelines-drawer {
+      position: fixed;
+      top: 46px;
+      right: 0;
+      bottom: 0;
+      width: 430px;
+      max-width: 92vw;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-header h2 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .drawer-header span {
+      display: block;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .drawer-close {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .rule-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+    }
+
+    .rule-card h3 {
+      margin: 0 0 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rule-card p {
+      margin: 0 0 6px;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: var(--ink-secondary);
+    }
+
+    .rule-card ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    .rule-card li {
+      margin-bottom: 3px;
+    }
+
+    .hotkey-pref {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--ink);
+    }
+
+    /* Non-blocking Toast & Undo Buffer */
+    .toast-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      min-width: 460px;
+      max-width: 680px;
+      background: #16202A;
+      color: #F8FAFC;
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .toast-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .toast-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .toast-btn {
+      height: 25px;
+      padding: 0 9px;
+      background: #283645;
+      border: 1px solid #4A5A6B;
+      border-radius: 4px;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toast-btn:hover {
+      background: #354759;
+    }
+
+    .toast-btn.undo-btn {
+      background: #FFFFFF;
+      color: #16202A;
+      border-color: #FFFFFF;
+    }
+
+    .toast-btn.undo-btn:hover {
+      background: #E7EDF2;
+    }
+
+    .export-preview {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 4px;
+      background: #0E151C;
+      border: 1px solid #303F4F;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.45;
+      color: #D7E3EC;
+      overflow-x: auto;
+      white-space: pre;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#1B4952"/>
+            <path d="M8.5 7.5V16.5H15.5" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="15.5" cy="9.5" r="2" fill="#A5CFD6"/>
+          </svg>
+        </span>
+        <span class="brand-name">Linden Insurance Ops</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span class="page-title">Disagreement Adjudication</span>
+        <span class="claim-pill">LN-2026-48192</span>
+      </div>
+
+      <div class="blind-indicator" title="Reviewer identities and titles are withheld; left/right column order is randomized.">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="9" rx="2" stroke="#3B4B5B" stroke-width="2"/>
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#3B4B5B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>Blind aliases · Equal weight · Randomized order</span>
+      </div>
+
+      <div class="topbar-right">
+        <span class="queue-counter">Conflict <strong>4</strong> / 19</span>
+        <button type="button" class="btn-header" id="guidelines-toggle" aria-expanded="false" aria-controls="guidelines-drawer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z" stroke="#3B4B5B" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M8 8h8M8 12h6" stroke="#3B4B5B" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+          <span>Guidelines v4.2</span>
+          <span class="keycap" aria-hidden="true">G</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Column: Source Artifact + Equal-Weight Comparison -->
+      <div class="left-col">
+        <section class="card note-card" aria-labelledby="note-heading">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h1 class="card-title" id="note-heading">Adjuster Field Note</h1>
+              <span class="card-subtitle">Homeowners Claim · HO-3</span>
+            </div>
+            <span class="neutral-pill">Neutral excerpts E1–E4 · Unlinked to reviewers</span>
+          </div>
+          <div class="note-meta">
+            <span><strong>Loss Date:</strong> Dec 26, 2026</span>
+            <span><strong>Inspected:</strong> Dec 27, 2026</span>
+            <span><strong>Property:</strong> Single-Family Dwelling</span>
+            <span><strong>Attachments:</strong> 12 photos, Weather log</span>
+            <span><strong>Status:</strong> Unedited field text</span>
+          </div>
+          <div class="note-body" id="adjuster-note">
+            <p>Property inspected following an overnight convective storm cell over Oakridge. <mark class="hl" data-excerpt="E1">On the south and west roof slopes, fourteen asphalt shingles show pea-to-quarter-sized hail bruising with light granule loss and two dented soft-metal box vents<span class="ex-tag">E1</span></mark>. <mark class="hl" data-excerpt="E2">No active interior ceiling leak is present in the attic today, though temporary tarping before Thursday's forecasted rain band was discussed with the insured<span class="ex-tag">E2</span></mark>.</p>
+            <p><mark class="hl" data-excerpt="E3">In the backyard, a 28-foot section of 6-foot cedar privacy fence is downed toward the alley following strong gusts recorded during the same hour<span class="ex-tag">E3</span></mark>. <mark class="hl" data-excerpt="E4">Two snapped pine posts show visible rot at grade; the homeowner asked whether fence repairs carry a separate policy cap<span class="ex-tag">E4</span></mark>. Temporary bracing has not yet been installed.</p>
+          </div>
+        </section>
+
+        <section class="card compare-card" aria-labelledby="compare-heading">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <h2 class="card-title" id="compare-heading">Independent Label Comparison</h2>
+              <span class="card-subtitle">Dual-blind submissions</span>
+            </div>
+            <div class="summary-badges">
+              <span class="status-pill is-match">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 8.5L6.5 12L13 4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                1 Match
+              </span>
+              <span class="status-pill is-conflict">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M2.5 5.5H13.5M2.5 10.5H13.5M10.5 2.5L5.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+                3 Conflicts
+              </span>
+            </div>
+          </div>
+
+          <table class="cmp-table" aria-label="Annotator label comparison">
+            <colgroup>
+              <col class="col-field">
+              <col class="col-status">
+              <col class="col-annotator">
+              <col class="col-annotator">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">Field</th>
+                <th scope="col">Status</th>
+                <th scope="col" class="ann-col-head">
+                  <div class="ann-head-inner">
+                    <span class="anon-chip" aria-hidden="true">A1</span>
+                    <span>Annotator 1</span>
+                  </div>
+                </th>
+                <th scope="col" class="ann-col-head">
+                  <div class="ann-head-inner">
+                    <span class="anon-chip" aria-hidden="true">A2</span>
+                    <span>Annotator 2</span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-match">
+                <td>
+                  <span class="field-name">Loss Category</span>
+                  <span class="field-hint">Baseline event</span>
+                </td>
+                <td>
+                  <span class="status-pill is-match">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M3 8.5L6.5 12L13 4.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Match
+                  </span>
+                </td>
+                <td class="ann-cell">
+                  <div class="pick-value is-matched">Weather Event</div>
+                </td>
+                <td class="ann-cell">
+                  <div class="pick-value is-matched">Weather Event</div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="field-name">Peril</span>
+                  <span class="field-hint">Rule §4.1</span>
+                </td>
+                <td>
+                  <span class="status-pill is-conflict">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M2.5 5.5H13.5M2.5 10.5H13.5M10.5 2.5L5.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                    </svg>
+                    Conflict
+                  </span>
+                </td>
+                <td class="ann-cell">
+                  <div class="pick-value">Hail Damage</div>
+                  <div class="pick-evidence">Cites <button type="button" class="cite-chip" data-cite="E1">E1</button></div>
+                </td>
+                <td class="ann-cell">
+                  <div class="pick-value">Windstorm</div>
+                  <div class="pick-evidence">Cites <button type="button" class="cite-chip" data-cite="E3">E3</button></div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="field-name">Urgency</span>
+                  <span class="field-hint">Rule §2.3</span>
+                </td>
+                <td>
+                  <span class="status-pill is-conflict">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M2.5 5.5H13.5M2.5 10.5H13.5M10.5 2.5L5.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                    </svg>
+                    Conflict
+                  </span>
+                </td>
+                <td class="ann-cell">
+                  <div class="pick-value">Immediate</div>
+                  <div class="pick-evidence">Cites <button type="button" class="cite-chip" data-cite="E2">E2</button></div>
+                </td>
+                <td class="ann-cell">
+                  <div class="pick-value">Routine</div>
+                  <div class="pick-evidence">Cites <button type="button" class="cite-chip" data-cite="E2">E2</button></div>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="field-name">Coverage Flag</span>
+                  <span class="field-hint">Rule §5.2</span>
+                </td>
+                <td>
+                  <span class="status-pill is-conflict">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M2.5 5.5H13.5M2.5 10.5H13.5M10.5 2.5L5.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                    </svg>
+                    Conflict
+                  </span>
+                </td>
+                <td class="ann-cell">
+                  <div class="pick-value">Standard</div>
+                  <div class="pick-evidence">Cites <button type="button" class="cite-chip" data-cite="E1">E1</button></div>
+                </td>
+                <td class="ann-cell">
+                  <div class="pick-value">Sub-limit</div>
+                  <div class="pick-evidence">Cites <button type="button" class="cite-chip" data-cite="E3">E3</button> <button type="button" class="cite-chip" data-cite="E4">E4</button></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="rationales-band">
+            <div class="rat-stub">
+              <div class="rat-stub-title">Reviewer Rationales</div>
+              <div class="rat-stub-note">Recorded independently before peer picks were revealed. Select any excerpt tag to highlight its source line above.</div>
+            </div>
+            <div class="rat-cell">
+              <div class="rat-label">Annotator 1</div>
+              <p class="rat-text">Hail bruising affects fourteen shingles and roof vents <button type="button" class="cite-chip" data-cite="E1">E1</button>. With forecasted rain before repair, exposure looks urgent <button type="button" class="cite-chip" data-cite="E2">E2</button>; main dwelling roof carries standard coverage.</p>
+            </div>
+            <div class="rat-cell">
+              <div class="rat-label">Annotator 2</div>
+              <p class="rat-text">Strong gusts downed 28 ft of privacy fence <button type="button" class="cite-chip" data-cite="E3">E3</button>, and post rot suggests a fence sub-limit review <button type="button" class="cite-chip" data-cite="E4">E4</button>. No active interior leak appears yet, so urgency is routine <button type="button" class="cite-chip" data-cite="E2">E2</button>.</p>
+            </div>
+          </div>
+
+          <div class="compare-footer">
+            <span>Both columns hold identical visual weight and randomized slot placement.</span>
+            <span>Guideline baseline: <strong>v4.2</strong></span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Neutral Unselected Verdict Form -->
+      <section class="card" aria-labelledby="verdict-heading">
+        <div class="verdict-header">
+          <div class="verdict-header-top">
+            <h2 class="card-title" id="verdict-heading">Final Verdict</h2>
+            <span class="neutral-pill" id="resolved-pill">0 / 3 resolved</span>
+          </div>
+          <p class="verdict-header-sub">Starts unselected. Choose each value directly from the claim note and rubric.</p>
+        </div>
+
+        <form class="verdict-form" id="verdict-form" novalidate>
+          <div class="agreed-row">
+            <span>Agreed field: <strong>Loss Category — Weather Event</strong></span>
+            <span class="status-pill is-match">
+              <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8.5L6.5 12L13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Match
+            </span>
+          </div>
+
+          <!-- Peril -->
+          <fieldset class="verdict-group">
+            <legend class="field-legend">
+              <span class="legend-left">Peril <span class="req-tag">Required</span></span>
+              <span class="rule-ref">§4.1</span>
+            </legend>
+            <div class="pill-grid">
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="peril" value="Hail Damage">
+                <span>Hail Damage</span>
+              </label>
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="peril" value="Windstorm">
+                <span>Windstorm</span>
+              </label>
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="peril" value="Hail + Wind">
+                <span>Hail + Wind</span>
+              </label>
+            </div>
+            <p class="inline-rule">Primary peril = largest likely repair driver; pick Hail + Wind when both are material.</p>
+          </fieldset>
+
+          <!-- Urgency -->
+          <fieldset class="verdict-group">
+            <legend class="field-legend">
+              <span class="legend-left">Urgency <span class="req-tag">Required</span></span>
+              <span class="rule-ref">§2.3</span>
+            </legend>
+            <div class="pill-grid">
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="urgency" value="Immediate">
+                <span>Immediate</span>
+              </label>
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="urgency" value="Priority (48h)">
+                <span>Priority (48h)</span>
+              </label>
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="urgency" value="Routine">
+                <span>Routine</span>
+              </label>
+            </div>
+            <p class="inline-rule">Immediate = active leak, hazard, or &lt;24h exposure; Routine = stable property.</p>
+          </fieldset>
+
+          <!-- Coverage Flag -->
+          <fieldset class="verdict-group">
+            <legend class="field-legend">
+              <span class="legend-left">Coverage Flag <span class="req-tag">Required</span></span>
+              <span class="rule-ref">§5.2</span>
+            </legend>
+            <div class="pill-grid">
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="coverage_flag" value="Standard">
+                <span>Standard</span>
+              </label>
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="coverage_flag" value="Sub-limit">
+                <span>Sub-limit</span>
+              </label>
+              <label class="opt-pill">
+                <input class="custom-radio" type="radio" name="coverage_flag" value="Split Review">
+                <span>Split Review</span>
+              </label>
+            </div>
+            <p class="inline-rule">Sub-limit covers fences/other structures or wear caps; Split if mixed with dwelling.</p>
+          </fieldset>
+
+          <hr class="section-divider">
+
+          <!-- Separate Root-Cause Selector -->
+          <fieldset class="root-cause-group">
+            <legend class="field-legend">
+              <span class="legend-left">Disagreement Root Cause</span>
+              <span class="rule-ref">Separate from label</span>
+            </legend>
+            <div class="rc-list">
+              <label class="rc-option">
+                <input class="custom-radio" type="radio" name="root_cause" value="guideline_ambiguity">
+                <span class="rc-copy">
+                  <span class="rc-title">Guideline ambiguity</span>
+                  <span class="rc-desc">Both picks defensible under v4.2; queues rule update</span>
+                </span>
+              </label>
+              <label class="rc-option">
+                <input class="custom-radio" type="radio" name="root_cause" value="reviewer_mistake">
+                <span class="rc-copy">
+                  <span class="rc-title">Reviewer mistake</span>
+                  <span class="rc-desc">Rule is clear; one selection misread note or rubric</span>
+                </span>
+              </label>
+              <label class="rc-option">
+                <input class="custom-radio" type="radio" name="root_cause" value="damaged_source">
+                <span class="rc-copy">
+                  <span class="rc-title">Damaged source data</span>
+                  <span class="rc-desc">Missing facts, truncated note, or unreadable record</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Decision Rationale -->
+          <div class="rationale-block">
+            <div class="rationale-header">
+              <label class="rationale-label" for="decision-rationale">Decision Rationale <span class="req-tag">Required · Cite excerpt &amp; rule</span></label>
+              <span class="char-count" id="char-count">0 / 280</span>
+            </div>
+            <textarea
+              class="rationale-input"
+              id="decision-rationale"
+              name="rationale"
+              maxlength="280"
+              placeholder="State which excerpt (e.g., E1, E2, E3, E4) and policy rule settled each conflict..."
+            ></textarea>
+            <div class="input-meta">
+              <span>Shortcuts pause automatically while typing.</span>
+              <span>Logged with claim audit trail</span>
+            </div>
+          </div>
+
+          <div class="form-notice" id="form-notice" role="alert" hidden></div>
+
+          <!-- Separate Operational Exits -->
+          <div class="exit-row" aria-label="Operational exits">
+            <span class="exit-caption">Operational exits</span>
+            <div class="exit-buttons">
+              <button type="button" class="btn-exit" id="btn-flag-gap">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 2.5v11M3.5 3h8.5l-2 3 2 3H3.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+                Flag guideline gap
+              </button>
+              <button type="button" class="btn-exit" id="btn-skip">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 4l5 4-5 4V4ZM12.5 4v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Cannot judge / Skip
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Submit Row -->
+          <div class="action-row">
+            <span class="form-status" id="form-status">Select 3 labels, root cause &amp; rationale</span>
+            <div class="action-buttons">
+              <button type="button" class="btn-secondary" id="btn-reset">Reset</button>
+              <button type="submit" class="btn-primary" id="btn-submit">Record Verdict</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- Collapsible Inline Guidelines Drawer -->
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+    <aside class="guidelines-drawer" id="guidelines-drawer" role="region" aria-label="Claim Labeling Guidelines v4.2" hidden>
+      <div class="drawer-header">
+        <div>
+          <h2>Claim Labeling Guidelines · v4.2</h2>
+          <span>HO-3 Property Claims · Effective Nov 1, 2026</span>
+        </div>
+        <button type="button" class="drawer-close" id="drawer-close">
+          <span>Close</span>
+          <span class="keycap" aria-hidden="true">Esc</span>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div class="rule-card">
+          <h3>§4.1 Peril Classification</h3>
+          <p>Assign the primary physical peril driving total repair exposure. When a single event causes two material perils, use <strong>Hail + Wind</strong> rather than guessing.</p>
+          <ul>
+            <li><strong>Label Hail + Wind:</strong> Roof hail bruising alongside separately downed wind-damaged structures from the same storm cell.</li>
+            <li><strong>Do not label single peril:</strong> When unestimated damage makes one peril's cost predominance unclear from the note alone.</li>
+          </ul>
+        </div>
+
+        <div class="rule-card">
+          <h3>§2.3 Urgency Tiers</h3>
+          <p>Assess time sensitivity of mitigation and safety risk based strictly on the inspection date.</p>
+          <ul>
+            <li><strong>Immediate:</strong> Active water intrusion, structural collapse hazard, or forecasted severe weather within 24 hours on exposed roofing.</li>
+            <li><strong>Priority (48h):</strong> Unsecured yard/perimeter or weather expected beyond 24 hours requiring temporary tarp/brace scheduling.</li>
+            <li><strong>Routine:</strong> Dry, stable structure with no near-term exposure worsening.</li>
+          </ul>
+        </div>
+
+        <div class="rule-card">
+          <h3>§5.2 Coverage Flag</h3>
+          <p>Separate dwelling-only claims from other-structures or maintenance/rot sub-limit review.</p>
+          <ul>
+            <li><strong>Standard:</strong> Main dwelling roof, siding, or interior components with no cap indicator.</li>
+            <li><strong>Sub-limit:</strong> Detached structures/fences or rot/wear mentions subject to policy caps.</li>
+            <li><strong>Split Review:</strong> Dwelling roof plus fence/other-structure claims needing dual adjuster scoping.</li>
+          </ul>
+        </div>
+
+        <div class="rule-card">
+          <h3>Root-Cause Separation</h3>
+          <p>Track rubric gaps independently from reviewer slips so broken rules are fixed instead of blamed on annotators.</p>
+          <ul>
+            <li><strong>Guideline ambiguity:</strong> Both readings are defensible under v4.2; exports as <code>guideline_ambiguity</code> for rule updates.</li>
+            <li><strong>Reviewer mistake:</strong> Rule unambiguously dictates one pick.</li>
+            <li><strong>Damaged source data:</strong> Truncated, contradictory, or missing claim text; excluded from clean training splits.</li>
+          </ul>
+        </div>
+
+        <div class="rule-card">
+          <h3>Keyboard Shortcuts</h3>
+          <ul>
+            <li><span class="keycap">G</span> Toggle this Guidelines drawer</li>
+            <li><span class="keycap">Esc</span> Close drawer or clear active excerpt highlight</li>
+            <li><span class="keycap">Z</span> Undo last recorded verdict or operational exit</li>
+          </ul>
+          <label class="hotkey-pref">
+            <span>Enable single-key shortcuts (paused while typing)</span>
+            <input type="checkbox" id="hotkeys-toggle" checked>
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Non-blocking Confirmation & Undo Buffer -->
+    <div class="toast-bar" id="toast-bar" role="status" aria-live="polite" hidden>
+      <div class="toast-main">
+        <span id="toast-message"></span>
+        <div class="toast-actions">
+          <button type="button" class="toast-btn" id="btn-toggle-export">Export row</button>
+          <button type="button" class="toast-btn undo-btn" id="btn-undo">Undo <span class="keycap" aria-hidden="true">Z</span></button>
+          <button type="button" class="toast-btn" id="btn-dismiss-toast" aria-label="Dismiss notice">Dismiss</button>
+        </div>
+      </div>
+      <pre class="export-preview" id="export-preview" hidden></pre>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var form = document.getElementById('verdict-form');
+      var rationaleInput = document.getElementById('decision-rationale');
+      var charCount = document.getElementById('char-count');
+      var resolvedPill = document.getElementById('resolved-pill');
+      var formStatus = document.getElementById('form-status');
+      var formNotice = document.getElementById('form-notice');
+      var btnReset = document.getElementById('btn-reset');
+      var btnFlagGap = document.getElementById('btn-flag-gap');
+      var btnSkip = document.getElementById('btn-skip');
+
+      var guidelinesBtn = document.getElementById('guidelines-toggle');
+      var drawer = document.getElementById('guidelines-drawer');
+      var backdrop = document.getElementById('drawer-backdrop');
+      var drawerClose = document.getElementById('drawer-close');
+      var hotkeysToggle = document.getElementById('hotkeys-toggle');
+
+      var toastBar = document.getElementById('toast-bar');
+      var toastMsg = document.getElementById('toast-message');
+      var btnToggleExport = document.getElementById('btn-toggle-export');
+      var exportPreview = document.getElementById('export-preview');
+      var btnUndo = document.getElementById('btn-undo');
+      var btnDismissToast = document.getElementById('btn-dismiss-toast');
+
+      var labelFields = ['peril', 'urgency', 'coverage_flag'];
+      var fieldNames = {
+        peril: 'Peril',
+        urgency: 'Urgency',
+        coverage_flag: 'Coverage Flag',
+        root_cause: 'Disagreement Root Cause'
+      };
+
+      var activeExcerpt = null;
+      var undoSnapshot = null;
+
+      function getCheckedValue(name) {
+        var el = form.querySelector('input[name="' + name + '"]:checked');
+        return el ? el.value : null;
+      }
+
+      function setCheckedValue(name, value) {
+        var radios = form.querySelectorAll('input[name="' + name + '"]');
+        for (var i = 0; i < radios.length; i++) {
+          radios[i].checked = (value !== null && radios[i].value === value);
+        }
+      }
+
+      function syncSelectionStyles() {
+        var labels = form.querySelectorAll('.opt-pill, .rc-option');
+        for (var i = 0; i < labels.length; i++) {
+          var input = labels[i].querySelector('input[type="radio"]');
+          if (input && input.checked) {
+            labels[i].classList.add('is-selected');
+          } else {
+            labels[i].classList.remove('is-selected');
+          }
+        }
+      }
+
+      function updateProgress() {
+        var count = 0;
+        for (var i = 0; i < labelFields.length; i++) {
+          if (getCheckedValue(labelFields[i])) count++;
+        }
+        var rc = getCheckedValue('root_cause');
+        var hasRat = rationaleInput.value.trim().length > 0;
+
+        resolvedPill.textContent = count + ' / 3 resolved';
+        charCount.textContent = rationaleInput.value.length + ' / 280';
+
+        if (count === 3 && rc && hasRat) {
+          formStatus.textContent = 'All required fields complete';
+        } else {
+          var rem = [];
+          if (count < 3) rem.push((3 - count) + ' label' + (3 - count === 1 ? '' : 's'));
+          if (!rc) rem.push('root cause');
+          if (!hasRat) rem.push('rationale');
+          formStatus.textContent = 'Still needed: ' + rem.join(', ');
+        }
+        syncSelectionStyles();
+      }
+
+      function clearNotice() {
+        formNotice.hidden = true;
+        formNotice.textContent = '';
+      }
+
+      function showNotice(text) {
+        formNotice.textContent = text;
+        formNotice.hidden = false;
+      }
+
+      function captureSnapshot() {
+        return {
+          peril: getCheckedValue('peril'),
+          urgency: getCheckedValue('urgency'),
+          coverage_flag: getCheckedValue('coverage_flag'),
+          root_cause: getCheckedValue('root_cause'),
+          rationale: rationaleInput.value
+        };
+      }
+
+      function restoreSnapshot(snap) {
+        if (!snap) return;
+        setCheckedValue('peril', snap.peril);
+        setCheckedValue('urgency', snap.urgency);
+        setCheckedValue('coverage_flag', snap.coverage_flag);
+        setCheckedValue('root_cause', snap.root_cause);
+        rationaleInput.value = snap.rationale || '';
+        clearNotice();
+        updateProgress();
+      }
+
+      function openToast(message, payload) {
+        toastMsg.textContent = message;
+        exportPreview.textContent = JSON.stringify(payload, null, 2);
+        exportPreview.hidden = true;
+        btnToggleExport.textContent = 'Export row';
+        toastBar.hidden = false;
+      }
+
+      function closeToast() {
+        toastBar.hidden = true;
+        exportPreview.hidden = true;
+      }
+
+      function setExcerptHighlight(code) {
+        var marks = document.querySelectorAll('mark.hl[data-excerpt]');
+        var chips = document.querySelectorAll('.cite-chip[data-cite]');
+        var next = (activeExcerpt === code) ? null : code;
+        activeExcerpt = next;
+
+        for (var i = 0; i < marks.length; i++) {
+          marks[i].classList.toggle('is-focused', next !== null && marks[i].getAttribute('data-excerpt') === next);
+        }
+        for (var j = 0; j < chips.length; j++) {
+          chips[j].classList.toggle('is-active', next !== null && chips[j].getAttribute('data-cite') === next);
+        }
+      }
+
+      function isDrawerOpen() {
+        return !drawer.hidden;
+      }
+
+      function setDrawerOpen(open) {
+        drawer.hidden = !open;
+        backdrop.hidden = !open;
+        guidelinesBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+          drawerClose.focus();
+        } else {
+          guidelinesBtn.focus();
+        }
+      }
+
+      // Form events
+      form.addEventListener('change', function () {
+        clearNotice();
+        updateProgress();
+      });
+
+      rationaleInput.addEventListener('input', function () {
+        clearNotice();
+        updateProgress();
+      });
+
+      btnReset.addEventListener('click', function () {
+        setCheckedValue('peril', null);
+        setCheckedValue('urgency', null);
+        setCheckedValue('coverage_flag', null);
+        setCheckedValue('root_cause', null);
+        rationaleInput.value = '';
+        clearNotice();
+        updateProgress();
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var missing = [];
+        var firstMissingEl = null;
+
+        for (var i = 0; i < labelFields.length; i++) {
+          var key = labelFields[i];
+          if (!getCheckedValue(key)) {
+            missing.push(fieldNames[key]);
+            if (!firstMissingEl) {
+              firstMissingEl = form.querySelector('input[name="' + key + '"]');
+            }
+          }
+        }
+        if (!getCheckedValue('root_cause')) {
+          missing.push(fieldNames.root_cause);
+          if (!firstMissingEl) {
+            firstMissingEl = form.querySelector('input[name="root_cause"]');
+          }
+        }
+        if (rationaleInput.value.trim().length === 0) {
+          missing.push('Decision Rationale');
+          if (!firstMissingEl) firstMissingEl = rationaleInput;
+        }
+
+        if (missing.length > 0) {
+          showNotice('Complete required fields before recording: ' + missing.join(', ') + '.');
+          if (firstMissingEl) firstMissingEl.focus();
+          return;
+        }
+
+        clearNotice();
+        undoSnapshot = captureSnapshot();
+
+        var record = {
+          claim_id: 'LN-2026-48192',
+          status: 'adjudicated',
+          verdict: {
+            peril: undoSnapshot.peril,
+            urgency: undoSnapshot.urgency,
+            coverage_flag: undoSnapshot.coverage_flag
+          },
+          matched_fields: {
+            loss_category: 'Weather Event'
+          },
+          root_cause: undoSnapshot.root_cause,
+          guideline_version: 'v4.2',
+          annotator_count: 2,
+          rationale: undoSnapshot.rationale.trim()
+        };
+
+        openToast('LN-2026-48192 recorded as adjudicated (' + record.root_cause.replace(/_/g, ' ') + ').', record);
+      });
+
+      btnFlagGap.addEventListener('click', function () {
+        clearNotice();
+        undoSnapshot = captureSnapshot();
+        var record = {
+          claim_id: 'LN-2026-48192',
+          status: 'guideline_gap_pending',
+          root_cause: 'guideline_ambiguity',
+          guideline_version: 'v4.2',
+          annotator_count: 2,
+          note: undoSnapshot.rationale.trim() || 'Escalated for rule clarification.'
+        };
+        openToast('LN-2026-48192 routed to guideline-gap backlog (excluded from clean labels).', record);
+      });
+
+      btnSkip.addEventListener('click', function () {
+        clearNotice();
+        undoSnapshot = captureSnapshot();
+        var record = {
+          claim_id: 'LN-2026-48192',
+          status: 'excluded_corrupted',
+          reason: 'cannot_judge_or_incomplete',
+          guideline_version: 'v4.2',
+          annotator_count: 2,
+          note: undoSnapshot.rationale.trim() || 'Held out of final dataset.'
+        };
+        openToast('LN-2026-48192 skipped as an operational exit (not mapped to a label).', record);
+      });
+
+      btnUndo.addEventListener('click', function () {
+        if (undoSnapshot) {
+          restoreSnapshot(undoSnapshot);
+          undoSnapshot = null;
+        }
+        closeToast();
+      });
+
+      btnToggleExport.addEventListener('click', function () {
+        var willShow = exportPreview.hidden;
+        exportPreview.hidden = !willShow;
+        btnToggleExport.textContent = willShow ? 'Hide row' : 'Export row';
+      });
+
+      btnDismissToast.addEventListener('click', closeToast);
+
+      // Excerpt cross-highlighting
+      var citeChips = document.querySelectorAll('.cite-chip[data-cite]');
+      for (var c = 0; c < citeChips.length; c++) {
+        citeChips[c].addEventListener('click', function () {
+          setExcerptHighlight(this.getAttribute('data-cite'));
+        });
+      }
+
+      // Guidelines drawer
+      guidelinesBtn.addEventListener('click', function () {
+        setDrawerOpen(!isDrawerOpen());
+      });
+      drawerClose.addEventListener('click', function () {
+        setDrawerOpen(false);
+      });
+      backdrop.addEventListener('click', function () {
+        setDrawerOpen(false);
+      });
+
+      // Guarded keyboard shortcuts (ignored in inputs, textareas, IME composition, and repeat)
+      document.addEventListener('keydown', function (e) {
+        if (e.isComposing || e.keyCode === 229 || e.repeat) return;
+
+        if (e.key === 'Escape') {
+          if (isDrawerOpen()) {
+            e.preventDefault();
+            setDrawerOpen(false);
+          } else if (activeExcerpt !== null) {
+            setExcerptHighlight(null);
+          }
+          return;
+        }
+
+        if (!hotkeysToggle.checked) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        var target = e.target;
+        var tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || (target && target.isContentEditable)) {
+          return;
+        }
+
+        var key = e.key.toLowerCase();
+        if (key === 'g') {
+          e.preventDefault();
+          setDrawerOpen(!isDrawerOpen());
+        } else if (key === 'z' && !isDrawerOpen() && !toastBar.hidden && undoSnapshot) {
+          e.preventDefault();
+          restoreSnapshot(undoSnapshot);
+          undoSnapshot = null;
+          closeToast();
+        }
+      });
+
+      // Ensure static neutral initial state
+      updateProgress();
+    })();
+  </script>
+</body>
+</html>

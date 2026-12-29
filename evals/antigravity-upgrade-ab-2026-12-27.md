@@ -60,3 +60,28 @@ A second round of targeted upgrades ran blind old-versus-new A/B testing on Anti
 
 - **`layout-structure`** (pre-production handoff draft): passed targeted suite (6 / 2 / 0, +0.416) but failed the committed held-out regression gate (3 / 3 / 4, 4.360 vs 4.380, -0.020, `agy:auto`, underlying model not recorded). Left unchanged.
 - **`ui-motion` (separate earlier direct-manipulation feel attempt)**: passed a 4-task targeted suite (2 / 0 / 2, +0.188, `agy:gemini-4-neon-medium`) but failed the committed held-out regression gate (1 / 4 / 5, 4.050 vs 4.073, -0.023, `agy:auto`, underlying model not recorded). Left out; the separate `ui-motion` upgrade listed in the table above is the only `ui-motion` change included.
+
+## Narrow-pass follow-up revision (2026-12-28, Antigravity-only)
+
+A follow-up surgical revision to `teaching-interfaces` ran blind old-versus-new A/B testing against the Round 2 `main` version (`349f48ff`) on a fresh 10-task suite (`heldout-v2`, `suite_hash: 77bd52e83ed48faa`, `samples = 3`, 0 Claude calls, pinned judge `agy:gemini-pro-coordinator`, `same_model_judge: false`):
+
+| Skill | Suite | Samples/arm | Generator / Judge | Wins / losses / ties | Loaded | Mean rubric (new vs. old) | Delta | Notes |
+|---|---|---:|---|---|---|---|---:|---|
+| `teaching-interfaces` | Fresh blind (`10` tasks) | 3 | `agy:gemini-flash-next` / `agy:gemini-pro-coordinator` | 5 / 2 / 3 | 30/30 | 4.721 vs 4.358 | +0.363 | Layered on round 2 (lean-flow overlay-fatigue defense, single-format sample cells with persistent header cues, concrete next-step previews, static-first `1280×800` HTML, runnable CLI help). Sample tally `16 / 9 / 5`; task-level `p = 0.23` (`7` decisive tasks, inside 95% chance range `[1, 6]`); same-vendor pinned judge; single-author suite locked before edits. Description untouched. Original Claude held-out row remains marked `pre-upgrade` in `evals/pre-upgrade-heldout.json`. |
+
+### Deferred from this batch (not yet shipped)
+
+- **`job-description-and-recruiting-copy`**: after replacing a bakery worked example that mirrored held-out task `jdr2-h05`, failed its fresh blind Protocol 2 held-out rerun (`jdr3`: `4 / 5 / 1`, `4.745` vs `4.679`, `+0.066`, `30/30` loaded, `agy:gemini-flash-next` / `agy:gemini-pro-coordinator`). Deferred from this batch.
+- **`ecommerce-product-and-cart-ux` (v2 revision)** and **`scheduling-calendar-and-time-ux` (v4 revision)**: neither skill is yet published in the library, and both revisions were tested only head-to-head against earlier unpublished drafts (`v2` vs `v1`: `5 / 1 / 4`, `+0.192`, `p = 0.11`; `v4` vs `v3`: `6 / 0 / 4` at `samples = 2`, `+0.300`, `p = 0.016`) rather than against a no-skill baseline (`skill_hash` differs from the earlier drafts' `heldout/results.json`), and both fresh A/B suites contain same-skill fixture collisions (`Estimated Subtotal`/`170px` in `ec2`; `Southern Hemisphere`/`Irish Standard Time` in `sct2`, plus a consumer-UI regression on `sct2-07`). Both need clean, independently authored Protocol 2 with-vs-without held-out runs before shipping.
+- **`code-and-diff-review-ux`**: held back because its Round 2 held-out suite (`7 / 2 / 1`, `+0.421`, `p = 0.09`) fails `check_skill_fixtures.py` with three same-skill held-out collisions (`Caps Lock`, `Browse Mode`) and mirrors Round 1-diagnosed fixes clause-for-clause in `cdrx2-07`, after Round 1 (`4 / 3 / 3`, `+0.028`, `p = 0.50`) missed the noise floor. Needs a genuinely independent fresh blind held-out suite before shipping.
+
+### Follow-up fixture-overlap cleanups (pre-existing lines)
+
+Widening `scripts/check_skill_fixtures.py` to catch backticked prose, boolean expressions, embedded-acronym names, short label-cued UI phrases, and same-skill word/second counts also surfaced six previously shipped skills with pre-existing same-skill phrasing overlaps whose offending lines were left untouched (frozen in `FROZEN_WIDENED_CHECK_FOLLOWUPS` until cleaned up and re-evaluated on fresh suites; for the five skills unedited in this branch, shipped `skill_hash` values remain unchanged, while `skills/teaching-interfaces/SKILL.md` was revised in this batch without touching its pre-existing `"Nothing here yet"` lines):
+
+- `skills/short-form-video-adaptation/SKILL.md` (`"55 second"`, `sfva-h02-podcast-clip-extract`)
+- `skills/teaching-interfaces/SKILL.md` (`"Nothing here yet"`, pre-existing from Claude v1 `ti-h07`, untouched by the 2026-12-28 revision)
+- `skills/thumbnail-and-cover-design/SKILL.md` (`"45 words"`, `tc-h10-polish-guard-wordcap`)
+- `skills/video-shot-prompting/SKILL.md` and `references/modes-and-templates.md` (`"120 words"`, `vsp2-h10-guard-tight-cap-explain`)
+- `copy-skills/conference-talks-and-cfps/references/reviewer-lens-and-outlines.md` (`"80 words"`, `cfp-h06-first-time-bio-notes`)
+- `copy-skills/video-and-demo-scripting/references/live-demos-and-trimming.md` (`"60 seconds"`, `vd-h04-pressure-cram-60s`)
