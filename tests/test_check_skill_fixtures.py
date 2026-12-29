@@ -178,14 +178,46 @@ class CheckTest(unittest.TestCase):
             self.assertIn(expected, out)
 
     def test_word_count_ignores_cross_skill_and_speaking_rates(self):
-        self.write_tasks("heldout", [task("Answer in 150 words or fewer.", tid="h-cap")])
+        self.assertEqual(mod.extract("Pace narration at 130-150 words per minute."), [])
+        self.assertEqual(mod.extract("Speak at 120 words per second or 150 words per hour."), [])
+        self.assertIn("150 words", mod.extract("Answer in 150 words or fewer."))
+        self.write_tasks("heldout", [
+            task("Answer in 150 words or fewer.", tid="h-cap"),
+            task("Pace narration at 160 words per minute.", tid="h-rate"),
+        ])
         self.t.write("skills/other/SKILL.md", "Keep summaries under 150 words.\n")
-        self.t.write("skills/demo/SKILL.md", "Pace narration at 130-150 words per minute.\n")
+        self.t.write("skills/demo/SKILL.md", "Pace narration at 130-150 words per minute. Require 160 words per item.\n")
         self.assertEqual(self.check()[0], 0)
         self.t.write("skills/demo/references/r.md", "Require at least 150 words per item.\n")
         code, out = self.check()
         self.assertEqual(code, 1)
         self.assertIn("150 words", out)
+        self.assertNotIn("160 words", out)
+
+    def test_label_cued_phrases_scope_to_same_skill_regardless_of_case(self):
+        text = 'Show a badge labeled "READ ONLY" and a pill labeled "Q3 Audit" plus "Lead QA Reviewer".'
+        found = mod.extract(text)
+        for expected in ("READ ONLY", "Q3 Audit", "Lead QA Reviewer"):
+            self.assertIn(expected, found)
+        self.write_tasks("heldout", [task(text, tid="h-label")])
+        self.t.write("skills/other/SKILL.md", "Use READ ONLY and Q3 Audit badges.\n")
+        self.assertEqual(self.check()[0], 0)
+        self.t.write("skills/demo/SKILL.md", "Use READ ONLY and Q3 Audit badges.\n")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("READ ONLY", out)
+        self.assertIn("Q3 Audit", out)
+        self.t.write("skills/other/SKILL.md", "Crown a Lead QA Reviewer.\n")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("Lead QA Reviewer", out)
+
+    def test_count_fixtures_remain_cross_skill(self):
+        self.write_tasks("heldout", [task("Dashboard displays 420 people.", tid="h-count")])
+        self.t.write("skills/other/SKILL.md", "Avoid showing 420 people in one view.\n")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("420 people", out)
 
     def test_list_prints_fixtures(self):
         self.write_tasks("heldout", [task("A tool called Tidewell.")])

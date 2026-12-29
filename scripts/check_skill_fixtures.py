@@ -89,7 +89,8 @@ NUMBER_PATTERNS = (
 )
 PERCENT = re.compile(r"(?<![\d.])(\d+)\s?%")
 COUNT = re.compile(rf"(?<![\d,.$])(\d[\d,]*)\s+(?:{COUNT_NOUNS})\b", re.I)
-WORD_OR_SECOND_COUNT = re.compile(r"(?<![\d,.$])(\d[\d,]*)\s+(?:words|word|seconds|second)\b", re.I)
+RATE_EXCLUSION = r"(?!\s+per\s+(?:minute|second|hour)\b)"
+WORD_OR_SECOND_COUNT = re.compile(rf"(?<![\d,.$])(\d[\d,]*)\s+(?:words|word|seconds|second)\b{RATE_EXCLUSION}", re.I)
 PIXELS = re.compile(r"(?<![\d.])(\d{3,5})\s?px\b")
 SERIES = re.compile(r"(?<![\d.])\d+(?:\.\d+)?(?:\s*,\s*\d+(?:\.\d+)?){2,}")
 
@@ -103,14 +104,13 @@ def clean(s):
     return re.sub(r"\s+", " ", s).strip()
 
 
-def _is_short_label_phrase(fixture):
-    words = fixture.split()
-    return 2 <= len(words) <= 3 and len(fixture) < 20 and any(w[0].islower() for w in words)
+def _extract_with_scope(text):
+    """Return {fixture: same_skill_only} for distinctive strings found in one prompt or rubric line."""
+    found = {}
 
+    def add(s, same_skill_only=False):
+        found[s] = found.get(s, True) and same_skill_only
 
-def extract(text):
-    """Return a sorted list of distinctive strings found in one prompt or rubric line."""
-    found = set()
     for pat in QUOTE_PATTERNS:
         for m in pat.finditer(text):
             q = clean(m.group(1)).strip(".,;:!?")
@@ -118,18 +118,18 @@ def extract(text):
                 continue
             letters = sum(c.isalpha() for c in q)
             if (len(q.split()) >= 4 or len(q) >= 20) and letters >= 0.6 * len(q) and not CODE_CHARS & set(q):
-                found.add(q)
+                add(q)
             elif "(" in q and ")" in q and BOOL_EXPR.fullmatch(q):
-                found.add(q)
+                add(q)
     for m in BACKTICK_PATTERN.finditer(text):
         q = clean(m.group(1)).strip(".,;:!?")
         if not (4 <= len(q) <= 120) or " " not in q:
             continue
         letters = sum(c.isalpha() for c in q)
         if "(" in q and ")" in q and BOOL_EXPR.fullmatch(q):
-            found.add(q)
+            add(q)
         elif (len(q.split()) >= 4 or len(q) >= 20) and letters >= 0.6 * len(q) and not BACKTICK_CODE_CHARS & set(q):
-            found.add(q)
+            add(q)
     for pat in (*QUOTE_PATTERNS, BACKTICK_PATTERN):
         for m in pat.finditer(text):
             q = clean(m.group(1)).strip(".,;:!?")
@@ -140,7 +140,7 @@ def extract(text):
                     prefix = text[max(0, m.start() - 30):m.start()]
                     suffix = text[m.end():min(len(text), m.end() + 20)]
                     if LABEL_CUE_BEFORE.search(prefix) or LABEL_CUE_AFTER.search(suffix):
-                        found.add(q)
+                        add(q, same_skill_only=True)
     lowered = text.lower()
     for m in NAME_RUN.finditer(text):
         words = m.group(0).split()
@@ -155,35 +155,40 @@ def extract(text):
             elsewhere = re.search(rf"\b{w.lower()}s?\b", lowered[:m.start()] + " " + lowered[m.end():])
             if len(w) < 4 or not prev or prev.group(1).lower() not in CUES or elsewhere:
                 continue
-        found.add(" ".join(words))
+        add(" ".join(words))
     for m in PATH.finditer(text):
-        found.add(m.group(0).rstrip(".,"))
+        add(m.group(0).rstrip(".,"))
     for pat in NUMBER_PATTERNS:
         for m in pat.finditer(text):
             val = clean(m.group(0))
             if re.fullmatch(r"0?0:00(?::00)?", val):
                 continue
-            found.add(val)
+            add(val)
     for m in PERCENT.finditer(text):
         if int(m.group(1)) >= 10 and int(m.group(1)) % 5:
-            found.add(clean(m.group(0)))
+            add(clean(m.group(0)), same_skill_only=True)
     for m in COUNT.finditer(text):
         n = int(m.group(1).replace(",", ""))
         if n not in COMMON_COUNTS:
-            found.add(clean(m.group(0)))
+            add(clean(m.group(0)))
     for m in WORD_OR_SECOND_COUNT.finditer(text):
         n = int(m.group(1).replace(",", ""))
         if n not in COMMON_COUNTS:
-            found.add(clean(m.group(0)))
+            add(clean(m.group(0)), same_skill_only=True)
     for m in PIXELS.finditer(text):
         if int(m.group(1)) not in COMMON_WIDTHS:
-            found.add(clean(m.group(0)))
+            add(clean(m.group(0)))
     for m in SERIES.finditer(text):
         nums = re.findall(r"\d+(?:\.\d+)?", m.group(0))
         for i in range(len(nums) - 2):
             if len(set(nums[i:i + 3])) > 1:
-                found.add(", ".join(nums[i:i + 3]))
-    return sorted(found)
+                add(", ".join(nums[i:i + 3]))
+    return found
+
+
+def extract(text):
+    """Return a sorted list of distinctive strings found in one prompt or rubric line."""
+    return sorted(_extract_with_scope(text))
 
 
 def task_files(root):
@@ -198,9 +203,10 @@ def task_files(root):
     return out
 
 
-def fixtures(root):
-    """Map fixture string -> list of (suite, relative task file, task id, where)."""
+def _fixtures_with_scope(root):
+    """Return (table, same_skill) where same_skill holds (fixture, suite, rel, task_id, where) tuples."""
     table = {}
+    same_skill = set()
     for suite, path in task_files(root):
         rel = path.relative_to(root).as_posix()
         try:
@@ -212,12 +218,21 @@ def fixtures(root):
         for t in tasks:
             if not isinstance(t, dict):
                 continue
+            tid = t.get("id", "?")
             parts = [("prompt", t.get("prompt"))] + [("rubric", r) for r in (t.get("rubric") or [])]
             for where, text in parts:
                 if isinstance(text, str):
-                    for s in extract(text):
-                        table.setdefault(s, []).append((suite, rel, t.get("id", "?"), where))
-    return table
+                    origin = (suite, rel, tid, where)
+                    for s, same_only in _extract_with_scope(text).items():
+                        table.setdefault(s, []).append(origin)
+                        if same_only:
+                            same_skill.add((s, *origin))
+    return table, same_skill
+
+
+def fixtures(root):
+    """Map fixture string -> list of (suite, relative task file, task id, where)."""
+    return _fixtures_with_scope(root)[0]
 
 
 def skill_lines(root):
@@ -248,7 +263,7 @@ def pattern_for(fixture):
         or bool(CLOCK_TIME.fullmatch(fixture))
         or is_word_or_sec
     )
-    suffix = r"(?!\s+per\s+(?:minute|second|hour)\b)" if is_word_or_sec else ""
+    suffix = RATE_EXCLUSION if is_word_or_sec else ""
     return re.compile(rf"(?<![\w$]){body}(?![\w]){suffix}", re.I if ignore_case else 0)
 
 
@@ -270,9 +285,9 @@ FROZEN_CROSS_SKILL_EXCEPTIONS = {
      "evals/visual-structure-and-color-scripting/heldout/tasks.json", "vscs-h07-parcel44-genre-pivot-choose"),
 }
 
-# Pre-existing same-skill overlaps outside the 2026-12-28 data-annotation/workflow-builder edits surfaced when
-# widening extract() to word/second counts and short label-cued phrases. Tracked for follow-up cleanup rather
-# than edited in place so shipped skill_hash values remain unchanged.
+# Pre-existing same-skill overlap lines left untouched during the 2026-12-28 widening of extract() to
+# word/second counts and short label-cued phrases. Tracked for follow-up cleanup rather than edited in place
+# (avoiding new skill_hash churn beyond any separately evaluated edits).
 FROZEN_WIDENED_CHECK_FOLLOWUPS = {
     ("skills/short-form-video-adaptation/SKILL.md", "55 second",
      "evals/short-form-video-adaptation/heldout/tasks.json", "sfva-h02-podcast-clip-extract"),
@@ -293,9 +308,10 @@ FROZEN_WIDENED_CHECK_FOLLOWUPS = {
 FROZEN_EXCEPTIONS = FROZEN_CROSS_SKILL_EXCEPTIONS | FROZEN_WIDENED_CHECK_FOLLOWUPS
 
 
-def find_hits(root, table=None):
+def find_hits(root, table=None, same_skill=None):
     """Return a list of (file, line, fixture, origins) for every fixture found in the skill folders."""
-    table = fixtures(root) if table is None else table
+    if table is None:
+        table, same_skill = _fixtures_with_scope(root)
     compiled = {f: pattern_for(f) for f in table}
     hits = []
     for rel, n, line in skill_lines(root):
@@ -303,10 +319,12 @@ def find_hits(root, table=None):
         for f, pat in compiled.items():
             if pat.search(line):
                 origins = table[f]
-                if PERCENT.fullmatch(f) or WORD_OR_SECOND_COUNT.fullmatch(f) or _is_short_label_phrase(f):
+                if same_skill is not None:
+                    origins = [o for o in origins if (f, *o) not in same_skill or skill_name_of(o[1]) == file_skill]
+                elif PERCENT.fullmatch(f) or WORD_OR_SECOND_COUNT.fullmatch(f):
                     origins = [o for o in origins if skill_name_of(o[1]) == file_skill]
-                    if not origins:
-                        continue
+                if not origins:
+                    continue
                 origins = [o for o in origins if (rel, f, o[1], o[2]) not in FROZEN_EXCEPTIONS]
                 if not origins:
                     continue
@@ -321,14 +339,14 @@ def main(argv=None):
     p.add_argument("--list", action="store_true", help="print the extracted fixtures and exit")
     args = p.parse_args(argv)
     root = Path(args.root)
-    table = fixtures(root)
+    table, same_skill = _fixtures_with_scope(root)
     if args.list:
         for f in sorted(table):
             o = table[f][0]
             print(f"{f!r}\t{o[0]}\t{o[2]}\t{o[3]}")
         print(f"{len(table)} fixtures from {len(task_files(root))} task files")
         return 0
-    hits = find_hits(root, table)
+    hits = find_hits(root, table, same_skill)
     failing = warned = 0
     for rel, n, f, origins in hits:
         suites = {o[0] for o in origins}
