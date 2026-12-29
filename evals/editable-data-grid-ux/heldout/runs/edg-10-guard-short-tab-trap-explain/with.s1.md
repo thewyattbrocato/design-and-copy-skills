@@ -1,3 +1,0 @@
-A live `<input>` in every cell creates 320 tab stops (40×8), turning `Tab` into a trap requiring hundreds of presses to pass the table. Inputs also hijack arrow keys for caret movement instead of cell traversal and risk dual focus.
-
-The core fix is a semantic `<table>` with `role="grid"`, one roving `tabindex="0"` stop (`tabindex="-1"` elsewhere), and separate navigation and edit modes. Keep cells static during navigation so arrows move between cells and `Tab` exits cleanly; mount the `<input>` only when editing (`Enter`, `F2`, double-click, or typing). `Escape` cancels without saving on blur and returns focus to the `gridcell`.

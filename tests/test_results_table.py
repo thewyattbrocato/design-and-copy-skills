@@ -310,6 +310,20 @@ class ResultsTableTest(unittest.TestCase):
             rows,
         )
 
+    def test_skills_table_does_not_truncate_on_abbreviations_like_vs(self):
+        self.t.write(
+            "copy-skills/hiring/SKILL.md",
+            skill_md(
+                "hiring",
+                "Use when writing job postings, triaging essential vs. nice-to-have requirements, or drafting outreach. Not for internal memos.",
+            ),
+        )
+        rows = self.blocks()["copy"]
+        self.assertIn(
+            "| [hiring](copy-skills/hiring/SKILL.md) | writing job postings, triaging essential vs. nice-to-have requirements, or drafting outreach | internal memos |",
+            rows,
+        )
+
     def test_missing_markers_is_an_error(self):
         self.t.write("README.md", "# No markers\n")
         self.assertEqual(mod.main(["--root", str(self.t.root)]), 2)

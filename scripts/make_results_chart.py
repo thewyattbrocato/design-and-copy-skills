@@ -152,7 +152,7 @@ def pre_upgrade_note(rows):
         return None
     return (f"Pre-upgrade ({len(pre)} {'skill' if len(pre) == 1 else 'skills'}: {', '.join(pre)}): "
             "held-out results are from the pre-upgrade Claude version (not rerun); "
-            "2026-12-27 upgrades were gated by Antigravity-only A/B testing and are unconfirmed on Claude.")
+            "2026-12-27–2026-12-28 upgrades were gated by Antigravity-only A/B testing and are unconfirmed on Claude.")
 
 
 def unverified_isolation_note(rows):

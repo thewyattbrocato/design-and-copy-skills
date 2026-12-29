@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar Freight — Tariff Matrix</title>
+  <style>
+    :root {
+      --bg-canvas: #eef2f6;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f6f8fb;
+      --bg-row-alt: #fafbfd;
+      --bg-row-hover: #f2f6fb;
+      --bg-row-active: #eef4fe;
+      --bg-row-error: #fdf3f2;
+
+      --navy: #0f2942;
+      --ink: #0f1e30;
+      --ink-secondary: #43556b;
+      --ink-muted: #607287;
+
+      --border: #d7e0ea;
+      --border-grid: #e3e9f1;
+      --border-strong: #b4c2d1;
+
+      --accent: #1d5bd6;
+      --accent-dark: #1545a8;
+      --accent-soft: #e8f0fe;
+      --accent-border: #adc7f6;
+
+      --error: #b42318;
+      --error-dark: #8f1d14;
+      --error-soft: #feeceb;
+      --error-border: #f3b8b3;
+
+      --ok-bg: #ecfdf3;
+      --ok-border: #abefc6;
+      --ok-ink: #067647;
+
+      --hold-bg: #fffaeb;
+      --hold-border: #fedf89;
+      --hold-ink: #b54708;
+
+      --exp-bg: #f2f4f7;
+      --exp-border: #cfd5df;
+      --exp-ink: #475467;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+      --col-lane-w: 108px;
+      --col-route-w: 292px;
+      --col-base-w: 212px;
+      --col-fuel-w: 274px;
+      --col-transit-w: 148px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1248px;
+      background: var(--bg-surface);
+      border: 1px solid #cbd5e1;
+      border-top: 3px solid var(--navy);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px -12px rgba(15, 30, 48, 0.14), 0 2px 6px rgba(15, 30, 48, 0.05);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- Compact Top Bar ---------- */
+    .topbar {
+      height: 56px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: var(--navy);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-copy {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .brand-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--navy);
+    }
+
+    .brand-slash {
+      color: #b4c2d1;
+      font-weight: 400;
+    }
+
+    .brand-view {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .period-pill {
+      margin-left: 2px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .active-ref {
+      height: 34px;
+      padding: 0 10px 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--accent-border);
+      background: #f4f8ff;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .active-ref-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .active-ref-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--accent-border);
+    }
+
+    .active-ref-coord {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .active-ref-col {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-dark);
+    }
+
+    .mode-chip {
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .v-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+    }
+
+    .btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      border: 1px solid #c3cedb;
+      color: var(--ink);
+      box-shadow: 0 1px 1px rgba(15, 30, 48, 0.04);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: #9fb0c4;
+    }
+
+    .btn-count {
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 10.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-save {
+      background: #e5ebf2;
+      border: 1px solid #c2cddb;
+      color: #3a4c61;
+      cursor: not-allowed;
+    }
+
+    .btn-save-flag {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--error);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* ---------- Main Matrix Container ---------- */
+    .workspace {
+      padding: 14px 16px;
+      background: #f5f7fa;
+    }
+
+    .table-card {
+      background: var(--bg-surface);
+      border: 1px solid #ccd6e2;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(15, 30, 48, 0.05);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.tariff-table {
+      width: 100%;
+      min-width: 1180px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      background: var(--bg-surface);
+    }
+
+    col.col-lane { width: var(--col-lane-w); }
+    col.col-route { width: var(--col-route-w); }
+    col.col-base { width: var(--col-base-w); }
+    col.col-fuel { width: var(--col-fuel-w); }
+    col.col-transit { width: var(--col-transit-w); }
+    col.col-status { width: auto; }
+
+    /* Visible Caption */
+    table.tariff-table > caption {
+      caption-side: top;
+      text-align: left;
+      padding: 0;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .caption-inner {
+      position: sticky;
+      left: 0;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .caption-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .caption-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.3;
+    }
+
+    .caption-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .summary-pill {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .summary-pill--editing {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-dark);
+    }
+
+    .summary-pill--error {
+      background: var(--error-soft);
+      border-color: var(--error-border);
+      color: var(--error-dark);
+    }
+
+    /* Header Cells */
+    thead th {
+      position: relative;
+      z-index: 3;
+      height: 48px;
+      padding: 7px 14px;
+      background: #f3f6fa;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border-grid);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    thead th:last-child {
+      border-right: none;
+    }
+
+    thead th.col-num {
+      text-align: right;
+      padding-right: 16px;
+    }
+
+    .th-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      align-items: flex-start;
+    }
+
+    thead th.col-num .th-stack {
+      align-items: flex-end;
+    }
+
+    .th-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.005em;
+    }
+
+    .th-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .th-meta--frozen {
+      color: #425972;
+    }
+
+    .th-meta--active {
+      color: var(--accent-dark);
+    }
+
+    .th-meta--rule {
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Frozen Columns (Sticky, Opaque, Zero Overlap) */
+    .sticky-lane {
+      position: sticky;
+      left: 0;
+      width: var(--col-lane-w);
+      min-width: var(--col-lane-w);
+      max-width: var(--col-lane-w);
+      z-index: 2;
+    }
+
+    .sticky-route {
+      position: sticky;
+      left: var(--col-lane-w);
+      width: var(--col-route-w);
+      min-width: var(--col-route-w);
+      max-width: var(--col-route-w);
+      z-index: 2;
+      border-right: 1px solid var(--border-strong);
+      box-shadow: 4px 0 10px -5px rgba(15, 30, 48, 0.16);
+    }
+
+    thead th.sticky-lane,
+    thead th.sticky-route {
+      z-index: 5;
+      background: #edf2f7;
+    }
+
+    /* Body Cells */
+    tbody td {
+      height: 64px;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-grid);
+      border-right: 1px solid var(--border-grid);
+      vertical-align: middle;
+      color: var(--ink);
+      transition: background-color 100ms ease;
+    }
+
+    tbody td:last-child {
+      border-right: none;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.row-alt td {
+      background: var(--bg-row-alt);
+    }
+
+    tbody tr:hover td {
+      background: var(--bg-row-hover);
+    }
+
+    /* Row States (opaque fills so sticky cells never bleed) */
+    tbody tr.row-editing td {
+      height: 80px;
+      background: var(--bg-row-active);
+    }
+
+    tbody tr.row-editing:hover td {
+      background: #e8f0fd;
+    }
+
+    tbody tr.row-editing td.sticky-lane {
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    tbody tr.row-error td {
+      height: 86px;
+      background: var(--bg-row-error);
+    }
+
+    tbody tr.row-error:hover td {
+      background: #fcebe9;
+    }
+
+    tbody tr.row-error td.sticky-lane {
+      box-shadow: inset 3px 0 0 var(--error);
+    }
+
+    /* Sticky Lane Cell */
+    td.sticky-lane {
+      padding: 0 12px 0 14px;
+    }
+
+    .lane-id-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .lane-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.01em;
+    }
+
+    .row-flag {
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .row-flag--edit {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .row-flag--error {
+      background: var(--error);
+      color: #ffffff;
+    }
+
+    /* Sticky Route Cell */
+    td.sticky-route {
+      padding: 0 14px;
+    }
+
+    .route-primary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .route-arrow {
+      color: #7c8fa6;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .route-sub {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Tabular Numeric Editable Cells */
+    td.col-num {
+      text-align: right;
+      padding: 0 16px 0 12px;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+    }
+
+    td.cell-editable {
+      cursor: text;
+    }
+
+    td.cell-editable:hover {
+      box-shadow: inset 0 0 0 1px #c3d2e4;
+    }
+
+    .money-val {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 2px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .currency-sym {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .pct-val {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .transit-val {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 5px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .unit-suffix {
+      width: 30px;
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Active Inline Edit Cell (N-104 Base Rate) */
+    tbody tr.row-editing td.cell-editing {
+      position: relative;
+      z-index: 1;
+      padding: 8px 8px 7px;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 2px var(--accent);
+      vertical-align: middle;
+    }
+
+    tbody tr.row-editing:hover td.cell-editing {
+      background: #ffffff;
+      box-shadow: inset 0 0 0 2px var(--accent);
+    }
+
+    .edit-box {
+      height: 36px;
+      padding: 0 7px 0 9px;
+      border-radius: 5px;
+      border: 1.5px solid var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(29, 91, 214, 0.14);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .edit-prefix {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      user-select: none;
+    }
+
+    .edit-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      text-align: right;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1;
+      caret-color: var(--accent);
+    }
+
+    .edit-meta {
+      margin-top: 6px;
+      padding: 0 1px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .edit-delta {
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .edit-delta strong {
+      color: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .edit-keys {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .kbd {
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      line-height: 1.2;
+    }
+
+    /* Invalid Cell (N-106 Fuel %) */
+    tbody tr.row-error td.cell-invalid {
+      position: relative;
+      z-index: 1;
+      padding: 10px 16px 10px 12px;
+      background: #fff5f4;
+      box-shadow: inset 0 0 0 2px var(--error);
+      vertical-align: middle;
+    }
+
+    tbody tr.row-error:hover td.cell-invalid {
+      background: #fff5f4;
+      box-shadow: inset 0 0 0 2px var(--error);
+    }
+
+    .invalid-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .error-badge {
+      height: 20px;
+      padding: 0 6px 0 5px;
+      border-radius: 4px;
+      background: var(--error);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .invalid-value {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--error-dark);
+      font-variant-numeric: tabular-nums lining-nums;
+      text-decoration: underline wavy var(--error);
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1.2px;
+    }
+
+    .error-detail {
+      margin-top: 7px;
+      padding: 4px 7px;
+      border-radius: 4px;
+      background: #feeceb;
+      border: 1px solid var(--error-border);
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--error-dark);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Status Select Badge (Non-Color Icon + Label + Editable Chevron) */
+    td.col-status {
+      padding: 0 14px;
+      text-align: left;
+    }
+
+    .status-control {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 118px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-control--active {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-ink);
+    }
+
+    .status-control--hold {
+      background: var(--hold-bg);
+      border-color: var(--hold-border);
+      color: var(--hold-ink);
+    }
+
+    .status-control--expired {
+      background: var(--exp-bg);
+      border-color: var(--exp-border);
+      color: var(--exp-ink);
+    }
+
+    .status-icon {
+      position: absolute;
+      left: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .status-chevron {
+      position: absolute;
+      right: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.78;
+      pointer-events: none;
+    }
+
+    .status-select {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0 24px 0 26px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: inherit;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .status-select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .status-select option {
+      color: var(--ink);
+      background: #ffffff;
+    }
+
+    /* ---------- Bottom Status / Validation Bar ---------- */
+    .status-bar {
+      height: 40px;
+      padding: 0 18px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--error-dark);
+      font-weight: 500;
+      min-width: 0;
+    }
+
+    .status-alert strong {
+      font-weight: 700;
+    }
+
+    .status-alert code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: var(--error-soft);
+      border: 1px solid var(--error-border);
+      color: var(--error-dark);
+    }
+
+    .status-hints {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .hint-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hint-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Top Bar -->
+    <header class="topbar" role="banner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2.5L14.7 9.3L21.5 12L14.7 14.7L12 21.5L9.3 14.7L2.5 12L9.3 9.3L12 2.5Z" fill="#ffffff"/>
+            <circle cx="12" cy="12" r="2.2" fill="#0f2942"/>
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <span class="brand-name">Northstar Freight</span>
+          <span class="brand-slash" aria-hidden="true">/</span>
+          <span class="brand-view">Freight Tariff Matrix</span>
+          <span class="period-pill">Q1 2027</span>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="active-ref" aria-live="polite" aria-label="Active cell reference">
+          <span class="active-ref-label">Active Cell</span>
+          <span class="active-ref-sep" aria-hidden="true"></span>
+          <span class="active-ref-coord">N-104</span>
+          <span aria-hidden="true" style="color:#8aa2c2;">&middot;</span>
+          <span class="active-ref-col">Base Rate (USD)</span>
+          <span class="mode-chip">Editing</span>
+        </div>
+
+        <span class="v-divider" aria-hidden="true"></span>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" title="Undo last edit in N-104 Base Rate">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4.2 6.5H10a3.2 3.2 0 1 1 0 6.4H7.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M6.4 4L3.8 6.5L6.4 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Undo
+            <span class="btn-count" aria-label="1 pending edit">1</span>
+          </button>
+
+          <button type="button" class="btn btn-save" disabled aria-disabled="true" title="Fix 1 validation error (N-106 Fuel %) to enable Save">
+            <svg width="13.5" height="13.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 2.5h8.2L13.5 4.8v8.2a.8.8 0 0 1-.8.8H3.3a.8.8 0 0 1-.8-.8V3.3a.8.8 0 0 1 .5-.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M5.2 2.6v3.3h4.6V2.6M5 13.5V9.3h6v4.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Save
+            <span class="btn-save-flag" aria-label="blocked by 1 error">
+              <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M8 1.8L14.5 13.2H1.5L8 1.8Z" stroke="#ffffff" stroke-width="1.7" stroke-linejoin="round"/>
+                <path d="M8 6.2v3.3" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+                <circle cx="8" cy="11.5" r="0.85" fill="#ffffff"/>
+              </svg>
+              1
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tariff Matrix Workspace -->
+    <main class="workspace">
+      <div class="table-card">
+        <div class="table-scroll" role="region" aria-label="Scrollable Northstar Freight tariff matrix">
+          <table class="tariff-table">
+            <caption>
+              <div class="caption-inner">
+                <div>
+                  <p class="caption-title">Contract Line-Haul Tariff Matrix &mdash; Domestic Full-Truckload (USD)</p>
+                  <p class="caption-sub">Effective Jan 1 &ndash; Mar 31, 2027 &middot; Frozen Lane ID &amp; Route columns &middot; Inline-editable rate, fuel surcharge, transit, and status cells</p>
+                </div>
+                <div class="caption-pills">
+                  <span class="summary-pill">7 lanes</span>
+                  <span class="summary-pill summary-pill--editing">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M10.9 2.6l2.5 2.5L5.6 12.9l-3.1.6.6-3.1 7.8-7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    </svg>
+                    1 editing &middot; N-104
+                  </span>
+                  <span class="summary-pill summary-pill--error">
+                    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M8 1.9L14.4 13.1H1.6L8 1.9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      <path d="M8 6.1v3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      <circle cx="8" cy="11.3" r="0.8" fill="currentColor"/>
+                    </svg>
+                    1 invalid &middot; N-106
+                  </span>
+                </div>
+              </div>
+            </caption>
+
+            <colgroup>
+              <col class="col-lane" />
+              <col class="col-route" />
+              <col class="col-base" />
+              <col class="col-fuel" />
+              <col class="col-transit" />
+              <col class="col-status" />
+            </colgroup>
+
+            <thead>
+              <tr>
+                <th scope="col" class="sticky-lane">
+                  <div class="th-stack">
+                    <span class="th-title">Lane ID</span>
+                    <span class="th-meta th-meta--frozen">
+                      <svg width="9.5" height="9.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M4.5 7.2V5.1a3.5 3.5 0 0 1 7 0v2.1M3.2 7.2h9.6v6.3H3.2V7.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      </svg>
+                      Frozen
+                    </span>
+                  </div>
+                </th>
+
+                <th scope="col" class="sticky-route">
+                  <div class="th-stack">
+                    <span class="th-title">Route</span>
+                    <span class="th-meta th-meta--frozen">
+                      <svg width="9.5" height="9.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M4.5 7.2V5.1a3.5 3.5 0 0 1 7 0v2.1M3.2 7.2h9.6v6.3H3.2V7.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      </svg>
+                      Frozen &middot; Origin &rarr; Dest
+                    </span>
+                  </div>
+                </th>
+
+                <th scope="col" class="col-num">
+                  <div class="th-stack">
+                    <span class="th-title">Base Rate (USD)</span>
+                    <span class="th-meta th-meta--active">
+                      <svg width="9.5" height="9.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M10.9 2.6l2.5 2.5L5.6 12.9l-3.1.6.6-3.1 7.8-7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      </svg>
+                      Editable
+                    </span>
+                  </div>
+                </th>
+
+                <th scope="col" class="col-num">
+                  <div class="th-stack">
+                    <span class="th-title">Fuel %</span>
+                    <span class="th-meta th-meta--rule">
+                      <svg width="9.5" height="9.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M10.9 2.6l2.5 2.5L5.6 12.9l-3.1.6.6-3.1 7.8-7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      </svg>
+                      Editable &middot; 0.0%&ndash;35.0%
+                    </span>
+                  </div>
+                </th>
+
+                <th scope="col" class="col-num">
+                  <div class="th-stack">
+                    <span class="th-title">Transit Days</span>
+                    <span class="th-meta">
+                      <svg width="9.5" height="9.5" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M10.9 2.6l2.5 2.5L5.6 12.9l-3.1.6.6-3.1 7.8-7.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                      </svg>
+                      Editable
+                    </span>
+                  </div>
+                </th>
+
+                <th scope="col">
+                  <div class="th-stack">
+                    <span class="th-title">Status</span>
+                    <span class="th-meta">Active / Hold / Expired</span>
+                  </div>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <!-- N-101 -->
+              <tr>
+                <td class="sticky-lane">
+                  <div class="lane-id-wrap">
+                    <span class="lane-code">N-101</span>
+                  </div>
+                </td>
+                <td class="sticky-route">
+                  <div class="route-primary">
+                    <span>Chicago, IL</span>
+                    <span class="route-arrow" aria-hidden="true">&rarr;</span>
+                    <span>Atlanta, GA</span>
+                  </div>
+                  <div class="route-sub">Midwest&ndash;Southeast &middot; 716 mi &middot; 53' Dry Van</div>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="money-val"><span class="currency-sym">$</span>2,450.00</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="pct-val">18.5%</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="transit-val"><span>2</span><span class="unit-suffix">days</span></span>
+                </td>
+                <td class="col-status">
+                  <div class="status-control status-control--active">
+                    <span class="status-icon" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M5.2 8.2l1.9 1.9 3.7-3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <select class="status-select" aria-label="N-101 Status">
+                      <option selected>Active</option>
+                      <option>Hold</option>
+                      <option>Expired</option>
+                    </select>
+                    <span class="status-chevron" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                        <path d="M4.2 6.2L8 10l3.8-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- N-102 -->
+              <tr class="row-alt">
+                <td class="sticky-lane">
+                  <div class="lane-id-wrap">
+                    <span class="lane-code">N-102</span>
+                  </div>
+                </td>
+                <td class="sticky-route">
+                  <div class="route-primary">
+                    <span>Los Angeles, CA</span>
+                    <span class="route-arrow" aria-hidden="true">&rarr;</span>
+                    <span>Dallas, TX</span>
+                  </div>
+                  <div class="route-sub">West&ndash;South Central &middot; 1,435 mi &middot; 53' Dry Van</div>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="money-val"><span class="currency-sym">$</span>3,820.00</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="pct-val">21.0%</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="transit-val"><span>3</span><span class="unit-suffix">days</span></span>
+                </td>
+                <td class="col-status">
+                  <div class="status-control status-control--active">
+                    <span class="status-icon" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M5.2 8.2l1.9 1.9 3.7-3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <select class="status-select" aria-label="N-102 Status">
+                      <option selected>Active</option>
+                      <option>Hold</option>
+                      <option>Expired</option>
+                    </select>
+                    <span class="status-chevron" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                        <path d="M4.2 6.2L8 10l3.8-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- N-103 -->
+              <tr>
+                <td class="sticky-lane">
+                  <div class="lane-id-wrap">
+                    <span class="lane-code">N-103</span>
+                  </div>
+                </td>
+                <td class="sticky-route">
+                  <div class="route-primary">
+                    <span>Newark, NJ</span>
+                    <span class="route-arrow" aria-hidden="true">&rarr;</span>
+                    <span>Charlotte, NC</span>
+                  </div>
+                  <div class="route-sub">Northeast&ndash;Southeast &middot; 631 mi &middot; 53' Reefer</div>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="money-val"><span class="currency-sym">$</span>2,190.00</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="pct-val">17.2%</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="transit-val"><span>2</span><span class="unit-suffix">days</span></span>
+                </td>
+                <td class="col-status">
+                  <div class="status-control status-control--hold">
+                    <span class="status-icon" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M6.4 5.6v4.8M9.6 5.6v4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                    <select class="status-select" aria-label="N-103 Status">
+                      <option>Active</option>
+                      <option selected>Hold</option>
+                      <option>Expired</option>
+                    </select>
+                    <span class="status-chevron" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                        <path d="M4.2 6.2L8 10l3.8-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- N-104 (Active Inline Edit on Base Rate) -->
+              <tr class="row-editing">
+                <td class="sticky-lane">
+                  <div class="lane-id-wrap">
+                    <span class="lane-code">N-104</span>
+                    <span class="row-flag row-flag--edit" title="Row contains active inline edit" aria-label="Editing">
+                      <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M10.9 2.6l2.5 2.5L5.6 12.9l-3.1.6.6-3.1 7.8-7.8Z" stroke="#ffffff" stroke-width="1.7" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+                <td class="sticky-route">
+                  <div class="route-primary">
+                    <span>Seattle, WA</span>
+                    <span class="route-arrow" aria-hidden="true">&rarr;</span>
+                    <span>Denver, CO</span>
+                  </div>
+                  <div class="route-sub">Pacific NW&ndash;Mountain &middot; 1,316 mi &middot; 53' Dry Van</div>
+                </td>
+                <td class="col-num cell-editing" aria-selected="true">
+                  <div class="edit-box">
+                    <span class="edit-prefix" aria-hidden="true">$</span>
+                    <input
+                      id="cell-n104-base-rate"
+                      class="edit-input"
+                      type="text"
+                      inputmode="decimal"
+                      value="3,480.00"
+                      aria-label="N-104 Base Rate in USD"
+                      aria-describedby="hint-n104-rate"
+                      autofocus
+                    />
+                  </div>
+                  <div id="hint-n104-rate" class="edit-meta">
+                    <span class="edit-delta">was $3,350 &middot; <strong>+3.9%</strong></span>
+                    <span class="edit-keys" aria-hidden="true">
+                      <span class="kbd">&#8629;</span>
+                      <span class="kbd">Esc</span>
+                    </span>
+                  </div>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="pct-val">19.8%</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="transit-val"><span>3</span><span class="unit-suffix">days</span></span>
+                </td>
+                <td class="col-status">
+                  <div class="status-control status-control--active">
+                    <span class="status-icon" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M5.2 8.2l1.9 1.9 3.7-3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <select class="status-select" aria-label="N-104 Status">
+                      <option selected>Active</option>
+                      <option>Hold</option>
+                      <option>Expired</option>
+                    </select>
+                    <span class="status-chevron" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                        <path d="M4.2 6.2L8 10l3.8-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- N-105 -->
+              <tr>
+                <td class="sticky-lane">
+                  <div class="lane-id-wrap">
+                    <span class="lane-code">N-105</span>
+                  </div>
+                </td>
+                <td class="sticky-route">
+                  <div class="route-primary">
+                    <span>Houston, TX</span>
+                    <span class="route-arrow" aria-hidden="true">&rarr;</span>
+                    <span>Memphis, TN</span>
+                  </div>
+                  <div class="route-sub">Gulf&ndash;Mid-South &middot; 586 mi &middot; 48' Flatbed</div>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="money-val"><span class="currency-sym">$</span>1,975.50</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="pct-val">16.4%</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="transit-val"><span>1</span><span class="unit-suffix">day</span></span>
+                </td>
+                <td class="col-status">
+                  <div class="status-control status-control--active">
+                    <span class="status-icon" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M5.2 8.2l1.9 1.9 3.7-3.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                    <select class="status-select" aria-label="N-105 Status">
+                      <option selected>Active</option>
+                      <option>Hold</option>
+                      <option>Expired</option>
+                    </select>
+                    <span class="status-chevron" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                        <path d="M4.2 6.2L8 10l3.8-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- N-106 (Invalid Cell on Fuel %) -->
+              <tr class="row-error">
+                <td class="sticky-lane">
+                  <div class="lane-id-wrap">
+                    <span class="lane-code">N-106</span>
+                    <span class="row-flag row-flag--error" title="Row contains validation error" aria-label="Invalid">
+                      <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M8 1.9L14.4 13.1H1.6L8 1.9Z" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+                        <path d="M8 6.1v3.2" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+                        <circle cx="8" cy="11.4" r="0.85" fill="#ffffff"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+                <td class="sticky-route">
+                  <div class="route-primary">
+                    <span>Detroit, MI</span>
+                    <span class="route-arrow" aria-hidden="true">&rarr;</span>
+                    <span>Savannah, GA</span>
+                  </div>
+                  <div class="route-sub">Midwest&ndash;Coastal &middot; 894 mi &middot; 53' Dry Van</div>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="money-val"><span class="currency-sym">$</span>2,890.00</span>
+                </td>
+                <td class="col-num cell-invalid" aria-invalid="true" aria-describedby="err-n106-fuel">
+                  <div class="invalid-top">
+                    <span class="error-badge">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <path d="M8 1.8L14.5 13.2H1.5L8 1.8Z" stroke="#ffffff" stroke-width="1.7" stroke-linejoin="round"/>
+                        <path d="M8 6.2v3.3" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+                        <circle cx="8" cy="11.5" r="0.85" fill="#ffffff"/>
+                      </svg>
+                      Invalid
+                    </span>
+                    <span class="invalid-value">-4.5%</span>
+                  </div>
+                  <div id="err-n106-fuel" class="error-detail" role="alert">
+                    Must be 0.0%&ndash;35.0% (no negative values)
+                  </div>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="transit-val"><span>4</span><span class="unit-suffix">days</span></span>
+                </td>
+                <td class="col-status">
+                  <div class="status-control status-control--hold">
+                    <span class="status-icon" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M6.4 5.6v4.8M9.6 5.6v4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                    <select class="status-select" aria-label="N-106 Status">
+                      <option>Active</option>
+                      <option selected>Hold</option>
+                      <option>Expired</option>
+                    </select>
+                    <span class="status-chevron" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                        <path d="M4.2 6.2L8 10l3.8-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- N-107 -->
+              <tr>
+                <td class="sticky-lane">
+                  <div class="lane-id-wrap">
+                    <span class="lane-code">N-107</span>
+                  </div>
+                </td>
+                <td class="sticky-route">
+                  <div class="route-primary">
+                    <span>Phoenix, AZ</span>
+                    <span class="route-arrow" aria-hidden="true">&rarr;</span>
+                    <span>Salt Lake City, UT</span>
+                  </div>
+                  <div class="route-sub">Southwest&ndash;Mountain &middot; 663 mi &middot; 53' Dry Van</div>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="money-val"><span class="currency-sym">$</span>2,040.00</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="pct-val">15.0%</span>
+                </td>
+                <td class="col-num cell-editable">
+                  <span class="transit-val"><span>2</span><span class="unit-suffix">days</span></span>
+                </td>
+                <td class="col-status">
+                  <div class="status-control status-control--expired">
+                    <span class="status-icon" aria-hidden="true">
+                      <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M5.7 5.7l4.6 4.6M10.3 5.7l-4.6 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                      </svg>
+                    </span>
+                    <select class="status-select" aria-label="N-107 Status">
+                      <option>Active</option>
+                      <option>Hold</option>
+                      <option selected>Expired</option>
+                    </select>
+                    <span class="status-chevron" aria-hidden="true">
+                      <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                        <path d="M4.2 6.2L8 10l3.8-3.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </span>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Compact Footer Status Bar -->
+    <footer class="status-bar">
+      <div class="status-alert">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 1.8L14.5 13.2H1.5L8 1.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M8 6.1v3.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="8" cy="11.4" r="0.85" fill="currentColor"/>
+        </svg>
+        <span><strong>Save blocked:</strong> <code>N-106</code> Fuel % (<code>-4.5%</code>) must be between 0.0% and 35.0% before publishing changes.</span>
+      </div>
+
+      <div class="status-hints" aria-hidden="true">
+        <span class="hint-pair"><span class="kbd">Tab</span> Next cell</span>
+        <span class="hint-pair"><span class="kbd">&#8629;</span> Apply</span>
+        <span class="hint-pair"><span class="kbd">Esc</span> Cancel</span>
+        <span class="hint-sep"></span>
+        <span>4 Active &middot; 2 Hold &middot; 1 Expired</span>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

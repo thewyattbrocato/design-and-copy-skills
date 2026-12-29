@@ -193,9 +193,16 @@ def skill_lines(root):
                 yield path.relative_to(root).as_posix(), n, line
 
 
+CLOCK_TIME = re.compile(r"^\d{1,2}:\d{2}(?::\d{2})?(?:\s?[ap]m)?$", re.I)
+
+
 def pattern_for(fixture):
     body = r"\s+".join(re.escape(tok) for tok in fixture.split())
-    return re.compile(rf"(?<![\w$]){body}(?![\w])", re.I if re.search(r"[\"'“ ]", fixture) and fixture == fixture.lower() else 0)
+    ignore_case = (
+        (re.search(r"[\"'“ ]", fixture) and fixture == fixture.lower())
+        or bool(CLOCK_TIME.fullmatch(fixture))
+    )
+    return re.compile(rf"(?<![\w$]){body}(?![\w])", re.I if ignore_case else 0)
 
 
 def skill_name_of(rel):
@@ -214,8 +221,6 @@ FROZEN_CROSS_SKILL_EXCEPTIONS = {
      "evals/short-form-video-adaptation/heldout/tasks.json", "sfva-h03-bloated-draft-rewrite"),
     ("skills/video-continuity-and-storyboarding/references/story-bible-and-plates.md", "Parcel",
      "evals/visual-structure-and-color-scripting/heldout/tasks.json", "vscs-h07-parcel44-genre-pivot-choose"),
-    ("copy-skills/job-description-and-recruiting-copy/references/job-postings-and-criteria.md", "4:00",
-     "evals/visual-structure-and-color-scripting/heldout/tasks.json", "vscs-h03-brine-and-alder-blueprint"),
 }
 
 

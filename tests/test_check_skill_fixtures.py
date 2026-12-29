@@ -126,14 +126,13 @@ class CheckTest(unittest.TestCase):
         self.t.write("skills/other/SKILL.md", "Parcel cylinder prop.\n")
         self.assertEqual(self.check()[0], 1)
 
-    def test_frozen_cross_skill_exception_for_job_description_shift_time(self):
-        rel_skill = "copy-skills/job-description-and-recruiting-copy/references/job-postings-and-criteria.md"
-        rel_task = "evals/visual-structure-and-color-scripting/heldout/tasks.json"
-        self.t.write(rel_task, json.dumps([task("Beat sheet from 0:00 to 4:00.", tid="vscs-h03-brine-and-alder-blueprint")]))
-        self.t.write(rel_skill, "Shift starts 4:00 am.\n")
-        self.assertEqual(self.check()[0], 0)
-        self.t.write("skills/other/SKILL.md", "Shift starts 4:00 am.\n")
-        self.assertEqual(self.check()[0], 1)
+    def test_clock_time_fixtures_match_case_insensitively(self):
+        self.write_tasks("heldout", [task("Opens at 4:00 AM and closes at 12:30 PM.", tid="clock-case")])
+        self.t.write("skills/demo/a.md", "Shift runs 4:00 am to 12:30 pm.\n")
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertIn("4:00 AM", out)
+        self.assertIn("12:30 PM", out)
 
     def test_list_prints_fixtures(self):
         self.write_tasks("heldout", [task("A tool called Tidewell.")])

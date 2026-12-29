@@ -1,3 +1,0 @@
-Rendering 320 live `<input>` elements creates 320 Tab stops, forcing keyboard users to step through every cell just to leave the table. Active inputs also capture Arrow keys for caret movement and trap screen readers in forms mode, breaking 2D cell traversal.
-
-**Core fix:** Use one Tab stop via roving `tabindex` (`0` on the active cell, `-1` on others) in a `role="grid"` separating navigation from edit mode. Render cells as static text so Arrow keys move cell to cell; mount an `<input>` only inside the active cell on Enter, F2, or typing, returning focus to the cell on Enter (commit) or Escape (cancel).

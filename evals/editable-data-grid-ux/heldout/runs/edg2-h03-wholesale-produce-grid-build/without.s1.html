@@ -1,0 +1,1858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valley Co-op — Seasonal Wholesale Produce Price Grid</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+      --canvas: #f4f5f1;
+      --surface: #ffffff;
+      --chrome: #fafbf9;
+      --outer-bg: #e7eae3;
+
+      --line: #dbe0d5;
+      --line-soft: #eaede6;
+      --line-col: #eef1ea;
+
+      --ink: #18201b;
+      --ink-2: #48544c;
+      --ink-muted: #657168;
+
+      --brand: #1f5137;
+      --brand-hover: #173f2a;
+      --brand-soft: #ecf3ee;
+      --brand-line: #bfd2c5;
+
+      --focus: #1d4ed8;
+      --focus-bg: #edf3ff;
+      --focus-row: #f7faff;
+      --focus-ring: rgba(29, 78, 216, 0.2);
+
+      --edit: #b45309;
+      --edit-soft: #fff8eb;
+      --edit-ring: rgba(180, 83, 9, 0.16);
+      --edit-line: #e4b47c;
+
+      --ro-ink: #57615a;
+      --ro-border: #6b756d;
+      --ro-hatch-a: #f6f7f4;
+      --ro-hatch-b: #e9ece5;
+      --ro-focus: #475569;
+
+      --dirty: #15803d;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: var(--outer-bg);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1280px;
+      height: 100%;
+      max-height: 800px;
+      display: flex;
+      flex-direction: column;
+      background: var(--canvas);
+      overflow: hidden;
+    }
+
+    @media (min-width: 1281px), (min-height: 801px) {
+      .app {
+        border: 1px solid #cfd5c9;
+        border-radius: 6px;
+        box-shadow: 0 18px 48px rgba(24, 32, 27, 0.12);
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Top Header */
+    .topbar {
+      height: 72px;
+      flex-shrink: 0;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #f4f7f4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+
+    .title-divider {
+      width: 1px;
+      height: 15px;
+      background: var(--line);
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .season-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-line);
+      color: var(--brand);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .page-subtitle {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.005em;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 6px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--dirty);
+      flex-shrink: 0;
+    }
+
+    .save-status.is-dirty .save-dot {
+      background: var(--edit);
+    }
+
+    .save-status.is-dirty {
+      color: var(--edit);
+      font-weight: 600;
+    }
+
+    .btn {
+      appearance: none;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--chrome);
+      border-color: #c2c9bc;
+      color: var(--ink);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border: 1px solid var(--brand);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    /* Active Cell & Mode Legend Bar */
+    .cellbar {
+      height: 48px;
+      flex-shrink: 0;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cell-readout {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cell-coord {
+      display: inline-flex;
+      align-items: center;
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .mode-pill--focus {
+      background: var(--focus-bg);
+      color: var(--focus);
+      border: 1.5px solid var(--focus);
+    }
+
+    .mode-pill--edit {
+      background: var(--edit-soft);
+      color: var(--edit);
+      border: 1.5px solid var(--edit);
+      box-shadow: 0 1px 4px rgba(180, 83, 9, 0.16);
+    }
+
+    .mode-pill--readonly {
+      background: #f0f2ee;
+      color: var(--ro-ink);
+      border: 1px dashed var(--ro-border);
+    }
+
+    .cell-summary {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cell-summary strong {
+      color: var(--ink);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cell-summary .sep {
+      margin: 0 6px;
+      color: #b4bcb0;
+    }
+
+    .state-key {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 14px;
+      border-radius: 2px;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .swatch-focus {
+      background: var(--focus-bg);
+      border: 2px solid var(--focus);
+    }
+
+    .swatch-focus::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 5px;
+      height: 5px;
+      background: var(--focus);
+    }
+
+    .swatch-edit {
+      background: var(--surface);
+      border: 2px solid var(--edit);
+      box-shadow: 0 1px 4px rgba(180, 83, 9, 0.22);
+    }
+
+    .swatch-edit::after {
+      content: "";
+      width: 1.5px;
+      height: 8px;
+      background: var(--edit);
+    }
+
+    .swatch-readonly {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--ro-hatch-a),
+        var(--ro-hatch-a) 3px,
+        #dde1d9 3px,
+        #dde1d9 6px
+      );
+      border: 1px dashed var(--ro-border);
+      color: var(--ro-ink);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      padding: 20px 32px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .grid-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: 0 1px 2px rgba(24, 32, 27, 0.04), 0 4px 16px rgba(24, 32, 27, 0.03);
+      overflow: visible;
+    }
+
+    .price-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: visible;
+    }
+
+    .col-sku { width: 8.5%; }
+    .col-item { width: 30.5%; }
+    .col-status { width: 15%; }
+    .col-tier { width: 11.5%; }
+
+    /* Table Super Header (Unit declared ONCE here) */
+    .super-row th {
+      height: 31px;
+      padding: 0 16px;
+      background: var(--chrome);
+      border-bottom: 1px solid var(--line-soft);
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    .super-catalog {
+      border-top-left-radius: 9px;
+      text-align: left;
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .super-unit {
+      border-top-right-radius: 9px;
+      border-left: 1px solid var(--line);
+      text-align: center;
+      background: #f2f5f0;
+    }
+
+    .unit-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--brand);
+    }
+
+    .unit-label::before,
+    .unit-label::after {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: var(--brand-line);
+    }
+
+    /* Table Column Headers */
+    .col-row th {
+      height: 50px;
+      padding: 0 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--ink);
+      vertical-align: middle;
+      text-align: left;
+      transition: background 120ms ease, box-shadow 120ms ease;
+    }
+
+    .col-row th.tier-head {
+      text-align: right;
+      padding: 0 20px;
+      border-left: 1px solid var(--line-col);
+    }
+
+    .col-row th.tier-head:first-of-type,
+    .col-row th.tier-head.tier-start {
+      border-left: 1px solid var(--line);
+    }
+
+    .tier-name {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+
+    .tier-desc {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 450;
+      color: var(--ink-muted);
+    }
+
+    .col-row th.col-active {
+      background: var(--focus-bg);
+      box-shadow: inset 0 -2px 0 var(--focus);
+    }
+
+    .col-row th.col-active .tier-name {
+      color: var(--focus);
+    }
+
+    .col-row th.col-editing {
+      background: var(--edit-soft);
+      box-shadow: inset 0 -2px 0 var(--edit);
+    }
+
+    .col-row th.col-editing .tier-name {
+      color: var(--edit);
+    }
+
+    .col-row th.col-ro-active {
+      background: #f1f3ef;
+      box-shadow: inset 0 -2px 0 var(--ro-focus);
+    }
+
+    /* Data Rows */
+    .price-table tbody tr {
+      height: 54px;
+    }
+
+    .price-table tbody td,
+    .price-table tbody th {
+      height: 54px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: middle;
+      background: var(--surface);
+      transition: background 90ms ease;
+    }
+
+    .price-table tbody tr.row-active td,
+    .price-table tbody tr.row-active th {
+      background: var(--focus-row);
+    }
+
+    .price-table tbody tr.row-active td.sku-cell {
+      box-shadow: inset 3px 0 0 var(--focus);
+    }
+
+    .price-table tbody tr.row-editing td.sku-cell {
+      box-shadow: inset 3px 0 0 var(--edit);
+    }
+
+    .price-table tbody tr.row-editing td,
+    .price-table tbody tr.row-editing th {
+      background: #fffcf6;
+    }
+
+    .sku-cell {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-2);
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+
+    .item-cell {
+      font-weight: 400;
+      text-align: left;
+    }
+
+    .item-primary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .origin-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      border: 1px solid var(--line);
+      background: #f6f7f4;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    .origin-tag--organic {
+      background: var(--brand-soft);
+      border-color: var(--brand-line);
+      color: var(--brand);
+    }
+
+    .item-meta {
+      margin-top: 2px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Status Column */
+    .status-cell {
+      white-space: nowrap;
+    }
+
+    .status-active {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-2);
+    }
+
+    .status-active-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 0 2px var(--brand-soft);
+    }
+
+    .status-disc-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .status-badge-disc {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 21px;
+      padding: 0 7px;
+      border-radius: 4px;
+      background: #ffffff;
+      border: 1px dashed var(--ro-border);
+      color: #3f4742;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .status-ro-note {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ro-ink);
+      letter-spacing: 0.01em;
+    }
+
+    /* Price Grid Cells */
+    .price-cell {
+      position: relative;
+      padding: 0 20px;
+      border-left: 1px solid var(--line-col);
+      text-align: right;
+      font-size: 14px;
+      font-weight: 550;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--ink);
+      cursor: cell;
+      outline: none;
+      user-select: none;
+    }
+
+    .price-cell.tier-start {
+      border-left: 1px solid var(--line);
+    }
+
+    .price-cell:hover:not(.is-focused):not(.is-editing):not(.is-readonly) {
+      background: #f3f6f2;
+    }
+
+    .cell-inner {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .price-val {
+      letter-spacing: 0.005em;
+    }
+
+    .cell-lock {
+      display: none;
+      color: var(--ro-ink);
+      opacity: 0.72;
+      flex-shrink: 0;
+    }
+
+    /* Dirty cell indicator (top-right subtle corner triangle) */
+    .price-cell.is-dirty::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 0 9px 9px 0;
+      border-color: transparent var(--dirty) transparent transparent;
+      pointer-events: none;
+    }
+
+    /* KEYBOARD FOCUS STATE (flat, crisp cobalt ring + bottom-right anchor square) */
+    .price-table tbody td.price-cell.is-focused:not(.is-editing):not(.is-readonly) {
+      background: var(--focus-bg);
+      color: #0f2c75;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 2px var(--focus), 0 0 0 1px var(--focus-ring);
+      z-index: 10;
+    }
+
+    .price-cell.is-focused:not(.is-editing):not(.is-readonly)::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 7px;
+      height: 7px;
+      background: var(--focus);
+      border-top-left-radius: 1px;
+      pointer-events: none;
+    }
+
+    /* EDIT MODE STATE (elevated white card + burnt amber border + EDIT flag + blinking caret) */
+    .price-table tbody td.price-cell.is-editing {
+      background: var(--surface);
+      padding: 0 12px;
+      box-shadow:
+        inset 0 0 0 2px var(--edit),
+        0 0 0 4px var(--edit-ring),
+        0 10px 22px rgba(24, 32, 27, 0.14);
+      z-index: 30;
+      cursor: text;
+    }
+
+    .price-table tbody td.price-cell.is-editing.is-invalid {
+      box-shadow:
+        inset 0 0 0 2px #b91c1c,
+        0 0 0 4px rgba(185, 28, 28, 0.18),
+        0 10px 22px rgba(24, 32, 27, 0.14);
+    }
+
+    .edit-badge {
+      position: absolute;
+      top: -10px;
+      left: 8px;
+      height: 17px;
+      padding: 0 5px;
+      border-radius: 3px;
+      background: var(--edit);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 17px;
+      text-transform: uppercase;
+      pointer-events: none;
+      box-shadow: 0 1px 3px rgba(24, 32, 27, 0.22);
+    }
+
+    .cell-editor {
+      width: 100%;
+      height: 36px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+      text-align: right;
+      caret-color: var(--edit);
+      outline: none;
+    }
+
+    .cell-editor::selection {
+      background: rgba(217, 119, 6, 0.24);
+      color: #78350f;
+    }
+
+    /* DISCONTINUED / READ-ONLY ROW (non-color cues: hatch, strike, dashed badge, lock icons) */
+    .price-table tbody tr.is-discontinued td,
+    .price-table tbody tr.is-discontinued th {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--ro-hatch-a),
+        var(--ro-hatch-a) 6px,
+        var(--ro-hatch-b) 6px,
+        var(--ro-hatch-b) 12px
+      );
+      border-bottom-color: #d6dad1;
+      border-top: 1px solid #d6dad1;
+    }
+
+    .price-table tbody tr.is-discontinued .sku-cell {
+      color: var(--ro-ink);
+      text-decoration: line-through;
+      text-decoration-color: #8c958e;
+    }
+
+    .price-table tbody tr.is-discontinued .item-name {
+      color: #4f5852;
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: #6b756d;
+    }
+
+    .price-table tbody tr.is-discontinued .item-meta {
+      color: #5e6861;
+      font-style: italic;
+    }
+
+    .price-table tbody tr.is-discontinued .price-cell {
+      color: var(--ro-ink);
+      font-style: italic;
+      font-weight: 500;
+      cursor: not-allowed;
+      border-left-style: dashed;
+      border-left-color: #ced3c9;
+    }
+
+    .price-table tbody tr.is-discontinued .cell-inner {
+      justify-content: space-between;
+    }
+
+    .price-table tbody tr.is-discontinued .cell-lock {
+      display: inline-flex;
+    }
+
+    /* Keyboard focus resting on a read-only cell: dashed slate frame */
+    .price-table tbody tr.is-discontinued td.price-cell.is-focused::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border: 2px dashed var(--ro-focus);
+      border-radius: 2px;
+      pointer-events: none;
+      background: rgba(71, 85, 105, 0.05);
+    }
+
+    .price-table tbody tr.is-discontinued.row-active td.sku-cell {
+      box-shadow: inset 3px 0 0 var(--ro-focus);
+    }
+
+    @keyframes ro-pulse {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-2px); }
+      75% { transform: translateX(2px); }
+    }
+
+    .price-cell.is-shake {
+      animation: ro-pulse 180ms ease;
+    }
+
+    /* Card Bottom Strip */
+    .card-footer {
+      height: 41px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--chrome);
+      border-top: 1px solid var(--line);
+      border-bottom-left-radius: 9px;
+      border-bottom-right-radius: 9px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .card-footer-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-footer-meta .dot {
+      color: #b8c0b5;
+      margin: 0 5px;
+    }
+
+    /* Quiet Contextual Note Under Card */
+    .subnote {
+      height: 20px;
+      margin-top: 12px;
+      flex-shrink: 0;
+      padding: 0 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .subnote-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .subnote-feedback {
+      font-weight: 550;
+      color: var(--ink-2);
+      transition: color 140ms ease;
+    }
+
+    .subnote-feedback.is-warn {
+      color: var(--edit);
+    }
+
+    .subnote-feedback.is-ok {
+      color: var(--brand);
+    }
+
+    /* Footer Keyboard Navigation Hint Bar */
+    .footer-bar {
+      height: 44px;
+      flex-shrink: 0;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+    }
+
+    .kbd-hints {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .kbd-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: var(--chrome);
+      border: 1px solid #cfd5c9;
+      border-bottom-width: 2px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .kbd-sep {
+      font-size: 11px;
+      color: #9aa398;
+      margin: 0 -2px;
+    }
+
+    .footer-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .undo-btn {
+      appearance: none;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      background: var(--chrome);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .undo-btn:hover:not(:disabled) {
+      border-color: #b7c0b0;
+      color: var(--ink);
+    }
+
+    .undo-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="3.2" rx="1.6" fill="currentColor" opacity="0.96"/>
+            <rect x="3" y="10.4" width="12.5" height="3.2" rx="1.6" fill="currentColor" opacity="0.82"/>
+            <rect x="3" y="16.8" width="18" height="3.2" rx="1.6" fill="currentColor" opacity="0.62"/>
+            <circle cx="19.2" cy="12" r="2.2" fill="#86efac"/>
+          </svg>
+        </div>
+        <div class="title-stack">
+          <div class="title-row">
+            <span class="brand-name">Valley Co-op</span>
+            <span class="title-divider" aria-hidden="true"></span>
+            <h1 class="page-title">Seasonal Wholesale Produce Price Grid</h1>
+            <span class="season-pill">Winter 2026–27</span>
+          </div>
+          <div class="page-subtitle">Effective Jan 4, 2027 &middot; Northern California grower accounts &middot; Standing schedule</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="save-status" id="saveStatus">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span id="saveStatusText">Saved 5:54 PM</span>
+        </div>
+        <button type="button" class="btn btn-secondary" id="revertBtn" disabled>Revert</button>
+        <button type="button" class="btn btn-primary" id="publishBtn" disabled>Publish Sheet</button>
+      </div>
+    </header>
+
+    <!-- Active Cell Readout & State Legend -->
+    <div class="cellbar" role="status" aria-live="polite">
+      <div class="cell-readout">
+        <span class="cell-coord" id="cellCoord">VC-127 &middot; Tier B</span>
+        <span class="mode-pill mode-pill--focus" id="modePill">
+          <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="9" height="9" rx="1" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+          <span id="modeLabel">Focus</span>
+        </span>
+        <span class="cell-summary" id="cellSummary">Cara Cara Oranges<span class="sep">&middot;</span><strong>42.50</strong></span>
+      </div>
+
+      <div class="state-key" aria-label="Cell state legend">
+        <span class="key-item">
+          <span class="swatch swatch-focus" aria-hidden="true"></span>
+          Focus ring
+        </span>
+        <span class="key-item">
+          <span class="swatch swatch-edit" aria-hidden="true"></span>
+          Edit mode
+        </span>
+        <span class="key-item">
+          <span class="swatch swatch-readonly" aria-hidden="true">
+            <svg width="8" height="8" viewBox="0 0 16 16" fill="none">
+              <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <rect x="3.5" y="7" width="9" height="6.5" rx="1.4" fill="currentColor"/>
+            </svg>
+          </span>
+          Read-only
+        </span>
+      </div>
+    </div>
+
+    <!-- Main Grid Workspace -->
+    <main class="workspace">
+      <section class="grid-card" aria-label="Wholesale produce pricing matrix">
+        <table class="price-table" role="grid" aria-label="Valley Co-op seasonal wholesale produce price grid">
+          <caption class="sr-only">Eight seasonal produce SKUs across four pricing tiers.</caption>
+          <colgroup>
+            <col class="col-sku">
+            <col class="col-item">
+            <col class="col-status">
+            <col class="col-tier">
+            <col class="col-tier">
+            <col class="col-tier">
+            <col class="col-tier">
+          </colgroup>
+          <thead>
+            <tr class="super-row">
+              <th colspan="3" class="super-catalog" scope="colgroup">Produce Catalog</th>
+              <th colspan="4" class="super-unit" scope="colgroup">
+                <span class="unit-label">Prices in USD per case</span>
+              </th>
+            </tr>
+            <tr class="col-row">
+              <th scope="col">SKU</th>
+              <th scope="col">Produce Item</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="tier-head tier-start" data-col-head="0">
+                <span class="tier-name">Tier A</span>
+                <span class="tier-desc">Distributors</span>
+              </th>
+              <th scope="col" class="tier-head col-active" data-col-head="1">
+                <span class="tier-name">Tier B</span>
+                <span class="tier-desc">Indep. grocers</span>
+              </th>
+              <th scope="col" class="tier-head" data-col-head="2">
+                <span class="tier-name">Tier C</span>
+                <span class="tier-desc">Cafes &amp; dining</span>
+              </th>
+              <th scope="col" class="tier-head" data-col-head="3">
+                <span class="tier-name">Farmstand</span>
+                <span class="tier-desc">Direct retail</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="gridBody">
+            <!-- Row 0 -->
+            <tr data-row="0" data-sku="VC-104" data-name="Honeycrisp Apples">
+              <td class="sku-cell">VC-104</td>
+              <th scope="row" class="item-cell">
+                <div class="item-primary">
+                  <span class="item-name">Honeycrisp Apples</span>
+                  <span class="origin-tag origin-tag--organic">Organic</span>
+                </div>
+                <div class="item-meta">40 lb box &middot; Hood River, OR</div>
+              </th>
+              <td class="status-cell">
+                <span class="status-active"><span class="status-active-dot" aria-hidden="true"></span>Active</span>
+              </td>
+              <td role="gridcell" class="price-cell tier-start" data-row="0" data-col="0" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">46.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="0" data-col="1" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">51.00</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="0" data-col="2" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">55.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="0" data-col="3" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">64.00</span></span></td>
+            </tr>
+
+            <!-- Row 1 -->
+            <tr data-row="1" data-sku="VC-112" data-name="Lacinato Kale">
+              <td class="sku-cell">VC-112</td>
+              <th scope="row" class="item-cell">
+                <div class="item-primary">
+                  <span class="item-name">Lacinato Kale</span>
+                  <span class="origin-tag origin-tag--organic">Organic</span>
+                </div>
+                <div class="item-meta">24 ct bunch &middot; Salinas Valley, CA</div>
+              </th>
+              <td class="status-cell">
+                <span class="status-active"><span class="status-active-dot" aria-hidden="true"></span>Active</span>
+              </td>
+              <td role="gridcell" class="price-cell tier-start" data-row="1" data-col="0" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">28.00</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="1" data-col="1" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">31.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="1" data-col="2" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">35.00</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="1" data-col="3" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">42.00</span></span></td>
+            </tr>
+
+            <!-- Row 2 -->
+            <tr data-row="2" data-sku="VC-118" data-name="Rainbow Carrots">
+              <td class="sku-cell">VC-118</td>
+              <th scope="row" class="item-cell">
+                <div class="item-primary">
+                  <span class="item-name">Rainbow Carrots</span>
+                  <span class="origin-tag origin-tag--organic">Organic</span>
+                </div>
+                <div class="item-meta">25 lb bag &middot; Petaluma, CA</div>
+              </th>
+              <td class="status-cell">
+                <span class="status-active"><span class="status-active-dot" aria-hidden="true"></span>Active</span>
+              </td>
+              <td role="gridcell" class="price-cell tier-start" data-row="2" data-col="0" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">24.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="2" data-col="1" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">27.75</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="2" data-col="2" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">31.00</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="2" data-col="3" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">38.00</span></span></td>
+            </tr>
+
+            <!-- Row 3 (Initial focused row: VC-127 x Tier B) -->
+            <tr data-row="3" data-sku="VC-127" data-name="Cara Cara Oranges" class="row-active">
+              <td class="sku-cell">VC-127</td>
+              <th scope="row" class="item-cell">
+                <div class="item-primary">
+                  <span class="item-name">Cara Cara Oranges</span>
+                  <span class="origin-tag">Local</span>
+                </div>
+                <div class="item-meta">35 lb carton &middot; Ojai, CA</div>
+              </th>
+              <td class="status-cell">
+                <span class="status-active"><span class="status-active-dot" aria-hidden="true"></span>Active</span>
+              </td>
+              <td role="gridcell" class="price-cell tier-start" data-row="3" data-col="0" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">38.00</span></span></td>
+              <td role="gridcell" class="price-cell is-focused" data-row="3" data-col="1" tabindex="0" aria-selected="true"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">42.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="3" data-col="2" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">47.00</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="3" data-col="3" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">54.00</span></span></td>
+            </tr>
+
+            <!-- Row 4 -->
+            <tr data-row="4" data-sku="VC-134" data-name="Butternut Squash">
+              <td class="sku-cell">VC-134</td>
+              <th scope="row" class="item-cell">
+                <div class="item-primary">
+                  <span class="item-name">Butternut Squash</span>
+                  <span class="origin-tag origin-tag--organic">Organic</span>
+                </div>
+                <div class="item-meta">35 lb carton &middot; Capay Valley, CA</div>
+              </th>
+              <td class="status-cell">
+                <span class="status-active"><span class="status-active-dot" aria-hidden="true"></span>Active</span>
+              </td>
+              <td role="gridcell" class="price-cell tier-start" data-row="4" data-col="0" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">22.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="4" data-col="1" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">25.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="4" data-col="2" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">28.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="4" data-col="3" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">34.00</span></span></td>
+            </tr>
+
+            <!-- Row 5 (Discontinued, read-only with non-color cues) -->
+            <tr data-row="5" data-sku="VC-141" data-name="Heirloom Tomatoes" class="is-discontinued" aria-disabled="true">
+              <td class="sku-cell">VC-141</td>
+              <th scope="row" class="item-cell">
+                <div class="item-primary">
+                  <span class="item-name">Heirloom Tomatoes</span>
+                </div>
+                <div class="item-meta">20 lb flat &middot; Sonoma, CA &middot; Season ended Oct 18</div>
+              </th>
+              <td class="status-cell">
+                <div class="status-disc-wrap">
+                  <span class="status-badge-disc">
+                    <svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                      <rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/>
+                    </svg>
+                    Discontinued
+                  </span>
+                  <span class="status-ro-note">Read-only &middot; locked</span>
+                </div>
+              </td>
+              <td role="gridcell" class="price-cell tier-start is-readonly" data-row="5" data-col="0" data-readonly="true" aria-readonly="true" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="price-val">44.00</span></span></td>
+              <td role="gridcell" class="price-cell is-readonly" data-row="5" data-col="1" data-readonly="true" aria-readonly="true" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="price-val">48.50</span></span></td>
+              <td role="gridcell" class="price-cell is-readonly" data-row="5" data-col="2" data-readonly="true" aria-readonly="true" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="price-val">53.00</span></span></td>
+              <td role="gridcell" class="price-cell is-readonly" data-row="5" data-col="3" data-readonly="true" aria-readonly="true" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3.2" y="7" width="9.6" height="6.8" rx="1.4" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="price-val">62.00</span></span></td>
+            </tr>
+
+            <!-- Row 6 -->
+            <tr data-row="6" data-sku="VC-155" data-name="Yukon Gold Potatoes">
+              <td class="sku-cell">VC-155</td>
+              <th scope="row" class="item-cell">
+                <div class="item-primary">
+                  <span class="item-name">Yukon Gold Potatoes</span>
+                  <span class="origin-tag">Local</span>
+                </div>
+                <div class="item-meta">50 lb sack &middot; Tulelake, CA</div>
+              </th>
+              <td class="status-cell">
+                <span class="status-active"><span class="status-active-dot" aria-hidden="true"></span>Active</span>
+              </td>
+              <td role="gridcell" class="price-cell tier-start" data-row="6" data-col="0" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">31.00</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="6" data-col="1" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">34.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="6" data-col="2" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">38.00</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="6" data-col="3" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">45.00</span></span></td>
+            </tr>
+
+            <!-- Row 7 -->
+            <tr data-row="7" data-sku="VC-163" data-name="Meyer Lemons">
+              <td class="sku-cell">VC-163</td>
+              <th scope="row" class="item-cell">
+                <div class="item-primary">
+                  <span class="item-name">Meyer Lemons</span>
+                  <span class="origin-tag origin-tag--organic">Organic</span>
+                </div>
+                <div class="item-meta">10 lb flat &middot; Sebastopol, CA</div>
+              </th>
+              <td class="status-cell">
+                <span class="status-active"><span class="status-active-dot" aria-hidden="true"></span>Active</span>
+              </td>
+              <td role="gridcell" class="price-cell tier-start" data-row="7" data-col="0" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">26.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="7" data-col="1" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">29.50</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="7" data-col="2" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">33.00</span></span></td>
+              <td role="gridcell" class="price-cell" data-row="7" data-col="3" tabindex="-1"><span class="cell-inner"><span class="cell-lock" aria-hidden="true"></span><span class="price-val">39.50</span></span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card-footer">
+          <span>Standing wholesale schedule &middot; Next harvest review Feb 1, 2027</span>
+          <span class="card-footer-meta">
+            <span><strong>7</strong> editable <span class="dot">&middot;</span> <strong>1</strong> discontinued <span class="dot">&middot;</span> <strong>4</strong> tiers</span>
+          </span>
+        </div>
+      </section>
+
+      <div class="subnote">
+        <span class="subnote-msg">Discontinued row retained with prior figures for seasonal comparison; cells cannot be modified.</span>
+        <span class="subnote-feedback" id="feedbackLine">Ready &middot; 0 pending edits</span>
+      </div>
+    </main>
+
+    <!-- Bottom Keyboard Navigation Bar -->
+    <footer class="footer-bar" aria-label="Keyboard shortcuts">
+      <div class="kbd-hints">
+        <span class="kbd-group">
+          <kbd>Arrows</kbd>
+          <span>Move</span>
+        </span>
+        <span class="kbd-group">
+          <kbd>Enter</kbd><span class="kbd-sep">/</span><kbd>F2</kbd>
+          <span>Edit</span>
+        </span>
+        <span class="kbd-group">
+          <kbd>Esc</kbd>
+          <span>Cancel</span>
+        </span>
+        <span class="kbd-group">
+          <kbd>Cmd/Ctrl+Z</kbd>
+          <span>Undo</span>
+        </span>
+      </div>
+
+      <div class="footer-right">
+        <button type="button" class="undo-btn" id="undoBtn" disabled>
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4.5 6.5h6a3.5 3.5 0 1 1 0 7H8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 4L4 6.5 7 9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span id="undoBtnLabel">Undo</span>
+        </button>
+        <span>Double-click active cell to edit inline</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const TIERS = ["Tier A", "Tier B", "Tier C", "Farmstand"];
+      const ROWS = 8;
+      const COLS = 4;
+
+      const tbody = document.getElementById("gridBody");
+      const colHeaders = Array.from(document.querySelectorAll("[data-col-head]"));
+      const cellCoord = document.getElementById("cellCoord");
+      const modePill = document.getElementById("modePill");
+      const modeLabel = document.getElementById("modeLabel");
+      const cellSummary = document.getElementById("cellSummary");
+      const saveStatus = document.getElementById("saveStatus");
+      const saveStatusText = document.getElementById("saveStatusText");
+      const revertBtn = document.getElementById("revertBtn");
+      const publishBtn = document.getElementById("publishBtn");
+      const undoBtn = document.getElementById("undoBtn");
+      const undoBtnLabel = document.getElementById("undoBtnLabel");
+      const feedbackLine = document.getElementById("feedbackLine");
+
+      const baseline = new Map();
+      const undoStack = [];
+      const redoStack = [];
+
+      let activeRow = 3;
+      let activeCol = 1;
+      let isEditing = false;
+      let editInput = null;
+      let editBadge = null;
+      let originalEditValue = "";
+
+      function keyOf(r, c) {
+        return r + ":" + c;
+      }
+
+      function getCell(r, c) {
+        return tbody.querySelector('td.price-cell[data-row="' + r + '"][data-col="' + c + '"]');
+      }
+
+      function getRow(r) {
+        return tbody.querySelector('tr[data-row="' + r + '"]');
+      }
+
+      function getValSpan(cell) {
+        return cell.querySelector(".price-val");
+      }
+
+      function formatTimeNow() {
+        return new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      }
+
+      // Capture baseline values
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = getCell(r, c);
+          if (cell) {
+            baseline.set(keyOf(r, c), getValSpan(cell).textContent.trim());
+          }
+        }
+      }
+
+      function setFeedback(text, tone) {
+        feedbackLine.textContent = text;
+        feedbackLine.className = "subnote-feedback" + (tone ? " is-" + tone : "");
+      }
+
+      function countDirty() {
+        let count = 0;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = getCell(r, c);
+            if (!cell || cell.dataset.readonly === "true") continue;
+            const current = getValSpan(cell).textContent.trim();
+            const isDirty = current !== baseline.get(keyOf(r, c));
+            cell.classList.toggle("is-dirty", isDirty);
+            if (isDirty) count++;
+          }
+        }
+        return count;
+      }
+
+      function syncStatus() {
+        const dirty = countDirty();
+        revertBtn.disabled = dirty === 0;
+        publishBtn.disabled = dirty === 0;
+        undoBtn.disabled = undoStack.length === 0;
+        undoBtnLabel.textContent = undoStack.length > 0 ? "Undo (" + undoStack.length + ")" : "Undo";
+
+        if (dirty > 0) {
+          saveStatus.classList.add("is-dirty");
+          saveStatusText.textContent = dirty + " unsaved " + (dirty === 1 ? "edit" : "edits");
+        } else {
+          saveStatus.classList.remove("is-dirty");
+          if (!saveStatusText.textContent.startsWith("Saved")) {
+            saveStatusText.textContent = "Saved " + formatTimeNow();
+          }
+        }
+      }
+
+      function updateReadout() {
+        const row = getRow(activeRow);
+        const cell = getCell(activeRow, activeCol);
+        const sku = row.dataset.sku;
+        const name = row.dataset.name;
+        const isRO = cell.dataset.readonly === "true";
+        const val = isEditing && editInput ? editInput.value : getValSpan(cell).textContent.trim();
+
+        cellCoord.textContent = sku + " · " + TIERS[activeCol];
+
+        if (isEditing) {
+          modePill.className = "mode-pill mode-pill--edit";
+          modePill.innerHTML =
+            '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+            '<path d="M11.5 2.5l2 2L5.5 12.5H3.5v-2l8-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>' +
+            '<span>Editing</span>';
+          cellSummary.innerHTML = name + '<span class="sep">&middot;</span><strong>Enter</strong> save<span class="sep">&middot;</span><strong>Esc</strong> cancel';
+        } else if (isRO) {
+          modePill.className = "mode-pill mode-pill--readonly";
+          modePill.innerHTML =
+            '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true">' +
+            '<path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>' +
+            '<rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/></svg>' +
+            '<span>Read-only</span>';
+          cellSummary.innerHTML = name + '<span class="sep">&middot;</span><strong>' + val + '</strong><span class="sep">&middot;</span>Discontinued SKU';
+        } else {
+          modePill.className = "mode-pill mode-pill--focus";
+          modePill.innerHTML =
+            '<svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">' +
+            '<rect x="1.5" y="1.5" width="9" height="9" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>' +
+            '<span>Focus</span>';
+          cellSummary.innerHTML = name + '<span class="sep">&middot;</span><strong>' + val + '</strong>';
+        }
+      }
+
+      function applyHighlights() {
+        tbody.querySelectorAll("tr").forEach((tr) => {
+          tr.classList.remove("row-active", "row-editing");
+        });
+        tbody.querySelectorAll("td.price-cell").forEach((td) => {
+          td.classList.remove("is-focused");
+          td.setAttribute("tabindex", "-1");
+          td.removeAttribute("aria-selected");
+        });
+        colHeaders.forEach((th) => {
+          th.classList.remove("col-active", "col-editing", "col-ro-active");
+        });
+
+        const row = getRow(activeRow);
+        const cell = getCell(activeRow, activeCol);
+        const isRO = cell.dataset.readonly === "true";
+
+        row.classList.add("row-active");
+        if (isEditing) row.classList.add("row-editing");
+
+        cell.classList.add("is-focused");
+        cell.setAttribute("tabindex", "0");
+        cell.setAttribute("aria-selected", "true");
+
+        const colHead = colHeaders[activeCol];
+        if (isEditing) {
+          colHead.classList.add("col-editing");
+        } else if (isRO) {
+          colHead.classList.add("col-ro-active");
+        } else {
+          colHead.classList.add("col-active");
+        }
+
+        updateReadout();
+      }
+
+      function focusCell(r, c, moveDomFocus) {
+        activeRow = Math.max(0, Math.min(ROWS - 1, r));
+        activeCol = Math.max(0, Math.min(COLS - 1, c));
+        applyHighlights();
+        if (moveDomFocus) {
+          getCell(activeRow, activeCol).focus({ preventScroll: true });
+        }
+      }
+
+      function pulseReadOnly(cell) {
+        const row = getRow(activeRow);
+        cell.classList.remove("is-shake");
+        void cell.offsetWidth;
+        cell.classList.add("is-shake");
+        setFeedback(row.dataset.sku + " " + row.dataset.name + " is discontinued and read-only.", "warn");
+      }
+
+      function startEdit(mode, seedChar) {
+        const cell = getCell(activeRow, activeCol);
+        if (cell.dataset.readonly === "true") {
+          pulseReadOnly(cell);
+          return;
+        }
+        if (isEditing) return;
+
+        isEditing = true;
+        originalEditValue = getValSpan(cell).textContent.trim();
+
+        const inner = cell.querySelector(".cell-inner");
+        inner.style.display = "none";
+
+        editBadge = document.createElement("span");
+        editBadge.className = "edit-badge";
+        editBadge.textContent = "Edit";
+
+        editInput = document.createElement("input");
+        editInput.type = "text";
+        editInput.inputMode = "decimal";
+        editInput.className = "cell-editor";
+        editInput.value = seedChar !== undefined ? seedChar : originalEditValue;
+        editInput.setAttribute("aria-label", getRow(activeRow).dataset.name + " " + TIERS[activeCol]);
+
+        cell.classList.add("is-editing");
+        cell.appendChild(editBadge);
+        cell.appendChild(editInput);
+
+        applyHighlights();
+        editInput.focus();
+
+        if (seedChar !== undefined) {
+          const end = editInput.value.length;
+          editInput.setSelectionRange(end, end);
+        } else if (mode === "f2") {
+          const end = editInput.value.length;
+          editInput.setSelectionRange(end, end);
+        } else {
+          editInput.select();
+        }
+
+        editInput.addEventListener("input", () => {
+          cell.classList.remove("is-invalid");
+          updateReadout();
+        });
+
+        editInput.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            cancelEdit();
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            if (commitEdit()) {
+              focusCell(activeRow, activeCol, true);
+            }
+          } else if (e.key === "Tab") {
+            e.preventDefault();
+            e.stopPropagation();
+            if (commitEdit()) {
+              const delta = e.shiftKey ? -1 : 1;
+              let nextC = activeCol + delta;
+              let nextR = activeRow;
+              if (nextC >= COLS) { nextC = 0; nextR = Math.min(ROWS - 1, activeRow + 1); }
+              if (nextC < 0) { nextC = COLS - 1; nextR = Math.max(0, activeRow - 1); }
+              focusCell(nextR, nextC, true);
+            }
+          }
+        });
+
+        editInput.addEventListener("blur", () => {
+          if (!isEditing) return;
+          if (!commitEdit()) {
+            cancelEdit();
+          }
+        });
+      }
+
+      function cleanupEditor() {
+        const cell = getCell(activeRow, activeCol);
+        const inner = cell.querySelector(".cell-inner");
+        if (editBadge && editBadge.parentNode) editBadge.remove();
+        if (editInput && editInput.parentNode) editInput.remove();
+        inner.style.display = "";
+        cell.classList.remove("is-editing", "is-invalid");
+        editInput = null;
+        editBadge = null;
+        isEditing = false;
+      }
+
+      function cancelEdit() {
+        if (!isEditing) return;
+        const r = activeRow;
+        const c = activeCol;
+        cleanupEditor();
+        focusCell(r, c, true);
+        setFeedback("Edit cancelled · restored " + originalEditValue, "");
+      }
+
+      function commitEdit() {
+        if (!isEditing || !editInput) return true;
+        const raw = editInput.value.trim().replace(/,/g, "");
+        const num = Number(raw);
+        const cell = getCell(activeRow, activeCol);
+
+        if (raw === "" || !Number.isFinite(num) || num < 0) {
+          cell.classList.add("is-invalid");
+          setFeedback("Enter a valid non-negative number, or press Esc to cancel.", "warn");
+          return false;
+        }
+
+        const formatted = num.toFixed(2);
+        const prev = originalEditValue;
+        const r = activeRow;
+        const c = activeCol;
+
+        cleanupEditor();
+        getValSpan(cell).textContent = formatted;
+
+        if (formatted !== prev) {
+          undoStack.push({ row: r, col: c, prev, next: formatted });
+          redoStack.length = 0;
+          setFeedback("Updated " + getRow(r).dataset.sku + " " + TIERS[c] + " to " + formatted, "ok");
+        }
+
+        syncStatus();
+        applyHighlights();
+        return true;
+      }
+
+      function performUndo() {
+        if (isEditing) {
+          cancelEdit();
+          return;
+        }
+        if (undoStack.length === 0) return;
+        const entry = undoStack.pop();
+        redoStack.push(entry);
+        const cell = getCell(entry.row, entry.col);
+        getValSpan(cell).textContent = entry.prev;
+        focusCell(entry.row, entry.col, true);
+        syncStatus();
+        setFeedback("Undid " + getRow(entry.row).dataset.sku + " " + TIERS[entry.col] + " → " + entry.prev, "");
+      }
+
+      function performRedo() {
+        if (isEditing || redoStack.length === 0) return;
+        const entry = redoStack.pop();
+        undoStack.push(entry);
+        const cell = getCell(entry.row, entry.col);
+        getValSpan(cell).textContent = entry.next;
+        focusCell(entry.row, entry.col, true);
+        syncStatus();
+        setFeedback("Redid " + getRow(entry.row).dataset.sku + " " + TIERS[entry.col] + " → " + entry.next, "ok");
+      }
+
+      // Click & double-click handlers
+      tbody.addEventListener("mousedown", (e) => {
+        const cell = e.target.closest("td.price-cell");
+        if (!cell) return;
+        const r = Number(cell.dataset.row);
+        const c = Number(cell.dataset.col);
+        if (isEditing && r === activeRow && c === activeCol) return;
+        e.preventDefault();
+        if (isEditing) {
+          if (!commitEdit()) return;
+        }
+        focusCell(r, c, true);
+        if (cell.dataset.readonly === "true") {
+          setFeedback(getRow(r).dataset.sku + " " + getRow(r).dataset.name + " is discontinued and read-only.", "warn");
+        } else {
+          setFeedback("Ready · " + countDirty() + " pending edits", "");
+        }
+      });
+
+      tbody.addEventListener("dblclick", (e) => {
+        const cell = e.target.closest("td.price-cell");
+        if (!cell) return;
+        focusCell(Number(cell.dataset.row), Number(cell.dataset.col), true);
+        startEdit("enter");
+      });
+
+      // Global keyboard navigation
+      document.addEventListener("keydown", (e) => {
+        const mod = e.metaKey || e.ctrlKey;
+
+        if (mod && e.key.toLowerCase() === "z" && !e.shiftKey) {
+          e.preventDefault();
+          performUndo();
+          return;
+        }
+        if ((mod && e.key.toLowerCase() === "z" && e.shiftKey) || (mod && e.key.toLowerCase() === "y")) {
+          e.preventDefault();
+          performRedo();
+          return;
+        }
+
+        if (isEditing) return;
+        if (e.target.closest("button")) return;
+
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          focusCell(activeRow - 1, activeCol, true);
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          focusCell(activeRow + 1, activeCol, true);
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          focusCell(activeRow, activeCol - 1, true);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          focusCell(activeRow, activeCol + 1, true);
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          startEdit("enter");
+        } else if (e.key === "F2") {
+          e.preventDefault();
+          startEdit("f2");
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          setFeedback("Navigation mode · " + getRow(activeRow).dataset.sku + " " + TIERS[activeCol], "");
+        } else if (!mod && !e.altKey && /^[0-9.]$/.test(e.key)) {
+          e.preventDefault();
+          startEdit("seed", e.key);
+        }
+      });
+
+      undoBtn.addEventListener("click", performUndo);
+
+      revertBtn.addEventListener("click", () => {
+        if (isEditing) cancelEdit();
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = getCell(r, c);
+            if (!cell || cell.dataset.readonly === "true") continue;
+            getValSpan(cell).textContent = baseline.get(keyOf(r, c));
+          }
+        }
+        undoStack.length = 0;
+        redoStack.length = 0;
+        syncStatus();
+        applyHighlights();
+        setFeedback("Reverted to last published sheet.", "");
+      });
+
+      publishBtn.addEventListener("click", () => {
+        if (isEditing && !commitEdit()) return;
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const cell = getCell(r, c);
+            if (!cell || cell.dataset.readonly === "true") continue;
+            baseline.set(keyOf(r, c), getValSpan(cell).textContent.trim());
+          }
+        }
+        undoStack.length = 0;
+        redoStack.length = 0;
+        saveStatusText.textContent = "Saved " + formatTimeNow();
+        syncStatus();
+        applyHighlights();
+        setFeedback("Published Winter 2026–27 price sheet.", "ok");
+      });
+
+      applyHighlights();
+      syncStatus();
+    })();
+  </script>
+</body>
+</html>

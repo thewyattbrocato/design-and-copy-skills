@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Northstar Freight — Tariff Matrix</title>
+  <style>
+    :root {
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+      --canvas: #eef2f6;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-caption: #fafbfd;
+      --surface-header: #f1f5f9;
+      --surface-header-frozen: #e9eff5;
+      --surface-locked: #f6f8fb;
+      --surface-selected: #eff6ff;
+
+      --border-grid: #dde3ea;
+      --border-card: #b6c2d0;
+      --border-strong: #94a3b8;
+      --border-frozen: #aebbc9;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+
+      --brand: #0f3d73;
+      --brand-hover: #0c315c;
+      --focus: #1d4ed8;
+      --focus-tint: rgba(29, 78, 216, 0.14);
+
+      --err-text: #7f1d1d;
+      --err-strong: #991b1b;
+      --err-border: #b91c1c;
+      --err-bg: #fef2f2;
+      --err-strip-border: #f2b8b5;
+
+      --ok-icon: #0f766e;
+      --hold-icon: #92400e;
+      --exp-icon: #475569;
+
+      --col-lane: 116px;
+      --col-route: 300px;
+      --col-rate: 210px;
+      --col-fuel: 240px;
+      --col-transit: 140px;
+      --col-status-min: 220px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--text-primary);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      height: 100vh;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--canvas);
+      overflow: hidden;
+    }
+
+    /* Compact Top Bar */
+    .topbar {
+      height: 52px;
+      flex-shrink: 0;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .v-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--border-card);
+      flex-shrink: 0;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .period-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-header);
+      border: 1px solid var(--border-grid);
+      border-radius: 3px;
+      padding: 2px 7px;
+      letter-spacing: 0.01em;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .active-ref-box {
+      height: 30px;
+      padding: 0 9px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .active-ref-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .active-ref-coord {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .mode-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 2px;
+      line-height: 1.1;
+    }
+
+    .mode-pill.is-edit {
+      background: var(--focus);
+      color: #ffffff;
+    }
+
+    .mode-pill.is-nav {
+      background: var(--surface-header);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-card);
+    }
+
+    .save-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--err-text);
+      padding-right: 2px;
+    }
+
+    .save-state.is-dirty {
+      color: var(--text-secondary);
+    }
+
+    .save-state.is-saved {
+      color: var(--ok-icon);
+    }
+
+    .btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-header);
+    }
+
+    .btn-secondary:disabled {
+      color: #64748b;
+      background: var(--surface-subtle);
+      border-color: var(--border-grid);
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    .btn-primary:hover:not([aria-disabled="true"]):not(:disabled) {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-primary[aria-disabled="true"],
+    .btn-primary:disabled {
+      background: #e2e8f0;
+      color: #475569;
+      border-color: var(--border-card);
+      cursor: not-allowed;
+    }
+
+    .btn-link {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--err-text);
+      background: var(--surface);
+      border: 1px solid var(--err-border);
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn-link:hover {
+      background: #fee2e2;
+    }
+
+    .btn-link:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      padding: 16px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    /* Validation Summary Strip */
+    .validation-strip {
+      height: 40px;
+      flex-shrink: 0;
+      padding: 0 12px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-strip-border);
+      border-left: 3px solid var(--err-border);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--err-text);
+      font-size: 12px;
+    }
+
+    .validation-strip.is-hidden {
+      display: none;
+    }
+
+    .validation-msg {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .validation-msg strong {
+      font-weight: 700;
+      color: var(--err-strong);
+    }
+
+    .validation-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Grid Card Container */
+    .grid-card {
+      flex: 0 1 auto;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border-card);
+      border-radius: 6px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Formula / Detail Bar */
+    .formula-bar {
+      height: 38px;
+      flex-shrink: 0;
+      padding: 0 12px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .formula-ref {
+      min-width: 142px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding-right: 10px;
+      border-right: 1px solid var(--border-card);
+      flex-shrink: 0;
+    }
+
+    .formula-mode {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 2px;
+      flex-shrink: 0;
+      background: var(--focus);
+      color: #ffffff;
+    }
+
+    .formula-mode.is-nav {
+      background: var(--surface-header);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-card);
+    }
+
+    .formula-mode.is-locked {
+      background: #e2e8f0;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .formula-mode.is-error {
+      background: var(--err-strong);
+      color: #ffffff;
+    }
+
+    .formula-value {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .formula-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .formula-hint {
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Scroll Wrapper */
+    .grid-scroll {
+      flex: 0 1 auto;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+      background: var(--surface);
+    }
+
+    /* Semantic Editable Data Grid */
+    .tariff-grid {
+      width: 100%;
+      min-width: 1226px;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      background: var(--surface);
+    }
+
+    .col-lane { width: var(--col-lane); }
+    .col-route { width: var(--col-route); }
+    .col-rate { width: var(--col-rate); }
+    .col-fuel { width: var(--col-fuel); }
+    .col-transit { width: var(--col-transit); }
+    .col-status { width: auto; min-width: var(--col-status-min); }
+
+    /* Visible Table Caption */
+    .grid-caption {
+      caption-side: top;
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--surface-caption);
+      border-bottom: 1px solid var(--border-grid);
+    }
+
+    .caption-inner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      white-space: nowrap;
+    }
+
+    .caption-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .caption-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .caption-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .caption-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Specificity-safe Sticky Positioning (never overridden by position: relative) */
+    .tariff-grid th:not(.sticky-col),
+    .tariff-grid td:not(.sticky-col) {
+      position: relative;
+    }
+
+    .tariff-grid .sticky-col {
+      position: sticky;
+    }
+
+    .tariff-grid .sticky-col-1 {
+      left: 0;
+      width: var(--col-lane);
+      min-width: var(--col-lane);
+      max-width: var(--col-lane);
+    }
+
+    .tariff-grid .sticky-col-2 {
+      left: var(--col-lane);
+      width: var(--col-route);
+      min-width: var(--col-route);
+      max-width: var(--col-route);
+      border-right: 1px solid var(--border-frozen);
+      box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.14);
+    }
+
+    /* Layering: frozen headers (10) > headers (9) > frozen body/foot (4) > editing (3) > cells (1) */
+    .tariff-grid thead th:not(.sticky-col) {
+      position: sticky;
+      top: 0;
+      z-index: 9;
+    }
+
+    .tariff-grid thead th.sticky-col {
+      top: 0;
+      z-index: 10;
+    }
+
+    .tariff-grid tbody .sticky-col,
+    .tariff-grid tfoot .sticky-col {
+      z-index: 4;
+    }
+
+    .tariff-grid tbody td.cell-editing {
+      z-index: 3;
+    }
+
+    .tariff-grid tbody td:not(.sticky-col),
+    .tariff-grid tfoot td:not(.sticky-col) {
+      z-index: 1;
+    }
+
+    /* Base Cell Styling */
+    .tariff-grid th,
+    .tariff-grid td {
+      border-right: 1px solid var(--border-grid);
+      border-bottom: 1px solid var(--border-grid);
+      padding: 0 12px;
+      vertical-align: middle;
+      font-weight: 400;
+      outline: none;
+    }
+
+    .tariff-grid th:last-child,
+    .tariff-grid td:last-child {
+      border-right: none;
+    }
+
+    /* Column Headers */
+    .tariff-grid thead th {
+      height: 52px;
+      background: var(--surface-header);
+      border-bottom: 1px solid var(--border-card);
+      text-align: left;
+      vertical-align: middle;
+      padding: 6px 12px;
+    }
+
+    .tariff-grid thead th.sticky-col {
+      background: var(--surface-header-frozen);
+    }
+
+    .tariff-grid thead th.th-num {
+      text-align: right;
+    }
+
+    .th-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      line-height: 1.25;
+    }
+
+    .th-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .th-num .th-sub {
+      justify-content: flex-end;
+    }
+
+    /* Body Rows */
+    .tariff-grid tbody tr {
+      height: 52px;
+    }
+
+    .tariff-grid tbody tr.row-has-error {
+      height: 68px;
+    }
+
+    .tariff-grid tbody td {
+      background: var(--surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      cursor: cell;
+    }
+
+    .tariff-grid tbody tr:hover td:not(.sticky-col):not(.cell-editing):not(.cell-invalid):not(.is-selected) {
+      background: #f8fbff;
+    }
+
+    .tariff-grid tbody tr:hover .sticky-col {
+      background: #eff3f8;
+    }
+
+    /* Locked Frozen Columns */
+    .tariff-grid tbody th.cell-locked,
+    .tariff-grid tbody td.cell-locked {
+      background: var(--surface-locked);
+      color: var(--text-primary);
+      cursor: default;
+      text-align: left;
+    }
+
+    .lane-id {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lock-glyph {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .route-text {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .route-arrow {
+      color: var(--text-muted);
+      margin: 0 4px;
+      font-size: 12px;
+    }
+
+    /* Numeric Columns */
+    .tariff-grid td.cell-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .cell-num-text {
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    /* Status Cell */
+    .tariff-grid td.cell-status {
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .status-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .status-marker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .status-marker.is-expired {
+      color: var(--text-secondary);
+    }
+
+    .status-chevron {
+      color: var(--text-muted);
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+
+    .tariff-grid tbody td.cell-status:hover .status-chevron,
+    .tariff-grid tbody td.cell-status.is-active .status-chevron {
+      opacity: 1;
+    }
+
+    /* Navigation-mode Active Cell Focus Ring (inside cell bounds) */
+    .tariff-grid .is-active:not(.cell-editing) {
+      box-shadow: inset 0 0 0 2px var(--brand);
+    }
+
+    .tariff-grid .cell-locked.is-active {
+      box-shadow: inset 0 0 0 2px #334155;
+    }
+
+    /* Multi-cell Range Selection */
+    .tariff-grid td.is-selected:not(.cell-editing):not(.cell-invalid) {
+      background: var(--surface-selected);
+    }
+
+    .tariff-grid td.sel-top { box-shadow: inset 0 2px 0 0 var(--focus); }
+    .tariff-grid td.sel-bottom { box-shadow: inset 0 -2px 0 0 var(--focus); }
+    .tariff-grid td.sel-left { box-shadow: inset 2px 0 0 0 var(--focus); }
+    .tariff-grid td.sel-right { box-shadow: inset -2px 0 0 0 var(--focus); }
+    .tariff-grid td.sel-top.sel-left { box-shadow: inset 2px 2px 0 0 var(--focus); }
+    .tariff-grid td.sel-top.sel-right { box-shadow: inset -2px 2px 0 0 var(--focus); }
+    .tariff-grid td.sel-bottom.sel-left { box-shadow: inset 2px -2px 0 0 var(--focus); }
+    .tariff-grid td.sel-bottom.sel-right { box-shadow: inset -2px -2px 0 0 var(--focus); }
+    .tariff-grid td.sel-top.sel-bottom.sel-left { box-shadow: inset 2px 2px 0 0 var(--focus), inset 0 -2px 0 0 var(--focus); }
+    .tariff-grid td.sel-top.sel-bottom.sel-right { box-shadow: inset -2px 2px 0 0 var(--focus), inset 0 -2px 0 0 var(--focus); }
+    .tariff-grid td.sel-left.sel-right.sel-top { box-shadow: inset 2px 2px 0 0 var(--focus), inset -2px 0 0 0 var(--focus); }
+    .tariff-grid td.sel-left.sel-right.sel-bottom { box-shadow: inset 2px -2px 0 0 var(--focus), inset -2px 0 0 0 var(--focus); }
+    .tariff-grid td.sel-top.sel-bottom { box-shadow: inset 0 2px 0 0 var(--focus), inset 0 -2px 0 0 var(--focus); }
+    .tariff-grid td.sel-left.sel-right { box-shadow: inset 2px 0 0 0 var(--focus), inset -2px 0 0 0 var(--focus); }
+
+    /* Active Inline Edit Cell (unmistakably distinct from navigation focus) */
+    .tariff-grid tbody td.cell-editing {
+      padding: 0 12px 0 8px;
+      background: #ffffff;
+      box-shadow: inset 0 0 0 2px var(--focus), inset 0 1px 3px rgba(15, 23, 42, 0.08);
+      cursor: text;
+    }
+
+    .editor-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .edit-badge {
+      flex-shrink: 0;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: var(--focus);
+      padding: 2px 5px;
+      border-radius: 2px;
+      line-height: 1.15;
+    }
+
+    .input-stage {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+    }
+
+    .cell-input {
+      width: 100%;
+      min-width: 0;
+      height: 30px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      text-align: right;
+      caret-color: var(--focus);
+      outline: none;
+    }
+
+    .cell-input.is-text-left {
+      text-align: left;
+    }
+
+    .cell-select {
+      width: 100%;
+      height: 30px;
+      padding: 0 4px;
+      border: 1px solid var(--border-card);
+      border-radius: 3px;
+      background: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    /* Visual caret only when window/input is unfocused (e.g. static screenshot) */
+    .fake-caret {
+      width: 1.5px;
+      height: 16px;
+      background: var(--focus);
+      margin-left: 1px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    .cell-editing:focus-within .fake-caret {
+      display: none;
+    }
+
+    /* Validation Error Cell (non-color badge + heavy dashed border + inline detail) */
+    .tariff-grid tbody td.cell-invalid {
+      background: var(--err-bg);
+      outline: 2px dashed var(--err-border);
+      outline-offset: -2px;
+      padding: 7px 12px;
+      vertical-align: middle;
+    }
+
+    .tariff-grid tbody td.cell-invalid.is-active {
+      outline: 2px solid var(--err-border);
+      outline-offset: -2px;
+      box-shadow: inset 0 0 0 3px rgba(185, 28, 28, 0.16);
+    }
+
+    .err-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      line-height: 1.2;
+    }
+
+    .err-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 5px;
+      background: var(--err-strong);
+      color: #ffffff;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .cell-invalid .cell-num-text {
+      font-weight: 700;
+      color: var(--err-strong);
+    }
+
+    .cell-error-detail {
+      margin-top: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--err-text);
+      text-align: left;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Summary Footer Row (Read-Only) */
+    .tariff-grid tfoot td,
+    .tariff-grid tfoot th {
+      height: 44px;
+      background: var(--surface-locked);
+      border-top: 2px solid var(--border-strong);
+      border-bottom: none;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    .tariff-grid tfoot td.sum-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sum-main {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .sum-main.is-stale {
+      color: var(--err-strong);
+    }
+
+    .sum-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    .sum-sub.is-stale {
+      color: var(--err-text);
+      font-weight: 600;
+    }
+
+    .sum-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sum-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Card Legend Footer (quiet, unobtrusive) */
+    .card-legend {
+      height: 30px;
+      flex-shrink: 0;
+      padding: 0 14px;
+      background: var(--surface-subtle);
+      border-top: 1px solid var(--border-grid);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sw {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+
+    .sw-nav {
+      background: #ffffff;
+      border: 2px solid var(--brand);
+    }
+
+    .sw-edit {
+      background: #ffffff;
+      border: 2px solid var(--focus);
+    }
+
+    .sw-locked {
+      background: var(--surface-locked);
+      border: 1px solid var(--border-strong);
+    }
+
+    .sw-invalid {
+      background: var(--err-bg);
+      border: 1.5px dashed var(--err-border);
+    }
+
+    .legend-sep {
+      width: 1px;
+      height: 12px;
+      background: var(--border-card);
+    }
+
+    /* Bottom Status Bar */
+    .statusbar {
+      height: 36px;
+      flex-shrink: 0;
+      padding: 0 20px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-left,
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Compact Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="24" height="24" rx="5" fill="#0f3d73"/>
+            <path d="M12 4.2l2.15 5.65L19.8 12l-5.65 2.15L12 19.8l-2.15-5.65L4.2 12l5.65-2.15L12 4.2z" fill="#ffffff"/>
+          </svg>
+          <span>Northstar Freight</span>
+        </div>
+        <span class="v-sep" aria-hidden="true"></span>
+        <h1 class="page-title">Tariff Matrix</h1>
+        <span class="period-tag">Q4 2026 Contract</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="active-ref-box" aria-live="off">
+          <span class="active-ref-label">Active cell</span>
+          <span id="topbar-cell-ref" class="active-ref-coord mono">N-104 · Base Rate</span>
+          <span id="topbar-cell-mode" class="mode-pill is-edit">Editing</span>
+        </div>
+
+        <span class="v-sep" aria-hidden="true"></span>
+
+        <span id="save-state" class="save-state">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.75L14.5 13.5H1.5L8 1.75Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M8 6.2V9.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="8" cy="11.6" r="0.85" fill="currentColor"/>
+          </svg>
+          <span id="save-state-text">1 error · Unsaved</span>
+        </span>
+
+        <button type="button" id="btn-undo" class="btn btn-secondary" title="Undo last edit (Ctrl+Z)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M6.2 3.5L2.5 7l3.7 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 7h6.3a4 4 0 0 1 0 8H7.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+          <span>Undo</span>
+        </button>
+
+        <button type="button" id="btn-save" class="btn btn-primary" aria-disabled="true" title="Resolve 1 validation error in N-106 Fuel % before saving">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3 8.4l3.1 3.1L13 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Save</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Validation Summary Banner -->
+      <div id="validation-strip" class="validation-strip" role="alert">
+        <div class="validation-msg">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 1.75L14.5 13.5H1.5L8 1.75Z" fill="#991b1b"/>
+            <path d="M8 6.1V9.3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="8" cy="11.6" r="0.85" fill="#ffffff"/>
+          </svg>
+          <span id="validation-strip-text">
+            <strong>1 validation error blocking save:</strong>
+            N-106 · Fuel % is <span class="mono">-4.5%</span> — enter a value from 0% to 100%.
+          </span>
+        </div>
+        <div class="validation-actions">
+          <button type="button" id="btn-jump-error" class="btn-link">Jump to N-106</button>
+        </div>
+      </div>
+
+      <!-- Editable Tariff Grid Card -->
+      <section class="grid-card" aria-label="Northstar Freight tariff editor">
+        <!-- Formula / Detail Bar -->
+        <div class="formula-bar">
+          <span id="formula-ref" class="formula-ref mono">N-104 · Base Rate</span>
+          <span id="formula-mode" class="formula-mode">EDIT</span>
+          <span id="formula-value" class="formula-value mono">2840</span>
+          <span id="formula-meta" class="formula-meta">Committed: 2,715.00 · Rule: numeric &gt; 0</span>
+          <span id="formula-hint" class="formula-hint">Enter commit · Tab next · Esc cancel</span>
+        </div>
+
+        <!-- Scroll Container -->
+        <div class="grid-scroll" id="grid-scroll">
+          <table id="tariff-table" class="tariff-grid" role="grid" aria-multiselectable="true">
+            <caption class="grid-caption">
+              <div class="caption-inner">
+                <div class="caption-title-group">
+                  <span class="caption-title">Dry-Van Linehaul Freight Tariff Matrix</span>
+                  <span class="caption-meta">Effective Oct 1 – Dec 31, 2026 · 7 contract lanes</span>
+                </div>
+                <span class="caption-note">Lane ID &amp; Route frozen · Click cell, Enter, or F2 to edit</span>
+              </div>
+            </caption>
+
+            <colgroup>
+              <col class="col-lane">
+              <col class="col-route">
+              <col class="col-rate">
+              <col class="col-fuel">
+              <col class="col-transit">
+              <col class="col-status">
+            </colgroup>
+
+            <thead role="rowgroup">
+              <tr role="row">
+                <th scope="col" role="columnheader" class="sticky-col sticky-col-1">
+                  <span class="th-label">Lane ID</span>
+                  <span class="th-sub">
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    Frozen · Locked
+                  </span>
+                </th>
+                <th scope="col" role="columnheader" class="sticky-col sticky-col-2">
+                  <span class="th-label">Route</span>
+                  <span class="th-sub">
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    Frozen · Locked
+                  </span>
+                </th>
+                <th scope="col" role="columnheader" class="th-num">
+                  <span class="th-label">Base Rate (USD)</span>
+                  <span class="th-sub">Editable · Numeric &gt; 0</span>
+                </th>
+                <th scope="col" role="columnheader" class="th-num">
+                  <span class="th-label">Fuel %</span>
+                  <span class="th-sub">Editable · 0% to 100%</span>
+                </th>
+                <th scope="col" role="columnheader" class="th-num">
+                  <span class="th-label">Transit Days</span>
+                  <span class="th-sub">Editable · Integer</span>
+                </th>
+                <th scope="col" role="columnheader">
+                  <span class="th-label">Status</span>
+                  <span class="th-sub">Active / Hold / Expired</span>
+                </th>
+              </tr>
+            </thead>
+
+            <tbody id="tariff-tbody" role="rowgroup">
+              <!-- Row 0: N-101 -->
+              <tr role="row" data-row="0">
+                <th scope="row" role="rowheader" aria-readonly="true" class="sticky-col sticky-col-1 cell-locked" data-row="0" data-col="0" tabindex="-1">
+                  <span class="lane-id">
+                    <svg class="lock-glyph" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    N-101
+                  </span>
+                </th>
+                <td role="gridcell" aria-readonly="true" class="sticky-col sticky-col-2 cell-locked" data-row="0" data-col="1" tabindex="-1">
+                  <span class="route-text">Chicago, IL<span class="route-arrow" aria-hidden="true">→</span><span class="sr-only"> to </span>Dallas, TX</span>
+                </td>
+                <td role="gridcell" class="cell-num" data-row="0" data-col="2" tabindex="-1"><span class="cell-num-text">2,480.00</span></td>
+                <td role="gridcell" class="cell-num" data-row="0" data-col="3" tabindex="-1"><span class="cell-num-text">18.5%</span></td>
+                <td role="gridcell" class="cell-num" data-row="0" data-col="4" tabindex="-1"><span class="cell-num-text">3</span></td>
+                <td role="gridcell" class="cell-status" data-row="0" data-col="5" tabindex="-1">
+                  <div class="status-inner">
+                    <span class="status-marker"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#0f766e"/></svg>Active</span>
+                    <svg class="status-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 1: N-102 -->
+              <tr role="row" data-row="1">
+                <th scope="row" role="rowheader" aria-readonly="true" class="sticky-col sticky-col-1 cell-locked" data-row="1" data-col="0" tabindex="-1">
+                  <span class="lane-id">
+                    <svg class="lock-glyph" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    N-102
+                  </span>
+                </th>
+                <td role="gridcell" aria-readonly="true" class="sticky-col sticky-col-2 cell-locked" data-row="1" data-col="1" tabindex="-1">
+                  <span class="route-text">Atlanta, GA<span class="route-arrow" aria-hidden="true">→</span><span class="sr-only"> to </span>Charlotte, NC</span>
+                </td>
+                <td role="gridcell" class="cell-num" data-row="1" data-col="2" tabindex="-1"><span class="cell-num-text">940.00</span></td>
+                <td role="gridcell" class="cell-num" data-row="1" data-col="3" tabindex="-1"><span class="cell-num-text">17.0%</span></td>
+                <td role="gridcell" class="cell-num" data-row="1" data-col="4" tabindex="-1"><span class="cell-num-text">1</span></td>
+                <td role="gridcell" class="cell-status" data-row="1" data-col="5" tabindex="-1">
+                  <div class="status-inner">
+                    <span class="status-marker"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#0f766e"/></svg>Active</span>
+                    <svg class="status-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2: N-103 -->
+              <tr role="row" data-row="2">
+                <th scope="row" role="rowheader" aria-readonly="true" class="sticky-col sticky-col-1 cell-locked" data-row="2" data-col="0" tabindex="-1">
+                  <span class="lane-id">
+                    <svg class="lock-glyph" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    N-103
+                  </span>
+                </th>
+                <td role="gridcell" aria-readonly="true" class="sticky-col sticky-col-2 cell-locked" data-row="2" data-col="1" tabindex="-1">
+                  <span class="route-text">Los Angeles, CA<span class="route-arrow" aria-hidden="true">→</span><span class="sr-only"> to </span>Phoenix, AZ</span>
+                </td>
+                <td role="gridcell" class="cell-num" data-row="2" data-col="2" tabindex="-1"><span class="cell-num-text">1,185.00</span></td>
+                <td role="gridcell" class="cell-num" data-row="2" data-col="3" tabindex="-1"><span class="cell-num-text">19.2%</span></td>
+                <td role="gridcell" class="cell-num" data-row="2" data-col="4" tabindex="-1"><span class="cell-num-text">2</span></td>
+                <td role="gridcell" class="cell-status" data-row="2" data-col="5" tabindex="-1">
+                  <div class="status-inner">
+                    <span class="status-marker"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#0f766e"/></svg>Active</span>
+                    <svg class="status-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 3: N-104 (Base Rate actively in inline Edit mode) -->
+              <tr role="row" data-row="3">
+                <th scope="row" role="rowheader" aria-readonly="true" class="sticky-col sticky-col-1 cell-locked" data-row="3" data-col="0" tabindex="-1">
+                  <span class="lane-id">
+                    <svg class="lock-glyph" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    N-104
+                  </span>
+                </th>
+                <td role="gridcell" aria-readonly="true" class="sticky-col sticky-col-2 cell-locked" data-row="3" data-col="1" tabindex="-1">
+                  <span class="route-text">Newark, NJ<span class="route-arrow" aria-hidden="true">→</span><span class="sr-only"> to </span>Columbus, OH</span>
+                </td>
+                <td role="gridcell" class="cell-num cell-editing is-active" data-row="3" data-col="2" tabindex="-1">
+                  <div class="editor-wrap">
+                    <span class="edit-badge" aria-hidden="true">Edit</span>
+                    <div class="input-stage">
+                      <input
+                        id="active-cell-editor"
+                        class="cell-input"
+                        type="text"
+                        inputmode="decimal"
+                        value="2840"
+                        tabindex="0"
+                        aria-label="Edit Base Rate (USD) for lane N-104"
+                        autocomplete="off"
+                        spellcheck="false"
+                      >
+                      <span class="fake-caret" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                </td>
+                <td role="gridcell" class="cell-num" data-row="3" data-col="3" tabindex="-1"><span class="cell-num-text">16.8%</span></td>
+                <td role="gridcell" class="cell-num" data-row="3" data-col="4" tabindex="-1"><span class="cell-num-text">2</span></td>
+                <td role="gridcell" class="cell-status" data-row="3" data-col="5" tabindex="-1">
+                  <div class="status-inner">
+                    <span class="status-marker"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#0f766e"/></svg>Active</span>
+                    <svg class="status-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 4: N-105 -->
+              <tr role="row" data-row="4">
+                <th scope="row" role="rowheader" aria-readonly="true" class="sticky-col sticky-col-1 cell-locked" data-row="4" data-col="0" tabindex="-1">
+                  <span class="lane-id">
+                    <svg class="lock-glyph" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    N-105
+                  </span>
+                </th>
+                <td role="gridcell" aria-readonly="true" class="sticky-col sticky-col-2 cell-locked" data-row="4" data-col="1" tabindex="-1">
+                  <span class="route-text">Seattle, WA<span class="route-arrow" aria-hidden="true">→</span><span class="sr-only"> to </span>Denver, CO</span>
+                </td>
+                <td role="gridcell" class="cell-num" data-row="4" data-col="2" tabindex="-1"><span class="cell-num-text">3,120.00</span></td>
+                <td role="gridcell" class="cell-num" data-row="4" data-col="3" tabindex="-1"><span class="cell-num-text">18.0%</span></td>
+                <td role="gridcell" class="cell-num" data-row="4" data-col="4" tabindex="-1"><span class="cell-num-text">4</span></td>
+                <td role="gridcell" class="cell-status" data-row="4" data-col="5" tabindex="-1">
+                  <div class="status-inner">
+                    <span class="status-marker"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1.5" width="2.6" height="7" rx="0.6" fill="#92400e"/><rect x="5.9" y="1.5" width="2.6" height="7" rx="0.6" fill="#92400e"/></svg>Hold</span>
+                    <svg class="status-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 5: N-106 (Invalid Fuel % cell: -4.5%) -->
+              <tr role="row" data-row="5" class="row-has-error">
+                <th scope="row" role="rowheader" aria-readonly="true" class="sticky-col sticky-col-1 cell-locked" data-row="5" data-col="0" tabindex="-1">
+                  <span class="lane-id">
+                    <svg class="lock-glyph" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    N-106
+                  </span>
+                </th>
+                <td role="gridcell" aria-readonly="true" class="sticky-col sticky-col-2 cell-locked" data-row="5" data-col="1" tabindex="-1">
+                  <span class="route-text">Houston, TX<span class="route-arrow" aria-hidden="true">→</span><span class="sr-only"> to </span>Memphis, TN</span>
+                </td>
+                <td role="gridcell" class="cell-num" data-row="5" data-col="2" tabindex="-1"><span class="cell-num-text">1,650.00</span></td>
+                <td role="gridcell" class="cell-num cell-invalid" data-row="5" data-col="3" tabindex="-1" aria-invalid="true" aria-errormessage="err-n106-fuel" aria-describedby="err-n106-fuel">
+                  <div class="err-top-row">
+                    <span class="err-badge">
+                      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                        <path d="M6 1.3L11 10.2H1L6 1.3Z" fill="#ffffff"/>
+                        <path d="M6 4.5V7" stroke="#991b1b" stroke-width="1.4" stroke-linecap="round"/>
+                        <circle cx="6" cy="8.7" r="0.7" fill="#991b1b"/>
+                      </svg>
+                      Error
+                    </span>
+                    <span class="cell-num-text">-4.5%</span>
+                  </div>
+                  <div id="err-n106-fuel" class="cell-error-detail">Must be 0%–100% (no negatives)</div>
+                </td>
+                <td role="gridcell" class="cell-num" data-row="5" data-col="4" tabindex="-1"><span class="cell-num-text">2</span></td>
+                <td role="gridcell" class="cell-status" data-row="5" data-col="5" tabindex="-1">
+                  <div class="status-inner">
+                    <span class="status-marker"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4" fill="#0f766e"/></svg>Active</span>
+                    <svg class="status-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 6: N-107 -->
+              <tr role="row" data-row="6">
+                <th scope="row" role="rowheader" aria-readonly="true" class="sticky-col sticky-col-1 cell-locked" data-row="6" data-col="0" tabindex="-1">
+                  <span class="lane-id">
+                    <svg class="lock-glyph" width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    N-107
+                  </span>
+                </th>
+                <td role="gridcell" aria-readonly="true" class="sticky-col sticky-col-2 cell-locked" data-row="6" data-col="1" tabindex="-1">
+                  <span class="route-text">Minneapolis, MN<span class="route-arrow" aria-hidden="true">→</span><span class="sr-only"> to </span>Kansas City, MO</span>
+                </td>
+                <td role="gridcell" class="cell-num" data-row="6" data-col="2" tabindex="-1"><span class="cell-num-text">1,415.00</span></td>
+                <td role="gridcell" class="cell-num" data-row="6" data-col="3" tabindex="-1"><span class="cell-num-text">17.5%</span></td>
+                <td role="gridcell" class="cell-num" data-row="6" data-col="4" tabindex="-1"><span class="cell-num-text">2</span></td>
+                <td role="gridcell" class="cell-status" data-row="6" data-col="5" tabindex="-1">
+                  <div class="status-inner">
+                    <span class="status-marker is-expired"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true"><circle cx="5" cy="5" r="3.6" stroke="#475569" stroke-width="1.3"/><path d="M2.5 7.5L7.5 2.5" stroke="#475569" stroke-width="1.3"/></svg>Expired</span>
+                    <svg class="status-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+
+            <tfoot role="rowgroup">
+              <tr role="row">
+                <th scope="row" role="rowheader" aria-readonly="true" class="sticky-col sticky-col-1">
+                  <span class="sum-label">7 lanes</span>
+                </th>
+                <td role="gridcell" aria-readonly="true" class="sticky-col sticky-col-2">
+                  <span class="sum-note">
+                    <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <rect x="2" y="5.2" width="8" height="5.3" rx="1.1" stroke="currentColor" stroke-width="1.2"/>
+                      <path d="M4 5.2V3.8a2 2 0 1 1 4 0v1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                    </svg>
+                    Summary · Read-only
+                  </span>
+                </td>
+                <td role="gridcell" aria-readonly="true" class="sum-num">
+                  <span id="sum-rate" class="sum-main">1,929.29</span>
+                  <span class="sum-sub">Avg (committed)</span>
+                </td>
+                <td role="gridcell" aria-readonly="true" class="sum-num">
+                  <span id="sum-fuel" class="sum-main is-stale">—</span>
+                  <span id="sum-fuel-sub" class="sum-sub is-stale">Stale · fix N-106</span>
+                </td>
+                <td role="gridcell" aria-readonly="true" class="sum-num">
+                  <span id="sum-transit" class="sum-main">2.3</span>
+                  <span class="sum-sub">Avg days</span>
+                </td>
+                <td role="gridcell" aria-readonly="true">
+                  <span id="sum-status" class="sum-main" style="font-size: 12px;">5 Active · 1 Hold · 1 Expired</span>
+                  <span class="sum-sub">Lane status mix</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Subtle Cell-State Legend -->
+        <div class="card-legend" aria-hidden="true">
+          <div class="legend-items">
+            <span class="legend-item"><span class="sw sw-nav"></span>Active cell</span>
+            <span class="legend-item"><span class="sw sw-edit"></span>Edit mode</span>
+            <span class="legend-item"><span class="sw sw-locked"></span>Locked / Frozen</span>
+            <span class="legend-item"><span class="sw sw-invalid"></span>Invalid value</span>
+            <span class="legend-sep"></span>
+            <span class="legend-item"><svg width="9" height="9" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" fill="#0f766e"/></svg>Active</span>
+            <span class="legend-item"><svg width="9" height="9" viewBox="0 0 10 10"><rect x="1.5" y="1.5" width="2.6" height="7" rx="0.6" fill="#92400e"/><rect x="5.9" y="1.5" width="2.6" height="7" rx="0.6" fill="#92400e"/></svg>Hold</span>
+            <span class="legend-item"><svg width="9" height="9" viewBox="0 0 10 10" fill="none"><circle cx="5" cy="5" r="3.6" stroke="#475569" stroke-width="1.3"/><path d="M2.5 7.5L7.5 2.5" stroke="#475569" stroke-width="1.3"/></svg>Expired</span>
+          </div>
+          <span>Copy outputs raw unformatted TSV</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span id="status-selection" class="status-strong">Editing N-104 Base Rate (raw 2840)</span>
+        <span class="legend-sep" aria-hidden="true"></span>
+        <span>7 lanes · 2 frozen cols · 28 editable cells</span>
+      </div>
+      <div class="status-right">
+        <span>Arrows move · Shift+Arrows select · Ctrl+C copy TSV · Ctrl+Z undo</span>
+      </div>
+    </footer>
+
+    <!-- Polite Screen-Reader Live Region -->
+    <div id="grid-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var COLS = [
+        { key: 'id', label: 'Lane ID', locked: true, type: 'text' },
+        { key: 'route', label: 'Route', locked: true, type: 'route' },
+        { key: 'rate', label: 'Base Rate', locked: false, type: 'rate', rule: 'numeric > 0' },
+        { key: 'fuel', label: 'Fuel %', locked: false, type: 'fuel', rule: '0% to 100%' },
+        { key: 'transit', label: 'Transit Days', locked: false, type: 'transit', rule: 'integer 1–365' },
+        { key: 'status', label: 'Status', locked: false, type: 'status', rule: 'Active / Hold / Expired' }
+      ];
+
+      var ROWS = [
+        { id: 'N-101', origin: 'Chicago, IL', dest: 'Dallas, TX', rate: '2480', fuel: '18.5', transit: '3', status: 'Active' },
+        { id: 'N-102', origin: 'Atlanta, GA', dest: 'Charlotte, NC', rate: '940', fuel: '17.0', transit: '1', status: 'Active' },
+        { id: 'N-103', origin: 'Los Angeles, CA', dest: 'Phoenix, AZ', rate: '1185', fuel: '19.2', transit: '2', status: 'Active' },
+        { id: 'N-104', origin: 'Newark, NJ', dest: 'Columbus, OH', rate: '2715', fuel: '16.8', transit: '2', status: 'Active' },
+        { id: 'N-105', origin: 'Seattle, WA', dest: 'Denver, CO', rate: '3120', fuel: '18.0', transit: '4', status: 'Hold' },
+        { id: 'N-106', origin: 'Houston, TX', dest: 'Memphis, TN', rate: '1650', fuel: '-4.5', transit: '2', status: 'Active' },
+        { id: 'N-107', origin: 'Minneapolis, MN', dest: 'Kansas City, MO', rate: '1415', fuel: '17.5', transit: '2', status: 'Expired' }
+      ];
+
+      var errors = {
+        '5:3': 'Must be 0%–100% (no negatives)'
+      };
+
+      var undoStack = [
+        {
+          label: 'N-106 Fuel %',
+          anchor: { row: 5, col: 3 },
+          changes: [
+            {
+              row: 5, col: 3,
+              oldVal: '17.8', oldErr: null,
+              newVal: '-4.5', newErr: 'Must be 0%–100% (no negatives)'
+            }
+          ]
+        }
+      ];
+      var redoStack = [];
+      var unsavedChanges = 1;
+
+      var active = { row: 3, col: 2 };
+      var anchor = { row: 3, col: 2 };
+      var editing = {
+        row: 3,
+        col: 2,
+        originalRaw: '2715',
+        cancelling: false
+      };
+
+      var table = document.getElementById('tariff-table');
+      var tbody = document.getElementById('tariff-tbody');
+      var liveEl = document.getElementById('grid-live');
+      var topRefEl = document.getElementById('topbar-cell-ref');
+      var topModeEl = document.getElementById('topbar-cell-mode');
+      var saveStateEl = document.getElementById('save-state');
+      var saveStateText = document.getElementById('save-state-text');
+      var btnUndo = document.getElementById('btn-undo');
+      var btnSave = document.getElementById('btn-save');
+      var stripEl = document.getElementById('validation-strip');
+      var stripText = document.getElementById('validation-strip-text');
+      var btnJumpErr = document.getElementById('btn-jump-error');
+      var formulaRef = document.getElementById('formula-ref');
+      var formulaMode = document.getElementById('formula-mode');
+      var formulaValue = document.getElementById('formula-value');
+      var formulaMeta = document.getElementById('formula-meta');
+      var formulaHint = document.getElementById('formula-hint');
+      var statusSelection = document.getElementById('status-selection');
+
+      var sumRate = document.getElementById('sum-rate');
+      var sumFuel = document.getElementById('sum-fuel');
+      var sumFuelSub = document.getElementById('sum-fuel-sub');
+      var sumTransit = document.getElementById('sum-transit');
+      var sumStatus = document.getElementById('sum-status');
+
+      function announce(msg) {
+        liveEl.textContent = '';
+        window.setTimeout(function () {
+          liveEl.textContent = msg;
+        }, 10);
+      }
+
+      function keyOf(r, c) {
+        return r + ':' + c;
+      }
+
+      function cellEl(r, c) {
+        return tbody.querySelector('[data-row="' + r + '"][data-col="' + c + '"]');
+      }
+
+      function getRawValue(r, c) {
+        var row = ROWS[r];
+        if (c === 0) return row.id;
+        if (c === 1) return row.origin + ' → ' + row.dest;
+        return String(row[COLS[c].key]);
+      }
+
+      function setRawValue(r, c, val) {
+        ROWS[r][COLS[c].key] = String(val);
+      }
+
+      function formatDisplay(c, raw) {
+        var type = COLS[c].type;
+        if (raw === '' || raw === null || raw === undefined) return '—';
+        if (type === 'rate') {
+          var n = Number(String(raw).replace(/[$,\s]/g, ''));
+          if (!Number.isFinite(n)) return String(raw);
+          return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+        if (type === 'fuel') {
+          var f = Number(String(raw).replace(/[%\s]/g, ''));
+          if (!Number.isFinite(f)) return String(raw);
+          return f.toFixed(1) + '%';
+        }
+        if (type === 'transit') {
+          var t = Number(String(raw).trim());
+          if (!Number.isFinite(t)) return String(raw);
+          return String(Math.round(t));
+        }
+        return String(raw);
+      }
+
+      function validateCell(c, raw) {
+        var type = COLS[c].type;
+        var s = String(raw).trim();
+        if (type === 'rate') {
+          var clean = s.replace(/[$,\s]/g, '');
+          if (clean === '') return { valid: false, normalized: '', error: 'Value required (> 0)' };
+          if (!/^-?\d+(\.\d+)?$/.test(clean)) return { valid: false, normalized: s, error: 'Enter numeric USD value' };
+          var n = Number(clean);
+          if (!Number.isFinite(n) || n <= 0) return { valid: false, normalized: clean, error: 'Must be greater than 0' };
+          return { valid: true, normalized: clean, error: null };
+        }
+        if (type === 'fuel') {
+          var fClean = s.replace(/[%\s]/g, '');
+          if (fClean === '') return { valid: false, normalized: '', error: 'Value required (0%–100%)' };
+          if (!/^-?\d+(\.\d+)?$/.test(fClean)) return { valid: false, normalized: s, error: 'Enter numeric % (0–100)' };
+          var f = Number(fClean);
+          if (f < 0) return { valid: false, normalized: fClean, error: 'Must be 0%–100% (no negatives)' };
+          if (f > 100) return { valid: false, normalized: fClean, error: 'Must be 0%–100% (max 100%)' };
+          return { valid: true, normalized: fClean, error: null };
+        }
+        if (type === 'transit') {
+          if (s === '') return { valid: false, normalized: '', error: 'Integer required (1–365)' };
+          if (!/^-?\d+$/.test(s)) return { valid: false, normalized: s, error: 'Whole days only (integer)' };
+          var t = Number(s);
+          if (t < 1 || t > 365) return { valid: false, normalized: s, error: 'Enter 1 to 365 days' };
+          return { valid: true, normalized: String(t), error: null };
+        }
+        if (type === 'status') {
+          var lower = s.toLowerCase();
+          if (lower === 'active') return { valid: true, normalized: 'Active', error: null };
+          if (lower === 'hold') return { valid: true, normalized: 'Hold', error: null };
+          if (lower === 'expired') return { valid: true, normalized: 'Expired', error: null };
+          return { valid: false, normalized: s, error: 'Use Active, Hold, or Expired' };
+        }
+        return { valid: true, normalized: s, error: null };
+      }
+
+      function createSvg(w, h, viewBox, paths) {
+        var ns = 'http://www.w3.org/2000/svg';
+        var svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', w);
+        svg.setAttribute('height', h);
+        svg.setAttribute('viewBox', viewBox);
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('aria-hidden', 'true');
+        paths.forEach(function (spec) {
+          var el = document.createElementNS(ns, spec.tag);
+          Object.keys(spec.attrs).forEach(function (k) {
+            el.setAttribute(k, spec.attrs[k]);
+          });
+          svg.appendChild(el);
+        });
+        return svg;
+      }
+
+      function renderStatusContent(td, val) {
+        td.textContent = '';
+        var wrap = document.createElement('div');
+        wrap.className = 'status-inner';
+        var marker = document.createElement('span');
+        marker.className = 'status-marker' + (val === 'Expired' ? ' is-expired' : '');
+
+        var icon;
+        if (val === 'Active') {
+          icon = createSvg('10', '10', '0 0 10 10', [
+            { tag: 'circle', attrs: { cx: '5', cy: '5', r: '4', fill: '#0f766e' } }
+          ]);
+        } else if (val === 'Hold') {
+          icon = createSvg('10', '10', '0 0 10 10', [
+            { tag: 'rect', attrs: { x: '1.5', y: '1.5', width: '2.6', height: '7', rx: '0.6', fill: '#92400e' } },
+            { tag: 'rect', attrs: { x: '5.9', y: '1.5', width: '2.6', height: '7', rx: '0.6', fill: '#92400e' } }
+          ]);
+        } else {
+          icon = createSvg('10', '10', '0 0 10 10', [
+            { tag: 'circle', attrs: { cx: '5', cy: '5', r: '3.6', stroke: '#475569', 'stroke-width': '1.3' } },
+            { tag: 'path', attrs: { d: 'M2.5 7.5L7.5 2.5', stroke: '#475569', 'stroke-width': '1.3' } }
+          ]);
+        }
+        marker.appendChild(icon);
+        marker.appendChild(document.createTextNode(val));
+
+        var chev = createSvg('12', '12', '0 0 12 12', [
+          { tag: 'path', attrs: { d: 'M3 4.5L6 7.5L9 4.5', stroke: 'currentColor', 'stroke-width': '1.4', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } }
+        ]);
+        chev.setAttribute('class', 'status-chevron');
+
+        wrap.appendChild(marker);
+        wrap.appendChild(chev);
+        td.appendChild(wrap);
+      }
+
+      function renderCell(r, c) {
+        if (COLS[c].locked) return;
+        var td = cellEl(r, c);
+        if (!td) return;
+
+        var errKey = keyOf(r, c);
+        var errMsg = errors[errKey] || null;
+        var raw = getRawValue(r, c);
+        var isEditingThis = editing && editing.row === r && editing.col === c;
+
+        td.classList.remove('cell-editing', 'cell-invalid');
+        td.removeAttribute('aria-invalid');
+        td.removeAttribute('aria-errormessage');
+        td.removeAttribute('aria-describedby');
+
+        if (isEditingThis) return;
+
+        if (errMsg) {
+          var errId = (r === 5 && c === 3) ? 'err-n106-fuel' : ('err-' + r + '-' + c);
+          td.classList.add('cell-invalid');
+          td.setAttribute('aria-invalid', 'true');
+          td.setAttribute('aria-errormessage', errId);
+          td.setAttribute('aria-describedby', errId);
+          td.textContent = '';
+
+          var top = document.createElement('div');
+          top.className = 'err-top-row';
+
+          var badge = document.createElement('span');
+          badge.className = 'err-badge';
+          badge.appendChild(createSvg('10', '10', '0 0 12 12', [
+            { tag: 'path', attrs: { d: 'M6 1.3L11 10.2H1L6 1.3Z', fill: '#ffffff' } },
+            { tag: 'path', attrs: { d: 'M6 4.5V7', stroke: '#991b1b', 'stroke-width': '1.4', 'stroke-linecap': 'round' } },
+            { tag: 'circle', attrs: { cx: '6', cy: '8.7', r: '0.7', fill: '#991b1b' } }
+          ]));
+          badge.appendChild(document.createTextNode('Error'));
+
+          var valSpan = document.createElement('span');
+          valSpan.className = 'cell-num-text';
+          valSpan.textContent = formatDisplay(c, raw);
+
+          top.appendChild(badge);
+          top.appendChild(valSpan);
+
+          var detail = document.createElement('div');
+          detail.id = errId;
+          detail.className = 'cell-error-detail';
+          detail.textContent = errMsg;
+
+          td.appendChild(top);
+          td.appendChild(detail);
+        } else if (COLS[c].type === 'status') {
+          renderStatusContent(td, raw);
+        } else {
+          td.textContent = '';
+          var span = document.createElement('span');
+          span.className = 'cell-num-text';
+          span.textContent = formatDisplay(c, raw);
+          td.appendChild(span);
+        }
+      }
+
+      function selectionBounds() {
+        return {
+          r1: Math.min(anchor.row, active.row),
+          r2: Math.max(anchor.row, active.row),
+          c1: Math.min(anchor.col, active.col),
+          c2: Math.max(anchor.col, active.col)
+        };
+      }
+
+      function updateRowErrorHeights() {
+        for (var r = 0; r < ROWS.length; r++) {
+          var tr = tbody.querySelector('tr[data-row="' + r + '"]');
+          var hasErr = false;
+          for (var c = 2; c < COLS.length; c++) {
+            if (errors[keyOf(r, c)]) hasErr = true;
+          }
+          if (tr) tr.classList.toggle('row-has-error', hasErr);
+        }
+      }
+
+      function updateSelectionClasses() {
+        var b = selectionBounds();
+        var isMulti = (b.r1 !== b.r2 || b.c1 !== b.c2);
+
+        for (var r = 0; r < ROWS.length; r++) {
+          for (var c = 0; c < COLS.length; c++) {
+            var el = cellEl(r, c);
+            if (!el) continue;
+            var isAct = (r === active.row && c === active.col);
+            var inSel = isMulti && r >= b.r1 && r <= b.r2 && c >= b.c1 && c <= b.c2;
+
+            el.classList.toggle('is-active', isAct);
+            el.classList.toggle('is-selected', inSel);
+            el.classList.toggle('sel-top', inSel && r === b.r1);
+            el.classList.toggle('sel-bottom', inSel && r === b.r2);
+            el.classList.toggle('sel-left', inSel && c === b.c1);
+            el.classList.toggle('sel-right', inSel && c === b.c2);
+
+            if (isMulti) {
+              el.setAttribute('aria-selected', inSel ? 'true' : 'false');
+            } else {
+              el.removeAttribute('aria-selected');
+            }
+
+            if (editing) {
+              el.setAttribute('tabindex', '-1');
+            } else {
+              el.setAttribute('tabindex', isAct ? '0' : '-1');
+            }
+          }
+        }
+      }
+
+      function getErrorList() {
+        var list = [];
+        for (var r = 0; r < ROWS.length; r++) {
+          for (var c = 2; c < COLS.length; c++) {
+            var msg = errors[keyOf(r, c)];
+            if (msg) list.push({ row: r, col: c, msg: msg });
+          }
+        }
+        return list;
+      }
+
+      function updateChromeAndSummary() {
+        var errList = getErrorList();
+        var errCount = errList.length;
+
+        // Summary calculations
+        var rateBad = errList.some(function (e) { return e.col === 2; });
+        var fuelBad = errList.some(function (e) { return e.col === 3; });
+        var transitBad = errList.some(function (e) { return e.col === 4; });
+
+        if (rateBad) {
+          sumRate.textContent = '—';
+          sumRate.classList.add('is-stale');
+        } else {
+          var rSum = ROWS.reduce(function (acc, row) { return acc + Number(row.rate); }, 0);
+          sumRate.textContent = (rSum / ROWS.length).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          sumRate.classList.remove('is-stale');
+        }
+
+        if (fuelBad) {
+          var firstFuel = errList.find(function (e) { return e.col === 3; });
+          sumFuel.textContent = '—';
+          sumFuel.classList.add('is-stale');
+          sumFuelSub.textContent = 'Stale · fix ' + ROWS[firstFuel.row].id;
+          sumFuelSub.classList.add('is-stale');
+        } else {
+          var fSum = ROWS.reduce(function (acc, row) { return acc + Number(row.fuel); }, 0);
+          sumFuel.textContent = (fSum / ROWS.length).toFixed(1) + '%';
+          sumFuel.classList.remove('is-stale');
+          sumFuelSub.textContent = 'Avg (7 lanes)';
+          sumFuelSub.classList.remove('is-stale');
+        }
+
+        if (transitBad) {
+          sumTransit.textContent = '—';
+          sumTransit.classList.add('is-stale');
+        } else {
+          var tSum = ROWS.reduce(function (acc, row) { return acc + Number(row.transit); }, 0);
+          sumTransit.textContent = (tSum / ROWS.length).toFixed(1);
+          sumTransit.classList.remove('is-stale');
+        }
+
+        var counts = { Active: 0, Hold: 0, Expired: 0 };
+        ROWS.forEach(function (row) {
+          if (counts[row.status] !== undefined) counts[row.status]++;
+        });
+        sumStatus.textContent = counts.Active + ' Active · ' + counts.Hold + ' Hold · ' + counts.Expired + ' Expired';
+
+        // Undo / Save buttons
+        btnUndo.disabled = undoStack.length === 0;
+        if (errCount > 0) {
+          btnSave.setAttribute('aria-disabled', 'true');
+          btnSave.title = 'Resolve ' + errCount + ' validation error(s) before saving';
+          saveStateEl.className = 'save-state';
+          saveStateText.textContent = errCount + ' error' + (errCount > 1 ? 's' : '') + ' · Unsaved';
+        } else if (unsavedChanges > 0) {
+          btnSave.setAttribute('aria-disabled', 'false');
+          btnSave.title = 'Save pending changes';
+          saveStateEl.className = 'save-state is-dirty';
+          saveStateText.textContent = unsavedChanges + ' unsaved change' + (unsavedChanges > 1 ? 's' : '');
+        } else {
+          btnSave.setAttribute('aria-disabled', 'true');
+          btnSave.title = 'All changes saved';
+          saveStateEl.className = 'save-state is-saved';
+          saveStateText.textContent = 'All changes saved';
+        }
+
+        // Validation banner
+        if (errCount > 0) {
+          var first = errList[0];
+          var firstLabel = ROWS[first.row].id + ' · ' + COLS[first.col].label;
+          var firstDisplay = formatDisplay(first.col, getRawValue(first.row, first.col));
+          stripEl.classList.remove('is-hidden');
+          stripText.textContent = '';
+          var strong = document.createElement('strong');
+          strong.textContent = errCount + ' validation error' + (errCount > 1 ? 's' : '') + ' blocking save: ';
+          stripText.appendChild(strong);
+          stripText.appendChild(document.createTextNode(firstLabel + ' is ' + firstDisplay + ' — ' + first.msg + '.'));
+          btnJumpErr.textContent = 'Jump to ' + ROWS[first.row].id;
+        } else {
+          stripEl.classList.add('is-hidden');
+        }
+
+        // Active ref & formula bar
+        var rowObj = ROWS[active.row];
+        var colObj = COLS[active.col];
+        var coord = rowObj.id + ' · ' + colObj.label;
+        var b = selectionBounds();
+        var isMulti = (b.r1 !== b.r2 || b.c1 !== b.c2);
+
+        topRefEl.textContent = coord;
+        formulaRef.textContent = coord;
+
+        if (editing) {
+          var editor = document.getElementById('active-cell-editor');
+          var liveVal = editor ? editor.value : getRawValue(editing.row, editing.col);
+          topModeEl.textContent = 'Editing';
+          topModeEl.className = 'mode-pill is-edit';
+          formulaMode.textContent = 'EDIT';
+          formulaMode.className = 'formula-mode';
+          formulaValue.textContent = liveVal;
+          formulaMeta.textContent = 'Committed: ' + formatDisplay(editing.col, editing.originalRaw) + ' · Rule: ' + colObj.rule;
+          formulaHint.textContent = 'Enter commit · Tab next · Esc cancel';
+          statusSelection.textContent = 'Editing ' + rowObj.id + ' ' + colObj.label + ' (raw ' + liveVal + ')';
+        } else if (colObj.locked) {
+          topModeEl.textContent = 'Locked';
+          topModeEl.className = 'mode-pill is-nav';
+          formulaMode.textContent = 'LOCKED';
+          formulaMode.className = 'formula-mode is-locked';
+          formulaValue.textContent = getRawValue(active.row, active.col);
+          formulaMeta.textContent = 'Read-only frozen identifier column';
+          formulaHint.textContent = 'Arrows navigate · Tab exits grid';
+          statusSelection.textContent = coord + ' (read-only)';
+        } else if (errors[keyOf(active.row, active.col)]) {
+          topModeEl.textContent = 'Invalid';
+          topModeEl.className = 'mode-pill is-edit';
+          formulaMode.textContent = 'ERROR';
+          formulaMode.className = 'formula-mode is-error';
+          formulaValue.textContent = formatDisplay(active.col, getRawValue(active.row, active.col));
+          formulaMeta.textContent = errors[keyOf(active.row, active.col)];
+          formulaHint.textContent = 'Enter or F2 to fix';
+          statusSelection.textContent = coord + ' · Invalid (' + errors[keyOf(active.row, active.col)] + ')';
+        } else if (isMulti) {
+          var cellCount = (b.r2 - b.r1 + 1) * (b.c2 - b.c1 + 1);
+          topModeEl.textContent = 'Range';
+          topModeEl.className = 'mode-pill is-nav';
+          formulaMode.textContent = 'SELECT';
+          formulaMode.className = 'formula-mode is-nav';
+          formulaValue.textContent = cellCount + ' cells selected';
+          formulaMeta.textContent = ROWS[b.r1].id + '–' + ROWS[b.r2].id + ' · ' + COLS[b.c1].label + ' to ' + COLS[b.c2].label;
+          formulaHint.textContent = 'Ctrl+C copy TSV · Esc collapse';
+          statusSelection.textContent = cellCount + ' cells selected';
+        } else {
+          topModeEl.textContent = 'Nav';
+          topModeEl.className = 'mode-pill is-nav';
+          formulaMode.textContent = 'NAV';
+          formulaMode.className = 'formula-mode is-nav';
+          formulaValue.textContent = formatDisplay(active.col, getRawValue(active.row, active.col));
+          formulaMeta.textContent = 'Raw: ' + getRawValue(active.row, active.col) + ' · Rule: ' + colObj.rule;
+          formulaHint.textContent = 'Enter or F2 edit · Tab exits grid';
+          statusSelection.textContent = coord + ' selected';
+        }
+
+        updateRowErrorHeights();
+        updateSelectionClasses();
+      }
+
+      function attachEditorHandlers(editor, r, c) {
+        editor.addEventListener('input', function () {
+          if (editing && editing.row === r && editing.col === c) {
+            formulaValue.textContent = editor.value;
+            statusSelection.textContent = 'Editing ' + ROWS[r].id + ' ' + COLS[c].label + ' (raw ' + editor.value + ')';
+          }
+        });
+
+        editor.addEventListener('keydown', function (e) {
+          if (e.isComposing) return;
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            cancelEdit();
+          } else if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            var nextRow = Math.min(ROWS.length - 1, r + 1);
+            commitEdit({ moveRow: nextRow, moveCol: c, focusCell: true });
+          } else if (e.key === 'Tab') {
+            e.preventDefault();
+            e.stopPropagation();
+            var nr = r;
+            var nc = c + (e.shiftKey ? -1 : 1);
+            if (nc >= COLS.length) {
+              if (nr < ROWS.length - 1) { nr++; nc = 2; } else { nc = COLS.length - 1; }
+            } else if (nc < 2) {
+              if (nr > 0) { nr--; nc = COLS.length - 1; } else { nc = 2; }
+            }
+            commitEdit({ moveRow: nr, moveCol: nc, focusCell: true });
+          }
+        });
+
+        editor.addEventListener('blur', function () {
+          if (!editing || editing.row !== r || editing.col !== c) return;
+          if (editing.cancelling) return;
+          commitEdit({ moveRow: r, moveCol: c, focusCell: false });
+        });
+      }
+
+      function enterEdit(r, c, seedChar) {
+        if (COLS[c].locked) {
+          announce(ROWS[r].id + ' ' + COLS[c].label + ' is read-only');
+          return;
+        }
+        if (editing) {
+          commitEdit({ moveRow: r, moveCol: c, focusCell: false });
+        }
+
+        active = { row: r, col: c };
+        anchor = { row: r, col: c };
+        var origRaw = getRawValue(r, c);
+        editing = { row: r, col: c, originalRaw: origRaw, cancelling: false };
+
+        var td = cellEl(r, c);
+        td.classList.remove('cell-invalid');
+        td.classList.add('cell-editing');
+        td.setAttribute('tabindex', '-1');
+        td.textContent = '';
+
+        var wrap = document.createElement('div');
+        wrap.className = 'editor-wrap';
+
+        var badge = document.createElement('span');
+        badge.className = 'edit-badge';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.textContent = 'Edit';
+        wrap.appendChild(badge);
+
+        var stage = document.createElement('div');
+        stage.className = 'input-stage';
+
+        var editor;
+        if (COLS[c].type === 'status') {
+          editor = document.createElement('select');
+          editor.id = 'active-cell-editor';
+          editor.className = 'cell-select';
+          editor.setAttribute('aria-label', 'Edit Status for lane ' + ROWS[r].id);
+          ['Active', 'Hold', 'Expired'].forEach(function (optVal) {
+            var opt = document.createElement('option');
+            opt.value = optVal;
+            opt.textContent = optVal;
+            if (optVal === origRaw) opt.selected = true;
+            editor.appendChild(opt);
+          });
+          stage.appendChild(editor);
+        } else {
+          editor = document.createElement('input');
+          editor.id = 'active-cell-editor';
+          editor.className = 'cell-input';
+          editor.type = 'text';
+          editor.setAttribute('inputmode', COLS[c].type === 'transit' ? 'numeric' : 'decimal');
+          editor.setAttribute('autocomplete', 'off');
+          editor.setAttribute('spellcheck', 'false');
+          editor.setAttribute('aria-label', 'Edit ' + COLS[c].label + ' for lane ' + ROWS[r].id);
+          editor.value = (typeof seedChar === 'string') ? seedChar : origRaw;
+          stage.appendChild(editor);
+
+          var caret = document.createElement('span');
+          caret.className = 'fake-caret';
+          caret.setAttribute('aria-hidden', 'true');
+          stage.appendChild(caret);
+        }
+
+        wrap.appendChild(stage);
+        td.appendChild(wrap);
+
+        attachEditorHandlers(editor, r, c);
+        updateChromeAndSummary();
+
+        try {
+          editor.focus({ preventScroll: true });
+          if (editor.tagName === 'INPUT') {
+            var len = editor.value.length;
+            editor.setSelectionRange(len, len);
+          }
+        } catch (err) {}
+
+        announce('Editing ' + ROWS[r].id + ' ' + COLS[c].label + ', current value ' + origRaw);
+      }
+
+      function cancelEdit() {
+        if (!editing) return;
+        editing.cancelling = true;
+        var r = editing.row;
+        var c = editing.col;
+        var origRaw = editing.originalRaw;
+        editing = null;
+
+        renderCell(r, c);
+        active = { row: r, col: c };
+        anchor = { row: r, col: c };
+        updateChromeAndSummary();
+
+        var host = cellEl(r, c);
+        if (host) {
+          host.setAttribute('tabindex', '0');
+          try { host.focus({ preventScroll: true }); } catch (err) {}
+        }
+        announce('Edit cancelled on ' + ROWS[r].id + ' ' + COLS[c].label + '; reverted to ' + formatDisplay(c, origRaw));
+      }
+
+      function commitEdit(opts) {
+        if (!editing) return;
+        var r = editing.row;
+        var c = editing.col;
+        var oldVal = editing.originalRaw;
+        var oldErr = errors[keyOf(r, c)] || null;
+        var editor = document.getElementById('active-cell-editor');
+        var rawInput = editor ? editor.value : oldVal;
+
+        editing = null;
+
+        var res = validateCell(c, rawInput);
+        var newVal = res.normalized;
+        var newErr = res.valid ? null : res.error;
+
+        setRawValue(r, c, newVal);
+        if (newErr) {
+          errors[keyOf(r, c)] = newErr;
+        } else {
+          delete errors[keyOf(r, c)];
+        }
+
+        if (newVal !== oldVal || newErr !== oldErr) {
+          undoStack.push({
+            label: ROWS[r].id + ' ' + COLS[c].label,
+            anchor: { row: r, col: c },
+            changes: [{ row: r, col: c, oldVal: oldVal, oldErr: oldErr, newVal: newVal, newErr: newErr }]
+          });
+          redoStack = [];
+          unsavedChanges++;
+          if (newErr) {
+            announce(ROWS[r].id + ' ' + COLS[c].label + ' error: ' + newErr);
+          } else {
+            announce('Updated ' + ROWS[r].id + ' ' + COLS[c].label + ' to ' + formatDisplay(c, newVal));
+          }
+        }
+
+        renderCell(r, c);
+
+        if (opts && typeof opts.moveRow === 'number' && typeof opts.moveCol === 'number') {
+          active = { row: opts.moveRow, col: opts.moveCol };
+          anchor = { row: opts.moveRow, col: opts.moveCol };
+        }
+        updateChromeAndSummary();
+
+        if (opts && opts.focusCell) {
+          var target = cellEl(active.row, active.col);
+          if (target) {
+            target.setAttribute('tabindex', '0');
+            try { target.focus({ preventScroll: true }); } catch (err) {}
+          }
+        }
+      }
+
+      function focusActiveCell() {
+        updateChromeAndSummary();
+        var el = cellEl(active.row, active.col);
+        if (el) {
+          el.setAttribute('tabindex', '0');
+          try { el.focus({ preventScroll: true }); } catch (err) {}
+        }
+      }
+
+      function performUndo() {
+        if (editing) cancelEdit();
+        if (undoStack.length === 0) return;
+        var tx = undoStack.pop();
+        tx.changes.forEach(function (ch) {
+          setRawValue(ch.row, ch.col, ch.oldVal);
+          if (ch.oldErr) errors[keyOf(ch.row, ch.col)] = ch.oldErr;
+          else delete errors[keyOf(ch.row, ch.col)];
+          renderCell(ch.row, ch.col);
+        });
+        redoStack.push(tx);
+        unsavedChanges = Math.max(0, unsavedChanges - 1);
+        active = { row: tx.anchor.row, col: tx.anchor.col };
+        anchor = { row: tx.anchor.row, col: tx.anchor.col };
+        focusActiveCell();
+        announce('Undid change to ' + tx.label);
+      }
+
+      function performRedo() {
+        if (editing) return;
+        if (redoStack.length === 0) return;
+        var tx = redoStack.pop();
+        tx.changes.forEach(function (ch) {
+          setRawValue(ch.row, ch.col, ch.newVal);
+          if (ch.newErr) errors[keyOf(ch.row, ch.col)] = ch.newErr;
+          else delete errors[keyOf(ch.row, ch.col)];
+          renderCell(ch.row, ch.col);
+        });
+        undoStack.push(tx);
+        unsavedChanges++;
+        active = { row: tx.anchor.row, col: tx.anchor.col };
+        anchor = { row: tx.anchor.row, col: tx.anchor.col };
+        focusActiveCell();
+        announce('Redid change to ' + tx.label);
+      }
+
+      function jumpToFirstError() {
+        var list = getErrorList();
+        if (list.length === 0) return;
+        if (editing) commitEdit({ moveRow: list[0].row, moveCol: list[0].col, focusCell: false });
+        active = { row: list[0].row, col: list[0].col };
+        anchor = { row: list[0].row, col: list[0].col };
+        focusActiveCell();
+        announce(ROWS[active.row].id + ' ' + COLS[active.col].label + ' error: ' + list[0].msg);
+      }
+
+      // Wire initial active editor rendered in static HTML
+      var initialEditor = document.getElementById('active-cell-editor');
+      if (initialEditor) {
+        attachEditorHandlers(initialEditor, 3, 2);
+      }
+
+      // Pointer selection & double-click edit
+      tbody.addEventListener('mousedown', function (e) {
+        var cell = e.target.closest('[data-row][data-col]');
+        if (!cell) return;
+        var r = Number(cell.getAttribute('data-row'));
+        var c = Number(cell.getAttribute('data-col'));
+
+        if (editing) {
+          if (editing.row === r && editing.col === c) return;
+          commitEdit({ moveRow: r, moveCol: c, focusCell: true });
+          e.preventDefault();
+          return;
+        }
+
+        e.preventDefault();
+        if (e.shiftKey) {
+          active = { row: r, col: c };
+        } else {
+          active = { row: r, col: c };
+          anchor = { row: r, col: c };
+        }
+        focusActiveCell();
+      });
+
+      tbody.addEventListener('dblclick', function (e) {
+        var cell = e.target.closest('[data-row][data-col]');
+        if (!cell) return;
+        var r = Number(cell.getAttribute('data-row'));
+        var c = Number(cell.getAttribute('data-col'));
+        if (!COLS[c].locked) enterEdit(r, c);
+      });
+
+      // Keyboard navigation in Navigation Mode
+      table.addEventListener('keydown', function (e) {
+        if (editing || e.isComposing) return;
+        var key = e.key;
+        var mod = e.ctrlKey || e.metaKey;
+
+        if (mod && key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) performRedo();
+          else performUndo();
+          return;
+        }
+        if (mod && key.toLowerCase() === 'y') {
+          e.preventDefault();
+          performRedo();
+          return;
+        }
+
+        if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') {
+          e.preventDefault();
+          var nr = active.row;
+          var nc = active.col;
+          if (key === 'ArrowUp') nr = Math.max(0, nr - 1);
+          if (key === 'ArrowDown') nr = Math.min(ROWS.length - 1, nr + 1);
+          if (key === 'ArrowLeft') nc = Math.max(0, nc - 1);
+          if (key === 'ArrowRight') nc = Math.min(COLS.length - 1, nc + 1);
+          active = { row: nr, col: nc };
+          if (!e.shiftKey) anchor = { row: nr, col: nc };
+          focusActiveCell();
+          return;
+        }
+
+        if (key === 'Home') {
+          e.preventDefault();
+          active = { row: mod ? 0 : active.row, col: 0 };
+          if (!e.shiftKey) anchor = { row: active.row, col: active.col };
+          focusActiveCell();
+          return;
+        }
+
+        if (key === 'End') {
+          e.preventDefault();
+          active = { row: mod ? ROWS.length - 1 : active.row, col: COLS.length - 1 };
+          if (!e.shiftKey) anchor = { row: active.row, col: active.col };
+          focusActiveCell();
+          return;
+        }
+
+        if (key === 'Enter' || key === 'F2') {
+          e.preventDefault();
+          enterEdit(active.row, active.col);
+          return;
+        }
+
+        if (key === 'Escape') {
+          anchor = { row: active.row, col: active.col };
+          focusActiveCell();
+          return;
+        }
+
+        if (!mod && !e.altKey && key.length === 1) {
+          e.preventDefault();
+          if (COLS[active.col].locked) {
+            announce(ROWS[active.row].id + ' ' + COLS[active.col].label + ' is read-only');
+          } else {
+            enterEdit(active.row, active.col, COLS[active.col].type === 'status' ? undefined : key);
+          }
+        }
+      });
+
+      // Raw TSV Copy (strips display suffixes and formatting)
+      table.addEventListener('copy', function (e) {
+        if (editing) return;
+        var b = selectionBounds();
+        var lines = [];
+        for (var r = b.r1; r <= b.r2; r++) {
+          var cols = [];
+          for (var c = b.c1; c <= b.c2; c++) {
+            cols.push(getRawValue(r, c));
+          }
+          lines.push(cols.join('\t'));
+        }
+        e.preventDefault();
+        if (e.clipboardData) {
+          e.clipboardData.setData('text/plain', lines.join('\n'));
+        }
+        var rc = b.r2 - b.r1 + 1;
+        var cc = b.c2 - b.c1 + 1;
+        announce('Copied ' + rc + ' row' + (rc > 1 ? 's' : '') + ' by ' + cc + ' column' + (cc > 1 ? 's' : ''));
+      });
+
+      // Topbar & Banner Actions
+      btnUndo.addEventListener('click', performUndo);
+      btnJumpErr.addEventListener('click', jumpToFirstError);
+      btnSave.addEventListener('click', function () {
+        if (editing) commitEdit({ moveRow: active.row, moveCol: active.col, focusCell: false });
+        var errs = getErrorList();
+        if (errs.length > 0) {
+          announce('Cannot save: resolve ' + errs.length + ' error(s) starting at ' + ROWS[errs[0].row].id + ' ' + COLS[errs[0].col].label);
+          jumpToFirstError();
+          return;
+        }
+        if (unsavedChanges === 0) return;
+        unsavedChanges = 0;
+        updateChromeAndSummary();
+        announce('Saved 7 freight lanes');
+      });
+
+      // Keep N-104 active edit focused on load without altering rendered layout
+      if (initialEditor) {
+        try {
+          initialEditor.focus({ preventScroll: true });
+          var initLen = initialEditor.value.length;
+          initialEditor.setSelectionRange(initLen, initLen);
+        } catch (err) {}
+      }
+    })();
+  </script>
+</body>
+</html>

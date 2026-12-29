@@ -91,6 +91,9 @@ def split_top_level_clause(text):
     return text
 
 
+ABBREV_SPLIT = re.compile(r"(?<!\bvs\.)(?<!\be\.g\.)(?<!\bi\.e\.)(?<!\betc\.)(?<=[.!?])\s", re.IGNORECASE)
+
+
 def skill_rows(root, folder="skills"):
     """[(name, applies_when, not_for)] for every skill folder under `folder`, sorted by name."""
     rows = []
@@ -101,7 +104,7 @@ def skill_rows(root, folder="skills"):
         fields, _ = validate_skills.parse_frontmatter(md.read_text(encoding="utf-8"))
         desc = validate_skills.unquote((fields or {}).get("description", "")).strip()
         main, rest = split_description(desc)
-        first = re.split(r"(?<=[.!?])\s", main, maxsplit=1)[0]
+        first = ABBREV_SPLIT.split(main, maxsplit=1)[0]
         clause = split_top_level_clause(first).strip().rstrip(".;:, ")
         clause = re.sub(r"^Use (?:when|whenever)\s+", "", clause)
         rows.append((d.name, clause, rest.strip().rstrip(".")))

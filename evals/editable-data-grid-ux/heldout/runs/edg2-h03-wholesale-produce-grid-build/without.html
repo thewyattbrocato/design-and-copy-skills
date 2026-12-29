@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valley Co-op — Seasonal Wholesale Produce Price Grid</title>
+  <style>
+    :root {
+      --bg-desk: #e5e2d9;
+      --bg-canvas: #f4f2ec;
+      --bg-surface: #ffffff;
+      --bg-chrome: #f9f8f4;
+
+      --line-strong: #cbc5b6;
+      --line-soft: #e2ded3;
+      --line-col: #edeae2;
+
+      --ink-primary: #1b211c;
+      --ink-secondary: #4e564f;
+      --ink-muted: #5b635c;
+
+      --brand: #1f5139;
+      --brand-hover: #173f2c;
+      --brand-soft: #e7f0ea;
+      --brand-line: #c6dacd;
+
+      /* Keyboard Focus mode: flat cobalt ring + corner fill handle, no caret */
+      --focus: #1d4ed8;
+      --focus-soft: #eef3ff;
+      --focus-header: #e8effd;
+      --focus-row: #f7f9fe;
+      --focus-ring: rgba(29, 78, 216, 0.16);
+
+      /* Edit mode: lifted warm amber recessed input + vertical caret */
+      --edit: #b45309;
+      --edit-ink: #8a3c06;
+      --edit-soft: #fef6e7;
+      --edit-ring: rgba(180, 83, 9, 0.18);
+
+      /* Discontinued / Read-only: diagonal hatch + strikethrough + lock + neutral ink */
+      --ro-ink: #515852;
+      --ro-line: #9ba19b;
+      --ro-badge-bg: #ebe9e3;
+      --ro-badge-border: #b8bbb6;
+      --ro-hatch-a: #f4f3ef;
+      --ro-hatch-b: #e7e5de;
+
+      --modified: #1f5139;
+
+      --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-desk);
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .frame {
+      width: 1280px;
+      height: 800px;
+      background: var(--bg-canvas);
+      padding: 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(27, 33, 28, 0.14), 0 0 0 1px rgba(27, 33, 28, 0.08);
+    }
+
+    @media (max-width: 1280px), (max-height: 800px) {
+      body {
+        background: var(--bg-canvas);
+      }
+      .frame {
+        box-shadow: none;
+      }
+    }
+
+    /* Top Brand & Action Bar — 54px */
+    .topbar {
+      height: 54px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-name {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+      line-height: 1.15;
+    }
+
+    .brand-sep {
+      color: var(--line-strong);
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      line-height: 1.2;
+    }
+
+    .season-pill {
+      margin-left: 2px;
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-line);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-sep {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--line-strong);
+      display: inline-block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      padding-right: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    .status-dot.dirty {
+      background: var(--edit);
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 7px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      border: 1px solid var(--line-strong);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-chrome);
+      border-color: #b4ae9d;
+    }
+
+    .btn-ghost:disabled {
+      color: #8c928c;
+      background: #f6f4ee;
+      border-color: var(--line-soft);
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      border: 1px solid var(--brand);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Main Sheet Card — 628px exact */
+    .sheet-card {
+      height: 628px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(27, 33, 28, 0.04), 0 8px 24px rgba(27, 33, 28, 0.05);
+    }
+
+    /* Card Context / Toolbar — 54px */
+    .sheet-toolbar {
+      height: 54px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--line-soft);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .formula-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cell-coord {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      min-width: 38px;
+      height: 26px;
+      padding: 0 8px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--focus);
+      background: var(--focus-soft);
+      border: 1px solid rgba(29, 78, 216, 0.35);
+      letter-spacing: 0.02em;
+    }
+
+    .cell-coord.is-editing {
+      color: var(--edit-ink);
+      background: var(--edit-soft);
+      border-color: rgba(180, 83, 9, 0.45);
+    }
+
+    .cell-coord.is-readonly {
+      color: var(--ro-ink);
+      background: var(--ro-badge-bg);
+      border-color: var(--ro-badge-border);
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--focus);
+      background: var(--focus-soft);
+      border: 1px solid rgba(29, 78, 216, 0.28);
+    }
+
+    .mode-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background: var(--focus);
+    }
+
+    .mode-pill.is-editing {
+      color: var(--edit-ink);
+      background: var(--edit-soft);
+      border-color: rgba(180, 83, 9, 0.4);
+    }
+
+    .mode-pill.is-editing::before {
+      width: 2px;
+      height: 10px;
+      border-radius: 1px;
+      background: var(--edit);
+    }
+
+    .mode-pill.is-readonly {
+      color: var(--ro-ink);
+      background: var(--ro-badge-bg);
+      border-color: var(--ro-badge-border);
+    }
+
+    .mode-pill.is-readonly::before {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: transparent;
+      border: 1.5px solid var(--ro-ink);
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--line-soft);
+    }
+
+    .active-summary {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .active-summary strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .active-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--ink-primary);
+      padding-left: 4px;
+    }
+
+    .toolbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .sku-tally {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Single, clean currency & unit declaration */
+    .unit-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: 0.005em;
+    }
+
+    .unit-badge-label {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Price Grid Table — border-collapse: separate avoids clipping focus halos */
+    .price-grid {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--bg-surface);
+    }
+
+    .col-idx {
+      width: 48px;
+    }
+
+    .col-sku {
+      width: 390px;
+    }
+
+    .col-tier {
+      width: 194px;
+    }
+
+    /* Header row — 58px */
+    .price-grid thead tr {
+      height: 58px;
+    }
+
+    .price-grid th {
+      background: #f5f3ed;
+      border-bottom: 1.5px solid var(--line-strong);
+      border-right: 1px solid var(--line-col);
+      padding: 0 16px;
+      text-align: left;
+      vertical-align: middle;
+      font-weight: 600;
+      user-select: none;
+      position: relative;
+    }
+
+    .price-grid th:last-child {
+      border-right: none;
+    }
+
+    .price-grid th.idx-col {
+      padding: 0;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      background: #f2f0e9;
+    }
+
+    .th-sku-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .th-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--ink-secondary);
+    }
+
+    .th-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .price-grid th.tier-col {
+      text-align: right;
+      padding: 0 22px 0 14px;
+    }
+
+    .th-tier-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 3px;
+    }
+
+    .th-tier-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .th-coord {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: rgba(27, 33, 28, 0.06);
+      padding: 1px 5px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    .th-tier-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      letter-spacing: -0.005em;
+    }
+
+    .th-tier-desc {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Active column crosshair highlight */
+    .price-grid th.tier-col.col-active {
+      background: var(--focus-header);
+      box-shadow: inset 0 -2.5px 0 var(--focus);
+    }
+
+    .price-grid th.tier-col.col-active .th-tier-name {
+      color: var(--focus);
+    }
+
+    .price-grid th.tier-col.col-active .th-coord {
+      color: var(--focus);
+      background: rgba(29, 78, 216, 0.12);
+    }
+
+    .price-grid th.tier-col.col-active.edit-mode {
+      background: var(--edit-soft);
+      box-shadow: inset 0 -2.5px 0 var(--edit);
+    }
+
+    .price-grid th.tier-col.col-active.edit-mode .th-tier-name,
+    .price-grid th.tier-col.col-active.edit-mode .th-coord {
+      color: var(--edit-ink);
+    }
+
+    .price-grid th.tier-col.col-active.edit-mode .th-coord {
+      background: rgba(180, 83, 9, 0.14);
+    }
+
+    .price-grid th.tier-col.col-active.ro-mode {
+      background: #eae8e2;
+      box-shadow: inset 0 -2.5px 0 var(--ro-line);
+    }
+
+    .price-grid th.tier-col.col-active.ro-mode .th-tier-name,
+    .price-grid th.tier-col.col-active.ro-mode .th-coord {
+      color: var(--ro-ink);
+    }
+
+    /* Data rows — 8 x 58px = 464px */
+    .price-grid tbody tr {
+      height: 58px;
+    }
+
+    .price-grid tbody td {
+      border-bottom: 1px solid var(--line-soft);
+      border-right: 1px solid var(--line-col);
+      vertical-align: middle;
+      position: relative;
+      background: var(--bg-surface);
+    }
+
+    .price-grid tbody td:last-child {
+      border-right: none;
+    }
+
+    .price-grid tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Subtle active row crosshair highlight */
+    .price-grid tbody tr.row-active td.sku-cell,
+    .price-grid tbody tr.row-active td.price-cell {
+      background: var(--focus-row);
+    }
+
+    .price-grid tbody tr.row-active.is-editing-row td.sku-cell,
+    .price-grid tbody tr.row-active.is-editing-row td.price-cell {
+      background: #fffcf6;
+    }
+
+    /* Index cell */
+    .idx-cell {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      background: #f9f8f4 !important;
+      user-select: none;
+    }
+
+    .price-grid tbody tr.row-active td.idx-cell {
+      background: var(--focus-header) !important;
+      color: var(--focus);
+      font-weight: 700;
+      box-shadow: inset 3px 0 0 var(--focus);
+    }
+
+    .price-grid tbody tr.row-active.is-editing-row td.idx-cell {
+      background: var(--edit-soft) !important;
+      color: var(--edit-ink);
+      box-shadow: inset 3px 0 0 var(--edit);
+    }
+
+    /* Produce SKU cell */
+    .sku-cell {
+      padding: 0 16px;
+    }
+
+    .sku-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 3px;
+    }
+
+    .sku-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sku-meta {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .sku-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.25;
+      flex-shrink: 0;
+    }
+
+    .badge-peak {
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-line);
+    }
+
+    .badge-active {
+      color: var(--ink-secondary);
+      background: #f2f1ec;
+      border: 1px solid var(--line-soft);
+    }
+
+    .badge-limited {
+      color: #7c4a03;
+      background: #fdf4e3;
+      border: 1px solid #ead2a4;
+    }
+
+    /* Non-color Discontinued + Read-only badge */
+    .badge-discontinued {
+      color: #3f4640;
+      background: var(--ro-badge-bg);
+      border: 1px solid var(--ro-badge-border);
+      letter-spacing: 0.04em;
+    }
+
+    /* Numeric price cells */
+    .price-cell {
+      padding: 0 22px 0 14px;
+      text-align: right;
+      cursor: cell;
+      user-select: none;
+      outline: none;
+    }
+
+    .price-cell:hover:not(.is-focused):not(.is-editing):not(.is-readonly) {
+      background: #faf9f5;
+    }
+
+    .cell-inner {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .price-num {
+      font-size: 15px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums lining-nums;
+      letter-spacing: -0.005em;
+      color: var(--ink-primary);
+      line-height: 1;
+    }
+
+    .price-cell.is-modified::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 0;
+      height: 0;
+      border-top: 8px solid var(--modified);
+      border-left: 8px solid transparent;
+      z-index: 5;
+    }
+
+    /* KEYBOARD FOCUS STATE — Flat crisp cobalt ring + corner fill handle, NO caret */
+    .price-cell.is-focused {
+      background: var(--focus-soft) !important;
+      z-index: 4;
+      box-shadow: inset 0 0 0 2px var(--focus), 0 0 0 3px var(--focus-ring);
+    }
+
+    .price-cell.is-focused .price-num {
+      font-weight: 700;
+      color: #102a73;
+    }
+
+    .price-cell.is-focused::before {
+      content: "";
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 8px;
+      height: 8px;
+      background: var(--focus);
+      border: 1.5px solid #ffffff;
+      border-radius: 1px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* EDIT MODE — Lifted white recessed input + warm amber border + vertical caret, NO handle */
+    .price-cell.is-editing {
+      background: #ffffff !important;
+      padding: 0;
+      z-index: 6;
+      box-shadow:
+        inset 0 0 0 2px var(--edit),
+        0 0 0 3px var(--edit-ring),
+        0 6px 16px rgba(27, 33, 28, 0.14);
+      cursor: text;
+    }
+
+    .price-cell.is-editing::before {
+      display: none;
+    }
+
+    .cell-editor {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      outline: none;
+      background: transparent;
+      padding: 0 22px 0 14px;
+      text-align: right;
+      font-family: var(--font-sans);
+      font-size: 15.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--ink-primary);
+      caret-color: var(--edit);
+    }
+
+    .cell-editor::selection {
+      background: #fde68a;
+      color: var(--ink-primary);
+    }
+
+    /* DISCONTINUED / READ-ONLY ROW — Multiple redundant non-color cues */
+    .row-discontinued td.idx-cell {
+      background: #eceae4 !important;
+      color: var(--ro-ink);
+    }
+
+    .row-discontinued td.sku-cell {
+      background: repeating-linear-gradient(
+        -45deg,
+        #f7f6f2,
+        #f7f6f2 8px,
+        #f1efe9 8px,
+        #f1efe9 9px
+      );
+      cursor: not-allowed;
+    }
+
+    .row-discontinued .sku-name {
+      color: var(--ro-ink);
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: #6b726c;
+    }
+
+    .row-discontinued .sku-meta {
+      color: var(--ro-ink);
+    }
+
+    .row-discontinued .ro-tag {
+      font-weight: 700;
+      color: #3f4640;
+      text-transform: uppercase;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+    }
+
+    .row-discontinued td.price-cell {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--ro-hatch-a),
+        var(--ro-hatch-a) 6px,
+        var(--ro-hatch-b) 6px,
+        var(--ro-hatch-b) 7px
+      );
+      cursor: not-allowed;
+    }
+
+    .row-discontinued .cell-inner {
+      justify-content: space-between;
+    }
+
+    .ro-lock-glyph {
+      color: #6d736e;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .row-discontinued .price-num {
+      color: var(--ro-ink);
+      text-decoration: line-through;
+      text-decoration-thickness: 1.25px;
+      text-decoration-color: #707671;
+      font-style: italic;
+    }
+
+    .row-discontinued td.price-cell.is-focused {
+      background: repeating-linear-gradient(
+        -45deg,
+        #eceae4,
+        #eceae4 6px,
+        #e2e0d9 6px,
+        #e2e0d9 7px
+      ) !important;
+      box-shadow: inset 0 0 0 2px #585f59;
+      outline: 1.5px dashed #585f59;
+      outline-offset: -4px;
+      z-index: 4;
+    }
+
+    .row-discontinued td.price-cell.is-focused::before {
+      display: none;
+    }
+
+    .price-grid tbody tr.row-discontinued.row-active td.idx-cell {
+      background: #e1dfda !important;
+      color: #3f4640;
+      box-shadow: inset 3px 0 0 #585f59;
+    }
+
+    /* Card Bottom State Key Strip — 50px */
+    .sheet-legend {
+      height: 50px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-top: 1px solid var(--line-soft);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .legend-item strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 34px;
+      height: 20px;
+      border-radius: 2px;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 5px;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .swatch-focus {
+      background: var(--focus-soft);
+      box-shadow: inset 0 0 0 1.75px var(--focus);
+      color: #102a73;
+      font-weight: 700;
+    }
+
+    .swatch-focus::after {
+      content: "";
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 6px;
+      height: 6px;
+      background: var(--focus);
+      border: 1px solid #ffffff;
+      border-radius: 1px;
+    }
+
+    .swatch-edit {
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1.75px var(--edit), 0 1px 4px rgba(180, 83, 9, 0.22);
+      color: var(--ink-primary);
+      font-weight: 700;
+      padding-right: 4px;
+    }
+
+    .swatch-caret {
+      display: inline-block;
+      width: 1.5px;
+      height: 11px;
+      background: var(--edit);
+      margin-left: 1px;
+    }
+
+    .swatch-ro {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--ro-hatch-a),
+        var(--ro-hatch-a) 4px,
+        #e2dfd8 4px,
+        #e2dfd8 5px
+      );
+      border: 1px solid var(--ro-badge-border);
+      justify-content: center;
+      padding-right: 0;
+      color: var(--ro-ink);
+    }
+
+    .legend-status {
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .feedback-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-line);
+      opacity: 0;
+      transition: opacity 160ms ease;
+    }
+
+    .feedback-pill.visible {
+      opacity: 1;
+    }
+
+    .feedback-pill.warn {
+      color: var(--edit-ink);
+      background: var(--edit-soft);
+      border-color: #ebc991;
+    }
+
+    /* Concise Keyboard Navigation Footer — 46px */
+    .kbd-footer {
+      height: 46px;
+      flex-shrink: 0;
+      background: #ece9e1;
+      border: 1px solid var(--line-soft);
+      border-radius: 8px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .kbd-list {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      list-style: none;
+    }
+
+    .kbd-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .kbd-item kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      background: var(--bg-surface);
+      border: 1px solid #c9c3b5;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 2px 6px;
+      line-height: 1.25;
+      box-shadow: 0 1px 0 rgba(27, 33, 28, 0.04);
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .footer-note strong {
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main class="frame" aria-label="Valley Co-op Seasonal Wholesale Produce Price Grid">
+    <!-- Top Brand Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M4 16.5C6.8 11.2 10.6 8.5 19.5 7.5C18.5 14.5 14.3 18.8 7.5 18.8C6.1 18.8 4.9 18.1 4 16.5Z" fill="#e8f1eb"/>
+            <path d="M4.2 16.8C8.5 15.2 13 12.6 18.6 8.3" stroke="#1f5139" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M6.5 19.8H19" stroke="#9cc5ad" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-row">
+            <span class="brand-name">Valley Co-op</span>
+            <span class="brand-sep" aria-hidden="true">/</span>
+            <span class="sheet-title">Seasonal Wholesale Price Grid</span>
+            <span class="season-pill">Winter 2026–27</span>
+          </div>
+          <div class="brand-sub">
+            <span>Sheet ID: VC-W26-04</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <span>Effective Dec 28, 2026</span>
+            <span class="dot-sep" aria-hidden="true"></span>
+            <span>4 pricing tiers</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="save-status" id="saveStatus">
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText">Published · All saved</span>
+        </div>
+        <button type="button" class="btn btn-ghost" id="undoBtn" disabled aria-label="Undo last edit">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6.5H10C12.2 6.5 13.5 7.8 13.5 9.8C13.5 11.7 12.2 13 10 13H8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M6.5 3.5L3.5 6.5L6.5 9.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Undo</span>
+        </button>
+        <button type="button" class="btn btn-primary" id="saveBtn" disabled>
+          <span>Save sheet</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Sheet Card -->
+    <section class="sheet-card" aria-label="Wholesale price matrix">
+      <!-- Context / Formula Toolbar -->
+      <div class="sheet-toolbar">
+        <div class="formula-bar">
+          <span class="cell-coord" id="cellCoord">B3</span>
+          <span class="mode-pill" id="modePill">Focus</span>
+          <span class="toolbar-divider" aria-hidden="true"></span>
+          <div class="active-summary" id="activeSummary">
+            <strong id="activeSkuLabel">Delicata Squash</strong>
+            <span aria-hidden="true">·</span>
+            <span id="activeTierLabel">Tier B</span>
+            <span class="active-val" id="activeValLabel">32.75</span>
+          </div>
+        </div>
+
+        <div class="toolbar-meta">
+          <span class="sku-tally">8 SKUs · 7 editable · 1 read-only</span>
+          <span class="unit-badge">
+            <span class="unit-badge-label">Prices in</span>
+            <span>USD per case</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- 8 SKUs x 4 Tiers Inline-Editable Grid -->
+      <table class="price-grid" role="grid" aria-rowcount="9" aria-colcount="6" aria-readonly="false">
+        <colgroup>
+          <col class="col-idx">
+          <col class="col-sku">
+          <col class="col-tier">
+          <col class="col-tier">
+          <col class="col-tier">
+          <col class="col-tier">
+        </colgroup>
+        <thead>
+          <tr role="row">
+            <th class="idx-col" scope="col" aria-label="Row number">#</th>
+            <th scope="col">
+              <div class="th-sku-wrap">
+                <span class="th-title">Produce SKU</span>
+                <span class="th-sub">Code · Pack · Origin · Status</span>
+              </div>
+            </th>
+            <th class="tier-col" scope="col" data-col-header="0">
+              <div class="th-tier-stack">
+                <div class="th-tier-top">
+                  <span class="th-coord">A</span>
+                  <span class="th-tier-name">Tier A</span>
+                </div>
+                <span class="th-tier-desc">Wholesale Partner</span>
+              </div>
+            </th>
+            <th class="tier-col col-active" scope="col" data-col-header="1">
+              <div class="th-tier-stack">
+                <div class="th-tier-top">
+                  <span class="th-coord">B</span>
+                  <span class="th-tier-name">Tier B</span>
+                </div>
+                <span class="th-tier-desc">Regional Grocer</span>
+              </div>
+            </th>
+            <th class="tier-col" scope="col" data-col-header="2">
+              <div class="th-tier-stack">
+                <div class="th-tier-top">
+                  <span class="th-coord">C</span>
+                  <span class="th-tier-name">Tier C</span>
+                </div>
+                <span class="th-tier-desc">Cafe &amp; Small Acct</span>
+              </div>
+            </th>
+            <th class="tier-col" scope="col" data-col-header="3">
+              <div class="th-tier-stack">
+                <div class="th-tier-top">
+                  <span class="th-coord">D</span>
+                  <span class="th-tier-name">Farmstand</span>
+                </div>
+                <span class="th-tier-desc">Direct Market</span>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="gridBody">
+          <!-- Row 1 -->
+          <tr role="row" data-row="0" data-sku="Honeycrisp Apples">
+            <td class="idx-cell" role="rowheader">1</td>
+            <td class="sku-cell">
+              <div class="sku-top">
+                <span class="sku-name">Honeycrisp Apples</span>
+                <span class="badge badge-peak">Peak</span>
+              </div>
+              <div class="sku-meta">
+                <span class="sku-code">VC-101</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>40 lb</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>Yakima Valley</span>
+              </div>
+            </td>
+            <td class="price-cell" role="gridcell" data-row="0" data-col="0" tabindex="-1"><div class="cell-inner"><span class="price-num">48.00</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="0" data-col="1" tabindex="-1"><div class="cell-inner"><span class="price-num">52.50</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="0" data-col="2" tabindex="-1"><div class="cell-inner"><span class="price-num">57.00</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="0" data-col="3" tabindex="-1"><div class="cell-inner"><span class="price-num">66.00</span></div></td>
+          </tr>
+
+          <!-- Row 2 -->
+          <tr role="row" data-row="1" data-sku="Lacinato Kale (Organic)">
+            <td class="idx-cell" role="rowheader">2</td>
+            <td class="sku-cell">
+              <div class="sku-top">
+                <span class="sku-name">Lacinato Kale (Organic)</span>
+                <span class="badge badge-active">Active</span>
+              </div>
+              <div class="sku-meta">
+                <span class="sku-code">VC-104</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>24 bch</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>Skagit Flats</span>
+              </div>
+            </td>
+            <td class="price-cell" role="gridcell" data-row="1" data-col="0" tabindex="-1"><div class="cell-inner"><span class="price-num">28.50</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="1" data-col="1" tabindex="-1"><div class="cell-inner"><span class="price-num">31.00</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="1" data-col="2" tabindex="-1"><div class="cell-inner"><span class="price-num">34.50</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="1" data-col="3" tabindex="-1"><div class="cell-inner"><span class="price-num">40.00</span></div></td>
+          </tr>
+
+          <!-- Row 3 — Initial Keyboard Focus on B3 -->
+          <tr role="row" class="row-active" data-row="2" data-sku="Delicata Squash">
+            <td class="idx-cell" role="rowheader">3</td>
+            <td class="sku-cell">
+              <div class="sku-top">
+                <span class="sku-name">Delicata Squash</span>
+                <span class="badge badge-peak">Peak</span>
+              </div>
+              <div class="sku-meta">
+                <span class="sku-code">VC-108</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>35 lb</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>Willamette</span>
+              </div>
+            </td>
+            <td class="price-cell" role="gridcell" data-row="2" data-col="0" tabindex="-1"><div class="cell-inner"><span class="price-num">29.50</span></div></td>
+            <td class="price-cell is-focused" role="gridcell" data-row="2" data-col="1" tabindex="0" aria-selected="true"><div class="cell-inner"><span class="price-num">32.75</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="2" data-col="2" tabindex="-1"><div class="cell-inner"><span class="price-num">36.00</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="2" data-col="3" tabindex="-1"><div class="cell-inner"><span class="price-num">42.50</span></div></td>
+          </tr>
+
+          <!-- Row 4 -->
+          <tr role="row" data-row="3" data-sku="Watermelon Radish">
+            <td class="idx-cell" role="rowheader">4</td>
+            <td class="sku-cell">
+              <div class="sku-top">
+                <span class="sku-name">Watermelon Radish</span>
+                <span class="badge badge-limited">Limited</span>
+              </div>
+              <div class="sku-meta">
+                <span class="sku-code">VC-112</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>20 lb</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>Hood River</span>
+              </div>
+            </td>
+            <td class="price-cell" role="gridcell" data-row="3" data-col="0" tabindex="-1"><div class="cell-inner"><span class="price-num">36.00</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="3" data-col="1" tabindex="-1"><div class="cell-inner"><span class="price-num">39.50</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="3" data-col="2" tabindex="-1"><div class="cell-inner"><span class="price-num">43.25</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="3" data-col="3" tabindex="-1"><div class="cell-inner"><span class="price-num">49.00</span></div></td>
+          </tr>
+
+          <!-- Row 5 -->
+          <tr role="row" data-row="4" data-sku="Purple Sprouting Broccoli">
+            <td class="idx-cell" role="rowheader">5</td>
+            <td class="sku-cell">
+              <div class="sku-top">
+                <span class="sku-name">Purple Sprouting Broccoli</span>
+                <span class="badge badge-active">Active</span>
+              </div>
+              <div class="sku-meta">
+                <span class="sku-code">VC-119</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>18 lb</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>Salinas Valley</span>
+              </div>
+            </td>
+            <td class="price-cell" role="gridcell" data-row="4" data-col="0" tabindex="-1"><div class="cell-inner"><span class="price-num">41.00</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="4" data-col="1" tabindex="-1"><div class="cell-inner"><span class="price-num">44.50</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="4" data-col="2" tabindex="-1"><div class="cell-inner"><span class="price-num">48.75</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="4" data-col="3" tabindex="-1"><div class="cell-inner"><span class="price-num">55.00</span></div></td>
+          </tr>
+
+          <!-- Row 6 -->
+          <tr role="row" data-row="5" data-sku="Satsuma Mandarins">
+            <td class="idx-cell" role="rowheader">6</td>
+            <td class="sku-cell">
+              <div class="sku-top">
+                <span class="sku-name">Satsuma Mandarins</span>
+                <span class="badge badge-peak">Peak</span>
+              </div>
+              <div class="sku-meta">
+                <span class="sku-code">VC-124</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>25 lb</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>Ojai Grove</span>
+              </div>
+            </td>
+            <td class="price-cell" role="gridcell" data-row="5" data-col="0" tabindex="-1"><div class="cell-inner"><span class="price-num">46.50</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="5" data-col="1" tabindex="-1"><div class="cell-inner"><span class="price-num">50.25</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="5" data-col="2" tabindex="-1"><div class="cell-inner"><span class="price-num">54.50</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="5" data-col="3" tabindex="-1"><div class="cell-inner"><span class="price-num">64.00</span></div></td>
+          </tr>
+
+          <!-- Row 7 — Discontinued / Read-Only (Hatch + Strikethrough + Lock Icons + Explicit Text) -->
+          <tr role="row" class="row-discontinued" data-row="6" data-sku="Early Girl Tomatoes" data-readonly="true" aria-readonly="true">
+            <td class="idx-cell" role="rowheader">7</td>
+            <td class="sku-cell">
+              <div class="sku-top">
+                <span class="sku-name">Early Girl Tomatoes</span>
+                <span class="badge badge-discontinued">
+                  <svg width="10" height="10" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <rect x="2.5" y="6.2" width="9" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M4.5 6.2V4.5C4.5 3.1 5.6 2 7 2C8.4 2 9.5 3.1 9.5 4.5V6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                  <span>Discontinued</span>
+                </span>
+              </div>
+              <div class="sku-meta">
+                <span class="sku-code">VC-131</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>15 lb</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>High Tunnel</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span class="ro-tag">Read-only</span>
+              </div>
+            </td>
+            <td class="price-cell is-readonly" role="gridcell" data-row="6" data-col="0" tabindex="-1" aria-readonly="true" aria-label="Tier A, discontinued read-only, last recorded 34.00"><div class="cell-inner"><span class="ro-lock-glyph" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="2.5" y="6.2" width="9" height="6" rx="1.2" stroke="currentColor" stroke-width="1.35"/><path d="M4.5 6.2V4.5C4.5 3.1 5.6 2 7 2C8.4 2 9.5 3.1 9.5 4.5V6.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span><span class="price-num">34.00</span></div></td>
+            <td class="price-cell is-readonly" role="gridcell" data-row="6" data-col="1" tabindex="-1" aria-readonly="true" aria-label="Tier B, discontinued read-only, last recorded 37.50"><div class="cell-inner"><span class="ro-lock-glyph" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="2.5" y="6.2" width="9" height="6" rx="1.2" stroke="currentColor" stroke-width="1.35"/><path d="M4.5 6.2V4.5C4.5 3.1 5.6 2 7 2C8.4 2 9.5 3.1 9.5 4.5V6.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span><span class="price-num">37.50</span></div></td>
+            <td class="price-cell is-readonly" role="gridcell" data-row="6" data-col="2" tabindex="-1" aria-readonly="true" aria-label="Tier C, discontinued read-only, last recorded 41.00"><div class="cell-inner"><span class="ro-lock-glyph" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="2.5" y="6.2" width="9" height="6" rx="1.2" stroke="currentColor" stroke-width="1.35"/><path d="M4.5 6.2V4.5C4.5 3.1 5.6 2 7 2C8.4 2 9.5 3.1 9.5 4.5V6.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span><span class="price-num">41.00</span></div></td>
+            <td class="price-cell is-readonly" role="gridcell" data-row="6" data-col="3" tabindex="-1" aria-readonly="true" aria-label="Farmstand, discontinued read-only, last recorded 47.50"><div class="cell-inner"><span class="ro-lock-glyph" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><rect x="2.5" y="6.2" width="9" height="6" rx="1.2" stroke="currentColor" stroke-width="1.35"/><path d="M4.5 6.2V4.5C4.5 3.1 5.6 2 7 2C8.4 2 9.5 3.1 9.5 4.5V6.2" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg></span><span class="price-num">47.50</span></div></td>
+          </tr>
+
+          <!-- Row 8 -->
+          <tr role="row" data-row="7" data-sku="Golden Beets (Bunched)">
+            <td class="idx-cell" role="rowheader">8</td>
+            <td class="sku-cell">
+              <div class="sku-top">
+                <span class="sku-name">Golden Beets (Bunched)</span>
+                <span class="badge badge-active">Active</span>
+              </div>
+              <div class="sku-meta">
+                <span class="sku-code">VC-136</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>24 bch</span>
+                <span class="dot-sep" aria-hidden="true"></span>
+                <span>Willamette</span>
+              </div>
+            </td>
+            <td class="price-cell" role="gridcell" data-row="7" data-col="0" tabindex="-1"><div class="cell-inner"><span class="price-num">24.00</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="7" data-col="1" tabindex="-1"><div class="cell-inner"><span class="price-num">26.50</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="7" data-col="2" tabindex="-1"><div class="cell-inner"><span class="price-num">29.25</span></div></td>
+            <td class="price-cell" role="gridcell" data-row="7" data-col="3" tabindex="-1"><div class="cell-inner"><span class="price-num">34.00</span></div></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Card Bottom State Key & Live Feedback -->
+      <div class="sheet-legend" aria-label="Cell state legend">
+        <div class="legend-items">
+          <div class="legend-item">
+            <span class="swatch swatch-focus" aria-hidden="true">32</span>
+            <span><strong>Focus</strong> · cobalt ring + handle</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-edit" aria-hidden="true">32<span class="swatch-caret"></span></span>
+            <span><strong>Edit mode</strong> · amber input + caret</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatch swatch-ro" aria-hidden="true">
+              <svg width="10" height="10" viewBox="0 0 14 14" fill="none">
+                <rect x="2.5" y="6.2" width="9" height="6" rx="1.2" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M4.5 6.2V4.5C4.5 3.1 5.6 2 7 2C8.4 2 9.5 3.1 9.5 4.5V6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span><strong>Read-only</strong> · hatched + struck + locked</span>
+          </div>
+        </div>
+
+        <div class="legend-status">
+          <span class="feedback-pill" id="feedbackPill" role="status" aria-live="polite"></span>
+          <span id="editSummary">0 unsaved edits</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Concise Keyboard Navigation Footer -->
+    <footer class="kbd-footer" aria-label="Keyboard navigation shortcuts">
+      <ul class="kbd-list">
+        <li class="kbd-item">
+          <kbd>Arrows</kbd>
+          <span>Move cell</span>
+        </li>
+        <li class="kbd-item">
+          <kbd>Enter/F2</kbd>
+          <span>Edit cell</span>
+        </li>
+        <li class="kbd-item">
+          <kbd>Esc</kbd>
+          <span>Cancel edit</span>
+        </li>
+        <li class="kbd-item">
+          <kbd>Cmd/Ctrl+Z</kbd>
+          <span>Undo</span>
+        </li>
+      </ul>
+      <div class="footer-note">
+        <strong>Tip:</strong> Double-click an active tier cell to edit · Row 7 is locked
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var COL_LETTERS = ['A', 'B', 'C', 'D'];
+      var TIER_NAMES = ['Tier A', 'Tier B', 'Tier C', 'Farmstand'];
+      var ROWS = 8;
+      var COLS = 4;
+
+      var tbody = document.getElementById('gridBody');
+      var colHeaders = Array.prototype.slice.call(document.querySelectorAll('[data-col-header]'));
+      var cellCoordEl = document.getElementById('cellCoord');
+      var modePillEl = document.getElementById('modePill');
+      var activeSkuEl = document.getElementById('activeSkuLabel');
+      var activeTierEl = document.getElementById('activeTierLabel');
+      var activeValEl = document.getElementById('activeValLabel');
+      var editSummaryEl = document.getElementById('editSummary');
+      var feedbackEl = document.getElementById('feedbackPill');
+      var undoBtn = document.getElementById('undoBtn');
+      var saveBtn = document.getElementById('saveBtn');
+      var statusDot = document.getElementById('statusDot');
+      var statusText = document.getElementById('statusText');
+
+      var focusRow = 2;
+      var focusCol = 1;
+      var editing = false;
+      var activeInput = null;
+      var editOriginValue = '';
+      var feedbackTimer = null;
+
+      var undoStack = [];
+      var originalValues = new Map();
+      var modifiedCells = new Set();
+
+      document.querySelectorAll('.price-cell').forEach(function (cell) {
+        var key = cell.dataset.row + ':' + cell.dataset.col;
+        var numEl = cell.querySelector('.price-num');
+        originalValues.set(key, numEl ? numEl.textContent.trim() : '');
+      });
+
+      function getCell(r, c) {
+        return tbody.querySelector('.price-cell[data-row="' + r + '"][data-col="' + c + '"]');
+      }
+
+      function getRowEl(r) {
+        return tbody.querySelector('tr[data-row="' + r + '"]');
+      }
+
+      function getCoord(r, c) {
+        return COL_LETTERS[c] + (r + 1);
+      }
+
+      function getCellValue(cell) {
+        var el = cell.querySelector('.price-num');
+        return el ? el.textContent.trim() : '';
+      }
+
+      function setCellValue(cell, val) {
+        var el = cell.querySelector('.price-num');
+        if (el) el.textContent = val;
+      }
+
+      function flashFeedback(msg, isWarn) {
+        clearTimeout(feedbackTimer);
+        feedbackEl.textContent = msg;
+        feedbackEl.classList.toggle('warn', Boolean(isWarn));
+        feedbackEl.classList.add('visible');
+        feedbackTimer = setTimeout(function () {
+          feedbackEl.classList.remove('visible');
+        }, 2600);
+      }
+
+      function syncChrome() {
+        var cell = getCell(focusRow, focusCol);
+        var rowEl = getRowEl(focusRow);
+        var isReadonly = cell.classList.contains('is-readonly');
+        var skuName = rowEl.dataset.sku;
+
+        cellCoordEl.textContent = getCoord(focusRow, focusCol);
+        cellCoordEl.classList.toggle('is-editing', editing);
+        cellCoordEl.classList.toggle('is-readonly', !editing && isReadonly);
+
+        modePillEl.classList.toggle('is-editing', editing);
+        modePillEl.classList.toggle('is-readonly', !editing && isReadonly);
+        modePillEl.textContent = editing ? 'Editing' : isReadonly ? 'Read-only' : 'Focus';
+
+        activeSkuEl.textContent = skuName;
+        activeTierEl.textContent = TIER_NAMES[focusCol];
+        activeValEl.textContent = isReadonly
+          ? getCellValue(cell) + ' (locked)'
+          : editing && activeInput
+            ? activeInput.value || '—'
+            : getCellValue(cell);
+
+        document.querySelectorAll('tbody tr').forEach(function (tr) {
+          var isActive = Number(tr.dataset.row) === focusRow;
+          tr.classList.toggle('row-active', isActive);
+          tr.classList.toggle('is-editing-row', isActive && editing);
+        });
+
+        colHeaders.forEach(function (th) {
+          var isActive = Number(th.dataset.colHeader) === focusCol;
+          th.classList.toggle('col-active', isActive);
+          th.classList.toggle('edit-mode', isActive && editing);
+          th.classList.toggle('ro-mode', isActive && !editing && isReadonly);
+        });
+
+        var dirtyCount = modifiedCells.size;
+        editSummaryEl.textContent = dirtyCount === 1 ? '1 unsaved edit' : dirtyCount + ' unsaved edits';
+        undoBtn.disabled = undoStack.length === 0;
+        saveBtn.disabled = dirtyCount === 0;
+        statusDot.classList.toggle('dirty', dirtyCount > 0);
+        statusText.textContent = dirtyCount > 0 ? 'Draft · Unsaved changes' : 'Published · All saved';
+      }
+
+      function moveFocus(r, c, focusDom) {
+        if (focusDom === undefined) focusDom = true;
+        if (editing) commitEdit();
+        var prev = getCell(focusRow, focusCol);
+        if (prev) {
+          prev.classList.remove('is-focused');
+          prev.setAttribute('tabindex', '-1');
+          prev.removeAttribute('aria-selected');
+        }
+        focusRow = Math.max(0, Math.min(ROWS - 1, r));
+        focusCol = Math.max(0, Math.min(COLS - 1, c));
+        var next = getCell(focusRow, focusCol);
+        next.classList.add('is-focused');
+        next.setAttribute('tabindex', '0');
+        next.setAttribute('aria-selected', 'true');
+        if (focusDom) next.focus({ preventScroll: true });
+        syncChrome();
+      }
+
+      function teardownEditor(cell) {
+        var input = activeInput;
+        editing = false;
+        activeInput = null;
+        if (input && input.parentNode === cell) {
+          cell.removeChild(input);
+        }
+        var inner = cell.querySelector('.cell-inner');
+        if (inner) inner.style.display = '';
+        cell.classList.remove('is-editing');
+        cell.classList.add('is-focused');
+      }
+
+      function startEdit(seedChar) {
+        var cell = getCell(focusRow, focusCol);
+        if (cell.classList.contains('is-readonly')) {
+          flashFeedback(getRowEl(focusRow).dataset.sku + ' is discontinued (read-only)', true);
+          return;
+        }
+        if (editing) return;
+        editing = true;
+        editOriginValue = getCellValue(cell);
+
+        var input = document.createElement('input');
+        input.type = 'text';
+        input.inputMode = 'decimal';
+        input.className = 'cell-editor';
+        input.value = seedChar !== undefined ? seedChar : editOriginValue;
+        input.setAttribute('aria-label', 'Edit ' + getRowEl(focusRow).dataset.sku + ' ' + TIER_NAMES[focusCol]);
+
+        var inner = cell.querySelector('.cell-inner');
+        inner.style.display = 'none';
+        cell.classList.remove('is-focused');
+        cell.classList.add('is-editing');
+        cell.appendChild(input);
+        activeInput = input;
+
+        input.focus();
+        if (seedChar === undefined) {
+          input.select();
+        }
+
+        input.addEventListener('input', function () {
+          activeValEl.textContent = input.value || '—';
+        });
+
+        input.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            e.stopPropagation();
+            commitEdit();
+            if (focusRow < ROWS - 1) moveFocus(focusRow + 1, focusCol);
+          } else if (e.key === 'Tab') {
+            e.preventDefault();
+            e.stopPropagation();
+            commitEdit();
+            var nextCol = e.shiftKey ? focusCol - 1 : focusCol + 1;
+            if (nextCol >= 0 && nextCol < COLS) {
+              moveFocus(focusRow, nextCol);
+            }
+          } else if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            cancelEdit();
+          } else {
+            e.stopPropagation();
+          }
+        });
+
+        input.addEventListener('blur', function () {
+          if (editing) commitEdit();
+        });
+
+        syncChrome();
+      }
+
+      function commitEdit() {
+        if (!editing || !activeInput) return;
+        var cell = getCell(focusRow, focusCol);
+        var raw = activeInput.value.trim();
+        var parsed = Number(raw);
+        if (raw === '' || Number.isNaN(parsed) || parsed < 0) {
+          teardownEditor(cell);
+          cell.focus({ preventScroll: true });
+          flashFeedback('Enter a valid non-negative number', true);
+          syncChrome();
+          return;
+        }
+        var formatted = parsed.toFixed(2);
+        var key = focusRow + ':' + focusCol;
+        if (formatted !== editOriginValue) {
+          undoStack.push({ row: focusRow, col: focusCol, prev: editOriginValue, next: formatted });
+          setCellValue(cell, formatted);
+          if (formatted !== originalValues.get(key)) {
+            modifiedCells.add(key);
+            cell.classList.add('is-modified');
+          } else {
+            modifiedCells.delete(key);
+            cell.classList.remove('is-modified');
+          }
+          flashFeedback('Updated ' + getCoord(focusRow, focusCol) + ' → ' + formatted);
+        }
+        teardownEditor(cell);
+        cell.focus({ preventScroll: true });
+        syncChrome();
+      }
+
+      function cancelEdit() {
+        if (!editing) return;
+        var cell = getCell(focusRow, focusCol);
+        teardownEditor(cell);
+        cell.focus({ preventScroll: true });
+        flashFeedback('Cancelled ' + getCoord(focusRow, focusCol));
+        syncChrome();
+      }
+
+      function undoLast() {
+        if (editing) cancelEdit();
+        if (undoStack.length === 0) return;
+        var entry = undoStack.pop();
+        var cell = getCell(entry.row, entry.col);
+        var key = entry.row + ':' + entry.col;
+        setCellValue(cell, entry.prev);
+        if (entry.prev !== originalValues.get(key)) {
+          modifiedCells.add(key);
+          cell.classList.add('is-modified');
+        } else {
+          modifiedCells.delete(key);
+          cell.classList.remove('is-modified');
+        }
+        moveFocus(entry.row, entry.col);
+        flashFeedback('Undid ' + getCoord(entry.row, entry.col) + ' → ' + entry.prev);
+      }
+
+      tbody.addEventListener('click', function (e) {
+        var cell = e.target.closest('.price-cell');
+        if (!cell) return;
+        if (editing && activeInput && e.target === activeInput) return;
+        moveFocus(Number(cell.dataset.row), Number(cell.dataset.col));
+      });
+
+      tbody.addEventListener('dblclick', function (e) {
+        var cell = e.target.closest('.price-cell');
+        if (!cell) return;
+        moveFocus(Number(cell.dataset.row), Number(cell.dataset.col));
+        startEdit();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        var isUndo = (e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z';
+        if (isUndo && !editing) {
+          e.preventDefault();
+          undoLast();
+          return;
+        }
+        if (editing) return;
+
+        switch (e.key) {
+          case 'ArrowUp':
+            e.preventDefault();
+            moveFocus(focusRow - 1, focusCol);
+            break;
+          case 'ArrowDown':
+            e.preventDefault();
+            moveFocus(focusRow + 1, focusCol);
+            break;
+          case 'ArrowLeft':
+            e.preventDefault();
+            moveFocus(focusRow, focusCol - 1);
+            break;
+          case 'ArrowRight':
+            e.preventDefault();
+            moveFocus(focusRow, focusCol + 1);
+            break;
+          case 'Tab':
+            e.preventDefault();
+            if (e.shiftKey) {
+              if (focusCol > 0) moveFocus(focusRow, focusCol - 1);
+              else if (focusRow > 0) moveFocus(focusRow - 1, COLS - 1);
+            } else {
+              if (focusCol < COLS - 1) moveFocus(focusRow, focusCol + 1);
+              else if (focusRow < ROWS - 1) moveFocus(focusRow + 1, 0);
+            }
+            break;
+          case 'Enter':
+          case 'F2':
+            e.preventDefault();
+            startEdit();
+            break;
+          case 'Escape':
+            flashFeedback('Already in focus mode');
+            break;
+          default:
+            if (!e.metaKey && !e.ctrlKey && !e.altKey && /^[0-9.]$/.test(e.key)) {
+              e.preventDefault();
+              startEdit(e.key);
+            }
+            break;
+        }
+      });
+
+      undoBtn.addEventListener('click', undoLast);
+
+      saveBtn.addEventListener('click', function () {
+        if (modifiedCells.size === 0) return;
+        modifiedCells.forEach(function (key) {
+          var parts = key.split(':');
+          var cell = getCell(Number(parts[0]), Number(parts[1]));
+          originalValues.set(key, getCellValue(cell));
+          cell.classList.remove('is-modified');
+        });
+        var count = modifiedCells.size;
+        modifiedCells.clear();
+        undoStack.length = 0;
+        flashFeedback('Saved ' + count + ' price update' + (count === 1 ? '' : 's'));
+        syncChrome();
+      });
+
+      syncChrome();
+    })();
+  </script>
+</body>
+</html>
