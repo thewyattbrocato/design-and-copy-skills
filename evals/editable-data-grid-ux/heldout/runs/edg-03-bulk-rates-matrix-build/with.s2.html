@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinecrest Logistics — Freight Lane-Rate Matrix</title>
+<style>
+  :root {
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    /* Surfaces */
+    --bg-app: #f4f6f8;
+    --bg-surface: #ffffff;
+    --bg-header: #f3f5f7;
+    --bg-header-group: #eaedf1;
+    --bg-header-ext: #f0f2f4;
+    --bg-footer: #f2f5f4;
+    --bg-locked: #eceff3;
+    --bg-subtle: #f8f9fb;
+
+    /* Lines & Dividers */
+    --grid-line: #dce2e8;
+    --grid-line-strong: #c4cdd6;
+    --chrome-border: #d0d7de;
+
+    /* Text (all >= 4.5:1 on their paired surface) */
+    --text-primary: #1a232d;
+    --text-secondary: #465361;
+    --text-muted: #5b6877;
+    --text-locked: #3d4a57;
+
+    /* Pinecrest Brand & Interaction Accent */
+    --pine-900: #103d30;
+    --pine-800: #164e3e;
+    --pine-700: #1b5e4b;
+    --pine-600: #24715b;
+    --pine-tint: #e1efe9;
+    --pine-tint-header: #e6f0ec;
+    --pine-tint-soft: #eef5f2;
+
+    /* Status */
+    --error-border: #b42318;
+    --error-bg: #fef3f2;
+    --error-text: #912018;
+    --paste-bg: #fdf6e7;
+    --paste-border: #c58a1c;
+    --ok-dot: #1f7a5a;
+    --dirty-dot: #b7791f;
+
+    /* Layout dimensions (exact integers for sticky offsets) */
+    --toolbar-h: 44px;
+    --formula-h: 34px;
+    --status-h: 32px;
+    --thead-group-h: 26px;
+    --thead-tier-h: 44px;
+    --row-h: 38px;
+    --tfoot-h: 38px;
+    --gutter-w: 38px;
+    --hub-w: 218px;
+    --tier-w: 158px;
+    --ext-w: 156px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.3;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* App Shell */
+  .app-shell {
+    height: 100vh;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-surface);
+  }
+
+  /* Top Compact Toolbar */
+  .toolbar {
+    height: var(--toolbar-h);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--chrome-border);
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 650;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    color: var(--pine-900);
+    white-space: nowrap;
+  }
+
+  .brand svg {
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .v-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--chrome-border);
+    flex-shrink: 0;
+  }
+
+  .matrix-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .matrix-meta {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .filter-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .filter-wrap svg {
+    position: absolute;
+    left: 8px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  .filter-input {
+    width: 168px;
+    height: 28px;
+    padding: 0 8px 0 26px;
+    border: 1px solid var(--chrome-border);
+    border-radius: 4px;
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    outline: none;
+  }
+
+  .filter-input:focus {
+    background: var(--bg-surface);
+    border-color: var(--pine-700);
+    box-shadow: 0 0 0 2px rgba(27, 94, 75, 0.14);
+  }
+
+  .filter-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .tb-btn {
+    height: 28px;
+    padding: 0 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid var(--chrome-border);
+    border-radius: 4px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tb-btn:hover {
+    background: var(--bg-header);
+    border-color: #b7c2cc;
+  }
+
+  .tb-btn:focus-visible {
+    outline: 2px solid var(--pine-700);
+    outline-offset: 1px;
+  }
+
+  .tb-btn.icon-only {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .dim-summary {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Conditional Batch-Paste / Action Feedback Banner */
+  .paste-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 32px;
+    padding: 4px 12px;
+    background: #eef4f1;
+    border-bottom: 1px solid #bfd3ca;
+    color: var(--text-primary);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .paste-banner.visible {
+    display: flex;
+  }
+
+  .paste-banner.has-warning {
+    background: #fdf6e7;
+    border-bottom-color: #e4c98b;
+  }
+
+  .paste-banner-msg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .paste-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .banner-link {
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    color: var(--pine-800);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .banner-link.err {
+    color: var(--error-text);
+  }
+
+  .banner-close {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .banner-close:hover {
+    background: rgba(26, 35, 45, 0.08);
+  }
+
+  /* Compact Formula / Detail Bar */
+  .formula-bar {
+    height: var(--formula-h);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--chrome-border);
+    font-size: 12px;
+    overflow: hidden;
+  }
+
+  .name-box {
+    width: var(--gutter-w);
+    min-width: 58px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border-right: 1px solid var(--chrome-border);
+    padding: 0 6px;
+  }
+
+  .mode-badge-wrap {
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    border-right: 1px solid var(--grid-line);
+    background: var(--bg-subtle);
+  }
+
+  .mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 5px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: 1px solid var(--grid-line-strong);
+    color: var(--text-secondary);
+    background: var(--bg-surface);
+    white-space: nowrap;
+  }
+
+  .mode-badge.is-edit {
+    background: var(--pine-800);
+    border-color: var(--pine-800);
+    color: #ffffff;
+  }
+
+  .mode-badge.is-lock {
+    background: var(--bg-locked);
+    border-color: #aeb8c4;
+    color: var(--text-locked);
+  }
+
+  .mode-badge.is-error {
+    background: var(--error-bg);
+    border-color: var(--error-border);
+    color: var(--error-text);
+  }
+
+  .fx-glyph {
+    width: 30px;
+    flex-shrink: 0;
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .formula-detail {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 12px;
+    overflow: hidden;
+  }
+
+  .detail-lane {
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .detail-value {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--text-primary);
+    padding: 1px 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--grid-line);
+    border-radius: 3px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .detail-value.is-error {
+    border-color: var(--error-border);
+    background: var(--error-bg);
+    color: var(--error-text);
+  }
+
+  .detail-note {
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .detail-note.is-lock {
+    color: var(--text-locked);
+  }
+
+  .detail-note.is-error {
+    color: var(--error-text);
+    font-weight: 500;
+  }
+
+  .detail-jump {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .detail-jump:hover {
+    background: var(--bg-header-group);
+    border-color: var(--grid-line);
+    color: var(--text-primary);
+  }
+
+  .detail-jump:focus-visible {
+    outline: 2px solid var(--pine-700);
+    outline-offset: 0;
+  }
+
+  /* Scroll Viewport + Edge Fade Cue */
+  .grid-viewport-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg-surface);
+  }
+
+  .grid-viewport {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: #b7c2cc #f1f4f6;
+  }
+
+  .grid-viewport::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .grid-viewport::-webkit-scrollbar-track {
+    background: #f1f4f6;
+  }
+
+  .grid-viewport::-webkit-scrollbar-thumb {
+    background: #b7c2cc;
+    border-radius: 4px;
+    border: 2px solid #f1f4f6;
+  }
+
+  .grid-viewport::-webkit-scrollbar-thumb:hover {
+    background: #92a0ad;
+  }
+
+  /* Subtle right-edge shadow/peek cue over off-edge tiers (never over Col F text) */
+  .overflow-fade-right {
+    position: absolute;
+    top: 0;
+    right: 8px;
+    bottom: 8px;
+    width: 36px;
+    pointer-events: none;
+    z-index: 8;
+    background: linear-gradient(
+      to left,
+      rgba(226, 232, 238, 0.92) 0%,
+      rgba(226, 232, 238, 0.36) 52%,
+      rgba(226, 232, 238, 0) 100%
+    );
+    border-right: 1px solid rgba(154, 168, 182, 0.45);
+    transition: opacity 0.14s ease;
+  }
+
+  .overflow-fade-right.is-hidden {
+    opacity: 0;
+  }
+
+  /* Semantic Spreadsheet Table */
+  table.rate-grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    width: calc(var(--gutter-w) + var(--hub-w) + (6 * var(--tier-w)) + (3 * var(--ext-w)));
+    background: var(--bg-surface);
+  }
+
+  table.rate-grid col.col-w-gutter { width: var(--gutter-w); }
+  table.rate-grid col.col-w-hub { width: var(--hub-w); }
+  table.rate-grid col.col-w-tier { width: var(--tier-w); }
+  table.rate-grid col.col-w-ext { width: var(--ext-w); }
+
+  /* Base border drawing: right + bottom 1px single rules */
+  table.rate-grid th,
+  table.rate-grid td {
+    border-right: 1px solid var(--grid-line);
+    border-bottom: 1px solid var(--grid-line);
+    padding: 0;
+    vertical-align: middle;
+    font-weight: 400;
+  }
+
+  /* Frozen Header Rows */
+  table.rate-grid thead th {
+    position: sticky;
+    background: var(--bg-header);
+    z-index: 3;
+    color: var(--text-primary);
+    user-select: none;
+  }
+
+  table.rate-grid thead tr.group-row th {
+    top: 0;
+    height: var(--thead-group-h);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--text-secondary);
+    background: var(--bg-header-group);
+    border-bottom: 1px solid var(--grid-line-strong);
+    padding: 0 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  table.rate-grid thead tr.group-row th.group-ext {
+    background: var(--bg-header-ext);
+    color: var(--text-muted);
+    border-left: 1px solid var(--grid-line-strong);
+  }
+
+  table.rate-grid thead tr.tier-row th {
+    top: var(--thead-group-h);
+    height: var(--thead-tier-h);
+    background: var(--bg-header);
+    border-bottom: 1px solid var(--grid-line-strong);
+    padding: 4px 12px;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  table.rate-grid thead tr.tier-row th.is-ext {
+    background: #f6f7f9;
+    color: var(--text-secondary);
+  }
+
+  table.rate-grid thead tr.tier-row th.col-start-ext,
+  table.rate-grid tbody td.col-start-ext,
+  table.rate-grid tfoot td.col-start-ext {
+    border-left: 1px solid var(--grid-line-strong);
+  }
+
+  .tier-head-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    line-height: 1.15;
+  }
+
+  .col-letter {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .tier-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  table.rate-grid thead tr.tier-row th.col-in-selection {
+    background: var(--pine-tint-header);
+    box-shadow: inset 0 -2px 0 0 var(--pine-600);
+  }
+
+  table.rate-grid thead tr.tier-row th.col-in-selection .col-letter {
+    color: var(--pine-800);
+  }
+
+  /* Sticky Left Columns (higher specificity avoids position:relative trap) */
+  table.rate-grid th.sticky-gutter,
+  table.rate-grid td.sticky-gutter {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--bg-header);
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  table.rate-grid th.sticky-hub,
+  table.rate-grid td.sticky-hub {
+    position: sticky;
+    left: var(--gutter-w);
+    z-index: 2;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--grid-line-strong);
+    padding: 0 10px 0 12px;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  /* Subtle directional shadow on frozen left edge when scrolled horizontally */
+  .grid-viewport.scrolled-x table.rate-grid th.sticky-hub,
+  .grid-viewport.scrolled-x table.rate-grid td.sticky-hub {
+    box-shadow: 4px 0 8px -4px rgba(16, 24, 40, 0.14);
+  }
+
+  /* Corner Header Cells (z-index above col headers and sticky left cols) */
+  table.rate-grid thead tr.group-row th.corner-group {
+    position: sticky;
+    left: 0;
+    top: 0;
+    z-index: 6;
+    background: var(--bg-header-group);
+    border-right: 1px solid var(--grid-line-strong);
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+  }
+
+  table.rate-grid thead tr.tier-row th.sticky-gutter {
+    position: sticky;
+    left: 0;
+    top: var(--thead-group-h);
+    z-index: 5;
+    background: var(--bg-header);
+  }
+
+  table.rate-grid thead tr.tier-row th.sticky-hub {
+    position: sticky;
+    left: var(--gutter-w);
+    top: var(--thead-group-h);
+    z-index: 5;
+    background: var(--bg-header);
+    padding: 4px 10px 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .hub-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hub-header-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  /* Body Rows */
+  table.rate-grid tbody tr {
+    height: var(--row-h);
+  }
+
+  table.rate-grid tbody tr.is-filtered-out {
+    display: none;
+  }
+
+  table.rate-grid tbody th.sticky-gutter.row-in-selection {
+    background: var(--pine-tint-header);
+    color: var(--pine-800);
+    font-weight: 700;
+    box-shadow: inset -2px 0 0 0 var(--pine-600);
+  }
+
+  table.rate-grid tbody th.sticky-hub.row-in-selection {
+    background: var(--pine-tint-soft);
+  }
+
+  .hub-cell-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .hub-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hub-code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  /* Editable Numeric Data Cells (never sticky, so position:relative is safe here) */
+  table.rate-grid tbody td.rate-cell {
+    position: relative;
+    height: var(--row-h);
+    background: var(--bg-surface);
+    padding: 0 12px 0 8px;
+    text-align: right;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+    white-space: nowrap;
+    cursor: cell;
+    user-select: none;
+    outline: none;
+    scroll-margin-top: calc(var(--thead-group-h) + var(--thead-tier-h) + 2px);
+    scroll-margin-bottom: calc(var(--tfoot-h) + 2px);
+    scroll-margin-left: calc(var(--gutter-w) + var(--hub-w) + 2px);
+  }
+
+  table.rate-grid tbody td.rate-cell:hover:not(.is-locked):not(.is-active):not(.in-range):not(.is-editing) {
+    background: #f8fafb;
+  }
+
+  .cell-val {
+    display: block;
+    line-height: 1;
+  }
+
+  .cell-val.is-empty {
+    color: var(--text-muted);
+  }
+
+  /* Locked / Read-Only Contracted Lane Cell (grayscale-legible: hatch + tint + padlock) */
+  table.rate-grid tbody td.rate-cell.is-locked {
+    background-color: var(--bg-locked);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 5px,
+      rgba(30, 41, 59, 0.045) 5px,
+      rgba(30, 41, 59, 0.045) 6px
+    );
+    color: var(--text-locked);
+    cursor: default;
+  }
+
+  .cell-lock-icon {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 13px;
+    height: 13px;
+    color: #4b5a69;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Recently pasted quiet wash */
+  table.rate-grid tbody td.rate-cell.is-pasted:not(.is-active):not(.is-invalid) {
+    background-color: var(--paste-bg);
+    box-shadow: inset 0 1px 0 0 rgba(197, 138, 28, 0.55), inset 0 -1px 0 0 rgba(197, 138, 28, 0.55);
+  }
+
+  /* Multi-cell shaded range selection (distinct from single active cell ring) */
+  table.rate-grid tbody td.rate-cell.in-range:not(.is-active):not(.is-locked) {
+    background-color: var(--pine-tint);
+  }
+
+  table.rate-grid tbody td.rate-cell.in-range.is-locked:not(.is-active) {
+    background-color: #dce6e4;
+  }
+
+  /* Inline Invalid Cell (non-color marker: dashed red border + warning glyph) */
+  table.rate-grid tbody td.rate-cell.is-invalid {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    box-shadow: inset 0 0 0 1.5px var(--error-border);
+    outline: 1px dashed var(--error-border);
+    outline-offset: -3px;
+  }
+
+  .cell-err-icon {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 13px;
+    height: 13px;
+    color: var(--error-border);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Navigation-mode Active Cell (crisp white inside shaded range + solid 2px ring + handle) */
+  table.rate-grid tbody td.rate-cell.is-active {
+    background-color: var(--bg-surface);
+    z-index: 1;
+  }
+
+  table.rate-grid tbody td.rate-cell.is-active.is-locked {
+    background-color: var(--bg-locked);
+  }
+
+  table.rate-grid tbody td.rate-cell.is-active::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 6px;
+    height: 6px;
+    background: var(--pine-900);
+    border: 1px solid #ffffff;
+    pointer-events: none;
+  }
+
+  table.rate-grid tbody td.rate-cell.is-active.is-locked::after {
+    display: none;
+  }
+
+  /* Edit Mode Cell */
+  table.rate-grid tbody td.rate-cell.is-editing {
+    padding: 0;
+    background: var(--bg-surface);
+    z-index: 2;
+    box-shadow: inset 0 0 0 2px var(--pine-700), 0 2px 6px rgba(16, 61, 48, 0.16);
+  }
+
+  table.rate-grid tbody td.rate-cell.is-editing::after {
+    display: none;
+  }
+
+  .cell-editor {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    margin: 0;
+    padding: 0 12px 0 8px;
+    background: #ffffff;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    outline: none;
+    caret-color: var(--pine-800);
+  }
+
+  /* Pinned Summary Footer Row (Read-Only Calculated Averages) */
+  table.rate-grid tfoot td,
+  table.rate-grid tfoot th {
+    position: sticky;
+    bottom: 0;
+    height: var(--tfoot-h);
+    background: var(--bg-footer);
+    border-top: 2px solid var(--grid-line-strong);
+    border-bottom: 1px solid var(--grid-line);
+    z-index: 3;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  table.rate-grid tfoot th.sticky-gutter {
+    position: sticky;
+    left: 0;
+    bottom: 0;
+    z-index: 5;
+    background: var(--bg-footer);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  table.rate-grid tfoot th.sticky-hub {
+    position: sticky;
+    left: var(--gutter-w);
+    bottom: 0;
+    z-index: 5;
+    background: var(--bg-footer);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  table.rate-grid tfoot td.avg-cell {
+    padding: 0 12px 0 8px;
+    text-align: right;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .calc-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 4px;
+    border: 1px solid var(--grid-line-strong);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    vertical-align: middle;
+  }
+
+  .avg-stale-mark {
+    color: var(--error-text);
+    font-weight: 700;
+    margin-left: 3px;
+  }
+
+  .empty-filter-row td {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--text-muted);
+    font-style: normal;
+    background: var(--bg-surface);
+  }
+
+  /* Restrained Bottom Status Bar */
+  .status-bar {
+    height: var(--status-h);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--bg-header);
+    border-top: 1px solid var(--chrome-border);
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-item strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .stat-sep {
+    color: #b4bec9;
+    user-select: none;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .sb-btn {
+    height: 22px;
+    padding: 0 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .sb-btn:hover:not(:disabled) {
+    background: #e3e8ee;
+    border-color: var(--grid-line-strong);
+  }
+
+  .sb-btn:disabled {
+    color: #8b97a5;
+    cursor: default;
+  }
+
+  .sb-btn:focus-visible {
+    outline: 2px solid var(--pine-700);
+    outline-offset: 0;
+  }
+
+  .save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-left: 8px;
+    border-left: 1px solid var(--grid-line-strong);
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .save-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok-dot);
+    flex-shrink: 0;
+  }
+
+  .save-status.is-dirty .save-dot {
+    background: var(--dirty-dot);
+  }
+
+  .save-status.is-saving .save-dot {
+    background: var(--pine-600);
+    opacity: 0.65;
+  }
+
+  /* Shortcuts Dialog */
+  .shortcuts-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 24, 40, 0.24);
+    z-index: 40;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .shortcuts-backdrop.open {
+    display: flex;
+  }
+
+  .shortcuts-dialog {
+    width: 440px;
+    max-width: calc(100vw - 32px);
+    background: var(--bg-surface);
+    border: 1px solid var(--chrome-border);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16);
+    padding: 14px 16px 16px;
+  }
+
+  .shortcuts-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--grid-line);
+    margin-bottom: 10px;
+  }
+
+  .shortcuts-head h2 {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .shortcut-list {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 7px 14px;
+    margin: 0;
+    font-size: 12px;
+    align-items: center;
+  }
+
+  .shortcut-list dt {
+    margin: 0;
+  }
+
+  .shortcut-list dd {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-primary);
+    background: var(--bg-header);
+    border: 1px solid var(--grid-line-strong);
+    border-radius: 3px;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Compact single-row toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <div class="brand" aria-label="Pinecrest Logistics">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <rect width="18" height="18" rx="3.5" fill="#164e3e"/>
+          <path d="M9 3.6L13.5 9.2H10.9L14.2 13.6H3.8L7.1 9.2H4.5L9 3.6Z" fill="#e6f2ed"/>
+        </svg>
+        <span>Pinecrest Logistics</span>
+      </div>
+      <span class="v-sep" aria-hidden="true"></span>
+      <h1 id="matrix-title" class="matrix-title">Freight Lane-Rate Matrix</h1>
+      <span class="matrix-meta">Q1 2027 Tariff</span>
+    </div>
+
+    <div class="toolbar-right">
+      <span class="dim-summary" id="dim-summary">18 hubs · 9 tiers</span>
+      <div class="filter-wrap">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.8"/>
+          <path d="M10.8 10.8L14 14" stroke-linecap="round"/>
+        </svg>
+        <input type="text" id="hub-filter" class="filter-input" placeholder="Filter origin hubs…" aria-label="Filter origin hubs">
+      </div>
+      <button type="button" class="tb-btn" id="btn-copy-tsv" title="Copy selected cells as tab-separated values">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="5.5" y="5.5" width="8" height="8" rx="1.2"/>
+          <path d="M3 10.5V3.5C3 2.95 3.45 2.5 4 2.5H10.5" stroke-linecap="round"/>
+        </svg>
+        <span>Copy TSV</span>
+      </button>
+      <button type="button" class="tb-btn icon-only" id="btn-shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.2"/>
+          <path d="M6.2 6.2a1.85 1.85 0 1 1 2.75 1.62c-.55.3-.95.74-.95 1.38V9.6" stroke-linecap="round"/>
+          <circle cx="8" cy="11.9" r="0.65" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Conditional Batch Paste / Clear Summary Banner -->
+  <div class="paste-banner" id="paste-banner" role="status" aria-live="off">
+    <div class="paste-banner-msg" id="paste-banner-msg"></div>
+    <div class="paste-banner-actions">
+      <button type="button" class="banner-link err" id="btn-jump-error" hidden>Jump to error</button>
+      <button type="button" class="banner-link" id="btn-banner-undo" hidden>Undo paste</button>
+      <button type="button" class="banner-close" id="btn-banner-dismiss" aria-label="Dismiss notice">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Formula / Lane Detail Bar -->
+  <div class="formula-bar" aria-label="Selected lane detail bar">
+    <div class="name-box" id="name-box">C5</div>
+    <div class="mode-badge-wrap">
+      <span class="mode-badge" id="mode-badge">NAV</span>
+    </div>
+    <div class="fx-glyph" aria-hidden="true">fx</div>
+    <div class="formula-detail">
+      <span class="detail-lane" id="detail-lane">Denver, CO (DEN) · 151–500 lb</span>
+      <span class="detail-value" id="detail-value">214.00</span>
+      <span class="detail-note" id="detail-note">Selected range C5:E6 (2×3) · Enter or type to edit</span>
+      <button type="button" class="detail-jump" id="btn-jump-lock" title="Inspect contracted locked lane at D3">
+        <svg width="11" height="11" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="2.8" y="6.2" width="8.4" height="5.8" rx="1.1"/>
+          <path d="M4.6 6.2V4.5a2.4 2.4 0 0 1 4.8 0v1.7" stroke-linecap="round"/>
+        </svg>
+        <span>Contract: D3</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Scrollable Grid Container with subtle right-edge peek fade -->
+  <div class="grid-viewport-wrap">
+    <div class="grid-viewport" id="grid-viewport">
+      <table class="rate-grid" id="rate-grid" role="grid" aria-multiselectable="true" aria-labelledby="matrix-title">
+        <colgroup>
+          <col class="col-w-gutter">
+          <col class="col-w-hub">
+          <col class="col-w-tier">
+          <col class="col-w-tier">
+          <col class="col-w-tier">
+          <col class="col-w-tier">
+          <col class="col-w-tier">
+          <col class="col-w-tier">
+          <col class="col-w-ext">
+          <col class="col-w-ext">
+          <col class="col-w-ext">
+        </colgroup>
+        <thead role="rowgroup" id="grid-head"></thead>
+        <tbody role="rowgroup" id="grid-body"></tbody>
+        <tfoot role="rowgroup" id="grid-foot"></tfoot>
+      </table>
+    </div>
+    <div class="overflow-fade-right" id="overflow-fade-right" aria-hidden="true"></div>
+  </div>
+
+  <!-- Restrained Bottom Status Bar -->
+  <footer class="status-bar">
+    <div class="status-left" id="selection-stats"></div>
+    <div class="status-right">
+      <button type="button" class="sb-btn" id="btn-undo" disabled title="Undo (Ctrl/Cmd+Z)">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M5.5 4.2L2.5 7.2L5.5 10.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2.8 7.2H9.6a3.4 3.4 0 0 1 0 6.8H7.8" stroke-linecap="round"/>
+        </svg>
+        <span>Undo</span>
+      </button>
+      <button type="button" class="sb-btn" id="btn-redo" disabled title="Redo (Ctrl/Cmd+Shift+Z)">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M10.5 4.2L13.5 7.2L10.5 10.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M13.2 7.2H6.4a3.4 3.4 0 0 0 0 6.8H8.2" stroke-linecap="round"/>
+        </svg>
+        <span>Redo</span>
+      </button>
+      <div class="save-status" id="save-status">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="save-label">All changes saved</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- Single persistent polite live region outside scroll rows -->
+<div id="live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<!-- Hidden contract description linked from locked cell -->
+<span id="lock-desc-D3" class="sr-only">Read-only contracted lane. Contract PCL-2027-019 fixed through December 31, 2027.</span>
+
+<!-- Compact Keyboard Shortcuts Dialog -->
+<div class="shortcuts-backdrop" id="shortcuts-backdrop" role="presentation">
+  <div class="shortcuts-dialog" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="shortcuts-head">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <button type="button" class="banner-close" id="btn-shortcuts-close" aria-label="Close shortcuts">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M2.5 2.5L9.5 9.5M9.5 2.5L2.5 9.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <dl class="shortcut-list">
+      <dt><kbd>Arrows</kbd></dt><dd>Move active cell (collapses range)</dd>
+      <dt><kbd>Shift</kbd> + <kbd>Arrows</kbd></dt><dd>Extend or contract selected range</dd>
+      <dt><kbd>Enter</kbd> / <kbd>F2</kbd></dt><dd>Edit active cell; <kbd>Enter</kbd> commits &amp; moves down</dd>
+      <dt><kbd>Type</kbd></dt><dd>Replace value immediately (type-to-edit)</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Cancel edit and restore original value</dd>
+      <dt><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></dt><dd>Exit grid in Nav mode; commit &amp; advance in Edit mode</dd>
+      <dt><kbd>Delete</kbd> / <kbd>Backspace</kbd></dt><dd>Clear editable cells in selection (skips locked)</dd>
+      <dt><kbd>Ctrl/Cmd</kbd> + <kbd>C</kbd> / <kbd>V</kbd></dt><dd>Copy raw TSV / paste bounded batch</dd>
+      <dt><kbd>Ctrl/Cmd</kbd> + <kbd>Z</kbd> / <kbd>Shift</kbd>+<kbd>Z</kbd></dt><dd>Atomic Undo / Redo</dd>
+      <dt><kbd>Home</kbd> / <kbd>End</kbd></dt><dd>Jump to row edge (<kbd>Ctrl/Cmd</kbd> for grid edge)</dd>
+    </dl>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const COLUMNS = [
+    { key: "A", label: "0–50 lb", ext: false },
+    { key: "B", label: "51–150 lb", ext: false },
+    { key: "C", label: "151–500 lb", ext: false },
+    { key: "D", label: "501–1000 lb", ext: false },
+    { key: "E", label: "1001–2500 lb", ext: false },
+    { key: "F", label: "2500+ lb", ext: false },
+    { key: "G", label: "LTL Pallet", ext: true },
+    { key: "H", label: "Half-Truck", ext: true },
+    { key: "I", label: "Full Truck", ext: true }
+  ];
+
+  const HUBS = [
+    { name: "Atlanta, GA",      code: "ATL", rates: [59.50, 112.00, 204.00, 412.50, 668.00, 1028.00, 1240.00, 1940.00, 3040.00] },
+    { name: "Chicago, IL",      code: "ORD", rates: [64.00, 118.50, 218.00, 434.00, 712.50, 1086.00, 1315.00, 2060.00, 3210.00] },
+    { name: "Dallas, TX",       code: "DAL", rates: [60.00, 114.50, 208.00, 485.00, 694.00, 1052.00, 1280.00, 1990.00, 3120.00] },
+    { name: "Columbus, OH",     code: "CMH", rates: [57.50, 108.00, 196.50, 398.00, 646.00,  992.00, 1195.00, 1875.00, 2940.00] },
+    { name: "Denver, CO",       code: "DEN", rates: [68.50, 124.00, 214.00, 438.50, 762.00, 1148.00, 1395.00, 2180.00, 3420.00] },
+    { name: "Houston, TX",      code: "HOU", rates: [61.00, 116.50, 209.50, 422.00, 683.50, 1064.00, 1290.00, 2010.00, 3150.00] },
+    { name: "Jacksonville, FL", code: "JAX", rates: [58.00, 109.50, 198.00, 404.50, 658.00, 1006.00, 1218.00, 1905.00, 2985.00] },
+    { name: "Kansas City, MO",  code: "MCI", rates: [62.50, 115.00, 206.50, 419.00, 678.00, 1036.00, 1262.00, 1968.00, 3085.00] },
+    { name: "Los Angeles, CA",  code: "LAX", rates: [74.50, 136.00, 246.50, 492.00, 818.00, 1242.00, 1510.00, 2365.00, 3710.00] },
+    { name: "Louisville, KY",   code: "SDF", rates: [56.50, 106.50, 194.00, 392.50, 638.00,  978.00, 1180.00, 1848.00, 2890.00] },
+    { name: "Memphis, TN",      code: "MEM", rates: [55.00, 104.00, 189.50, 384.00, 624.50,  956.00, 1155.00, 1810.00, 2835.00] },
+    { name: "Minneapolis, MN",  code: "MSP", rates: [66.00, 121.50, 224.00, 448.00, 728.00, 1112.00, 1352.00, 2115.00, 3310.00] },
+    { name: "Nashville, TN",    code: "BNA", rates: [56.00, 105.50, 192.50, 389.00, 632.00,  968.00, 1172.00, 1835.00, 2870.00] },
+    { name: "Newark, NJ",       code: "EWR", rates: [72.00, 132.50, 239.00, 476.50, 794.00, 1208.00, 1468.00, 2295.00, 3590.00] },
+    { name: "Phoenix, AZ",      code: "PHX", rates: [69.00, 126.50, 228.50, 456.00, 748.00, 1138.00, 1384.00, 2160.00, 3380.00] },
+    { name: "Seattle, WA",      code: "SEA", rates: [73.50, 134.00, 242.50, 484.00, 804.00, 1226.00, 1488.00, 2325.00, 3640.00] },
+    { name: "Salt Lake, UT",    code: "SLC", rates: [67.00, 122.00, 221.50, 442.00, 726.00, 1104.00, 1340.00, 2095.00, 3280.00] },
+    { name: "Savannah, GA",     code: "SAV", rates: [59.00, 111.00, 202.00, 408.00, 662.00, 1018.00, 1232.00, 1925.00, 3015.00] }
+  ];
+
+  // Exactly one contracted lane cell marked locked/read-only (Dallas, TX · 501–1000 lb -> D3)
+  const LOCKED_CELLS = {
+    "2,3": {
+      contractId: "PCL-2027-019",
+      note: "Contract #PCL-2027-019 · Fixed rate through Dec 31, 2027 (read-only)",
+      descId: "lock-desc-D3"
+    }
+  };
+
+  const ROWS = HUBS.length;
+  const COLS = COLUMNS.length;
+  const MAX_RATE = 99999.99;
+
+  // Model state: each cell stores { value: number|null, raw: string, locked: object|null, invalid: boolean, errMsg: string }
+  const model = HUBS.map((hub, r) =>
+    hub.rates.map((rate, c) => ({
+      value: rate,
+      raw: formatRaw(rate),
+      locked: LOCKED_CELLS[r + "," + c] || null,
+      invalid: false,
+      errMsg: ""
+    }))
+  );
+
+  // Initial state: active Navigation cell C5 (4,2), shaded 2x3 selected range C5:E6 (4..5, 2..4)
+  let focusCoord = { r: 4, c: 2 };
+  let anchorCoord = { r: 5, c: 4 };
+  let isDragging = false;
+  let activeEdit = null; // { r, c, input, td, cancelling, origRaw, origValue, origInvalid, origErrMsg }
+  let pastedSet = new Set();
+  let lastErrorCoord = null;
+  let visibleRowIndices = HUBS.map((_, i) => i);
+
+  // Atomic Undo / Redo stacks
+  const undoStack = [];
+  const redoStack = [];
+  let unsavedCount = 0;
+  let saveTimer = null;
+
+  // DOM refs
+  const thead = document.getElementById("grid-head");
+  const tbody = document.getElementById("grid-body");
+  const tfoot = document.getElementById("grid-foot");
+  const viewport = document.getElementById("grid-viewport");
+  const fadeRight = document.getElementById("overflow-fade-right");
+  const filterInput = document.getElementById("hub-filter");
+  const dimSummary = document.getElementById("dim-summary");
+  const nameBox = document.getElementById("name-box");
+  const modeBadge = document.getElementById("mode-badge");
+  const detailLane = document.getElementById("detail-lane");
+  const detailValue = document.getElementById("detail-value");
+  const detailNote = document.getElementById("detail-note");
+  const btnJumpLock = document.getElementById("btn-jump-lock");
+  const selectionStats = document.getElementById("selection-stats");
+  const btnUndo = document.getElementById("btn-undo");
+  const btnRedo = document.getElementById("btn-redo");
+  const saveStatus = document.getElementById("save-status");
+  const saveLabel = document.getElementById("save-label");
+  const liveRegion = document.getElementById("live-region");
+  const pasteBanner = document.getElementById("paste-banner");
+  const pasteBannerMsg = document.getElementById("paste-banner-msg");
+  const btnJumpError = document.getElementById("btn-jump-error");
+  const btnBannerUndo = document.getElementById("btn-banner-undo");
+  const btnBannerDismiss = document.getElementById("btn-banner-dismiss");
+  const btnCopyTsv = document.getElementById("btn-copy-tsv");
+  const btnShortcuts = document.getElementById("btn-shortcuts");
+  const shortcutsBackdrop = document.getElementById("shortcuts-backdrop");
+  const btnShortcutsClose = document.getElementById("btn-shortcuts-close");
+
+  // Element caches for in-place DOM updates (preserves dblclick, roving tabindex, and focus)
+  const cellEls = Array.from({ length: ROWS }, () => Array(COLS));
+  const rowEls = Array(ROWS);
+  const gutterEls = Array(ROWS);
+  const hubHeaderEls = Array(ROWS);
+  const colHeaderEls = Array(COLS);
+  const avgEls = Array(COLS);
+
+  function coordLabel(r, c) {
+    return COLUMNS[c].key + String(r + 1);
+  }
+
+  function formatDisplay(num) {
+    if (num === null || num === undefined || Number.isNaN(num)) return "—";
+    return num.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function formatRaw(num) {
+    if (num === null || num === undefined || Number.isNaN(num)) return "";
+    return String(Number(num.toFixed(2)));
+  }
+
+  function announce(text) {
+    liveRegion.textContent = "";
+    requestAnimationFrame(() => {
+      liveRegion.textContent = text;
+    });
+  }
+
+  function getSelectionBounds() {
+    const minR = Math.min(anchorCoord.r, focusCoord.r);
+    const maxR = Math.max(anchorCoord.r, focusCoord.r);
+    const minC = Math.min(anchorCoord.c, focusCoord.c);
+    const maxC = Math.max(anchorCoord.c, focusCoord.c);
+    return { minR, maxR, minC, maxC };
+  }
+
+  function lockSvg() {
+    return '<svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">' +
+      '<rect x="2.8" y="6.2" width="8.4" height="5.8" rx="1.1"/>' +
+      '<path d="M4.6 6.2V4.5a2.4 2.4 0 0 1 4.8 0v1.7" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+
+  function errSvg() {
+    return '<svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' +
+      '<path d="M7 1.8L12.6 11.6H1.4L7 1.8Z" stroke-linejoin="round"/>' +
+      '<path d="M7 5.2V8.2" stroke-linecap="round"/>' +
+      '<circle cx="7" cy="10" r="0.65" fill="currentColor" stroke="none"/>' +
+      '</svg>';
+  }
+
+  function buildTableSkeleton() {
+    // THEAD: 2 sticky rows
+    const groupTr = document.createElement("tr");
+    groupTr.setAttribute("role", "row");
+    groupTr.className = "group-row";
+
+    const cornerTh = document.createElement("th");
+    cornerTh.setAttribute("scope", "colgroup");
+    cornerTh.setAttribute("colspan", "2");
+    cornerTh.className = "corner-group";
+    cornerTh.textContent = "Origin Hubs";
+    groupTr.appendChild(cornerTh);
+
+    const primaryGroup = document.createElement("th");
+    primaryGroup.setAttribute("scope", "colgroup");
+    primaryGroup.setAttribute("colspan", "6");
+    primaryGroup.setAttribute("role", "columnheader");
+    primaryGroup.textContent = "Weight Tiers · Per-Shipment Rate (USD)";
+    groupTr.appendChild(primaryGroup);
+
+    const extGroup = document.createElement("th");
+    extGroup.setAttribute("scope", "colgroup");
+    extGroup.setAttribute("colspan", "3");
+    extGroup.setAttribute("role", "columnheader");
+    extGroup.className = "group-ext";
+    extGroup.textContent = "Extended Tiers";
+    groupTr.appendChild(extGroup);
+    thead.appendChild(groupTr);
+
+    const tierTr = document.createElement("tr");
+    tierTr.setAttribute("role", "row");
+    tierTr.className = "tier-row";
+
+    const gutterHead = document.createElement("th");
+    gutterHead.setAttribute("scope", "col");
+    gutterHead.setAttribute("role", "columnheader");
+    gutterHead.className = "sticky-gutter";
+    gutterHead.textContent = "#";
+    tierTr.appendChild(gutterHead);
+
+    const hubHead = document.createElement("th");
+    hubHead.setAttribute("scope", "col");
+    hubHead.setAttribute("role", "columnheader");
+    hubHead.className = "sticky-hub";
+    hubHead.innerHTML = '<div class="hub-header-inner"><span>Hub / Terminal</span><span class="hub-header-sub">CODE</span></div>';
+    tierTr.appendChild(hubHead);
+
+    COLUMNS.forEach((col, c) => {
+      const th = document.createElement("th");
+      th.setAttribute("scope", "col");
+      th.setAttribute("role", "columnheader");
+      th.dataset.col = String(c);
+      if (col.ext) th.classList.add("is-ext");
+      if (c === 6) th.classList.add("col-start-ext");
+      th.innerHTML =
+        '<div class="tier-head-inner">' +
+        '<span class="col-letter">' + col.key + '</span>' +
+        '<span class="tier-label">' + col.label + '</span>' +
+        '</div>';
+      colHeaderEls[c] = th;
+      tierTr.appendChild(th);
+    });
+    thead.appendChild(tierTr);
+
+    // TBODY
+    const frag = document.createDocumentFragment();
+    HUBS.forEach((hub, r) => {
+      const tr = document.createElement("tr");
+      tr.setAttribute("role", "row");
+      tr.dataset.row = String(r);
+      rowEls[r] = tr;
+
+      const gutter = document.createElement("th");
+      gutter.setAttribute("scope", "row");
+      gutter.className = "sticky-gutter";
+      gutter.textContent = String(r + 1);
+      gutterEls[r] = gutter;
+      tr.appendChild(gutter);
+
+      const hubTh = document.createElement("th");
+      hubTh.setAttribute("scope", "row");
+      hubTh.setAttribute("role", "rowheader");
+      hubTh.className = "sticky-hub";
+      hubTh.innerHTML =
+        '<div class="hub-cell-inner">' +
+        '<span class="hub-name">' + hub.name + '</span>' +
+        '<span class="hub-code">' + hub.code + '</span>' +
+        '</div>';
+      hubHeaderEls[r] = hubTh;
+      tr.appendChild(hubTh);
+
+      COLUMNS.forEach((col, c) => {
+        const td = document.createElement("td");
+        td.setAttribute("role", "gridcell");
+        td.className = "rate-cell" + (c === 6 ? " col-start-ext" : "");
+        td.dataset.row = String(r);
+        td.dataset.col = String(c);
+        td.tabIndex = -1;
+
+        const cellData = model[r][c];
+        if (cellData.locked) {
+          td.classList.add("is-locked");
+          td.setAttribute("aria-readonly", "true");
+          td.setAttribute("aria-describedby", cellData.locked.descId);
+          td.title = cellData.locked.note;
+        }
+
+        renderCellContent(td, cellData);
+        attachCellPointerEvents(td, r, c);
+        cellEls[r][c] = td;
+        tr.appendChild(td);
+      });
+
+      frag.appendChild(tr);
+    });
+
+    const emptyRow = document.createElement("tr");
+    emptyRow.id = "empty-filter-row";
+    emptyRow.className = "empty-filter-row";
+    emptyRow.hidden = true;
+    const emptyTd = document.createElement("td");
+    emptyTd.colSpan = COLS + 2;
+    emptyTd.textContent = "No origin hubs match your filter.";
+    emptyRow.appendChild(emptyTd);
+    frag.appendChild(emptyRow);
+
+    tbody.appendChild(frag);
+
+    // TFOOT: read-only calculated Network Avg row
+    const footTr = document.createElement("tr");
+    footTr.setAttribute("role", "row");
+
+    const footGutter = document.createElement("th");
+    footGutter.setAttribute("scope", "row");
+    footGutter.className = "sticky-gutter";
+    footGutter.textContent = "AVG";
+    footTr.appendChild(footGutter);
+
+    const footHub = document.createElement("th");
+    footHub.setAttribute("scope", "row");
+    footHub.setAttribute("role", "rowheader");
+    footHub.className = "sticky-hub";
+    footHub.innerHTML = '<span>Network Avg</span><span class="calc-tag">Calc</span>';
+    footTr.appendChild(footHub);
+
+    COLUMNS.forEach((_, c) => {
+      const td = document.createElement("td");
+      td.setAttribute("role", "gridcell");
+      td.setAttribute("aria-readonly", "true");
+      td.className = "avg-cell" + (c === 6 ? " col-start-ext" : "");
+      avgEls[c] = td;
+      footTr.appendChild(td);
+    });
+    tfoot.appendChild(footTr);
+  }
+
+  function renderCellContent(td, cellData) {
+    if (cellData.invalid) {
+      td.classList.add("is-invalid");
+      td.setAttribute("aria-invalid", "true");
+      td.setAttribute("aria-errormessage", "detail-note");
+      td.innerHTML =
+        '<span class="cell-err-icon" aria-hidden="true">' + errSvg() + '</span>' +
+        '<span class="cell-val">' + escapeHtml(cellData.raw) + '</span>';
+    } else {
+      td.classList.remove("is-invalid");
+      td.removeAttribute("aria-invalid");
+      td.removeAttribute("aria-errormessage");
+      const valSpan = '<span class="cell-val' + (cellData.value === null ? ' is-empty' : '') + '">' +
+        formatDisplay(cellData.value) + '</span>';
+      if (cellData.locked) {
+        td.innerHTML = '<span class="cell-lock-icon" aria-hidden="true">' + lockSvg() + '</span>' + valSpan;
+      } else {
+        td.innerHTML = valSpan;
+      }
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function updateVisualState() {
+    const { minR, maxR, minC, maxC } = getSelectionBounds();
+    const isMulti = (minR !== maxR || minC !== maxC);
+
+    // Clear and apply column/row selection highlights
+    for (let c = 0; c < COLS; c++) {
+      colHeaderEls[c].classList.toggle("col-in-selection", c >= minC && c <= maxC);
+    }
+    for (let r = 0; r < ROWS; r++) {
+      const inRow = r >= minR && r <= maxR;
+      gutterEls[r].classList.toggle("row-in-selection", inRow);
+      hubHeaderEls[r].classList.toggle("row-in-selection", inRow);
+    }
+
+    // Update cells in place
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const td = cellEls[r][c];
+        const cellData = model[r][c];
+        const isActive = (r === focusCoord.r && c === focusCoord.c);
+        const inRange = (r >= minR && r <= maxR && c >= minC && c <= maxC);
+        const isEditing = !!(activeEdit && activeEdit.r === r && activeEdit.c === c);
+
+        td.classList.toggle("is-active", isActive);
+        td.classList.toggle("in-range", inRange);
+        td.classList.toggle("is-pasted", pastedSet.has(r + "," + c));
+
+        // Single roving tabindex stop (inactive when editor owns focus)
+        td.tabIndex = (isActive && !isEditing) ? 0 : -1;
+
+        if (inRange) {
+          td.setAttribute("aria-selected", "true");
+        } else {
+          td.setAttribute("aria-selected", "false");
+        }
+
+        // Compute non-shifting inset box-shadow cleanly so active, range perimeter, and error never fight
+        if (isEditing) {
+          td.style.boxShadow = "";
+        } else if (isActive) {
+          const ringColor = cellData.invalid ? "#b42318" : (cellData.locked ? "#3d4a57" : "#103d30");
+          td.style.boxShadow = "inset 0 0 0 2px " + ringColor;
+        } else if (inRange && isMulti) {
+          const shadows = [];
+          const edgeColor = "#1f6a54";
+          if (r === minR) shadows.push("inset 0 2px 0 0 " + edgeColor);
+          if (r === maxR) shadows.push("inset 0 -2px 0 0 " + edgeColor);
+          if (c === minC) shadows.push("inset 2px 0 0 0 " + edgeColor);
+          if (c === maxC) shadows.push("inset -2px 0 0 0 " + edgeColor);
+          td.style.boxShadow = shadows.join(", ");
+        } else {
+          td.style.boxShadow = "";
+        }
+      }
+    }
+
+    updateFormulaBar();
+    updateSelectionStats();
+    updateAverages();
+    updateUndoButtons();
+  }
+
+  function updateFormulaBar() {
+    const { r, c } = focusCoord;
+    const cellData = model[r][c];
+    const hub = HUBS[r];
+    const col = COLUMNS[c];
+    const { minR, maxR, minC, maxC } = getSelectionBounds();
+    const isMulti = (minR !== maxR || minC !== maxC);
+
+    nameBox.textContent = coordLabel(r, c);
+    detailLane.textContent = hub.name + " (" + hub.code + ") · " + col.label;
+
+    modeBadge.className = "mode-badge";
+    detailValue.className = "detail-value";
+    detailNote.className = "detail-note";
+
+    if (activeEdit && activeEdit.r === r && activeEdit.c === c) {
+      modeBadge.classList.add("is-edit");
+      modeBadge.textContent = "EDIT";
+      detailValue.textContent = activeEdit.input.value || "empty";
+      detailNote.textContent = "Enter commits & moves down · Tab advances · Esc cancels";
+      btnJumpLock.hidden = false;
+      return;
+    }
+
+    if (cellData.invalid) {
+      modeBadge.classList.add("is-error");
+      modeBadge.textContent = "ERR";
+      detailValue.classList.add("is-error");
+      detailValue.textContent = cellData.raw || "empty";
+      detailNote.classList.add("is-error");
+      detailNote.textContent = coordLabel(r, c) + ": " + cellData.errMsg;
+      btnJumpLock.hidden = false;
+      return;
+    }
+
+    if (cellData.locked) {
+      modeBadge.classList.add("is-lock");
+      modeBadge.innerHTML = lockSvg() + "<span>LOCK</span>";
+      detailValue.textContent = formatDisplay(cellData.value);
+      detailNote.classList.add("is-lock");
+      detailNote.textContent = cellData.locked.note;
+      btnJumpLock.hidden = true;
+      return;
+    }
+
+    modeBadge.textContent = "NAV";
+    detailValue.textContent = cellData.value === null ? "—" : formatDisplay(cellData.value);
+    if (isMulti) {
+      const rCount = maxR - minR + 1;
+      const cCount = maxC - minC + 1;
+      detailNote.textContent =
+        "Selected range " + coordLabel(minR, minC) + ":" + coordLabel(maxR, maxC) +
+        " (" + rCount + "×" + cCount + ") · Enter or type to edit";
+    } else {
+      detailNote.textContent = "Editable per-shipment rate · Enter, F2, or type to edit";
+    }
+    btnJumpLock.hidden = false;
+  }
+
+  function updateSelectionStats() {
+    const { minR, maxR, minC, maxC } = getSelectionBounds();
+    let count = 0;
+    let lockedCount = 0;
+    let invalidCount = 0;
+    const nums = [];
+
+    for (let r = minR; r <= maxR; r++) {
+      if (!visibleRowIndices.includes(r)) continue;
+      for (let c = minC; c <= maxC; c++) {
+        count++;
+        const cellData = model[r][c];
+        if (cellData.locked) lockedCount++;
+        if (cellData.invalid) invalidCount++;
+        else if (cellData.value !== null) nums.push(cellData.value);
+      }
+    }
+
+    const parts = [];
+    parts.push('<span class="stat-item"><strong>' + count + '</strong> ' + (count === 1 ? "cell" : "cells") + ' selected</span>');
+
+    if (nums.length > 0 && count > 1) {
+      const sum = nums.reduce((a, b) => a + b, 0);
+      const avg = sum / nums.length;
+      const min = Math.min(...nums);
+      const max = Math.max(...nums);
+      parts.push('<span class="stat-sep">·</span><span class="stat-item">Sum <strong>' + formatDisplay(sum) + '</strong></span>');
+      parts.push('<span class="stat-sep">·</span><span class="stat-item">Avg <strong>' + formatDisplay(avg) + '</strong></span>');
+      parts.push('<span class="stat-sep">·</span><span class="stat-item">Min–Max <strong>' + formatDisplay(min) + '–' + formatDisplay(max) + '</strong></span>');
+    } else if (count === 1) {
+      const cellData = model[focusCoord.r][focusCoord.c];
+      if (cellData.locked) {
+        parts.push('<span class="stat-sep">·</span><span class="stat-item">Contract ' + cellData.locked.contractId + ' (read-only)</span>');
+      } else if (cellData.invalid) {
+        parts.push('<span class="stat-sep">·</span><span class="stat-item" style="color:var(--error-text)">Invalid entry</span>');
+      } else if (cellData.value !== null) {
+        parts.push('<span class="stat-sep">·</span><span class="stat-item">Rate <strong>' + formatDisplay(cellData.value) + '</strong></span>');
+      } else {
+        parts.push('<span class="stat-sep">·</span><span class="stat-item">Empty</span>');
+      }
+    }
+
+    if (lockedCount > 0 && count > 1) {
+      parts.push('<span class="stat-sep">·</span><span class="stat-item">' + lockedCount + ' locked</span>');
+    }
+    if (invalidCount > 0 && count > 1) {
+      parts.push('<span class="stat-sep">·</span><span class="stat-item" style="color:var(--error-text)">' + invalidCount + ' invalid</span>');
+    }
+
+    selectionStats.innerHTML = parts.join("");
+  }
+
+  function updateAverages() {
+    for (let c = 0; c < COLS; c++) {
+      let sum = 0;
+      let validCount = 0;
+      let invalidCount = 0;
+      for (let r = 0; r < ROWS; r++) {
+        const cell = model[r][c];
+        if (cell.invalid) invalidCount++;
+        else if (cell.value !== null) {
+          sum += cell.value;
+          validCount++;
+        }
+      }
+      const td = avgEls[c];
+      if (validCount === 0) {
+        td.textContent = "—";
+        td.removeAttribute("title");
+      } else {
+        const avgText = formatDisplay(sum / validCount);
+        if (invalidCount > 0) {
+          td.innerHTML = avgText + '<span class="avg-stale-mark" aria-hidden="true">*</span>';
+          td.title = "Network average excludes " + invalidCount + " invalid " + (invalidCount === 1 ? "draft" : "drafts");
+        } else {
+          td.textContent = avgText;
+          td.title = "Average across all " + validCount + " hubs";
+        }
+      }
+    }
+  }
+
+  function updateUndoButtons() {
+    btnUndo.disabled = undoStack.length === 0;
+    btnRedo.disabled = redoStack.length === 0;
+    btnUndo.title = undoStack.length ? "Undo " + undoStack[undoStack.length - 1].label + " (Ctrl/Cmd+Z)" : "Nothing to undo";
+    btnRedo.title = redoStack.length ? "Redo " + redoStack[redoStack.length - 1].label + " (Ctrl/Cmd+Shift+Z)" : "Nothing to redo";
+  }
+
+  function markDirty(delta = 1) {
+    unsavedCount = Math.max(1, unsavedCount + delta);
+    saveStatus.className = "save-status is-dirty";
+    saveLabel.textContent = unsavedCount + (unsavedCount === 1 ? " unsaved change" : " unsaved changes");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveStatus.className = "save-status is-saving";
+      saveLabel.textContent = "Auto-saving…";
+      setTimeout(() => {
+        unsavedCount = 0;
+        saveStatus.className = "save-status";
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        saveLabel.textContent = "Auto-saved · " + hh + ":" + mm;
+      }, 280);
+    }, 850);
+  }
+
+  function parseNumericValue(rawStr) {
+    const trimmed = String(rawStr).trim();
+    if (trimmed === "") {
+      return { ok: true, value: null, raw: "" };
+    }
+    const stripped = trimmed.replace(/\$/g, "").replace(/\s+/g, "");
+    if (/^-/.test(stripped)) {
+      return { ok: false, raw: trimmed, errMsg: "Enter 0.00 or greater (negative rates not allowed)" };
+    }
+    // Reject mixed prose, malformed commas, or multiple decimals
+    const validPattern = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
+    if (!validPattern.test(stripped)) {
+      return { ok: false, raw: trimmed, errMsg: "Enter a numeric rate from 0.00 to 99,999.99" };
+    }
+    const num = Number(stripped.replace(/,/g, ""));
+    if (!Number.isFinite(num) || num < 0 || num > MAX_RATE) {
+      return { ok: false, raw: trimmed, errMsg: "Enter a rate between 0.00 and 99,999.99" };
+    }
+    const rounded = Math.round(num * 100) / 100;
+    return { ok: true, value: rounded, raw: formatRaw(rounded) };
+  }
+
+  function recordTransaction(label, changes, focusAt) {
+    if (!changes.length) return;
+    undoStack.push({ label, changes, focusAt: { ...focusAt } });
+    redoStack.length = 0;
+    markDirty(1);
+    updateUndoButtons();
+  }
+
+  function applyUndo() {
+    if (activeEdit) commitActiveEdit(false);
+    if (!undoStack.length) return;
+    const tx = undoStack.pop();
+    tx.changes.forEach((ch) => {
+      const cell = model[ch.r][ch.c];
+      if (cell.locked) return;
+      cell.value = ch.oldValue;
+      cell.raw = ch.oldRaw;
+      cell.invalid = ch.oldInvalid;
+      cell.errMsg = ch.oldErrMsg;
+      renderCellContent(cellEls[ch.r][ch.c], cell);
+    });
+    redoStack.push(tx);
+    pastedSet.clear();
+    lastErrorCoord = null;
+    hideBanner();
+    moveFocusTo(tx.focusAt.r, tx.focusAt.c, false, true);
+    markDirty(1);
+    announce("Undid " + tx.label);
+  }
+
+  function applyRedo() {
+    if (activeEdit) commitActiveEdit(false);
+    if (!redoStack.length) return;
+    const tx = redoStack.pop();
+    tx.changes.forEach((ch) => {
+      const cell = model[ch.r][ch.c];
+      if (cell.locked) return;
+      cell.value = ch.newValue;
+      cell.raw = ch.newRaw;
+      cell.invalid = ch.newInvalid;
+      cell.errMsg = ch.newErrMsg;
+      renderCellContent(cellEls[ch.r][ch.c], cell);
+    });
+    undoStack.push(tx);
+    pastedSet.clear();
+    hideBanner();
+    moveFocusTo(tx.focusAt.r, tx.focusAt.c, false, true);
+    markDirty(1);
+    announce("Redid " + tx.label);
+  }
+
+  function moveFocusTo(r, c, extend, shouldFocusDom) {
+    const clampedR = Math.max(0, Math.min(ROWS - 1, r));
+    const clampedC = Math.max(0, Math.min(COLS - 1, c));
+    focusCoord = { r: clampedR, c: clampedC };
+    if (!extend) {
+      anchorCoord = { r: clampedR, c: clampedC };
+      pastedSet.clear();
+    }
+    updateVisualState();
+    const td = cellEls[clampedR][clampedC];
+    if (shouldFocusDom) {
+      td.focus({ preventScroll: true });
+    }
+    td.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function stepVisibleRow(currentR, delta) {
+    const pos = visibleRowIndices.indexOf(currentR);
+    if (pos === -1) return visibleRowIndices.length ? visibleRowIndices[0] : currentR;
+    const nextPos = Math.max(0, Math.min(visibleRowIndices.length - 1, pos + delta));
+    return visibleRowIndices[nextPos];
+  }
+
+  /* Navigation vs. Edit Mode with race-safe Escape guard */
+  function enterEditMode(r, c, initialChar) {
+    const cellData = model[r][c];
+    if (cellData.locked) {
+      announce(coordLabel(r, c) + " is locked: " + cellData.locked.note);
+      detailNote.classList.add("is-lock");
+      return;
+    }
+    if (activeEdit) commitActiveEdit(false);
+
+    const td = cellEls[r][c];
+    const input = document.createElement("input");
+    input.type = "text";
+    input.inputMode = "decimal";
+    input.className = "cell-editor";
+    input.setAttribute("aria-label", "Edit " + HUBS[r].name + " " + COLUMNS[c].label + " rate");
+    input.value = (initialChar !== undefined) ? initialChar : (cellData.invalid ? cellData.raw : formatRaw(cellData.value));
+
+    const session = {
+      r,
+      c,
+      td,
+      input,
+      cancelling: false,
+      origValue: cellData.value,
+      origRaw: cellData.raw,
+      origInvalid: cellData.invalid,
+      origErrMsg: cellData.errMsg
+    };
+    activeEdit = session;
+
+    td.classList.add("is-editing");
+    td.tabIndex = -1; // Zero dual-focus soup: only editor holds focus
+    td.textContent = "";
+    td.appendChild(input);
+
+    input.focus();
+    if (initialChar !== undefined) {
+      input.setSelectionRange(input.value.length, input.value.length);
+    } else if (initialChar === undefined) {
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+
+    input.addEventListener("input", () => {
+      if (activeEdit === session) {
+        detailValue.textContent = input.value || "empty";
+      }
+    });
+
+    input.addEventListener("keydown", (e) => {
+      if (e.isComposing) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelActiveEdit(session);
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        commitActiveEdit(false);
+        const nextR = stepVisibleRow(r, e.shiftKey ? -1 : 1);
+        moveFocusTo(nextR, c, false, true);
+        return;
+      }
+      if (e.key === "Tab") {
+        e.preventDefault();
+        e.stopPropagation();
+        commitActiveEdit(false);
+        let nr = r;
+        let nc = c + (e.shiftKey ? -1 : 1);
+        if (nc >= COLS) {
+          const nextRow = stepVisibleRow(r, 1);
+          if (nextRow !== r) { nr = nextRow; nc = 0; } else { nc = COLS - 1; }
+        } else if (nc < 0) {
+          const prevRow = stepVisibleRow(r, -1);
+          if (prevRow !== r) { nr = prevRow; nc = COLS - 1; } else { nc = 0; }
+        }
+        moveFocusTo(nr, nc, false, true);
+        return;
+      }
+      // Arrow keys, Home/End, Delete, Backspace act naturally inside input text
+    });
+
+    input.addEventListener("blur", () => {
+      if (session.cancelling || activeEdit !== session) return;
+      commitActiveEdit(false);
+    });
+
+    updateFormulaBar();
+    announce("Editing " + coordLabel(r, c) + ", current value " + (cellData.value === null ? "empty" : formatRaw(cellData.value)));
+  }
+
+  function cancelActiveEdit(session) {
+    if (!session || activeEdit !== session) return;
+    session.cancelling = true;
+    const { r, c, td } = session;
+    const cellData = model[r][c];
+    cellData.value = session.origValue;
+    cellData.raw = session.origRaw;
+    cellData.invalid = session.origInvalid;
+    cellData.errMsg = session.origErrMsg;
+
+    activeEdit = null;
+    td.classList.remove("is-editing");
+    renderCellContent(td, cellData);
+    td.tabIndex = 0;
+    td.focus({ preventScroll: true });
+    updateVisualState();
+    announce("Cancelled edit on " + coordLabel(r, c) + "; reverted to " + (cellData.value === null ? "empty" : cellData.raw));
+    session.cancelling = false;
+  }
+
+  function commitActiveEdit(refocusCell) {
+    const session = activeEdit;
+    if (!session || session.cancelling) return;
+    const { r, c, td, input } = session;
+    const rawDraft = input.value;
+    const parsed = parseNumericValue(rawDraft);
+    const cellData = model[r][c];
+
+    activeEdit = null;
+    td.classList.remove("is-editing");
+
+    const oldSnap = {
+      oldValue: session.origValue,
+      oldRaw: session.origRaw,
+      oldInvalid: session.origInvalid,
+      oldErrMsg: session.origErrMsg
+    };
+
+    if (parsed.ok) {
+      cellData.value = parsed.value;
+      cellData.raw = parsed.raw;
+      cellData.invalid = false;
+      cellData.errMsg = "";
+    } else {
+      cellData.raw = parsed.raw;
+      cellData.invalid = true;
+      cellData.errMsg = parsed.errMsg;
+      announce(coordLabel(r, c) + " error: " + parsed.errMsg);
+    }
+
+    renderCellContent(td, cellData);
+
+    const changed = (
+      oldSnap.oldValue !== cellData.value ||
+      oldSnap.oldRaw !== cellData.raw ||
+      oldSnap.oldInvalid !== cellData.invalid
+    );
+    if (changed) {
+      recordTransaction("edit " + coordLabel(r, c), [{
+        r, c,
+        ...oldSnap,
+        newValue: cellData.value,
+        newRaw: cellData.raw,
+        newInvalid: cellData.invalid,
+        newErrMsg: cellData.errMsg
+      }], { r, c });
+    }
+
+    if (refocusCell) {
+      td.tabIndex = 0;
+      td.focus({ preventScroll: true });
+    }
+    updateVisualState();
+  }
+
+  function clearSelectionCells() {
+    const { minR, maxR, minC, maxC } = getSelectionBounds();
+    const changes = [];
+    let skippedLocked = 0;
+    const skippedCoords = [];
+
+    for (let r = minR; r <= maxR; r++) {
+      if (!visibleRowIndices.includes(r)) continue;
+      for (let c = minC; c <= maxC; c++) {
+        const cell = model[r][c];
+        if (cell.locked) {
+          skippedLocked++;
+          skippedCoords.push(coordLabel(r, c));
+          continue;
+        }
+        if (cell.value === null && cell.raw === "" && !cell.invalid) continue;
+        changes.push({
+          r, c,
+          oldValue: cell.value,
+          oldRaw: cell.raw,
+          oldInvalid: cell.invalid,
+          oldErrMsg: cell.errMsg,
+          newValue: null,
+          newRaw: "",
+          newInvalid: false,
+          newErrMsg: ""
+        });
+        cell.value = null;
+        cell.raw = "";
+        cell.invalid = false;
+        cell.errMsg = "";
+        renderCellContent(cellEls[r][c], cell);
+      }
+    }
+
+    if (changes.length) {
+      recordTransaction("clear " + changes.length + (changes.length === 1 ? " cell" : " cells"), changes, focusCoord);
+    }
+    updateVisualState();
+
+    const summary = "Cleared " + changes.length + (changes.length === 1 ? " cell" : " cells") +
+      (skippedLocked ? "; " + skippedLocked + " locked skipped (" + skippedCoords.join(", ") + ")" : "");
+    announce(summary);
+    if (skippedLocked) {
+      showBanner(summary, true, false, null);
+    }
+  }
+
+  /* Pointer Selection */
+  function attachCellPointerEvents(td, r, c) {
+    td.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      if (activeEdit && activeEdit.r === r && activeEdit.c === c) return;
+      if (activeEdit) commitActiveEdit(false);
+      e.preventDefault();
+      isDragging = true;
+      moveFocusTo(r, c, e.shiftKey, true);
+    });
+
+    td.addEventListener("pointerenter", (e) => {
+      if (!isDragging || e.buttons !== 1) return;
+      focusCoord = { r, c };
+      updateVisualState();
+    });
+
+    td.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      enterEditMode(r, c, undefined);
+    });
+  }
+
+  window.addEventListener("pointerup", () => {
+    isDragging = false;
+  });
+
+  /* Copy TSV + HTML (raw unformatted numbers) */
+  function escapeTsvCell(str) {
+    if (/[",\t\r\n]/.test(str)) {
+      return '"' + str.replace(/"/g, '""') + '"';
+    }
+    return str;
+  }
+
+  function buildSelectionClipboardData() {
+    const { minR, maxR, minC, maxC } = getSelectionBounds();
+    const tsvRows = [];
+    const htmlRows = [];
+    let rowCount = 0;
+    const colCount = maxC - minC + 1;
+
+    for (let r = minR; r <= maxR; r++) {
+      if (!visibleRowIndices.includes(r)) continue;
+      rowCount++;
+      const tsvCols = [];
+      const htmlCols = [];
+      for (let c = minC; c <= maxC; c++) {
+        const cell = model[r][c];
+        const rawVal = cell.invalid ? cell.raw : (cell.value === null ? "" : formatRaw(cell.value));
+        const dispVal = cell.invalid ? cell.raw : (cell.value === null ? "" : formatDisplay(cell.value));
+        tsvCols.push(escapeTsvCell(rawVal));
+        htmlCols.push("<td>" + escapeHtml(dispVal) + "</td>");
+      }
+      tsvRows.push(tsvCols.join("\t"));
+      htmlRows.push("<tr>" + htmlCols.join("") + "</tr>");
+    }
+
+    return {
+      tsv: tsvRows.join("\n"),
+      html: "<table>" + htmlRows.join("") + "</table>",
+      rowCount,
+      colCount
+    };
+  }
+
+  document.addEventListener("copy", (e) => {
+    if (activeEdit || document.activeElement === filterInput || !isFocusInGrid()) return;
+    const data = buildSelectionClipboardData();
+    if (!data.rowCount) return;
+    e.preventDefault();
+    e.clipboardData.setData("text/plain", data.tsv);
+    e.clipboardData.setData("text/html", data.html);
+    const msg = "Copied " + data.rowCount + (data.rowCount === 1 ? " row" : " rows") +
+      " by " + data.colCount + (data.colCount === 1 ? " column" : " columns");
+    announce(msg);
+  });
+
+  btnCopyTsv.addEventListener("click", async () => {
+    const data = buildSelectionClipboardData();
+    if (!data.rowCount) return;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(data.tsv);
+      }
+    } catch (_) {
+      // Fallback for restricted contexts without clipboard permission
+    }
+    const msg = "Copied " + data.rowCount + "×" + data.colCount + " TSV (" +
+      coordLabel(getSelectionBounds().minR, getSelectionBounds().minC) + ":" +
+      coordLabel(getSelectionBounds().maxR, getSelectionBounds().maxC) + ")";
+    announce(msg);
+    showBanner(msg + " — raw unformatted USD values ready for Excel/Sheets", false, false, null);
+  });
+
+  /* Bounded, Non-Destructive Batch Paste (Atomic Undo + Exact Reconciled Counts) */
+  function parseClipboardMatrix(e) {
+    const html = e.clipboardData.getData("text/html");
+    if (html && /<tr[\s>]/i.test(html)) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, "text/html");
+      const trs = Array.from(doc.querySelectorAll("table tr"));
+      if (trs.length) {
+        return trs.map((tr) =>
+          Array.from(tr.querySelectorAll("td, th")).map((el) => el.textContent.trim())
+        );
+      }
+    }
+    const text = e.clipboardData.getData("text/plain");
+    if (!text) return [];
+    const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").replace(/\n$/, "");
+    return normalized.split("\n").map((line) => line.split("\t"));
+  }
+
+  document.addEventListener("paste", (e) => {
+    if (activeEdit || document.activeElement === filterInput || !isFocusInGrid()) return;
+    const matrix = parseClipboardMatrix(e);
+    if (!matrix.length) return;
+    e.preventDefault();
+
+    const bounds = getSelectionBounds();
+    const startR = bounds.minR;
+    const startC = bounds.minC;
+
+    let appliedValid = 0;
+    let skippedLocked = 0;
+    let clipped = 0;
+    let invalidCount = 0;
+    const skippedCoords = [];
+    const errorCoords = [];
+    const changes = [];
+    pastedSet.clear();
+    lastErrorCoord = null;
+
+    for (let dr = 0; dr < matrix.length; dr++) {
+      const rowData = matrix[dr];
+      for (let dc = 0; dc < rowData.length; dc++) {
+        const targetR = startR + dr;
+        const targetC = startC + dc;
+        if (targetR >= ROWS || targetC >= COLS) {
+          clipped++;
+          continue;
+        }
+        const cell = model[targetR][targetC];
+        if (cell.locked) {
+          skippedLocked++;
+          skippedCoords.push(coordLabel(targetR, targetC));
+          continue;
+        }
+        const parsed = parseNumericValue(rowData[dc]);
+        const oldSnap = {
+          oldValue: cell.value,
+          oldRaw: cell.raw,
+          oldInvalid: cell.invalid,
+          oldErrMsg: cell.errMsg
+        };
+
+        if (parsed.ok) {
+          cell.value = parsed.value;
+          cell.raw = parsed.raw;
+          cell.invalid = false;
+          cell.errMsg = "";
+          appliedValid++;
+        } else {
+          cell.raw = parsed.raw;
+          cell.invalid = true;
+          cell.errMsg = parsed.errMsg;
+          invalidCount++;
+          const label = coordLabel(targetR, targetC);
+          errorCoords.push(label);
+          if (!lastErrorCoord) lastErrorCoord = { r: targetR, c: targetC };
+        }
+
+        renderCellContent(cellEls[targetR][targetC], cell);
+        pastedSet.add(targetR + "," + targetC);
+        changes.push({
+          r: targetR,
+          c: targetC,
+          ...oldSnap,
+          newValue: cell.value,
+          newRaw: cell.raw,
+          newInvalid: cell.invalid,
+          newErrMsg: cell.errMsg
+        });
+      }
+    }
+
+    if (changes.length) {
+      recordTransaction("paste of " + changes.length + (changes.length === 1 ? " cell" : " cells"), changes, { r: startR, c: startC });
+    }
+    updateVisualState();
+
+    // Mutually exclusive exact clauses: appliedValid + skippedLocked + clipped + invalidCount === total pasted
+    const parts = ["Pasted " + appliedValid + (appliedValid === 1 ? " cell" : " cells")];
+    if (skippedLocked > 0) {
+      parts.push(skippedLocked + " locked skipped (" + skippedCoords.join(", ") + ")");
+    }
+    if (clipped > 0) {
+      parts.push(clipped + " outside grid bounds skipped");
+    }
+    if (invalidCount > 0) {
+      parts.push(invalidCount + (invalidCount === 1 ? " error" : " errors") + " in " + errorCoords.join(", "));
+    }
+    const summary = parts.join(" · ");
+    announce(summary);
+    showBanner(summary, skippedLocked > 0 || clipped > 0 || invalidCount > 0, changes.length > 0, lastErrorCoord);
+  });
+
+  function showBanner(msg, isWarning, showUndo, errCoord) {
+    pasteBannerMsg.textContent = msg;
+    pasteBanner.classList.toggle("has-warning", !!isWarning);
+    pasteBanner.classList.add("visible");
+    btnBannerUndo.hidden = !showUndo;
+    btnJumpError.hidden = !errCoord;
+  }
+
+  function hideBanner() {
+    pasteBanner.classList.remove("visible", "has-warning");
+  }
+
+  /* Grid Keyboard Navigation */
+  function isFocusInGrid() {
+    const active = document.activeElement;
+    return active && active.classList && active.classList.contains("rate-cell");
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+
+    // Close shortcuts modal on Escape
+    if (e.key === "Escape" && shortcutsBackdrop.classList.contains("open")) {
+      e.preventDefault();
+      closeShortcuts();
+      return;
+    }
+
+    if (activeEdit || document.activeElement === filterInput) return;
+
+    const mod = e.ctrlKey || e.metaKey;
+    const k = e.key.toLowerCase();
+
+    // Global undo/redo when focus is on grid or body
+    if (mod && k === "z") {
+      e.preventDefault();
+      if (e.shiftKey) applyRedo();
+      else applyUndo();
+      return;
+    }
+    if (mod && k === "y") {
+      e.preventDefault();
+      applyRedo();
+      return;
+    }
+
+    if (!isFocusInGrid()) return;
+
+    const { r, c } = focusCoord;
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      moveFocusTo(stepVisibleRow(r, -1), c, e.shiftKey, true);
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      moveFocusTo(stepVisibleRow(r, 1), c, e.shiftKey, true);
+      return;
+    }
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      moveFocusTo(r, c - 1, e.shiftKey, true);
+      return;
+    }
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      moveFocusTo(r, c + 1, e.shiftKey, true);
+      return;
+    }
+    if (e.key === "Home") {
+      e.preventDefault();
+      const targetR = mod ? (visibleRowIndices[0] ?? 0) : r;
+      moveFocusTo(targetR, 0, e.shiftKey, true);
+      return;
+    }
+    if (e.key === "End") {
+      e.preventDefault();
+      const targetR = mod ? (visibleRowIndices[visibleRowIndices.length - 1] ?? ROWS - 1) : r;
+      moveFocusTo(targetR, COLS - 1, e.shiftKey, true);
+      return;
+    }
+    if (mod && k === "a") {
+      e.preventDefault();
+      if (!visibleRowIndices.length) return;
+      anchorCoord = { r: visibleRowIndices[0], c: 0 };
+      focusCoord = { r: visibleRowIndices[visibleRowIndices.length - 1], c: COLS - 1 };
+      updateVisualState();
+      cellEls[focusCoord.r][focusCoord.c].focus({ preventScroll: true });
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      anchorCoord = { ...focusCoord };
+      pastedSet.clear();
+      updateVisualState();
+      return;
+    }
+    if (e.key === "Enter" || e.key === "F2") {
+      e.preventDefault();
+      enterEditMode(r, c, undefined);
+      return;
+    }
+    if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      clearSelectionCells();
+      return;
+    }
+    // Printable character triggers type-to-edit
+    if (e.key.length === 1 && !mod && !e.altKey) {
+      e.preventDefault();
+      enterEditMode(r, c, e.key);
+    }
+    // Tab / Shift+Tab intentionally unprevented in Navigation mode so focus exits the grid cleanly
+  });
+
+  /* Origin Hub Filter */
+  filterInput.addEventListener("input", () => {
+    const q = filterInput.value.trim().toLowerCase();
+    visibleRowIndices = [];
+    for (let r = 0; r < ROWS; r++) {
+      const hub = HUBS[r];
+      const match = !q || hub.name.toLowerCase().includes(q) || hub.code.toLowerCase().includes(q);
+      rowEls[r].classList.toggle("is-filtered-out", !match);
+      if (match) visibleRowIndices.push(r);
+    }
+    const emptyRow = document.getElementById("empty-filter-row");
+    emptyRow.hidden = visibleRowIndices.length > 0;
+    dimSummary.textContent = q
+      ? visibleRowIndices.length + " of " + ROWS + " hubs · " + COLS + " tiers"
+      : ROWS + " hubs · " + COLS + " tiers";
+
+    if (visibleRowIndices.length > 0 && !visibleRowIndices.includes(focusCoord.r)) {
+      moveFocusTo(visibleRowIndices[0], focusCoord.c, false, false);
+    } else {
+      updateVisualState();
+    }
+  });
+
+  /* Scroll Edge Shadow States */
+  function updateScrollCues() {
+    viewport.classList.toggle("scrolled-x", viewport.scrollLeft > 2);
+    const maxScrollX = viewport.scrollWidth - viewport.clientWidth;
+    fadeRight.classList.toggle("is-hidden", maxScrollX <= 2 || viewport.scrollLeft >= maxScrollX - 2);
+  }
+
+  viewport.addEventListener("scroll", updateScrollCues, { passive: true });
+  window.addEventListener("resize", updateScrollCues);
+
+  /* Controls Wiring */
+  btnUndo.addEventListener("click", applyUndo);
+  btnRedo.addEventListener("click", applyRedo);
+  btnBannerUndo.addEventListener("click", applyUndo);
+  btnBannerDismiss.addEventListener("click", hideBanner);
+  btnJumpError.addEventListener("click", () => {
+    if (lastErrorCoord) moveFocusTo(lastErrorCoord.r, lastErrorCoord.c, false, true);
+  });
+  btnJumpLock.addEventListener("click", () => {
+    if (filterInput.value) {
+      filterInput.value = "";
+      filterInput.dispatchEvent(new Event("input"));
+    }
+    moveFocusTo(2, 3, false, true);
+  });
+
+  function openShortcuts() {
+    shortcutsBackdrop.classList.add("open");
+    btnShortcutsClose.focus();
+  }
+  function closeShortcuts() {
+    shortcutsBackdrop.classList.remove("open");
+    btnShortcuts.focus();
+  }
+  btnShortcuts.addEventListener("click", openShortcuts);
+  btnShortcutsClose.addEventListener("click", closeShortcuts);
+  shortcutsBackdrop.addEventListener("click", (e) => {
+    if (e.target === shortcutsBackdrop) closeShortcuts();
+  });
+
+  /* Initialize */
+  buildTableSkeleton();
+  updateVisualState();
+  updateScrollCues();
+})();
+</script>
+</body>
+</html>

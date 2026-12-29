@@ -214,6 +214,8 @@ FROZEN_CROSS_SKILL_EXCEPTIONS = {
      "evals/short-form-video-adaptation/heldout/tasks.json", "sfva-h03-bloated-draft-rewrite"),
     ("skills/video-continuity-and-storyboarding/references/story-bible-and-plates.md", "Parcel",
      "evals/visual-structure-and-color-scripting/heldout/tasks.json", "vscs-h07-parcel44-genre-pivot-choose"),
+    ("copy-skills/job-description-and-recruiting-copy/references/job-postings-and-criteria.md", "4:00",
+     "evals/visual-structure-and-color-scripting/heldout/tasks.json", "vscs-h03-brine-and-alder-blueprint"),
 }
 
 

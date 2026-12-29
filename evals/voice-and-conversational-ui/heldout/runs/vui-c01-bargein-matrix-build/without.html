@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dunmore Regional Airport — Lost-Baggage IVR Recovery Review</title>
+<style>
+  :root {
+    --backdrop: #e6ecf2;
+    --canvas: #f3f6fa;
+    --surface: #ffffff;
+    --recessed: #f6f8fb;
+    --line: #d5dde7;
+    --line-soft: #e4eaf1;
+    --line-strong: #b8c4d4;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-muted: #526071;
+    --navy: #0f2744;
+    --navy-soft: #ebf0f6;
+
+    --l1: #0b6b58;
+    --l1-dark: #084e40;
+    --l1-tint: #ecf7f4;
+    --l1-border: #aad6cb;
+
+    --l2: #a35205;
+    --l2-dark: #783b03;
+    --l2-tint: #fef5e6;
+    --l2-border: #eccb91;
+
+    --l3: #1e4d9b;
+    --l3-dark: #153a75;
+    --l3-tint: #eef3fb;
+    --l3-border: #b6cbeb;
+
+    --lock-slate: #1e293b;
+    --lock-stripe: #29384d;
+    --lock-paper: #faf9f6;
+    --lock-red: #9f1239;
+    --lock-red-bg: #fff1f2;
+    --lock-red-border: #fecdd3;
+
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--backdrop);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 1280px;
+    height: 800px;
+    background: var(--canvas);
+    padding: 8px 20px 6px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+    border: 1px solid #d2dbe6;
+  }
+
+  /* ---- Masthead ---- */
+  .masthead {
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 6px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 16.5px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--navy);
+  }
+
+  .brand-text .subtitle {
+    margin: 1px 0 0;
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .meta-pills {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .pill-mono {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
+  }
+
+  .pill-claim {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #ffffff;
+  }
+
+  .pill-claim .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #34d399;
+  }
+
+  /* ---- Entry anchor + fanout ---- */
+  .entry-strip {
+    height: 32px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .entry-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+
+  .stage-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--navy-soft);
+    color: var(--navy);
+    border: 1px solid #cbd5e1;
+  }
+
+  .claim-code {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--navy);
+    background: #e8eef6;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 11px;
+  }
+
+  .entry-sep {
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .entry-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .legend-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ink-2);
+    font-weight: 600;
+    font-size: 10px;
+  }
+
+  .legend-dot i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .fanout-svg {
+    display: block;
+    width: 100%;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  /* ---- Three Lanes Grid ---- */
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    height: 400px;
+    flex-shrink: 0;
+  }
+
+  .lane {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .lane-bar {
+    height: 4px;
+    border-radius: 7px 7px 0 0;
+    flex-shrink: 0;
+  }
+
+  .lane-1 .lane-bar { background: var(--l1); }
+  .lane-2 .lane-bar { background: var(--l2); }
+  .lane-3 .lane-bar { background: var(--l3); }
+
+  .lane-head {
+    padding: 6px 11px 6px;
+    border-bottom: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .lane-1 .lane-head { background: var(--l1-tint); border-bottom-color: var(--l1-border); }
+  .lane-2 .lane-head { background: var(--l2-tint); border-bottom-color: var(--l2-border); }
+  .lane-3 .lane-head { background: var(--l3-tint); border-bottom-color: var(--l3-border); }
+
+  .lane-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .lane-id-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .lane-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .lane-1 .lane-icon { background: var(--l1); color: #ffffff; }
+  .lane-2 .lane-icon { background: var(--l2); color: #ffffff; }
+  .lane-3 .lane-icon { background: var(--l3); color: #ffffff; }
+
+  .lane-head h2 {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .lane-badge {
+    font-family: var(--mono);
+    font-size: 9.8px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .lane-1 .lane-badge { background: #ffffff; color: var(--l1-dark); border: 1px solid var(--l1-border); }
+  .lane-2 .lane-badge { background: #ffffff; color: var(--l2-dark); border: 1px solid var(--l2-border); }
+  .lane-3 .lane-badge { background: #ffffff; color: var(--l3-dark); border: 1px solid var(--l3-border); }
+
+  .lane-sub {
+    margin: 0;
+    font-size: 10.3px;
+    line-height: 1.25;
+    font-weight: 500;
+  }
+
+  .lane-1 .lane-sub { color: var(--l1-dark); }
+  .lane-2 .lane-sub { color: var(--l2-dark); }
+  .lane-3 .lane-sub { color: var(--l3-dark); }
+
+  /* Steps timeline */
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 7px 10px 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    flex: 1;
+    position: relative;
+  }
+
+  .step {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    position: relative;
+  }
+
+  .step-rail {
+    width: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    padding-top: 4px;
+  }
+
+  .step-num {
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .lane-1 .step-num { background: var(--l1-tint); color: var(--l1-dark); border: 1.5px solid var(--l1); }
+  .lane-2 .step-num { background: var(--l2-tint); color: var(--l2-dark); border: 1.5px solid var(--l2); }
+  .lane-3 .step-num { background: var(--l3-tint); color: var(--l3-dark); border: 1.5px solid var(--l3); }
+
+  .step-line {
+    width: 1.5px;
+    flex: 1;
+    margin-top: 2px;
+    margin-bottom: -8px;
+  }
+
+  .lane-1 .step-line { background: var(--l1-border); }
+  .lane-2 .step-line { background: var(--l2-border); }
+  .lane-3 .step-line { background: var(--l3-border); }
+
+  .step:last-child .step-line {
+    display: none;
+  }
+
+  .step-card {
+    flex: 1;
+    min-width: 0;
+    background: var(--recessed);
+    border: 1px solid var(--line-soft);
+    border-radius: 6px;
+    padding: 5px 8px 5px;
+  }
+
+  .step-card.outcome-card {
+    background: #ffffff;
+  }
+
+  .lane-1 .step-card.outcome-card { border-color: var(--l1-border); }
+  .lane-2 .step-card.outcome-card { border-color: var(--l2-border); }
+  .lane-3 .step-card.outcome-card { border-color: var(--l3-border); }
+
+  .step-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+
+  .step-label {
+    font-size: 10.6px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .step-tag {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 1px 4px;
+    white-space: nowrap;
+  }
+
+  .lane-1 .step-tag-accent { color: var(--l1-dark); border-color: var(--l1-border); background: var(--l1-tint); }
+  .lane-2 .step-tag-accent { color: var(--l2-dark); border-color: var(--l2-border); background: var(--l2-tint); }
+  .lane-3 .step-tag-accent { color: var(--l3-dark); border-color: var(--l3-border); background: var(--l3-tint); }
+
+  .heard-line {
+    font-size: 10px;
+    line-height: 1.25;
+    color: var(--ink-muted);
+    margin: 0 0 2px;
+  }
+
+  .heard-line strong {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .utterance {
+    margin: 0;
+    font-size: 10.8px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .utterance em {
+    font-style: normal;
+    font-weight: 700;
+    font-family: var(--mono);
+    font-size: 10.2px;
+  }
+
+  .lane-1 .utterance em { color: var(--l1-dark); }
+  .lane-2 .utterance em { color: var(--l2-dark); }
+  .lane-3 .utterance em { color: var(--l3-dark); }
+
+  .caller-line {
+    margin: 3px 0 0;
+    font-size: 10.2px;
+    line-height: 1.25;
+    color: var(--l1-dark);
+    font-weight: 600;
+  }
+
+  .step-note {
+    margin: 3px 0 0;
+    font-size: 9.8px;
+    line-height: 1.22;
+    color: var(--ink-muted);
+  }
+
+  .step-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    font-size: 9.8px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .chip-l1 { background: var(--l1-tint); color: var(--l1-dark); border: 1px solid var(--l1-border); }
+  .chip-l2 { background: var(--l2-tint); color: var(--l2-dark); border: 1px solid var(--l2-border); }
+  .chip-l3 { background: var(--l3-tint); color: var(--l3-dark); border: 1px solid var(--l3-border); }
+
+  .dtmf-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 3px;
+    flex-wrap: nowrap;
+  }
+
+  .key-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.7px;
+    font-weight: 600;
+    color: var(--l3-dark);
+    background: #ffffff;
+    border: 1px solid var(--l3-border);
+    border-radius: 4px;
+    padding: 1.5px 5px;
+    white-space: nowrap;
+  }
+
+  .key-chip kbd {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    background: var(--l3);
+    color: #ffffff;
+    border-radius: 2.5px;
+    padding: 0 3.5px;
+    line-height: 1.35;
+  }
+
+  /* Lane footer */
+  .lane-foot {
+    height: 36px;
+    border-top: 1px solid var(--line-soft);
+    background: #f8fafc;
+    border-radius: 0 0 7px 7px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .lane-metrics {
+    font-family: var(--mono);
+    font-size: 9.6px;
+    color: var(--ink-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .lane-metrics strong {
+    color: var(--ink-2);
+  }
+
+  .mini-svg {
+    display: block;
+    width: 146px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  /* ---- Convergence SVG ---- */
+  .convergence-svg {
+    display: block;
+    width: 100%;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  /* ---- Bottom Two Panels ---- */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    height: 234px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .bridge-badge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 1.5px solid var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    z-index: 5;
+  }
+
+  /* Locked Disclosure Panel */
+  .disclosure-panel {
+    background: var(--lock-paper);
+    border: 1.5px solid #334155;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: inset 0 0 0 1px rgba(30, 41, 59, 0.08);
+  }
+
+  .lock-banner {
+    height: 28px;
+    border-radius: 6px 6px 0 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--lock-slate),
+      var(--lock-slate) 8px,
+      var(--lock-stripe) 8px,
+      var(--lock-stripe) 16px
+    );
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #ffffff;
+    flex-shrink: 0;
+  }
+
+  .lock-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lock-title-wrap h2 {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .lock-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .lock-pill {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: var(--lock-red-bg);
+    color: var(--lock-red);
+    border: 1px solid var(--lock-red-border);
+    white-space: nowrap;
+  }
+
+  .lock-body {
+    padding: 7px 12px 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+  }
+
+  .panel-subrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.2px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+
+  .panel-subrow strong {
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 10.6px;
+  }
+
+  .disclosure-quote {
+    margin: 0 0 5px;
+    padding: 5px 9px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 3px solid var(--lock-slate);
+    border-radius: 0 5px 5px 0;
+    font-size: 10.5px;
+    line-height: 1.32;
+    color: var(--ink-2);
+  }
+
+  .timeline-wrap {
+    background: #ffffff;
+    border: 1px solid #d5dde7;
+    border-radius: 5px;
+    padding: 3px 6px 2px;
+    margin-bottom: 5px;
+  }
+
+  .timeline-svg {
+    display: block;
+    width: 100%;
+    height: 52px;
+  }
+
+  .lock-rules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .lock-rule {
+    background: #f2f1ed;
+    border: 1px solid #d5d2ca;
+    border-radius: 4px;
+    padding: 4px 7px;
+  }
+
+  .lock-rule .rule-k {
+    font-family: var(--mono);
+    font-size: 9.2px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+  }
+
+  .lock-rule .rule-v {
+    font-size: 10.2px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+    margin-top: 1px;
+  }
+
+  .lock-rule .rule-v.danger {
+    color: var(--lock-red);
+  }
+
+  /* Agent Handoff Payload Card */
+  .payload-panel {
+    background: var(--surface);
+    border: 1.5px solid var(--navy);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .payload-banner {
+    height: 28px;
+    border-radius: 6px 6px 0 0;
+    background: var(--navy-soft);
+    border-bottom: 1px solid #c5d1e0;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .payload-banner h2 {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--l1-tint);
+    color: var(--l1-dark);
+    border: 1px solid var(--l1-border);
+    white-space: nowrap;
+  }
+
+  .live-pill .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #0d9488;
+  }
+
+  .payload-body {
+    padding: 7px 12px 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+  }
+
+  .handoff-head-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--recessed);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 4px 8px;
+    margin-bottom: 5px;
+  }
+
+  .claim-badge {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--navy);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .opener-text {
+    font-size: 10.2px;
+    line-height: 1.25;
+    color: var(--ink-2);
+  }
+
+  .opener-text strong {
+    color: var(--ink);
+  }
+
+  .json-block {
+    margin: 0 0 5px;
+    padding: 6px 10px;
+    background: #f4f7fa;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 10.2px;
+    line-height: 1.32;
+    color: #334155;
+    white-space: pre;
+    overflow: hidden;
+  }
+
+  .jk { color: #1e4d9b; font-weight: 600; }
+  .js { color: #0b6b58; }
+  .jn { color: #9a3412; font-weight: 600; }
+  .jp { color: #475569; }
+
+  .alt-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: var(--l3-tint);
+    border: 1px solid var(--l3-border);
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--l3-dark);
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+
+  .payload-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.6px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .payload-foot strong {
+    color: var(--ink-2);
+  }
+
+  /* ---- Footer legend ---- */
+  .screen-foot {
+    height: 18px;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.8px;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--line);
+    padding-top: 3px;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+<main class="screen" aria-label="Dunmore Regional Airport lost-baggage IVR recovery routing review">
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="#0f2744"/>
+        <path d="M6 20.5 L15.5 11 L26 11" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M6 23.5 L26 23.5" fill="none" stroke="#64748b" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2.5"/>
+        <path d="M13 18.5 L21.5 14.5" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="24" cy="14.5" r="2.1" fill="#34d399"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Dunmore Regional Airport — Automated Baggage Claim Line</h1>
+        <p class="subtitle">Internal Operations Review &middot; Post-Capture IVR Recovery &amp; Routing Lanes (DRA Baggage Ops)</p>
+      </div>
+    </div>
+    <div class="meta-pills">
+      <span class="pill pill-claim pill-mono"><span class="dot"></span>Claim #BG-512 Captured</span>
+      <span class="pill pill-mono">Queue: BAG-DESK-DOM</span>
+      <span class="pill">Static Spec v2.4</span>
+    </div>
+  </header>
+
+  <!-- Shared Upstream Entry Anchor -->
+  <section class="entry-strip" aria-label="Shared upstream call entry state">
+    <div class="entry-left">
+      <span class="stage-tag">Entry State</span>
+      <span>Verified claim <span class="claim-code">#BG-512</span> (Flt 418 &middot; Carousel B4 &middot; Tel &bull;&bull;&bull;-4821)</span>
+      <span class="entry-sep">&rarr;</span>
+      <span>Intent menu: <em>&ldquo;How can I help with your bag?&rdquo;</em></span>
+    </div>
+    <div class="entry-right">
+      <span class="legend-dot"><i style="background:var(--l1)"></i>L1 Happy Path</span>
+      <span class="legend-dot"><i style="background:var(--l2)"></i>L2 No-Input (Silence)</span>
+      <span class="legend-dot"><i style="background:var(--l3)"></i>L3 No-Match (ASR Fail)</span>
+    </div>
+  </section>
+
+  <!-- Fan-Out Routing SVG (aligns exactly to 3 lane centers: 202, 620, 1038) -->
+  <svg class="fanout-svg" viewBox="0 0 1240 18" aria-hidden="true">
+    <line x1="620" y1="0" x2="620" y2="8" stroke="#64748b" stroke-width="1.6"/>
+    <path d="M 620 8 L 207 8 Q 202 8 202 13 L 202 15" fill="none" stroke="#0b6b58" stroke-width="1.6"/>
+    <line x1="620" y1="8" x2="620" y2="15" stroke="#a35205" stroke-width="1.6"/>
+    <path d="M 620 8 L 1033 8 Q 1038 8 1038 13 L 1038 15" fill="none" stroke="#1e4d9b" stroke-width="1.6"/>
+    <circle cx="620" cy="8" r="2.8" fill="#0f2744"/>
+    <polygon points="198,13 206,13 202,18" fill="#0b6b58"/>
+    <polygon points="616,13 624,13 620,18" fill="#a35205"/>
+    <polygon points="1034,13 1042,13 1038,18" fill="#1e4d9b"/>
+  </svg>
+
+  <!-- Three Side-by-Side Recovery / Routing Lanes -->
+  <section class="lanes" aria-label="Comparison of three recovery and routing lanes">
+
+    <!-- LANE 1: Happy Path -->
+    <article class="lane lane-1" aria-label="Lane 1: Happy-path claim status check">
+      <div class="lane-bar"></div>
+      <div class="lane-head">
+        <div class="lane-title-row">
+          <div class="lane-id-wrap">
+            <span class="lane-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <path d="M3 8.5 L6.5 12 L13 4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </span>
+            <h2>L1 &middot; Happy-Path Status</h2>
+          </div>
+          <span class="lane-badge">Barge-in ON</span>
+        </div>
+        <p class="lane-sub">Clear speech &middot; Implicit claim ID echo &middot; Self-service resolve</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">1</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-label">Prompt Interrupted (Barge-In)</span>
+              <span class="step-tag step-tag-accent">Cut at 0.8s</span>
+            </div>
+            <p class="utterance">System: &ldquo;Welcome back&mdash;for status, courier, or&hellip;&rdquo;</p>
+            <p class="caller-line">Caller cuts in: &ldquo;Status please.&rdquo; (conf 0.94)</p>
+            <p class="step-note">Voice &amp; keypad barge-in active; skips full menu readback.</p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">2</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-label">Implicit Claim Echo + Status</span>
+              <span class="step-tag step-tag-accent">No Y/N Turn</span>
+            </div>
+            <p class="utterance">&ldquo;Claim <em>B-G-5-1-2</em> arrived on Flt 418 at Gate B4. Courier departs 9:40 PM, arriving by 11:00 PM.&rdquo;</p>
+            <span class="step-chip chip-l1">Echoes #BG-512 inline &mdash; saves 1 confirmation turn</span>
+            <p class="step-note">Say &ldquo;wrong claim&rdquo; or press 9 anytime to re-enter ID.</p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">3</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card outcome-card">
+            <div class="step-top">
+              <span class="step-label">Follow-Up Action &rarr; Disclosure</span>
+              <span class="step-tag">1-Tap Exit</span>
+            </div>
+            <p class="utterance">&ldquo;Press <em>1</em> for SMS updates, <em>2</em> to change delivery address, or hang up to finish.&rdquo;</p>
+            <span class="step-chip chip-l1">Key 1 &rarr; SMS sent (&bull;&bull;&bull;-4821) &rarr; Pre-close gate</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="lane-foot">
+        <span class="lane-metrics">Avg <strong>~28s</strong> &middot; <strong>0</strong> transfers</span>
+        <svg class="mini-svg" viewBox="0 0 146 22" aria-label="Barge-in cut point waveform">
+          <rect x="2" y="8" width="3" height="6" rx="1" fill="#0b6b58"/>
+          <rect x="8" y="4" width="3" height="14" rx="1" fill="#0b6b58"/>
+          <rect x="14" y="6" width="3" height="10" rx="1" fill="#0b6b58"/>
+          <rect x="20" y="3" width="3" height="16" rx="1" fill="#0b6b58"/>
+          <rect x="26" y="7" width="3" height="8" rx="1" fill="#0b6b58"/>
+          <line x1="34" y1="1" x2="34" y2="21" stroke="#084e40" stroke-width="1.4" stroke-dasharray="2 2"/>
+          <rect x="40" y="7" width="3" height="8" rx="1" fill="#cbd5e1"/>
+          <rect x="46" y="5" width="3" height="12" rx="1" fill="#cbd5e1"/>
+          <rect x="52" y="8" width="3" height="6" rx="1" fill="#cbd5e1"/>
+          <rect x="58" y="6" width="3" height="10" rx="1" fill="#cbd5e1"/>
+          <rect x="64" y="9" width="3" height="4" rx="1" fill="#cbd5e1"/>
+          <text x="74" y="14" font-size="9.5" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#084e40">0.8s cut-in</text>
+        </svg>
+      </div>
+    </article>
+
+    <!-- LANE 2: Repeated Silence (No-Input) -->
+    <article class="lane lane-2" aria-label="Lane 2: Repeated silence in a noisy baggage hall">
+      <div class="lane-bar"></div>
+      <div class="lane-head">
+        <div class="lane-title-row">
+          <div class="lane-id-wrap">
+            <span class="lane-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="8.5" r="5.2" stroke="currentColor" stroke-width="1.8"/>
+                <path d="M8 5.5 V8.5 L10 9.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M6.2 1.8 H9.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <h2>L2 &middot; Silence (No-Input)</h2>
+          </div>
+          <span class="lane-badge">~78 dB Hall</span>
+        </div>
+        <p class="lane-sub">Noisy baggage hall &middot; 3 non-repeating steps &middot; SMS or desk</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">1</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-label">NI-1 &middot; Soft Check-In</span>
+              <span class="step-tag step-tag-accent">4.0s timeout</span>
+            </div>
+            <p class="utterance">&ldquo;Still there for <em>B-G-5-1-2</em>? Say &lsquo;status&rsquo; or &lsquo;courier,&rsquo; or press <em>1</em>.&rdquo;</p>
+            <p class="step-note">Assumes traveler paused to check bag tag. Opens DTMF early; no &ldquo;I didn&rsquo;t hear you&rdquo; scolding.</p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">2</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-label">NI-2 &middot; Noise-Aware Shift</span>
+              <span class="step-tag step-tag-accent">5.0s &middot; VAD &uarr;</span>
+            </div>
+            <p class="utterance">&ldquo;Sounds loud near the carousel&mdash;keys work best. Press <em>1</em> status, <em>2</em> text link, <em>0</em> desk.&rdquo;</p>
+            <p class="step-note">Acknowledges ~78 dB ambient belt/PA noise; pivots primary affordance from voice to buttons.</p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">3</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card outcome-card">
+            <div class="step-top">
+              <span class="step-label">NI-3 &middot; Text-Link or Desk Handoff</span>
+              <span class="step-tag">5.0s &rarr; Route</span>
+            </div>
+            <p class="utterance">&ldquo;Texting <em>B-G-5-1-2</em> tracking to &bull;&bull;&bull;-4821 now. Stay on or press <em>0</em> for the desk.&rdquo;</p>
+            <span class="step-chip chip-l2">Auto SMS link &nbsp;|&nbsp; Hold / Key 0 &rarr; Desk (#BG-512)</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="lane-foot">
+        <span class="lane-metrics">Max <strong>14s</strong> &middot; <strong>0</strong> repeats</span>
+        <svg class="mini-svg" viewBox="0 0 146 22" aria-label="Escalation timeout bars 4s, 5s, 5s">
+          <rect x="2" y="10" width="24" height="9" rx="2" fill="#f5c97a" stroke="#a35205" stroke-width="0.8"/>
+          <text x="14" y="8" font-size="8.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" fill="#783b03" font-weight="700">4s</text>
+          <rect x="31" y="7" width="30" height="12" rx="2" fill="#e89a2c" stroke="#a35205" stroke-width="0.8"/>
+          <text x="46" y="5.5" font-size="8.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" fill="#783b03" font-weight="700">5s</text>
+          <rect x="66" y="4" width="30" height="15" rx="2" fill="#a35205"/>
+          <text x="81" y="14.5" font-size="8.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" fill="#ffffff" font-weight="700">5s</text>
+          <path d="M99 12 L106 12" stroke="#783b03" stroke-width="1.3"/>
+          <polygon points="104,9.5 109,12 104,14.5" fill="#783b03"/>
+          <text x="112" y="15" font-size="9.2" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#783b03">SMS/0</text>
+        </svg>
+      </div>
+    </article>
+
+    <!-- LANE 3: Repeated Misrecognition (No-Match) -->
+    <article class="lane lane-3" aria-label="Lane 3: Repeated misrecognition with spoken examples and DTMF fallback">
+      <div class="lane-bar"></div>
+      <div class="lane-head">
+        <div class="lane-title-row">
+          <div class="lane-id-wrap">
+            <span class="lane-icon" aria-hidden="true">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <rect x="2.5" y="2.5" width="3" height="3" rx="0.6" fill="currentColor"/>
+                <rect x="6.5" y="2.5" width="3" height="3" rx="0.6" fill="currentColor"/>
+                <rect x="10.5" y="2.5" width="3" height="3" rx="0.6" fill="currentColor"/>
+                <rect x="2.5" y="6.5" width="3" height="3" rx="0.6" fill="currentColor"/>
+                <rect x="6.5" y="6.5" width="3" height="3" rx="0.6" fill="currentColor"/>
+                <rect x="10.5" y="6.5" width="3" height="3" rx="0.6" fill="currentColor"/>
+                <rect x="6.5" y="10.5" width="3" height="3" rx="0.6" fill="currentColor"/>
+              </svg>
+            </span>
+            <h2>L3 &middot; Misrecognition (No-Match)</h2>
+          </div>
+          <span class="lane-badge">DTMF Fallback</span>
+        </div>
+        <p class="lane-sub">Low ASR confidence &middot; Concrete examples + keypad rescue</p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">1</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-label">NM-1 &middot; Concrete Spoken Examples</span>
+              <span class="step-tag step-tag-accent">Conf 0.34 &lt; 0.65</span>
+            </div>
+            <p class="heard-line">Heard: <strong>&ldquo;&hellip;check&hellip;&rdquo;</strong> (PA crosstalk)</p>
+            <p class="utterance">&ldquo;Missed that on <em>B-G-5-1-2</em>. Try: &lsquo;where&rsquo;s my bag,&rsquo; &lsquo;delivery ETA,&rsquo; or &lsquo;new address.&rsquo;&rdquo;</p>
+            <p class="step-note">Models exact short phrases instead of generic &ldquo;please rephrase.&rdquo;</p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">2</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card">
+            <div class="step-top">
+              <span class="step-label">NM-2 &middot; Narrow Scope + DTMF Menu</span>
+              <span class="step-tag step-tag-accent">Conf 0.28 &lt; 0.65</span>
+            </div>
+            <p class="heard-line">Heard: <strong>&ldquo;&hellip;late&hellip; hotel&hellip;&rdquo;</strong></p>
+            <p class="utterance">&ldquo;Let&rsquo;s use your keypad for <em>B-G-5-1-2</em>:&rdquo;</p>
+            <div class="dtmf-row" aria-label="DTMF keypad fallback options">
+              <span class="key-chip"><kbd>1</kbd>Status</span>
+              <span class="key-chip"><kbd>2</kbd>ETA</span>
+              <span class="key-chip"><kbd>3</kbd>Address</span>
+              <span class="key-chip"><kbd>0</kbd>Desk</span>
+            </div>
+            <p class="step-note">Keypad bypasses noisy ASR; speech remains accepted.</p>
+          </div>
+        </li>
+
+        <li class="step">
+          <div class="step-rail">
+            <span class="step-num">3</span>
+            <span class="step-line"></span>
+          </div>
+          <div class="step-card outcome-card">
+            <div class="step-top">
+              <span class="step-label">NM-3 &middot; ASR Paused &rarr; Desk Rescue</span>
+              <span class="step-tag">Max 2 Retries</span>
+            </div>
+            <p class="heard-line">Heard: <strong>&ldquo;&hellip;five&hellip;&rdquo;</strong> (garbled)</p>
+            <p class="utterance">&ldquo;Press <em>1</em> for a <em>B-G-5-1-2</em> text link, or hold&mdash;connecting a desk agent now.&rdquo;</p>
+            <span class="step-chip chip-l3">ASR off &middot; Key 1 SMS &nbsp;|&nbsp; Hold &rarr; NO_MATCH_3X</span>
+          </div>
+        </li>
+      </ol>
+
+      <div class="lane-foot">
+        <span class="lane-metrics">Min ASR <strong>0.65</strong> &middot; <strong>DTMF</strong> live</span>
+        <svg class="mini-svg" viewBox="0 0 146 22" aria-label="ASR confidence below 0.65 cutoff">
+          <line x1="2" y1="6" x2="88" y2="6" stroke="#9f1239" stroke-width="1" stroke-dasharray="3 2"/>
+          <rect x="8" y="11" width="16" height="9" rx="1.5" fill="#7aa2dc"/>
+          <text x="16" y="18" font-size="7.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" fill="#0f172a" font-weight="700">.34</text>
+          <rect x="31" y="13" width="16" height="7" rx="1.5" fill="#3b6fbf"/>
+          <text x="39" y="19" font-size="7" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" fill="#ffffff" font-weight="700">.28</text>
+          <rect x="54" y="17" width="22" height="3" rx="1" fill="#1e4d9b"/>
+          <text x="65" y="14.5" font-size="7.5" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" fill="#153a75" font-weight="700">OFF</text>
+          <text x="92" y="9" font-size="8.6" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#9f1239">0.65 min</text>
+          <text x="92" y="19" font-size="8.6" font-weight="700" font-family="ui-monospace, Menlo, monospace" fill="#153a75">DTMF &uarr;</text>
+        </svg>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Convergence Routing SVG (lanes 202, 620, 1038 -> bottom panels 306.5, 933.5) -->
+  <svg class="convergence-svg" viewBox="0 0 1240 26" aria-hidden="true">
+    <!-- L1 straight down to Disclosure Panel (left half 0..613) -->
+    <line x1="202" y1="0" x2="202" y2="21" stroke="#0b6b58" stroke-width="1.5" stroke-dasharray="4 2.5"/>
+    <polygon points="198,19 206,19 202,25" fill="#0b6b58"/>
+    <rect x="210" y="5" width="102" height="15" rx="7.5" fill="#ffffff" stroke="#aad6cb"/>
+    <text x="261" y="15.5" font-size="9.5" text-anchor="middle" font-weight="600" fill="#084e40" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif">Pre-close gate</text>
+
+    <!-- L2 splits: left to Disclosure gate (x=475), right to Handoff Payload (x=765) -->
+    <line x1="620" y1="0" x2="620" y2="11" stroke="#a35205" stroke-width="1.6"/>
+    <path d="M 620 11 L 480 11 Q 475 11 475 16 L 475 21" fill="none" stroke="#a35205" stroke-width="1.5" stroke-dasharray="4 2.5"/>
+    <polygon points="471,19 479,19 475,25" fill="#a35205"/>
+    <path d="M 620 11 L 760 11 Q 765 11 765 16 L 765 21" fill="none" stroke="#a35205" stroke-width="1.6"/>
+    <polygon points="761,19 769,19 765,25" fill="#a35205"/>
+    <circle cx="620" cy="11" r="2.6" fill="#a35205"/>
+    <rect x="546" y="4" width="148" height="14" rx="7" fill="#fef5e6" stroke="#eccb91"/>
+    <text x="620" y="14" font-size="9.2" text-anchor="middle" font-weight="700" fill="#783b03" font-family="ui-monospace, Menlo, monospace">Gate + NO_INPUT_3X</text>
+
+    <!-- L3 straight down to Live Agent-Handoff Payload (right half 627..1240) -->
+    <line x1="1038" y1="0" x2="1038" y2="21" stroke="#1e4d9b" stroke-width="1.6"/>
+    <polygon points="1034,19 1042,19 1038,25" fill="#1e4d9b"/>
+    <rect x="900" y="5" width="130" height="15" rx="7.5" fill="#ffffff" stroke="#b6cbeb"/>
+    <text x="965" y="15.5" font-size="9.5" text-anchor="middle" font-weight="600" fill="#153a75" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif">3&times; fail &rarr; Live Desk</text>
+  </svg>
+
+  <!-- Bottom Row: Locked Liability Disclosure + Live Agent-Handoff Payload -->
+  <section class="bottom-grid" aria-label="Liability disclosure gate and live agent-handoff payload">
+
+    <!-- Center bridge arrow between Disclosure and Payload -->
+    <div class="bridge-badge" aria-hidden="true" title="disclosure_played passes to payload">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+        <path d="M3 8 H12.5 M9 4.5 L12.5 8 L9 11.5" stroke="#0f2744" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Left: Visually Locked Liability-Disclosure Notice Panel -->
+    <article class="disclosure-panel" aria-label="Locked mandatory liability disclosure notice">
+      <div class="lock-banner">
+        <div class="lock-title-wrap">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="3" y="7" width="10" height="7" rx="1.6" fill="#ffffff"/>
+            <path d="M5.2 7 V5 A2.8 2.8 0 0 1 10.8 5 V7" stroke="#ffffff" stroke-width="1.7" fill="none"/>
+            <circle cx="8" cy="10.4" r="1.1" fill="#1e293b"/>
+          </svg>
+          <h2>Locked Liability-Disclosure Notice</h2>
+        </div>
+        <div class="lock-pills">
+          <span class="lock-pill">BARGE-IN OFF</span>
+          <span class="lock-pill">EARLY DTMF IGNORED</span>
+        </div>
+      </div>
+
+      <div class="lock-body">
+        <div class="panel-subrow">
+          <strong>Play-to-Completion Compliance Gate</strong>
+          <span>Triggered once per claim before resolution or close</span>
+        </div>
+
+        <p class="disclosure-quote">&ldquo;Per federal rules and Dunmore Regional policy, domestic baggage liability is limited to the posted federal cap per passenger. Keep your bag tag and receipts; report damaged or missing items within 24 hours of delivery.&rdquo;</p>
+
+        <figure class="timeline-wrap" aria-label="Playback lock timeline showing early keypad presses dropped instead of buffered">
+          <svg class="timeline-svg" viewBox="0 0 578 52">
+            <defs>
+              <pattern id="lockHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <rect width="8" height="8" fill="#e2e8f0"/>
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="3"/>
+              </pattern>
+            </defs>
+
+            <!-- Top labels -->
+            <text x="14" y="13" font-size="9.5" font-weight="700" fill="#1e293b" font-family="ui-monospace, Menlo, monospace">PLAYBACK LOCKED</text>
+
+            <rect x="130" y="2" width="76" height="15" rx="3" fill="#fff1f2" stroke="#fecdd3"/>
+            <text x="168" y="12.5" font-size="9.2" text-anchor="middle" font-weight="700" fill="#9f1239" font-family="ui-monospace, Menlo, monospace">Key 0 &middot; 3.2s</text>
+            <line x1="168" y1="17" x2="168" y2="23" stroke="#9f1239" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+
+            <rect x="272" y="2" width="76" height="15" rx="3" fill="#fff1f2" stroke="#fecdd3"/>
+            <text x="310" y="12.5" font-size="9.2" text-anchor="middle" font-weight="700" fill="#9f1239" font-family="ui-monospace, Menlo, monospace">Key 1 &middot; 7.8s</text>
+            <line x1="310" y1="17" x2="310" y2="23" stroke="#9f1239" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+
+            <text x="524" y="12.5" font-size="9.2" text-anchor="middle" font-weight="700" fill="#084e40" font-family="ui-monospace, Menlo, monospace">Prompt Tone</text>
+
+            <!-- Locked speech bar -->
+            <rect x="14" y="23" width="466" height="14" rx="3" fill="url(#lockHatch)" stroke="#334155" stroke-width="1.3"/>
+            <!-- Unlocked gate bar -->
+            <rect x="480" y="23" width="88" height="14" rx="3" fill="#ecf7f4" stroke="#0b6b58" stroke-width="1.3"/>
+            <text x="524" y="33" font-size="9" text-anchor="middle" font-weight="700" fill="#084e40" font-family="ui-monospace, Menlo, monospace">INPUT ON</text>
+
+            <!-- Gate divider -->
+            <line x1="480" y1="18" x2="480" y2="41" stroke="#0b6b58" stroke-width="2"/>
+
+            <!-- Red X markers for dropped DTMF presses -->
+            <circle cx="168" cy="30" r="6.8" fill="#9f1239" stroke="#ffffff" stroke-width="1.2"/>
+            <path d="M165.4 27.4 L170.6 32.6 M170.6 27.4 L165.4 32.6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+
+            <circle cx="310" cy="30" r="6.8" fill="#9f1239" stroke="#ffffff" stroke-width="1.2"/>
+            <path d="M307.4 27.4 L312.6 32.6 M312.6 27.4 L307.4 32.6" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/>
+
+            <!-- Bottom captions -->
+            <text x="14" y="49" font-size="9.2" font-weight="600" fill="#526071" font-family="ui-monospace, Menlo, monospace">0.0s</text>
+            <text x="168" y="49" font-size="9.2" text-anchor="middle" font-weight="700" fill="#9f1239" font-family="ui-monospace, Menlo, monospace">IGNORED</text>
+            <text x="310" y="49" font-size="9.2" text-anchor="middle" font-weight="700" fill="#9f1239" font-family="ui-monospace, Menlo, monospace">NOT BUFFERED</text>
+            <text x="475" y="49" font-size="9.2" text-anchor="end" font-weight="600" fill="#334155" font-family="ui-monospace, Menlo, monospace">14.5s</text>
+            <text x="524" y="49" font-size="9.2" text-anchor="middle" font-weight="600" fill="#084e40" font-family="ui-monospace, Menlo, monospace">Accept keys</text>
+          </svg>
+        </figure>
+
+        <div class="lock-rules">
+          <div class="lock-rule">
+            <div class="rule-k">Voice Barge-In</div>
+            <div class="rule-v danger">OFF (audio ignored)</div>
+          </div>
+          <div class="lock-rule">
+            <div class="rule-k">Early Keypad (DTMF)</div>
+            <div class="rule-v danger">Dropped &middot; 0 buffered</div>
+          </div>
+          <div class="lock-rule">
+            <div class="rule-k">Buffer After Tone</div>
+            <div class="rule-v">Flushed on unlock</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Right: Live Agent-Handoff Payload Card -->
+    <article class="payload-panel" aria-label="Live agent-handoff payload card preserving claim BG-512">
+      <div class="payload-banner">
+        <h2>
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="2" y="2.5" width="12" height="11" rx="2" stroke="#0f2744" stroke-width="1.6"/>
+            <path d="M5 6.2 H11 M5 9.2 H9" stroke="#0f2744" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          Live Agent-Handoff Payload
+        </h2>
+        <span class="live-pill"><span class="live-dot"></span>CTI Screen-Pop &middot; Zero Repeat</span>
+      </div>
+
+      <div class="payload-body">
+        <div class="handoff-head-strip">
+          <span class="claim-badge">#BG-512</span>
+          <div class="opener-text">
+            <strong>Agent opener (M. Alvarez &middot; Flt 418, B4):</strong> &ldquo;I have claim <strong>BG-512</strong> right here&mdash;you don&rsquo;t need to repeat it. Let&rsquo;s finish your courier check.&rdquo;
+          </div>
+        </div>
+
+        <pre class="json-block" aria-label="Sample valid JSON handoff payload"><code><span class="jp">{</span>
+  <span class="jk">"claim_id"</span><span class="jp">:</span> <span class="js">"BG-512"</span><span class="jp">,</span> <span class="jk">"lane_origin"</span><span class="jp">:</span> <span class="js">"L2_NO_INPUT"</span><span class="jp">,</span>
+  <span class="jk">"failure_reason"</span><span class="jp">:</span> <span class="js">"NO_INPUT_3X"</span><span class="jp">,</span> <span class="jk">"steps"</span><span class="jp">:</span> <span class="jp">[</span><span class="js">"NI-1"</span><span class="jp">,</span> <span class="js">"NI-2"</span><span class="jp">,</span> <span class="js">"NI-3"</span><span class="jp">],</span>
+  <span class="jk">"asr_last_conf"</span><span class="jp">:</span> <span class="jn">null</span><span class="jp">,</span> <span class="jk">"dtmf_early_buffered"</span><span class="jp">:</span> <span class="jn">0</span><span class="jp">,</span>
+  <span class="jk">"disclosure_played"</span><span class="jp">:</span> <span class="jn">true</span><span class="jp">,</span> <span class="jk">"sms_link_sent"</span><span class="jp">:</span> <span class="js">"***-4821"</span><span class="jp">,</span>
+  <span class="jk">"ambient_noise_db"</span><span class="jp">:</span> <span class="jn">78</span><span class="jp">,</span> <span class="jk">"agent_note"</span><span class="jp">:</span> <span class="js">"Bag at B4; skip ID re-ask"</span>
+<span class="jp">}</span></code></pre>
+
+        <div class="alt-strip">
+          <span><strong>L3 Alt:</strong> "lane_origin": "L3_NO_MATCH" &middot; "failure_reason": "NO_MATCH_3X" &middot; "asr_last_conf": 0.28</span>
+        </div>
+
+        <div class="payload-foot">
+          <span>Queue: <strong>BAG-DESK-DOM</strong> &middot; Priority: <strong>Escalated</strong></span>
+          <span>Target answer: <strong>&lt; 45s</strong> &middot; SIP header attached</span>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Minimal Operations Footer -->
+  <footer class="screen-foot">
+    <span>Dunmore Regional Airport &middot; Automated Baggage Recovery Review &middot; Sample traveler record (M. Alvarez / #BG-512)</span>
+    <span>Self-contained static HTML &middot; No scripts or external requests &middot; Early disclosure DTMF dropped (0 buffered)</span>
+  </footer>
+
+</main>
+</body>
+</html>

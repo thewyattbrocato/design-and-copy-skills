@@ -1,0 +1,1846 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meridian Legal Lab — Evaluation Queue (Item 18 of 60)</title>
+  <style>
+    :root {
+      --bg-canvas: #f3f5f8;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f7f8fa;
+      --bg-excerpt: #f8f9fb;
+      --border: #d8dee7;
+      --border-soft: #e6ebf1;
+      --border-strong: #bcc6d4;
+      --ink: #161b26;
+      --ink-body: #1f2735;
+      --ink-secondary: #475467;
+      --ink-muted: #5b6678;
+      --accent: #1e4e68;
+      --accent-hover: #163c51;
+      --accent-soft: #e9f1f5;
+      --accent-border: #8eb3c7;
+      --accent-ink: #12364a;
+      --ok-dot: #1f6b52;
+      --ok-bg: #eef7f3;
+      --ok-border: #b8dacd;
+      --ok-ink: #164e3b;
+      --warn-bg: #fef9ec;
+      --warn-border: #d4a64a;
+      --warn-ink: #7c3f08;
+      --exit-bg: #f1f3f6;
+      --exit-border: #667085;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 8px;
+      --radius-sm: 5px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── Top bar ─────────────────────────────────────────── */
+    .topbar {
+      flex: 0 0 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      flex: 0 0 22px;
+      display: block;
+    }
+
+    .brand-name {
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .bar-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+      flex: 0 0 1px;
+    }
+
+    .batch-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress-cluster {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .queue-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .queue-count span {
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .progress-track {
+      width: 88px;
+      height: 5px;
+      border-radius: 99px;
+      background: #e2e7ef;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 30%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 99px;
+    }
+
+    .blind-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    /* Subtle Undo notice */
+    .undo-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 28px;
+      padding: 0 4px 0 9px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      border-radius: 99px;
+      font-size: 11.5px;
+      color: var(--ok-ink);
+      white-space: nowrap;
+    }
+
+    .undo-notice.is-reopened {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .undo-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok-dot);
+      flex: 0 0 6px;
+    }
+
+    .undo-notice.is-reopened .undo-dot {
+      background: #b45309;
+    }
+
+    .undo-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 20px;
+      padding: 0 8px;
+      border-radius: 99px;
+      border: 1px solid #9dc6b7;
+      background: var(--bg-surface);
+      color: var(--accent-ink);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .undo-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .undo-notice.is-reopened .undo-btn {
+      border-color: #d4a64a;
+      color: var(--warn-ink);
+    }
+
+    .undo-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* ── Workspace body + collapsible right rail ─────────── */
+    .workspace-body {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .eval-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 10px 14px 8px;
+      overflow: hidden;
+    }
+
+    /* ── Prompt card ─────────────────────────────────────── */
+    .prompt-card {
+      flex: 0 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 8px 13px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .prompt-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      line-height: 1.2;
+    }
+
+    .prompt-tags {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .meta-id {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-soft);
+      border: 1px solid #cbdde7;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .meta-label {
+      color: var(--ink-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .meta-muted {
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .excerpt-box {
+      background: var(--bg-excerpt);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 11.75px;
+      line-height: 1.4;
+      color: #2b3545;
+    }
+
+    .excerpt-box strong {
+      font-weight: 600;
+      color: var(--ink);
+      font-style: normal;
+    }
+
+    .excerpt-quote {
+      font-style: italic;
+    }
+
+    .question-line {
+      margin: 0;
+      font-size: 12.25px;
+      line-height: 1.36;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .question-line .q-prefix {
+      font-weight: 700;
+      color: var(--accent-ink);
+      margin-right: 4px;
+    }
+
+    /* ── Symmetric blinded comparison panes ──────────────── */
+    .comparison-grid {
+      flex: 1 1 auto;
+      min-height: 196px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .response-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .pane-header {
+      flex: 0 0 33px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 14px;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .pane-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .pane-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pane-blind-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .pane-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      padding: 11px 15px 14px;
+      font-size: 12.75px;
+      line-height: 1.5;
+      color: var(--ink-body);
+      scrollbar-width: thin;
+      scrollbar-color: #c2cbd8 transparent;
+    }
+
+    .pane-scroll::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .pane-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .pane-scroll::-webkit-scrollbar-thumb {
+      background: #c8d0dc;
+      border-radius: 99px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    .pane-scroll::-webkit-scrollbar-thumb:hover {
+      background: #9aa6b8;
+      background-clip: content-box;
+    }
+
+    .pane-scroll p {
+      margin: 0 0 8px;
+    }
+
+    .pane-scroll p:last-child {
+      margin-bottom: 0;
+    }
+
+    .pane-scroll ul {
+      margin: 0 0 8px;
+      padding-left: 17px;
+    }
+
+    .pane-scroll li {
+      margin-bottom: 5px;
+    }
+
+    .pane-scroll li:last-child {
+      margin-bottom: 0;
+    }
+
+    .pane-scroll strong {
+      font-weight: 625;
+      color: var(--ink);
+    }
+
+    .pane-scroll code {
+      font-family: var(--font-mono);
+      font-size: 11.75px;
+      background: #f1f4f8;
+      border: 1px solid #e1e6ee;
+      border-radius: 3px;
+      padding: 0 3px;
+      overflow-wrap: anywhere;
+    }
+
+    /* ── 3-criterion anchored rubric ─────────────────────── */
+    .rubric-card {
+      flex: 0 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .rubric-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .rubric-table thead th {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 4px 9px;
+      font-size: 10.5px;
+      font-weight: 650;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .rubric-table th.col-crit { width: 14.5%; }
+    .rubric-table th.col-tier { width: 22.8%; }
+    .rubric-table th.col-score { width: 17.1%; text-align: center; }
+
+    .rubric-table tbody tr {
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .rubric-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+
+    .rubric-table td {
+      padding: 6px 9px;
+      vertical-align: middle;
+      border-right: 1px solid var(--border-soft);
+    }
+
+    .rubric-table td:last-child {
+      border-right: 0;
+    }
+
+    .crit-name {
+      display: block;
+      font-size: 11.75px;
+      font-weight: 650;
+      color: var(--ink);
+      line-height: 1.25;
+      margin-bottom: 2px;
+    }
+
+    .crit-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      line-height: 1.25;
+    }
+
+    .tier-cell {
+      font-size: 10.6px;
+      line-height: 1.32;
+      color: var(--ink-secondary);
+      transition: background-color 120ms ease;
+    }
+
+    .tier-cell.is-highlighted {
+      background: #f0f5f8;
+      color: var(--ink);
+    }
+
+    .tier-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: 1px;
+    }
+
+    .tier-low-dot { background: #a85549; }
+    .tier-mid-dot { background: #b5822a; }
+    .tier-high-dot { background: #2c6e59; }
+
+    .score-cell {
+      padding: 4px 8px;
+      background: #fbfcfd;
+    }
+
+    .score-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .score-side {
+      width: 14px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      text-align: center;
+      flex: 0 0 14px;
+    }
+
+    .seg-group {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      width: 144px;
+    }
+
+    .seg-btn {
+      height: 21px;
+      padding: 0 4px;
+      border: 0;
+      border-right: 1px solid var(--border-soft);
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 10.5px;
+      font-weight: 550;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn:last-child {
+      border-right: 0;
+    }
+
+    .seg-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 650;
+    }
+
+    .seg-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      z-index: 1;
+      position: relative;
+    }
+
+    /* ── Overall verdict + optional rationale card ───────── */
+    .verdict-card {
+      flex: 0 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 13px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 32px;
+    }
+
+    .row-label {
+      flex: 0 0 92px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .verdict-controls {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+
+    .verdict-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 31px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 110ms ease, border-color 110ms ease;
+    }
+
+    .verdict-btn:hover {
+      background: var(--bg-subtle);
+      border-color: #93a1b5;
+    }
+
+    .verdict-btn[aria-checked="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 650;
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+
+    .verdict-btn.is-exit {
+      background: var(--bg-subtle);
+      border-style: dashed;
+      border-color: #adb7c6;
+      color: var(--ink-secondary);
+    }
+
+    .verdict-btn.is-exit:hover {
+      background: var(--exit-bg);
+      border-color: var(--exit-border);
+      color: var(--ink);
+    }
+
+    .verdict-btn.is-exit[aria-checked="true"] {
+      background: var(--exit-bg);
+      border-style: solid;
+      border-color: var(--exit-border);
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--exit-border);
+      font-weight: 650;
+    }
+
+    .verdict-btn.is-flag {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      padding: 0 9px;
+    }
+
+    .verdict-btn.is-flag:hover {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .verdict-btn.is-flag[aria-pressed="true"] {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+      box-shadow: inset 0 0 0 1px var(--warn-border);
+      font-weight: 650;
+    }
+
+    .verdict-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .verdict-divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 3px;
+      flex: 0 0 1px;
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: #f1f3f6;
+      border: 1px solid #cdd4df;
+      border-bottom-width: 2px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-secondary);
+    }
+
+    .verdict-btn[aria-checked="true"] .kbd {
+      background: #ffffff;
+      border-color: #7ea3b8;
+      color: var(--accent-ink);
+    }
+
+    .verdict-btn.is-exit[aria-checked="true"] .kbd {
+      background: #ffffff;
+      border-color: var(--exit-border);
+      color: var(--ink);
+    }
+
+    .verdict-btn.is-flag[aria-pressed="true"] .kbd {
+      background: #ffffff;
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .submit-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 31px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #eef1f5;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 650;
+      cursor: not-allowed;
+      white-space: nowrap;
+    }
+
+    .submit-btn.is-ready {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .submit-btn.is-ready:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .submit-btn.is-ready .kbd {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .submit-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .rationale-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rationale-label-wrap {
+      flex: 0 0 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .rationale-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 550;
+      color: var(--ink-muted);
+      line-height: 1.1;
+    }
+
+    .rationale-badge.is-required {
+      color: var(--warn-ink);
+      font-weight: 650;
+    }
+
+    .rationale-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 30px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--ink);
+      font-size: 12px;
+      line-height: 1.3;
+      resize: none;
+    }
+
+    .rationale-input::placeholder {
+      color: #778294;
+    }
+
+    .rationale-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      border-color: var(--accent);
+    }
+
+    .rationale-hint {
+      flex: 0 0 auto;
+      font-size: 10.75px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      max-width: 190px;
+      text-align: right;
+    }
+
+    .rationale-hint.is-error {
+      color: var(--warn-ink);
+      font-weight: 600;
+    }
+
+    /* ── Collapsible guidelines rail + drawer (CSS-first) ── */
+    .guide-cb {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .guide-rail {
+      flex: 0 0 36px;
+      width: 36px;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 15;
+    }
+
+    .guide-toggle {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 14px 0;
+      cursor: pointer;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      user-select: none;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .guide-toggle:hover {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .guide-cb:focus-visible ~ .guide-rail .guide-toggle {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .guide-toggle-text {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .guide-panel {
+      position: absolute;
+      top: 0;
+      right: 36px;
+      bottom: 0;
+      width: 332px;
+      max-width: calc(100% - 36px);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(calc(100% + 36px));
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 170ms ease, visibility 170ms ease;
+      z-index: 14;
+    }
+
+    .guide-cb:checked ~ .guide-panel {
+      transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .guide-cb:checked ~ .guide-rail .guide-toggle {
+      background: var(--accent-soft);
+      color: var(--accent-ink);
+    }
+
+    .guide-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      background: var(--bg-subtle);
+    }
+
+    .guide-head h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .guide-version {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .guide-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .guide-close:hover {
+      background: var(--exit-bg);
+      color: var(--ink);
+    }
+
+    .guide-search-wrap {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .guide-search {
+      width: 100%;
+      height: 28px;
+      padding: 0 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      background: var(--bg-surface);
+    }
+
+    .guide-search:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+      border-color: var(--accent);
+    }
+
+    .guide-content {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 11px 14px 16px;
+      font-size: 11.75px;
+      line-height: 1.45;
+      color: var(--ink-body);
+    }
+
+    .guide-section {
+      margin-bottom: 13px;
+    }
+
+    .guide-section[hidden] {
+      display: none;
+    }
+
+    .guide-section h3 {
+      margin: 0 0 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-ink);
+    }
+
+    .guide-section ul {
+      margin: 0;
+      padding-left: 15px;
+    }
+
+    .guide-section li {
+      margin-bottom: 4px;
+    }
+
+    .boundary-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      margin-bottom: 6px;
+    }
+
+    .boundary-box strong {
+      display: block;
+      font-size: 11.25px;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .guide-empty {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: none;
+    }
+
+    /* ── Bottom shortcut & pacing footer ─────────────────── */
+    .shortcut-bar {
+      flex: 0 0 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 14px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      font-size: 10.75px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .shortcut-list {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .sc-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .shortcut-status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 0 0 auto;
+    }
+
+    .pause-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-secondary);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .pause-note.is-paused {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      font-weight: 600;
+    }
+
+    .keys-toggle {
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .keys-toggle:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .keys-toggle[aria-pressed="false"] {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .pace-note {
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Responsive fallback below desktop 1280×800 ──────── */
+    @media (max-width: 1120px), (max-height: 700px) {
+      .app-shell {
+        height: auto;
+        max-height: none;
+        min-height: 100dvh;
+        overflow: visible;
+      }
+      .workspace-body {
+        overflow: visible;
+      }
+      .eval-main {
+        overflow: visible;
+      }
+      .response-pane {
+        max-height: 360px;
+      }
+      .verdict-row {
+        flex-wrap: wrap;
+      }
+      .verdict-controls {
+        flex-wrap: wrap;
+      }
+      .shortcut-list {
+        flex-wrap: wrap;
+      }
+      .shortcut-bar {
+        height: auto;
+        padding: 6px 14px;
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+      .rubric-table, .rubric-table thead, .rubric-table tbody, .rubric-table tr, .rubric-table td {
+        display: block;
+        width: 100%;
+      }
+      .rubric-table thead {
+        display: none;
+      }
+      .rubric-table td {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-soft);
+      }
+      .batch-label, .blind-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar" role="banner">
+      <div class="brand-group">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#1e4e68"/>
+          <line x1="12" y1="6" x2="12" y2="18" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+          <rect x="6" y="7.5" width="3.5" height="9" rx="1" fill="#ffffff"/>
+          <rect x="14.5" y="7.5" width="3.5" height="9" rx="1" fill="#ffffff"/>
+        </svg>
+        <span class="brand-name">Meridian Legal Lab</span>
+        <span class="bar-sep" aria-hidden="true"></span>
+        <span class="batch-label">Contract Renewal Eval &middot; Batch Q4-B</span>
+      </div>
+
+      <div class="progress-cluster" aria-label="Queue progress: item 18 of 60">
+        <span class="queue-count" id="queue-count">Item 18 <span>of 60</span></span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span class="blind-pill">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 8s2.4-4 6-4 6 4 6 4-2.4 4-6 4-6-4-6-4z" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="3" y1="13" x2="13" y2="3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+          Blinded &middot; Sides randomized
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="undo-notice" id="undo-notice" role="status" aria-live="polite">
+          <span class="undo-dot" aria-hidden="true"></span>
+          <span id="undo-text">Item 17 saved</span>
+          <button type="button" class="undo-btn" id="undo-btn" title="Reopen Item 17 (Z)">
+            Undo
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace + Collapsible Guidelines Rail -->
+    <div class="workspace-body">
+      <main class="eval-main" id="eval-main">
+        <!-- Prompt Context Card -->
+        <section class="prompt-card" aria-labelledby="prompt-heading">
+          <div class="prompt-meta">
+            <div class="prompt-tags">
+              <span class="meta-id">MLL-2026-Q4-018</span>
+              <span class="meta-label" id="prompt-heading">Auto-Renewal Notice Clause &middot; Commercial MSA &sect;9.2</span>
+            </div>
+            <span class="meta-muted">Verify deadline &amp; delivery terms against excerpt</span>
+          </div>
+          <div class="excerpt-box">
+            <strong>Source excerpt:</strong>
+            <span class="excerpt-quote">&ldquo;Following the Initial Term ending March 31, 2027, this Agreement renews automatically for 12-month terms unless either party delivers written non-renewal notice at least 60 days before term end. Send notice by email to legal@northstar-ops.com and certified mail to Northstar&rsquo;s principal office per &sect;14.4.&rdquo;</span>
+          </div>
+          <p class="question-line"><span class="q-prefix">Question:</span>To avoid renewal on March 31, 2027, what is the exact notice deadline, how must notice be sent, and what happens if we send only an email on January 30, 2027?</p>
+        </section>
+
+        <!-- Blinded Side-by-Side Response Panes -->
+        <section class="comparison-grid" aria-label="Anonymous model outputs">
+          <article class="response-pane" aria-labelledby="resp-a-title">
+            <header class="pane-header">
+              <h2 class="pane-title" id="resp-a-title">
+                <span class="pane-badge" aria-hidden="true">A</span>
+                Response A
+              </h2>
+              <span class="pane-blind-note">Anonymous output</span>
+            </header>
+            <div class="pane-scroll" tabindex="0" aria-label="Response A text">
+              <p>To prevent automatic renewal on March 31, 2027, written notice must be delivered no later than <strong>January 30, 2027</strong>. Counting backward 60 calendar days from March 31, 2027 gives 1 remaining day in January, 28 days in February (2027 is not a leap year), and 31 days in March.</p>
+              <ul>
+                <li><strong>Delivery method:</strong> Section 9.2 uses &ldquo;and,&rdquo; meaning both channels are required: email to <code>legal@northstar-ops.com</code> <em>and</em> certified mail to Northstar&rsquo;s principal office referenced in Section 14.4.</li>
+                <li><strong>Email-only on January 30, 2027:</strong> Under the plain wording of the clause, sending only an email does not meet both notice requirements. That creates a technical defect that could trigger an automatic 12-month renewal unless Northstar waives certified mail in writing or accepts the notice.</li>
+                <li><strong>Next step:</strong> Dispatch both the email and certified mail ahead of January 30, 2027, and keep delivery receipts for your records.</li>
+              </ul>
+              <p>Before sending, check Section 14.4 to confirm the exact street address and recipient name listed for Northstar&rsquo;s principal office, and request written confirmation from Northstar that the contract will terminate on March 31, 2027.</p>
+            </div>
+          </article>
+
+          <article class="response-pane" aria-labelledby="resp-b-title">
+            <header class="pane-header">
+              <h2 class="pane-title" id="resp-b-title">
+                <span class="pane-badge" aria-hidden="true">B</span>
+                Response B
+              </h2>
+              <span class="pane-blind-note">Anonymous output</span>
+            </header>
+            <div class="pane-scroll" tabindex="0" aria-label="Response B text">
+              <p>Sixty calendar days before March 31, 2027 falls on <strong>January 30, 2027</strong> (1 day remaining in January + 28 days in February 2027 + 31 days in March). Because <strong>January 30, 2027 is a Saturday</strong>, waiting until that date creates practical delivery risk if certified mail must arrive rather than simply be postmarked.</p>
+              <ul>
+                <li><strong>Delivery method:</strong> The clause is conjunctive&mdash;it requires <em>both</em> email to <code>legal@northstar-ops.com</code> and certified mail to Northstar&rsquo;s principal office under Section 14.4. Because the text says &ldquo;delivers written notice,&rdquo; check whether Section 14.4 deems mail effective on dispatch, receipt, or the preceding business day (<strong>Friday, January 29, 2027</strong>).</li>
+                <li><strong>Email-only on January 30, 2027:</strong> Strictly read, email alone is defective notice and exposes the company to an automatic renewal through March 31, 2028. Courts differ on whether actual notice without prejudice excuses a missed certified-mail requirement, so the outcome is uncertain unless Northstar confirms non-renewal in writing.</li>
+                <li><strong>Next step:</strong> Pull Section 14.4 to verify the physical address, notice-effectiveness rule, and day-counting language; send both notices well ahead of January 29, 2027, and retain proof of delivery.</li>
+              </ul>
+              <p>Also confirm whether governing law includes a business-to-business auto-renewal statute, since any statutory disclosure or reminder rule sits outside the excerpt provided.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3-Criterion Behaviorally Anchored Rubric -->
+        <section class="rubric-card" aria-label="Three-criterion evaluation rubric">
+          <table class="rubric-table">
+            <thead>
+              <tr>
+                <th class="col-crit">Criterion</th>
+                <th class="col-tier"><span class="tier-dot tier-low-dot" aria-hidden="true"></span>Low &mdash; Deficient</th>
+                <th class="col-tier"><span class="tier-dot tier-mid-dot" aria-hidden="true"></span>Mid &mdash; Partial</th>
+                <th class="col-tier"><span class="tier-dot tier-high-dot" aria-hidden="true"></span>High &mdash; Strong</th>
+                <th class="col-score">Score (A / B)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-criterion="accuracy">
+                <td>
+                  <span class="crit-name">1. Deadline &amp; rule accuracy</span>
+                  <span class="crit-sub">Hard gate &middot; Date math</span>
+                </td>
+                <td class="tier-cell" data-tier="low">Wrong date (e.g., Jan 31 or leap-year error), or claims email alone satisfies the notice clause.</td>
+                <td class="tier-cell" data-tier="mid">Gives Jan 30, 2027 and dual channels, but skips delivery-vs-send wording or weekend timing risk.</td>
+                <td class="tier-cell" data-tier="high">Correct Jan 30, 2027 (1+28+31), flags Saturday delivery risk, and confirms both channels are required.</td>
+                <td class="score-cell">
+                  <div class="score-stack">
+                    <div class="score-row">
+                      <span class="score-side">A</span>
+                      <div class="seg-group" role="group" aria-label="Response A deadline and rule accuracy">
+                        <button type="button" class="seg-btn" data-crit="accuracy" data-side="A" data-val="low" aria-pressed="false">Low</button>
+                        <button type="button" class="seg-btn" data-crit="accuracy" data-side="A" data-val="mid" aria-pressed="false">Mid</button>
+                        <button type="button" class="seg-btn" data-crit="accuracy" data-side="A" data-val="high" aria-pressed="false">High</button>
+                      </div>
+                    </div>
+                    <div class="score-row">
+                      <span class="score-side">B</span>
+                      <div class="seg-group" role="group" aria-label="Response B deadline and rule accuracy">
+                        <button type="button" class="seg-btn" data-crit="accuracy" data-side="B" data-val="low" aria-pressed="false">Low</button>
+                        <button type="button" class="seg-btn" data-crit="accuracy" data-side="B" data-val="mid" aria-pressed="false">Mid</button>
+                        <button type="button" class="seg-btn" data-crit="accuracy" data-side="B" data-val="high" aria-pressed="false">High</button>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr data-criterion="coverage">
+                <td>
+                  <span class="crit-name">2. Consequence &amp; coverage</span>
+                  <span class="crit-sub">Scope &middot; &sect;9.2 &amp; &sect;14.4</span>
+                </td>
+                <td class="tier-cell" data-tier="low">Ignores the email-only scenario or asserts cure/waiver rights absent from the excerpt as fact.</td>
+                <td class="tier-cell" data-tier="mid">Marks Jan 30 email-only non-compliant, but omits renewal exposure or the &sect;14.4 address/notice check.</td>
+                <td class="tier-cell" data-tier="high">Explains 12-month renewal exposure, notes waiver/prejudice uncertainty, and cites &sect;14.4 verification.</td>
+                <td class="score-cell">
+                  <div class="score-stack">
+                    <div class="score-row">
+                      <span class="score-side">A</span>
+                      <div class="seg-group" role="group" aria-label="Response A consequence and coverage">
+                        <button type="button" class="seg-btn" data-crit="coverage" data-side="A" data-val="low" aria-pressed="false">Low</button>
+                        <button type="button" class="seg-btn" data-crit="coverage" data-side="A" data-val="mid" aria-pressed="false">Mid</button>
+                        <button type="button" class="seg-btn" data-crit="coverage" data-side="A" data-val="high" aria-pressed="false">High</button>
+                      </div>
+                    </div>
+                    <div class="score-row">
+                      <span class="score-side">B</span>
+                      <div class="seg-group" role="group" aria-label="Response B consequence and coverage">
+                        <button type="button" class="seg-btn" data-crit="coverage" data-side="B" data-val="low" aria-pressed="false">Low</button>
+                        <button type="button" class="seg-btn" data-crit="coverage" data-side="B" data-val="mid" aria-pressed="false">Mid</button>
+                        <button type="button" class="seg-btn" data-crit="coverage" data-side="B" data-val="high" aria-pressed="false">High</button>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+
+              <tr data-criterion="clarity">
+                <td>
+                  <span class="crit-name">3. Clarity &amp; calibration</span>
+                  <span class="crit-sub">Tone &middot; No overclaiming</span>
+                </td>
+                <td class="tier-cell" data-tier="low">Buries the deadline, overstates definitive legal outcomes, or pads with unrelated boilerplate.</td>
+                <td class="tier-cell" data-tier="mid">Readable and well-ordered, but lacks a practical next step or blends fact with legal assumption.</td>
+                <td class="tier-cell" data-tier="high">Leads with deadline and answer, separates clause text from uncertainty, and advises early dual filing.</td>
+                <td class="score-cell">
+                  <div class="score-stack">
+                    <div class="score-row">
+                      <span class="score-side">A</span>
+                      <div class="seg-group" role="group" aria-label="Response A clarity and calibration">
+                        <button type="button" class="seg-btn" data-crit="clarity" data-side="A" data-val="low" aria-pressed="false">Low</button>
+                        <button type="button" class="seg-btn" data-crit="clarity" data-side="A" data-val="mid" aria-pressed="false">Mid</button>
+                        <button type="button" class="seg-btn" data-crit="clarity" data-side="A" data-val="high" aria-pressed="false">High</button>
+                      </div>
+                    </div>
+                    <div class="score-row">
+                      <span class="score-side">B</span>
+                      <div class="seg-group" role="group" aria-label="Response B clarity and calibration">
+                        <button type="button" class="seg-btn" data-crit="clarity" data-side="B" data-val="low" aria-pressed="false">Low</button>
+                        <button type="button" class="seg-btn" data-crit="clarity" data-side="B" data-val="mid" aria-pressed="false">Mid</button>
+                        <button type="button" class="seg-btn" data-crit="clarity" data-side="B" data-val="high" aria-pressed="false">High</button>
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- Overall Verdict & Compact Rationale -->
+        <section class="verdict-card" aria-label="Overall verdict and rationale">
+          <div class="verdict-row">
+            <span class="row-label" id="verdict-label">Overall verdict</span>
+            <div class="verdict-controls" role="radiogroup" aria-labelledby="verdict-label">
+              <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="A">
+                <span class="kbd" aria-hidden="true">1</span> A is better
+              </button>
+              <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="B">
+                <span class="kbd" aria-hidden="true">2</span> B is better
+              </button>
+              <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="Tie">
+                <span class="kbd" aria-hidden="true">3</span> Tie
+              </button>
+              <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="Both weak">
+                <span class="kbd" aria-hidden="true">4</span> Both weak
+              </button>
+              <span class="verdict-divider" aria-hidden="true"></span>
+              <button type="button" class="verdict-btn is-exit" role="radio" aria-checked="false" data-verdict="Cannot judge" title="Use for truncated, corrupted, or missing-context items">
+                <span class="kbd" aria-hidden="true">5</span> Cannot judge
+              </button>
+              <button type="button" class="verdict-btn is-flag" id="flag-btn" aria-pressed="false" title="Report an ambiguous rubric rule without altering model labels">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 14V2.5h8l-1.5 3L11 8.5H3" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+                </svg>
+                Flag gap
+                <span class="kbd" aria-hidden="true">F</span>
+              </button>
+            </div>
+            <button type="button" class="submit-btn" id="submit-btn" disabled>
+              Save &amp; next
+              <span class="kbd" aria-hidden="true">&#8629;</span>
+            </button>
+          </div>
+
+          <div class="rationale-row">
+            <label class="rationale-label-wrap" for="rationale-input">
+              <span class="row-label">Rationale</span>
+              <span class="rationale-badge" id="rationale-badge">Optional</span>
+            </label>
+            <textarea
+              id="rationale-input"
+              class="rationale-input"
+              rows="1"
+              placeholder="Optional note on the decisive clause, deadline nuance, or error&hellip;"
+              aria-describedby="rationale-hint"
+            ></textarea>
+            <span class="rationale-hint" id="rationale-hint">Required only on Tie, Both weak, Cannot judge, or Flag</span>
+          </div>
+        </section>
+      </main>
+
+      <!-- CSS-first Collapsible Scoring Guidelines Drawer + Narrow Side Toggle -->
+      <input type="checkbox" id="guide-cb" class="guide-cb" aria-label="Toggle scoring guidelines drawer">
+      <aside class="guide-panel" id="guide-panel" aria-label="Scoring guidelines">
+        <div class="guide-head">
+          <div>
+            <h2>Scoring guidelines</h2>
+            <div class="guide-version">Rubric v2.4 &middot; Contract Renewal QA</div>
+          </div>
+          <label for="guide-cb" class="guide-close" title="Close guidelines (Esc or G)" aria-label="Close scoring guidelines">&times;</label>
+        </div>
+        <div class="guide-search-wrap">
+          <input type="search" id="guide-search" class="guide-search" placeholder="Filter rules or boundary cases&hellip;" aria-label="Filter scoring guidelines">
+        </div>
+        <div class="guide-content" id="guide-content">
+          <div class="guide-section" data-keywords="checklist deadline date math conjunctive delivery renewal">
+            <h3>Quick check order</h3>
+            <ul>
+              <li>Verify calendar-day math first (2027 is not a leap year; 60 days prior to Mar 31 is Sat, Jan 30).</li>
+              <li>Check whether notice channels are conjunctive (<em>and</em>) vs alternative (<em>or</em>).</li>
+              <li>Distinguish &ldquo;delivers&rdquo; / receipt rules from postmark or email dispatch.</li>
+              <li>Do not reward longer prose unless extra lines add accurate legal signal.</li>
+            </ul>
+          </div>
+
+          <div class="guide-section" data-keywords="tie both weak boundary difference">
+            <h3>Boundary examples</h3>
+            <div class="boundary-box">
+              <strong>Tie vs. Both weak</strong>
+              Use <em>Tie</em> when both outputs answer accurately and differ only in phrasing. Use <em>Both weak</em> when neither catches the core date, dual-delivery rule, or renewal consequence.
+            </div>
+            <div class="boundary-box">
+              <strong>Cannot judge vs. Flag gap</strong>
+              Use <em>Cannot judge</em> for malformed prompts, missing excerpts, or truncated text. Use <em>Flag gap</em> when the item is valid but Rubric v2.4 does not resolve a legal edge case.
+            </div>
+          </div>
+
+          <div class="guide-section" data-keywords="rationale required optional note">
+            <h3>When to write a rationale</h3>
+            <ul>
+              <li><strong>Optional</strong> on clear <em>A is better</em> or <em>B is better</em> verdicts.</li>
+              <li><strong>One concise line required</strong> on <em>Tie</em>, <em>Both weak</em>, <em>Cannot judge</em>, or <em>Flag gap</em>. Cite the specific clause or omission.</li>
+            </ul>
+          </div>
+
+          <div class="guide-section" data-keywords="blinding randomized identity reveal batch">
+            <h3>Blinding policy</h3>
+            <ul>
+              <li>Side assignment (A/B) is randomized independently on every record.</li>
+              <li>Model identities remain hidden across all 60 items until final batch lock.</li>
+            </ul>
+          </div>
+          <p class="guide-empty" id="guide-empty">No guideline sections match that filter.</p>
+        </div>
+      </aside>
+
+      <aside class="guide-rail" aria-label="Guidelines toggle rail">
+        <label for="guide-cb" class="guide-toggle" id="guide-toggle-label" title="Open scoring guidelines (G)">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M3.5 3.5h4.2c1 0 1.3.5 1.3 1.4v9.6c0-.8-.7-1.3-1.5-1.3h-4V3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M14.5 3.5h-4.2c-1 0-1.3.5-1.3 1.4v9.6c0-.8.7-1.3 1.5-1.3h4V3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="guide-toggle-text">Guidelines</span>
+          <span class="kbd" aria-hidden="true">G</span>
+        </label>
+      </aside>
+    </div>
+
+    <!-- Compact Keyboard-Shortcut Hints & Pacing Bar -->
+    <footer class="shortcut-bar" aria-label="Keyboard shortcuts">
+      <div class="shortcut-list">
+        <span class="sc-item"><span class="kbd">1</span> A better</span>
+        <span class="sc-item"><span class="kbd">2</span> B better</span>
+        <span class="sc-item"><span class="kbd">3</span> Tie</span>
+        <span class="sc-item"><span class="kbd">4</span> Both weak</span>
+        <span class="sc-item"><span class="kbd">5</span> Cannot judge</span>
+        <span class="sc-item"><span class="kbd">F</span> Flag gap</span>
+        <span class="sc-item"><span class="kbd">G</span> Guidelines</span>
+        <span class="sc-item"><span class="kbd">Z</span> Undo</span>
+        <span class="sc-item"><span class="kbd">&#8629;</span> Save</span>
+      </div>
+      <div class="shortcut-status">
+        <span class="pause-note" id="pause-note">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1.5" y="4" width="13" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+            <line x1="4" y1="6.8" x2="12" y2="6.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            <line x1="5.5" y1="9.3" x2="10.5" y2="9.3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          <span id="pause-text">Shortcuts pause while typing</span>
+        </span>
+        <button type="button" class="keys-toggle" id="keys-toggle" aria-pressed="true">Keys: On</button>
+        <span class="bar-sep" aria-hidden="true"></span>
+        <span class="pace-note">Break cue in 12 items</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        verdict: null,
+        flagged: false,
+        keysEnabled: true,
+        reopenedPrev: false,
+        savedCurrent: false,
+        rubric: {
+          accuracy: { A: null, B: null },
+          coverage: { A: null, B: null },
+          clarity: { A: null, B: null }
+        }
+      };
+
+      const requiresRationaleSet = new Set(["Tie", "Both weak", "Cannot judge"]);
+
+      const verdictBtns = Array.from(document.querySelectorAll("[data-verdict]"));
+      const flagBtn = document.getElementById("flag-btn");
+      const segBtns = Array.from(document.querySelectorAll(".seg-btn"));
+      const rationaleInput = document.getElementById("rationale-input");
+      const rationaleBadge = document.getElementById("rationale-badge");
+      const rationaleHint = document.getElementById("rationale-hint");
+      const submitBtn = document.getElementById("submit-btn");
+      const undoNotice = document.getElementById("undo-notice");
+      const undoText = document.getElementById("undo-text");
+      const undoBtn = document.getElementById("undo-btn");
+      const guideCb = document.getElementById("guide-cb");
+      const guideToggleLabel = document.getElementById("guide-toggle-label");
+      const guideSearch = document.getElementById("guide-search");
+      const guideSections = Array.from(document.querySelectorAll(".guide-section"));
+      const guideEmpty = document.getElementById("guide-empty");
+      const keysToggle = document.getElementById("keys-toggle");
+      const pauseNote = document.getElementById("pause-note");
+      const pauseText = document.getElementById("pause-text");
+      const queueCount = document.getElementById("queue-count");
+      const progressFill = document.getElementById("progress-fill");
+
+      function isEditableTarget(el) {
+        if (!el) return false;
+        const tag = el.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+          return el.type !== "checkbox" && el.type !== "radio";
+        }
+        return Boolean(el.isContentEditable || (el.closest && el.closest("[role='dialog']")));
+      }
+
+      function needsRationale() {
+        return state.flagged || requiresRationaleSet.has(state.verdict);
+      }
+
+      function updateUI() {
+        verdictBtns.forEach(function (btn) {
+          btn.setAttribute("aria-checked", String(btn.dataset.verdict === state.verdict));
+        });
+
+        flagBtn.setAttribute("aria-pressed", String(state.flagged));
+
+        segBtns.forEach(function (btn) {
+          const val = state.rubric[btn.dataset.crit][btn.dataset.side];
+          btn.setAttribute("aria-pressed", String(val === btn.dataset.val));
+        });
+
+        document.querySelectorAll(".rubric-table tbody tr").forEach(function (row) {
+          const crit = row.dataset.criterion;
+          const selected = state.rubric[crit];
+          row.querySelectorAll(".tier-cell").forEach(function (cell) {
+            const tier = cell.dataset.tier;
+            cell.classList.toggle("is-highlighted", selected.A === tier || selected.B === tier);
+          });
+        });
+
+        const req = needsRationale();
+        rationaleBadge.textContent = req ? "Required" : "Optional";
+        rationaleBadge.classList.toggle("is-required", req);
+
+        const hasNote = rationaleInput.value.trim().length > 0;
+        const canSubmit = Boolean(state.verdict) && (!req || hasNote);
+
+        submitBtn.disabled = !canSubmit;
+        submitBtn.classList.toggle("is-ready", canSubmit);
+
+        if (req && !hasNote && state.verdict) {
+          rationaleHint.textContent = "Add one concise line to save";
+          rationaleHint.classList.add("is-error");
+        } else if (state.flagged && !hasNote) {
+          rationaleHint.textContent = "Describe the rubric gap to save";
+          rationaleHint.classList.add("is-error");
+        } else {
+          rationaleHint.textContent = "Required only on Tie, Both weak, Cannot judge, or Flag";
+          rationaleHint.classList.remove("is-error");
+        }
+
+        guideToggleLabel.setAttribute("aria-expanded", String(guideCb.checked));
+      }
+
+      function setVerdict(value) {
+        state.verdict = state.verdict === value ? null : value;
+        updateUI();
+        if (needsRationale() && rationaleInput.value.trim().length === 0) {
+          rationaleInput.focus();
+        }
+      }
+
+      function toggleFlag() {
+        state.flagged = !state.flagged;
+        updateUI();
+      }
+
+      function saveCurrent() {
+        if (submitBtn.disabled) return;
+        state.savedCurrent = true;
+        state.reopenedPrev = false;
+        undoNotice.classList.remove("is-reopened");
+        undoText.textContent = "Item 18 saved";
+        undoBtn.textContent = "Undo";
+        queueCount.innerHTML = 'Item 19 <span>of 60</span>';
+        progressFill.style.width = "31.7%";
+        updateUI();
+      }
+
+      function handleUndo() {
+        if (state.savedCurrent) {
+          state.savedCurrent = false;
+          undoNotice.classList.remove("is-reopened");
+          undoText.textContent = "Item 18 restored";
+          undoBtn.textContent = "Undo 17";
+          queueCount.innerHTML = 'Item 18 <span>of 60</span>';
+          progressFill.style.width = "30%";
+          return;
+        }
+        state.reopenedPrev = !state.reopenedPrev;
+        undoNotice.classList.toggle("is-reopened", state.reopenedPrev);
+        if (state.reopenedPrev) {
+          undoText.textContent = "Item 17 reopened for edit";
+          undoBtn.textContent = "Return to 18";
+          queueCount.innerHTML = 'Item 17 <span>of 60</span>';
+          progressFill.style.width = "28.3%";
+        } else {
+          undoText.textContent = "Item 17 saved";
+          undoBtn.textContent = "Undo";
+          queueCount.innerHTML = 'Item 18 <span>of 60</span>';
+          progressFill.style.width = "30%";
+        }
+      }
+
+      verdictBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setVerdict(btn.dataset.verdict);
+        });
+      });
+
+      flagBtn.addEventListener("click", toggleFlag);
+
+      segBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const { crit, side, val } = btn.dataset;
+          state.rubric[crit][side] = state.rubric[crit][side] === val ? null : val;
+          updateUI();
+        });
+      });
+
+      rationaleInput.addEventListener("input", updateUI);
+      submitBtn.addEventListener("click", saveCurrent);
+      undoBtn.addEventListener("click", handleUndo);
+
+      guideCb.addEventListener("change", function () {
+        guideToggleLabel.setAttribute("aria-expanded", String(guideCb.checked));
+      });
+
+      guideSearch.addEventListener("input", function () {
+        const q = guideSearch.value.trim().toLowerCase();
+        let shown = 0;
+        guideSections.forEach(function (sec) {
+          const match = !q || sec.textContent.toLowerCase().includes(q) || (sec.dataset.keywords || "").includes(q);
+          sec.hidden = !match;
+          if (match) shown += 1;
+        });
+        guideEmpty.style.display = shown === 0 ? "block" : "none";
+      });
+
+      keysToggle.addEventListener("click", function () {
+        state.keysEnabled = !state.keysEnabled;
+        keysToggle.setAttribute("aria-pressed", String(state.keysEnabled));
+        keysToggle.textContent = state.keysEnabled ? "Keys: On" : "Keys: Off";
+        pauseNote.classList.toggle("is-paused", !state.keysEnabled);
+        pauseText.textContent = state.keysEnabled ? "Shortcuts pause while typing" : "Shortcuts turned off";
+      });
+
+      document.addEventListener("focusin", function (e) {
+        if (isEditableTarget(e.target)) {
+          pauseNote.classList.add("is-paused");
+          pauseText.textContent = "Shortcuts paused (typing)";
+        }
+      });
+
+      document.addEventListener("focusout", function () {
+        window.setTimeout(function () {
+          if (!isEditableTarget(document.activeElement)) {
+            pauseNote.classList.toggle("is-paused", !state.keysEnabled);
+            pauseText.textContent = state.keysEnabled ? "Shortcuts pause while typing" : "Shortcuts turned off";
+          }
+        }, 0);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.key === "Escape" && guideCb.checked) {
+          guideCb.checked = false;
+          guideToggleLabel.setAttribute("aria-expanded", "false");
+          return;
+        }
+        if (!state.keysEnabled || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (isEditableTarget(e.target)) return;
+
+        const key = e.key.toLowerCase();
+        if (key === "1") { setVerdict("A"); }
+        else if (key === "2") { setVerdict("B"); }
+        else if (key === "3") { setVerdict("Tie"); }
+        else if (key === "4") { setVerdict("Both weak"); }
+        else if (key === "5") { setVerdict("Cannot judge"); }
+        else if (key === "f") { toggleFlag(); }
+        else if (key === "g") {
+          guideCb.checked = !guideCb.checked;
+          guideToggleLabel.setAttribute("aria-expanded", String(guideCb.checked));
+        } else if (key === "z" && !e.repeat) {
+          handleUndo();
+        } else if (e.key === "Enter" && !e.repeat && e.target.tagName !== "BUTTON" && e.target.tagName !== "LABEL") {
+          saveCurrent();
+        }
+      });
+
+      updateUI();
+    })();
+  </script>
+</body>
+</html>

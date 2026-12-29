@@ -1,0 +1,2567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuarryLine Supply — Replenishment Worksheet</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --bg-app: #f4f6f8;
+    --bg-surface: #ffffff;
+    --bg-header: #f8fafc;
+    --bg-letter: #eef2f6;
+    --bg-locked: #edf1f6;
+    --bg-locked-header: #e6ecf3;
+    --bg-locked-skipped: #e2e8f0;
+    --bg-totals: #f1f5f9;
+    --bg-paste: #eefaf6;
+    --bg-range: #e8f0fe;
+    --bg-error: #fef2f2;
+    --bg-banner-warn: #fffcf0;
+    --bg-banner-info: #f0f6ff;
+
+    --border-grid: #d4dce5;
+    --border-header: #b8c4d1;
+    --border-pane: #94a3b8;
+    --border-range: #1d4ed8;
+    --border-nav: #0f172a;
+    --border-edit: #1d4ed8;
+    --border-error: #b91c1c;
+    --border-banner-warn: #e5d4a0;
+
+    --ink-1: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #526071;
+    --ink-err: #991b1b;
+    --ink-brand: #1d4ed8;
+    --ink-warn: #78350f;
+    --ink-paste: #0f766e;
+    --ink-ok: #15803d;
+
+    --row-h: 36px;
+    --thead-l-h: 20px;
+    --thead-h-h: 36px;
+    --tfoot-h: 36px;
+    --gutter-w: 38px;
+    --sku-w: 268px;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.3;
+    color: var(--ink-1);
+    background: var(--bg-app);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    min-width: 960px;
+    background: var(--bg-surface);
+  }
+
+  /* ---------- Top Toolbar (44px) ---------- */
+  .toolbar {
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-grid);
+  }
+
+  .toolbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink-1);
+    white-space: nowrap;
+  }
+
+  .toolbar-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border-grid);
+    flex-shrink: 0;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .sheet-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    background: var(--bg-header);
+    border: 1px solid var(--border-grid);
+    border-radius: 3px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .find-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .find-box svg {
+    position: absolute;
+    left: 7px;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  .find-input {
+    width: 176px;
+    height: 28px;
+    padding: 0 8px 0 26px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--ink-1);
+    background: var(--bg-header);
+    border: 1px solid var(--border-grid);
+    border-radius: 3px;
+    outline: none;
+  }
+
+  .find-input:focus {
+    background: #ffffff;
+    border-color: var(--border-edit);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+  }
+
+  .find-input::placeholder {
+    color: var(--ink-3);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-1);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-header);
+    border-radius: 3px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.1s ease, border-color 0.1s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--bg-header);
+    border-color: var(--border-pane);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--border-edit);
+    outline-offset: 1px;
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--ink-1);
+    border-color: var(--ink-1);
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: #1e293b;
+    border-color: #1e293b;
+  }
+
+  .btn-compact {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11.5px;
+  }
+
+  /* ---------- Batch-Paste Feedback Banner (36px) ---------- */
+  .paste-banner {
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--bg-banner-warn);
+    border-left: 3px solid #d97706;
+    border-bottom: 1px solid var(--border-banner-warn);
+    font-size: 12px;
+    color: var(--ink-warn);
+  }
+
+  .paste-banner.is-clean {
+    background: var(--bg-banner-info);
+    border-left-color: var(--ink-brand);
+    border-bottom-color: #c7d9f7;
+    color: #1e3a8a;
+  }
+
+  .paste-banner.is-error {
+    background: var(--bg-error);
+    border-left-color: var(--border-error);
+    border-bottom-color: #f3c4c4;
+    color: var(--ink-err);
+  }
+
+  .paste-banner.is-hidden {
+    display: none;
+  }
+
+  .banner-msg {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .banner-msg strong {
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .banner-dot {
+    color: #9ca3af;
+  }
+
+  .inline-link-btn {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--ink-err);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .inline-link-btn:hover {
+    color: #7f1d1d;
+  }
+
+  .inline-link-btn:focus-visible {
+    outline: 2px solid var(--border-edit);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .btn-banner-undo {
+    height: 24px;
+    padding: 0 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-1);
+    background: #ffffff;
+    border: 1px solid #b45309;
+    border-radius: 3px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .paste-banner.is-clean .btn-banner-undo {
+    border-color: var(--ink-brand);
+    color: var(--ink-brand);
+  }
+
+  .btn-banner-undo:hover {
+    background: #fffbeb;
+  }
+
+  .paste-banner.is-clean .btn-banner-undo:hover {
+    background: #e8f0fe;
+  }
+
+  .btn-banner-dismiss {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .btn-banner-dismiss:hover {
+    background: rgba(15, 23, 42, 0.08);
+    color: var(--ink-1);
+  }
+
+  /* ---------- Formula / Detail Bar (34px) ---------- */
+  .formula-bar {
+    height: 34px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-header);
+    font-size: 12.5px;
+  }
+
+  .name-box {
+    width: 66px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-1);
+    background: var(--bg-header);
+    border-right: 1px solid var(--border-grid);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .fx-glyph {
+    width: 34px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--ink-3);
+    border-right: 1px solid var(--border-grid);
+    user-select: none;
+  }
+
+  .formula-readout {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    overflow: hidden;
+  }
+
+  .formula-value {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--ink-1);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .formula-value.is-error {
+    color: var(--ink-err);
+    font-weight: 600;
+  }
+
+  .formula-context {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .formula-context strong {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .formula-context.is-error {
+    color: var(--ink-err);
+    font-weight: 500;
+  }
+
+  /* ---------- Scrollable Grid Container ---------- */
+  .grid-shell {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    background: var(--bg-app);
+  }
+
+  .grid-viewport {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    position: relative;
+    outline: none;
+    background: var(--bg-surface);
+    scrollbar-width: thin;
+    scrollbar-color: #b4c0ce #f1f5f9;
+  }
+
+  .grid-viewport::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .grid-viewport::-webkit-scrollbar-track {
+    background: #f1f5f9;
+  }
+
+  .grid-viewport::-webkit-scrollbar-thumb {
+    background: #b4c0ce;
+    border-radius: 5px;
+    border: 2px solid #f1f5f9;
+  }
+
+  .grid-viewport::-webkit-scrollbar-thumb:hover {
+    background: #8c9bae;
+  }
+
+  /* Subtle non-overlapping overflow edge cues */
+  .edge-fade-right {
+    position: absolute;
+    top: 56px;
+    bottom: 46px;
+    right: 10px;
+    width: 24px;
+    background: linear-gradient(to left, rgba(244, 246, 248, 0.9), rgba(244, 246, 248, 0));
+    pointer-events: none;
+    z-index: 7;
+    transition: opacity 0.15s ease;
+  }
+
+  .edge-fade-bottom {
+    position: absolute;
+    left: 0;
+    right: 10px;
+    bottom: 46px;
+    height: 16px;
+    background: linear-gradient(to top, rgba(241, 245, 249, 0.92), rgba(241, 245, 249, 0));
+    pointer-events: none;
+    z-index: 7;
+    transition: opacity 0.15s ease;
+  }
+
+  .edge-fade-right.is-off,
+  .edge-fade-bottom.is-off {
+    opacity: 0;
+  }
+
+  /* ---------- Semantic Editable Grid Table ---------- */
+  table.grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    width: 1556px;
+    background: var(--bg-surface);
+    user-select: none;
+  }
+
+  table.grid th,
+  table.grid td {
+    padding: 0;
+    margin: 0;
+    border-right: 1px solid var(--border-grid);
+    border-bottom: 1px solid var(--border-grid);
+    vertical-align: middle;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Header Row 1: Spreadsheet Column Letters (20px) */
+  table.grid thead tr.col-letters th {
+    position: sticky;
+    top: 0;
+    height: var(--thead-l-h);
+    background: var(--bg-letter);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-align: center;
+    border-bottom: 1px solid var(--border-grid);
+    z-index: 4;
+  }
+
+  table.grid thead tr.col-letters th.is-locked-col {
+    background: var(--bg-locked-header);
+    color: var(--ink-2);
+  }
+
+  table.grid thead tr.col-letters th.is-active-col-hdr {
+    background: #dbeafe;
+    color: var(--ink-brand);
+    box-shadow: inset 0 -2px 0 0 var(--border-edit);
+  }
+
+  /* Header Row 2: Domain Column Headers (36px) */
+  table.grid thead tr.col-headers th {
+    position: sticky;
+    top: var(--thead-l-h);
+    height: var(--thead-h-h);
+    background: var(--bg-header);
+    color: var(--ink-1);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 0 8px;
+    border-bottom: 1px solid var(--border-header);
+    z-index: 4;
+  }
+
+  table.grid thead tr.col-headers th.align-left {
+    text-align: left;
+  }
+
+  table.grid thead tr.col-headers th.align-right {
+    text-align: right;
+  }
+
+  table.grid thead tr.col-headers th.is-locked-col {
+    background: var(--bg-locked-header);
+    color: var(--ink-2);
+  }
+
+  .th-stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 1px;
+    line-height: 1.15;
+  }
+
+  .th-title-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-1);
+  }
+
+  .th-sub {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-3);
+    letter-spacing: 0.015em;
+  }
+
+  /* Frozen Panes (exact cumulative left offsets; never overridden by position: relative) */
+  table.grid .sticky-gutter {
+    position: sticky;
+    left: 0;
+    width: var(--gutter-w);
+    background: var(--bg-letter);
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align: center;
+    z-index: 2;
+  }
+
+  table.grid .sticky-sku {
+    position: sticky;
+    left: var(--gutter-w);
+    width: var(--sku-w);
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-pane);
+    overflow: visible;
+    z-index: 2;
+  }
+
+  /* Scroll-edge divider shadow on pinned SKU column */
+  table.grid .sticky-sku::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    right: -7px;
+    width: 6px;
+    background: linear-gradient(to right, rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0));
+    pointer-events: none;
+  }
+
+  table.grid thead tr.col-letters th.sticky-gutter,
+  table.grid thead tr.col-letters th.sticky-sku {
+    z-index: 6;
+    background: var(--bg-letter);
+  }
+
+  table.grid thead tr.col-headers th.sticky-gutter,
+  table.grid thead tr.col-headers th.sticky-sku {
+    z-index: 6;
+    background: var(--bg-header);
+  }
+
+  table.grid tfoot th,
+  table.grid tfoot td {
+    position: sticky;
+    bottom: 0;
+    height: var(--tfoot-h);
+    background: var(--bg-totals);
+    border-top: 2px solid var(--border-pane);
+    border-bottom: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+    z-index: 3;
+  }
+
+  table.grid tfoot .sticky-gutter {
+    z-index: 5;
+    background: var(--bg-totals);
+  }
+
+  table.grid tfoot .sticky-sku {
+    z-index: 5;
+    background: var(--bg-totals);
+    padding: 0 10px;
+    text-align: left;
+  }
+
+  /* Body rows */
+  table.grid tbody tr {
+    height: var(--row-h);
+  }
+
+  table.grid tbody tr.is-active-row-hdr th.sticky-gutter {
+    background: #dbeafe;
+    color: var(--ink-brand);
+    font-weight: 700;
+    box-shadow: inset -2px 0 0 0 var(--border-edit);
+  }
+
+  table.grid tbody tr.is-find-dim {
+    opacity: 0.36;
+  }
+
+  /* Inner wrapper carries position: relative safely without breaking sticky */
+  .cell-inner {
+    position: relative;
+    width: 100%;
+    height: var(--row-h);
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    overflow: hidden;
+  }
+
+  .cell-inner.align-right {
+    justify-content: flex-end;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cell-inner.align-left {
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .cell-inner.split-cell {
+    justify-content: space-between;
+    gap: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sku-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    height: var(--row-h);
+    padding: 0 9px;
+    overflow: hidden;
+  }
+
+  .sku-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-1);
+    background: #f1f5f9;
+    border: 1px solid #d4dce5;
+    border-radius: 2px;
+    padding: 1px 4px;
+    flex-shrink: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .part-name {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  table.grid tbody td.grid-cell {
+    background: var(--bg-surface);
+    color: var(--ink-1);
+    font-size: 13px;
+    cursor: cell;
+    z-index: 1;
+  }
+
+  table.grid tbody td.grid-cell:focus {
+    outline: none;
+  }
+
+  /* Locked / Read-Only Calculated cells */
+  table.grid tbody td.is-locked {
+    background: var(--bg-locked);
+    color: var(--ink-2);
+    cursor: default;
+  }
+
+  .lock-icon {
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .val-num {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .val-text {
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .val-muted {
+    color: var(--ink-3);
+  }
+
+  /* Subtle recent-paste wash & quiet corner marker */
+  table.grid tbody td.is-pasted {
+    background: var(--bg-paste);
+  }
+
+  table.grid tbody td.is-pasted .cell-inner::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 0;
+    height: 0;
+    border-top: 5px solid var(--ink-paste);
+    border-right: 5px solid transparent;
+    pointer-events: none;
+  }
+
+  table.grid tbody td.is-locked.is-paste-skipped {
+    background: var(--bg-locked-skipped);
+  }
+
+  .skipped-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .stale-dash {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  /* Inline validation error state (non-color dashed border + corner flag + icon + label) */
+  table.grid tbody td.is-invalid {
+    background: var(--bg-error) !important;
+  }
+
+  table.grid tbody td.is-invalid .cell-inner::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px dashed var(--border-error);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  table.grid tbody td.is-invalid .cell-inner::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 0;
+    height: 0;
+    border-top: 9px solid var(--border-error);
+    border-left: 9px solid transparent;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .err-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-err);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .val-err {
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-err);
+  }
+
+  /* Multi-cell range selection (tint + continuous outer border + fill handle) */
+  table.grid tbody td.is-selected {
+    background: var(--bg-range);
+    border-right-color: #c2d4f0;
+    border-bottom-color: #c2d4f0;
+    --st: inset 0 0 0 0 transparent;
+    --sr: inset 0 0 0 0 transparent;
+    --sb: inset 0 0 0 0 transparent;
+    --sl: inset 0 0 0 0 transparent;
+    box-shadow: var(--st), var(--sr), var(--sb), var(--sl);
+  }
+
+  table.grid tbody td.is-selected.sel-top {
+    --st: inset 0 2px 0 0 var(--border-range);
+  }
+
+  table.grid tbody td.is-selected.sel-right {
+    --sr: inset -2px 0 0 0 var(--border-range);
+  }
+
+  table.grid tbody td.is-selected.sel-bottom {
+    --sb: inset 0 -2px 0 0 var(--border-range);
+  }
+
+  table.grid tbody td.is-selected.sel-left {
+    --sl: inset 2px 0 0 0 var(--border-range);
+  }
+
+  table.grid tbody td.is-selected.sel-br .cell-inner::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 7px;
+    height: 7px;
+    background: var(--border-range);
+    border-top: 1px solid #ffffff;
+    border-left: 1px solid #ffffff;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Navigation-mode active cell (plain display styling + crisp high-contrast dark ring) */
+  table.grid tbody td.is-nav-active,
+  table.grid tbody td.is-nav-preview {
+    background: var(--bg-surface);
+    box-shadow: inset 0 0 0 2px var(--border-nav);
+  }
+
+  table.grid tbody td.is-locked.is-nav-active {
+    background: var(--bg-locked);
+    box-shadow: inset 0 0 0 2px var(--border-nav);
+  }
+
+  table.grid tbody td.is-invalid.is-nav-active {
+    background: var(--bg-error);
+    box-shadow: inset 0 0 0 2px var(--border-nav);
+  }
+
+  table.grid tbody td.is-nav-active.is-selected,
+  table.grid tbody td.is-nav-preview.is-selected {
+    background: #dbeafe;
+    box-shadow: inset 0 0 0 2px var(--border-nav);
+  }
+
+  /* Edit-mode active cell (distinct raised white inline input box + EDIT tag + caret) */
+  table.grid tbody td.grid-cell:not(.sticky-col).is-editing {
+    position: relative;
+    overflow: visible;
+    z-index: 3;
+  }
+
+  .editor-shell {
+    position: absolute;
+    inset: -1px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 7px 0 5px;
+    background: #ffffff;
+    border: 2px solid var(--border-edit);
+    border-radius: 2px;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.22), 0 4px 10px rgba(15, 23, 42, 0.14);
+    z-index: 4;
+  }
+
+  .edit-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: var(--ink-1);
+    padding: 2px 4px;
+    border-radius: 2px;
+    line-height: 1;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .cell-input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    height: 26px;
+    margin: 0;
+    padding: 0 3px 0 2px;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-1);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+    caret-color: var(--border-edit);
+  }
+
+  .cell-input.align-right {
+    text-align: right;
+  }
+
+  .cell-input.align-left {
+    text-align: left;
+  }
+
+  /* Visual blinking caret shown on initial design-review frame before native input focus */
+  .sim-caret {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 1.5px;
+    height: 16px;
+    background: var(--border-edit);
+    pointer-events: none;
+    animation: caretBlink 1.05s steps(1, end) infinite;
+  }
+
+  .cell-input:focus + .sim-caret {
+    display: none;
+  }
+
+  @keyframes caretBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  /* Status markers (non-color shapes + accessible ink) */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .status-shape {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+  }
+
+  .status-approved .status-shape {
+    background: #15803d;
+    border-radius: 50%;
+  }
+
+  .status-approved {
+    color: #14532d;
+  }
+
+  .status-pending .status-shape {
+    background: transparent;
+    border: 1.5px solid #64748b;
+    border-radius: 50%;
+  }
+
+  .status-hold .status-shape {
+    background: #b45309;
+    border-radius: 1px;
+  }
+
+  .status-hold {
+    color: #78350f;
+  }
+
+  .status-urgent .status-shape {
+    background: #b91c1c;
+    transform: rotate(45deg);
+    width: 6px;
+    height: 6px;
+    margin: 0 0.5px;
+  }
+
+  .status-urgent {
+    color: #991b1b;
+    font-weight: 600;
+  }
+
+  /* Totals Row inner alignment */
+  .tfoot-cell {
+    display: flex;
+    align-items: center;
+    height: var(--tfoot-h);
+    padding: 0 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tfoot-cell.align-right {
+    justify-content: flex-end;
+  }
+
+  .tfoot-cell.split-cell {
+    justify-content: space-between;
+  }
+
+  .tfoot-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-3);
+    margin-left: 6px;
+  }
+
+  /* ---------- Bottom Status Bar (32px) ---------- */
+  .status-bar {
+    height: 32px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--bg-header);
+    border-top: 1px solid var(--border-header);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-left strong {
+    color: var(--ink-1);
+    font-weight: 600;
+  }
+
+  .status-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .save-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .save-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #d97706;
+  }
+
+  .save-indicator.is-saved .save-dot {
+    background: var(--ink-ok);
+  }
+
+  /* ---------- Subtle Footer Design-Review Legend (22px) ---------- */
+  .review-legend {
+    height: 22px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
+    background: var(--bg-letter);
+    border-top: 1px solid var(--border-grid);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+
+  .swatch-nav {
+    background: #ffffff;
+    border: 2px solid var(--border-nav);
+  }
+
+  .swatch-edit {
+    background: #ffffff;
+    border: 2px solid var(--border-edit);
+    box-shadow: 0 0 0 1px rgba(29, 78, 216, 0.25);
+  }
+
+  .swatch-range {
+    background: var(--bg-range);
+    border: 1.5px solid var(--border-range);
+  }
+
+  .swatch-paste {
+    background: var(--bg-paste);
+    border: 1px solid #99d6c2;
+    position: relative;
+  }
+
+  .swatch-error {
+    background: var(--bg-error);
+    border: 1.5px dashed var(--border-error);
+  }
+
+  .swatch-lock {
+    background: var(--bg-locked);
+    border: 1px solid #94a3b8;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Compact Top Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <div class="brand">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="4" fill="#0f172a"/>
+          <path d="M6.5 16.5L12 6.5L17.5 16.5H14.6L12 11.4L9.4 16.5H6.5Z" fill="#ffffff"/>
+          <path d="M12 11.4L14.6 16.5H17.5L13.5 9.2L12 11.4Z" fill="#60a5fa"/>
+        </svg>
+        <span class="brand-name">QuarryLine Supply</span>
+      </div>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <h1 class="sheet-title">Replenishment Worksheet</h1>
+      <span class="sheet-meta">PO #QL-2027-0148 &middot; DFW Hub &middot; Q1 2027 &middot; USD</span>
+    </div>
+    <div class="toolbar-right">
+      <div class="find-box">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input id="findInput" class="find-input" type="search" placeholder="Filter SKU, part, vendor..." aria-label="Filter worksheet rows">
+      </div>
+      <button id="copyTsvBtn" class="btn" type="button" title="Copy selected range as raw TSV (Ctrl+C)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+        Copy TSV
+      </button>
+      <button id="submitPoBtn" class="btn btn-primary" type="button">Submit PO</button>
+    </div>
+  </header>
+
+  <!-- Compact Batch-Paste Feedback Banner -->
+  <div id="pasteBanner" class="paste-banner" role="region" aria-label="Recent paste feedback">
+    <div class="banner-msg" id="bannerMsg"></div>
+    <div class="banner-actions">
+      <button id="bannerUndoBtn" class="btn-banner-undo" type="button">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path d="M9 14L4 9l5-5"></path>
+          <path d="M4 9h10a6 6 0 1 1 0 12h-3"></path>
+        </svg>
+        <span id="bannerUndoLabel">Undo paste</span>
+      </button>
+      <button id="bannerDismissBtn" class="btn-banner-dismiss" type="button" aria-label="Dismiss notification">&times;</button>
+    </div>
+  </div>
+
+  <!-- Compact Formula / Detail Bar -->
+  <div class="formula-bar" aria-label="Active cell formula bar">
+    <div id="nameBox" class="name-box">E4</div>
+    <div class="fx-glyph" aria-hidden="true">fx</div>
+    <div class="formula-readout">
+      <span id="formulaValue" class="formula-value">120</span>
+      <span id="formulaContext" class="formula-context"></span>
+    </div>
+  </div>
+
+  <!-- Scrollable Grid Viewport -->
+  <main class="grid-shell">
+    <div id="gridViewport" class="grid-viewport" tabindex="-1">
+      <table id="gridTable" class="grid" role="grid" aria-multiselectable="true" aria-labelledby="gridCaption">
+        <caption id="gridCaption" class="sr-only">QuarryLine Supply Replenishment Worksheet, PO #QL-2027-0148, Q1 2027. Editable quantities in units/boxes, unit and reorder costs in USD.</caption>
+        <colgroup id="gridCols"></colgroup>
+        <thead id="gridHead" role="rowgroup"></thead>
+        <tbody id="gridBody" role="rowgroup"></tbody>
+        <tfoot id="gridFoot" role="rowgroup"></tfoot>
+      </table>
+    </div>
+    <div id="edgeFadeRight" class="edge-fade-right" aria-hidden="true"></div>
+    <div id="edgeFadeBottom" class="edge-fade-bottom" aria-hidden="true"></div>
+  </main>
+
+  <!-- Restrained Bottom Status Bar -->
+  <footer class="status-bar">
+    <div class="status-left" id="statusStats"></div>
+    <div class="status-right">
+      <span id="statusErrorWrap"></span>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <button id="undoBtn" class="btn btn-compact" type="button" title="Undo (Ctrl+Z)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M9 14L4 9l5-5"></path>
+          <path d="M4 9h10a6 6 0 1 1 0 12h-3"></path>
+        </svg>
+        Undo
+      </button>
+      <button id="redoBtn" class="btn btn-compact" type="button" title="Redo (Ctrl+Y)" disabled>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M15 14l5-5-5-5"></path>
+          <path d="M20 9H10a6 6 0 1 0 0 12h3"></path>
+        </svg>
+        Redo
+      </button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <span id="saveIndicator" class="save-indicator">
+        <span class="save-dot" aria-hidden="true"></span>
+        <span id="saveLabel">Unsaved changes</span>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Quiet Design-Review State Legend -->
+  <div class="review-legend" aria-label="Grid state legend">
+    <div class="legend-items">
+      <span class="legend-item"><span class="swatch swatch-nav" aria-hidden="true"></span>E3 Navigation mode</span>
+      <span class="legend-item"><span class="swatch swatch-edit" aria-hidden="true"></span>E4 Active edit mode</span>
+      <span class="legend-item"><span class="swatch swatch-range" aria-hidden="true"></span>B8:C10 Selection (3&times;2)</span>
+      <span class="legend-item"><span class="swatch swatch-paste" aria-hidden="true"></span>D5:I6 Last paste (12 cells)</span>
+      <span class="legend-item"><span class="swatch swatch-error" aria-hidden="true"></span>E5 Validation error</span>
+      <span class="legend-item"><span class="swatch swatch-lock" aria-hidden="true"></span>Col F Locked formula</span>
+    </div>
+    <span>18 rows &middot; 13 cols &middot; scroll &rarr; &darr;</span>
+  </div>
+
+  <!-- Error description targets & polite screen-reader live region -->
+  <div id="errorDescs" class="sr-only"></div>
+  <div id="liveRegion" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const LOCK_SVG = '<svg class="lock-icon" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>';
+  const WARN_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+
+  const COLS = [
+    { letter: "A", key: "part",        label: "SKU / Part Name",  width: 268, align: "left",  type: "part",     readonly: true },
+    { letter: "B", key: "onHand",      label: "On Hand",          width: 80,  align: "right", type: "int",      readonly: false, min: 0, labelFull: "On Hand (units)" },
+    { letter: "C", key: "par",         label: "Par Level",        width: 80,  align: "right", type: "int",      readonly: false, min: 0, labelFull: "Par Level (units)" },
+    { letter: "D", key: "unitCost",    label: "Unit Cost ($)",    width: 100, align: "right", type: "currency", readonly: false, min: 0, labelFull: "Unit Cost (USD)" },
+    { letter: "E", key: "orderQty",    label: "Order Qty",        width: 120, align: "right", type: "int",      readonly: false, min: 0, labelFull: "Order Qty (units)" },
+    { letter: "F", key: "reorderCost", label: "Reorder Cost ($)", width: 148, align: "right", type: "calc",     readonly: true,  sub: "Calc \u00b7 D\u00d7E" },
+    { letter: "G", key: "vendor",      label: "Vendor",           width: 116, align: "left",  type: "text",     readonly: false },
+    { letter: "H", key: "lead",        label: "Lead (d)",         width: 72,  align: "right", type: "int",      readonly: false, min: 0, labelFull: "Lead Time (days)" },
+    { letter: "I", key: "bin",         label: "Bin Loc",          width: 84,  align: "left",  type: "text",     readonly: false },
+    { letter: "J", key: "status",      label: "Status",           width: 86,  align: "left",  type: "enum",     readonly: false, options: ["Pending", "Approved", "Hold", "Urgent"] },
+    { letter: "K", key: "note",        label: "Buyer Note",       width: 176, align: "left",  type: "text",     readonly: false },
+    { letter: "L", key: "eta",         label: "Est. ETA",         width: 104, align: "left",  type: "date",     readonly: true },
+    { letter: "M", key: "pack",        label: "Case Pack",        width: 84,  align: "right", type: "int",      readonly: false, min: 1, labelFull: "Case Pack (units)" }
+  ];
+
+  const INITIAL_ROWS = [
+    { sku: "QLS-1014", name: 'Hydraulic Hose 1/2"\u00d736"',     onHand: 42,  par: 80,  unitCost: 34.50, orderQty: 60,  vendor: "Kestrel Fluid", lead: 5,  bin: "A-04-1", status: "Pending",  note: "Dock 2 priority",  eta: "2027-01-04", pack: 10 },
+    { sku: "QLS-1089", name: 'Pillow Block Bearing 1-1/4"',     onHand: 18,  par: 40,  unitCost: 48.20, orderQty: 25,  vendor: "Alder Motion",  lead: 7,  bin: "B-11-3", status: "Approved", note: "Q1 conveyor PM",   eta: "2027-01-06", pack: 5  },
+    { sku: "QLS-2012", name: "Flanged Hex Nut M10 (Bx100)",     onHand: 310, par: 500, unitCost: 11.75, orderQty: 240, vendor: "Titan Fasten",  lead: 3,  bin: "C-02-4", status: "Pending",  note: "",                 eta: "2026-12-31", pack: 20 },
+    { sku: "QLS-2048", name: "Hex Bolt M10\u00d740 (Bx100)",    onHand: 195, par: 300, unitCost: 14.50, orderQty: 120, vendor: "Titan Fasten",  lead: 3,  bin: "C-02-6", status: "Pending",  note: "Match Q1 spec",    eta: "2026-12-31", pack: 10 },
+    { sku: "QLS-2105", name: "V-Belt B-68 Heavy Duty",          onHand: 14,  par: 50,  unitCost: 22.40, orderQty: -24, vendor: "BeltCore Inc.", lead: 6,  bin: "D-07-2", status: "Hold",     note: "Verify qty paste", eta: "2027-01-05", pack: 12 },
+    { sku: "QLS-2160", name: 'Ball Valve Brass 3/4" NPT',       onHand: 28,  par: 90,  unitCost: 21.00, orderQty: 90,  vendor: "RedOak Valve",  lead: 4,  bin: "E-01-5", status: "Pending",  note: "Stockout risk",    eta: "2027-01-02", pack: 15 },
+    { sku: "QLS-3018", name: "Nitrile O-Ring Kit (#214)",       onHand: 65,  par: 100, unitCost: 16.80, orderQty: 40,  vendor: "SealCraft Co.", lead: 4,  bin: "E-09-1", status: "Approved", note: "",                 eta: "2027-01-02", pack: 10 },
+    { sku: "QLS-3077", name: 'Air Filter Reg. 1/2" Port',       onHand: 120, par: 200, unitCost: 39.00, orderQty: 80,  vendor: "PneuTech Sys.", lead: 8,  bin: "F-03-2", status: "Urgent",   note: "Line 3 outage",    eta: "2027-01-07", pack: 4  },
+    { sku: "QLS-3142", name: 'Quick-Disc. Coupler 3/8"',        onHand: 60,  par: 160, unitCost: 19.25, orderQty: 100, vendor: "Kestrel Fluid", lead: 5,  bin: "A-05-4", status: "Pending",  note: "Bundle w/ hose",   eta: "2027-01-04", pack: 20 },
+    { sku: "QLS-3209", name: "Solenoid Coil 24V DC",            onHand: 315, par: 340, unitCost: 27.60, orderQty: 30,  vendor: "PneuTech Sys.", lead: 10, bin: "F-06-1", status: "Approved", note: "Safety buffer",    eta: "2027-01-09", pack: 6  },
+    { sku: "QLS-4021", name: 'Conveyor Roller 24" Steel',       onHand: 22,  par: 48,  unitCost: 64.00, orderQty: 28,  vendor: "Alder Motion",  lead: 12, bin: "G-12-0", status: "Pending",  note: "Freight quote ok", eta: "2027-01-12", pack: 2  },
+    { sku: "QLS-4098", name: "Proximity Sensor M18 PNP",        onHand: 34,  par: 60,  unitCost: 52.50, orderQty: 26,  vendor: "Volta Control", lead: 6,  bin: "H-02-3", status: "Pending",  note: "",                 eta: "2027-01-05", pack: 5  },
+    { sku: "QLS-4155", name: "DIN Rail Terminal 2.5mm",         onHand: 480, par: 600, unitCost: 8.40,  orderQty: 150, vendor: "Volta Control", lead: 4,  bin: "H-04-2", status: "Approved", note: "",                 eta: "2027-01-02", pack: 50 },
+    { sku: "QLS-5033", name: "Cut-Resistant Glove Size L",      onHand: 140, par: 250, unitCost: 9.80,  orderQty: 120, vendor: "NorthShield",   lead: 3,  bin: "J-01-1", status: "Approved", note: "Floor crew Q1",    eta: "2026-12-31", pack: 12 },
+    { sku: "QLS-5110", name: "Pressure Gauge 0\u2013300 PSI",   onHand: 19,  par: 35,  unitCost: 31.00, orderQty: 20,  vendor: "RedOak Valve",  lead: 5,  bin: "E-08-3", status: "Pending",  note: "Calib cert req.",  eta: "2027-01-04", pack: 4  },
+    { sku: "QLS-5184", name: "Lockout Padlock Set (6-pk)",      onHand: 16,  par: 30,  unitCost: 42.00, orderQty: 15,  vendor: "NorthShield",   lead: 4,  bin: "J-03-4", status: "Pending",  note: "OSHA audit",       eta: "2027-01-02", pack: 1  },
+    { sku: "QLS-6020", name: "Heavy Grease Cartridge EP2",      onHand: 88,  par: 120, unitCost: 7.50,  orderQty: 40,  vendor: "LubeWorks",     lead: 3,  bin: "K-01-2", status: "Approved", note: "",                 eta: "2026-12-31", pack: 10 },
+    { sku: "QLS-6091", name: 'Caster Wheel 6" Urethane',        onHand: 24,  par: 40,  unitCost: 29.40, orderQty: 16,  vendor: "Alder Motion",  lead: 9,  bin: "G-04-1", status: "Pending",  note: "Cart rebuilds",    eta: "2027-01-08", pack: 4  }
+  ];
+
+  // State
+  const state = {
+    rows: INITIAL_ROWS.map(r => ({ ...r })),
+    active: { r: 3, c: 4 },       // E4
+    navPreview: { r: 2, c: 4 },   // E3 (cleared on first user interaction)
+    editing: { r: 3, c: 4, original: "120", isPreview: true }, // E4 Edit mode
+    selection: { anchor: { r: 7, c: 1 }, focus: { r: 9, c: 2 } }, // B8:C10 (3x2)
+    errors: {
+      "E5": { raw: "-24", message: "Order Qty must be 0 or greater (entered -24).", short: "Min 0" }
+    },
+    pasteMeta: {
+      rangeLabel: "D5:I6",
+      applied: ["D5", "D6", "E6", "G5", "G6", "H5", "H6", "I5", "I6"],
+      errors: ["E5"],
+      skipped: ["F5", "F6"],
+      clipped: 0,
+      total: 12,
+      dismissed: false
+    },
+    bannerOverride: null,
+    undoStack: [],
+    redoStack: [],
+    dirty: true,
+    findQuery: "",
+    isDragging: false,
+    cancellingEdit: false
+  };
+
+  // Seed atomic undo entry for the recent D5:I6 batch paste (9 applied + 1 error + 2 locked skipped = 12)
+  state.undoStack.push({
+    type: "paste",
+    label: "paste of 12 cells (D5:I6)",
+    anchor: { r: 4, c: 3 },
+    changes: [
+      { r: 4, c: 3, oldVal: 21.50,           newVal: 22.40,           oldErr: null, newErr: null },
+      { r: 4, c: 4, oldVal: 36,              newVal: -24,             oldErr: null, newErr: { raw: "-24", message: "Order Qty must be 0 or greater (entered -24).", short: "Min 0" } },
+      { r: 4, c: 6, oldVal: "BeltCore Inc.", newVal: "BeltCore Inc.", oldErr: null, newErr: null },
+      { r: 4, c: 7, oldVal: 6,               newVal: 6,               oldErr: null, newErr: null },
+      { r: 4, c: 8, oldVal: "D-07-1",        newVal: "D-07-2",        oldErr: null, newErr: null },
+      { r: 5, c: 3, oldVal: 19.80,           newVal: 21.00,           oldErr: null, newErr: null },
+      { r: 5, c: 4, oldVal: 70,              newVal: 90,              oldErr: null, newErr: null },
+      { r: 5, c: 6, oldVal: "RedOak Valve",  newVal: "RedOak Valve",  oldErr: null, newErr: null },
+      { r: 5, c: 7, oldVal: 5,               newVal: 4,               oldErr: null, newErr: null },
+      { r: 5, c: 8, oldVal: "E-01-4",        newVal: "E-01-5",        oldErr: null, newErr: null }
+    ],
+    pasteMetaBefore: null,
+    pasteMetaAfter: { ...state.pasteMeta, applied: [...state.pasteMeta.applied], errors: [...state.pasteMeta.errors], skipped: [...state.pasteMeta.skipped] }
+  });
+
+  // DOM refs
+  const gridColsEl = document.getElementById("gridCols");
+  const gridHeadEl = document.getElementById("gridHead");
+  const gridBodyEl = document.getElementById("gridBody");
+  const gridFootEl = document.getElementById("gridFoot");
+  const gridViewport = document.getElementById("gridViewport");
+  const edgeFadeRight = document.getElementById("edgeFadeRight");
+  const edgeFadeBottom = document.getElementById("edgeFadeBottom");
+  const pasteBanner = document.getElementById("pasteBanner");
+  const bannerMsg = document.getElementById("bannerMsg");
+  const bannerUndoBtn = document.getElementById("bannerUndoBtn");
+  const bannerUndoLabel = document.getElementById("bannerUndoLabel");
+  const bannerDismissBtn = document.getElementById("bannerDismissBtn");
+  const nameBox = document.getElementById("nameBox");
+  const formulaValue = document.getElementById("formulaValue");
+  const formulaContext = document.getElementById("formulaContext");
+  const statusStats = document.getElementById("statusStats");
+  const statusErrorWrap = document.getElementById("statusErrorWrap");
+  const undoBtn = document.getElementById("undoBtn");
+  const redoBtn = document.getElementById("redoBtn");
+  const saveIndicator = document.getElementById("saveIndicator");
+  const saveLabel = document.getElementById("saveLabel");
+  const errorDescsEl = document.getElementById("errorDescs");
+  const liveRegion = document.getElementById("liveRegion");
+  const findInput = document.getElementById("findInput");
+  const copyTsvBtn = document.getElementById("copyTsvBtn");
+  const submitPoBtn = document.getElementById("submitPoBtn");
+
+  // Formatting & coordinate helpers
+  const fmtInt = n => Number(n).toLocaleString("en-US");
+  const fmtCurr = n => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function coordOf(r, c) {
+    return COLS[c].letter + (r + 1);
+  }
+
+  function parseCoord(str) {
+    const m = /^([A-M])(\d+)$/.exec(str);
+    if (!m) return null;
+    const c = COLS.findIndex(col => col.letter === m[1]);
+    const r = parseInt(m[2], 10) - 1;
+    if (c < 0 || r < 0 || r >= state.rows.length) return null;
+    return { r, c };
+  }
+
+  function selectionBounds() {
+    if (!state.selection) return null;
+    const { anchor, focus } = state.selection;
+    return {
+      r1: Math.min(anchor.r, focus.r),
+      r2: Math.max(anchor.r, focus.r),
+      c1: Math.min(anchor.c, focus.c),
+      c2: Math.max(anchor.c, focus.c)
+    };
+  }
+
+  function calcReorderCost(rIdx) {
+    const dErr = state.errors[coordOf(rIdx, 3)];
+    const eErr = state.errors[coordOf(rIdx, 4)];
+    if (dErr || eErr) return null;
+    const row = state.rows[rIdx];
+    if (row.unitCost === "" || row.unitCost === null || row.orderQty === "" || row.orderQty === null) return null;
+    return Math.round(Number(row.unitCost) * Number(row.orderQty) * 100) / 100;
+  }
+
+  function rawValueAt(r, c) {
+    const col = COLS[c];
+    const row = state.rows[r];
+    if (col.key === "part") return `${row.sku} ${row.name}`;
+    if (col.key === "reorderCost") {
+      const val = calcReorderCost(r);
+      return val === null ? "" : String(val);
+    }
+    const v = row[col.key];
+    return v === null || v === undefined ? "" : String(v);
+  }
+
+  function displayValueAt(r, c) {
+    const col = COLS[c];
+    const row = state.rows[r];
+    if (col.key === "reorderCost") {
+      const val = calcReorderCost(r);
+      return val === null ? "\u2014" : fmtCurr(val);
+    }
+    const v = row[col.key];
+    if (v === "" || v === null || v === undefined) return "\u2014";
+    if (col.type === "currency") return fmtCurr(v);
+    if (col.type === "int") return fmtInt(v);
+    return String(v);
+  }
+
+  function parseAndValidate(col, rawInput) {
+    const s = String(rawInput ?? "").trim();
+    if (col.type === "int") {
+      if (s === "") return { valid: true, value: "" };
+      const cleaned = s.replace(/,/g, "");
+      if (!/^-?\d+$/.test(cleaned)) {
+        return { valid: false, value: s, message: `${col.label} must be a whole number (entered "${s}").`, short: "Not int" };
+      }
+      const n = parseInt(cleaned, 10);
+      const min = col.min ?? 0;
+      if (n < min) {
+        return { valid: false, value: n, message: `${col.label} must be ${min} or greater (entered ${n}).`, short: `Min ${min}` };
+      }
+      return { valid: true, value: n };
+    }
+    if (col.type === "currency") {
+      if (s === "") return { valid: true, value: "" };
+      const cleaned = s.replace(/^\$/, "").replace(/,/g, "").trim();
+      if (!/^-?\d+(\.\d+)?$/.test(cleaned)) {
+        return { valid: false, value: s, message: `${col.label} must be a valid amount (entered "${s}").`, short: "Invalid $" };
+      }
+      const n = Math.round(parseFloat(cleaned) * 100) / 100;
+      if (n < 0) {
+        return { valid: false, value: n, message: `${col.label} must be 0 or greater (entered ${n}).`, short: "Min 0" };
+      }
+      return { valid: true, value: n };
+    }
+    if (col.type === "enum") {
+      if (s === "") return { valid: true, value: "Pending" };
+      const match = col.options.find(opt => opt.toLowerCase() === s.toLowerCase());
+      if (!match) {
+        return { valid: false, value: s, message: `Status must be one of: ${col.options.join(", ")}.`, short: "Invalid" };
+      }
+      return { valid: true, value: match };
+    }
+    return { valid: true, value: s };
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function announce(msg) {
+    liveRegion.textContent = "";
+    requestAnimationFrame(() => {
+      liveRegion.textContent = msg;
+    });
+  }
+
+  // Build static column definitions & headers once
+  function buildFrame() {
+    let colHtml = `<col style="width: var(--gutter-w)">`;
+    COLS.forEach(c => { colHtml += `<col style="width: ${c.width}px">`; });
+    gridColsEl.innerHTML = colHtml;
+
+    let letterRow = `<tr role="row" class="col-letters"><th scope="col" role="columnheader" class="sticky-gutter" aria-label="Row number"></th>`;
+    COLS.forEach((c, ci) => {
+      const cls = [];
+      if (ci === 0) cls.push("sticky-sku");
+      if (c.type === "calc") cls.push("is-locked-col");
+      letterRow += `<th scope="col" role="columnheader" data-col-letter="${c.letter}" class="${cls.join(" ")}">${c.letter}</th>`;
+    });
+    letterRow += `</tr>`;
+
+    let headerRow = `<tr role="row" class="col-headers"><th scope="col" role="columnheader" class="sticky-gutter">#</th>`;
+    COLS.forEach((c, ci) => {
+      const cls = [`align-${c.align}`];
+      if (ci === 0) cls.push("sticky-sku");
+      if (c.type === "calc") cls.push("is-locked-col");
+      if (c.sub) {
+        headerRow += `<th scope="col" role="columnheader" class="${cls.join(" ")}"><div class="th-stack"><span class="th-title-row">${LOCK_SVG}${escapeHtml(c.label)}</span><span class="th-sub">${escapeHtml(c.sub)}</span></div></th>`;
+      } else {
+        headerRow += `<th scope="col" role="columnheader" class="${cls.join(" ")}">${escapeHtml(c.label)}</th>`;
+      }
+    });
+    headerRow += `</tr>`;
+
+    gridHeadEl.innerHTML = letterRow + headerRow;
+  }
+
+  function renderAll({ focusTarget = null, selectEditorText = false } = {}) {
+    renderErrorDescs();
+    renderBody();
+    renderTotals();
+    updateHeaderHighlights();
+    updateFormulaBar();
+    updateBanner();
+    updateStatusBar();
+    updateScrollFades();
+
+    if (focusTarget === "editor") {
+      const inp = document.getElementById("activeEditor");
+      if (inp) {
+        inp.focus();
+        if (selectEditorText) inp.select();
+        else inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+    } else if (focusTarget === "cell") {
+      const td = getCellEl(state.active.r, state.active.c);
+      if (td) td.focus();
+    }
+  }
+
+  function renderErrorDescs() {
+    const html = Object.entries(state.errors)
+      .map(([coord, err]) => `<span id="err-${coord}">${coord} error: ${escapeHtml(err.message)}</span>`)
+      .join("");
+    errorDescsEl.innerHTML = html;
+  }
+
+  function renderBody() {
+    const bounds = selectionBounds();
+    const q = state.findQuery.trim().toLowerCase();
+    const paste = state.pasteMeta && !state.pasteMeta.dismissed ? state.pasteMeta : null;
+    const pasteAppliedSet = new Set(paste ? paste.applied : []);
+    const pasteSkippedSet = new Set(paste ? paste.skipped : []);
+
+    let html = "";
+    state.rows.forEach((row, r) => {
+      const isRowActive = state.active.r === r;
+      const rowHaystack = `${row.sku} ${row.name} ${row.vendor} ${row.bin} ${row.note}`.toLowerCase();
+      const rowDim = q && !rowHaystack.includes(q);
+
+      html += `<tr role="row" class="${isRowActive ? "is-active-row-hdr" : ""} ${rowDim ? "is-find-dim" : ""}">`;
+      html += `<th scope="row" role="rowheader" class="sticky-gutter" aria-label="Row ${r + 1}">${r + 1}</th>`;
+
+      COLS.forEach((col, c) => {
+        const coord = coordOf(r, c);
+        const isEditingCell = state.editing && state.editing.r === r && state.editing.c === c;
+        const isNavActive = !state.editing && state.active.r === r && state.active.c === c;
+        const isNavPreview = state.navPreview && state.navPreview.r === r && state.navPreview.c === c;
+        const err = state.errors[coord];
+        const isSelected = bounds && r >= bounds.r1 && r <= bounds.r2 && c >= bounds.c1 && c <= bounds.c2;
+
+        // Frozen SKU / Part Name identifier column
+        if (c === 0) {
+          const tdCls = ["sticky-sku", "sticky-col", "grid-cell"];
+          const isTabStop = !state.editing && state.active.r === r && state.active.c === c;
+          html += `<th scope="row" role="rowheader" data-r="${r}" data-c="${c}" data-coord="${coord}" tabindex="${isTabStop ? 0 : -1}" aria-readonly="true" class="${tdCls.join(" ")}" title="${escapeHtml(row.sku + ' \u2014 ' + row.name)}">` +
+            `<div class="sku-wrap"><span class="sku-code">${escapeHtml(row.sku)}</span><span class="part-name">${escapeHtml(row.name)}</span></div></th>`;
+          return;
+        }
+
+        const cls = ["grid-cell"];
+        if (col.readonly) cls.push("is-locked");
+        if (isEditingCell) cls.push("is-editing");
+        if (isNavActive) cls.push("is-nav-active");
+        if (isNavPreview) cls.push("is-nav-preview");
+        if (err) cls.push("is-invalid");
+        if (pasteAppliedSet.has(coord) && !err) cls.push("is-pasted");
+        if (pasteSkippedSet.has(coord)) cls.push("is-paste-skipped");
+
+        if (isSelected) {
+          cls.push("is-selected");
+          if (r === bounds.r1) cls.push("sel-top");
+          if (c === bounds.c2) cls.push("sel-right");
+          if (r === bounds.r2) cls.push("sel-bottom");
+          if (c === bounds.c1) cls.push("sel-left");
+          if (r === bounds.r2 && c === bounds.c2) cls.push("sel-br");
+        }
+
+        // Single roving tab stop: editor input holds tabindex=0 while editing; otherwise active cell
+        const tdTabIndex = (!state.editing && state.active.r === r && state.active.c === c) ? 0 : -1;
+        const ariaAttrs = [
+          `role="gridcell"`,
+          `data-r="${r}"`,
+          `data-c="${c}"`,
+          `data-coord="${coord}"`,
+          `tabindex="${tdTabIndex}"`
+        ];
+        if (col.readonly) ariaAttrs.push(`aria-readonly="true"`);
+        if (isSelected) ariaAttrs.push(`aria-selected="true"`);
+        if (err) {
+          ariaAttrs.push(`aria-invalid="true"`);
+          ariaAttrs.push(`aria-errormessage="err-${coord}"`);
+        }
+
+        let inner = "";
+        if (isEditingCell) {
+          const valRaw = rawValueAt(r, c);
+          const inputMode = col.type === "currency" ? "decimal" : (col.type === "int" ? "numeric" : "text");
+          const caretHtml = state.editing.isPreview ? `<span class="sim-caret" aria-hidden="true"></span>` : "";
+          inner = `<div class="editor-shell">` +
+            `<span class="edit-tag" aria-hidden="true">Edit</span>` +
+            `<input id="activeEditor" class="cell-input align-${col.align}" type="text" inputmode="${inputMode}" tabindex="0" value="${escapeHtml(valRaw)}" aria-label="Editing ${coord} ${escapeHtml(col.label)}">` +
+            caretHtml +
+          `</div>`;
+        } else if (err) {
+          inner = `<div class="cell-inner split-cell" title="${escapeHtml(err.message)}">` +
+            `<span class="err-chip">${WARN_SVG}${escapeHtml(err.short || "Error")}</span>` +
+            `<span class="val-err">${escapeHtml(row[col.key])}</span>` +
+          `</div>`;
+        } else if (col.type === "calc") {
+          const cost = calcReorderCost(r);
+          const isSkipped = pasteSkippedSet.has(coord);
+          const leftCue = isSkipped
+            ? `<span class="skipped-tag" title="Locked calculated cell skipped during paste">${LOCK_SVG}Skipped</span>`
+            : LOCK_SVG;
+          const rightVal = cost === null
+            ? `<span class="stale-dash" title="Stale \u2014 fix validation error on row ${r + 1} to recalculate">&mdash;</span>`
+            : `<span class="val-num">${fmtCurr(cost)}</span>`;
+          inner = `<div class="cell-inner split-cell">${leftCue}${rightVal}</div>`;
+        } else if (col.type === "enum") {
+          const s = row.status || "Pending";
+          const stKey = s.toLowerCase();
+          inner = `<div class="cell-inner align-left"><span class="status-badge status-${escapeHtml(stKey)}"><span class="status-shape" aria-hidden="true"></span>${escapeHtml(s)}</span></div>`;
+        } else if (col.type === "currency" || col.type === "int") {
+          const disp = displayValueAt(r, c);
+          inner = `<div class="cell-inner align-right"><span class="val-num ${disp === "\u2014" ? "val-muted" : ""}">${escapeHtml(disp)}</span></div>`;
+        } else {
+          const disp = displayValueAt(r, c);
+          inner = `<div class="cell-inner align-left"><span class="val-text ${disp === "\u2014" ? "val-muted" : ""}">${escapeHtml(disp)}</span></div>`;
+        }
+
+        html += `<td ${ariaAttrs.join(" ")} class="${cls.join(" ")}">${inner}</td>`;
+      });
+
+      html += `</tr>`;
+    });
+
+    gridBodyEl.innerHTML = html;
+  }
+
+  function renderTotals() {
+    let sumOnHand = 0, sumPar = 0, sumOrderQty = 0, sumCost = 0;
+    const errCount = Object.keys(state.errors).length;
+    const excludedRows = [];
+
+    state.rows.forEach((row, r) => {
+      if (!state.errors[coordOf(r, 1)] && row.onHand !== "") sumOnHand += Number(row.onHand);
+      if (!state.errors[coordOf(r, 2)] && row.par !== "") sumPar += Number(row.par);
+      if (!state.errors[coordOf(r, 4)] && row.orderQty !== "") sumOrderQty += Number(row.orderQty);
+      else if (state.errors[coordOf(r, 4)]) excludedRows.push(coordOf(r, 4));
+      const cost = calcReorderCost(r);
+      if (cost !== null) sumCost += cost;
+    });
+
+    const star = excludedRows.length > 0 ? "*" : "";
+    const skuNote = excludedRows.length > 0
+      ? `Totals (${state.rows.length} SKUs)<span class="tfoot-sub">excl. ${excludedRows.join(", ")}</span>`
+      : `Totals (${state.rows.length} SKUs)`;
+
+    let html = `<tr role="row">`;
+    html += `<th scope="row" class="sticky-gutter" aria-label="Totals">&Sigma;</th>`;
+    html += `<td class="sticky-sku sticky-col" aria-readonly="true"><div class="tfoot-cell">${skuNote}</div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell align-right">${fmtInt(sumOnHand)}</div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell align-right">${fmtInt(sumPar)}</div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell align-right val-muted">&mdash;</div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell align-right">${fmtInt(sumOrderQty)}${star}</div></td>`;
+    html += `<td aria-readonly="true" style="background: var(--bg-locked-header);"><div class="tfoot-cell split-cell">${LOCK_SVG}<span>${fmtCurr(sumCost)}${star}</span></div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell"></div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell"></div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell"></div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell val-muted" style="font-weight:500;font-size:11px;">${errCount === 0 ? "All valid" : errCount + " error"}</div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell"></div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell"></div></td>`;
+    html += `<td aria-readonly="true"><div class="tfoot-cell"></div></td>`;
+    html += `</tr>`;
+
+    gridFootEl.innerHTML = html;
+  }
+
+  function updateHeaderHighlights() {
+    const activeLetter = COLS[state.active.c].letter;
+    gridHeadEl.querySelectorAll("th[data-col-letter]").forEach(th => {
+      th.classList.toggle("is-active-col-hdr", th.dataset.colLetter === activeLetter);
+    });
+  }
+
+  function updateFormulaBar() {
+    const { r, c } = state.active;
+    const coord = coordOf(r, c);
+    const col = COLS[c];
+    const row = state.rows[r];
+    const err = state.errors[coord];
+
+    nameBox.textContent = coord;
+    formulaValue.classList.remove("is-error");
+    formulaContext.classList.remove("is-error");
+
+    if (err) {
+      formulaValue.textContent = String(err.raw);
+      formulaValue.classList.add("is-error");
+      formulaContext.innerHTML = `${WARN_SVG} ${escapeHtml(err.message)}`;
+      formulaContext.classList.add("is-error");
+    } else if (col.type === "calc") {
+      const cost = calcReorderCost(r);
+      const expr = `=D${r + 1}*E${r + 1}`;
+      formulaValue.textContent = cost === null ? `${expr}   \u2192   Stale (fix error in D${r + 1} or E${r + 1})` : `${expr}   \u2192   ${fmtCurr(cost)}`;
+      formulaContext.innerHTML = `${LOCK_SVG} <strong>Read-only</strong> &middot; calculated from Unit Cost &times; Order Qty`;
+    } else if (col.key === "part") {
+      formulaValue.textContent = `${row.sku} \u2014 ${row.name}`;
+      formulaContext.innerHTML = `${LOCK_SVG} <strong>Pinned identifier</strong> &middot; read-only`;
+    } else if (col.readonly) {
+      formulaValue.textContent = rawValueAt(r, c);
+      formulaContext.innerHTML = `${LOCK_SVG} <strong>Read-only</strong> &middot; ${escapeHtml(col.label)}`;
+    } else {
+      formulaValue.textContent = rawValueAt(r, c);
+      const ruleHint = col.type === "int" ? `Integer \u2265 ${col.min ?? 0}` :
+        col.type === "currency" ? "USD \u2265 0" :
+        col.type === "enum" ? col.options.join(" / ") : "Text";
+      formulaContext.innerHTML = `<strong>${escapeHtml(col.labelFull || col.label)}</strong> &middot; ${escapeHtml(row.sku)} ${escapeHtml(row.name)} &middot; ${ruleHint}`;
+    }
+  }
+
+  function updateBanner() {
+    if (state.bannerOverride) {
+      pasteBanner.classList.remove("is-hidden", "is-clean", "is-error");
+      pasteBanner.classList.add(state.bannerOverride.kind === "error" ? "is-error" : "is-clean");
+      bannerMsg.innerHTML = state.bannerOverride.html;
+      if (state.bannerOverride.showRedo && state.redoStack.length > 0) {
+        bannerUndoBtn.style.display = "inline-flex";
+        bannerUndoLabel.textContent = "Redo paste";
+        bannerUndoBtn.dataset.mode = "redo";
+      } else {
+        bannerUndoBtn.style.display = "none";
+      }
+      return;
+    }
+
+    const p = state.pasteMeta;
+    if (!p || p.dismissed) {
+      pasteBanner.classList.add("is-hidden");
+      return;
+    }
+
+    pasteBanner.classList.remove("is-hidden", "is-error", "is-clean");
+    const hasIssues = p.errors.length > 0 || p.skipped.length > 0 || p.clipped > 0;
+    if (!hasIssues) pasteBanner.classList.add("is-clean");
+
+    const parts = [];
+    parts.push(`<strong>Pasted ${p.total} cell${p.total === 1 ? "" : "s"} into ${escapeHtml(p.rangeLabel)}</strong>`);
+    parts.push(`<span>${p.applied.length} applied</span>`);
+    if (p.errors.length > 0) {
+      const links = p.errors.map(coord => `<button type="button" class="inline-link-btn" data-jump-coord="${coord}">${coord}</button>`).join(", ");
+      parts.push(`<span>${p.errors.length} error${p.errors.length === 1 ? "" : "s"} in ${links}</span>`);
+    }
+    if (p.skipped.length > 0) {
+      parts.push(`<span>${p.skipped.length} locked cell${p.skipped.length === 1 ? "" : "s"} skipped (${p.skipped.join(", ")})</span>`);
+    }
+    if (p.clipped > 0) {
+      parts.push(`<span>${p.clipped} out-of-bounds skipped</span>`);
+    }
+
+    bannerMsg.innerHTML = (hasIssues ? WARN_SVG : "") + parts.join(`<span class="banner-dot">&middot;</span>`);
+    bannerUndoBtn.style.display = state.undoStack.length > 0 ? "inline-flex" : "none";
+    bannerUndoLabel.textContent = "Undo paste";
+    bannerUndoBtn.dataset.mode = "undo";
+  }
+
+  function updateStatusBar() {
+    const bounds = selectionBounds();
+    if (bounds) {
+      const count = (bounds.r2 - bounds.r1 + 1) * (bounds.c2 - bounds.c1 + 1);
+      const label = count === 1 ? coordOf(bounds.r1, bounds.c1) : `${coordOf(bounds.r1, bounds.c1)}:${coordOf(bounds.r2, bounds.c2)}`;
+      const nums = [];
+      for (let r = bounds.r1; r <= bounds.r2; r++) {
+        for (let c = bounds.c1; c <= bounds.c2; c++) {
+          const col = COLS[c];
+          if (col.type === "int" || col.type === "currency" || col.type === "calc") {
+            const raw = rawValueAt(r, c);
+            if (raw !== "" && !state.errors[coordOf(r, c)]) {
+              const n = Number(raw);
+              if (Number.isFinite(n)) nums.push(n);
+            }
+          }
+        }
+      }
+      if (nums.length > 0) {
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const avg = sum / nums.length;
+        const min = Math.min(...nums);
+        const max = Math.max(...nums);
+        const isCurrOnly = COLS.slice(bounds.c1, bounds.c2 + 1).every(col => col.type === "currency" || col.type === "calc");
+        const f = isCurrOnly ? fmtCurr : n => Number.isInteger(n) ? fmtInt(n) : fmtCurr(n);
+        statusStats.innerHTML = `<span>Selected <strong>${label}</strong> (${count} cell${count === 1 ? "" : "s"})</span>` +
+          `<span>&middot;</span><span>Sum <strong>${f(sum)}</strong></span>` +
+          `<span>&middot;</span><span>Avg <strong>${fmtCurr(avg)}</strong></span>` +
+          `<span>&middot;</span><span>Min ${f(min)}</span>` +
+          `<span>&middot;</span><span>Max ${f(max)}</span>`;
+      } else {
+        statusStats.innerHTML = `<span>Selected <strong>${label}</strong> (${count} cell${count === 1 ? "" : "s"})</span>`;
+      }
+    } else {
+      statusStats.innerHTML = `<span>Active <strong>${coordOf(state.active.r, state.active.c)}</strong></span>`;
+    }
+
+    const errKeys = Object.keys(state.errors);
+    if (errKeys.length > 0) {
+      statusErrorWrap.innerHTML = `<button type="button" class="inline-link-btn" data-jump-coord="${errKeys[0]}">${errKeys.length} validation error${errKeys.length === 1 ? "" : "s"} (${errKeys.join(", ")})</button>`;
+    } else {
+      statusErrorWrap.innerHTML = `<span style="color: var(--ink-ok); font-weight: 500;">0 errors</span>`;
+    }
+
+    undoBtn.disabled = state.undoStack.length === 0;
+    redoBtn.disabled = state.redoStack.length === 0;
+    saveIndicator.classList.toggle("is-saved", !state.dirty);
+    saveLabel.textContent = state.dirty ? "Unsaved changes" : "All changes saved";
+  }
+
+  function updateScrollFades() {
+    const maxRight = gridViewport.scrollWidth - gridViewport.clientWidth - gridViewport.scrollLeft;
+    const maxBottom = gridViewport.scrollHeight - gridViewport.clientHeight - gridViewport.scrollTop;
+    edgeFadeRight.classList.toggle("is-off", maxRight <= 4);
+    edgeFadeBottom.classList.toggle("is-off", maxBottom <= 4);
+  }
+
+  function getCellEl(r, c) {
+    return gridBodyEl.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+  }
+
+  function clearPreviewMarkers() {
+    state.navPreview = null;
+    if (state.editing && state.editing.isPreview) {
+      state.editing.isPreview = false;
+    }
+  }
+
+  function ensureCellVisible(r, c) {
+    const td = getCellEl(r, c);
+    if (!td) return;
+    const vRect = gridViewport.getBoundingClientRect();
+    const tRect = td.getBoundingClientRect();
+    const stickyLeft = 38 + 268;
+    const stickyTop = 56;
+    const stickyBottom = 36;
+    if (tRect.top < vRect.top + stickyTop) {
+      gridViewport.scrollTop -= (vRect.top + stickyTop - tRect.top);
+    } else if (tRect.bottom > vRect.bottom - stickyBottom - 10) {
+      gridViewport.scrollTop += (tRect.bottom - (vRect.bottom - stickyBottom - 10));
+    }
+    if (c > 0) {
+      if (tRect.left < vRect.left + stickyLeft) {
+        gridViewport.scrollLeft -= (vRect.left + stickyLeft - tRect.left);
+      } else if (tRect.right > vRect.right - 12) {
+        gridViewport.scrollLeft += (tRect.right - (vRect.right - 12));
+      }
+    }
+    updateScrollFades();
+  }
+
+  function moveActive(r, c, { extend = false } = {}) {
+    r = Math.max(0, Math.min(state.rows.length - 1, r));
+    c = Math.max(0, Math.min(COLS.length - 1, c));
+    clearPreviewMarkers();
+    state.active = { r, c };
+    if (extend && state.selection) {
+      state.selection = { anchor: state.selection.anchor, focus: { r, c } };
+    } else {
+      state.selection = { anchor: { r, c }, focus: { r, c } };
+    }
+    renderAll({ focusTarget: "cell" });
+    ensureCellVisible(r, c);
+  }
+
+  function enterEditMode(r, c, initialChar = null) {
+    const col = COLS[c];
+    if (col.readonly) {
+      announce(`${coordOf(r, c)} is read-only`);
+      return;
+    }
+    clearPreviewMarkers();
+    state.active = { r, c };
+    state.selection = { anchor: { r, c }, focus: { r, c } };
+    state.editing = { r, c, original: rawValueAt(r, c), isPreview: false };
+    renderAll({ focusTarget: "editor", selectEditorText: initialChar === null });
+    const inp = document.getElementById("activeEditor");
+    if (inp && initialChar !== null) {
+      inp.value = initialChar;
+      inp.setSelectionRange(initialChar.length, initialChar.length);
+    }
+    announce(`Editing ${coordOf(r, c)}, current value ${state.editing.original || "blank"}`);
+  }
+
+  function commitEdit({ move = null } = {}) {
+    if (!state.editing || state.cancellingEdit) return;
+    const inp = document.getElementById("activeEditor");
+    const { r, c } = state.editing;
+    const col = COLS[c];
+    const coord = coordOf(r, c);
+    const rawDraft = inp ? inp.value : state.editing.original;
+    const oldVal = state.rows[r][col.key];
+    const oldErr = state.errors[coord] || null;
+
+    const result = parseAndValidate(col, rawDraft);
+    const newVal = result.value;
+    const newErr = result.valid ? null : { raw: rawDraft, message: result.message, short: result.short };
+
+    state.editing = null;
+
+    if (String(oldVal) !== String(newVal) || Boolean(oldErr) !== Boolean(newErr) || (oldErr && newErr && oldErr.message !== newErr.message)) {
+      state.rows[r][col.key] = newVal;
+      if (newErr) state.errors[coord] = newErr;
+      else delete state.errors[coord];
+
+      state.undoStack.push({
+        type: "edit",
+        label: `edit to ${coord}`,
+        anchor: { r, c },
+        changes: [{ r, c, oldVal, newVal, oldErr, newErr }],
+        pasteMetaBefore: state.pasteMeta,
+        pasteMetaAfter: state.pasteMeta
+      });
+      state.redoStack = [];
+      state.dirty = true;
+      state.bannerOverride = null;
+
+      if (newErr) {
+        announce(`${coord} error: ${newErr.message}`);
+      } else {
+        announce(`Updated ${coord} to ${displayValueAt(r, c)}`);
+      }
+    }
+
+    if (move === "down") {
+      state.active = { r: Math.min(state.rows.length - 1, r + 1), c };
+      state.selection = { anchor: state.active, focus: state.active };
+    } else if (move === "up") {
+      state.active = { r: Math.max(0, r - 1), c };
+      state.selection = { anchor: state.active, focus: state.active };
+    } else if (move === "right") {
+      let nr = r, nc = c + 1;
+      if (nc >= COLS.length) { nc = 1; nr = Math.min(state.rows.length - 1, r + 1); }
+      state.active = { r: nr, c: nc };
+      state.selection = { anchor: state.active, focus: state.active };
+    } else if (move === "left") {
+      let nr = r, nc = c - 1;
+      if (nc < 1) { nc = COLS.length - 1; nr = Math.max(0, r - 1); }
+      state.active = { r: nr, c: nc };
+      state.selection = { anchor: state.active, focus: state.active };
+    }
+
+    renderAll({ focusTarget: move === "blur" ? null : "cell" });
+    if (move && move !== "blur") ensureCellVisible(state.active.r, state.active.c);
+  }
+
+  function cancelEdit() {
+    if (!state.editing) return;
+    const { r, c, original } = state.editing;
+    const coord = coordOf(r, c);
+    state.cancellingEdit = true;
+    state.editing = null;
+    clearPreviewMarkers();
+    renderAll({ focusTarget: "cell" });
+    state.cancellingEdit = false;
+    announce(`Cancelled edit on ${coord}; reverted to ${original || "blank"}`);
+  }
+
+  function clearSelectedCells() {
+    const bounds = selectionBounds();
+    if (!bounds) return;
+    const changes = [];
+    let skipped = 0;
+
+    for (let r = bounds.r1; r <= bounds.r2; r++) {
+      for (let c = bounds.c1; c <= bounds.c2; c++) {
+        const col = COLS[c];
+        if (col.readonly) { skipped++; continue; }
+        const coord = coordOf(r, c);
+        const oldVal = state.rows[r][col.key];
+        const oldErr = state.errors[coord] || null;
+        if (oldVal !== "" || oldErr) {
+          changes.push({ r, c, oldVal, newVal: "", oldErr, newErr: null });
+          state.rows[r][col.key] = "";
+          delete state.errors[coord];
+        }
+      }
+    }
+
+    if (changes.length === 0) {
+      if (skipped > 0) announce(`Read-only: ${skipped} locked cell${skipped === 1 ? "" : "s"} skipped`);
+      return;
+    }
+
+    state.undoStack.push({
+      type: "clear",
+      label: `clear of ${changes.length} cell${changes.length === 1 ? "" : "s"}`,
+      anchor: { r: bounds.r1, c: bounds.c1 },
+      changes,
+      pasteMetaBefore: state.pasteMeta,
+      pasteMetaAfter: null
+    });
+    state.redoStack = [];
+    state.pasteMeta = null;
+    state.dirty = true;
+    state.bannerOverride = {
+      kind: "clean",
+      html: `<strong>Cleared ${changes.length} cell${changes.length === 1 ? "" : "s"}</strong>${skipped > 0 ? `<span class="banner-dot">&middot;</span><span>${skipped} locked cell${skipped === 1 ? "" : "s"} skipped</span>` : ""}`,
+      showRedo: false
+    };
+    renderAll({ focusTarget: "cell" });
+    announce(`Cleared ${changes.length} cells${skipped > 0 ? `; ${skipped} locked skipped` : ""}`);
+  }
+
+  function performUndo() {
+    if (state.undoStack.length === 0) return;
+    if (state.editing) cancelEdit();
+    clearPreviewMarkers();
+    const tx = state.undoStack.pop();
+    tx.changes.forEach(ch => {
+      const col = COLS[ch.c];
+      const coord = coordOf(ch.r, ch.c);
+      state.rows[ch.r][col.key] = ch.oldVal;
+      if (ch.oldErr) state.errors[coord] = ch.oldErr;
+      else delete state.errors[coord];
+    });
+    state.pasteMeta = tx.pasteMetaBefore ? { ...tx.pasteMetaBefore } : null;
+    state.redoStack.push(tx);
+    state.active = { ...tx.anchor };
+    state.selection = { anchor: { ...tx.anchor }, focus: { ...tx.anchor } };
+    state.dirty = state.undoStack.length > 0;
+    state.bannerOverride = {
+      kind: "clean",
+      html: `<strong>Undid ${escapeHtml(tx.label)}.</strong><span>All values and formulas restored.</span>`,
+      showRedo: tx.type === "paste"
+    };
+    renderAll({ focusTarget: "cell" });
+    ensureCellVisible(tx.anchor.r, tx.anchor.c);
+    announce(`Undid ${tx.label}`);
+  }
+
+  function performRedo() {
+    if (state.redoStack.length === 0) return;
+    if (state.editing) cancelEdit();
+    clearPreviewMarkers();
+    const tx = state.redoStack.pop();
+    tx.changes.forEach(ch => {
+      const col = COLS[ch.c];
+      const coord = coordOf(ch.r, ch.c);
+      state.rows[ch.r][col.key] = ch.newVal;
+      if (ch.newErr) state.errors[coord] = ch.newErr;
+      else delete state.errors[coord];
+    });
+    state.pasteMeta = tx.pasteMetaAfter ? { ...tx.pasteMetaAfter } : null;
+    state.undoStack.push(tx);
+    state.active = { ...tx.anchor };
+    state.selection = { anchor: { ...tx.anchor }, focus: { ...tx.anchor } };
+    state.dirty = true;
+    state.bannerOverride = null;
+    renderAll({ focusTarget: "cell" });
+    ensureCellVisible(tx.anchor.r, tx.anchor.c);
+    announce(`Redid ${tx.label}`);
+  }
+
+  function buildTsvAndHtml() {
+    const bounds = selectionBounds() || { r1: state.active.r, r2: state.active.r, c1: state.active.c, c2: state.active.c };
+    const tsvLines = [];
+    let htmlRows = "";
+    for (let r = bounds.r1; r <= bounds.r2; r++) {
+      const tsvCells = [];
+      let tds = "";
+      for (let c = bounds.c1; c <= bounds.c2; c++) {
+        const raw = rawValueAt(r, c);
+        const needsQuote = /[\t\n"]/.test(raw);
+        tsvCells.push(needsQuote ? `"${raw.replace(/"/g, '""')}"` : raw);
+        tds += `<td>${escapeHtml(displayValueAt(r, c))}</td>`;
+      }
+      tsvLines.push(tsvCells.join("\t"));
+      htmlRows += `<tr>${tds}</tr>`;
+    }
+    return {
+      tsv: tsvLines.join("\n"),
+      html: `<table><tbody>${htmlRows}</tbody></table>`,
+      rows: bounds.r2 - bounds.r1 + 1,
+      cols: bounds.c2 - bounds.c1 + 1
+    };
+  }
+
+  function parseClipboardMatrix(clipboardData) {
+    const html = clipboardData.getData("text/html");
+    if (html && /<tr[\s>]/i.test(html)) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const trs = Array.from(doc.querySelectorAll("tr"));
+      if (trs.length > 0) {
+        return trs.map(tr => Array.from(tr.querySelectorAll("td, th")).map(cell => cell.textContent ?? ""));
+      }
+    }
+    const text = clipboardData.getData("text/plain") || "";
+    const normalized = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const lines = normalized.endsWith("\n") ? normalized.slice(0, -1).split("\n") : normalized.split("\n");
+    return lines.map(line => line.split("\t"));
+  }
+
+  function applyMatrixPaste(matrix) {
+    if (!matrix || matrix.length === 0) return;
+    clearPreviewMarkers();
+    const bounds = selectionBounds();
+    const startR = bounds ? bounds.r1 : state.active.r;
+    const startC = bounds ? bounds.c1 : state.active.c;
+
+    const applied = [];
+    const errCoords = [];
+    const skipped = [];
+    const changes = [];
+    let clipped = 0;
+    let total = 0;
+
+    matrix.forEach((mRow, dr) => {
+      mRow.forEach((rawCell, dc) => {
+        total++;
+        const r = startR + dr;
+        const c = startC + dc;
+        if (r >= state.rows.length || c >= COLS.length) {
+          clipped++;
+          return;
+        }
+        const col = COLS[c];
+        const coord = coordOf(r, c);
+        if (col.readonly) {
+          skipped.push(coord);
+          return;
+        }
+        const oldVal = state.rows[r][col.key];
+        const oldErr = state.errors[coord] || null;
+        const res = parseAndValidate(col, rawCell);
+        const newVal = res.value;
+        const newErr = res.valid ? null : { raw: rawCell, message: res.message, short: res.short };
+        changes.push({ r, c, oldVal, newVal, oldErr, newErr });
+        state.rows[r][col.key] = newVal;
+        if (newErr) {
+          state.errors[coord] = newErr;
+          errCoords.push(coord);
+        } else {
+          delete state.errors[coord];
+          applied.push(coord);
+        }
+      });
+    });
+
+    const endR = Math.min(state.rows.length - 1, startR + matrix.length - 1);
+    const maxCols = Math.max(...matrix.map(mr => mr.length));
+    const endC = Math.min(COLS.length - 1, startC + maxCols - 1);
+    const rangeLabel = total === 1 ? coordOf(startR, startC) : `${coordOf(startR, startC)}:${coordOf(endR, endC)}`;
+
+    const nextMeta = {
+      rangeLabel,
+      applied,
+      errors: errCoords,
+      skipped,
+      clipped,
+      total,
+      dismissed: false
+    };
+
+    state.undoStack.push({
+      type: "paste",
+      label: `paste of ${total} cell${total === 1 ? "" : "s"} (${rangeLabel})`,
+      anchor: { r: startR, c: startC },
+      changes,
+      pasteMetaBefore: state.pasteMeta,
+      pasteMetaAfter: nextMeta
+    });
+    state.redoStack = [];
+    state.pasteMeta = nextMeta;
+    state.bannerOverride = null;
+    state.dirty = true;
+
+    renderAll({ focusTarget: "cell" });
+    announce(
+      `Pasted ${total} cells into ${rangeLabel}: ${applied.length} applied` +
+      (errCoords.length ? `, ${errCoords.length} error in ${errCoords.join(", ")}` : "") +
+      (skipped.length ? `, ${skipped.length} locked skipped` : "") +
+      (clipped ? `, ${clipped} out of bounds` : "")
+    );
+  }
+
+  function jumpToCoord(coord) {
+    const pos = parseCoord(coord);
+    if (!pos) return;
+    if (state.editing) cancelEdit();
+    moveActive(pos.r, pos.c);
+  }
+
+  // Event listeners
+  gridBodyEl.addEventListener("mousedown", e => {
+    if (e.target.closest("#activeEditor") || e.target.closest(".editor-shell")) return;
+    const cell = e.target.closest("[data-r][data-c]");
+    if (!cell) return;
+    const r = Number(cell.dataset.r);
+    const c = Number(cell.dataset.c);
+    e.preventDefault();
+
+    if (state.editing) {
+      if (state.editing.r === r && state.editing.c === c) return;
+      if (state.editing.isPreview) {
+        state.editing = null;
+      } else {
+        commitEdit({ move: "blur" });
+      }
+    }
+
+    clearPreviewMarkers();
+    if (e.shiftKey) {
+      state.active = { r, c };
+      state.selection = { anchor: state.selection ? state.selection.anchor : { r, c }, focus: { r, c } };
+    } else {
+      state.active = { r, c };
+      state.selection = { anchor: { r, c }, focus: { r, c } };
+      state.isDragging = true;
+    }
+    renderAll({ focusTarget: "cell" });
+  });
+
+  gridBodyEl.addEventListener("mousemove", e => {
+    if (!state.isDragging) return;
+    const cell = e.target.closest("[data-r][data-c]");
+    if (!cell) return;
+    const r = Number(cell.dataset.r);
+    const c = Number(cell.dataset.c);
+    if (state.selection && (state.selection.focus.r !== r || state.selection.focus.c !== c)) {
+      state.active = { r, c };
+      state.selection = { anchor: state.selection.anchor, focus: { r, c } };
+      renderAll();
+    }
+  });
+
+  window.addEventListener("mouseup", () => {
+    state.isDragging = false;
+  });
+
+  gridBodyEl.addEventListener("dblclick", e => {
+    const cell = e.target.closest("[data-r][data-c]");
+    if (!cell) return;
+    enterEditMode(Number(cell.dataset.r), Number(cell.dataset.c), null);
+  });
+
+  gridViewport.addEventListener("keydown", e => {
+    if (e.isComposing) return;
+
+    // Edit mode keyboard handling
+    if (state.editing && e.target.id === "activeEditor") {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        cancelEdit();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        commitEdit({ move: e.shiftKey ? "up" : "down" });
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        commitEdit({ move: e.shiftKey ? "left" : "right" });
+      }
+      return;
+    }
+
+    // Navigation mode keyboard handling
+    const { r, c } = state.active;
+    const mod = e.metaKey || e.ctrlKey;
+
+    if (mod && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      if (e.shiftKey) performRedo();
+      else performUndo();
+      return;
+    }
+    if (mod && e.key.toLowerCase() === "y") {
+      e.preventDefault();
+      performRedo();
+      return;
+    }
+    if (e.key === "ArrowUp")    { e.preventDefault(); moveActive(r - 1, c, { extend: e.shiftKey }); return; }
+    if (e.key === "ArrowDown")  { e.preventDefault(); moveActive(r + 1, c, { extend: e.shiftKey }); return; }
+    if (e.key === "ArrowLeft")  { e.preventDefault(); moveActive(r, c - 1, { extend: e.shiftKey }); return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); moveActive(r, c + 1, { extend: e.shiftKey }); return; }
+    if (e.key === "Home")       { e.preventDefault(); moveActive(mod ? 0 : r, mod ? 0 : 0); return; }
+    if (e.key === "End")        { e.preventDefault(); moveActive(mod ? state.rows.length - 1 : r, COLS.length - 1); return; }
+    if (e.key === "Enter" || e.key === "F2") {
+      e.preventDefault();
+      enterEditMode(r, c, null);
+      return;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      clearPreviewMarkers();
+      state.selection = { anchor: { r, c }, focus: { r, c } };
+      renderAll({ focusTarget: "cell" });
+      return;
+    }
+    if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      clearSelectedCells();
+      return;
+    }
+    if (!mod && !e.altKey && e.key.length === 1) {
+      if (COLS[c].readonly) {
+        announce(`${coordOf(r, c)} is read-only`);
+        return;
+      }
+      e.preventDefault();
+      enterEditMode(r, c, e.key);
+    }
+  });
+
+  // Guard blur on editor against Escape race
+  gridBodyEl.addEventListener("focusout", e => {
+    if (e.target.id === "activeEditor" && state.editing && !state.cancellingEdit) {
+      if (state.editing.isPreview) return;
+      commitEdit({ move: "blur" });
+    }
+  });
+
+  // Native clipboard Copy / Paste inside grid
+  gridViewport.addEventListener("copy", e => {
+    if (state.editing && e.target.id === "activeEditor") return;
+    const data = buildTsvAndHtml();
+    e.clipboardData.setData("text/plain", data.tsv);
+    e.clipboardData.setData("text/html", data.html);
+    e.preventDefault();
+    announce(`Copied ${data.rows} row${data.rows === 1 ? "" : "s"} by ${data.cols} column${data.cols === 1 ? "" : "s"}`);
+  });
+
+  gridViewport.addEventListener("paste", e => {
+    if (state.editing && e.target.id === "activeEditor") return;
+    e.preventDefault();
+    const matrix = parseClipboardMatrix(e.clipboardData);
+    applyMatrixPaste(matrix);
+  });
+
+  gridViewport.addEventListener("scroll", updateScrollFades);
+  window.addEventListener("resize", updateScrollFades);
+
+  // Delegated click for jump-to-error links
+  document.addEventListener("click", e => {
+    const btn = e.target.closest("[data-jump-coord]");
+    if (btn) {
+      jumpToCoord(btn.dataset.jumpCoord);
+    }
+  });
+
+  bannerUndoBtn.addEventListener("click", () => {
+    if (bannerUndoBtn.dataset.mode === "redo") performRedo();
+    else performUndo();
+  });
+
+  bannerDismissBtn.addEventListener("click", () => {
+    if (state.bannerOverride) {
+      state.bannerOverride = null;
+      pasteBanner.classList.add("is-hidden");
+    } else if (state.pasteMeta) {
+      state.pasteMeta.dismissed = true;
+      updateBanner();
+    }
+  });
+
+  undoBtn.addEventListener("click", performUndo);
+  redoBtn.addEventListener("click", performRedo);
+
+  copyTsvBtn.addEventListener("click", () => {
+    const data = buildTsvAndHtml();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(data.tsv).catch(() => {});
+    }
+    const orig = copyTsvBtn.innerHTML;
+    copyTsvBtn.textContent = `Copied ${data.rows}\u00d7${data.cols}`;
+    announce(`Copied ${data.rows} row${data.rows === 1 ? "" : "s"} by ${data.cols} column${data.cols === 1 ? "" : "s"}`);
+    setTimeout(() => { copyTsvBtn.innerHTML = orig; }, 1400);
+  });
+
+  submitPoBtn.addEventListener("click", () => {
+    if (state.editing && !state.editing.isPreview) commitEdit({ move: "blur" });
+    const errKeys = Object.keys(state.errors);
+    if (errKeys.length > 0) {
+      state.bannerOverride = {
+        kind: "error",
+        html: `${WARN_SVG}<strong>Cannot submit PO:</strong><span>fix ${errKeys.length} validation error${errKeys.length === 1 ? "" : "s"} first (${errKeys.map(k => `<button type="button" class="inline-link-btn" data-jump-coord="${k}">${k}</button>`).join(", ")}).</span>`,
+        showRedo: false
+      };
+      jumpToCoord(errKeys[0]);
+      announce(`Submit blocked: fix validation error in ${errKeys.join(", ")}`);
+      return;
+    }
+    state.dirty = false;
+    state.bannerOverride = {
+      kind: "clean",
+      html: `<strong>Saved PO #QL-2027-0148</strong><span>All 18 line items validated.</span>`,
+      showRedo: false
+    };
+    renderAll({ focusTarget: "cell" });
+    announce("PO #QL-2027-0148 saved and validated");
+  });
+
+  findInput.addEventListener("input", () => {
+    state.findQuery = findInput.value;
+    renderBody();
+  });
+
+  // Initial render (preserves simultaneous E3 Navigation, E4 Edit, B8:C10 Selection, D5:I6 Paste, E5 Error)
+  buildFrame();
+  renderAll();
+})();
+</script>
+</body>
+</html>

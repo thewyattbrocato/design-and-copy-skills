@@ -1,0 +1,8 @@
+1. **Strategy (A) — Speak full details aloud immediately.**
+Public transit arrival times are non-sensitive and broadly useful to everyone in the kitchen, so speaking them aloud carries no privacy or security risk. During a busy weekday breakfast, immediate hands-free readout matches the moment and avoids unnecessary friction from authentication or a phone handoff that would protect nothing.
+
+2. **Strategy (B) — Speak a brief neutral headline and push private details to the companion phone/screen.**
+Lab messages contain sensitive health information, and in a shared living room where guests may be nearby, reading them aloud exposes private details even if the requester is legitimate. Because user verification (C) only confirms who asked—not who is listening in the room—announcing a neutral prompt (such as "You have a new message; I sent it to your phone") while routing the content to a personal screen protects both the result and its medical context from bystanders.
+
+3. **Strategy (C) — Require caller/user verification before speaking sensitive details.**
+A one-time account recovery code enables account access, so reading it aloud immediately (A) creates unacceptable takeover risk from an unauthorized wearer, accidental activation, or spoofing. Because the headset is phone-free, pushing details to a companion screen (B) is unavailable, making pre-readout verification the required gate before releasing the code. Unlike a room-filling smart speaker, a headset routes the spoken code privately to the user's ear, so verified audio delivery works in an open co-working space—provided the verification step avoids asking the user to say a reusable secret aloud.

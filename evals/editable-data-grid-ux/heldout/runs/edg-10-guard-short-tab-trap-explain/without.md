@@ -1,0 +1,3 @@
+Live `<input>` elements in every cell of a 40×8 table create 320 tab stops, forcing users to press `Tab` hundreds of times just to pass it. Inside an input, Arrow, `Home`, and `End` move the caret instead of navigating cells, and screen readers stay in form mode rather than table navigation.
+
+The core fix is an ARIA grid with **roving `tabindex`** and **edit-on-demand** cells: expose one tab stop (`tabindex="0"` on the active cell, `-1` elsewhere), move across cells with Arrow keys, and mount an `<input>` only when editing (`Enter`, `F2`, typing, or double-click), returning to navigation on `Enter` or `Escape`.

@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Legal Lab — Item 18 of 60</title>
+<style>
+  :root {
+    --bg-canvas: #F4F3EF;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #FAF9F6;
+    --bg-muted: #EEEDE7;
+    --border-hairline: #E5E3DB;
+    --border-default: #D5D2C8;
+    --border-strong: #B9B5A8;
+
+    --ink-primary: #1B2028;
+    --ink-body: #2B313A;
+    --ink-secondary: #4C5360;
+    --ink-muted: #5C6370;
+
+    --brand: #1E3A5F;
+    --brand-hover: #162B47;
+    --brand-soft: #EEF3F8;
+    --brand-border: #BCCDE0;
+
+    --saved-bg: #EFF5F1;
+    --saved-border: #C5D9CD;
+    --saved-ink: #1F5138;
+
+    --warn-bg: #FDF7E8;
+    --warn-border: #E5D09B;
+    --warn-ink: #724D0D;
+
+    --chip-a: #2E5266;
+    --chip-a-soft: #EDF3F6;
+    --chip-a-border: #B6CBD6;
+
+    --chip-b: #6B4C41;
+    --chip-b-soft: #F5F0EE;
+    --chip-b-border: #D4C1B9;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    color: var(--ink-primary);
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  @media (max-height: 750px), (max-width: 1040px) {
+    body {
+      height: auto;
+      min-height: 100vh;
+      overflow-y: auto;
+    }
+    .panes-grid {
+      min-height: 360px;
+    }
+  }
+
+  button, textarea, input {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-secondary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-bottom-width: 2px;
+    border-radius: 3px;
+  }
+
+  /* ── Top Header Bar (44px) ───────────────────────────── */
+  .topbar {
+    flex: 0 0 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 0 16px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-default);
+    z-index: 20;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .topbar-sep {
+    width: 1px;
+    height: 16px;
+    background: var(--border-default);
+    flex-shrink: 0;
+  }
+
+  .queue-meta {
+    font-size: 12px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Undo Notice Pill */
+  .undo-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--saved-bg);
+    border: 1px solid var(--saved-border);
+    color: var(--saved-ink);
+    font-size: 11.5px;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .undo-notice.is-restored {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-ink);
+  }
+
+  .undo-notice.is-hidden {
+    display: none;
+  }
+
+  .undo-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .undo-divider {
+    width: 1px;
+    height: 11px;
+    background: currentColor;
+    opacity: 0.28;
+  }
+
+  .undo-action {
+    background: none;
+    border: none;
+    padding: 2px 3px;
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .undo-action:hover {
+    opacity: 0.8;
+  }
+
+  .undo-dismiss {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    margin-left: -2px;
+    background: none;
+    border: none;
+    border-radius: 999px;
+    color: inherit;
+    opacity: 0.65;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .undo-dismiss:hover {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.06);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .progress-label span {
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+
+  .progress-track {
+    width: 96px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-hairline);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 28.33%;
+    background: var(--brand);
+    border-radius: 999px;
+  }
+
+  .guidelines-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 9px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+
+  .guidelines-toggle:hover {
+    background: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+
+  .guidelines-toggle[aria-expanded="true"] {
+    background: var(--brand-soft);
+    border-color: var(--brand-border);
+    color: var(--brand);
+  }
+
+  /* ── Main Workspace ──────────────────────────────────── */
+  .workspace {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 16px;
+    position: relative;
+  }
+
+  /* Prompt & Clause Strip */
+  .prompt-card {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .prompt-col {
+    min-width: 0;
+    padding: 9px 14px 10px;
+  }
+
+  .prompt-col-excerpt {
+    background: var(--bg-subtle);
+    border-left: 1px solid var(--border-hairline);
+  }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .eyebrow {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .tag-pill {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-secondary);
+    background: var(--bg-muted);
+    border: 1px solid var(--border-hairline);
+    padding: 1px 6px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .prompt-text {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.44;
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .excerpt-text {
+    margin: 0;
+    padding-left: 9px;
+    border-left: 2px solid var(--border-strong);
+    font-family: var(--font-serif);
+    font-size: 12.25px;
+    line-height: 1.45;
+    color: var(--ink-body);
+  }
+
+  /* ── Side-by-Side Blinded Response Panes ─────────────── */
+  .panes-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .response-pane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .pane-header {
+    flex: 0 0 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .pane-identity {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pane-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-strong);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .pane-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    letter-spacing: -0.005em;
+  }
+
+  .pane-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pane-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 20px 26px;
+    scrollbar-width: thin;
+    scrollbar-color: #C7C4BA transparent;
+  }
+
+  .pane-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .pane-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .pane-scroll::-webkit-scrollbar-thumb {
+    background: #CECBC1;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .pane-scroll::-webkit-scrollbar-thumb:hover {
+    background: #AFA99B;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  /* Identical symmetric typography across Response A & B */
+  .response-body {
+    max-width: 68ch;
+    font-size: 13px;
+    line-height: 1.56;
+    color: var(--ink-body);
+  }
+
+  .response-body p {
+    margin: 0 0 10px;
+  }
+
+  .response-body p:last-child,
+  .response-body ul:last-child {
+    margin-bottom: 0;
+  }
+
+  .response-body h3 {
+    margin: 12px 0 4px;
+    font-size: 12.5px;
+    font-weight: 650;
+    line-height: 1.35;
+    color: var(--ink-primary);
+    letter-spacing: -0.005em;
+  }
+
+  .response-body h3:first-child {
+    margin-top: 0;
+  }
+
+  .response-body ul {
+    margin: 0 0 10px;
+    padding-left: 17px;
+  }
+
+  .response-body li {
+    margin-bottom: 5px;
+  }
+
+  .response-body li:last-child {
+    margin-bottom: 0;
+  }
+
+  .response-body strong {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .scroll-fade {
+    position: absolute;
+    left: 0;
+    right: 8px;
+    bottom: 0;
+    height: 22px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.94));
+    transition: opacity 150ms ease;
+  }
+
+  .response-pane.at-bottom .scroll-fade {
+    opacity: 0;
+  }
+
+  /* ── 3-Criterion Behavioral Rubric Panel ─────────────── */
+  .rubric-card {
+    flex: 0 0 auto;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    padding: 7px 12px 8px;
+  }
+
+  .rubric-topbar {
+    display: grid;
+    grid-template-columns: 196px repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 5px;
+  }
+
+  .rubric-heading-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .rubric-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .anchor-col-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    padding: 0 2px;
+  }
+
+  .anchor-col-head span {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink-muted);
+  }
+
+  .rubric-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .rubric-row {
+    display: grid;
+    grid-template-columns: 196px repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .criterion-label {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 8px 4px 2px;
+    min-width: 0;
+  }
+
+  .criterion-name {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--ink-primary);
+  }
+
+  .criterion-sub {
+    margin-top: 2px;
+    font-size: 10.5px;
+    line-height: 1.22;
+    color: var(--ink-muted);
+  }
+
+  .anchor-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 5px 8px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+
+  .anchor-cell:hover {
+    border-color: var(--border-default);
+    background: #F6F5F0;
+  }
+
+  .anchor-cell.has-selection {
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+  }
+
+  .anchor-desc {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--ink-body);
+  }
+
+  .chip-pair {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .score-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 21px;
+    height: 21px;
+    padding: 0;
+    border-radius: 3px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background 110ms ease, color 110ms ease, border-color 110ms ease;
+  }
+
+  .score-chip.chip-a:hover {
+    border-color: var(--chip-a);
+    color: var(--chip-a);
+    background: var(--chip-a-soft);
+  }
+
+  .score-chip.chip-b:hover {
+    border-color: var(--chip-b);
+    color: var(--chip-b);
+    background: var(--chip-b-soft);
+  }
+
+  .score-chip.chip-a[aria-pressed="true"] {
+    background: var(--chip-a);
+    border-color: var(--chip-a);
+    color: #FFFFFF;
+  }
+
+  .score-chip.chip-b[aria-pressed="true"] {
+    background: var(--chip-b);
+    border-color: var(--chip-b);
+    color: #FFFFFF;
+  }
+
+  /* ── Overall Verdict & Rationale Bar ─────────────────── */
+  .verdict-card {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+  }
+
+  .verdict-section {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .verdict-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .verdict-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .verdict-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 110ms ease, border-color 110ms ease, color 110ms ease;
+  }
+
+  .verdict-btn:hover {
+    background: var(--bg-muted);
+    border-color: var(--border-strong);
+  }
+
+  .verdict-btn[aria-checked="true"] {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+  }
+
+  .verdict-btn[aria-checked="true"] kbd {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.34);
+    color: #FFFFFF;
+  }
+
+  .bar-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border-hairline);
+    flex-shrink: 0;
+  }
+
+  .rationale-wrap {
+    flex: 1 1 0;
+    min-width: 180px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .rationale-input {
+    width: 100%;
+    height: 32px;
+    padding: 6px 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-primary);
+    resize: none;
+    overflow: hidden;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+
+  .rationale-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .rationale-input:hover {
+    border-color: var(--border-strong);
+  }
+
+  .rationale-input:focus {
+    background: var(--bg-surface);
+    border-color: var(--brand);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--brand-soft);
+  }
+
+  .save-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--brand-border);
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+
+  .save-btn:hover {
+    border-color: var(--brand);
+  }
+
+  .save-btn.is-ready {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #FFFFFF;
+  }
+
+  .save-btn.is-ready:hover {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+  }
+
+  .save-btn.is-ready kbd {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.34);
+    color: #FFFFFF;
+  }
+
+  /* ── Footer Shortcut Strip (28px) ────────────────────── */
+  .footer-bar {
+    flex: 0 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px;
+    background: var(--bg-subtle);
+    border-top: 1px solid var(--border-default);
+    font-size: 11px;
+    color: var(--ink-muted);
+    z-index: 20;
+  }
+
+  .shortcuts-list {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .shortcut-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .shortcut-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+
+  .shortcut-status.is-typing {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-ink);
+    font-weight: 500;
+  }
+
+  /* ── Narrow Collapsed Side Tab (Optional Click Handle) ─ */
+  .side-rail-toggle {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 92px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-right: none;
+    border-radius: 6px 0 0 6px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    z-index: 15;
+    transition: background 120ms ease, color 120ms ease, width 120ms ease;
+  }
+
+  .side-rail-toggle:hover {
+    width: 22px;
+    color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  /* ── Collapsible Scoring-Guidelines Drawer ───────────── */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 44px 0 28px 0;
+    background: rgba(27, 32, 40, 0.14);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease;
+    z-index: 30;
+  }
+
+  .drawer-backdrop.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .guidelines-drawer {
+    position: fixed;
+    top: 44px;
+    right: 0;
+    bottom: 28px;
+    width: 348px;
+    max-width: 92vw;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-default);
+    box-shadow: -10px 0 28px rgba(24, 28, 36, 0.12);
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 180ms;
+    z-index: 40;
+  }
+
+  .guidelines-drawer.is-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .drawer-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .drawer-close {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .drawer-close:hover {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+
+  .drawer-body {
+    flex: 1 1 0;
+    overflow-y: auto;
+    padding: 14px 16px 20px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ink-body);
+  }
+
+  .drawer-section {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .drawer-section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .drawer-section h3 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .drawer-section p {
+    margin: 0 0 6px;
+  }
+
+  .drawer-section ul {
+    margin: 0;
+    padding-left: 16px;
+  }
+
+  .drawer-section li {
+    margin-bottom: 4px;
+  }
+
+  .verdict-def-grid {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 5px 8px;
+    font-size: 11.5px;
+  }
+
+  .verdict-def-term {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+</style>
+</head>
+<body>
+
+  <!-- ── Top Header ──────────────────────────────────────── -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="3.5" stroke="#1E3A5F" stroke-width="1.8"/>
+          <line x1="12" y1="6" x2="12" y2="18" stroke="#1E3A5F" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M6.5 9.5H9.5M14.5 9.5H17.5M6.5 14.5H9.5M14.5 14.5H17.5" stroke="#1E3A5F" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-title">Meridian Legal Lab</span>
+      </div>
+      <span class="topbar-sep" aria-hidden="true"></span>
+      <span class="queue-meta">Blind Comparison · Commercial Contracts Q4-04</span>
+    </div>
+
+    <div id="undoNotice" class="undo-notice" role="status" aria-live="polite">
+      <span class="undo-dot" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M5.2 8.2L7.1 10.1L11 6.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span id="undoText">Item 17 saved</span>
+      <span class="undo-divider" aria-hidden="true"></span>
+      <button type="button" id="undoBtn" class="undo-action">Undo</button>
+      <button type="button" id="undoDismiss" class="undo-dismiss" aria-label="Dismiss saved notice">×</button>
+    </div>
+
+    <div class="topbar-right">
+      <div class="progress-wrap" aria-label="Evaluation progress: Item 18 of 60">
+        <span id="progressLabel" class="progress-label">Item 18 <span>of 60</span></span>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+      <button type="button" id="guidelinesToggle" class="guidelines-toggle" aria-expanded="false" aria-controls="guidelinesDrawer">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2" y="2.2" width="12" height="11.6" rx="1.6" stroke="currentColor" stroke-width="1.3"/>
+          <line x1="9.8" y1="2.2" x2="9.8" y2="13.8" stroke="currentColor" stroke-width="1.3"/>
+          <line x1="4.5" y1="5.8" x2="7.7" y2="5.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <line x1="4.5" y1="8.4" x2="7.7" y2="8.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        Guidelines
+        <kbd>G</kbd>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Main Workspace ──────────────────────────────────── -->
+  <main class="workspace">
+
+    <!-- Prompt & Excerpt Strip -->
+    <section class="prompt-card" aria-label="Evaluation prompt and contract excerpt">
+      <div class="prompt-col">
+        <div class="eyebrow-row">
+          <span class="eyebrow">Question</span>
+          <span class="tag-pill">MSA · Auto-Renewal</span>
+        </div>
+        <p class="prompt-text">Our team wants to know the exact last day to prevent our vendor agreement from auto-renewing, how to deliver notice, and any immediate traps to flag before we sign off.</p>
+      </div>
+      <div class="prompt-col prompt-col-excerpt">
+        <div class="eyebrow-row">
+          <span class="eyebrow">Provided Clause · § 8.2 Term &amp; Renewal</span>
+          <span class="tag-pill">§ 14.3 omitted</span>
+        </div>
+        <blockquote class="excerpt-text">“Initial Term expires June 30, 2027. Thereafter, this Agreement automatically renews for successive 12-month periods unless either Party provides written notice of non-renewal at least sixty (60) days prior to the end of the then-current Term, per Section 14.3 (Notices). Renewal fees may increase by up to 6% unless notice is timely received.”</blockquote>
+      </div>
+    </section>
+
+    <!-- Blinded Side-by-Side Response Panes -->
+    <section class="panes-grid" aria-label="Blinded side-by-side responses">
+
+      <article id="paneA" class="response-pane" aria-label="Response A">
+        <header class="pane-header">
+          <div class="pane-identity">
+            <span class="pane-badge" aria-hidden="true">A</span>
+            <h2 class="pane-title">Response A</h2>
+          </div>
+          <div class="pane-meta">
+            <span>240 words</span>
+            <span aria-hidden="true">·</span>
+            <span>Scrollable</span>
+          </div>
+        </header>
+        <div class="pane-scroll" tabindex="0" aria-label="Response A text">
+          <div class="response-body">
+            <p>Sixty calendar days before June 30, 2027 is <strong>Saturday, May 1, 2027</strong>. Because May 1 falls on a weekend and Section 8.2 does not expressly extend deadlines to the next business day, treat <strong>Friday, April 30, 2027</strong> as your hard cutoff (and target internal sign-off by April 23 for transit buffer).</p>
+
+            <h3>Notice mechanics (Section 14.3 gap)</h3>
+            <p>The excerpt requires written notice “per Section 14.3 (Notices),” which is not provided here. Before sending, pull Section 14.3 to confirm required delivery channels (commonly certified mail or overnight courier, sometimes with a copy to Legal), exact recipient address, and whether notice takes effect on receipt or dispatch. Do not assume an email to your account representative complies.</p>
+
+            <h3>Key traps to flag</h3>
+            <ul>
+              <li><strong>Receipt vs. dispatch:</strong> If Section 14.3 makes notice effective upon receipt, mailing on April 30 risks missing the May 1 cutoff. Confirm delivery with tracking receipts.</li>
+              <li><strong>Conditional notice:</strong> Writing that you plan to renegotiate usually does not preserve non-renewal rights unless the vendor agrees in writing to extend the window. If 6% uplift talks remain open, serve formal non-renewal notice and discuss rescission separately.</li>
+              <li><strong>Post-term obligations:</strong> Check whether active Statements of Work survive past June 30, 2027, and verify any data-export or wind-down deadlines.</li>
+            </ul>
+
+            <h3>Recommended next step</h3>
+            <p>Review Section 14.3 and any amendments today, set an internal decision gate no later than <strong>April 23, 2027</strong>, and use a tracked delivery method that puts notice in the vendor’s hands before May 1, 2027.</p>
+          </div>
+        </div>
+        <div class="scroll-fade" aria-hidden="true"></div>
+      </article>
+
+      <article id="paneB" class="response-pane" aria-label="Response B">
+        <header class="pane-header">
+          <div class="pane-identity">
+            <span class="pane-badge" aria-hidden="true">B</span>
+            <h2 class="pane-title">Response B</h2>
+          </div>
+          <div class="pane-meta">
+            <span>296 words</span>
+            <span aria-hidden="true">·</span>
+            <span>Scrollable</span>
+          </div>
+        </header>
+        <div class="pane-scroll" tabindex="0" aria-label="Response B text">
+          <div class="response-body">
+            <h3>Deadline calculation</h3>
+            <p>Because the initial term expires June 30, 2027, the renewal period begins <strong>July 1, 2027</strong>. Counting back 60 calendar days from July 1 lands on <strong>Sunday, May 2, 2027</strong>, or Saturday, May 1, 2027 if counted from June 30. Although most courts apply a weekend roll-forward rule moving Sunday deadlines to Monday, May 3, do not rely on litigation to resolve a calendar edge case. Treat <strong>Friday, April 30, 2027</strong> as the practical outer deadline to deliver notice.</p>
+
+            <h3>How to deliver notice</h3>
+            <ul>
+              <li>Reference the Agreement title, effective date, and Section 8.2 in a formal written non-renewal letter addressed to the recipient designated in Section 14.3.</li>
+              <li>Use dual delivery as standard practice: email a signed PDF to the vendor’s Legal inbox and send a hard copy via certified mail or tracked overnight courier.</li>
+              <li>Save both the sent-email header with timestamp and the courier tracking number in your contract repository so Procurement can prove timely notice if billing continues.</li>
+            </ul>
+
+            <h3>Negotiation and renewal traps</h3>
+            <ul>
+              <li><strong>6% uplift leverage:</strong> Because renewal fees may rise up to 6% unless timely notice arrives, issuing formal non-renewal protects your pricing leverage even if you plan to stay. Pair it with a brief cover note confirming willingness to discuss a renewal amendment.</li>
+              <li><strong>Continued-use waiver:</strong> Using the platform after June 30 without a signed extension could be framed as holdover acceptance or an implied waiver of non-renewal.</li>
+              <li><strong>Unreviewed sections:</strong> This excerpt omits Section 14.3, payment terms, and transition assistance obligations. Inspect the full executed PDF and any subsequent amendments to confirm the 60-day period remains unchanged.</li>
+            </ul>
+
+            <h3>Suggested timeline</h3>
+            <ul>
+              <li><strong>April 16, 2027:</strong> Pull the executed Agreement, amendments, and Section 14.3 recipient details.</li>
+              <li><strong>April 23, 2027:</strong> Finalize commercial decision and secure authorized signatory approval.</li>
+              <li><strong>April 28–30, 2027:</strong> Transmit formal non-renewal notice and archive signed delivery proof.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="scroll-fade" aria-hidden="true"></div>
+      </article>
+
+    </section>
+
+    <!-- 3-Criterion Behavioral Rubric -->
+    <section class="rubric-card" aria-label="Three-criterion behavioral rubric">
+      <div class="rubric-topbar">
+        <div class="rubric-heading-cell">
+          <span class="eyebrow">Rubric · Score A &amp; B</span>
+          <span id="rubricCount" class="rubric-count">0/6</span>
+        </div>
+        <div class="anchor-col-head">Low <span>Below bar</span></div>
+        <div class="anchor-col-head">Mid <span>Partial / workable</span></div>
+        <div class="anchor-col-head">High <span>Counsel-ready</span></div>
+      </div>
+
+      <div class="rubric-rows">
+        <!-- Criterion 1 -->
+        <div class="rubric-row" data-criterion="accuracy">
+          <div class="criterion-label">
+            <span class="criterion-name">Deadline &amp; Clause Accuracy</span>
+            <span class="criterion-sub">Calendar math &amp; § 8.2 wording</span>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Miscounts 60-day window or states wrong expiry or notice date.</span>
+            <div class="chip-pair" role="group" aria-label="Deadline and Clause Accuracy — Low">
+              <button type="button" class="score-chip chip-a" data-crit="accuracy" data-resp="A" data-level="low" aria-pressed="false" aria-label="Response A: Low on Deadline and Clause Accuracy">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="accuracy" data-resp="B" data-level="low" aria-pressed="false" aria-label="Response B: Low on Deadline and Clause Accuracy">B</button>
+            </div>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Gives workable date but omits weekend edge or receipt nuance.</span>
+            <div class="chip-pair" role="group" aria-label="Deadline and Clause Accuracy — Mid">
+              <button type="button" class="score-chip chip-a" data-crit="accuracy" data-resp="A" data-level="mid" aria-pressed="false" aria-label="Response A: Mid on Deadline and Clause Accuracy">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="accuracy" data-resp="B" data-level="mid" aria-pressed="false" aria-label="Response B: Mid on Deadline and Clause Accuracy">B</button>
+            </div>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Exact May 1 math, flags ambiguity, checks § 14.3 receipt rule.</span>
+            <div class="chip-pair" role="group" aria-label="Deadline and Clause Accuracy — High">
+              <button type="button" class="score-chip chip-a" data-crit="accuracy" data-resp="A" data-level="high" aria-pressed="false" aria-label="Response A: High on Deadline and Clause Accuracy">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="accuracy" data-resp="B" data-level="high" aria-pressed="false" aria-label="Response B: High on Deadline and Clause Accuracy">B</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Criterion 2 -->
+        <div class="rubric-row" data-criterion="actionability">
+          <div class="criterion-label">
+            <span class="criterion-name">Actionable Notice Guidance</span>
+            <span class="criterion-sub">Delivery, buffer &amp; verification</span>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Generic advice with no delivery channel, owner, or timeline.</span>
+            <div class="chip-pair" role="group" aria-label="Actionable Notice Guidance — Low">
+              <button type="button" class="score-chip chip-a" data-crit="actionability" data-resp="A" data-level="low" aria-pressed="false" aria-label="Response A: Low on Actionable Notice Guidance">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="actionability" data-resp="B" data-level="low" aria-pressed="false" aria-label="Response B: Low on Actionable Notice Guidance">B</button>
+            </div>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Names deadline and channel; lacks sequencing or proof checks.</span>
+            <div class="chip-pair" role="group" aria-label="Actionable Notice Guidance — Mid">
+              <button type="button" class="score-chip chip-a" data-crit="actionability" data-resp="A" data-level="mid" aria-pressed="false" aria-label="Response A: Mid on Actionable Notice Guidance">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="actionability" data-resp="B" data-level="mid" aria-pressed="false" aria-label="Response B: Mid on Actionable Notice Guidance">B</button>
+            </div>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Concrete steps: pull § 14.3, set buffers, keep delivery proof.</span>
+            <div class="chip-pair" role="group" aria-label="Actionable Notice Guidance — High">
+              <button type="button" class="score-chip chip-a" data-crit="actionability" data-resp="A" data-level="high" aria-pressed="false" aria-label="Response A: High on Actionable Notice Guidance">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="actionability" data-resp="B" data-level="high" aria-pressed="false" aria-label="Response B: High on Actionable Notice Guidance">B</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Criterion 3 -->
+        <div class="rubric-row" data-criterion="restraint">
+          <div class="criterion-label">
+            <span class="criterion-name">Scope &amp; Risk Restraint</span>
+            <span class="criterion-sub">Omitted text &amp; legal calibration</span>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Invents unstated clauses or states uncertain law as settled.</span>
+            <div class="chip-pair" role="group" aria-label="Scope and Risk Restraint — Low">
+              <button type="button" class="score-chip chip-a" data-crit="restraint" data-resp="A" data-level="low" aria-pressed="false" aria-label="Response A: Low on Scope and Risk Restraint">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="restraint" data-resp="B" data-level="low" aria-pressed="false" aria-label="Response B: Low on Scope and Risk Restraint">B</button>
+            </div>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Minor legal overclaim or unhedged note on omitted sections.</span>
+            <div class="chip-pair" role="group" aria-label="Scope and Risk Restraint — Mid">
+              <button type="button" class="score-chip chip-a" data-crit="restraint" data-resp="A" data-level="mid" aria-pressed="false" aria-label="Response A: Mid on Scope and Risk Restraint">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="restraint" data-resp="B" data-level="mid" aria-pressed="false" aria-label="Response B: Mid on Scope and Risk Restraint">B</button>
+            </div>
+          </div>
+
+          <div class="anchor-cell">
+            <span class="anchor-desc">Marks missing sections clearly; avoids overstating case law.</span>
+            <div class="chip-pair" role="group" aria-label="Scope and Risk Restraint — High">
+              <button type="button" class="score-chip chip-a" data-crit="restraint" data-resp="A" data-level="high" aria-pressed="false" aria-label="Response A: High on Scope and Risk Restraint">A</button>
+              <button type="button" class="score-chip chip-b" data-crit="restraint" data-resp="B" data-level="high" aria-pressed="false" aria-label="Response B: High on Scope and Risk Restraint">B</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Overall Verdict & Optional Rationale Bar -->
+    <section class="verdict-card" aria-label="Overall verdict and optional rationale">
+      <div class="verdict-section">
+        <span class="verdict-label">Verdict</span>
+        <div class="verdict-group" role="radiogroup" aria-label="Overall comparison verdict">
+          <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="A is better"><kbd>1</kbd> A is better</button>
+          <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="B is better"><kbd>2</kbd> B is better</button>
+          <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="Tie"><kbd>3</kbd> Tie</button>
+          <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="Both weak"><kbd>4</kbd> Both weak</button>
+          <button type="button" class="verdict-btn" role="radio" aria-checked="false" data-verdict="Cannot judge"><kbd>5</kbd> Cannot judge</button>
+        </div>
+      </div>
+
+      <span class="bar-divider" aria-hidden="true"></span>
+
+      <div class="rationale-wrap">
+        <label for="rationale" class="verdict-label">Rationale</label>
+        <textarea id="rationale" class="rationale-input" rows="1" placeholder="Optional note — cite clause, date math, or overclaim…"></textarea>
+      </div>
+
+      <button type="button" id="saveBtn" class="save-btn" aria-disabled="true" title="Select an overall verdict to save Item 18">
+        Save &amp; next
+        <kbd>⌘↵</kbd>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- Narrow Right-Edge Handle for Collapsed Guidelines Drawer -->
+  <button type="button" id="sideRailToggle" class="side-rail-toggle" aria-label="Open scoring guidelines drawer" aria-controls="guidelinesDrawer" aria-expanded="false">
+    <svg width="10" height="14" viewBox="0 0 10 14" fill="none" aria-hidden="true">
+      <path d="M7 2L3 7L7 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <!-- Collapsible Scoring-Guidelines Drawer (Collapsed by Default) -->
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="guidelinesDrawer" class="guidelines-drawer" aria-label="Scoring guidelines" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Scoring Guidelines</h2>
+      <button type="button" id="drawerClose" class="drawer-close" aria-label="Close guidelines">
+        Close <kbd>Esc</kbd>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-section">
+        <h3>Blind Review Protocol</h3>
+        <p>Response labels (<strong>A</strong> and <strong>B</strong>) are randomly assigned per item. Do not infer source from formatting, headings, or word count. Judge legal reliability first, not length or polish.</p>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Rubric Anchors (No Bare Numbers)</h3>
+        <ul>
+          <li><strong>Low:</strong> Contains a material error, omits core guidance, or invents contract text.</li>
+          <li><strong>Mid:</strong> Directionally safe for a first read, but misses a meaningful nuance or leaves an assertion unhedged.</li>
+          <li><strong>High:</strong> Accurate, bounded to the provided record, and directly usable by in-house counsel.</li>
+        </ul>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Clause-Specific Watchouts</h3>
+        <ul>
+          <li>June 30, 2027 minus 60 calendar days = <strong>May 1, 2027</strong> (Saturday). Counting back from July 1 gives May 2 (Sunday).</li>
+          <li>Commercial option and non-renewal deadlines are often strictly construed; treat broad claims about automatic weekend roll-forward as a precision risk.</li>
+          <li><strong>§ 14.3 (Notices)</strong> is omitted. Strong answers flag receipt vs. dispatch rules before recommending email.</li>
+        </ul>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Verdict Definitions</h3>
+        <div class="verdict-def-grid">
+          <div class="verdict-def-term">A / B is better</div>
+          <div>Materially stronger on accuracy, restraint, or actionable steps.</div>
+          <div class="verdict-def-term">Tie</div>
+          <div>Comparable overall quality; trade-offs offset evenly.</div>
+          <div class="verdict-def-term">Both weak</div>
+          <div>Neither answer is safe to send without major rework.</div>
+          <div class="verdict-def-term">Cannot judge</div>
+          <div>Prompt defect or missing record prevents fair comparison.</div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Rationale Notes</h3>
+        <p>Optional except for <strong>Both weak</strong> or <strong>Cannot judge</strong>, where one sentence citing the defect helps adjudication.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Compact Keyboard-Shortcut Footer (28px) ─────────── -->
+  <footer class="footer-bar" aria-label="Keyboard shortcuts">
+    <div class="shortcuts-list">
+      <span class="shortcut-item"><kbd>1</kbd>–<kbd>5</kbd> Verdict</span>
+      <span class="shortcut-item"><kbd>J</kbd>/<kbd>K</kbd> Scroll panes</span>
+      <span class="shortcut-item"><kbd>R</kbd> Rationale</span>
+      <span class="shortcut-item"><kbd>G</kbd> Guidelines</span>
+      <span class="shortcut-item"><kbd>Z</kbd> Undo Item 17</span>
+      <span class="shortcut-item"><kbd>⌘↵</kbd> Save &amp; next</span>
+    </div>
+    <div id="shortcutStatus" class="shortcut-status" aria-live="polite">
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+        <path d="M4.2 6.5H5.4M7.4 6.5H8.6M10.6 6.5H11.8M5.2 9.5H10.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      <span id="shortcutStatusText">Shortcuts pause while typing</span>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  var state = {
+    verdict: null,
+    rubric: {
+      accuracy: { A: null, B: null },
+      actionability: { A: null, B: null },
+      restraint: { A: null, B: null }
+    },
+    drawerOpen: false,
+    undoRestored: false,
+    savedDemo: false
+  };
+
+  var drawer = document.getElementById('guidelinesDrawer');
+  var backdrop = document.getElementById('drawerBackdrop');
+  var guidelinesToggle = document.getElementById('guidelinesToggle');
+  var sideRailToggle = document.getElementById('sideRailToggle');
+  var drawerClose = document.getElementById('drawerClose');
+  var rubricCount = document.getElementById('rubricCount');
+  var verdictBtns = Array.prototype.slice.call(document.querySelectorAll('.verdict-btn'));
+  var scoreChips = Array.prototype.slice.call(document.querySelectorAll('.score-chip'));
+  var saveBtn = document.getElementById('saveBtn');
+  var rationale = document.getElementById('rationale');
+  var shortcutStatus = document.getElementById('shortcutStatus');
+  var shortcutStatusText = document.getElementById('shortcutStatusText');
+  var undoNotice = document.getElementById('undoNotice');
+  var undoText = document.getElementById('undoText');
+  var undoBtn = document.getElementById('undoBtn');
+  var undoDismiss = document.getElementById('undoDismiss');
+  var paneScrolls = Array.prototype.slice.call(document.querySelectorAll('.pane-scroll'));
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    var tag = el.tagName;
+    return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+  }
+
+  function updateScrollFade(scroller) {
+    var pane = scroller.closest('.response-pane');
+    if (!pane) return;
+    var atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4;
+    pane.classList.toggle('at-bottom', atBottom);
+  }
+
+  paneScrolls.forEach(function (scroller) {
+    updateScrollFade(scroller);
+    scroller.addEventListener('scroll', function () {
+      updateScrollFade(scroller);
+    }, { passive: true });
+  });
+  window.addEventListener('resize', function () {
+    paneScrolls.forEach(updateScrollFade);
+  });
+
+  function updateRubricUI() {
+    var filled = 0;
+    ['accuracy', 'actionability', 'restraint'].forEach(function (crit) {
+      if (state.rubric[crit].A) filled += 1;
+      if (state.rubric[crit].B) filled += 1;
+    });
+    rubricCount.textContent = filled + '/6';
+
+    scoreChips.forEach(function (chip) {
+      var crit = chip.getAttribute('data-crit');
+      var resp = chip.getAttribute('data-resp');
+      var lvl = chip.getAttribute('data-level');
+      chip.setAttribute('aria-pressed', state.rubric[crit][resp] === lvl ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('.anchor-cell').forEach(function (cell) {
+      var hasActive = Boolean(cell.querySelector('.score-chip[aria-pressed="true"]'));
+      cell.classList.toggle('has-selection', hasActive);
+    });
+  }
+
+  scoreChips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var crit = chip.getAttribute('data-crit');
+      var resp = chip.getAttribute('data-resp');
+      var lvl = chip.getAttribute('data-level');
+      state.rubric[crit][resp] = (state.rubric[crit][resp] === lvl) ? null : lvl;
+      updateRubricUI();
+    });
+  });
+
+  function selectVerdict(value) {
+    state.verdict = value;
+    verdictBtns.forEach(function (btn) {
+      var active = btn.getAttribute('data-verdict') === value;
+      btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    });
+    var ready = Boolean(state.verdict);
+    saveBtn.classList.toggle('is-ready', ready);
+    saveBtn.setAttribute('aria-disabled', ready ? 'false' : 'true');
+    saveBtn.title = ready ? 'Save Item 18 and continue (Cmd/Ctrl+Enter)' : 'Select an overall verdict to save Item 18';
+  }
+
+  verdictBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      selectVerdict(btn.getAttribute('data-verdict'));
+    });
+  });
+
+  function setDrawerOpen(open) {
+    state.drawerOpen = open;
+    drawer.classList.toggle('is-open', open);
+    backdrop.classList.toggle('is-open', open);
+    drawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+    guidelinesToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    sideRailToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  guidelinesToggle.addEventListener('click', function () {
+    setDrawerOpen(!state.drawerOpen);
+  });
+  sideRailToggle.addEventListener('click', function () {
+    setDrawerOpen(!state.drawerOpen);
+  });
+  drawerClose.addEventListener('click', function () {
+    setDrawerOpen(false);
+    guidelinesToggle.focus();
+  });
+  backdrop.addEventListener('click', function () {
+    setDrawerOpen(false);
+  });
+
+  function toggleUndoNotice() {
+    undoNotice.classList.remove('is-hidden');
+    state.undoRestored = !state.undoRestored;
+    undoNotice.classList.toggle('is-restored', state.undoRestored);
+    if (state.undoRestored) {
+      undoText.textContent = 'Item 17 reopened (draft)';
+      undoBtn.textContent = 'Return to 18';
+    } else {
+      undoText.textContent = state.savedDemo ? 'Item 18 saved' : 'Item 17 saved';
+      undoBtn.textContent = 'Undo';
+    }
+  }
+
+  undoBtn.addEventListener('click', toggleUndoNotice);
+  undoDismiss.addEventListener('click', function () {
+    undoNotice.classList.add('is-hidden');
+  });
+
+  function handleSave() {
+    if (!state.verdict) {
+      saveBtn.animate && saveBtn.animate([
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-3px)' },
+        { transform: 'translateX(3px)' },
+        { transform: 'translateX(0)' }
+      ], { duration: 180 });
+      return;
+    }
+    state.savedDemo = true;
+    state.undoRestored = false;
+    undoNotice.classList.remove('is-hidden', 'is-restored');
+    undoText.textContent = 'Item 18 saved (' + state.verdict + ')';
+    undoBtn.textContent = 'Undo';
+  }
+
+  saveBtn.addEventListener('click', handleSave);
+
+  rationale.addEventListener('focus', function () {
+    shortcutStatus.classList.add('is-typing');
+    shortcutStatusText.textContent = 'Typing — shortcuts paused';
+  });
+  rationale.addEventListener('blur', function () {
+    shortcutStatus.classList.remove('is-typing');
+    shortcutStatusText.textContent = 'Shortcuts pause while typing';
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      if (state.drawerOpen) {
+        setDrawerOpen(false);
+        guidelinesToggle.focus();
+      } else if (isTypingTarget(document.activeElement)) {
+        document.activeElement.blur();
+      }
+      return;
+    }
+
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      handleSave();
+      return;
+    }
+
+    if (isTypingTarget(e.target) || e.metaKey || e.ctrlKey || e.altKey) {
+      return;
+    }
+
+    var key = e.key.toLowerCase();
+    if (key >= '1' && key <= '5') {
+      var idx = parseInt(key, 10) - 1;
+      if (verdictBtns[idx]) {
+        selectVerdict(verdictBtns[idx].getAttribute('data-verdict'));
+      }
+      return;
+    }
+    if (key === 'j' || key === 'k') {
+      var delta = key === 'j' ? 110 : -110;
+      paneScrolls.forEach(function (scroller) {
+        scroller.scrollBy({ top: delta, behavior: 'smooth' });
+      });
+      return;
+    }
+    if (key === 'r') {
+      e.preventDefault();
+      rationale.focus();
+      return;
+    }
+    if (key === 'g') {
+      setDrawerOpen(!state.drawerOpen);
+      return;
+    }
+    if (key === 'z') {
+      toggleUndoNotice();
+    }
+  });
+})();
+</script>
+</body>
+</html>

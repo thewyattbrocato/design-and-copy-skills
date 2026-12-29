@@ -1,0 +1,3094 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Webinar follow-up — Automation Builder</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+      --bg-app: #f6f7f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f3f6;
+      --bg-strip: #f8f9fb;
+      --bg-hover: #f3f5f8;
+
+      --border: #dfe3ea;
+      --border-strong: #c5cbd6;
+      --border-input: #cbd2dd;
+
+      --ink: #111827;
+      --ink-secondary: #475467;
+      --ink-muted: #5d6a7c;
+
+      --accent: #1d4ed8;
+      --accent-dark: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #93c5fd;
+
+      --trigger-ink: #0f766e;
+      --trigger-soft: #f0fdfa;
+      --trigger-border: #5eead4;
+
+      --filter-ink: #92400e;
+      --filter-soft: #fffbeb;
+      --filter-border: #f59e0b;
+
+      --action-ink: #1d4ed8;
+      --action-soft: #eff6ff;
+      --action-border: #bfdbfe;
+
+      --delay-ink: #334155;
+      --delay-soft: #f1f5f9;
+      --delay-border: #94a3b8;
+
+      --ok-ink: #166534;
+      --ok-soft: #f0fdf4;
+      --ok-border: #86efac;
+
+      --warn-ink: #78350f;
+      --warn-soft: #fef3c7;
+      --warn-border: #f59e0b;
+
+      --err-ink: #991b1b;
+      --err-soft: #fef2f2;
+      --err-border: #f87171;
+
+      --skip-ink: #475569;
+      --skip-soft: #f1f5f9;
+      --skip-border: #cbd5e1;
+
+      --topbar-h: 56px;
+      --strip-h: 100px;
+      --inspector-w: 440px;
+
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
+      --shadow-selected: 0 2px 8px rgba(29, 78, 216, 0.11);
+      --shadow-popover: 0 10px 28px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink);
+      background: var(--bg-app);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      display: block;
+    }
+
+    .icon-sm {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* App Shell: strictly budgeted for 1280x800 */
+    .app-shell {
+      display: grid;
+      grid-template-rows: var(--topbar-h) minmax(0, 1fr) var(--strip-h);
+      height: 100vh;
+      min-height: 760px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Top Header Bar (56px) */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 18px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      min-width: 0;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .crumb-sep {
+      color: #98a2b3;
+      font-size: 13px;
+      user-select: none;
+    }
+
+    .crumb-parent {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .workflow-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .draft-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .draft-pill .dot-shape {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+
+    /* Mode Switcher */
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      gap: 2px;
+      flex: 0 0 auto;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 11px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn[data-mode="test"][aria-pressed="true"] {
+      color: var(--warn-ink);
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+    }
+
+    .mode-btn[data-mode="live"][aria-pressed="true"] {
+      color: var(--ok-ink);
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+    }
+
+    /* Topbar Right Controls */
+    .diag-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease;
+    }
+
+    .diag-trigger:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .diag-trigger.is-ok {
+      color: var(--ok-ink);
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+    }
+
+    .diag-trigger.is-error {
+      color: var(--err-ink);
+      background: var(--err-soft);
+      border-color: var(--err-border);
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-hover);
+      border-color: #aeb7c4;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent-dark);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: #1e3a8a;
+    }
+
+    .btn-sm {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11.5px;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      border-color: transparent;
+      color: var(--ink);
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-muted);
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    /* Main Split Workspace (644px at 1280x800) */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--inspector-w);
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Left Linear Step Spine (NO dot grid, NO zoom HUD, NO minimap) */
+    .spine-pane {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 18px 32px 18px;
+      background: var(--bg-app);
+    }
+
+    .spine-inner {
+      width: 100%;
+      max-width: 590px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .spine-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .spine-heading-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .spine-title {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      letter-spacing: 0.01em;
+    }
+
+    .spine-meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: #ebeff4;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .spine-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .mode-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 6px 11px;
+      border-radius: var(--radius-md);
+      font-size: 11.5px;
+      font-weight: 500;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+    }
+
+    .mode-banner.is-visible {
+      display: flex;
+    }
+
+    .mode-banner.is-live {
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+      color: var(--ok-ink);
+    }
+
+    /* Ordered Step List */
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .step-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 66px;
+      padding: 11px 13px 11px 14px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+      transition: border-color 120ms ease, box-shadow 120ms ease, background 120ms ease;
+      cursor: pointer;
+    }
+
+    .step-card:hover {
+      border-color: var(--border-strong);
+      background: #fcfdff;
+    }
+
+    .step-card.is-selected {
+      border-color: var(--accent);
+      background: #fcfdff;
+      box-shadow: var(--shadow-selected);
+    }
+
+    .step-card.is-selected::before {
+      content: "";
+      position: absolute;
+      left: -1.5px;
+      top: 9px;
+      bottom: 9px;
+      width: 4px;
+      border-radius: 0 3px 3px 0;
+      background: var(--accent);
+    }
+
+    .step-card.has-error {
+      border-color: var(--err-border);
+      border-style: dashed;
+    }
+
+    .step-card.is-selected.has-error {
+      border-color: var(--err-ink);
+      border-style: solid;
+    }
+
+    .step-card.is-selected.has-error::before {
+      background: var(--err-ink);
+    }
+
+    /* Role Icon Tiles (non-color cues: solid vs dashed vs outlined) */
+    .step-icon-tile {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .step-icon-tile.role-trigger {
+      background: var(--trigger-ink);
+      color: #ffffff;
+      border: 1.5px solid var(--trigger-ink);
+    }
+
+    .step-icon-tile.role-filter {
+      background: var(--filter-soft);
+      color: var(--filter-ink);
+      border: 1.5px dashed var(--filter-border);
+    }
+
+    .step-icon-tile.role-action {
+      background: var(--action-soft);
+      color: var(--action-ink);
+      border: 1.5px solid var(--action-border);
+    }
+
+    .step-icon-tile.role-delay {
+      background: var(--delay-soft);
+      color: var(--delay-ink);
+      border: 1.5px solid var(--delay-border);
+    }
+
+    .step-content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .step-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      line-height: 1.45;
+      flex: 0 0 auto;
+    }
+
+    .role-badge.role-trigger {
+      color: var(--trigger-ink);
+      background: var(--trigger-soft);
+      border: 1px solid var(--trigger-border);
+    }
+
+    .role-badge.role-filter {
+      color: var(--filter-ink);
+      background: var(--filter-soft);
+      border: 1px dashed var(--filter-border);
+    }
+
+    .role-badge.role-action {
+      color: var(--action-ink);
+      background: var(--action-soft);
+      border: 1px solid var(--action-border);
+    }
+
+    .step-index {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+
+    .step-name {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-summary {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .editing-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      white-space: nowrap;
+    }
+
+    .error-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--err-ink);
+      background: var(--err-soft);
+      border: 1px solid var(--err-border);
+      white-space: nowrap;
+    }
+
+    .locked-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .reorder-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      padding-left: 2px;
+    }
+
+    .reorder-btn {
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-muted);
+      transition: background 100ms ease, color 100ms ease, border-color 100ms ease;
+    }
+
+    .reorder-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+
+    .reorder-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    /* Inline + Insert Connectors between sequential steps */
+    .connector {
+      position: relative;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .connector::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 4px;
+      left: 50%;
+      width: 1.5px;
+      transform: translateX(-50%);
+      background: #c5cbd6;
+    }
+
+    .connector::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #9aa4b2;
+    }
+
+    .insert-btn {
+      position: relative;
+      z-index: 2;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1.5px solid #b8c1ce;
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+      transition: border-color 120ms ease, background 120ms ease, color 120ms ease, transform 120ms ease;
+    }
+
+    /* Expanded invisible hit target (34x34) for forgiving clicking */
+    .insert-btn::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+    }
+
+    .insert-btn:hover,
+    .insert-btn:focus-visible,
+    .insert-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      transform: scale(1.06);
+    }
+
+    .insert-label-hover {
+      position: absolute;
+      left: calc(50% + 18px);
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms ease;
+    }
+
+    .connector:hover .insert-label-hover,
+    .insert-btn:focus-visible + .insert-label-hover,
+    .insert-btn[aria-expanded="true"] + .insert-label-hover {
+      opacity: 1;
+    }
+
+    /* Trailing + Add Step affordance */
+    .end-connector {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 14px;
+    }
+
+    .end-connector::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      height: 14px;
+      left: 50%;
+      width: 1.5px;
+      transform: translateX(-50%);
+      background: #c5cbd6;
+    }
+
+    .add-end-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 29px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1.5px dashed #b8c1ce;
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+
+    .add-end-btn:hover,
+    .add-end-btn[aria-expanded="true"] {
+      border-color: var(--accent);
+      border-style: solid;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    /* Right-side Configuration Inspector (440px wide) */
+    .inspector {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .inspector-head {
+      padding: 13px 20px 11px;
+      border-bottom: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .inspector-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .inspector-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .inspector-step-pos {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inspector-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .inspector-title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .inspector-title-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .inspector-title-icon.role-action {
+      background: var(--action-soft);
+      color: var(--action-ink);
+      border: 1px solid var(--action-border);
+    }
+
+    .inspector-title-icon.role-trigger {
+      background: var(--trigger-ink);
+      color: #ffffff;
+    }
+
+    .inspector-title-icon.role-filter {
+      background: var(--filter-soft);
+      color: var(--filter-ink);
+      border: 1px dashed var(--filter-border);
+    }
+
+    .inspector-title-icon.role-delay {
+      background: var(--delay-soft);
+      color: var(--delay-ink);
+      border: 1px solid var(--delay-border);
+    }
+
+    .inspector-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inspector-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 13px 20px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field-req {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .input,
+    .select,
+    .textarea {
+      width: 100%;
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--ink);
+      padding: 0 9px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      transition: border-color 120ms ease, box-shadow 120ms ease;
+    }
+
+    .input,
+    .select {
+      height: 31px;
+    }
+
+    .textarea {
+      padding: 7px 9px;
+      min-height: 86px;
+      height: 86px;
+      resize: vertical;
+      font-family: var(--font-sans);
+      line-height: 1.42;
+    }
+
+    .input:hover,
+    .select:hover,
+    .textarea:hover {
+      border-color: #9aa4b2;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+      outline: none;
+    }
+
+    .input[aria-invalid="true"],
+    .textarea[aria-invalid="true"],
+    .select[aria-invalid="true"] {
+      border-color: var(--err-ink);
+      background: #fffbfb;
+    }
+
+    .field-error {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--err-ink);
+    }
+
+    /* Upstream Token Field (Recipient) */
+    .token-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 32px;
+      padding: 3px 6px 3px 7px;
+      border: 1px solid var(--border-input);
+      border-radius: var(--radius-sm);
+      background: var(--bg-strip);
+    }
+
+    .var-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--trigger-ink);
+      background: var(--trigger-soft);
+      border: 1px solid var(--trigger-border);
+      white-space: nowrap;
+    }
+
+    .var-pill .src-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--trigger-ink);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .token-source-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Insertable Variable Chips Row */
+    .chip-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .chip-caption {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-right: 1px;
+    }
+
+    .var-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      transition: background 100ms ease, border-color 100ms ease, color 100ms ease;
+    }
+
+    .var-chip-btn:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+    }
+
+    /* Compact Checkbox Options Card */
+    .options-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      background: var(--bg-strip);
+      border: 1px solid var(--border);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .upstream-note {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 2px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Filter Group Inspector Card (Step 2) */
+    .rule-group-card {
+      border: 1px solid var(--filter-border);
+      border-left: 3px solid var(--filter-ink);
+      border-radius: var(--radius-md);
+      background: #fffdf5;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .rule-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rule-combinator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--filter-ink);
+      background: var(--filter-soft);
+      border: 1px dashed var(--filter-border);
+    }
+
+    .rule-summary-box {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .rule-summary-box strong {
+      color: var(--ink);
+    }
+
+    /* Read-only / preview block inside inspector */
+    .schema-list {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--bg-strip);
+    }
+
+    .schema-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .schema-row:last-child {
+      border-bottom: 0;
+    }
+
+    .schema-key {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .schema-type {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
+    }
+
+    /* Inspector Footer */
+    .inspector-foot {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-strip);
+    }
+
+    .foot-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .save-status {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Bottom Dry-Run Preview Strip (100px exact) */
+    .dryrun-strip {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 18px 10px;
+      background: var(--bg-strip);
+      border-top: 1.5px solid var(--border-strong);
+      min-width: 0;
+      z-index: 15;
+    }
+
+    .dryrun-strip.is-emphasized {
+      background: #fffdf5;
+      border-top-color: var(--warn-border);
+    }
+
+    .dryrun-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .dryrun-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .dryrun-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--warn-ink);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .sample-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .sample-select {
+      height: 23px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-input);
+      background: var(--bg-surface);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .dryrun-note {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dryrun-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .dryrun-track {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      min-width: 0;
+      overflow-x: auto;
+    }
+
+    .dryrun-tile {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      text-align: left;
+      transition: border-color 120ms ease, background 120ms ease;
+    }
+
+    .dryrun-tile:hover {
+      border-color: var(--border-strong);
+      background: #fcfdff;
+    }
+
+    .dryrun-tile.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dryrun-tile.is-error {
+      border-color: var(--err-border);
+      background: var(--err-soft);
+    }
+
+    .dryrun-tile.is-skipped {
+      background: var(--skip-soft);
+      border-style: dashed;
+      border-color: var(--skip-border);
+    }
+
+    .dryrun-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .dryrun-num {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 0 5px;
+      height: 17px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-chip.is-ok {
+      color: var(--ok-ink);
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+    }
+
+    .status-chip.is-sim {
+      color: var(--action-ink);
+      background: var(--action-soft);
+      border-color: var(--action-border);
+    }
+
+    .status-chip.is-skip {
+      color: var(--skip-ink);
+      background: #e9edf3;
+      border-color: var(--skip-border);
+    }
+
+    .status-chip.is-err {
+      color: var(--err-ink);
+      background: var(--err-soft);
+      border-color: var(--err-border);
+    }
+
+    .dryrun-step-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dryrun-tile.is-skipped .dryrun-step-label {
+      color: var(--skip-ink);
+    }
+
+    .dryrun-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 10px;
+      flex: 0 0 10px;
+      color: #98a2b3;
+      user-select: none;
+    }
+
+    /* Non-blocking Floating Popovers (Insert Menu, Diagnostics, Email Preview) */
+    .popover {
+      position: fixed;
+      z-index: 60;
+      min-width: 240px;
+      max-width: 340px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-popover);
+      padding: 6px;
+      display: none;
+    }
+
+    .popover.is-open {
+      display: block;
+    }
+
+    .popover-title {
+      padding: 5px 8px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 8px;
+      border: 0;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      text-align: left;
+      color: var(--ink);
+      transition: background 100ms ease;
+    }
+
+    .menu-item:hover {
+      background: var(--accent-soft);
+    }
+
+    .menu-item-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .menu-item-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .menu-item-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .diag-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px;
+      border: 1px solid var(--err-border);
+      border-radius: var(--radius-sm);
+      background: var(--err-soft);
+      color: var(--err-ink);
+      text-align: left;
+      margin-bottom: 4px;
+    }
+
+    .diag-item:hover {
+      background: #fee2e2;
+    }
+
+    .diag-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .preview-card {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-strip);
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+
+    .preview-meta-line {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      padding: 2px 0;
+    }
+
+    .preview-meta-line strong {
+      color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar (56px) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="5" r="2.2"></circle>
+            <line x1="12" y1="7.2" x2="12" y2="11"></line>
+            <rect x="8.5" y="11" width="7" height="3.6" rx="1"></rect>
+            <line x1="12" y1="14.6" x2="12" y2="17.8"></line>
+            <circle cx="12" cy="19.8" r="1.8" fill="currentColor"></circle>
+          </svg>
+        </span>
+        <span class="crumb-parent">Automations</span>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <h1 class="workflow-title">Webinar follow-up</h1>
+        <span class="draft-pill" id="draftPill">
+          <span class="dot-shape" aria-hidden="true"></span>
+          <span>Draft · Saved</span>
+        </span>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Builder mode">
+        <button type="button" class="mode-btn" data-mode="design" aria-pressed="true">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"></path>
+          </svg>
+          <span>Design</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="test" aria-pressed="false">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 3h6"></path>
+            <path d="M10 3v6.5L4.5 19A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2L14 9.5V3"></path>
+          </svg>
+          <span>Test</span>
+        </button>
+        <button type="button" class="mode-btn" data-mode="live" aria-pressed="false">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M5.6 18.4a9 9 0 0 1 0-12.8"></path>
+            <path d="M18.4 5.6a9 9 0 0 1 0 12.8"></path>
+          </svg>
+          <span>Live</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="diag-trigger is-ok" id="diagBtn" aria-haspopup="dialog" aria-expanded="false">
+          <svg class="icon icon-sm" id="diagIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6L9 17l-5-5"></path>
+          </svg>
+          <span id="diagText">All checks passed</span>
+        </button>
+        <button type="button" class="btn" id="saveBtn">Save</button>
+        <button type="button" class="btn btn-primary" id="activateBtn">Activate</button>
+      </div>
+    </header>
+
+    <!-- Workspace: Sequential Step Spine + Right-side Configuration Panel -->
+    <div class="workspace">
+      <main class="spine-pane" aria-label="Sequential automation steps">
+        <div class="spine-inner">
+          <div class="spine-header">
+            <div class="spine-heading-group">
+              <h2 class="spine-title">Sequential flow</h2>
+              <span class="spine-meta-pill" id="stepCountPill">5 steps · Top to bottom</span>
+            </div>
+            <span class="spine-hint">No branches or merges</span>
+          </div>
+
+          <div class="mode-banner" id="modeBanner" role="status">
+            <span id="modeBannerText">Test mode · Running against sample payload only</span>
+            <button type="button" class="btn btn-sm" id="modeBannerClose">Return to Design</button>
+          </div>
+
+          <!-- Static semantic initial sequence (enhanced cleanly by JS) -->
+          <ol class="step-list" id="stepList">
+            <!-- Step 1 -->
+            <li class="step-item" data-step-id="s1">
+              <div class="step-card" role="button" tabindex="0" data-select-step="s1" aria-label="Step 1, Trigger: Registration submitted">
+                <span class="step-icon-tile role-trigger" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                </span>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="role-badge role-trigger">Trigger</span>
+                    <span class="step-index">1</span>
+                    <span class="step-name">Registration submitted</span>
+                  </div>
+                  <p class="step-summary">Source: Webinar registration form (placeholder)</p>
+                </div>
+                <div class="step-right">
+                  <span class="locked-tag" title="Trigger step stays first">
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                    </svg>
+                    <span>First</span>
+                  </span>
+                </div>
+              </div>
+              <div class="connector">
+                <button type="button" class="insert-btn" data-insert-after="0" aria-label="Insert step between Registration submitted and Attendance status is Attended" aria-haspopup="menu" aria-expanded="false">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+                <span class="insert-label-hover" aria-hidden="true">Insert step</span>
+              </div>
+            </li>
+
+            <!-- Step 2 -->
+            <li class="step-item" data-step-id="s2">
+              <div class="step-card" role="button" tabindex="0" data-select-step="s2" aria-label="Step 2, Filter: Attendance status is Attended">
+                <span class="step-icon-tile role-filter" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                  </svg>
+                </span>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="role-badge role-filter">Filter</span>
+                    <span class="step-index">2</span>
+                    <span class="step-name">Attendance status is Attended</span>
+                  </div>
+                  <p class="step-summary">Continues only when Attendance status equals Attended</p>
+                </div>
+                <div class="step-right">
+                  <div class="reorder-controls">
+                    <button type="button" class="reorder-btn" data-move="up" data-step-id="s2" disabled aria-label="Cannot move above Trigger">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+                    </button>
+                    <button type="button" class="reorder-btn" data-move="down" data-step-id="s2" aria-label="Move Attendance status is Attended down">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="connector">
+                <button type="button" class="insert-btn" data-insert-after="1" aria-label="Insert step between Attendance status is Attended and Send thank-you email" aria-haspopup="menu" aria-expanded="false">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+                <span class="insert-label-hover" aria-hidden="true">Insert step</span>
+              </div>
+            </li>
+
+            <!-- Step 3 (Selected by default) -->
+            <li class="step-item" data-step-id="s3">
+              <div class="step-card is-selected" role="button" tabindex="0" data-select-step="s3" aria-current="step" aria-label="Step 3, Action: Send thank-you email (currently selected)">
+                <span class="step-icon-tile role-action" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="M22 7l-10 6L2 7"></path>
+                  </svg>
+                </span>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="role-badge role-action">Action</span>
+                    <span class="step-index">3</span>
+                    <span class="step-name">Send thank-you email</span>
+                  </div>
+                  <p class="step-summary">To: registrant.email · Subject: Thanks for joining {{webinar.title}}</p>
+                </div>
+                <div class="step-right">
+                  <span class="editing-pill">Editing</span>
+                  <div class="reorder-controls">
+                    <button type="button" class="reorder-btn" data-move="up" data-step-id="s3" aria-label="Move Send thank-you email up">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+                    </button>
+                    <button type="button" class="reorder-btn" data-move="down" data-step-id="s3" aria-label="Move Send thank-you email down">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="connector">
+                <button type="button" class="insert-btn" data-insert-after="2" aria-label="Insert step between Send thank-you email and Wait 24 hours" aria-haspopup="menu" aria-expanded="false">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+                <span class="insert-label-hover" aria-hidden="true">Insert step</span>
+              </div>
+            </li>
+
+            <!-- Step 4 -->
+            <li class="step-item" data-step-id="s4">
+              <div class="step-card" role="button" tabindex="0" data-select-step="s4" aria-label="Step 4, Action: Wait 24 hours">
+                <span class="step-icon-tile role-delay" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <polyline points="12 7 12 12 15.5 14"></polyline>
+                  </svg>
+                </span>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="role-badge role-action">Action</span>
+                    <span class="step-index">4</span>
+                    <span class="step-name">Wait 24 hours</span>
+                  </div>
+                  <p class="step-summary">Pause sequence for 24 hours before next step</p>
+                </div>
+                <div class="step-right">
+                  <div class="reorder-controls">
+                    <button type="button" class="reorder-btn" data-move="up" data-step-id="s4" aria-label="Move Wait 24 hours up">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+                    </button>
+                    <button type="button" class="reorder-btn" data-move="down" data-step-id="s4" aria-label="Move Wait 24 hours down">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="connector">
+                <button type="button" class="insert-btn" data-insert-after="3" aria-label="Insert step between Wait 24 hours and Create CRM follow-up task" aria-haspopup="menu" aria-expanded="false">
+                  <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+                <span class="insert-label-hover" aria-hidden="true">Insert step</span>
+              </div>
+            </li>
+
+            <!-- Step 5 -->
+            <li class="step-item" data-step-id="s5">
+              <div class="step-card" role="button" tabindex="0" data-select-step="s5" aria-label="Step 5, Action: Create CRM follow-up task">
+                <span class="step-icon-tile role-action" aria-hidden="true">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                    <path d="M8 12l2.5 2.5L16 9"></path>
+                  </svg>
+                </span>
+                <div class="step-content">
+                  <div class="step-title-row">
+                    <span class="role-badge role-action">Action</span>
+                    <span class="step-index">5</span>
+                    <span class="step-name">Create CRM follow-up task</span>
+                  </div>
+                  <p class="step-summary">Owner: Account owner (placeholder) · Linked to registrant</p>
+                </div>
+                <div class="step-right">
+                  <div class="reorder-controls">
+                    <button type="button" class="reorder-btn" data-move="up" data-step-id="s5" aria-label="Move Create CRM follow-up task up">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+                    </button>
+                    <button type="button" class="reorder-btn" data-move="down" data-step-id="s5" disabled aria-label="Already at end of sequence">
+                      <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+          </ol>
+
+          <div class="end-connector">
+            <button type="button" class="add-end-btn" id="addEndBtn" data-insert-after="4" aria-haspopup="menu" aria-expanded="false">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Add step</span>
+            </button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right-side Contextual Configuration Panel (440px, selected: Send thank-you email) -->
+      <aside class="inspector" aria-label="Selected step configuration">
+        <div class="inspector-head" id="inspectorHead">
+          <div class="inspector-meta">
+            <div class="inspector-meta-left">
+              <span class="role-badge role-action">Action</span>
+              <span class="inspector-step-pos">Step 3 of 5</span>
+            </div>
+            <div class="inspector-head-actions">
+              <button type="button" class="icon-btn" id="inspUpBtn" title="Move step up" aria-label="Move step up">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>
+              </button>
+              <button type="button" class="icon-btn" id="inspDownBtn" title="Move step down" aria-label="Move step down">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+              </button>
+              <button type="button" class="icon-btn" id="inspDeleteBtn" title="Remove step" aria-label="Remove step">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6l-1 14H6L5 6"></path>
+                  <path d="M10 11v6"></path>
+                  <path d="M14 11v6"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="inspector-title-row">
+            <span class="inspector-title-icon role-action" aria-hidden="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="M22 7l-10 6L2 7"></path>
+              </svg>
+            </span>
+            <h2 class="inspector-title">Send thank-you email</h2>
+          </div>
+        </div>
+
+        <div class="inspector-body" id="inspectorBody">
+          <!-- Static HTML for Step 3: Send thank-you email -->
+          <div class="field-group">
+            <label class="field-label" for="emailStepName">Step label</label>
+            <input class="input" id="emailStepName" type="text" value="Send thank-you email">
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label class="field-label" for="emailFrom">From</label>
+              <input class="input" id="emailFrom" type="text" value="Webinar Team <events@example.org>">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="emailReplyTo">Reply-to</label>
+              <input class="input" id="emailReplyTo" type="email" value="host@example.org">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">To</span>
+              <span class="field-req">Mapped from Trigger</span>
+            </div>
+            <div class="token-box">
+              <span class="var-pill">
+                <span class="src-num" aria-hidden="true">1</span>
+                <span>registrant.email</span>
+              </span>
+              <span class="token-source-hint">Step 1 output</span>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="emailSubject">Subject line</label>
+              <span class="field-req">Required</span>
+            </div>
+            <input class="input" id="emailSubject" type="text" value="Thanks for joining {{webinar.title}}">
+            <span class="field-error" id="emailSubjectError" hidden>Subject line is required before activating.</span>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="emailBody">Email body</label>
+              <span class="field-req">Placeholder copy</span>
+            </div>
+            <textarea class="textarea" id="emailBody">Hi {{first_name}},
+
+Thanks for attending {{webinar.title}}. Here is the replay link from the session:
+{{replay_url}}
+
+Reply to this email if you have any questions.</textarea>
+            <div class="chip-row" aria-label="Insert upstream variable">
+              <span class="chip-caption">Insert:</span>
+              <button type="button" class="var-chip-btn" data-insert-var="{{first_name}}">+ first_name</button>
+              <button type="button" class="var-chip-btn" data-insert-var="{{webinar.title}}">+ webinar.title</button>
+              <button type="button" class="var-chip-btn" data-insert-var="{{replay_url}}">+ replay_url</button>
+            </div>
+          </div>
+
+          <div class="options-box">
+            <label class="check-row">
+              <input type="checkbox" id="optIncludeReplay" checked>
+              <span>Include session replay link placeholder</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" id="optSkipUnsub" checked>
+              <span>Skip if registrant is unsubscribed</span>
+            </label>
+          </div>
+
+          <div class="upstream-note">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <line x1="12" y1="8" x2="12" y2="8.01"></line>
+              <line x1="12" y1="11.5" x2="12" y2="16"></line>
+            </svg>
+            <span>Runs only after Step 2 matches <strong>Attendance status is Attended</strong>.</span>
+          </div>
+        </div>
+
+        <div class="inspector-foot">
+          <span class="save-status" id="inspectorStatus">Draft · Synced</span>
+          <div class="foot-right">
+            <button type="button" class="btn btn-sm" id="previewStepBtn" aria-haspopup="dialog" aria-expanded="false">Preview email</button>
+            <button type="button" class="btn btn-primary btn-sm" id="applyStepBtn">Save step</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Compact Test / Dry-Run Preview Strip (100px) -->
+    <section class="dryrun-strip" id="dryrunStrip" aria-label="Dry-run test preview">
+      <div class="dryrun-head">
+        <div class="dryrun-head-left">
+          <span class="dryrun-badge">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 3h6"></path>
+              <path d="M10 3v6.5L4.5 19A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2L14 9.5V3"></path>
+            </svg>
+            <span>Dry-run · Sample payload</span>
+          </span>
+          <label class="sample-control">
+            <span>Sample:</span>
+            <select class="sample-select" id="sampleSelect" aria-label="Choose sample registrant payload">
+              <option value="attended" selected>Maya Lin — Attended (placeholder)</option>
+              <option value="no_show">Jordan Patel — Did not attend (placeholder)</option>
+            </select>
+          </label>
+          <span class="dryrun-note" id="dryrunNote">Preview only · No emails or CRM tasks sent</span>
+        </div>
+        <div class="dryrun-head-right">
+          <button type="button" class="btn btn-sm" id="rerunBtn">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+            <span>Re-run sample</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="dryrun-track" id="dryrunTrack">
+        <button type="button" class="dryrun-tile" data-select-step="s1">
+          <div class="dryrun-tile-top">
+            <span class="dryrun-num">Step 1</span>
+            <span class="status-chip is-ok">✓ Passed</span>
+          </div>
+          <span class="dryrun-step-label">Registration submitted</span>
+        </button>
+        <span class="dryrun-arrow" aria-hidden="true">›</span>
+        <button type="button" class="dryrun-tile" data-select-step="s2">
+          <div class="dryrun-tile-top">
+            <span class="dryrun-num">Step 2</span>
+            <span class="status-chip is-ok">✓ Matched</span>
+          </div>
+          <span class="dryrun-step-label">Attendance status is Attended</span>
+        </button>
+        <span class="dryrun-arrow" aria-hidden="true">›</span>
+        <button type="button" class="dryrun-tile is-selected" data-select-step="s3">
+          <div class="dryrun-tile-top">
+            <span class="dryrun-num">Step 3</span>
+            <span class="status-chip is-ok">✓ Would send</span>
+          </div>
+          <span class="dryrun-step-label">Send thank-you email</span>
+        </button>
+        <span class="dryrun-arrow" aria-hidden="true">›</span>
+        <button type="button" class="dryrun-tile" data-select-step="s4">
+          <div class="dryrun-tile-top">
+            <span class="dryrun-num">Step 4</span>
+            <span class="status-chip is-sim">◷ Simulated</span>
+          </div>
+          <span class="dryrun-step-label">Wait 24 hours</span>
+        </button>
+        <span class="dryrun-arrow" aria-hidden="true">›</span>
+        <button type="button" class="dryrun-tile" data-select-step="s5">
+          <div class="dryrun-tile-top">
+            <span class="dryrun-num">Step 5</span>
+            <span class="status-chip is-ok">✓ Would create</span>
+          </div>
+          <span class="dryrun-step-label">Create CRM follow-up task</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Anchored Insert Menu Popover -->
+  <div class="popover" id="insertPopover" role="menu" aria-label="Insert step">
+    <div class="popover-title" id="insertPopoverTitle">Insert sequential step</div>
+    <button type="button" class="menu-item" role="menuitem" data-add-kind="filter">
+      <span class="step-icon-tile role-filter" style="width:28px;height:28px;border-radius:6px;" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+      </span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Filter condition</span>
+        <span class="menu-item-sub">Stop sequence unless rule matches</span>
+      </span>
+    </button>
+    <button type="button" class="menu-item" role="menuitem" data-add-kind="email">
+      <span class="step-icon-tile role-action" style="width:28px;height:28px;border-radius:6px;" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>
+      </span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Action · Send email</span>
+        <span class="menu-item-sub">Send follow-up message</span>
+      </span>
+    </button>
+    <button type="button" class="menu-item" role="menuitem" data-add-kind="wait">
+      <span class="step-icon-tile role-delay" style="width:28px;height:28px;border-radius:6px;" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>
+      </span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Action · Wait duration</span>
+        <span class="menu-item-sub">Pause before the next step</span>
+      </span>
+    </button>
+    <button type="button" class="menu-item" role="menuitem" data-add-kind="crm">
+      <span class="step-icon-tile role-action" style="width:28px;height:28px;border-radius:6px;" aria-hidden="true">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 12l2.5 2.5L16 9"></path></svg>
+      </span>
+      <span class="menu-item-text">
+        <span class="menu-item-title">Action · Create CRM task</span>
+        <span class="menu-item-sub">Assign a follow-up item</span>
+      </span>
+    </button>
+  </div>
+
+  <!-- Anchored Diagnostics Popover -->
+  <div class="popover" id="diagPopover" role="dialog" aria-label="Validation checks">
+    <div class="popover-title">Validation checks</div>
+    <div id="diagPopoverBody"></div>
+  </div>
+
+  <!-- Anchored Sample Email Preview Popover -->
+  <div class="popover" id="previewPopover" role="dialog" aria-label="Sample email preview" style="width:340px;max-width:360px;">
+    <div class="popover-title">Dry-run email preview (placeholder)</div>
+    <div id="previewPopoverBody"></div>
+  </div>
+
+  <div class="sr-only" id="liveAnnouncer" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var ICONS = {
+        bolt: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>',
+        filter: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>',
+        mail: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="M22 7l-10 6L2 7"></path></svg>',
+        clock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg>',
+        task: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 12l2.5 2.5L16 9"></path></svg>',
+        lock: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>',
+        up: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 15l-6-6-6 6"></path></svg>',
+        down: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>',
+        plus: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>',
+        check: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>',
+        alert: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>',
+        trash: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>',
+        info: '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="8" x2="12" y2="8.01"></line><line x1="12" y1="11.5" x2="12" y2="16"></line></svg>'
+      };
+
+      var SAMPLES = {
+        attended: {
+          name: 'Maya Lin',
+          first_name: 'Maya',
+          email: 'maya.lin@example.org',
+          attendance: 'Attended',
+          webinar_title: 'Quarterly Product Briefing',
+          replay_url: 'https://example.org/replay/sample'
+        },
+        no_show: {
+          name: 'Jordan Patel',
+          first_name: 'Jordan',
+          email: 'jordan.patel@example.org',
+          attendance: 'Did not attend',
+          webinar_title: 'Quarterly Product Briefing',
+          replay_url: 'https://example.org/replay/sample'
+        }
+      };
+
+      var state = {
+        selectedId: 's3',
+        mode: 'design',
+        sampleKey: 'attended',
+        dirty: false,
+        insertAfterIndex: null,
+        nextSeq: 6,
+        steps: [
+          {
+            id: 's1',
+            role: 'Trigger',
+            kind: 'trigger',
+            name: 'Registration submitted',
+            sourceForm: 'Webinar registration form (placeholder)'
+          },
+          {
+            id: 's2',
+            role: 'Filter',
+            kind: 'filter',
+            name: 'Attendance status is Attended',
+            field: 'Attendance status',
+            operator: 'is',
+            value: 'Attended'
+          },
+          {
+            id: 's3',
+            role: 'Action',
+            kind: 'email',
+            name: 'Send thank-you email',
+            from: 'Webinar Team <events@example.org>',
+            replyTo: 'host@example.org',
+            subject: 'Thanks for joining {{webinar.title}}',
+            body: 'Hi {{first_name}},\n\nThanks for attending {{webinar.title}}. Here is the replay link from the session:\n{{replay_url}}\n\nReply to this email if you have any questions.',
+            includeReplay: true,
+            skipUnsub: true
+          },
+          {
+            id: 's4',
+            role: 'Action',
+            kind: 'wait',
+            name: 'Wait 24 hours',
+            amount: 24,
+            unit: 'hours'
+          },
+          {
+            id: 's5',
+            role: 'Action',
+            kind: 'crm',
+            name: 'Create CRM follow-up task',
+            taskTitle: 'Follow up with {{first_name}} after webinar',
+            owner: 'Account owner (placeholder)',
+            priority: 'Normal',
+            notes: 'Reference attendance record from Step 1.'
+          }
+        ]
+      };
+
+      var stepListEl = document.getElementById('stepList');
+      var stepCountPill = document.getElementById('stepCountPill');
+      var inspectorHead = document.getElementById('inspectorHead');
+      var inspectorBody = document.getElementById('inspectorBody');
+      var inspectorStatus = document.getElementById('inspectorStatus');
+      var previewStepBtn = document.getElementById('previewStepBtn');
+      var applyStepBtn = document.getElementById('applyStepBtn');
+      var dryrunStrip = document.getElementById('dryrunStrip');
+      var dryrunTrack = document.getElementById('dryrunTrack');
+      var dryrunNote = document.getElementById('dryrunNote');
+      var sampleSelect = document.getElementById('sampleSelect');
+      var rerunBtn = document.getElementById('rerunBtn');
+      var draftPill = document.getElementById('draftPill');
+      var diagBtn = document.getElementById('diagBtn');
+      var diagIcon = document.getElementById('diagIcon');
+      var diagText = document.getElementById('diagText');
+      var saveBtn = document.getElementById('saveBtn');
+      var activateBtn = document.getElementById('activateBtn');
+      var addEndBtn = document.getElementById('addEndBtn');
+      var modeBanner = document.getElementById('modeBanner');
+      var modeBannerText = document.getElementById('modeBannerText');
+      var modeBannerClose = document.getElementById('modeBannerClose');
+      var insertPopover = document.getElementById('insertPopover');
+      var insertPopoverTitle = document.getElementById('insertPopoverTitle');
+      var diagPopover = document.getElementById('diagPopover');
+      var diagPopoverBody = document.getElementById('diagPopoverBody');
+      var previewPopover = document.getElementById('previewPopover');
+      var previewPopoverBody = document.getElementById('previewPopoverBody');
+      var liveAnnouncer = document.getElementById('liveAnnouncer');
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function announce(msg) {
+        liveAnnouncer.textContent = '';
+        window.setTimeout(function () { liveAnnouncer.textContent = msg; }, 15);
+      }
+
+      function iconFor(step) {
+        if (step.kind === 'trigger') return ICONS.bolt;
+        if (step.kind === 'filter') return ICONS.filter;
+        if (step.kind === 'wait') return ICONS.clock;
+        if (step.kind === 'crm') return ICONS.task;
+        return ICONS.mail;
+      }
+
+      function tileRoleClass(step) {
+        if (step.kind === 'trigger') return 'role-trigger';
+        if (step.kind === 'filter') return 'role-filter';
+        if (step.kind === 'wait') return 'role-delay';
+        return 'role-action';
+      }
+
+      function badgeRoleClass(step) {
+        if (step.kind === 'trigger') return 'role-trigger';
+        if (step.kind === 'filter') return 'role-filter';
+        return 'role-action';
+      }
+
+      function summaryFor(step) {
+        if (step.kind === 'trigger') return 'Source: ' + (step.sourceForm || 'Registration form');
+        if (step.kind === 'filter') {
+          var opText = step.operator === 'is_not' ? 'is not' : 'equals';
+          return 'Continues only when ' + step.field + ' ' + opText + ' ' + step.value;
+        }
+        if (step.kind === 'email') {
+          var subj = step.subject && step.subject.trim() ? step.subject.trim() : '(Missing subject)';
+          return 'To: registrant.email · Subject: ' + subj;
+        }
+        if (step.kind === 'wait') {
+          var amt = Number(step.amount) > 0 ? step.amount : '?';
+          return 'Pause sequence for ' + amt + ' ' + step.unit + ' before next step';
+        }
+        if (step.kind === 'crm') {
+          return 'Owner: ' + (step.owner || 'Unassigned') + ' · Linked to registrant';
+        }
+        return '';
+      }
+
+      function validateAll() {
+        var issues = [];
+        state.steps.forEach(function (step, idx) {
+          if (step.kind === 'email' && !String(step.subject || '').trim()) {
+            issues.push({
+              stepId: step.id,
+              stepNum: idx + 1,
+              stepName: step.name,
+              fieldId: 'emailSubject',
+              message: 'Missing subject line'
+            });
+          }
+          if (step.kind === 'wait' && (!Number.isFinite(Number(step.amount)) || Number(step.amount) <= 0)) {
+            issues.push({
+              stepId: step.id,
+              stepNum: idx + 1,
+              stepName: step.name,
+              fieldId: 'waitAmount',
+              message: 'Duration must be greater than 0'
+            });
+          }
+          if (step.kind === 'crm' && !String(step.taskTitle || '').trim()) {
+            issues.push({
+              stepId: step.id,
+              stepNum: idx + 1,
+              stepName: step.name,
+              fieldId: 'crmTaskTitle',
+              message: 'Missing task title'
+            });
+          }
+        });
+        return issues;
+      }
+
+      function issuesByStep() {
+        var map = {};
+        validateAll().forEach(function (issue) {
+          if (!map[issue.stepId]) map[issue.stepId] = [];
+          map[issue.stepId].push(issue);
+        });
+        return map;
+      }
+
+      function evaluateFilter(step, sample) {
+        var actual = step.field === 'Attendance status' ? sample.attendance : sample.email;
+        if (step.operator === 'is_not') return actual !== step.value;
+        return actual === step.value;
+      }
+
+      function markDirty(isDirty) {
+        state.dirty = isDirty;
+        draftPill.innerHTML = '<span class="dot-shape" aria-hidden="true"></span><span>' + (isDirty ? 'Draft · Unsaved' : 'Draft · Saved') + '</span>';
+        inspectorStatus.textContent = isDirty ? 'Draft · Unsaved changes' : 'Draft · Synced';
+      }
+
+      function closeAllPopovers() {
+        insertPopover.classList.remove('is-open');
+        diagPopover.classList.remove('is-open');
+        previewPopover.classList.remove('is-open');
+        diagBtn.setAttribute('aria-expanded', 'false');
+        previewStepBtn.setAttribute('aria-expanded', 'false');
+        document.querySelectorAll('[data-insert-after]').forEach(function (b) {
+          b.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      function positionPopover(pop, anchor, preferAbove) {
+        var rect = anchor.getBoundingClientRect();
+        pop.classList.add('is-open');
+        var pw = pop.offsetWidth || 260;
+        var ph = pop.offsetHeight || 180;
+        var left = rect.left + rect.width / 2 - pw / 2;
+        if (left + pw > window.innerWidth - 12) left = window.innerWidth - pw - 12;
+        if (left < 12) left = 12;
+        var top = preferAbove ? rect.top - ph - 8 : rect.bottom + 8;
+        if (top + ph > window.innerHeight - 12) top = rect.top - ph - 8;
+        if (top < 12) top = 12;
+        pop.style.left = left + 'px';
+        pop.style.top = top + 'px';
+      }
+
+      function renderSpine() {
+        var errMap = issuesByStep();
+        stepCountPill.textContent = state.steps.length + ' steps · Top to bottom';
+        var html = '';
+        state.steps.forEach(function (step, idx) {
+          var isSelected = step.id === state.selectedId;
+          var hasError = !!(errMap[step.id] && errMap[step.id].length);
+          var classes = 'step-card' + (isSelected ? ' is-selected' : '') + (hasError ? ' has-error' : '');
+          var rightHtml = '';
+          if (hasError) {
+            rightHtml += '<span class="error-pill">' + ICONS.alert + '<span>Missing field</span></span>';
+          } else if (isSelected) {
+            rightHtml += '<span class="editing-pill">Editing</span>';
+          }
+          if (idx === 0) {
+            rightHtml += '<span class="locked-tag" title="Trigger step stays first">' + ICONS.lock + '<span>First</span></span>';
+          } else {
+            var upDis = idx <= 1 ? ' disabled aria-label="Cannot move above Trigger"' : ' aria-label="Move ' + esc(step.name) + ' up"';
+            var downDis = idx === state.steps.length - 1 ? ' disabled aria-label="Already at end of sequence"' : ' aria-label="Move ' + esc(step.name) + ' down"';
+            rightHtml += '<div class="reorder-controls">'
+              + '<button type="button" class="reorder-btn" data-move="up" data-step-id="' + esc(step.id) + '"' + upDis + '>' + ICONS.up + '</button>'
+              + '<button type="button" class="reorder-btn" data-move="down" data-step-id="' + esc(step.id) + '"' + downDis + '>' + ICONS.down + '</button>'
+              + '</div>';
+          }
+
+          var connectorHtml = '';
+          if (idx < state.steps.length - 1) {
+            var nextName = state.steps[idx + 1].name;
+            connectorHtml = '<div class="connector">'
+              + '<button type="button" class="insert-btn" data-insert-after="' + idx + '" aria-label="Insert step between ' + esc(step.name) + ' and ' + esc(nextName) + '" aria-haspopup="menu" aria-expanded="false">' + ICONS.plus + '</button>'
+              + '<span class="insert-label-hover" aria-hidden="true">Insert step</span>'
+              + '</div>';
+          }
+
+          html += '<li class="step-item" data-step-id="' + esc(step.id) + '">'
+            + '<div class="' + classes + '" role="button" tabindex="0" data-select-step="' + esc(step.id) + '"'
+            + (isSelected ? ' aria-current="step"' : '')
+            + ' aria-label="Step ' + (idx + 1) + ', ' + esc(step.role) + ': ' + esc(step.name) + '">'
+            + '<span class="step-icon-tile ' + tileRoleClass(step) + '">' + iconFor(step) + '</span>'
+            + '<div class="step-content">'
+            + '<div class="step-title-row">'
+            + '<span class="role-badge ' + badgeRoleClass(step) + '">' + esc(step.role) + '</span>'
+            + '<span class="step-index">' + (idx + 1) + '</span>'
+            + '<span class="step-name">' + esc(step.name) + '</span>'
+            + '</div>'
+            + '<p class="step-summary">' + esc(summaryFor(step)) + '</p>'
+            + '</div>'
+            + '<div class="step-right">' + rightHtml + '</div>'
+            + '</div>'
+            + connectorHtml
+            + '</li>';
+        });
+        stepListEl.innerHTML = html;
+        addEndBtn.setAttribute('data-insert-after', String(state.steps.length - 1));
+      }
+
+      function renderDiagnostics() {
+        var issues = validateAll();
+        if (issues.length === 0) {
+          diagBtn.className = 'diag-trigger is-ok';
+          diagIcon.outerHTML = '<svg class="icon icon-sm" id="diagIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>';
+          diagIcon = document.getElementById('diagIcon');
+          diagText.textContent = 'All checks passed';
+        } else {
+          diagBtn.className = 'diag-trigger is-error';
+          diagIcon.outerHTML = '<svg class="icon icon-sm" id="diagIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>';
+          diagIcon = document.getElementById('diagIcon');
+          diagText.textContent = issues.length + (issues.length === 1 ? ' issue' : ' issues');
+        }
+      }
+
+      function renderDryRun() {
+        var sample = SAMPLES[state.sampleKey];
+        var errMap = issuesByStep();
+        var halted = false;
+        var html = '';
+        state.steps.forEach(function (step, idx) {
+          var isSelected = step.id === state.selectedId;
+          var hasError = !!(errMap[step.id] && errMap[step.id].length);
+          var chipClass = 'is-ok';
+          var chipText = '✓ Ready';
+          var tileExtra = '';
+
+          if (halted) {
+            chipClass = 'is-skip';
+            chipText = '⊘ Skipped';
+            tileExtra = ' is-skipped';
+          } else if (hasError) {
+            chipClass = 'is-err';
+            chipText = '! Needs input';
+            tileExtra = ' is-error';
+          } else if (step.kind === 'trigger') {
+            chipClass = 'is-ok';
+            chipText = '✓ Passed';
+          } else if (step.kind === 'filter') {
+            var passed = evaluateFilter(step, sample);
+            if (passed) {
+              chipClass = 'is-ok';
+              chipText = '✓ Matched';
+            } else {
+              chipClass = 'is-skip';
+              chipText = '⊘ Filtered out';
+              tileExtra = ' is-skipped';
+              halted = true;
+            }
+          } else if (step.kind === 'email') {
+            chipClass = 'is-ok';
+            chipText = '✓ Would send';
+          } else if (step.kind === 'wait') {
+            chipClass = 'is-sim';
+            chipText = '◷ Simulated';
+          } else if (step.kind === 'crm') {
+            chipClass = 'is-ok';
+            chipText = '✓ Would create';
+          }
+
+          if (idx > 0) html += '<span class="dryrun-arrow" aria-hidden="true">›</span>';
+          html += '<button type="button" class="dryrun-tile' + tileExtra + (isSelected ? ' is-selected' : '') + '" data-select-step="' + esc(step.id) + '">'
+            + '<div class="dryrun-tile-top">'
+            + '<span class="dryrun-num">Step ' + (idx + 1) + '</span>'
+            + '<span class="status-chip ' + chipClass + '">' + chipText + '</span>'
+            + '</div>'
+            + '<span class="dryrun-step-label">' + esc(step.name) + '</span>'
+            + '</button>';
+        });
+        dryrunTrack.innerHTML = html;
+      }
+
+      function renderInspector() {
+        var idx = state.steps.findIndex(function (s) { return s.id === state.selectedId; });
+        if (idx < 0) {
+          idx = 0;
+          state.selectedId = state.steps[0].id;
+        }
+        var step = state.steps[idx];
+        var total = state.steps.length;
+        var canUp = idx > 1;
+        var canDown = idx > 0 && idx < total - 1;
+        var canDelete = idx > 0;
+
+        inspectorHead.innerHTML = '<div class="inspector-meta">'
+          + '<div class="inspector-meta-left">'
+          + '<span class="role-badge ' + badgeRoleClass(step) + '">' + esc(step.role) + '</span>'
+          + '<span class="inspector-step-pos">Step ' + (idx + 1) + ' of ' + total + '</span>'
+          + '</div>'
+          + '<div class="inspector-head-actions">'
+          + '<button type="button" class="icon-btn" id="inspUpBtn" title="Move step up" aria-label="Move step up"' + (canUp ? '' : ' disabled') + '>' + ICONS.up + '</button>'
+          + '<button type="button" class="icon-btn" id="inspDownBtn" title="Move step down" aria-label="Move step down"' + (canDown ? '' : ' disabled') + '>' + ICONS.down + '</button>'
+          + '<button type="button" class="icon-btn" id="inspDeleteBtn" title="Remove step" aria-label="Remove step"' + (canDelete ? '' : ' disabled') + '>' + ICONS.trash + '</button>'
+          + '</div>'
+          + '</div>'
+          + '<div class="inspector-title-row">'
+          + '<span class="inspector-title-icon ' + tileRoleClass(step) + '">' + iconFor(step) + '</span>'
+          + '<h2 class="inspector-title">' + esc(step.name) + '</h2>'
+          + '</div>';
+
+        var bodyHtml = '';
+        if (step.kind === 'trigger') {
+          bodyHtml = '<div class="field-group">'
+            + '<label class="field-label" for="trigName">Step label</label>'
+            + '<input class="input" id="trigName" type="text" value="' + esc(step.name) + '">'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="trigSource">Event source</label>'
+            + '<input class="input" id="trigSource" type="text" value="' + esc(step.sourceForm) + '">'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<span class="field-label">Sample output fields available downstream</span>'
+            + '<div class="schema-list">'
+            + '<div class="schema-row"><span class="schema-key">registrant.email</span><span class="schema-type">Email</span></div>'
+            + '<div class="schema-row"><span class="schema-key">first_name</span><span class="schema-type">Text</span></div>'
+            + '<div class="schema-row"><span class="schema-key">attendance_status</span><span class="schema-type">Enum</span></div>'
+            + '<div class="schema-row"><span class="schema-key">webinar.title</span><span class="schema-type">Text</span></div>'
+            + '<div class="schema-row"><span class="schema-key">replay_url</span><span class="schema-type">URL</span></div>'
+            + '</div></div>'
+            + '<div class="upstream-note">' + ICONS.lock + '<span>Trigger stays pinned as Step 1 of this sequential flow.</span></div>';
+          previewStepBtn.style.display = 'none';
+        } else if (step.kind === 'filter') {
+          var opWord = step.operator === 'is_not' ? 'is not' : 'is';
+          bodyHtml = '<div class="field-group">'
+            + '<label class="field-label" for="filterName">Step label</label>'
+            + '<input class="input" id="filterName" type="text" value="' + esc(step.name) + '">'
+            + '</div>'
+            + '<div class="rule-group-card">'
+            + '<div class="rule-group-head">'
+            + '<span class="rule-combinator">Match ALL</span>'
+            + '<span class="field-req">Continues when matched</span>'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="filterField">Field</label>'
+            + '<select class="select" id="filterField">'
+            + '<option value="Attendance status"' + (step.field === 'Attendance status' ? ' selected' : '') + '>Attendance status (from Step 1)</option>'
+            + '</select></div>'
+            + '<div class="field-row">'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="filterOp">Condition</label>'
+            + '<select class="select" id="filterOp">'
+            + '<option value="is"' + (step.operator === 'is' ? ' selected' : '') + '>is</option>'
+            + '<option value="is_not"' + (step.operator === 'is_not' ? ' selected' : '') + '>is not</option>'
+            + '</select></div>'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="filterValue">Value</label>'
+            + '<select class="select" id="filterValue">'
+            + '<option value="Attended"' + (step.value === 'Attended' ? ' selected' : '') + '>Attended</option>'
+            + '<option value="Did not attend"' + (step.value === 'Did not attend' ? ' selected' : '') + '>Did not attend</option>'
+            + '<option value="Registered"' + (step.value === 'Registered' ? ' selected' : '') + '>Registered</option>'
+            + '</select></div>'
+            + '</div></div>'
+            + '<div class="rule-summary-box" id="filterSummaryBox">Plain-language rule: <strong>' + esc(step.field) + '</strong> ' + esc(opWord) + ' <strong>' + esc(step.value) + '</strong>. Non-matching records stop cleanly without triggering later steps.</div>';
+          previewStepBtn.style.display = 'none';
+        } else if (step.kind === 'email') {
+          var subjInvalid = !String(step.subject || '').trim();
+          bodyHtml = '<div class="field-group">'
+            + '<label class="field-label" for="emailStepName">Step label</label>'
+            + '<input class="input" id="emailStepName" type="text" value="' + esc(step.name) + '">'
+            + '</div>'
+            + '<div class="field-row">'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="emailFrom">From</label>'
+            + '<input class="input" id="emailFrom" type="text" value="' + esc(step.from) + '">'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="emailReplyTo">Reply-to</label>'
+            + '<input class="input" id="emailReplyTo" type="email" value="' + esc(step.replyTo) + '">'
+            + '</div></div>'
+            + '<div class="field-group">'
+            + '<div class="field-label-row"><span class="field-label">To</span><span class="field-req">Mapped from Trigger</span></div>'
+            + '<div class="token-box"><span class="var-pill"><span class="src-num" aria-hidden="true">1</span><span>registrant.email</span></span><span class="token-source-hint">Step 1 output</span></div>'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<div class="field-label-row"><label class="field-label" for="emailSubject">Subject line</label><span class="field-req">Required</span></div>'
+            + '<input class="input" id="emailSubject" type="text" value="' + esc(step.subject) + '"' + (subjInvalid ? ' aria-invalid="true"' : '') + '>'
+            + '<span class="field-error" id="emailSubjectError"' + (subjInvalid ? '' : ' hidden') + '>Subject line is required before activating.</span>'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<div class="field-label-row"><label class="field-label" for="emailBody">Email body</label><span class="field-req">Placeholder copy</span></div>'
+            + '<textarea class="textarea" id="emailBody">' + esc(step.body) + '</textarea>'
+            + '<div class="chip-row" aria-label="Insert upstream variable">'
+            + '<span class="chip-caption">Insert:</span>'
+            + '<button type="button" class="var-chip-btn" data-insert-var="{{first_name}}">+ first_name</button>'
+            + '<button type="button" class="var-chip-btn" data-insert-var="{{webinar.title}}">+ webinar.title</button>'
+            + '<button type="button" class="var-chip-btn" data-insert-var="{{replay_url}}">+ replay_url</button>'
+            + '</div></div>'
+            + '<div class="options-box">'
+            + '<label class="check-row"><input type="checkbox" id="optIncludeReplay"' + (step.includeReplay ? ' checked' : '') + '><span>Include session replay link placeholder</span></label>'
+            + '<label class="check-row"><input type="checkbox" id="optSkipUnsub"' + (step.skipUnsub ? ' checked' : '') + '><span>Skip if registrant is unsubscribed</span></label>'
+            + '</div>'
+            + '<div class="upstream-note">' + ICONS.info + '<span>Runs only after Step 2 matches <strong>Attendance status is Attended</strong>.</span></div>';
+          previewStepBtn.style.display = 'inline-flex';
+        } else if (step.kind === 'wait') {
+          var amtInvalid = !Number.isFinite(Number(step.amount)) || Number(step.amount) <= 0;
+          bodyHtml = '<div class="field-group">'
+            + '<label class="field-label" for="waitName">Step label</label>'
+            + '<input class="input" id="waitName" type="text" value="' + esc(step.name) + '">'
+            + '</div>'
+            + '<div class="field-row">'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="waitAmount">Duration</label>'
+            + '<input class="input" id="waitAmount" type="number" min="1" value="' + esc(step.amount) + '"' + (amtInvalid ? ' aria-invalid="true"' : '') + '>'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="waitUnit">Unit</label>'
+            + '<select class="select" id="waitUnit">'
+            + '<option value="minutes"' + (step.unit === 'minutes' ? ' selected' : '') + '>minutes</option>'
+            + '<option value="hours"' + (step.unit === 'hours' ? ' selected' : '') + '>hours</option>'
+            + '<option value="days"' + (step.unit === 'days' ? ' selected' : '') + '>days</option>'
+            + '</select></div></div>'
+            + (amtInvalid ? '<span class="field-error">Duration must be greater than 0.</span>' : '')
+            + '<div class="rule-summary-box">Execution pauses here before moving to the next sequential action. During <strong>Dry-run</strong> testing, timers are simulated immediately without waiting.</div>';
+          previewStepBtn.style.display = 'none';
+        } else if (step.kind === 'crm') {
+          var titleInvalid = !String(step.taskTitle || '').trim();
+          bodyHtml = '<div class="field-group">'
+            + '<label class="field-label" for="crmName">Step label</label>'
+            + '<input class="input" id="crmName" type="text" value="' + esc(step.name) + '">'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<div class="field-label-row"><label class="field-label" for="crmTaskTitle">Task title</label><span class="field-req">Required</span></div>'
+            + '<input class="input" id="crmTaskTitle" type="text" value="' + esc(step.taskTitle) + '"' + (titleInvalid ? ' aria-invalid="true"' : '') + '>'
+            + (titleInvalid ? '<span class="field-error">Task title is required before activating.</span>' : '')
+            + '</div>'
+            + '<div class="field-row">'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="crmOwner">Assignee</label>'
+            + '<input class="input" id="crmOwner" type="text" value="' + esc(step.owner) + '">'
+            + '</div>'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="crmPriority">Priority</label>'
+            + '<select class="select" id="crmPriority">'
+            + '<option value="Low"' + (step.priority === 'Low' ? ' selected' : '') + '>Low</option>'
+            + '<option value="Normal"' + (step.priority === 'Normal' ? ' selected' : '') + '>Normal</option>'
+            + '<option value="High"' + (step.priority === 'High' ? ' selected' : '') + '>High</option>'
+            + '</select></div></div>'
+            + '<div class="field-group">'
+            + '<label class="field-label" for="crmNotes">Task notes</label>'
+            + '<textarea class="textarea" id="crmNotes">' + esc(step.notes) + '</textarea>'
+            + '</div>';
+          previewStepBtn.style.display = 'none';
+        }
+
+        inspectorBody.innerHTML = bodyHtml;
+        wireInspectorInputs(step, idx);
+      }
+
+      function wireInspectorInputs(step, idx) {
+        var upBtn = document.getElementById('inspUpBtn');
+        var downBtn = document.getElementById('inspDownBtn');
+        var delBtn = document.getElementById('inspDeleteBtn');
+        if (upBtn) upBtn.addEventListener('click', function () { moveStep(step.id, -1); });
+        if (downBtn) downBtn.addEventListener('click', function () { moveStep(step.id, 1); });
+        if (delBtn) delBtn.addEventListener('click', function () { removeStep(step.id); });
+
+        function bindText(id, prop, updateSummary) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('input', function () {
+            step[prop] = el.value;
+            markDirty(true);
+            if (prop === 'name') {
+              var titleEl = inspectorHead.querySelector('.inspector-title');
+              if (titleEl) titleEl.textContent = el.value || 'Untitled step';
+            }
+            if (updateSummary) {
+              updateSummary();
+            }
+            renderSpine();
+            renderDiagnostics();
+            renderDryRun();
+          });
+        }
+
+        if (step.kind === 'trigger') {
+          bindText('trigName', 'name');
+          bindText('trigSource', 'sourceForm');
+        } else if (step.kind === 'filter') {
+          bindText('filterName', 'name');
+          var opEl = document.getElementById('filterOp');
+          var valEl = document.getElementById('filterValue');
+          function updateFilterRule() {
+            step.operator = opEl.value;
+            step.value = valEl.value;
+            var opWord = step.operator === 'is_not' ? 'is not' : 'is';
+            step.name = step.field + ' ' + opWord + ' ' + step.value;
+            var nameInput = document.getElementById('filterName');
+            if (nameInput) nameInput.value = step.name;
+            var titleEl = inspectorHead.querySelector('.inspector-title');
+            if (titleEl) titleEl.textContent = step.name;
+            var sumBox = document.getElementById('filterSummaryBox');
+            if (sumBox) {
+              sumBox.innerHTML = 'Plain-language rule: <strong>' + esc(step.field) + '</strong> ' + esc(opWord) + ' <strong>' + esc(step.value) + '</strong>. Non-matching records stop cleanly without triggering later steps.';
+            }
+            markDirty(true);
+            renderSpine();
+            renderDryRun();
+          }
+          if (opEl) opEl.addEventListener('change', updateFilterRule);
+          if (valEl) valEl.addEventListener('change', updateFilterRule);
+        } else if (step.kind === 'email') {
+          bindText('emailStepName', 'name');
+          bindText('emailFrom', 'from');
+          bindText('emailReplyTo', 'replyTo');
+          bindText('emailSubject', 'subject', function () {
+            var subjEl = document.getElementById('emailSubject');
+            var errEl = document.getElementById('emailSubjectError');
+            var invalid = !String(step.subject || '').trim();
+            if (subjEl) subjEl.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+            if (errEl) errEl.hidden = !invalid;
+          });
+          bindText('emailBody', 'body');
+          var incEl = document.getElementById('optIncludeReplay');
+          var unsubEl = document.getElementById('optSkipUnsub');
+          if (incEl) incEl.addEventListener('change', function () { step.includeReplay = incEl.checked; markDirty(true); });
+          if (unsubEl) unsubEl.addEventListener('change', function () { step.skipUnsub = unsubEl.checked; markDirty(true); });
+          inspectorBody.querySelectorAll('[data-insert-var]').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+              var token = chip.getAttribute('data-insert-var');
+              var bodyEl = document.getElementById('emailBody');
+              if (!bodyEl) return;
+              var start = bodyEl.selectionStart || bodyEl.value.length;
+              var end = bodyEl.selectionEnd || bodyEl.value.length;
+              bodyEl.value = bodyEl.value.slice(0, start) + token + bodyEl.value.slice(end);
+              step.body = bodyEl.value;
+              bodyEl.focus();
+              bodyEl.setSelectionRange(start + token.length, start + token.length);
+              markDirty(true);
+              announce('Inserted ' + token + ' into email body');
+            });
+          });
+        } else if (step.kind === 'wait') {
+          bindText('waitName', 'name');
+          var amtEl = document.getElementById('waitAmount');
+          var unitEl = document.getElementById('waitUnit');
+          function syncWait() {
+            step.amount = Number(amtEl.value);
+            step.unit = unitEl.value;
+            if (step.amount > 0) step.name = 'Wait ' + step.amount + ' ' + step.unit;
+            var titleEl = inspectorHead.querySelector('.inspector-title');
+            if (titleEl) titleEl.textContent = step.name;
+            var nameIn = document.getElementById('waitName');
+            if (nameIn && step.amount > 0) nameIn.value = step.name;
+            markDirty(true);
+            renderSpine();
+            renderDiagnostics();
+            renderDryRun();
+          }
+          if (amtEl) amtEl.addEventListener('input', syncWait);
+          if (unitEl) unitEl.addEventListener('change', syncWait);
+        } else if (step.kind === 'crm') {
+          bindText('crmName', 'name');
+          bindText('crmTaskTitle', 'taskTitle');
+          bindText('crmOwner', 'owner');
+          bindText('crmNotes', 'notes');
+          var priEl = document.getElementById('crmPriority');
+          if (priEl) priEl.addEventListener('change', function () { step.priority = priEl.value; markDirty(true); });
+        }
+      }
+
+      function selectStep(id, focusFieldId) {
+        state.selectedId = id;
+        closeAllPopovers();
+        renderSpine();
+        renderInspector();
+        renderDryRun();
+        var step = state.steps.find(function (s) { return s.id === id; });
+        if (step) announce('Selected ' + step.role + ': ' + step.name);
+        if (focusFieldId) {
+          var target = document.getElementById(focusFieldId);
+          if (target) target.focus();
+        }
+      }
+
+      function moveStep(id, delta) {
+        var idx = state.steps.findIndex(function (s) { return s.id === id; });
+        var target = idx + delta;
+        if (idx <= 0 || target <= 0 || target >= state.steps.length) return;
+        var tmp = state.steps[idx];
+        state.steps[idx] = state.steps[target];
+        state.steps[target] = tmp;
+        markDirty(true);
+        renderSpine();
+        renderInspector();
+        renderDryRun();
+        announce('Moved ' + tmp.name + ' to step ' + (target + 1));
+      }
+
+      function removeStep(id) {
+        var idx = state.steps.findIndex(function (s) { return s.id === id; });
+        if (idx <= 0) return;
+        var removed = state.steps.splice(idx, 1)[0];
+        state.selectedId = state.steps[Math.max(0, idx - 1)].id;
+        markDirty(true);
+        renderSpine();
+        renderInspector();
+        renderDryRun();
+        renderDiagnostics();
+        announce('Removed step ' + removed.name);
+      }
+
+      function insertStep(afterIndex, kind) {
+        var id = 's' + state.nextSeq++;
+        var newStep;
+        if (kind === 'filter') {
+          newStep = { id: id, role: 'Filter', kind: 'filter', name: 'Attendance status is Attended', field: 'Attendance status', operator: 'is', value: 'Attended' };
+        } else if (kind === 'wait') {
+          newStep = { id: id, role: 'Action', kind: 'wait', name: 'Wait 12 hours', amount: 12, unit: 'hours' };
+        } else if (kind === 'crm') {
+          newStep = { id: id, role: 'Action', kind: 'crm', name: 'Create CRM follow-up task', taskTitle: 'Follow up with {{first_name}}', owner: 'Account owner (placeholder)', priority: 'Normal', notes: '' };
+        } else {
+          newStep = { id: id, role: 'Action', kind: 'email', name: 'Send follow-up email', from: 'Webinar Team <events@example.org>', replyTo: 'host@example.org', subject: 'Follow-up: {{webinar.title}}', body: 'Hi {{first_name}},\n\nChecking in after {{webinar.title}}.', includeReplay: false, skipUnsub: true };
+        }
+        var insertAt = Math.min(Math.max(1, afterIndex + 1), state.steps.length);
+        state.steps.splice(insertAt, 0, newStep);
+        state.selectedId = newStep.id;
+        markDirty(true);
+        closeAllPopovers();
+        renderSpine();
+        renderInspector();
+        renderDryRun();
+        renderDiagnostics();
+        announce('Inserted ' + newStep.name + ' at step ' + (insertAt + 1));
+      }
+
+      function openDiagnostics() {
+        var issues = validateAll();
+        if (issues.length === 0) {
+          diagPopoverBody.innerHTML = '<div style="padding:8px;font-size:12px;color:var(--ok-ink);background:var(--ok-soft);border:1px solid var(--ok-border);border-radius:6px;">All ' + state.steps.length + ' steps pass required field checks.</div>';
+        } else {
+          diagPopoverBody.innerHTML = issues.map(function (iss) {
+            return '<button type="button" class="diag-item" data-jump-step="' + esc(iss.stepId) + '" data-jump-field="' + esc(iss.fieldId) + '">'
+              + ICONS.alert
+              + '<span><strong>Step ' + iss.stepNum + ': ' + esc(iss.stepName) + '</strong><br><span style="font-size:11px;">' + esc(iss.message) + ' — Click to fix</span></span>'
+              + '</button>';
+          }).join('');
+          diagPopoverBody.querySelectorAll('[data-jump-step]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              selectStep(btn.getAttribute('data-jump-step'), btn.getAttribute('data-jump-field'));
+            });
+          });
+        }
+        diagBtn.setAttribute('aria-expanded', 'true');
+        positionPopover(diagPopover, diagBtn, false);
+      }
+
+      /* Event Delegation */
+      document.addEventListener('click', function (e) {
+        var insertTrigger = e.target.closest('[data-insert-after]');
+        if (insertTrigger) {
+          e.stopPropagation();
+          var wasOpen = insertTrigger.getAttribute('aria-expanded') === 'true';
+          closeAllPopovers();
+          if (!wasOpen) {
+            var idx = Number(insertTrigger.getAttribute('data-insert-after'));
+            state.insertAfterIndex = idx;
+            insertPopoverTitle.textContent = idx === state.steps.length - 1 ? 'Add step at end' : 'Insert after Step ' + (idx + 1);
+            insertTrigger.setAttribute('aria-expanded', 'true');
+            positionPopover(insertPopover, insertTrigger, false);
+          }
+          return;
+        }
+
+        var addOption = e.target.closest('[data-add-kind]');
+        if (addOption) {
+          e.stopPropagation();
+          insertStep(state.insertAfterIndex == null ? state.steps.length - 1 : state.insertAfterIndex, addOption.getAttribute('data-add-kind'));
+          return;
+        }
+
+        var moveBtn = e.target.closest('[data-move]');
+        if (moveBtn && !moveBtn.disabled) {
+          e.stopPropagation();
+          moveStep(moveBtn.getAttribute('data-step-id'), moveBtn.getAttribute('data-move') === 'up' ? -1 : 1);
+          return;
+        }
+
+        var selEl = e.target.closest('[data-select-step]');
+        if (selEl) {
+          selectStep(selEl.getAttribute('data-select-step'));
+          return;
+        }
+
+        if (!e.target.closest('.popover') && !e.target.closest('#diagBtn') && !e.target.closest('#previewStepBtn')) {
+          closeAllPopovers();
+        }
+      });
+
+      stepListEl.addEventListener('keydown', function (e) {
+        var card = e.target.closest('.step-card');
+        if (!card) return;
+        var id = card.getAttribute('data-select-step');
+        var idx = state.steps.findIndex(function (s) { return s.id === id; });
+        if (e.key === 'ArrowDown' && idx < state.steps.length - 1) {
+          e.preventDefault();
+          var nextId = state.steps[idx + 1].id;
+          selectStep(nextId);
+          var nextEl = stepListEl.querySelector('[data-select-step="' + nextId + '"]');
+          if (nextEl) nextEl.focus();
+        } else if (e.key === 'ArrowUp' && idx > 0) {
+          e.preventDefault();
+          var prevId = state.steps[idx - 1].id;
+          selectStep(prevId);
+          var prevEl = stepListEl.querySelector('[data-select-step="' + prevId + '"]');
+          if (prevEl) prevEl.focus();
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          if (e.target === card) {
+            e.preventDefault();
+            selectStep(id);
+            var firstInput = inspectorBody.querySelector('input, select, textarea');
+            if (firstInput) firstInput.focus();
+          }
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAllPopovers();
+      });
+
+      /* Mode buttons */
+      document.querySelectorAll('.mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var mode = btn.getAttribute('data-mode');
+          state.mode = mode;
+          document.querySelectorAll('.mode-btn').forEach(function (b) {
+            b.setAttribute('aria-pressed', b.getAttribute('data-mode') === mode ? 'true' : 'false');
+          });
+          if (mode === 'test') {
+            dryrunStrip.classList.add('is-emphasized');
+            modeBanner.className = 'mode-banner is-visible';
+            modeBannerText.textContent = 'Test mode · Inspect sample statuses below (no emails or tasks sent)';
+          } else if (mode === 'live') {
+            var issues = validateAll();
+            if (issues.length > 0) {
+              openDiagnostics();
+              selectStep(issues[0].stepId, issues[0].fieldId);
+              return;
+            }
+            dryrunStrip.classList.remove('is-emphasized');
+            modeBanner.className = 'mode-banner is-visible is-live';
+            modeBannerText.textContent = 'Live preview · All checks passed (static mockup — no real actions execute)';
+          } else {
+            dryrunStrip.classList.remove('is-emphasized');
+            modeBanner.className = 'mode-banner';
+          }
+          announce('Switched to ' + mode + ' mode');
+        });
+      });
+
+      modeBannerClose.addEventListener('click', function () {
+        document.querySelector('.mode-btn[data-mode="design"]').click();
+      });
+
+      diagBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = diagPopover.classList.contains('is-open');
+        closeAllPopovers();
+        if (!open) openDiagnostics();
+      });
+
+      saveBtn.addEventListener('click', function () {
+        markDirty(false);
+        announce('Draft saved');
+      });
+
+      applyStepBtn.addEventListener('click', function () {
+        markDirty(false);
+        inspectorStatus.textContent = 'Step saved to draft';
+        announce('Step saved to draft');
+      });
+
+      activateBtn.addEventListener('click', function () {
+        var issues = validateAll();
+        if (issues.length > 0) {
+          closeAllPopovers();
+          openDiagnostics();
+          selectStep(issues[0].stepId, issues[0].fieldId);
+          announce(issues.length + ' validation issue found');
+        } else {
+          markDirty(false);
+          document.querySelector('.mode-btn[data-mode="live"]').click();
+        }
+      });
+
+      previewStepBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var open = previewPopover.classList.contains('is-open');
+        closeAllPopovers();
+        if (open) return;
+        var step = state.steps.find(function (s) { return s.id === state.selectedId; });
+        var sample = SAMPLES[state.sampleKey];
+        if (!step || step.kind !== 'email') return;
+        var subj = String(step.subject || '')
+          .replace(/\{\{webinar\.title\}\}/g, sample.webinar_title)
+          .replace(/\{\{first_name\}\}/g, sample.first_name)
+          .replace(/\{\{replay_url\}\}/g, sample.replay_url);
+        var body = String(step.body || '')
+          .replace(/\{\{webinar\.title\}\}/g, sample.webinar_title)
+          .replace(/\{\{first_name\}\}/g, sample.first_name)
+          .replace(/\{\{replay_url\}\}/g, sample.replay_url);
+        previewPopoverBody.innerHTML = '<div class="preview-meta-line"><strong>To:</strong> ' + esc(sample.email) + '</div>'
+          + '<div class="preview-meta-line" style="margin-bottom:6px;"><strong>Subject:</strong> ' + esc(subj || '(empty)') + '</div>'
+          + '<div class="preview-card">' + esc(body) + '</div>';
+        previewStepBtn.setAttribute('aria-expanded', 'true');
+        positionPopover(previewPopover, previewStepBtn, true);
+      });
+
+      sampleSelect.addEventListener('change', function () {
+        state.sampleKey = sampleSelect.value;
+        renderDryRun();
+        dryrunNote.textContent = state.sampleKey === 'attended'
+          ? 'Preview only · Sample matched Step 2 filter'
+          : 'Preview only · Stopped at Step 2 filter';
+        announce('Dry-run updated for ' + (state.sampleKey === 'attended' ? 'Attended' : 'Did not attend') + ' sample');
+      });
+
+      rerunBtn.addEventListener('click', function () {
+        renderDryRun();
+        dryrunNote.textContent = 'Sample payload re-checked · No external actions sent';
+        announce('Sample payload re-run complete');
+      });
+    })();
+  </script>
+</body>
+</html>

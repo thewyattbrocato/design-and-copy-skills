@@ -1,0 +1,3 @@
+Rendering 320 live `<input>` elements creates 320 tab stops, forcing keyboard users to press Tab hundreds of times to exit the table. Live inputs also capture arrow, Home, and End keys for caret movement instead of cell navigation, and push screen readers into forms mode.
+
+**Core fix:** use a **roving `tabindex`** grid with **on-demand editing**. Render plain text by default so the table is one tab stop: only the active cell gets `tabindex="0"` (others get `"-1"`), and arrow keys move focus. Mount an `<input>` only on Enter, F2, typing, or click; commit on Enter or blur, cancel on Escape, and restore cell focus.

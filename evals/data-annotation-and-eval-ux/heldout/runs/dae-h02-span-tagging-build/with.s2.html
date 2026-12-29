@@ -1,0 +1,2103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarborParcel — Support Escalations Span Labeling (#42 / 150)</title>
+<style>
+  :root {
+    --bg: #f2f5f8;
+    --surface: #ffffff;
+    --surface-subtle: #f7f9fb;
+    --surface-muted: #edf1f5;
+    --line: #d6dfe7;
+    --line-strong: #bcc8d4;
+    --ink: #16202c;
+    --ink-2: #465566;
+    --ink-3: #5d6c7d;
+
+    --brand: #1b3b5a;
+    --brand-hover: #142d46;
+    --brand-soft: #eaf1f7;
+
+    --ok: #166534;
+    --ok-soft: #eef8f1;
+    --ok-line: #b7dec3;
+
+    /* 4 distinct, colorblind-friendly tag hues (no fill blending) */
+    --t1: #1d4ed8;       /* Order ID - cobalt */
+    --t1-ink: #1e3a8a;
+    --t1-soft: #eef4ff;
+    --t1-line: #b9d1fb;
+
+    --t2: #b45309;       /* Damaged item - burnt amber */
+    --t2-ink: #8a3d06;
+    --t2-soft: #fff7ed;
+    --t2-line: #f5caa0;
+
+    --t3: #0f766e;       /* Refund promise - deep teal */
+    --t3-ink: #0b5650;
+    --t3-soft: #eefaf8;
+    --t3-line: #9adfd8;
+
+    --t4: #9f1239;       /* Escalation claim - crimson plum */
+    --t4-ink: #7f102e;
+    --t4-soft: #fff1f4;
+    --t4-line: #f3bcc9;
+
+    --exit-amber: #92400e;
+    --exit-amber-soft: #fff8eb;
+    --exit-amber-line: #e9c98a;
+
+    --radius: 8px;
+    --radius-sm: 5px;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  button, textarea, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button { cursor: pointer; }
+
+  button:focus-visible,
+  summary:focus-visible,
+  textarea:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 4px;
+    border: 1px solid var(--line-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ── Top Utility Bar (50px) ───────────────────────────────────────── */
+  .topbar {
+    height: 50px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .brand-name {
+    font-weight: 700;
+    font-size: 14.5px;
+    letter-spacing: -0.01em;
+    color: var(--brand);
+  }
+
+  .brand-sep {
+    color: var(--line-strong);
+    font-weight: 400;
+  }
+
+  .brand-task {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .batch-pill {
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .queue-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .queue-count {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .queue-count span {
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+
+  .progress-track {
+    width: 132px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 28%;
+    background: var(--brand);
+    border-radius: 999px;
+    transition: width 180ms ease;
+  }
+
+  .pacing-note {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    padding-left: 10px;
+    border-left: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .hotkey-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .hotkey-toggle:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-muted);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #15803d;
+    flex-shrink: 0;
+  }
+
+  .hotkey-toggle.is-paused .status-dot {
+    background: #b45309;
+  }
+
+  .hotkey-toggle.is-paused {
+    background: var(--exit-amber-soft);
+    border-color: var(--exit-amber-line);
+    color: var(--exit-amber);
+  }
+
+  /* ── Main Two-Column Workspace ────────────────────────────────────── */
+  .workspace {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 20px 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 368px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .col-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── Undo Cue Strip (34px) ────────────────────────────────────────── */
+  .undo-strip {
+    min-height: 34px;
+    padding: 5px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--ok-line);
+    background: var(--ok-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .undo-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--ok);
+  }
+
+  .undo-label {
+    font-weight: 600;
+    color: var(--ok);
+    white-space: nowrap;
+  }
+
+  .undo-dash {
+    color: #5b9e70;
+  }
+
+  .undo-btn {
+    border: 1px solid #88c69b;
+    background: var(--surface);
+    color: #14532d;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .undo-btn:hover {
+    background: #dcfce7;
+    border-color: #4aa366;
+  }
+
+  .undo-detail {
+    color: #2f5e41;
+    font-size: 11.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Tag Toolbar Card ─────────────────────────────────────────────── */
+  .toolbar-card {
+    padding: 9px 12px 10px;
+  }
+
+  .toolbar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+  }
+
+  .toolbar-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .section-kicker {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .multilabel-hint {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .pause-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .tag-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tag-btn {
+    height: 40px;
+    padding: 0 9px;
+    border: 1px solid var(--line);
+    border-left-width: 3.5px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-align: left;
+    min-width: 0;
+    transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .tag-btn:hover {
+    background: var(--surface-subtle);
+    border-color: var(--line-strong);
+  }
+
+  .tag-btn[data-tag="1"] { border-left-color: var(--t1); }
+  .tag-btn[data-tag="2"] { border-left-color: var(--t2); }
+  .tag-btn[data-tag="3"] { border-left-color: var(--t3); }
+  .tag-btn[data-tag="4"] { border-left-color: var(--t4); }
+
+  .tag-btn.is-active[data-tag="1"] { background: var(--t1-soft); border-color: var(--t1); box-shadow: inset 0 0 0 1px var(--t1-line); }
+  .tag-btn.is-active[data-tag="2"] { background: var(--t2-soft); border-color: var(--t2); box-shadow: inset 0 0 0 1px var(--t2-line); }
+  .tag-btn.is-active[data-tag="3"] { background: var(--t3-soft); border-color: var(--t3); box-shadow: inset 0 0 0 1px var(--t3-line); }
+  .tag-btn.is-active[data-tag="4"] { background: var(--t4-soft); border-color: var(--t4); box-shadow: inset 0 0 0 1px var(--t4-line); }
+
+  .tag-btn kbd {
+    flex-shrink: 0;
+  }
+
+  .tag-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .c-t1 { color: var(--t1); }
+  .c-t2 { color: var(--t2); }
+  .c-t3 { color: var(--t3); }
+  .c-t4 { color: var(--t4); }
+
+  .tag-btn-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1 1 auto;
+  }
+
+  .tag-btn-count {
+    flex-shrink: 0;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Message Canvas Card ──────────────────────────────────────────── */
+  .canvas-card {
+    overflow: hidden;
+  }
+
+  .canvas-head {
+    min-height: 37px;
+    padding: 7px 16px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .record-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .record-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .record-sub {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .overlap-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--t4-line);
+    background: var(--surface);
+    color: var(--t4-ink);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .canvas-body {
+    padding: 17px 22px 14px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .msg-para {
+    margin: 0 0 11px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: 0;
+    row-gap: 4px;
+  }
+
+  .msg-para:last-child {
+    margin-bottom: 0;
+  }
+
+  .plain {
+    color: var(--ink);
+    white-space: pre-wrap;
+    line-height: 1.48;
+  }
+
+  /* Single non-overlapping span: crisp underline rail + tick caps + chip (ZERO fill blending) */
+  .span-unit {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: stretch;
+    vertical-align: top;
+    margin: 0 1px;
+    cursor: pointer;
+    border-radius: 3px;
+  }
+
+  .span-text {
+    line-height: 1.42;
+    padding: 0 2px 1px;
+    color: var(--ink);
+    position: relative;
+  }
+
+  .span-rail {
+    height: 5px;
+    margin-top: 1px;
+    border-left: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    border-bottom: 2.5px solid currentColor;
+  }
+
+  .span-unit[data-tag="1"] { color: var(--t1); }
+  .span-unit[data-tag="2"] { color: var(--t2); }
+
+  .span-unit[data-tag="2"] .span-rail {
+    border-bottom-style: double;
+    border-bottom-width: 4px;
+    height: 6px;
+  }
+
+  .span-unit.is-focused .span-text {
+    background: var(--surface-subtle);
+    box-shadow: 0 0 0 1.5px currentColor;
+    border-radius: 2px;
+  }
+
+  .span-unit.is-removed {
+    opacity: 0.42;
+  }
+  .span-unit.is-removed .span-rail,
+  .span-unit.is-removed .rail-chip {
+    display: none;
+  }
+
+  .rail-chip-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 3px;
+  }
+
+  .rail-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 6px 1px 3px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    letter-spacing: 0.005em;
+  }
+
+  .rail-chip-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .rail-chip.t1 { border-color: var(--t1-line); color: var(--t1-ink); background: var(--t1-soft); }
+  .rail-chip.t1 .rail-chip-num { background: var(--t1); }
+
+  .rail-chip.t2 { border-color: var(--t2-line); color: var(--t2-ink); background: var(--t2-soft); }
+  .rail-chip.t2 .rail-chip-num { background: var(--t2); }
+
+  .rail-chip.t3 { border-color: var(--t3-line); color: var(--t3-ink); background: var(--t3-soft); }
+  .rail-chip.t3 .rail-chip-num { background: var(--t3); }
+
+  .rail-chip.t4 { border-color: var(--t4-line); color: var(--t4-ink); background: var(--t4-soft); }
+  .rail-chip.t4 .rail-chip-num { background: var(--t4); }
+
+  .rail-chip .tag-icon {
+    width: 11px;
+    height: 11px;
+  }
+
+  /* ── Overlapping Nested Spans: Stacked Grid Rails (ZERO fill blend) ─ */
+  .msg-para-overlap {
+    display: block;
+    margin-bottom: 0;
+  }
+
+  .lead-line {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--ink);
+  }
+
+  .overlap-grid {
+    display: inline-grid;
+    grid-template-columns: auto auto auto;
+    align-items: baseline;
+    max-width: 100%;
+    margin: 1px 0 6px;
+    padding: 2px 0 1px;
+    row-gap: 0;
+  }
+
+  .ov-seg {
+    color: var(--ink);
+    line-height: 1.44;
+    white-space: pre;
+    padding-bottom: 1px;
+  }
+
+  .ov-pre {
+    grid-column: 1;
+    grid-row: 1;
+    padding-left: 3px;
+  }
+
+  .ov-inner {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0 2px 1px;
+    font-weight: 500;
+  }
+
+  .ov-post {
+    grid-column: 3;
+    grid-row: 1;
+    padding-right: 3px;
+  }
+
+  /* Crisp bracket characters for non-color boundary clarity */
+  .brk {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1;
+    user-select: none;
+  }
+  .brk-t4 { color: var(--t4); margin: 0 1px; }
+  .brk-t3 { color: var(--t3); margin: 0 1px; }
+
+  /* Lane 1 (Inner): Refund promise — solid deep teal bar */
+  .ov-lane-inner {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 2px;
+    cursor: pointer;
+  }
+
+  .ov-rail-inner {
+    height: 5px;
+    border-left: 2px solid var(--t3);
+    border-right: 2px solid var(--t3);
+    border-bottom: 3px solid var(--t3);
+  }
+
+  /* Lane 2 (Outer): Escalation claim — dashed crimson plum bar cleanly below Lane 1 */
+  .ov-lane-outer {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 7px;
+    cursor: pointer;
+  }
+
+  .ov-rail-outer {
+    height: 6px;
+    border-left: 2px solid var(--t4);
+    border-right: 2px solid var(--t4);
+    border-bottom: 2.5px dashed var(--t4);
+  }
+
+  .ov-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 3px;
+  }
+
+  .overlap-rel-note {
+    font-size: 10.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  /* Focused highlight: crisp ring only, never blended background tint */
+  .overlap-grid.focus-t3 .ov-inner {
+    box-shadow: 0 0 0 1.5px var(--t3);
+    border-radius: 2px;
+    background: var(--t3-soft);
+  }
+
+  .overlap-grid.focus-t4 .ov-seg {
+    border-top: 1.5px dashed var(--t4);
+    background: var(--t4-soft);
+  }
+
+  .overlap-grid.hide-t3 .ov-lane-inner,
+  .overlap-grid.hide-t3 .brk-t3 {
+    display: none;
+  }
+
+  .overlap-grid.hide-t4 .ov-lane-outer,
+  .overlap-grid.hide-t4 .brk-t4 {
+    display: none;
+  }
+
+  .tail-line {
+    display: block;
+    color: var(--ink);
+    line-height: 1.48;
+  }
+
+  .canvas-foot {
+    min-height: 29px;
+    padding: 5px 16px;
+    border-top: 1px solid var(--line);
+    background: var(--surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .canvas-foot-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .legend-inline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+  }
+
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .leg-swatch {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+  }
+  .leg-s1 { border-bottom: 2.5px solid var(--t1); }
+  .leg-s2 { border-bottom: 4px double var(--t2); }
+  .leg-s3 { border-bottom: 3px solid var(--t3); }
+  .leg-s4 { border-bottom: 2.5px dashed var(--t4); }
+
+  /* ── Collapsible Inline Edge-Case Guidelines Panel ────────────────── */
+  .guidelines {
+    overflow: hidden;
+  }
+
+  .guidelines summary {
+    list-style: none;
+    height: 33px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface-subtle);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .guidelines summary::-webkit-details-marker { display: none; }
+
+  .guidelines[open] summary {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .guidelines-sum-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .rule-ver {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .guidelines-sum-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand);
+  }
+
+  .chev {
+    width: 13px;
+    height: 13px;
+    transition: transform 140ms ease;
+  }
+  .guidelines[open] .chev { transform: rotate(180deg); }
+
+  .guidelines-body {
+    padding: 9px 14px 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: var(--ink-2);
+  }
+
+  .rule-col {
+    min-width: 0;
+  }
+
+  .rule-col + .rule-col {
+    border-left: 1px solid var(--line);
+    padding-left: 13px;
+  }
+
+  .rule-head {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .rule-col p {
+    margin: 0;
+  }
+
+  .ex-do {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .ex-no {
+    color: var(--t4-ink);
+    font-weight: 600;
+  }
+
+  /* ── Right Side Column ────────────────────────────────────────────── */
+  .side-card-head {
+    min-height: 36px;
+    padding: 7px 13px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-subtle);
+    border-radius: var(--radius) var(--radius) 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .side-card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .side-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spans-list {
+    padding: 9px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .span-item {
+    border: 1px solid var(--line);
+    border-left-width: 3.5px;
+    border-radius: var(--radius-sm);
+    padding: 7px 9px 7px 10px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    cursor: pointer;
+    transition: border-color 120ms ease, background-color 120ms ease;
+  }
+
+  .span-item:hover { background: var(--surface-subtle); }
+  .span-item[data-tag="1"] { border-left-color: var(--t1); }
+  .span-item[data-tag="2"] { border-left-color: var(--t2); border-left-style: double; border-left-width: 4px; }
+  .span-item[data-tag="3"] { border-left-color: var(--t3); }
+  .span-item[data-tag="4"] { border-left-color: var(--t4); border-left-style: dashed; }
+
+  .span-item.is-focused {
+    background: var(--brand-soft);
+    border-color: var(--brand);
+  }
+
+  .span-item.is-removed {
+    opacity: 0.45;
+  }
+  .span-item.is-removed .span-quote {
+    text-decoration: line-through;
+  }
+
+  .span-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .span-item-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .span-item-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .rel-pill {
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .rel-pill.ov-t3 { border-color: var(--t3-line); color: var(--t3-ink); background: var(--t3-soft); }
+  .rel-pill.ov-t4 { border-color: var(--t4-line); color: var(--t4-ink); background: var(--t4-soft); }
+
+  .offset-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .span-rm {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink-3);
+    font-size: 13px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .span-rm:hover {
+    border-color: var(--t4-line);
+    background: var(--t4-soft);
+    color: var(--t4-ink);
+  }
+
+  .span-quote {
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-2);
+    word-break: break-word;
+  }
+
+  /* Optional Note Card */
+  .note-card {
+    padding: 9px 12px 10px;
+  }
+
+  .note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .note-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .note-guard {
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  .note-input {
+    width: 100%;
+    height: 50px;
+    padding: 6px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 12px;
+    line-height: 1.38;
+    resize: none;
+    color: var(--ink);
+  }
+
+  .note-input::placeholder {
+    color: #748394;
+  }
+
+  .note-input:focus {
+    border-color: var(--brand);
+  }
+
+  .note-foot {
+    margin-top: 4px;
+    font-size: 10.5px;
+    color: var(--ink-3);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .note-error {
+    color: var(--t4-ink);
+    font-weight: 600;
+  }
+
+  /* Record Meta & Hotkey Card */
+  .meta-card {
+    padding: 9px 12px 10px;
+  }
+
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .meta-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .meta-k {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+  }
+
+  .meta-v {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .hotkey-legend {
+    padding-top: 7px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 11px;
+    font-size: 10.5px;
+    color: var(--ink-2);
+  }
+
+  .hk-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .hk-pair kbd {
+    height: 17px;
+    min-width: 17px;
+    font-size: 9.5px;
+  }
+
+  /* ── Inline Exit Confirmation Banner (hidden until triggered) ─────── */
+  .exit-bar {
+    display: none;
+    background: var(--exit-amber-soft);
+    border-top: 1px solid var(--exit-amber-line);
+    padding: 8px 20px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--exit-amber);
+  }
+
+  .exit-bar.is-open { display: flex; }
+
+  .exit-bar-input {
+    flex: 1 1 320px;
+    max-width: 480px;
+    height: 28px;
+    padding: 0 9px;
+    border: 1px solid var(--exit-amber-line);
+    border-radius: 4px;
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  .exit-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* ── Bottom Action Bar (56px) ─────────────────────────────────────── */
+  .actionbar {
+    min-height: 56px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .exit-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .exit-kicker {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+
+  .btn {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+
+  .btn:hover { background: var(--surface-subtle); }
+
+  .btn-skip {
+    border-style: dashed;
+    border-color: #9aa9b9;
+    background: var(--surface-subtle);
+    color: var(--ink-2);
+  }
+  .btn-skip:hover {
+    background: var(--surface-muted);
+    color: var(--ink);
+  }
+
+  .btn-flag {
+    border-color: var(--exit-amber-line);
+    background: var(--exit-amber-soft);
+    color: var(--exit-amber);
+  }
+  .btn-flag:hover {
+    background: #fef0d3;
+    border-color: #d8ae60;
+  }
+
+  .btn-corrupt {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-3);
+    font-weight: 500;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .btn-corrupt:hover {
+    color: var(--ink);
+    background: var(--surface-subtle);
+    border-color: var(--line);
+  }
+
+  .action-center {
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .save-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 14px;
+    border-left: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+
+  .btn-prev {
+    border-color: var(--line);
+    color: var(--ink-2);
+    padding: 0 11px;
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #ffffff;
+    padding: 0 16px;
+  }
+
+  .btn-primary:hover {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+  }
+
+  .btn-primary kbd {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.34);
+    color: #ffffff;
+    font-size: 10px;
+    height: 17px;
+    min-width: 17px;
+  }
+
+  .icon-sm {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .btn-sm {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+
+  /* Responsive fallback below 1060px */
+  @media (max-width: 1060px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .pacing-note, .legend-inline { display: none; }
+    .guidelines-body { grid-template-columns: 1fr; gap: 8px; }
+    .rule-col + .rule-col { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 7px; }
+    .actionbar { flex-wrap: wrap; }
+    .save-group { border-left: 0; padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+  <!-- ── Top Utility Bar ── -->
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+        <rect x="1" y="1" width="26" height="26" rx="6" fill="#1b3b5a"/>
+        <path d="M7 11.5L14 7.5L21 11.5V17.5L14 21.5L7 17.5V11.5Z" fill="none" stroke="#ffffff" stroke-width="1.75" stroke-linejoin="round"/>
+        <path d="M7 11.5L14 15.3L21 11.5M14 15.3V21.5" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M16.5 9L20.5 11.2L19 12.2L15 10Z" fill="#5eead4"/>
+      </svg>
+      <div class="brand-title">
+        <span class="brand-name">HarborParcel</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-task">Support Escalations · Span Labeling</span>
+      </div>
+      <span class="batch-pill">Queue B-14</span>
+    </div>
+
+    <div class="queue-bar" aria-label="Queue progress">
+      <div class="queue-count" id="queueCount">42 / 150 <span>· 41 saved · 108 left</span></div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="150" aria-valuenow="42" aria-label="42 of 150 records" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <span class="pacing-note">Break cue at 75</span>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="hotkey-toggle" id="hotkeyToggle" aria-pressed="true" title="Toggle single-key shortcuts">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="hotkeyToggleText">Shortcuts: On</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── Main Workspace ── -->
+  <main class="workspace">
+    <!-- Left Primary Annotation Column -->
+    <section class="col-main" aria-label="Span annotation workspace">
+
+      <!-- Undo Last Saved Cue -->
+      <div class="undo-strip" id="undoStrip" role="status" aria-live="polite">
+        <div class="undo-left">
+          <svg class="icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.25" stroke="#166534" stroke-width="1.5"/>
+            <path d="M5.2 8.2L7.1 10.1L10.9 6.2" stroke="#166534" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="undo-label" id="undoText">#41 saved</span>
+          <span class="undo-dash" aria-hidden="true">—</span>
+          <button type="button" class="undo-btn" id="undoBtn">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M5 4L2 7L5 10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M2.5 7H9.5C12 7 13.8 8.7 13.8 11.2V12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            Undo
+          </button>
+        </div>
+        <span class="undo-detail" id="undoDetail">3 spans recorded · Restores #41 and its exact tags</span>
+      </div>
+
+      <!-- Tag Toolbar with Numbered Keycaps (1–4) -->
+      <section class="card toolbar-card" aria-label="Tag toolbar">
+        <div class="toolbar-head">
+          <div class="toolbar-title-wrap">
+            <span class="section-kicker">Tags</span>
+            <span class="multilabel-hint">Multi-label · overlapping spans allowed</span>
+          </div>
+          <span class="pause-hint" id="guardHint">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="1.5" y="4" width="13" height="8.5" rx="1.6" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M4.5 7H5.5M7.5 7H8.5M10.5 7H11.5M5 10H11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            Shortcuts pause while typing
+          </span>
+        </div>
+
+        <div class="tag-grid" role="toolbar" aria-label="Label categories">
+          <button type="button" class="tag-btn" data-tag="1" aria-pressed="false">
+            <kbd>1</kbd>
+            <svg class="tag-icon c-t1" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M5.5 2.5L4.5 13.5M11.5 2.5L10.5 13.5M2.5 6H13.5M2 10H13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span class="tag-btn-label">Order ID</span>
+            <span class="tag-btn-count" data-count-for="1">1</span>
+          </button>
+
+          <button type="button" class="tag-btn" data-tag="2" aria-pressed="false">
+            <kbd>2</kbd>
+            <svg class="tag-icon c-t2" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 2.2L14 13H2L8 2.2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M8 6.3V9.3M8 11.2V11.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span class="tag-btn-label">Damaged item</span>
+            <span class="tag-btn-count" data-count-for="2">1</span>
+          </button>
+
+          <button type="button" class="tag-btn is-active" data-tag="3" aria-pressed="true">
+            <kbd>3</kbd>
+            <svg class="tag-icon c-t3" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M8 4.4V11.6M9.7 6.2C9.7 5.5 8.9 5.1 8 5.1C7 5.1 6.3 5.5 6.3 6.2C6.3 7.6 9.8 7.2 9.8 8.9C9.8 9.7 9 10.2 8 10.2C7 10.2 6.2 9.7 6.2 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            <span class="tag-btn-label">Refund promise</span>
+            <span class="tag-btn-count" data-count-for="3">1</span>
+          </button>
+
+          <button type="button" class="tag-btn" data-tag="4" aria-pressed="false">
+            <kbd>4</kbd>
+            <svg class="tag-icon c-t4" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M8 13V3.2M4 7L8 3L12 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M3.5 13.5H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span class="tag-btn-label">Escalation claim</span>
+            <span class="tag-btn-count" data-count-for="4">1</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Customer Message Canvas -->
+      <article class="card canvas-card" aria-label="Customer message record 42 of 150">
+        <div class="canvas-head">
+          <div class="record-heading">
+            <span class="record-title" id="recordTitle">Record 42 of 150</span>
+            <span class="record-sub" id="recordSub">Ticket #HP-88412 · Support email · Oct 14, 10:18 AM</span>
+          </div>
+          <span class="overlap-badge" id="overlapBadge">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2 5.5H11.5M4.5 10.5H14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M4.5 10.5L11.5 5.5" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>
+            </svg>
+            1 overlap (tags 3 + 4)
+          </span>
+        </div>
+
+        <div class="canvas-body" id="messageCanvas">
+          <!-- Paragraph 1: Order ID -->
+          <p class="msg-para">
+            <span class="plain">Hi HarborParcel support, I'm writing about order </span>
+            <span class="span-unit" data-span-id="s1" data-tag="1" tabindex="0" role="button" aria-label="Span 1: Order ID, #HP-409281">
+              <span class="span-text">#HP-409281</span>
+              <span class="span-rail" aria-hidden="true"></span>
+              <span class="rail-chip-row">
+                <span class="rail-chip t1">
+                  <span class="rail-chip-num">1</span>
+                  <svg class="tag-icon c-t1" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M5.5 2.5L4.5 13.5M11.5 2.5L10.5 13.5M2.5 6H13.5M2 10H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  Order ID
+                </span>
+              </span>
+            </span>
+            <span class="plain">, delivered Tuesday.</span>
+          </p>
+
+          <!-- Paragraph 2: Damaged item -->
+          <p class="msg-para">
+            <span class="plain">When I opened the box, the </span>
+            <span class="span-unit" data-span-id="s2" data-tag="2" tabindex="0" role="button" aria-label="Span 2: Damaged item, ceramic pour-over carafe was cracked down the spout">
+              <span class="span-text">ceramic pour-over carafe was cracked down the spout</span>
+              <span class="span-rail" aria-hidden="true"></span>
+              <span class="rail-chip-row">
+                <span class="rail-chip t2">
+                  <span class="rail-chip-num">2</span>
+                  <svg class="tag-icon c-t2" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.2L14 13H2L8 2.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 6.4V9.3M8 11.3V11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                  Damaged item
+                </span>
+              </span>
+            </span>
+            <span class="plain"> and the inserts were wet.</span>
+          </p>
+
+          <!-- Paragraph 3: Overlapping Refund promise nested inside Escalation claim -->
+          <p class="msg-para msg-para-overlap">
+            <span class="lead-line">Yesterday your chat rep Maya promised she would</span>
+
+            <span class="overlap-grid" id="overlapGrid">
+              <!-- Row 1: Pure dark text on crisp white ground (no muddy blended fills) -->
+              <span class="ov-seg ov-pre"><span class="brk brk-t4" aria-hidden="true">[</span>guarantee </span>
+              <span class="ov-seg ov-inner"><span class="brk brk-t3" aria-hidden="true">[</span>a full $148.50 refund within 48 hours<span class="brk brk-t3" aria-hidden="true">]</span></span>
+              <span class="ov-seg ov-post"> or escalate to a regional manager<span class="brk brk-t4" aria-hidden="true">]</span></span>
+
+              <!-- Row 2: Inner stacked rail (Refund promise, Lane 1) aligned strictly to Col 2 -->
+              <span class="ov-lane-inner" data-span-id="s3" data-tag="3" tabindex="0" role="button" aria-label="Span 3: Refund promise, a full $148.50 refund within 48 hours. Nested inside Escalation claim.">
+                <span class="ov-rail-inner" aria-hidden="true"></span>
+                <span class="rail-chip-row">
+                  <span class="rail-chip t3">
+                    <span class="rail-chip-num">3</span>
+                    <svg class="tag-icon c-t3" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.7"/><path d="M8 4.6V11.4M9.6 6.3C9.6 5.6 8.9 5.2 8 5.2C7.1 5.2 6.4 5.6 6.4 6.3C6.4 7.6 9.6 7.2 9.6 8.8C9.6 9.6 8.9 10.1 8 10.1C7.1 10.1 6.3 9.6 6.3 8.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    Refund promise
+                  </span>
+                </span>
+              </span>
+
+              <!-- Row 3: Outer stacked rail (Escalation claim, Lane 2) spanning Cols 1–3 -->
+              <span class="ov-lane-outer" data-span-id="s4" data-tag="4" tabindex="0" role="button" aria-label="Span 4: Escalation claim, guarantee a full $148.50 refund within 48 hours or escalate to a regional manager. Overlaps Refund promise.">
+                <span class="ov-rail-outer" aria-hidden="true"></span>
+                <span class="ov-meta-row">
+                  <span class="rail-chip t4">
+                    <span class="rail-chip-num">4</span>
+                    <svg class="tag-icon c-t4" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3.2M4 7L8 3L12 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 13.5H12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    Escalation claim
+                  </span>
+                  <span class="overlap-rel-note">Outer rail · contains #3 Refund promise</span>
+                </span>
+              </span>
+            </span>
+
+            <span class="tail-line">if the carrier hadn't confirmed the damage claim by noon. Nothing has arrived yet.</span>
+          </p>
+        </div>
+
+        <div class="canvas-foot">
+          <div class="canvas-foot-left">
+            <span id="activeToolCue">Active tag: <strong>3 Refund promise</strong> — click a rail or span card to inspect</span>
+          </div>
+          <div class="legend-inline" aria-hidden="true">
+            <span class="leg-item"><span class="leg-swatch leg-s1"></span>1 Solid</span>
+            <span class="leg-item"><span class="leg-swatch leg-s2"></span>2 Double</span>
+            <span class="leg-item"><span class="leg-swatch leg-s3"></span>3 Inner solid</span>
+            <span class="leg-item"><span class="leg-swatch leg-s4"></span>4 Outer dashed</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Inline Collapsible Edge-Case Guidelines Panel (expanded by default) -->
+      <details class="card guidelines" id="guidelinesPanel" open>
+        <summary>
+          <span class="guidelines-sum-left">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 2.5H10.5C11.9 2.5 13 3.6 13 5V13.5H5C3.9 13.5 3 12.6 3 11.5V2.5Z" stroke="#1b3b5a" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M5.5 6H10.5M5.5 8.8H10.5" stroke="#1b3b5a" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+            Edge-case guidelines
+            <span class="rule-ver">Rules v2.4 · Escalations</span>
+          </span>
+          <span class="guidelines-sum-right">
+            <span id="guideToggleWord">Collapse</span>
+            <kbd>G</kbd>
+            <svg class="chev" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </summary>
+        <div class="guidelines-body">
+          <div class="rule-col">
+            <h3 class="rule-head">Overlapping #3 &amp; #4</h3>
+            <p>Tag <strong>both</strong> when a promised refund sits inside a broader escalation commitment. <span class="ex-do">Tag:</span> keep #3 on the amount + timeframe; span #4 across the full promise.</p>
+          </div>
+          <div class="rule-col">
+            <h3 class="rule-head">Order ID &amp; Damage</h3>
+            <p><span class="ex-do">#1:</span> include <code>#</code> and prefix (<code>#HP-409281</code>), drop “order”. <span class="ex-do">#2:</span> item plus defect wording; <span class="ex-no">exclude</span> carrier delays or wet-box side notes unless damaged.</p>
+          </div>
+          <div class="rule-col">
+            <h3 class="rule-head">Exits vs. guessing</h3>
+            <p>Use <strong>Skip / Unclear</strong> for cut-off or wrong-language messages. Use <strong>Flag guideline gap</strong> when text is clear but rules conflict — never force a guess into a tag.</p>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- Right Secondary Column: Active Spans + Note + Record Metadata -->
+    <aside class="col-side" aria-label="Span inventory and record details">
+
+      <!-- Active Spans List (exact overlap & offset view) -->
+      <section class="card" aria-label="Tagged spans on this record">
+        <div class="side-card-head">
+          <span class="side-card-title">Spans on this record</span>
+          <span class="side-count" id="spansCountLabel">4 spans · 1 overlap</span>
+        </div>
+        <div class="spans-list" id="spansList">
+          <div class="span-item" data-span-id="s1" data-tag="1" tabindex="0">
+            <div class="span-item-top">
+              <span class="span-item-label">
+                <span class="rail-chip-num" style="background: var(--t1);">1</span>
+                Order ID
+              </span>
+              <span class="span-item-right">
+                <span class="offset-tag">49–59</span>
+                <button type="button" class="span-rm" data-remove="s1" title="Remove Order ID span" aria-label="Remove Order ID span">×</button>
+              </span>
+            </div>
+            <div class="span-quote">“#HP-409281”</div>
+          </div>
+
+          <div class="span-item" data-span-id="s2" data-tag="2" tabindex="0">
+            <div class="span-item-top">
+              <span class="span-item-label">
+                <span class="rail-chip-num" style="background: var(--t2);">2</span>
+                Damaged item
+              </span>
+              <span class="span-item-right">
+                <span class="offset-tag">107–158</span>
+                <button type="button" class="span-rm" data-remove="s2" title="Remove Damaged item span" aria-label="Remove Damaged item span">×</button>
+              </span>
+            </div>
+            <div class="span-quote">“ceramic pour-over carafe was cracked down the spout”</div>
+          </div>
+
+          <div class="span-item" data-span-id="s3" data-tag="3" tabindex="0">
+            <div class="span-item-top">
+              <span class="span-item-label">
+                <span class="rail-chip-num" style="background: var(--t3);">3</span>
+                Refund promise
+              </span>
+              <span class="span-item-right">
+                <span class="rel-pill ov-t4">Inside #4</span>
+                <span class="offset-tag">243–280</span>
+                <button type="button" class="span-rm" data-remove="s3" title="Remove Refund promise span" aria-label="Remove Refund promise span">×</button>
+              </span>
+            </div>
+            <div class="span-quote">“a full $148.50 refund within 48 hours”</div>
+          </div>
+
+          <div class="span-item" data-span-id="s4" data-tag="4" tabindex="0">
+            <div class="span-item-top">
+              <span class="span-item-label">
+                <span class="rail-chip-num" style="background: var(--t4);">4</span>
+                Escalation claim
+              </span>
+              <span class="span-item-right">
+                <span class="rel-pill ov-t3">Contains #3</span>
+                <span class="offset-tag">233–314</span>
+                <button type="button" class="span-rm" data-remove="s4" title="Remove Escalation claim span" aria-label="Remove Escalation claim span">×</button>
+              </span>
+            </div>
+            <div class="span-quote">“guarantee a full $148.50 refund within 48 hours or escalate to a regional manager”</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Optional Reviewer Note (demonstrates hotkey guard while focused) -->
+      <section class="card note-card" aria-label="Optional reviewer note">
+        <div class="note-head">
+          <label class="note-title" for="reviewerNote">Optional note</label>
+          <span class="note-guard">Required only on Skip / Flag</span>
+        </div>
+        <textarea class="note-input" id="reviewerNote" rows="2" placeholder="Leave context for review (hotkeys pause while typing)…"></textarea>
+        <div class="note-foot">
+          <span id="noteStatus">Shortcuts pause automatically when focused</span>
+          <span class="note-error" id="noteError" aria-live="assertive"></span>
+        </div>
+      </section>
+
+      <!-- Record Metadata & Shortcut Reference -->
+      <section class="card meta-card" aria-label="Record details and shortcuts">
+        <div class="meta-grid">
+          <div class="meta-cell">
+            <span class="meta-k">Record ID</span>
+            <span class="meta-v" id="metaRecordId">HP-ESC-0042</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">Channel</span>
+            <span class="meta-v">Support email · EN</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">Workflow</span>
+            <span class="meta-v">Multi-label spans</span>
+          </div>
+          <div class="meta-cell">
+            <span class="meta-k">Draft state</span>
+            <span class="meta-v" id="draftState">
+              <span class="status-dot" aria-hidden="true"></span>
+              Saved locally
+            </span>
+          </div>
+        </div>
+        <div class="hotkey-legend" aria-label="Keyboard shortcuts">
+          <span class="hk-pair"><kbd>1</kbd>–<kbd>4</kbd> Tag</span>
+          <span class="hk-pair"><kbd>G</kbd> Rules</span>
+          <span class="hk-pair"><kbd>Z</kbd> Undo</span>
+          <span class="hk-pair"><kbd>Enter</kbd> Save</span>
+          <span class="hk-pair"><kbd>Esc</kbd> Clear</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Inline Exit Rationale Strip (opens only on Skip / Flag / Corrupted) -->
+  <div class="exit-bar" id="exitBar" role="region" aria-label="Confirm operational exit">
+    <strong id="exitBarTitle">Skip / Unclear</strong>
+    <input type="text" class="exit-bar-input" id="exitReasonInput" placeholder="Brief reason (logged separately from label classes)…" aria-label="Reason for exit">
+    <div class="exit-bar-actions">
+      <button type="button" class="btn btn-sm" id="exitCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-sm btn-primary" id="exitConfirmBtn">Confirm exit</button>
+    </div>
+  </div>
+
+  <!-- ── Bottom Action Bar ── -->
+  <footer class="actionbar" role="contentinfo">
+    <div class="exit-group" aria-label="Operational exits">
+      <span class="exit-kicker">Exits</span>
+      <button type="button" class="btn btn-skip" id="skipBtn" data-exit="skip_unclear">
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6.1" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M6.3 6.3C6.3 5.4 7.1 4.9 8 4.9C8.9 4.9 9.7 5.4 9.7 6.3C9.7 7.2 8.9 7.5 8.2 7.9C8 8 8 8.3 8 8.7M8 10.9V11.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        Skip / Unclear
+      </button>
+      <button type="button" class="btn btn-flag" id="flagBtn" data-exit="flag_guideline_gap">
+        <svg class="icon-sm" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3.5 2.5V13.8M3.5 3.2H12.2L10.2 6.2L12.2 9.2H3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Flag guideline gap
+      </button>
+      <button type="button" class="btn btn-corrupt" id="corruptBtn" data-exit="corrupted_blank" title="Export code: corrupted_blank (kept out of training classes)">
+        Corrupted / Blank
+      </button>
+    </div>
+
+    <div class="action-center" id="statusSummary">Saved as separate export codes on exit</div>
+
+    <div class="save-group">
+      <button type="button" class="btn btn-prev" id="prevBtn" title="Return to record #41">← #41</button>
+      <button type="button" class="btn btn-primary" id="saveNextBtn">
+        Save &amp; Next
+        <kbd>↵</kbd>
+      </button>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  var total = 150;
+  var currentNum = 42;
+  var savedCount = 41;
+  var lastSaved = { num: 41, status: "labeled_complete", spans: 3 };
+  var hotkeysEnabled = true;
+  var pendingExitCode = null;
+  var focusedSpan = null;
+  var activeTag = "3";
+  var removedSpans = {};
+
+  var tagNames = {
+    "1": "Order ID",
+    "2": "Damaged item",
+    "3": "Refund promise",
+    "4": "Escalation claim"
+  };
+
+  var exitLabels = {
+    skip_unclear: "Skip / Unclear",
+    flag_guideline_gap: "Flag guideline gap",
+    corrupted_blank: "Corrupted / Blank"
+  };
+
+  var hotkeyToggle = document.getElementById("hotkeyToggle");
+  var hotkeyToggleText = document.getElementById("hotkeyToggleText");
+  var guardHint = document.getElementById("guardHint");
+  var activeToolCue = document.getElementById("activeToolCue");
+  var reviewerNote = document.getElementById("reviewerNote");
+  var noteStatus = document.getElementById("noteStatus");
+  var noteError = document.getElementById("noteError");
+  var guidelinesPanel = document.getElementById("guidelinesPanel");
+  var guideToggleWord = document.getElementById("guideToggleWord");
+  var overlapGrid = document.getElementById("overlapGrid");
+  var overlapBadge = document.getElementById("overlapBadge");
+  var spansCountLabel = document.getElementById("spansCountLabel");
+  var queueCount = document.getElementById("queueCount");
+  var progressFill = document.getElementById("progressFill");
+  var progressBar = document.getElementById("progressBar");
+  var recordTitle = document.getElementById("recordTitle");
+  var metaRecordId = document.getElementById("metaRecordId");
+  var prevBtn = document.getElementById("prevBtn");
+  var undoText = document.getElementById("undoText");
+  var undoDetail = document.getElementById("undoDetail");
+  var exitBar = document.getElementById("exitBar");
+  var exitBarTitle = document.getElementById("exitBarTitle");
+  var exitReasonInput = document.getElementById("exitReasonInput");
+  var statusSummary = document.getElementById("statusSummary");
+
+  function isTypingTarget(el) {
+    if (!el) return false;
+    var tag = el.tagName ? el.tagName.toUpperCase() : "";
+    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+  }
+
+  function updateShortcutIndicator() {
+    var typing = isTypingTarget(document.activeElement);
+    if (!hotkeysEnabled) {
+      hotkeyToggle.classList.add("is-paused");
+      hotkeyToggle.setAttribute("aria-pressed", "false");
+      hotkeyToggleText.textContent = "Shortcuts: Off";
+      noteStatus.textContent = "Single-key shortcuts turned off";
+    } else if (typing) {
+      hotkeyToggle.classList.add("is-paused");
+      hotkeyToggle.setAttribute("aria-pressed", "true");
+      hotkeyToggleText.textContent = "Shortcuts: Paused";
+      noteStatus.textContent = "Paused while typing in this field";
+    } else {
+      hotkeyToggle.classList.remove("is-paused");
+      hotkeyToggle.setAttribute("aria-pressed", "true");
+      hotkeyToggleText.textContent = "Shortcuts: On";
+      noteStatus.textContent = "Shortcuts pause automatically when focused";
+    }
+  }
+
+  function setActiveTag(tag) {
+    activeTag = tag;
+    var btns = document.querySelectorAll(".tag-btn");
+    btns.forEach(function (b) {
+      var active = b.getAttribute("data-tag") === tag;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    activeToolCue.innerHTML = "Active tag: <strong>" + tag + " " + tagNames[tag] + "</strong> — click a rail or span card to inspect";
+  }
+
+  function updateSpanCounts() {
+    var counts = { "1": 1, "2": 1, "3": 1, "4": 1 };
+    Object.keys(removedSpans).forEach(function (id) {
+      if (removedSpans[id]) {
+        var idx = id.slice(1);
+        counts[idx] = 0;
+      }
+    });
+    var activeTotal = counts["1"] + counts["2"] + counts["3"] + counts["4"];
+    var hasOverlap = counts["3"] === 1 && counts["4"] === 1;
+
+    ["1", "2", "3", "4"].forEach(function (k) {
+      var el = document.querySelector('[data-count-for="' + k + '"]');
+      if (el) el.textContent = String(counts[k]);
+    });
+
+    spansCountLabel.textContent = activeTotal + (activeTotal === 1 ? " span" : " spans") + (hasOverlap ? " · 1 overlap" : " · no overlap");
+    overlapBadge.style.display = hasOverlap ? "inline-flex" : "none";
+
+    var s1 = document.querySelector('.span-unit[data-span-id="s1"]');
+    var s2 = document.querySelector('.span-unit[data-span-id="s2"]');
+    if (s1) s1.classList.toggle("is-removed", !!removedSpans.s1);
+    if (s2) s2.classList.toggle("is-removed", !!removedSpans.s2);
+    overlapGrid.classList.toggle("hide-t3", !!removedSpans.s3);
+    overlapGrid.classList.toggle("hide-t4", !!removedSpans.s4);
+
+    document.querySelectorAll(".span-item").forEach(function (row) {
+      var sid = row.getAttribute("data-span-id");
+      var removed = !!removedSpans[sid];
+      row.classList.toggle("is-removed", removed);
+      var btn = row.querySelector(".span-rm");
+      if (btn) {
+        btn.textContent = removed ? "↺" : "×";
+        btn.title = removed ? "Restore span" : "Remove span";
+        btn.setAttribute("aria-label", btn.title);
+      }
+    });
+  }
+
+  function focusSpan(spanId) {
+    focusedSpan = focusedSpan === spanId ? null : spanId;
+    document.querySelectorAll(".span-unit, .span-item").forEach(function (el) {
+      el.classList.toggle("is-focused", !!focusedSpan && el.getAttribute("data-span-id") === focusedSpan);
+    });
+    overlapGrid.classList.toggle("focus-t3", focusedSpan === "s3");
+    overlapGrid.classList.toggle("focus-t4", focusedSpan === "s4");
+    if (focusedSpan) {
+      setActiveTag(focusedSpan.slice(1));
+    }
+  }
+
+  function updateQueueUI() {
+    var left = Math.max(0, total - savedCount - 1);
+    var pct = Math.min(100, Math.round((currentNum / total) * 100));
+    queueCount.innerHTML = currentNum + " / " + total + " <span>· " + savedCount + " saved · " + left + " left</span>";
+    progressFill.style.width = pct + "%";
+    progressBar.setAttribute("aria-valuenow", String(currentNum));
+    progressBar.setAttribute("aria-label", currentNum + " of " + total + " records");
+    recordTitle.textContent = "Record " + currentNum + " of " + total;
+    metaRecordId.textContent = "HP-ESC-" + String(currentNum).padStart(4, "0");
+    prevBtn.textContent = "← #" + Math.max(1, currentNum - 1);
+    if (lastSaved) {
+      undoText.textContent = "#" + lastSaved.num + " saved";
+      var detail = lastSaved.status === "labeled_complete"
+        ? lastSaved.spans + " spans recorded · Restores #" + lastSaved.num + " and its exact tags"
+        : "Logged as " + lastSaved.status + " · Restores #" + lastSaved.num;
+      undoDetail.textContent = detail;
+    }
+  }
+
+  function openExitBar(code) {
+    pendingExitCode = code;
+    exitBarTitle.textContent = exitLabels[code] + " (" + code + ")";
+    exitReasonInput.value = reviewerNote.value.trim();
+    exitBar.classList.add("is-open");
+    exitReasonInput.focus();
+    updateShortcutIndicator();
+  }
+
+  function closeExitBar() {
+    pendingExitCode = null;
+    exitBar.classList.remove("is-open");
+    noteError.textContent = "";
+    updateShortcutIndicator();
+  }
+
+  function commitSave(status) {
+    var activeTotal = 4 - Object.keys(removedSpans).filter(function (k) { return removedSpans[k]; }).length;
+    lastSaved = { num: currentNum, status: status, spans: activeTotal };
+    savedCount = Math.min(total, savedCount + 1);
+    currentNum = Math.min(total, currentNum + 1);
+    statusSummary.textContent = "Last export: #" + lastSaved.num + " → " + status;
+    reviewerNote.value = "";
+    noteError.textContent = "";
+    closeExitBar();
+    updateQueueUI();
+  }
+
+  function performUndo() {
+    if (!lastSaved) return;
+    currentNum = lastSaved.num;
+    savedCount = Math.max(0, currentNum - 1);
+    statusSummary.textContent = "Restored record #" + currentNum + " for editing";
+    lastSaved = { num: Math.max(1, currentNum - 1), status: "labeled_complete", spans: 3 };
+    closeExitBar();
+    updateQueueUI();
+  }
+
+  // Event bindings
+  document.querySelectorAll(".tag-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var tag = btn.getAttribute("data-tag");
+      setActiveTag(tag);
+      focusSpan("s" + tag);
+    });
+  });
+
+  document.querySelectorAll(".span-unit, .ov-lane-inner, .ov-lane-outer, .span-item").forEach(function (el) {
+    el.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest(".span-rm")) return;
+      focusSpan(el.getAttribute("data-span-id"));
+    });
+    el.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " ") {
+        if (ev.target && ev.target.closest(".span-rm")) return;
+        ev.preventDefault();
+        focusSpan(el.getAttribute("data-span-id"));
+      }
+    });
+  });
+
+  document.querySelectorAll(".span-rm").forEach(function (btn) {
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var sid = btn.getAttribute("data-remove");
+      removedSpans[sid] = !removedSpans[sid];
+      updateSpanCounts();
+      statusSummary.textContent = removedSpans[sid]
+        ? "Removed " + tagNames[sid.slice(1)] + " (click ↺ to restore)"
+        : "Restored " + tagNames[sid.slice(1)];
+    });
+  });
+
+  hotkeyToggle.addEventListener("click", function () {
+    hotkeysEnabled = !hotkeysEnabled;
+    updateShortcutIndicator();
+  });
+
+  guidelinesPanel.addEventListener("toggle", function () {
+    guideToggleWord.textContent = guidelinesPanel.open ? "Collapse" : "Expand";
+  });
+
+  reviewerNote.addEventListener("focus", updateShortcutIndicator);
+  reviewerNote.addEventListener("blur", updateShortcutIndicator);
+  exitReasonInput.addEventListener("focus", updateShortcutIndicator);
+  exitReasonInput.addEventListener("blur", updateShortcutIndicator);
+
+  document.getElementById("skipBtn").addEventListener("click", function () { openExitBar("skip_unclear"); });
+  document.getElementById("flagBtn").addEventListener("click", function () { openExitBar("flag_guideline_gap"); });
+  document.getElementById("corruptBtn").addEventListener("click", function () { openExitBar("corrupted_blank"); });
+  document.getElementById("exitCancelBtn").addEventListener("click", closeExitBar);
+  document.getElementById("exitConfirmBtn").addEventListener("click", function () {
+    if (!exitReasonInput.value.trim()) {
+      exitReasonInput.placeholder = "Add a brief reason before confirming…";
+      exitReasonInput.focus();
+      return;
+    }
+    commitSave(pendingExitCode || "skip_unclear");
+  });
+
+  document.getElementById("saveNextBtn").addEventListener("click", function () { commitSave("labeled_complete"); });
+  document.getElementById("undoBtn").addEventListener("click", performUndo);
+  prevBtn.addEventListener("click", performUndo);
+
+  // Guarded global keyboard listener (ignores inputs, textareas, IME composition, repeat on submit)
+  document.addEventListener("keydown", function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Escape") {
+      if (exitBar.classList.contains("is-open")) { closeExitBar(); return; }
+      if (focusedSpan) { focusSpan(focusedSpan); return; }
+      if (isTypingTarget(document.activeElement)) { document.activeElement.blur(); return; }
+    }
+    if (!hotkeysEnabled) return;
+    if (isTypingTarget(document.activeElement) || exitBar.classList.contains("is-open")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        performUndo();
+      }
+      return;
+    }
+
+    var key = e.key;
+    if (key === "1" || key === "2" || key === "3" || key === "4") {
+      e.preventDefault();
+      setActiveTag(key);
+      focusSpan("s" + key);
+    } else if (key.toLowerCase() === "g") {
+      e.preventDefault();
+      guidelinesPanel.open = !guidelinesPanel.open;
+    } else if (key.toLowerCase() === "z") {
+      e.preventDefault();
+      performUndo();
+    } else if (key === "Enter" && !e.repeat) {
+      var tag = document.activeElement ? document.activeElement.tagName : "";
+      if (tag !== "BUTTON" && tag !== "SUMMARY") {
+        e.preventDefault();
+        commitSave("labeled_complete");
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>

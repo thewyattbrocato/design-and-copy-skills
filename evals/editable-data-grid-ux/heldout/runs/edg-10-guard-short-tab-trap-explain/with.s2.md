@@ -1,0 +1,3 @@
+Rendering a live `<input>` in all 320 cells puts 320 stops in the default `Tab` order, forcing users to tab past the whole table to reach the next control. It also collapses navigation into editing, so arrow keys move the caret instead of cells, and risks dual focus when cells and inputs are both tabbable.
+
+Fix it with roving `tabindex` on semantic `<table>` markup (`role="grid"`): give only the active `gridcell` `tabindex="0"` and others `tabindex="-1"` for one `Tab` stop. Keep modes separate, mounting `<input>` only on `Enter`, `F2`, double-click, or typing. Arrows navigate cells, `Tab` exits, and `Escape` cancels without blur-saving, refocusing the cell.

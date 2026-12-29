@@ -270,6 +270,17 @@ class ValidateSkillsTest(unittest.TestCase):
             code, out = self.run_root(t)
             self.assertEqual(code, 0, out)
 
+    def test_aria_attributes_in_when_not_to_use_are_not_flagged_as_skills(self):
+        with TempRoot() as t:
+            body = (
+                "# Demo\n\n## When not to use\n\n"
+                "- Read-only tables: use `data-tables`. Keep a visible caption (never just `aria-label` or `aria-hidden`).\n"
+            )
+            t.write("skills/demo/SKILL.md", skill_md(body=body))
+            t.write("skills/data-tables/SKILL.md", skill_md("data-tables"))
+            code, out = self.run_root(t)
+            self.assertEqual(code, 0, out)
+
 
 if __name__ == "__main__":
     unittest.main()

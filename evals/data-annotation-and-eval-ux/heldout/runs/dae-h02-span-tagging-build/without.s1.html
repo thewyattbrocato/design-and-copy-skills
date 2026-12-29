@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HarborParcel — Escalations Span Labeling (Record 42 of 150)</title>
+<style>
+  :root {
+    --bg: #F3F5F7;
+    --surface: #FFFFFF;
+    --surface-sub: #F8FAFC;
+    --border: #DCE1E7;
+    --border-soft: #E9EDF2;
+    --ink: #151B24;
+    --ink-2: #334155;
+    --ink-3: #526071;
+    --ink-4: #5E6B7B;
+    --brand: #162436;
+    --brand-hover: #21344D;
+
+    /* 4 high-separation annotation palettes (colorblind-friendly + distinct rail patterns) */
+    --order-stroke: #1D4ED8;
+    --order-bg: #EFF6FF;
+    --order-border: #93C5FD;
+    --order-text: #1E3A8A;
+
+    --damage-stroke: #C2410C;
+    --damage-bg: #FFF7ED;
+    --damage-border: #FDBA74;
+    --damage-text: #9A3412;
+
+    --refund-stroke: #0F766E;
+    --refund-bg: #F0FDFA;
+    --refund-border: #5EEAD4;
+    --refund-text: #115E59;
+
+    --esc-stroke: #9D174D;
+    --esc-bg: #FDF2F8;
+    --esc-border: #F9A8D4;
+    --esc-text: #831843;
+
+    --flag-bg: #FFFBEB;
+    --flag-border: #D97706;
+    --flag-text: #92400E;
+
+    --saved-bg: #ECFDF5;
+    --saved-border: #6EE7B7;
+    --saved-text: #065F46;
+
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button, input {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  /* ── Top Header Bar ──────────────────────────────────────────────────────── */
+  .topbar {
+    height: 54px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .topbar-inner {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  .brand-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .brand-sep {
+    color: #CBD5E1;
+    font-weight: 400;
+  }
+
+  .brand-suite {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-3);
+  }
+
+  .queue-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 340px;
+    max-width: 430px;
+    flex: 1;
+  }
+
+  .queue-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+  }
+
+  .queue-main {
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .queue-detail {
+    font-size: 11px;
+    color: var(--ink-4);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    position: relative;
+    height: 7px;
+    width: 100%;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: visible;
+    display: flex;
+  }
+
+  .seg {
+    height: 100%;
+    transition: width 0.25s ease;
+  }
+
+  .seg-saved {
+    background: var(--brand);
+    border-radius: 999px 0 0 999px;
+  }
+
+  .seg-skipped {
+    background: #94A3B8;
+  }
+
+  .seg-flagged {
+    background: #D97706;
+  }
+
+  .seg-marker {
+    position: absolute;
+    top: -3px;
+    width: 3px;
+    height: 13px;
+    background: var(--surface);
+    border: 1.5px solid var(--brand);
+    border-radius: 2px;
+    transform: translateX(-50%);
+    transition: left 0.25s ease;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .undo-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px 5px 8px;
+    background: var(--saved-bg);
+    border: 1px solid var(--saved-border);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--saved-text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .undo-pill svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .undo-pill.is-reverted {
+    background: #F1F5F9;
+    border-color: #CBD5E1;
+    color: var(--ink-2);
+  }
+
+  .undo-dash {
+    color: #059669;
+    opacity: 0.7;
+  }
+
+  .undo-pill.is-reverted .undo-dash {
+    color: #64748B;
+  }
+
+  .undo-btn {
+    border: 0;
+    background: transparent;
+    padding: 1px 4px;
+    margin: -1px -3px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--saved-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .undo-pill.is-reverted .undo-btn {
+    color: var(--ink);
+  }
+
+  .undo-btn:hover {
+    background: rgba(6, 95, 70, 0.12);
+  }
+
+  .undo-btn:focus-visible {
+    outline: 2px solid var(--saved-text);
+    outline-offset: 1px;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #E8EEF5;
+    border: 1px solid #CBD5E1;
+    color: #1E293B;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Workbench Grid ──────────────────────────────────────────────────────── */
+  .workbench {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 20px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 364px;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* ── Record Meta Header ──────────────────────────────────────────────────── */
+  .record-header {
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .record-meta-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .record-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .record-title .of-total {
+    font-weight: 500;
+    color: var(--ink-4);
+  }
+
+  .v-sep {
+    width: 1px;
+    height: 15px;
+    background: var(--border);
+  }
+
+  .meta-item {
+    font-size: 12px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .meta-mono {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .meta-dot {
+    color: #CBD5E1;
+  }
+
+  .priority-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+    color: #991B1B;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .priority-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #DC2626;
+  }
+
+  .nav-pager {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .pager-btn {
+    border: 0;
+    background: var(--surface);
+    color: var(--ink-2);
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .pager-btn + .pager-btn {
+    border-left: 1px solid var(--border);
+  }
+
+  .pager-btn:hover {
+    background: var(--surface-sub);
+    color: var(--ink);
+  }
+
+  /* ── Tag Toolbar (1-4 Shortcut Caps) ─────────────────────────────────────── */
+  .tag-toolbar {
+    padding: 9px 18px;
+    background: var(--surface-sub);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tag-buttons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+  }
+
+  .tag-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 7px;
+    padding: 5px 9px 5px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .tag-btn:hover {
+    border-color: #94A3B8;
+  }
+
+  .tag-btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 4px;
+    border: 1px solid #CBD5E1;
+    border-bottom-width: 2px;
+    background: var(--surface);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+  }
+
+  .tag-btn svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+  }
+
+  .tag-count {
+    min-width: 18px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: var(--ink-3);
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Per-tag accents on toolbar buttons */
+  .tag-btn--order svg { color: var(--order-stroke); }
+  .tag-btn--damage svg { color: var(--damage-stroke); }
+  .tag-btn--refund svg { color: var(--refund-stroke); }
+  .tag-btn--escalation svg { color: var(--esc-stroke); }
+
+  .tag-btn--order.is-active {
+    background: var(--order-bg);
+    border-color: var(--order-stroke);
+    color: var(--order-text);
+    box-shadow: 0 0 0 1px var(--order-stroke);
+  }
+  .tag-btn--order.is-active .kbd {
+    background: var(--order-stroke);
+    border-color: #1E40AF;
+    color: #FFFFFF;
+  }
+  .tag-btn--order.is-active .tag-count {
+    background: #DBEAFE;
+    color: var(--order-text);
+  }
+
+  .tag-btn--damage.is-active {
+    background: var(--damage-bg);
+    border-color: var(--damage-stroke);
+    color: var(--damage-text);
+    box-shadow: 0 0 0 1px var(--damage-stroke);
+  }
+  .tag-btn--damage.is-active .kbd {
+    background: var(--damage-stroke);
+    border-color: #9A3412;
+    color: #FFFFFF;
+  }
+  .tag-btn--damage.is-active .tag-count {
+    background: #FFEDD5;
+    color: var(--damage-text);
+  }
+
+  .tag-btn--refund.is-active {
+    background: var(--refund-bg);
+    border-color: var(--refund-stroke);
+    color: var(--refund-text);
+    box-shadow: 0 0 0 1px var(--refund-stroke);
+  }
+  .tag-btn--refund.is-active .kbd {
+    background: var(--refund-stroke);
+    border-color: #115E59;
+    color: #FFFFFF;
+  }
+  .tag-btn--refund.is-active .tag-count {
+    background: #CCFBF1;
+    color: var(--refund-text);
+  }
+
+  .tag-btn--escalation.is-active {
+    background: var(--esc-bg);
+    border-color: var(--esc-stroke);
+    color: var(--esc-text);
+    box-shadow: 0 0 0 1px var(--esc-stroke);
+  }
+  .tag-btn--escalation.is-active .kbd {
+    background: var(--esc-stroke);
+    border-color: #831843;
+    color: #FFFFFF;
+  }
+  .tag-btn--escalation.is-active .tag-count {
+    background: #FCE7F3;
+    color: var(--esc-text);
+  }
+
+  .toolbar-hint {
+    font-size: 11px;
+    color: var(--ink-4);
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  /* ── Message Annotation Canvas ───────────────────────────────────────────── */
+  .message-canvas {
+    padding: 15px 22px 13px;
+    background: var(--surface);
+  }
+
+  .canvas-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .canvas-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-4);
+  }
+
+  .canvas-stats {
+    font-size: 11.5px;
+    color: var(--ink-4);
+    font-variant-numeric: tabular-nums;
+    margin-left: 8px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  .overlap-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid #E2E8F0;
+    background: var(--surface-sub);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .dual-dots {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .dual-dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    border: 1px solid var(--surface);
+  }
+
+  .dual-dots i:first-child { background: var(--esc-stroke); }
+  .dual-dots i:last-child { background: var(--refund-stroke); margin-left: -2px; }
+
+  .message-body {
+    font-size: 15.5px;
+    line-height: 2.75;
+    color: #161C26;
+    font-weight: 400;
+    margin: 0;
+    padding: 2px 0 6px;
+  }
+
+  .message-body p {
+    margin: 0;
+  }
+
+  .message-body p + p {
+    margin-top: 12px;
+  }
+
+  /* Inline bracketed tag chips (never overlap, never blend fills) */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    vertical-align: 1.5px;
+    margin: 0 3px 0 2px;
+    padding: 2px 5px 2px 2px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    transition: box-shadow 0.12s ease, transform 0.12s ease, opacity 0.15s ease;
+  }
+
+  .chip svg {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+  }
+
+  .chip-num {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    color: #FFFFFF;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chip-order {
+    background: var(--order-bg);
+    border-color: var(--order-border);
+    color: var(--order-text);
+  }
+  .chip-order .chip-num { background: var(--order-stroke); }
+
+  .chip-damage {
+    background: var(--damage-bg);
+    border-color: var(--damage-border);
+    color: var(--damage-text);
+  }
+  .chip-damage .chip-num { background: var(--damage-stroke); }
+
+  .chip-refund {
+    background: var(--refund-bg);
+    border-color: var(--refund-border);
+    color: var(--refund-text);
+  }
+  .chip-refund .chip-num { background: var(--refund-stroke); }
+
+  .chip-escalation {
+    background: var(--esc-bg);
+    border-color: var(--esc-border);
+    color: var(--esc-text);
+  }
+  .chip-escalation .chip-num { background: var(--esc-stroke); }
+
+  /* Stacked underline rails with architectural bracket end-ticks (zero muddy fills) */
+  .span-mark {
+    display: inline;
+    padding: 0;
+    background: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    cursor: pointer;
+    outline: none;
+    transition: border-bottom-width 0.12s ease, opacity 0.15s ease;
+  }
+
+  .span-mark::before,
+  .span-mark::after {
+    content: "";
+    display: inline-block;
+    width: 2px;
+    pointer-events: none;
+  }
+
+  .span-mark::before { margin-right: 2px; }
+  .span-mark::after { margin-left: 2px; }
+
+  /* Lane 1: single-tag cobalt solid rail */
+  .span-order {
+    padding-bottom: 3px;
+    border-bottom: 2.5px solid var(--order-stroke);
+  }
+  .span-order::before,
+  .span-order::after {
+    height: 10px;
+    vertical-align: -7.5px;
+    background: var(--order-stroke);
+  }
+
+  /* Lane 1: single-tag terracotta dotted rail */
+  .span-damage {
+    padding-bottom: 3px;
+    border-bottom: 2.5px dotted var(--damage-stroke);
+  }
+  .span-damage::before,
+  .span-damage::after {
+    height: 10px;
+    vertical-align: -7.5px;
+    background: var(--damage-stroke);
+  }
+
+  /* Lane 1 (inner overlap): thick teal solid rail */
+  .span-refund {
+    padding-bottom: 3px;
+    border-bottom: 3px solid var(--refund-stroke);
+  }
+  .span-refund::before,
+  .span-refund::after {
+    height: 10.5px;
+    vertical-align: -8px;
+    background: var(--refund-stroke);
+  }
+
+  /* Lane 2 (outer overlap): dashed berry rail positioned cleanly beneath Lane 1 */
+  .span-escalation {
+    padding-bottom: 11px;
+    border-bottom: 2.5px dashed var(--esc-stroke);
+  }
+  .span-escalation::before,
+  .span-escalation::after {
+    height: 17px;
+    vertical-align: -15.5px;
+    background: var(--esc-stroke);
+  }
+
+  /* Cross-highlight state (crisp ring + rail emphasis, still NO muddy fills) */
+  .span-mark.is-hot.span-order,
+  .span-mark.is-hot.span-damage,
+  .span-mark.is-hot.span-refund,
+  .span-mark.is-hot.span-escalation {
+    border-bottom-width: 3.5px;
+  }
+
+  .chip.is-hot.chip-order { box-shadow: 0 0 0 2px #93C5FD; transform: translateY(-1px); }
+  .chip.is-hot.chip-damage { box-shadow: 0 0 0 2px #FDBA74; transform: translateY(-1px); }
+  .chip.is-hot.chip-refund { box-shadow: 0 0 0 2px #5EEAD4; transform: translateY(-1px); }
+  .chip.is-hot.chip-escalation { box-shadow: 0 0 0 2px #F9A8D4; transform: translateY(-1px); }
+
+  /* Removed span neutral rendering */
+  .span-mark.is-removed {
+    padding-bottom: 0;
+    border-bottom: 0;
+    cursor: text;
+  }
+  .span-mark.is-removed::before,
+  .span-mark.is-removed::after {
+    display: none;
+  }
+  .chip.is-removed {
+    display: none;
+  }
+
+  /* Rail Legend */
+  .rail-legend {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 11px;
+    color: var(--ink-3);
+  }
+
+  .legend-title {
+    font-weight: 700;
+    color: var(--ink-2);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .legend-line {
+    display: inline-block;
+    width: 22px;
+    height: 0;
+  }
+  .legend-line--order { border-bottom: 2.5px solid var(--order-stroke); }
+  .legend-line--damage { border-bottom: 2.5px dotted var(--damage-stroke); }
+  .legend-line--refund { border-bottom: 3px solid var(--refund-stroke); }
+  .legend-line--esc { border-bottom: 2.5px dashed var(--esc-stroke); }
+
+  /* ── Inline Collapsible Edge-Case Guidelines ─────────────────────────────── */
+  .guidelines {
+    border-top: 1px solid var(--border);
+    background: var(--surface-sub);
+  }
+
+  .guidelines summary {
+    list-style: none;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .guidelines summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .guidelines summary:hover {
+    background: #F1F5F9;
+  }
+
+  .guidelines-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .guidelines-left svg {
+    width: 14px;
+    height: 14px;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+
+  .guidelines-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .guidelines-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+    background: #E2E8F0;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .guidelines-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-3);
+  }
+
+  .guidelines-toggle svg {
+    width: 13px;
+    height: 13px;
+    transition: transform 0.16s ease;
+  }
+
+  .guidelines[open] .guidelines-toggle svg {
+    transform: rotate(180deg);
+  }
+
+  .guidelines .lbl-hide { display: none; }
+  .guidelines .lbl-show { display: inline; }
+  .guidelines[open] .lbl-hide { display: inline; }
+  .guidelines[open] .lbl-show { display: none; }
+
+  .guidelines-body {
+    padding: 10px 18px 12px;
+    border-top: 1px solid var(--border-soft);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 20px;
+  }
+
+  .rule-item {
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: var(--ink-2);
+    padding-left: 9px;
+    border-left: 2px solid #CBD5E1;
+  }
+
+  .rule-item strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .rule-item--overlap { border-left-color: var(--esc-stroke); }
+  .rule-item--order { border-left-color: var(--order-stroke); }
+  .rule-item--damage { border-left-color: var(--damage-stroke); }
+  .rule-item--flag { border-left-color: var(--flag-border); }
+
+  /* ── Bottom Action Dock ──────────────────────────────────────────────────── */
+  .action-dock {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .action-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .action-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn {
+    appearance: none;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .btn svg {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .btn-skip {
+    background: var(--surface);
+    border: 1px solid #CBD5E1;
+    color: var(--ink-2);
+  }
+  .btn-skip:hover {
+    background: #F1F5F9;
+    border-color: #94A3B8;
+    color: var(--ink);
+  }
+
+  .btn-flag {
+    background: var(--flag-bg);
+    border: 1px solid #F59E0B;
+    color: var(--flag-text);
+  }
+  .btn-flag:hover {
+    background: #FEF3C7;
+    border-color: #D97706;
+  }
+  .btn-flag .kbd {
+    border-color: #FCD34D;
+    color: var(--flag-text);
+    background: #FFFDF5;
+  }
+
+  .action-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    border: 1px solid var(--brand);
+    color: #FFFFFF;
+    padding: 7px 16px;
+  }
+  .btn-primary:hover {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+  }
+  .btn-primary .kbd {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    box-shadow: none;
+  }
+
+  .dock-status {
+    font-size: 11.5px;
+    color: var(--ink-4);
+    white-space: nowrap;
+  }
+
+  /* ── Right Column: Tagged Spans Inspector ────────────────────────────────── */
+  .inspector-head {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .inspector-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .inspector-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .count-badge {
+    min-width: 20px;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .overlap-mini-badge {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--esc-text);
+    background: var(--esc-bg);
+    border: 1px solid var(--esc-border);
+    border-radius: 999px;
+    padding: 1px 7px;
+    white-space: nowrap;
+  }
+
+  /* Stacked overlap alignment track diagram */
+  .overlap-box {
+    padding: 10px 14px 11px;
+    background: var(--surface-sub);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .overlap-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    font-size: 11px;
+  }
+
+  .overlap-box-title {
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+
+  .overlap-range {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-4);
+  }
+
+  .track-diagram {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 9px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .track-row {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+
+  .track-lane-lbl {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--ink-4);
+  }
+
+  .track-rail-area {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Vertical containment guide lines matching Refund promise inside Escalation claim (36.5% to 67.9%) */
+  .guide-line {
+    position: absolute;
+    top: -5px;
+    bottom: -5px;
+    width: 0;
+    border-left: 1px dashed #94A3B8;
+    pointer-events: none;
+  }
+  .guide-left { left: 36.5%; }
+  .guide-right { left: 67.9%; }
+
+  .tbar {
+    height: 17px;
+    border-radius: 3px;
+    font-size: 9.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    padding: 0 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tbar-esc {
+    width: 100%;
+    background: var(--esc-bg);
+    border: 1.5px dashed var(--esc-stroke);
+    color: var(--esc-text);
+  }
+
+  .tbar-ref {
+    position: absolute;
+    left: 36.5%;
+    width: 31.4%;
+    background: var(--refund-bg);
+    border: 1.5px solid var(--refund-stroke);
+    color: var(--refund-text);
+    justify-content: center;
+    padding: 0 3px;
+  }
+
+  .overlap-caption {
+    margin: 7px 0 0;
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.35;
+  }
+
+  .overlap-caption strong {
+    color: var(--ink);
+  }
+
+  /* Restore bar when user removes spans */
+  .restore-bar {
+    display: none;
+    padding: 7px 14px;
+    background: #FFFBEB;
+    border-bottom: 1px solid #FDE68A;
+    font-size: 11.5px;
+    color: #92400E;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .restore-bar.is-visible { display: flex; }
+  .restore-btn {
+    border: 0;
+    background: transparent;
+    color: #92400E;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  /* Span list cards */
+  .span-list {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .span-item {
+    border: 1px solid var(--border-soft);
+    border-left: 3px solid transparent;
+    border-radius: 7px;
+    padding: 8px 10px 8px 11px;
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .span-item:hover,
+  .span-item.is-hot {
+    background: var(--surface-sub);
+    border-color: #CBD5E1;
+  }
+
+  .span-item--order { border-left-color: var(--order-stroke); }
+  .span-item--damage { border-left-color: var(--damage-stroke); border-left-style: dotted; }
+  .span-item--refund { border-left-color: var(--refund-stroke); }
+  .span-item--escalation { border-left-color: var(--esc-stroke); border-left-style: dashed; }
+
+  .span-item.is-hot.span-item--order { border-color: var(--order-border); border-left-color: var(--order-stroke); box-shadow: 0 0 0 1px var(--order-border); }
+  .span-item.is-hot.span-item--damage { border-color: var(--damage-border); border-left-color: var(--damage-stroke); box-shadow: 0 0 0 1px var(--damage-border); }
+  .span-item.is-hot.span-item--refund { border-color: var(--refund-border); border-left-color: var(--refund-stroke); box-shadow: 0 0 0 1px var(--refund-border); }
+  .span-item.is-hot.span-item--escalation { border-color: var(--esc-border); border-left-color: var(--esc-stroke); box-shadow: 0 0 0 1px var(--esc-border); }
+
+  .span-item.is-removed { display: none; }
+
+  .span-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .span-item-left {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .mini-num {
+    width: 15px;
+    height: 15px;
+    border-radius: 3px;
+    color: #FFFFFF;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .span-item--order .mini-num { background: var(--order-stroke); }
+  .span-item--damage .mini-num { background: var(--damage-stroke); }
+  .span-item--refund .mini-num { background: var(--refund-stroke); }
+  .span-item--escalation .mini-num { background: var(--esc-stroke); }
+
+  .span-item-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .rel-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .rel-tag--outer {
+    background: var(--esc-bg);
+    color: var(--esc-text);
+  }
+  .rel-tag--inner {
+    background: var(--refund-bg);
+    color: var(--refund-text);
+  }
+
+  .span-item-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .span-offset {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-4);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .remove-btn {
+    border: 0;
+    background: transparent;
+    color: #64748B;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .remove-btn:hover {
+    background: #FEE2E2;
+    color: #B91C1C;
+  }
+
+  .span-quote {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.38;
+    color: var(--ink-2);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Inspector footer: optional reviewer note + shortcuts reference */
+  .inspector-footer {
+    padding: 10px 14px 11px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-sub);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .note-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-3);
+    margin-bottom: 4px;
+  }
+
+  .note-input {
+    width: 100%;
+    height: 31px;
+    padding: 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+  }
+
+  .note-input::placeholder {
+    color: #7A8696;
+  }
+
+  .note-input:focus {
+    outline: 2px solid #94A3B8;
+    outline-offset: 0;
+    border-color: #64748B;
+  }
+
+  .shortcut-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 11px;
+    font-size: 10.5px;
+    color: var(--ink-4);
+    padding-top: 2px;
+  }
+
+  .shortcut-strip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .shortcut-strip .kbd {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    font-size: 9.5px;
+  }
+
+  /* Subtle floating feedback toast */
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 16px;
+    background: var(--brand);
+    color: #FFFFFF;
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    z-index: 40;
+  }
+  .toast.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .toast button {
+    border: 0;
+    background: rgba(255, 255, 255, 0.16);
+    color: #FFFFFF;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .toast button:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  @media (max-width: 1060px) {
+    .workbench {
+      grid-template-columns: 1fr;
+    }
+    .tag-buttons {
+      flex-wrap: wrap;
+    }
+    .queue-wrap {
+      min-width: 220px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Header Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="6.5" fill="#162436"/>
+          <path d="M14 5.5L21.2 9.6V17.4L14 21.5L6.8 17.4V9.6L14 5.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M6.8 9.6L14 13.7L21.2 9.6M14 13.7V21.5" stroke="#93C5FD" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M5.5 23.2C8.2 21.9 11 21.9 14 23.2C17 24.5 19.8 24.5 22.5 23.2" stroke="#5EEAD4" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">HarborParcel</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-suite">Support Escalations QA</span>
+      </div>
+
+      <div class="queue-wrap" aria-label="Queue progress">
+        <div class="queue-top">
+          <span class="queue-main" id="queue-reviewed">41 of 150 reviewed</span>
+          <span class="queue-detail" id="queue-breakdown">38 saved · 2 skipped · 1 flagged · 108 left</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuenow="41" aria-valuemin="0" aria-valuemax="150" aria-label="41 of 150 records reviewed">
+          <div class="seg seg-saved" id="seg-saved" style="width: 25.33%;"></div>
+          <div class="seg seg-skipped" id="seg-skipped" style="width: 1.33%;"></div>
+          <div class="seg seg-flagged" id="seg-flagged" style="width: 0.67%;"></div>
+          <div class="seg-marker" id="seg-marker" style="left: 27.33%;" title="Current record #42"></div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="undo-pill" id="undo-pill" role="status" aria-live="polite">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.2"/>
+            <path d="M5.4 8.2l1.8 1.8 3.6-3.7"/>
+          </svg>
+          <span id="undo-label">#41 saved</span>
+          <span class="undo-dash">-</span>
+          <button type="button" class="undo-btn" id="undo-btn" title="Undo last saved record (Z)">Undo</button>
+        </div>
+        <span class="avatar" title="Reviewer: M. Rivera">MR</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Two-Column Workbench -->
+  <main class="workbench">
+
+    <!-- Left Column: Annotation Card + Action Dock -->
+    <section class="main-col" aria-label="Record labeling workspace">
+      <div class="card">
+
+        <!-- Record Metadata Strip -->
+        <div class="record-header">
+          <div class="record-meta-left">
+            <span class="record-title">Record <span id="record-num">42</span> <span class="of-total">of 150</span></span>
+            <span class="v-sep" aria-hidden="true"></span>
+            <span class="meta-item"><span class="meta-mono">#ESC-9418</span></span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span class="meta-item">Web chat</span>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span class="meta-item">Received 14m ago</span>
+            <span class="priority-pill">High priority</span>
+          </div>
+          <div class="nav-pager" role="group" aria-label="Record navigation">
+            <button type="button" class="pager-btn" id="btn-prev" title="Previous record">&lsaquo; #41</button>
+            <button type="button" class="pager-btn" id="btn-next" title="Next record">#43 &rsaquo;</button>
+          </div>
+        </div>
+
+        <!-- Tag Toolbar with Numbered Single-Key Shortcut Caps (1-4) -->
+        <div class="tag-toolbar" role="toolbar" aria-label="Annotation tags">
+          <div class="tag-buttons">
+            <button type="button" class="tag-btn tag-btn--order" data-tag="order" aria-pressed="false">
+              <kbd class="kbd">1</kbd>
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M2.2 5.2h9.6M2.2 8.8h9.6M5.5 2L4.2 12M9.8 2L8.5 12"/>
+              </svg>
+              <span>Order ID</span>
+              <span class="tag-count" data-count-for="order">1</span>
+            </button>
+
+            <button type="button" class="tag-btn tag-btn--damage" data-tag="damage" aria-pressed="false">
+              <kbd class="kbd">2</kbd>
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 1.8l5.3 9.7H1.7L7 1.8z"/>
+                <path d="M7 5.5v2.7M7 10.1v.1"/>
+              </svg>
+              <span>Damaged item</span>
+              <span class="tag-count" data-count-for="damage">1</span>
+            </button>
+
+            <button type="button" class="tag-btn tag-btn--refund is-active" data-tag="refund" aria-pressed="true">
+              <kbd class="kbd">3</kbd>
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="7" cy="7" r="5.3"/>
+                <path d="M8.5 5.3c-.3-.5-.8-.8-1.5-.8-.9 0-1.5.5-1.5 1.2 0 .7.5 1 1.5 1.3 1 .3 1.5.6 1.5 1.3 0 .7-.6 1.2-1.5 1.2-.8 0-1.3-.3-1.6-.8M7 3.7v6.6"/>
+              </svg>
+              <span>Refund promise</span>
+              <span class="tag-count" data-count-for="refund">1</span>
+            </button>
+
+            <button type="button" class="tag-btn tag-btn--escalation" data-tag="escalation" aria-pressed="false">
+              <kbd class="kbd">4</kbd>
+              <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 10.2l3.8-3.8 2.4 2.4L12 5"/>
+                <path d="M8.8 5H12v3.2"/>
+              </svg>
+              <span>Escalation claim</span>
+              <span class="tag-count" data-count-for="escalation">1</span>
+            </button>
+          </div>
+          <span class="toolbar-hint" id="toolbar-hint">Brush: Refund promise · Keys 1–4</span>
+        </div>
+
+        <!-- Customer Message Annotation Canvas -->
+        <div class="message-canvas">
+          <div class="canvas-meta">
+            <div>
+              <span class="canvas-label">Customer message</span>
+              <span class="canvas-stats">73 words · 441 chars</span>
+            </div>
+            <span class="overlap-pill" id="overlap-badge">
+              <span class="dual-dots" aria-hidden="true"><i></i><i></i></span>
+              1 overlapping pair · stacked lanes
+            </span>
+          </div>
+
+          <div class="message-body" id="message-body">
+            <p>Hi HarborParcel team, my delivery for order <span class="chip chip-order" data-for="s1" title="Order ID (44–53)"><span class="chip-num">1</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.2 5.2h9.6M2.2 8.8h9.6M5.5 2L4.2 12M9.8 2L8.5 12"/></svg>Order ID</span>&#8288;<span class="span-mark span-order" data-span-id="s1" data-tag="order" tabindex="0">HP-849201</span> arrived yesterday with the <span class="chip chip-damage" data-for="s2" title="Damaged item (81–113)"><span class="chip-num">2</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1.8l5.3 9.7H1.7L7 1.8z"/><path d="M7 5.5v2.7M7 10.1v.1"/></svg>Damaged item</span>&#8288;<span class="span-mark span-damage" data-span-id="s2" data-tag="damage" tabindex="0">ceramic espresso maker shattered</span> inside the shipping carton.</p>
+
+            <p>I chatted with support this morning and was told, "<span class="chip chip-escalation" data-for="s4" title="Escalation claim (194–350) — outer rail, Lane 2"><span class="chip-num">4</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10.2l3.8-3.8 2.4 2.4L12 5"/><path d="M8.8 5H12v3.2"/></svg>Escalation claim</span>&#8288;<span class="span-mark span-escalation" data-span-id="s4" data-tag="escalation" tabindex="0">If your replacement does not scan out by Friday, we will <span class="chip chip-refund" data-for="s3" title="Refund promise (251–300) — inner rail, Lane 1"><span class="chip-num">3</span><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="5.3"/><path d="M8.5 5.3c-.3-.5-.8-.8-1.5-.8-.9 0-1.5.5-1.5 1.2 0 .7.5 1 1.5 1.3 1 .3 1.5.6 1.5 1.3 0 .7-.6 1.2-1.5 1.2-.8 0-1.3-.3-1.6-.8M7 3.7v6.6"/></svg>Refund promise</span>&#8288;<span class="span-mark span-refund" data-span-id="s3" data-tag="refund" tabindex="0">issue a full $142.80 refund to your original card</span> and escalate this ticket to a regional supervisor</span>." That cutoff is tomorrow and I still have no case number. Can someone confirm next steps?</p>
+          </div>
+
+          <div class="rail-legend" aria-label="Span rail lane key">
+            <span class="legend-title">Rails</span>
+            <span class="legend-item"><span class="legend-line legend-line--order" aria-hidden="true"></span>1 Order ID · solid (L1)</span>
+            <span class="legend-item"><span class="legend-line legend-line--damage" aria-hidden="true"></span>2 Damaged item · dotted (L1)</span>
+            <span class="legend-item"><span class="legend-line legend-line--refund" aria-hidden="true"></span>3 Refund promise · solid inner (L1)</span>
+            <span class="legend-item"><span class="legend-line legend-line--esc" aria-hidden="true"></span>4 Escalation claim · dashed outer (L2)</span>
+          </div>
+        </div>
+
+        <!-- Inline Collapsible Edge-Case Guidelines -->
+        <details class="guidelines" id="guidelines-panel" open>
+          <summary>
+            <div class="guidelines-left">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3.2h4.2c1 0 1.8.8 1.8 1.8v8.2c0-.8-.7-1.4-1.6-1.4H2V3.2zM14 3.2H9.8C8.8 3.2 8 4 8 5v8.2c0-.8.7-1.4 1.6-1.4H14V3.2z"/>
+              </svg>
+              <span class="guidelines-title">Edge-case guidelines</span>
+              <span class="guidelines-badge">4 rules</span>
+            </div>
+            <div class="guidelines-toggle">
+              <span class="lbl-hide">Hide</span>
+              <span class="lbl-show">Show</span>
+              <kbd class="kbd">G</kbd>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 6l4 4 4-4"/>
+              </svg>
+            </div>
+          </summary>
+          <div class="guidelines-body">
+            <div class="rule-item rule-item--overlap">
+              <strong>Overlapping promises:</strong> Tag both spans when nested. <em>Refund promise</em> covers only the refund action and amount; <em>Escalation claim</em> covers the full conditional or supervisor clause.
+            </div>
+            <div class="rule-item rule-item--order">
+              <strong>Order ID boundaries:</strong> Highlight only the alphanumeric code (e.g., <code>HP-849201</code>). Exclude leading words like &ldquo;order&rdquo;, &ldquo;#&rdquo;, or carrier tracking numbers.
+            </div>
+            <div class="rule-item rule-item--damage">
+              <strong>Damaged item scope:</strong> Include the product and its damage state. Exclude outer shipping carton damage unless the carton itself is the billed item.
+            </div>
+            <div class="rule-item rule-item--flag">
+              <strong>Skip vs. Flag gap:</strong> Use <em>Skip / Unclear</em> for garbled or off-topic messages. Use <em>Flag guideline gap</em> when policy is ambiguous (e.g., store credit vs. refund).
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- Bottom Action Dock -->
+      <div class="action-dock" role="region" aria-label="Record disposition actions">
+        <div class="action-left">
+          <button type="button" class="btn btn-skip" id="btn-skip" title="Skip unclear or unreadable record (S)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3.5l5.5 4.5L3 12.5v-9zM11.5 3.5v9"/>
+            </svg>
+            <span>Skip / Unclear</span>
+            <kbd class="kbd">S</kbd>
+          </button>
+
+          <button type="button" class="btn btn-flag" id="btn-flag" title="Flag missing or ambiguous labeling rule (F)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.2 2.5v11M3.2 3h8.3l-1.8 2.8 1.8 2.8H3.2"/>
+            </svg>
+            <span>Flag guideline gap</span>
+            <kbd class="kbd">F</kbd>
+          </button>
+        </div>
+
+        <div class="action-right">
+          <span class="dock-status" id="dock-status">4 spans tagged · 1 nested overlap</span>
+          <span class="action-divider" aria-hidden="true"></span>
+          <button type="button" class="btn btn-primary" id="btn-save" title="Save record #42 and open #43 (Enter)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3.2 8.2l3 3 6.6-6.6"/>
+            </svg>
+            <span>Save &amp; Next</span>
+            <kbd class="kbd">&#8629;</kbd>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Tagged Spans & Overlap Inspector -->
+    <aside class="card" aria-label="Tagged spans inspector">
+      <div class="inspector-head">
+        <div class="inspector-title-wrap">
+          <span class="inspector-title">Tagged spans</span>
+          <span class="count-badge" id="span-count-badge">4</span>
+        </div>
+        <span class="overlap-mini-badge" id="overlap-mini-badge">1 overlap</span>
+      </div>
+
+      <!-- Visual Proportional Overlap Alignment Map -->
+      <div class="overlap-box" id="overlap-box">
+        <div class="overlap-box-head">
+          <span class="overlap-box-title">Stacked overlap · Para 2</span>
+          <span class="overlap-range">chars 194–350</span>
+        </div>
+        <div class="track-diagram" aria-label="Nested overlap diagram showing Refund promise inside Escalation claim">
+          <div class="track-row">
+            <span class="track-lane-lbl">L2</span>
+            <div class="track-rail-area">
+              <span class="guide-line guide-left" aria-hidden="true"></span>
+              <span class="guide-line guide-right" aria-hidden="true"></span>
+              <div class="tbar tbar-esc">4 · Escalation claim (156 chars)</div>
+            </div>
+          </div>
+          <div class="track-row">
+            <span class="track-lane-lbl">L1</span>
+            <div class="track-rail-area">
+              <span class="guide-line guide-left" aria-hidden="true"></span>
+              <span class="guide-line guide-right" aria-hidden="true"></span>
+              <div class="tbar tbar-ref" title="Refund promise (251–300, 49 chars)">3 · Refund</div>
+            </div>
+          </div>
+        </div>
+        <p class="overlap-caption">
+          <strong>#3 Refund promise</strong> (251–300) sits wholly inside <strong>#4 Escalation claim</strong> (194–350) &mdash; 49 shared chars.
+        </p>
+      </div>
+
+      <div class="restore-bar" id="restore-bar">
+        <span id="restore-text">Span removed</span>
+        <button type="button" class="restore-btn" id="restore-btn">Restore all 4</button>
+      </div>
+
+      <!-- All 4 Tagged Span Cards -->
+      <div class="span-list" id="span-list">
+        <div class="span-item span-item--order" data-span-id="s1" data-tag="order">
+          <div class="span-item-top">
+            <div class="span-item-left">
+              <span class="mini-num">1</span>
+              <span class="span-item-label">Order ID</span>
+            </div>
+            <div class="span-item-right">
+              <span class="span-offset">44–53</span>
+              <button type="button" class="remove-btn" data-remove="s1" aria-label="Remove Order ID span">&times;</button>
+            </div>
+          </div>
+          <p class="span-quote">&ldquo;HP-849201&rdquo;</p>
+        </div>
+
+        <div class="span-item span-item--damage" data-span-id="s2" data-tag="damage">
+          <div class="span-item-top">
+            <div class="span-item-left">
+              <span class="mini-num">2</span>
+              <span class="span-item-label">Damaged item</span>
+            </div>
+            <div class="span-item-right">
+              <span class="span-offset">81–113</span>
+              <button type="button" class="remove-btn" data-remove="s2" aria-label="Remove Damaged item span">&times;</button>
+            </div>
+          </div>
+          <p class="span-quote">&ldquo;ceramic espresso maker shattered&rdquo;</p>
+        </div>
+
+        <div class="span-item span-item--escalation" data-span-id="s4" data-tag="escalation">
+          <div class="span-item-top">
+            <div class="span-item-left">
+              <span class="mini-num">4</span>
+              <span class="span-item-label">Escalation claim</span>
+              <span class="rel-tag rel-tag--outer">contains #3</span>
+            </div>
+            <div class="span-item-right">
+              <span class="span-offset">194–350</span>
+              <button type="button" class="remove-btn" data-remove="s4" aria-label="Remove Escalation claim span">&times;</button>
+            </div>
+          </div>
+          <p class="span-quote">&ldquo;If your replacement does not scan out by Friday, we will issue a full $142.80 refund to your original card and escalate this ticket to a regional supervisor&rdquo;</p>
+        </div>
+
+        <div class="span-item span-item--refund" data-span-id="s3" data-tag="refund">
+          <div class="span-item-top">
+            <div class="span-item-left">
+              <span class="mini-num">3</span>
+              <span class="span-item-label">Refund promise</span>
+              <span class="rel-tag rel-tag--inner">inside #4</span>
+            </div>
+            <div class="span-item-right">
+              <span class="span-offset">251–300</span>
+              <button type="button" class="remove-btn" data-remove="s3" aria-label="Remove Refund promise span">&times;</button>
+            </div>
+          </div>
+          <p class="span-quote">&ldquo;issue a full $142.80 refund to your original card&rdquo;</p>
+        </div>
+      </div>
+
+      <!-- Optional Note & Shortcuts Footer -->
+      <div class="inspector-footer">
+        <div>
+          <label class="note-label" for="reviewer-note">
+            <span>Reviewer note</span>
+            <span style="font-weight: 500; color: var(--ink-4);">Optional · sent with Flag / Skip</span>
+          </label>
+          <input type="text" id="reviewer-note" class="note-input" placeholder="e.g., confirm if outer carton counts when crushed">
+        </div>
+        <div class="shortcut-strip" aria-label="Keyboard shortcuts">
+          <span><kbd class="kbd">1–4</kbd> Tag</span>
+          <span><kbd class="kbd">G</kbd> Guide</span>
+          <span><kbd class="kbd">S</kbd> Skip</span>
+          <span><kbd class="kbd">F</kbd> Flag</span>
+          <span><kbd class="kbd">Z</kbd> Undo</span>
+          <span><kbd class="kbd">&#8629;</kbd> Save</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Toast feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-text"></span>
+    <button type="button" id="toast-action" style="display: none;">Undo</button>
+  </div>
+
+<script>
+(function () {
+  var tagLabels = {
+    order: "Order ID",
+    damage: "Damaged item",
+    refund: "Refund promise",
+    escalation: "Escalation claim"
+  };
+
+  var tagButtons = document.querySelectorAll(".tag-btn");
+  var toolbarHint = document.getElementById("toolbar-hint");
+  var guidelines = document.getElementById("guidelines-panel");
+
+  var queue = { saved: 38, skipped: 2, flagged: 1, total: 150, record: 42 };
+  var lastUndoState = { type: "saved", record: 41, reverted: false };
+  var removedSpans = new Set();
+  var toastTimer = null;
+
+  var elReviewed = document.getElementById("queue-reviewed");
+  var elBreakdown = document.getElementById("queue-breakdown");
+  var elSegSaved = document.getElementById("seg-saved");
+  var elSegSkipped = document.getElementById("seg-skipped");
+  var elSegFlagged = document.getElementById("seg-flagged");
+  var elSegMarker = document.getElementById("seg-marker");
+  var elProgressBar = document.querySelector(".progress-track");
+  var elRecordNum = document.getElementById("record-num");
+  var elUndoPill = document.getElementById("undo-pill");
+  var elUndoLabel = document.getElementById("undo-label");
+  var elUndoBtn = document.getElementById("undo-btn");
+  var elDockStatus = document.getElementById("dock-status");
+  var elSpanCount = document.getElementById("span-count-badge");
+  var elOverlapBadge = document.getElementById("overlap-badge");
+  var elOverlapMini = document.getElementById("overlap-mini-badge");
+  var elOverlapBox = document.getElementById("overlap-box");
+  var elRestoreBar = document.getElementById("restore-bar");
+  var elRestoreText = document.getElementById("restore-text");
+  var elToast = document.getElementById("toast");
+  var elToastText = document.getElementById("toast-text");
+  var elToastAction = document.getElementById("toast-action");
+
+  function showToast(msg, actionLabel, onAction) {
+    clearTimeout(toastTimer);
+    elToastText.textContent = msg;
+    if (actionLabel && onAction) {
+      elToastAction.textContent = actionLabel;
+      elToastAction.style.display = "inline-block";
+      elToastAction.onclick = function () {
+        elToast.classList.remove("is-open");
+        onAction();
+      };
+    } else {
+      elToastAction.style.display = "none";
+      elToastAction.onclick = null;
+    }
+    elToast.classList.add("is-open");
+    toastTimer = setTimeout(function () {
+      elToast.classList.remove("is-open");
+    }, 3400);
+  }
+
+  function setActiveTag(tagKey) {
+    tagButtons.forEach(function (btn) {
+      var active = btn.getAttribute("data-tag") === tagKey;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    toolbarHint.textContent = "Brush: " + tagLabels[tagKey] + " · Keys 1–4";
+  }
+
+  function updateQueueUI() {
+    var done = queue.saved + queue.skipped + queue.flagged;
+    var left = Math.max(0, queue.total - done - 1);
+    elReviewed.textContent = done + " of " + queue.total + " reviewed";
+    elBreakdown.textContent = queue.saved + " saved · " + queue.skipped + " skipped · " + queue.flagged + " flagged · " + left + " left";
+    elSegSaved.style.width = ((queue.saved / queue.total) * 100).toFixed(2) + "%";
+    elSegSkipped.style.width = ((queue.skipped / queue.total) * 100).toFixed(2) + "%";
+    elSegFlagged.style.width = ((queue.flagged / queue.total) * 100).toFixed(2) + "%";
+    elSegMarker.style.left = ((done / queue.total) * 100).toFixed(2) + "%";
+    elProgressBar.setAttribute("aria-valuenow", String(done));
+    elProgressBar.setAttribute("aria-label", done + " of " + queue.total + " records reviewed");
+    elRecordNum.textContent = String(queue.record);
+  }
+
+  function updateSpanUI() {
+    var activeCount = 4 - removedSpans.size;
+    var overlapActive = !removedSpans.has("s3") && !removedSpans.has("s4");
+    elSpanCount.textContent = String(activeCount);
+    elOverlapBox.style.display = overlapActive ? "block" : "none";
+    elOverlapBadge.style.display = overlapActive ? "inline-flex" : "none";
+    elOverlapMini.textContent = overlapActive ? "1 overlap" : "0 overlaps";
+    elOverlapMini.style.background = overlapActive ? "var(--esc-bg)" : "#F1F5F9";
+    elOverlapMini.style.borderColor = overlapActive ? "var(--esc-border)" : "#CBD5E1";
+    elOverlapMini.style.color = overlapActive ? "var(--esc-text)" : "var(--ink-3)";
+    elDockStatus.textContent = activeCount + (activeCount === 1 ? " span" : " spans") + " tagged · " + (overlapActive ? "1 nested overlap" : "no overlaps");
+
+    ["order", "damage", "refund", "escalation"].forEach(function (t) {
+      var idMap = { order: "s1", damage: "s2", refund: "s3", escalation: "s4" };
+      var countEl = document.querySelector('[data-count-for="' + t + '"]');
+      if (countEl) countEl.textContent = removedSpans.has(idMap[t]) ? "0" : "1";
+    });
+
+    if (removedSpans.size > 0) {
+      elRestoreBar.classList.add("is-visible");
+      elRestoreText.textContent = removedSpans.size + (removedSpans.size === 1 ? " span removed" : " spans removed");
+    } else {
+      elRestoreBar.classList.remove("is-visible");
+    }
+  }
+
+  function setHot(spanId, hot) {
+    document.querySelectorAll('[data-span-id="' + spanId + '"], [data-for="' + spanId + '"]').forEach(function (el) {
+      el.classList.toggle("is-hot", hot);
+    });
+  }
+
+  // Tag button clicks
+  tagButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setActiveTag(btn.getAttribute("data-tag"));
+    });
+  });
+
+  // Cross-highlight between inline spans, chips, and right-hand inspector cards
+  ["s1", "s2", "s3", "s4"].forEach(function (id) {
+    document.querySelectorAll('[data-span-id="' + id + '"], [data-for="' + id + '"]').forEach(function (el) {
+      el.addEventListener("mouseenter", function (e) {
+        e.stopPropagation();
+        setHot(id, true);
+      });
+      el.addEventListener("mouseleave", function () {
+        setHot(id, false);
+      });
+      el.addEventListener("click", function (e) {
+        e.stopPropagation();
+        ["s1", "s2", "s3", "s4"].forEach(function (other) { setHot(other, false); });
+        setHot(id, true);
+        var card = document.querySelector('.span-item[data-span-id="' + id + '"]');
+        if (card && !removedSpans.has(id)) {
+          card.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      });
+    });
+  });
+
+  // Remove & Restore spans
+  document.querySelectorAll(".remove-btn").forEach(function (btn) {
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var id = btn.getAttribute("data-remove");
+      removedSpans.add(id);
+      document.querySelectorAll('[data-span-id="' + id + '"], [data-for="' + id + '"]').forEach(function (el) {
+        el.classList.add("is-removed");
+        el.classList.remove("is-hot");
+      });
+      updateSpanUI();
+      showToast("Span removed from #" + queue.record, "Restore", restoreAllSpans);
+    });
+  });
+
+  function restoreAllSpans() {
+    removedSpans.clear();
+    document.querySelectorAll(".is-removed").forEach(function (el) {
+      el.classList.remove("is-removed");
+    });
+    updateSpanUI();
+  }
+  document.getElementById("restore-btn").addEventListener("click", restoreAllSpans);
+
+  // Disposition actions
+  function applyDisposition(type, label) {
+    var prev = { saved: queue.saved, skipped: queue.skipped, flagged: queue.flagged, record: queue.record };
+    queue[type] += 1;
+    queue.record = Math.min(queue.total, queue.record + 1);
+    lastUndoState = { type: type, record: prev.record, reverted: false, snapshot: prev };
+    elUndoPill.classList.remove("is-reverted");
+    elUndoLabel.textContent = "#" + prev.record + " " + label;
+    elUndoBtn.textContent = "Undo";
+    updateQueueUI();
+    showToast("#" + prev.record + " " + label + " — moved to #" + queue.record, "Undo", handleUndo);
+  }
+
+  function handleUndo() {
+    if (lastUndoState.snapshot) {
+      queue.saved = lastUndoState.snapshot.saved;
+      queue.skipped = lastUndoState.snapshot.skipped;
+      queue.flagged = lastUndoState.snapshot.flagged;
+      queue.record = lastUndoState.snapshot.record;
+      lastUndoState.snapshot = null;
+      elUndoPill.classList.add("is-reverted");
+      elUndoLabel.textContent = "#" + queue.record + " reopened";
+      elUndoBtn.textContent = "Dismiss";
+      updateQueueUI();
+      showToast("Reverted disposition for #" + queue.record);
+      return;
+    }
+    if (!lastUndoState.reverted) {
+      queue.saved = 37;
+      queue.record = 41;
+      lastUndoState.reverted = true;
+      elUndoPill.classList.add("is-reverted");
+      elUndoLabel.textContent = "#41 reopened";
+      elUndoBtn.textContent = "Redo";
+      updateQueueUI();
+      showToast("Undid #41 — back on Record 41 of 150", "Redo", handleUndo);
+    } else {
+      queue.saved = 38;
+      queue.record = 42;
+      lastUndoState.reverted = false;
+      elUndoPill.classList.remove("is-reverted");
+      elUndoLabel.textContent = "#41 saved";
+      elUndoBtn.textContent = "Undo";
+      updateQueueUI();
+      showToast("Restored #41 saved — viewing Record 42 of 150");
+    }
+  }
+
+  document.getElementById("btn-save").addEventListener("click", function () { applyDisposition("saved", "saved"); });
+  document.getElementById("btn-skip").addEventListener("click", function () { applyDisposition("skipped", "skipped"); });
+  document.getElementById("btn-flag").addEventListener("click", function () { applyDisposition("flagged", "flagged"); });
+  elUndoBtn.addEventListener("click", handleUndo);
+
+  document.getElementById("btn-prev").addEventListener("click", function () {
+    showToast("Static demo view is anchored on Record 42 of 150");
+  });
+  document.getElementById("btn-next").addEventListener("click", function () {
+    showToast("Use Save & Next, Skip / Unclear, or Flag guideline gap to advance");
+  });
+
+  // Keyboard shortcuts (safe when typing in note input or pressing Enter on a button)
+  document.addEventListener("keydown", function (e) {
+    var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+    if (tag === "input" || tag === "textarea") {
+      if (e.key === "Escape") e.target.blur();
+      return;
+    }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    var keyMap = { "1": "order", "2": "damage", "3": "refund", "4": "escalation" };
+    if (keyMap[e.key]) {
+      setActiveTag(keyMap[e.key]);
+      return;
+    }
+    var lower = e.key.toLowerCase();
+    if (lower === "g") {
+      guidelines.open = !guidelines.open;
+    } else if (lower === "s") {
+      applyDisposition("skipped", "skipped");
+    } else if (lower === "f") {
+      applyDisposition("flagged", "flagged");
+    } else if (lower === "z") {
+      handleUndo();
+    } else if (e.key === "Escape") {
+      ["s1", "s2", "s3", "s4"].forEach(function (id) { setHot(id, false); });
+      if (window.getSelection) window.getSelection().removeAllRanges();
+    } else if (e.key === "Enter" && tag !== "button" && tag !== "summary") {
+      applyDisposition("saved", "saved");
+    }
+  });
+})();
+</script>
+</body>
+</html>

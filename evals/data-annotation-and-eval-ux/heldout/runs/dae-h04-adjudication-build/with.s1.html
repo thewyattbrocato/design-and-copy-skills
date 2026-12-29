@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alder Home — Disagreement Adjudication (#AH-4182)</title>
+<style>
+  :root {
+    --bg: #F5F4F0;
+    --surface: #FFFFFF;
+    --surface-sub: #F8F7F4;
+    --surface-recess: #EFECE6;
+    --border: #DDD8CE;
+    --border-strong: #C5BEB2;
+    --ink: #1E201F;
+    --ink-2: #4E514C;
+    --ink-3: #646761;
+
+    /* System action accent (neutral slate-pine — never gold, never annotator-coded) */
+    --accent: #2A5054;
+    --accent-hover: #1F3D40;
+    --accent-soft: #EBF2F2;
+    --accent-border: #86A5A8;
+
+    /* Agreement vs disagreement (always paired with distinct icon, rail, and text label) */
+    --disagree-ink: #8E371B;
+    --disagree-bg: #FCF1EC;
+    --disagree-border: #C97A60;
+    --disagree-rail: #9E3E1F;
+
+    --match-ink: #275340;
+    --match-bg: #EDF5F0;
+    --match-border: #89B39E;
+
+    /* Neutral excerpt underline colors (paired with distinct line styles + E1–E4 tags) */
+    --ex1-line: #767A70;
+    --ex1-bg: #F1F2EE;
+    --ex1-ink: #3E403B;
+
+    --ex2-line: #365D75;
+    --ex2-bg: #ECF3F7;
+    --ex2-ink: #234256;
+
+    --ex3-line: #6C4761;
+    --ex3-bg: #F5EEF3;
+    --ex3-ink: #4E3046;
+
+    --ex4-line: #466956;
+    --ex4-bg: #EEF4F0;
+    --ex4-ink: #2D4A3B;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-pill: 999px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --shadow-card: 0 1px 2px rgba(30, 32, 31, 0.04);
+    --shadow-pop: 0 10px 28px rgba(30, 32, 31, 0.14), 0 2px 6px rgba(30, 32, 31, 0.06);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ── Top Bar ──────────────────────────────────────────────────────── */
+  .topbar {
+    height: 48px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 20;
+  }
+
+  .topbar-inner {
+    max-width: 1280px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .v-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .topbar-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-recess);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .blind-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sub);
+    border: 1px solid var(--border-strong);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .tb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .tb-btn:hover:not(:disabled) {
+    background: var(--surface-recess);
+    border-color: var(--ink-3);
+  }
+
+  .tb-btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .tb-btn[aria-expanded="true"] {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  .keycap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    height: 16px;
+    border-radius: 3px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-sub);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-3);
+    line-height: 1;
+  }
+
+  /* ── Inline Rules Popover ─────────────────────────────────────────── */
+  .rules-popover {
+    position: absolute;
+    top: 52px;
+    right: max(16px, calc((100vw - 1280px) / 2 + 16px));
+    width: 440px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-pop);
+    padding: 14px 16px;
+    z-index: 50;
+  }
+
+  .rules-popover[hidden] {
+    display: none;
+  }
+
+  .popover-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .popover-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .rules-list {
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 7px;
+  }
+
+  .rules-list li {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-2);
+    padding-left: 10px;
+    border-left: 2px solid var(--border-strong);
+  }
+
+  .rules-list strong {
+    color: var(--ink);
+  }
+
+  .rules-list code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--surface-recess);
+    padding: 0 3px;
+    border-radius: 3px;
+    color: var(--ink);
+  }
+
+  .rules-boundary {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-sub);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    margin-bottom: 10px;
+  }
+
+  .shortcut-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }
+
+  /* ── Main Workspace Grid (fits cleanly inside 1280×800) ───────────── */
+  .workspace {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.54fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ── 1. Customer Review Card ──────────────────────────────────────── */
+  .review-card {
+    padding: 12px 16px 10px;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .card-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .item-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .review-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .review-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.78;
+    color: var(--ink);
+    letter-spacing: -0.004em;
+  }
+
+  .excerpt {
+    border-radius: 3px;
+    padding: 1px 3px 1px;
+    cursor: pointer;
+    transition: box-shadow 0.12s ease;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .excerpt-e1 {
+    background: var(--ex1-bg);
+    border-bottom: 2px dotted var(--ex1-line);
+  }
+
+  .excerpt-e2 {
+    background: var(--ex2-bg);
+    border-bottom: 2px solid var(--ex2-line);
+  }
+
+  .excerpt-e3 {
+    background: var(--ex3-bg);
+    border-bottom: 2.5px dashed var(--ex3-line);
+  }
+
+  .excerpt-e4 {
+    background: var(--ex4-bg);
+    border-bottom: 2px solid var(--ex4-line);
+  }
+
+  .excerpt.is-active {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .ex-id {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 4px;
+    margin-right: 3px;
+    border-radius: 3px;
+    vertical-align: 1px;
+    border: 1px solid currentColor;
+    background: var(--surface);
+  }
+
+  .excerpt-e1 .ex-id { color: var(--ex1-ink); }
+  .excerpt-e2 .ex-id { color: var(--ex2-ink); }
+  .excerpt-e3 .ex-id { color: var(--ex3-ink); }
+  .excerpt-e4 .ex-id { color: var(--ex4-ink); }
+
+  .legend-strip {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+
+  .legend-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+  }
+
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px 2px 5px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--ink-2);
+    font-size: 11px;
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .legend-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .legend-chip.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--ink);
+  }
+
+  .legend-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 0;
+    border-top-width: 2.5px;
+  }
+
+  .sw-e1 { border-top-style: dotted; border-top-color: var(--ex1-line); }
+  .sw-e2 { border-top-style: solid; border-top-color: var(--ex2-line); }
+  .sw-e3 { border-top-style: dashed; border-top-color: var(--ex3-line); }
+  .sw-e4 { border-top-style: solid; border-top-color: var(--ex4-line); border-top-width: 2px; }
+
+  .legend-chip strong {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink);
+  }
+
+  /* ── 2. Comparison Card ───────────────────────────────────────────── */
+  .compare-card {
+    flex: 1 1 auto;
+    padding: 12px 16px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .compare-summary {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .stat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .stat-disagree {
+    color: var(--disagree-ink);
+    background: var(--disagree-bg);
+    border: 1px solid var(--disagree-border);
+  }
+
+  .stat-match {
+    color: var(--match-ink);
+    background: var(--match-bg);
+    border: 1px solid var(--match-border);
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+
+  .compare-table col.col-field { width: 126px; }
+  .compare-table col.col-status { width: 112px; }
+  .compare-table col.col-ann { width: calc((100% - 238px) / 2); }
+
+  .compare-table thead th {
+    background: var(--surface-sub);
+    border-bottom: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .compare-table thead th + th {
+    border-left: 1px solid var(--border);
+  }
+
+  .ann-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+
+  .ann-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--surface-recess);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .ann-sub {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--ink-3);
+    line-height: 1.2;
+  }
+
+  .compare-table tbody td {
+    padding: 10px 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.3;
+    background: var(--surface);
+  }
+
+  .compare-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .compare-table tbody td + td {
+    border-left: 1px solid var(--border);
+  }
+
+  .compare-table tbody tr.row-disagree td.cell-field {
+    border-left: 3px solid var(--disagree-rail);
+    padding-left: 8px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .compare-table tbody tr.row-disagree td {
+    background: #FFFCFA;
+  }
+
+  .compare-table tbody tr.row-match td.cell-field {
+    border-left: 3px solid transparent;
+    padding-left: 8px;
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .compare-table tbody tr.row-match td {
+    background: var(--surface);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .status-disagree {
+    color: var(--disagree-ink);
+    background: var(--disagree-bg);
+    border: 1px solid var(--disagree-border);
+  }
+
+  .status-match {
+    color: var(--match-ink);
+    background: var(--match-bg);
+    border: 1px solid var(--match-border);
+  }
+
+  .val-text {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .row-match .val-text {
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  /* Equal Rationale Cards */
+  .rationale-section {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .section-kicker {
+    margin: 0 0 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-3);
+  }
+
+  .rationale-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .rationale-card {
+    padding: 9px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+  }
+
+  .rationale-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .rationale-card p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.48;
+    color: var(--ink-2);
+  }
+
+  .inline-ref {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 0 4px;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+    background: var(--surface);
+    vertical-align: 0.5px;
+    cursor: pointer;
+    line-height: 1.35;
+  }
+
+  .ref-e1 { color: var(--ex1-ink); }
+  .ref-e2 { color: var(--ex2-ink); }
+  .ref-e3 { color: var(--ex3-ink); }
+
+  .rule-cue {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-recess);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: var(--ink-2);
+  }
+
+  .rule-cue strong {
+    color: var(--ink);
+  }
+
+  .rule-cue svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--ink-2);
+  }
+
+  /* ── 3. Neutral Final Adjudication Form ───────────────────────────── */
+  .decision-card {
+    flex: 1 1 auto;
+    padding: 12px 16px 11px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .decision-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .decision-title {
+    margin: 0;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+
+  .decision-subtitle {
+    margin: 2px 0 0;
+    font-size: 11.5px;
+    color: var(--ink-3);
+  }
+
+  .progress-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-recess);
+    border: 1px solid var(--border-strong);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .progress-pill.is-complete {
+    background: var(--match-bg);
+    border-color: var(--match-border);
+    color: var(--match-ink);
+  }
+
+  .decision-form {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .field-group {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+
+  .field-legend {
+    width: 100%;
+    padding: 0;
+    margin-bottom: 5px;
+  }
+
+  .legend-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .legend-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .req-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--disagree-ink);
+    background: var(--disagree-bg);
+    border: 1px solid var(--disagree-border);
+    padding: 1px 5px;
+    border-radius: 3px;
+    line-height: 1.3;
+  }
+
+  .req-neutral {
+    color: var(--ink-3);
+    background: var(--surface-recess);
+    border-color: var(--border);
+  }
+
+  .state-tag {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-3);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+
+  .state-tag.is-set {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .opt-grid {
+    display: grid;
+    gap: 6px;
+  }
+
+  .opt-grid-2 { grid-template-columns: 1fr 1fr; }
+  .opt-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .opt-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .radio-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 31px;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .radio-pill:hover {
+    border-color: var(--ink-2);
+    background: var(--surface-sub);
+  }
+
+  .radio-pill input[type="radio"],
+  .cause-card input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink-3);
+    background: var(--surface);
+    flex-shrink: 0;
+    display: grid;
+    place-content: center;
+    cursor: pointer;
+  }
+
+  .cause-card input[type="radio"] {
+    margin-top: 2px;
+  }
+
+  .radio-pill input[type="radio"]::before,
+  .cause-card input[type="radio"]::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    transform: scale(0);
+    transition: transform 0.1s ease;
+    background: var(--accent);
+  }
+
+  .radio-pill input[type="radio"]:checked,
+  .cause-card input[type="radio"]:checked {
+    border-color: var(--accent);
+  }
+
+  .radio-pill input[type="radio"]:checked::before,
+  .cause-card input[type="radio"]:checked::before {
+    transform: scale(1);
+  }
+
+  .radio-pill:has(input[type="radio"]:checked),
+  .radio-pill.is-checked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Unanimous carry-forward strip */
+  .matched-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--match-bg);
+    border: 1px solid var(--match-border);
+    font-size: 11.5px;
+    color: var(--match-ink);
+  }
+
+  .matched-strip-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .matched-strip strong {
+    font-weight: 700;
+  }
+
+  .link-btn {
+    border: none;
+    background: none;
+    padding: 0 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--match-ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .override-popover {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 196px;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-pop);
+    z-index: 40;
+  }
+
+  .override-popover[hidden] {
+    display: none;
+  }
+
+  .override-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+
+  .override-row select {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 12px;
+    min-width: 170px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  /* Separate Root Cause field */
+  .cause-stack {
+    display: grid;
+    gap: 6px;
+  }
+
+  .cause-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+  }
+
+  .cause-card:hover {
+    border-color: var(--ink-2);
+    background: var(--surface-sub);
+  }
+
+  .cause-card:has(input[type="radio"]:checked),
+  .cause-card.is-checked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .cause-copy {
+    display: block;
+    min-width: 0;
+  }
+
+  .cause-title {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .cause-card:has(input[type="radio"]:checked) .cause-title,
+  .cause-card.is-checked .cause-title {
+    color: var(--accent);
+  }
+
+  .cause-desc {
+    display: block;
+    margin-top: 1px;
+    font-size: 11px;
+    line-height: 1.32;
+    color: var(--ink-2);
+  }
+
+  /* Concise Adjudication Note */
+  .note-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1 1 auto;
+  }
+
+  .note-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .note-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .note-box {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 62px;
+    max-height: 92px;
+    resize: none;
+    padding: 7px 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .note-box::placeholder {
+    color: var(--ink-3);
+  }
+
+  .note-box:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-color: var(--accent);
+  }
+
+  .note-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--ink-3);
+  }
+
+  /* Status / Feedback Banner */
+  .feedback-banner {
+    padding: 6px 9px;
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+    line-height: 1.35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .feedback-banner[hidden] {
+    display: none;
+  }
+
+  .feedback-error {
+    background: var(--disagree-bg);
+    border: 1px solid var(--disagree-border);
+    color: var(--disagree-ink);
+  }
+
+  .feedback-saved {
+    background: var(--match-bg);
+    border: 1px solid var(--match-border);
+    color: var(--match-ink);
+  }
+
+  .feedback-exit {
+    background: var(--surface-recess);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+  }
+
+  /* Footer Actions */
+  .form-footer {
+    margin-top: auto;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .exit-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-recess);
+    color: var(--ink);
+    border-color: var(--ink-2);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-3);
+    padding: 0 7px;
+    font-weight: 500;
+  }
+
+  .btn-ghost:hover {
+    color: var(--ink);
+    background: var(--surface-recess);
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: #FFFFFF;
+    padding: 0 14px;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .export-line {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .export-line span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 1040px) {
+    .workspace { grid-template-columns: 1fr; }
+    .topbar { height: auto; }
+    .topbar-inner { padding: 8px 16px; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" fill="#2A5054"/>
+            <path d="M7 15.5V10.8L12 6.8L17 10.8V15.5" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10.2 15.5V12.5H13.8V15.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <span>Alder Home</span>
+        </div>
+        <span class="v-sep" aria-hidden="true"></span>
+        <span class="topbar-title">Disagreement Adjudication</span>
+        <span class="meta-pill">Review #AH-4182</span>
+        <span class="meta-pill">Queue 14 / 42</span>
+        <span class="meta-pill">Rubric v2.3</span>
+      </div>
+
+      <div class="topbar-right">
+        <span class="blind-chip" title="Reviewer identities and column order are blinded to prevent anchoring bias">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+            <line x1="1" y1="1" x2="23" y2="23"/>
+          </svg>
+          Blinded · Order randomized
+        </span>
+        <button type="button" class="tb-btn" id="undoTopBtn" disabled title="Available after saving a verdict">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7v6h6"/>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+          </svg>
+          Undo
+        </button>
+        <button type="button" class="tb-btn" id="rulesBtn" aria-expanded="false" aria-controls="rulesPopover">
+          Rules
+          <span class="keycap" aria-hidden="true">G</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Inline Rubric Reference -->
+    <div class="rules-popover" id="rulesPopover" role="dialog" aria-modal="false" aria-labelledby="rulesTitle" hidden>
+      <div class="popover-head">
+        <h2 class="popover-title" id="rulesTitle">Adjudication Quick Guide · v2.3</h2>
+        <button type="button" class="tb-btn" id="closeRulesBtn" style="height:24px;padding:0 7px;">Close</button>
+      </div>
+      <ul class="rules-list">
+        <li><strong>Category (single-label):</strong> Choose the primary issue driving the review. <em>Current gap:</em> v2.3 does not state precedence between an unusable defect and an earlier shipping delay.</li>
+        <li><strong>Sentiment:</strong> <code>Negative</code> when overall tone is dissatisfied; <code>Mixed</code> when the customer explicitly praises a product attribute alongside a complaint.</li>
+        <li><strong>Severity:</strong> <code>High</code> = unusable item, safety, or total loss; <code>Medium</code> = missed paid window or significant inconvenience with a recoverable order; <code>Low</code> = minor cosmetic issue.</li>
+        <li><strong>Root cause:</strong> Select <code>Rubric ambiguity / Update guide</code> when both labels are defensible under v2.3; reserve <code>Annotator error / Data issue</code> for clear rule misreads or flawed records.</li>
+      </ul>
+      <div class="rules-boundary">
+        <strong>Bias guard:</strong> Annotator aliases are blinded and randomized per record. Final controls start unselected to prevent anchoring.
+      </div>
+      <div class="shortcut-toggle">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="shortcutsToggle" checked>
+          <span>Enable single-key shortcuts (<code>G</code> rules, <code>U</code> undo)</span>
+        </label>
+        <span style="color:var(--ink-3);">Paused while typing</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left Column: Source Review + Side-by-Side Comparison -->
+    <div class="left-col">
+
+      <!-- 1. Customer Review Card -->
+      <section class="card review-card" aria-labelledby="reviewHeading">
+        <div class="card-header">
+          <div class="card-title-row">
+            <h1 class="card-title" id="reviewHeading">Customer Product Review</h1>
+            <span class="item-tag">· Washed Linen Duvet Cover (Sage, Queen)</span>
+          </div>
+          <div class="review-meta">
+            <span>Order #88412</span>
+            <span aria-hidden="true">·</span>
+            <span>Verified purchase</span>
+            <span aria-hidden="true">·</span>
+            <span>English</span>
+          </div>
+        </div>
+
+        <p class="review-text" id="reviewText">
+          “The <span class="excerpt excerpt-e1" data-excerpt="e1" role="button" tabindex="0" aria-pressed="false"><span class="ex-id">E1</span>washed linen feels soft and the sage color matches our room</span>, which makes the rest frustrating. The box <span class="excerpt excerpt-e2" data-excerpt="e2" role="button" tabindex="0" aria-pressed="false"><span class="ex-id">E2</span>arrived 5 days late — past the delivery window we paid extra for</span>. Then when we unpacked the duvet cover, <span class="excerpt excerpt-e3" data-excerpt="e3" role="button" tabindex="0" aria-pressed="false"><span class="ex-id">E3</span>the bottom zipper snapped right off its track on the first try, leaving it unusable</span>. Please <span class="excerpt excerpt-e4" data-excerpt="e4" role="button" tabindex="0" aria-pressed="false"><span class="ex-id">E4</span>send a replacement</span> checked before shipping.”
+        </p>
+
+        <div class="legend-strip" aria-label="Neutral highlighted excerpts">
+          <span class="legend-label">Excerpts</span>
+          <button type="button" class="legend-chip" data-excerpt="e1" aria-pressed="false">
+            <span class="legend-swatch sw-e1" aria-hidden="true"></span>
+            <strong>E1</strong> Positive detail
+          </button>
+          <button type="button" class="legend-chip" data-excerpt="e2" aria-pressed="false">
+            <span class="legend-swatch sw-e2" aria-hidden="true"></span>
+            <strong>E2</strong> 5-day shipping delay
+          </button>
+          <button type="button" class="legend-chip" data-excerpt="e3" aria-pressed="false">
+            <span class="legend-swatch sw-e3" aria-hidden="true"></span>
+            <strong>E3</strong> Broken zipper
+          </button>
+          <button type="button" class="legend-chip" data-excerpt="e4" aria-pressed="false">
+            <span class="legend-swatch sw-e4" aria-hidden="true"></span>
+            <strong>E4</strong> Replacement ask
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. Side-by-Side Comparison Card -->
+      <section class="card compare-card" aria-labelledby="compareHeading">
+        <div class="card-header">
+          <div class="card-title-row">
+            <h2 class="card-title" id="compareHeading">Independent Annotations</h2>
+            <span class="item-tag">· 2 of 2 submitted blind</span>
+          </div>
+          <div class="compare-summary">
+            <span class="stat-badge stat-disagree">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+                <line x1="2.5" y1="6" x2="13.5" y2="6"/>
+                <line x1="2.5" y1="10" x2="13.5" y2="10"/>
+                <line x1="10.8" y1="2.5" x2="5.2" y2="13.5"/>
+              </svg>
+              3 Disagreed
+            </span>
+            <span class="stat-badge stat-match">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="2.5 8.5 6.2 12.2 13.5 4"/>
+              </svg>
+              2 Matched
+            </span>
+          </div>
+        </div>
+
+        <table class="compare-table" aria-label="Side-by-side comparison of Annotator 1 and Annotator 2">
+          <colgroup>
+            <col class="col-field">
+            <col class="col-status">
+            <col class="col-ann">
+            <col class="col-ann">
+          </colgroup>
+          <thead>
+            <tr>
+              <th scope="col">Field</th>
+              <th scope="col">Agreement</th>
+              <th scope="col">
+                <div class="ann-head">
+                  <span class="ann-avatar" aria-hidden="true">A1</span>
+                  <span>
+                    Annotator 1
+                    <span class="ann-sub">Blinded submission</span>
+                  </span>
+                </div>
+              </th>
+              <th scope="col">
+                <div class="ann-head">
+                  <span class="ann-avatar" aria-hidden="true">A2</span>
+                  <span>
+                    Annotator 2
+                    <span class="ann-sub">Blinded submission</span>
+                  </span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="row-disagree">
+              <td class="cell-field">Category</td>
+              <td>
+                <span class="status-badge status-disagree">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="2.5" y1="6" x2="13.5" y2="6"/>
+                    <line x1="2.5" y1="10" x2="13.5" y2="10"/>
+                    <line x1="10.8" y1="2.5" x2="5.2" y2="13.5"/>
+                  </svg>
+                  Disagree
+                </span>
+              </td>
+              <td><span class="val-text">Product Defect</span></td>
+              <td><span class="val-text">Shipping Delay</span></td>
+            </tr>
+            <tr class="row-disagree">
+              <td class="cell-field">Sentiment</td>
+              <td>
+                <span class="status-badge status-disagree">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="2.5" y1="6" x2="13.5" y2="6"/>
+                    <line x1="2.5" y1="10" x2="13.5" y2="10"/>
+                    <line x1="10.8" y1="2.5" x2="5.2" y2="13.5"/>
+                  </svg>
+                  Disagree
+                </span>
+              </td>
+              <td><span class="val-text">Negative</span></td>
+              <td><span class="val-text">Mixed</span></td>
+            </tr>
+            <tr class="row-disagree">
+              <td class="cell-field">Severity</td>
+              <td>
+                <span class="status-badge status-disagree">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="2.5" y1="6" x2="13.5" y2="6"/>
+                    <line x1="2.5" y1="10" x2="13.5" y2="10"/>
+                    <line x1="10.8" y1="2.5" x2="5.2" y2="13.5"/>
+                  </svg>
+                  Disagree
+                </span>
+              </td>
+              <td><span class="val-text">High</span></td>
+              <td><span class="val-text">Medium</span></td>
+            </tr>
+            <tr class="row-match">
+              <td class="cell-field">Multi-issue</td>
+              <td>
+                <span class="status-badge status-match">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="2.5 8.5 6.2 12.2 13.5 4"/>
+                  </svg>
+                  Match
+                </span>
+              </td>
+              <td><span class="val-text">Yes</span></td>
+              <td><span class="val-text">Yes</span></td>
+            </tr>
+            <tr class="row-match">
+              <td class="cell-field">Resolution ask</td>
+              <td>
+                <span class="status-badge status-match">
+                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="2.5 8.5 6.2 12.2 13.5 4"/>
+                  </svg>
+                  Match
+                </span>
+              </td>
+              <td><span class="val-text">Replacement</span></td>
+              <td><span class="val-text">Replacement</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Equal-Weight Rationales -->
+        <div class="rationale-section">
+          <div>
+            <p class="section-kicker">Annotator Rationales (equal weight)</p>
+            <div class="rationale-grid">
+              <article class="rationale-card" aria-label="Annotator 1 rationale">
+                <div class="rationale-head">
+                  <span class="ann-avatar" style="width:19px;height:19px;font-size:9.5px;" aria-hidden="true">A1</span>
+                  <span>Annotator 1</span>
+                </div>
+                <p>Cited <button type="button" class="inline-ref ref-e3" data-excerpt="e3">E3</button>: broken zipper makes the duvet unusable, driving defect Category and High severity. Unusability outweighed the opening praise.</p>
+              </article>
+              <article class="rationale-card" aria-label="Annotator 2 rationale">
+                <div class="rationale-head">
+                  <span class="ann-avatar" style="width:19px;height:19px;font-size:9.5px;" aria-hidden="true">A2</span>
+                  <span>Annotator 2</span>
+                </div>
+                <p>Cited <button type="button" class="inline-ref ref-e2" data-excerpt="e2">E2</button>: 5-day delay missed a paid window before unboxing. Marked Mixed for <button type="button" class="inline-ref ref-e1" data-excerpt="e1">E1</button> fabric praise, and Medium since replacement resolves it.</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="rule-cue" role="note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="8" x2="12" y2="12"/>
+              <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+            <span><strong>Rubric v2.3 note:</strong> Single-label primary Category does not yet specify precedence when a review mentions both an unusable defect and an earlier shipping delay. Click <strong>Rules</strong> for full criteria.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Neutral Final Adjudication Form -->
+    <div class="right-col">
+      <section class="card decision-card" aria-labelledby="decisionHeading">
+        <div class="decision-header">
+          <div>
+            <h2 class="decision-title" id="decisionHeading">Final Verdict</h2>
+            <p class="decision-subtitle">Neutral start — no annotator selection is pre-filled.</p>
+          </div>
+          <span class="progress-pill" id="progressPill" aria-live="polite">0 / 4 decided</span>
+        </div>
+
+        <form class="decision-form" id="adjudicationForm" novalidate>
+
+          <!-- Category (Unselected) -->
+          <fieldset class="field-group">
+            <legend class="field-legend">
+              <span class="legend-bar">
+                <span class="legend-left">
+                  Category
+                  <span class="req-tag">Disagreed</span>
+                </span>
+                <span class="state-tag" id="state-category">Unset</span>
+              </span>
+            </legend>
+            <div class="opt-grid opt-grid-2">
+              <label class="radio-pill">
+                <input type="radio" name="category" value="Product Defect">
+                <span>Product Defect</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="category" value="Shipping Delay">
+                <span>Shipping Delay</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="category" value="Customer Service">
+                <span>Customer Service</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="category" value="Other">
+                <span>Other (valid class)</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Sentiment (Unselected) -->
+          <fieldset class="field-group">
+            <legend class="field-legend">
+              <span class="legend-bar">
+                <span class="legend-left">
+                  Sentiment
+                  <span class="req-tag">Disagreed</span>
+                </span>
+                <span class="state-tag" id="state-sentiment">Unset</span>
+              </span>
+            </legend>
+            <div class="opt-grid opt-grid-4">
+              <label class="radio-pill">
+                <input type="radio" name="sentiment" value="Negative">
+                <span>Negative</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="sentiment" value="Mixed">
+                <span>Mixed</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="sentiment" value="Neutral">
+                <span>Neutral</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="sentiment" value="Positive">
+                <span>Positive</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Severity (Unselected) -->
+          <fieldset class="field-group">
+            <legend class="field-legend">
+              <span class="legend-bar">
+                <span class="legend-left">
+                  Severity
+                  <span class="req-tag">Disagreed</span>
+                </span>
+                <span class="state-tag" id="state-severity">Unset</span>
+              </span>
+            </legend>
+            <div class="opt-grid opt-grid-3">
+              <label class="radio-pill">
+                <input type="radio" name="severity" value="High">
+                <span>High</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="severity" value="Medium">
+                <span>Medium</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="severity" value="Low">
+                <span>Low</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Unanimous Matched Fields Strip -->
+          <div class="matched-strip" aria-label="Matched fields carried forward">
+            <span class="matched-strip-text">
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="2.5 8.5 6.2 12.2 13.5 4"/>
+              </svg>
+              <span>Matched: <strong id="matchedSummary">Multi-issue: Yes · Resolution: Replacement</strong></span>
+            </span>
+            <button type="button" class="link-btn" id="overrideBtn" aria-expanded="false" aria-controls="overridePopover">Override</button>
+          </div>
+
+          <div class="divider" aria-hidden="true"></div>
+
+          <!-- Separate Disagreement Root Cause Field -->
+          <fieldset class="field-group">
+            <legend class="field-legend">
+              <span class="legend-bar">
+                <span class="legend-left">
+                  Disagreement Root Cause
+                  <span class="req-tag req-neutral">Separate from label</span>
+                </span>
+                <span class="state-tag" id="state-root_cause">Unset</span>
+              </span>
+            </legend>
+            <div class="cause-stack">
+              <label class="cause-card">
+                <input type="radio" name="root_cause" value="rubric_ambiguity">
+                <span class="cause-copy">
+                  <span class="cause-title">Rubric ambiguity / Update guide</span>
+                  <span class="cause-desc">Both picks are defensible under v2.3; log gap to rule backlog.</span>
+                </span>
+              </label>
+              <label class="cause-card">
+                <input type="radio" name="root_cause" value="annotator_error_data_issue">
+                <span class="cause-copy">
+                  <span class="cause-title">Annotator error / Data issue</span>
+                  <span class="cause-desc">Clear rule misread, missed excerpt, or flawed source record.</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="divider" aria-hidden="true"></div>
+
+          <!-- Concise Adjudication Note -->
+          <div class="note-wrap">
+            <div class="note-label-row">
+              <label class="note-label" for="adjNote">
+                Adjudication note
+                <span class="req-tag req-neutral">Required</span>
+              </label>
+              <span class="state-tag" id="noteCount">0 chars</span>
+            </div>
+            <textarea
+              id="adjNote"
+              name="note"
+              class="note-box"
+              maxlength="400"
+              placeholder="Cite excerpt (E1–E4) or rubric rule that settled the conflict. Example: Unusable zipper (E3) vs. 5-day delay (E2)…"
+              aria-describedby="noteHint"
+            ></textarea>
+            <div class="note-hint" id="noteHint">
+              <span>Stored for audit; annotator aliases stay blinded.</span>
+              <span>Shortcuts pause while typing</span>
+            </div>
+          </div>
+
+          <!-- Inline Validation / Save Confirmation Banner -->
+          <div class="feedback-banner" id="feedbackBanner" role="status" aria-live="polite" hidden>
+            <span id="feedbackText"></span>
+            <button type="button" class="link-btn" id="bannerUndoBtn" hidden style="color:inherit;">Undo</button>
+          </div>
+
+          <!-- Footer Actions -->
+          <div class="form-footer">
+            <div class="action-row">
+              <div class="exit-group">
+                <button type="button" class="btn btn-secondary" id="skipBtn" title="Operational exit kept separate from dataset classes">Skip / Cannot judge</button>
+                <button type="button" class="btn btn-ghost" id="clearBtn">Clear</button>
+              </div>
+              <button type="submit" class="btn btn-primary" id="saveBtn">
+                Save verdict
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            </div>
+            <div class="export-line" id="exportLine">
+              <span>status=pending · v2.3</span>
+              <span>Ctrl/⌘+Enter to save</span>
+            </div>
+          </div>
+        </form>
+
+        <!-- Override Popover for Unanimous Fields -->
+        <div class="override-popover" id="overridePopover" role="dialog" aria-modal="false" aria-labelledby="overrideTitle" hidden>
+          <div class="popover-head" style="margin-bottom:8px;padding-bottom:6px;">
+            <h3 class="popover-title" id="overrideTitle" style="font-size:12.5px;">Override Matched Fields</h3>
+            <button type="button" class="tb-btn" id="closeOverrideBtn" style="height:24px;padding:0 7px;">Done</button>
+          </div>
+          <div class="override-row">
+            <label for="ovMulti">Multi-issue</label>
+            <select id="ovMulti">
+              <option value="Yes" selected>Yes (unanimous)</option>
+              <option value="No">No</option>
+            </select>
+          </div>
+          <div class="override-row" style="margin-bottom:0;">
+            <label for="ovRes">Resolution ask</label>
+            <select id="ovRes">
+              <option value="Replacement" selected>Replacement (unanimous)</option>
+              <option value="Refund">Refund</option>
+              <option value="None stated">None stated</option>
+            </select>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+<script>
+(function () {
+  var form = document.getElementById('adjudicationForm');
+  var progressPill = document.getElementById('progressPill');
+  var noteBox = document.getElementById('adjNote');
+  var noteCount = document.getElementById('noteCount');
+  var feedbackBanner = document.getElementById('feedbackBanner');
+  var feedbackText = document.getElementById('feedbackText');
+  var bannerUndoBtn = document.getElementById('bannerUndoBtn');
+  var undoTopBtn = document.getElementById('undoTopBtn');
+  var exportLine = document.getElementById('exportLine');
+  var skipBtn = document.getElementById('skipBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var rulesBtn = document.getElementById('rulesBtn');
+  var rulesPopover = document.getElementById('rulesPopover');
+  var closeRulesBtn = document.getElementById('closeRulesBtn');
+  var shortcutsToggle = document.getElementById('shortcutsToggle');
+  var overrideBtn = document.getElementById('overrideBtn');
+  var overridePopover = document.getElementById('overridePopover');
+  var closeOverrideBtn = document.getElementById('closeOverrideBtn');
+  var ovMulti = document.getElementById('ovMulti');
+  var ovRes = document.getElementById('ovRes');
+  var matchedSummary = document.getElementById('matchedSummary');
+
+  var requiredRadios = ['category', 'sentiment', 'severity', 'root_cause'];
+  var undoSnapshot = null;
+  var savedStatus = 'pending';
+
+  function getSelected(name) {
+    var checked = form.querySelector('input[name="' + name + '"]:checked');
+    return checked ? checked.value : '';
+  }
+
+  function snapshotState() {
+    return {
+      category: getSelected('category'),
+      sentiment: getSelected('sentiment'),
+      severity: getSelected('severity'),
+      root_cause: getSelected('root_cause'),
+      note: noteBox.value,
+      multi: ovMulti.value,
+      resolution: ovRes.value,
+      savedStatus: savedStatus
+    };
+  }
+
+  function applyState(snap) {
+    requiredRadios.forEach(function (name) {
+      form.querySelectorAll('input[name="' + name + '"]').forEach(function (el) {
+        el.checked = (el.value === snap[name]);
+      });
+    });
+    noteBox.value = snap.note;
+    ovMulti.value = snap.multi;
+    ovRes.value = snap.resolution;
+    savedStatus = snap.savedStatus;
+    updateUI();
+  }
+
+  function updateUI() {
+    var decided = 0;
+    requiredRadios.forEach(function (name) {
+      var val = getSelected(name);
+      var tag = document.getElementById('state-' + name);
+      if (val) {
+        decided++;
+        if (tag) {
+          tag.textContent = name === 'root_cause'
+            ? (val === 'rubric_ambiguity' ? 'Rubric gap' : 'Error / Data')
+            : val;
+          tag.classList.add('is-set');
+        }
+      } else if (tag) {
+        tag.textContent = 'Unset';
+        tag.classList.remove('is-set');
+      }
+      form.querySelectorAll('input[name="' + name + '"]').forEach(function (el) {
+        var lbl = el.closest('label');
+        if (lbl) lbl.classList.toggle('is-checked', el.checked);
+      });
+    });
+
+    progressPill.textContent = decided + ' / 4 decided';
+    progressPill.classList.toggle('is-complete', decided === 4 && noteBox.value.trim().length > 0);
+    noteCount.textContent = noteBox.value.length + ' chars';
+    matchedSummary.textContent = 'Multi-issue: ' + ovMulti.value + ' · Resolution: ' + ovRes.value;
+
+    var rootVal = getSelected('root_cause');
+    var rootPart = rootVal ? ' · cause=' + (rootVal === 'rubric_ambiguity' ? 'rubric_ambiguity' : 'error_or_data') : '';
+    exportLine.firstElementChild.textContent = 'status=' + savedStatus + rootPart + ' · v2.3';
+
+    var hasUndo = undoSnapshot !== null;
+    undoTopBtn.disabled = !hasUndo;
+    undoTopBtn.title = hasUndo ? 'Restore previous state of #AH-4182 (U)' : 'Available after saving a verdict';
+  }
+
+  function showBanner(text, kind, showUndo) {
+    feedbackBanner.className = 'feedback-banner feedback-' + kind;
+    feedbackText.textContent = text;
+    bannerUndoBtn.hidden = !showUndo;
+    feedbackBanner.hidden = false;
+  }
+
+  function hideBanner() {
+    feedbackBanner.hidden = true;
+  }
+
+  function performUndo() {
+    if (!undoSnapshot) return;
+    var snap = undoSnapshot;
+    undoSnapshot = null;
+    applyState(snap);
+    showBanner('Restored #AH-4182 to previous selections.', 'exit', false);
+  }
+
+  form.addEventListener('change', function () {
+    if (savedStatus !== 'pending') savedStatus = 'pending';
+    hideBanner();
+    updateUI();
+  });
+
+  noteBox.addEventListener('input', updateUI);
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var missing = [];
+    if (!getSelected('category')) missing.push('Category');
+    if (!getSelected('sentiment')) missing.push('Sentiment');
+    if (!getSelected('severity')) missing.push('Severity');
+    if (!getSelected('root_cause')) missing.push('Disagreement Root Cause');
+    if (!noteBox.value.trim()) missing.push('Adjudication note');
+
+    if (missing.length > 0) {
+      showBanner('Still needed: ' + missing.join(', ') + '.', 'error', false);
+      return;
+    }
+
+    undoSnapshot = snapshotState();
+    savedStatus = getSelected('root_cause') === 'rubric_ambiguity' ? 'guideline_gap_pending' : 'adjudicated';
+    updateUI();
+    showBanner('Saved verdict for #AH-4182 (' + savedStatus + ').', 'saved', true);
+  });
+
+  skipBtn.addEventListener('click', function () {
+    undoSnapshot = snapshotState();
+    savedStatus = 'cannot_judge';
+    updateUI();
+    showBanner('Flagged #AH-4182 as cannot_judge (excluded from training classes).', 'exit', true);
+  });
+
+  clearBtn.addEventListener('click', function () {
+    undoSnapshot = snapshotState();
+    applyState({
+      category: '',
+      sentiment: '',
+      severity: '',
+      root_cause: '',
+      note: '',
+      multi: 'Yes',
+      resolution: 'Replacement',
+      savedStatus: 'pending'
+    });
+    showBanner('Cleared selections back to neutral start.', 'exit', true);
+  });
+
+  undoTopBtn.addEventListener('click', performUndo);
+  bannerUndoBtn.addEventListener('click', performUndo);
+
+  /* Neutral excerpt cross-highlight */
+  function toggleExcerpt(id) {
+    var alreadyActive = document.querySelector('.excerpt[data-excerpt="' + id + '"].is-active');
+    document.querySelectorAll('[data-excerpt]').forEach(function (el) {
+      el.classList.remove('is-active');
+      if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'false');
+    });
+    if (!alreadyActive) {
+      document.querySelectorAll('[data-excerpt="' + id + '"]').forEach(function (el) {
+        el.classList.add('is-active');
+        if (el.hasAttribute('aria-pressed')) el.setAttribute('aria-pressed', 'true');
+      });
+    }
+  }
+
+  document.querySelectorAll('[data-excerpt]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      toggleExcerpt(el.getAttribute('data-excerpt'));
+    });
+    if (el.classList.contains('excerpt')) {
+      el.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          toggleExcerpt(el.getAttribute('data-excerpt'));
+        }
+      });
+    }
+  });
+
+  /* Inline popovers */
+  function setRulesOpen(open) {
+    rulesPopover.hidden = !open;
+    rulesBtn.setAttribute('aria-expanded', String(open));
+    if (open) setOverrideOpen(false);
+  }
+
+  function setOverrideOpen(open) {
+    overridePopover.hidden = !open;
+    overrideBtn.setAttribute('aria-expanded', String(open));
+    if (open) setRulesOpen(false);
+  }
+
+  rulesBtn.addEventListener('click', function () { setRulesOpen(rulesPopover.hidden); });
+  closeRulesBtn.addEventListener('click', function () { setRulesOpen(false); rulesBtn.focus(); });
+  overrideBtn.addEventListener('click', function () { setOverrideOpen(overridePopover.hidden); });
+  closeOverrideBtn.addEventListener('click', function () { setOverrideOpen(false); overrideBtn.focus(); });
+  ovMulti.addEventListener('change', updateUI);
+  ovRes.addEventListener('change', updateUI);
+
+  document.addEventListener('click', function (ev) {
+    if (!rulesPopover.hidden && !rulesPopover.contains(ev.target) && !rulesBtn.contains(ev.target)) {
+      setRulesOpen(false);
+    }
+    if (!overridePopover.hidden && !overridePopover.contains(ev.target) && !overrideBtn.contains(ev.target)) {
+      setOverrideOpen(false);
+    }
+  });
+
+  /* Guarded keyboard shortcuts */
+  function isEditableTarget(target) {
+    if (!target) return false;
+    var tag = (target.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable;
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.isComposing || ev.keyCode === 229) return;
+
+    if (ev.key === 'Escape') {
+      if (!rulesPopover.hidden) setRulesOpen(false);
+      if (!overridePopover.hidden) setOverrideOpen(false);
+      return;
+    }
+
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter' && !ev.repeat) {
+      ev.preventDefault();
+      form.requestSubmit();
+      return;
+    }
+
+    if (!shortcutsToggle.checked) return;
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (isEditableTarget(ev.target)) return;
+
+    var key = ev.key.toLowerCase();
+    if (key === 'g' && !ev.repeat) {
+      ev.preventDefault();
+      setRulesOpen(rulesPopover.hidden);
+    } else if (key === 'u' && !ev.repeat && undoSnapshot !== null) {
+      ev.preventDefault();
+      performUndo();
+    }
+  });
+
+  updateUI();
+})();
+</script>
+</body>
+</html>

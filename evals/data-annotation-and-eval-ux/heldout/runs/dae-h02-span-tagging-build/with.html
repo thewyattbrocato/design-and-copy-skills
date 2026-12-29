@@ -1,0 +1,2237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HarborParcel — Support Escalations Labeling (Record #42 / 150)</title>
+<style>
+  :root {
+    --bg: #F3F5F8;
+    --surface: #FFFFFF;
+    --surface-subtle: #F8FAFC;
+    --surface-well: #EEF2F6;
+    --border: #DCE2E9;
+    --border-strong: #C3CCD7;
+
+    --ink: #16202A;
+    --ink-2: #445261;
+    --ink-muted: #566475;
+
+    --brand: #0F4C5C;
+    --brand-hover: #0B3A47;
+    --brand-tint: #EDF5F7;
+
+    --ok-bg: #ECFDF5;
+    --ok-border: #A7F3D0;
+    --ok-ink: #065F46;
+
+    --warn-bg: #FFFBEB;
+    --warn-border: #FDE68A;
+    --warn-ink: #92400E;
+
+    /* Tag 1: Order ID (Cobalt - Solid Lane 1) */
+    --t1-line: #1D4ED8;
+    --t1-text: #1E40AF;
+    --t1-bg: #EFF6FF;
+    --t1-border: #93C5FD;
+
+    /* Tag 2: Damaged item (Amber-Rust - Dashed Lane 1) */
+    --t2-line: #B45309;
+    --t2-text: #92400E;
+    --t2-bg: #FFFBEB;
+    --t2-border: #FCD34D;
+
+    /* Tag 3: Refund promise (Emerald - Thick Solid Lane 1, nested) */
+    --t3-line: #047857;
+    --t3-text: #065F46;
+    --t3-bg: #ECFDF5;
+    --t3-border: #6EE7B7;
+
+    /* Tag 4: Escalation claim (Deep Plum - Lower Bracket Lane 2, outer) */
+    --t4-line: #7E22CE;
+    --t4-text: #6B21A8;
+    --t4-bg: #F5F3FF;
+    --t4-border: #C4B5FD;
+
+    --radius-sm: 5px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --shadow-sm: 0 1px 2px rgba(22, 32, 42, 0.05);
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  button, input, textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Top Bar ── */
+  .topbar {
+    height: 52px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--brand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .brand-name {
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .brand-sep {
+    color: var(--border-strong);
+  }
+
+  .brand-sub {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .batch-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--brand);
+    background: var(--brand-tint);
+    border: 1px solid #C8DEE4;
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  /* Undo-last-saved cue */
+  .undo-cue {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    color: var(--ok-ink);
+    border-radius: 999px;
+    padding: 4px 10px 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .undo-cue.is-neutral {
+    background: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--ink-2);
+  }
+
+  .undo-cue svg {
+    flex-shrink: 0;
+  }
+
+  .undo-dash {
+    color: #5DA78A;
+    font-weight: 400;
+  }
+
+  .undo-cue.is-neutral .undo-dash {
+    color: var(--border-strong);
+  }
+
+  .undo-btn {
+    color: var(--ok-ink);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    padding: 1px 3px;
+    border-radius: 3px;
+  }
+
+  .undo-btn:hover {
+    background: #D1FAE5;
+  }
+
+  .undo-cue.is-neutral .undo-btn {
+    color: var(--brand);
+  }
+
+  .undo-cue.is-neutral .undo-btn:hover {
+    background: var(--surface-well);
+  }
+
+  /* Queue progress */
+  .queue-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .queue-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+  }
+
+  .queue-count {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .queue-count span {
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .queue-pace {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .progress-wrap {
+    width: 112px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-well);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--brand);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  /* ── Workspace Grid ── */
+  .workspace {
+    flex: 1;
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 364px;
+    gap: 14px;
+    align-content: start;
+  }
+
+  .col-main, .col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+
+  /* ── Tag Toolbar ── */
+  .toolbar-card {
+    padding: 9px 14px 10px;
+  }
+
+  .toolbar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .toolbar-label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    letter-spacing: 0.01em;
+  }
+
+  .rule-chip {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-2);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .shortcut-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .shortcut-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 7px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .shortcut-toggle input {
+    margin: 0;
+    accent-color: var(--brand);
+    cursor: pointer;
+  }
+
+  .tag-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tag-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px 9px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    text-align: left;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .tag-btn::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+  }
+
+  .tag-btn[data-tag="order"]::after { background: var(--t1-line); }
+  .tag-btn[data-tag="damage"]::after {
+    background: repeating-linear-gradient(
+      90deg,
+      var(--t2-line) 0,
+      var(--t2-line) 6px,
+      transparent 6px,
+      transparent 10px
+    );
+  }
+  .tag-btn[data-tag="refund"]::after {
+    background: var(--t3-line);
+    height: 4px;
+  }
+  .tag-btn[data-tag="escalation"]::after {
+    background: linear-gradient(
+      90deg,
+      var(--t4-line) 0,
+      var(--t4-line) 3px,
+      transparent 3px,
+      transparent 5px,
+      var(--t4-line) 5px,
+      var(--t4-line) calc(100% - 5px),
+      transparent calc(100% - 5px),
+      transparent calc(100% - 3px),
+      var(--t4-line) calc(100% - 3px),
+      var(--t4-line) 100%
+    );
+    height: 4px;
+  }
+
+  .tag-btn:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .tag-btn[aria-pressed="true"][data-tag="order"] {
+    background: var(--t1-bg);
+    border-color: var(--t1-line);
+    box-shadow: 0 0 0 1px var(--t1-line) inset;
+  }
+  .tag-btn[aria-pressed="true"][data-tag="damage"] {
+    background: var(--t2-bg);
+    border-color: var(--t2-line);
+    box-shadow: 0 0 0 1px var(--t2-line) inset;
+  }
+  .tag-btn[aria-pressed="true"][data-tag="refund"] {
+    background: var(--t3-bg);
+    border-color: var(--t3-line);
+    box-shadow: 0 0 0 1px var(--t3-line) inset;
+  }
+  .tag-btn[aria-pressed="true"][data-tag="escalation"] {
+    background: var(--t4-bg);
+    border-color: var(--t4-line);
+    box-shadow: 0 0 0 1px var(--t4-line) inset;
+  }
+
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .tag-btn[aria-pressed="true"][data-tag="order"] .kbd { background: var(--t1-line); color: #fff; border-color: #1E3A8A; }
+  .tag-btn[aria-pressed="true"][data-tag="damage"] .kbd { background: var(--t2-line); color: #fff; border-color: #78350F; }
+  .tag-btn[aria-pressed="true"][data-tag="refund"] .kbd { background: var(--t3-line); color: #fff; border-color: #064E3B; }
+  .tag-btn[aria-pressed="true"][data-tag="escalation"] .kbd { background: var(--t4-line); color: #fff; border-color: #581C87; }
+
+  .tag-btn-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .tag-btn-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tag-btn[data-tag="order"] .tag-btn-name { color: var(--t1-text); }
+  .tag-btn[data-tag="damage"] .tag-btn-name { color: var(--t2-text); }
+  .tag-btn[data-tag="refund"] .tag-btn-name { color: var(--t3-text); }
+  .tag-btn[data-tag="escalation"] .tag-btn-name { color: var(--t4-text); }
+
+  .tag-btn-sub {
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .tag-btn-sub.is-off {
+    display: none;
+  }
+
+  /* ── Message Canvas Card ── */
+  .message-card {
+    overflow: hidden;
+  }
+
+  .card-header {
+    min-height: 36px;
+    padding: 6px 14px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .record-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .record-id {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .record-detail {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .header-badges {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .overlap-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--t4-text);
+    background: var(--t4-bg);
+    border: 1px solid var(--t4-border);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  .draft-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .draft-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #10B981;
+  }
+
+  .message-body-wrap {
+    padding: 18px 22px 16px;
+    background: var(--surface);
+  }
+
+  .msg-prose {
+    margin: 0;
+    max-width: 78ch;
+    font-size: 15.5px;
+    line-height: 2.95;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+
+  /* Overlapping-safe stacked rail spans (zero blended fills) */
+  .ann {
+    position: relative;
+    background: transparent;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background-color 0.12s ease;
+  }
+
+  /* Lane 1: inner / standalone rails */
+  .ann-order {
+    padding-bottom: 2px;
+    border-bottom: 2.5px solid var(--t1-line);
+  }
+
+  .ann-damage {
+    padding-bottom: 2px;
+    border-bottom: 2.5px dashed var(--t2-line);
+  }
+
+  .ann-refund {
+    padding-bottom: 2px;
+    border-bottom: 3px solid var(--t3-line);
+  }
+
+  /* Lane 2: lower outer rail so nested Lane 1 stays completely separate */
+  .ann-escalation {
+    padding-bottom: 9.5px;
+    border-bottom: 2.5px solid var(--t4-line);
+  }
+
+  /* Focused highlight (never mixes semi-transparent fills on overlapping text) */
+  .ann-order.is-active {
+    background: #EFF6FF;
+    box-shadow: 0 -2px 0 #EFF6FF;
+  }
+  .ann-damage.is-active {
+    background: #FFFBEB;
+    box-shadow: 0 -2px 0 #FFFBEB;
+  }
+  .ann-refund.is-active {
+    background: #ECFDF5;
+    box-shadow: 0 -2px 0 #ECFDF5;
+  }
+  .ann-escalation.is-active > .ann-text-seg,
+  .ann-escalation.is-active {
+    background: #F5F3FF;
+    box-shadow: 0 -2px 0 #F5F3FF;
+  }
+  .ann-escalation.is-active .ann-refund {
+    background: #FFFFFF;
+  }
+
+  /* Inline non-color micro-badges */
+  .ann-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 5px;
+    margin-right: 4px;
+    border-radius: 3px;
+    border: 1px solid currentColor;
+    vertical-align: 2px;
+    user-select: none;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .ann-chip-order { color: var(--t1-text); background: var(--t1-bg); border-color: var(--t1-line); }
+  .ann-chip-damage { color: var(--t2-text); background: var(--t2-bg); border-color: var(--t2-line); border-style: dashed; }
+  .ann-chip-refund { color: var(--t3-text); background: var(--t3-bg); border-color: var(--t3-line); }
+  .ann-chip-escalation { color: var(--t4-text); background: var(--t4-bg); border-color: var(--t4-line); }
+
+  .ann.is-active > .ann-chip-order { background: var(--t1-line); color: #fff; }
+  .ann.is-active > .ann-chip-damage { background: var(--t2-line); color: #fff; border-style: solid; }
+  .ann.is-active > .ann-chip-refund { background: var(--t3-line); color: #fff; }
+  .ann.is-active > .ann-chip-escalation { background: var(--t4-line); color: #fff; }
+
+  /* Drafting-style vertical end ticks anchored to each rail lane */
+  .ann-tick {
+    display: inline-block;
+    width: 2px;
+    margin-left: 1px;
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .tick-l1-order { height: 11px; vertical-align: -6.5px; background: var(--t1-line); }
+  .tick-l1-damage { height: 11px; vertical-align: -6.5px; background: var(--t2-line); }
+  .tick-l1-refund { height: 11px; vertical-align: -7px; background: var(--t3-line); }
+  .tick-l2-esc { height: 18px; vertical-align: -14.5px; background: var(--t4-line); width: 2.5px; }
+
+  .ann-close-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    line-height: 1;
+    margin-left: 2px;
+    vertical-align: -12px;
+    color: var(--t4-text);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .ann-close-l1 {
+    vertical-align: -5px;
+    color: var(--t3-text);
+  }
+
+  /* Contextual selection bar inside message card */
+  .selection-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--brand-tint);
+    border: 1px solid #C8DEE4;
+    font-size: 11.5px;
+    color: var(--brand);
+  }
+
+  .selection-bar[hidden] {
+    display: none;
+  }
+
+  .sel-add-btn {
+    background: var(--brand);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .sel-add-btn:hover {
+    background: var(--brand-hover);
+  }
+
+  /* Rail Legend Strip */
+  .rail-legend {
+    padding: 7px 14px;
+    background: var(--surface-subtle);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--ink-2);
+    flex-wrap: wrap;
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .swatch-line {
+    display: inline-block;
+    width: 18px;
+    height: 0;
+  }
+
+  .sw-order { border-bottom: 2.5px solid var(--t1-line); }
+  .sw-damage { border-bottom: 2.5px dashed var(--t2-line); }
+  .sw-refund { border-bottom: 3px solid var(--t3-line); }
+  .sw-esc {
+    height: 5px;
+    border-bottom: 2.5px solid var(--t4-line);
+    border-left: 2px solid var(--t4-line);
+    border-right: 2px solid var(--t4-line);
+  }
+
+  .legend-overlap-note {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--t4-text);
+    white-space: nowrap;
+  }
+
+  /* ── Tagged Spans Card ── */
+  .spans-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .span-row {
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr) 82px 104px 26px;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    background: var(--surface);
+    transition: background-color 0.1s ease;
+  }
+
+  .span-row:first-child {
+    border-top: none;
+  }
+
+  .span-row:hover, .span-row.is-active {
+    background: var(--surface-subtle);
+  }
+
+  .span-row.is-active {
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+
+  .span-row.is-nested {
+    padding-left: 28px;
+    background: #FCFBFF;
+    position: relative;
+  }
+
+  .span-row.is-nested::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: -1px;
+    bottom: 50%;
+    width: 8px;
+    border-left: 1.5px solid var(--t4-border);
+    border-bottom: 1.5px solid var(--t4-border);
+    border-bottom-left-radius: 3px;
+  }
+
+  .span-row.is-nested.is-active {
+    background: #F4FBF8;
+    box-shadow: inset 3px 0 0 var(--t3-line);
+  }
+
+  .row-select-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .row-tag-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .rtb-order { background: var(--t1-bg); color: var(--t1-text); border: 1px solid var(--t1-line); }
+  .rtb-damage { background: var(--t2-bg); color: var(--t2-text); border: 1px dashed var(--t2-line); }
+  .rtb-refund { background: var(--t3-bg); color: var(--t3-text); border: 1px solid var(--t3-line); }
+  .rtb-escalation { background: var(--t4-bg); color: var(--t4-text); border: 1px solid var(--t4-line); }
+
+  .row-tag-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lbl-order { color: var(--t1-text); }
+  .lbl-damage { color: var(--t2-text); }
+  .lbl-refund { color: var(--t3-text); }
+  .lbl-escalation { color: var(--t4-text); }
+
+  .span-quote {
+    color: var(--ink);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .span-offset {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .lane-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .lane-pill-outer {
+    background: var(--t4-bg);
+    border-color: var(--t4-border);
+    color: var(--t4-text);
+  }
+
+  .lane-pill-inner {
+    background: var(--t3-bg);
+    border-color: var(--t3-border);
+    color: var(--t3-text);
+  }
+
+  .row-del-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-muted);
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .row-del-btn:hover {
+    background: #FEE2E2;
+    color: #991B1B;
+  }
+
+  /* ── Right Column: Collapsible Edge-Case Guidelines ── */
+  .guidelines-card {
+    overflow: hidden;
+  }
+
+  .guidelines-card > summary {
+    list-style: none;
+    cursor: pointer;
+    min-height: 40px;
+    padding: 8px 13px;
+    background: var(--surface-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    user-select: none;
+  }
+
+  .guidelines-card > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .guidelines-card[open] > summary {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .guide-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .guide-version {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  .guide-chevron {
+    color: var(--ink-muted);
+    transition: transform 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .guidelines-card[open] .guide-chevron {
+    transform: rotate(180deg);
+  }
+
+  .guide-body {
+    padding: 10px 12px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .guide-search-wrap {
+    position: relative;
+  }
+
+  .guide-search-wrap svg {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .guide-search {
+    width: 100%;
+    height: 30px;
+    padding: 0 8px 0 27px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  .guide-search::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .guide-checklist {
+    margin: 0;
+    padding: 7px 10px 7px 24px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+    color: var(--ink-2);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .guide-rules {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .guide-rule {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+
+  .guide-rule[hidden] {
+    display: none;
+  }
+
+  .guide-rule-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .guide-rule-chip {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--t4-text);
+    background: var(--t4-bg);
+    border: 1px solid var(--t4-border);
+    border-radius: 3px;
+    padding: 0 4px;
+  }
+
+  .guide-pair {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 2px 6px;
+    font-size: 11px;
+    line-height: 1.38;
+  }
+
+  .gp-yes {
+    font-weight: 700;
+    color: var(--ok-ink);
+  }
+
+  .gp-no {
+    font-weight: 700;
+    color: #991B1B;
+  }
+
+  .gp-txt {
+    color: var(--ink-2);
+  }
+
+  .gp-txt code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    background: var(--surface-well);
+    padding: 0 3px;
+    border-radius: 2px;
+    color: var(--ink);
+  }
+
+  .guide-empty {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    margin: 0;
+    padding: 6px 2px;
+  }
+
+  .guide-empty[hidden] {
+    display: none;
+  }
+
+  /* ── Reviewer Note Card ── */
+  .note-card {
+    padding: 10px 12px;
+  }
+
+  .note-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .note-req-badge {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+  }
+
+  .note-req-badge.is-required {
+    color: var(--warn-ink);
+    font-weight: 700;
+  }
+
+  .note-input {
+    width: 100%;
+    height: 62px;
+    resize: none;
+    padding: 7px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .note-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .note-input.needs-note {
+    border-color: var(--t2-line);
+    background: var(--warn-bg);
+  }
+
+  .note-foot {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .note-error {
+    color: var(--warn-ink);
+    font-weight: 600;
+  }
+
+  .note-error[hidden] {
+    display: none;
+  }
+
+  /* ── Bottom Action Dock ── */
+  .action-dock {
+    height: 60px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .dock-exits {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .exits-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-right: 2px;
+  }
+
+  .dock-divider {
+    width: 1px;
+    height: 24px;
+    background: var(--border);
+    margin: 0 2px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, border-color 0.12s ease;
+  }
+
+  .btn-exit {
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-2);
+  }
+
+  .btn-exit:hover {
+    background: var(--surface-subtle);
+    color: var(--ink);
+  }
+
+  .btn-flag {
+    background: var(--warn-bg);
+    border: 1px solid #F59E0B;
+    color: var(--warn-ink);
+  }
+
+  .btn-flag:hover {
+    background: #FEF3C7;
+  }
+
+  .btn-quiet {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--ink-muted);
+    padding: 0 9px;
+  }
+
+  .btn-quiet:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border);
+    color: var(--ink-2);
+  }
+
+  .dock-status {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dock-status strong {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  .dock-commit {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-draft {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink-2);
+    padding: 0 11px;
+  }
+
+  .btn-draft:hover {
+    background: var(--surface-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .btn-primary {
+    background: var(--brand);
+    border: 1px solid var(--brand);
+    color: #FFFFFF;
+    padding: 0 16px;
+  }
+
+  .btn-primary:hover {
+    background: var(--brand-hover);
+    border-color: var(--brand-hover);
+  }
+
+  .btn-kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    line-height: 1.2;
+  }
+
+  /* Responsive fallback below 1080px */
+  @media (max-width: 1080px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+    .tag-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dock-status {
+      display: none;
+    }
+    .action-dock {
+      height: auto;
+      padding: 10px 16px;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top Queue Bar -->
+  <header class="topbar" aria-label="Labeling queue header">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 5.2L8 2.2l5.5 3v5.6L8 13.8l-5.5-3V5.2z" stroke="#FFFFFF" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M2.5 5.2L8 8.2l5.5-3M8 8.2v5.6" stroke="#FFFFFF" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand-title">
+        <span class="brand-name">HarborParcel</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub">Support Escalations Span Labeling</span>
+      </div>
+      <span class="batch-pill">Batch B · Internal</span>
+    </div>
+
+    <div class="undo-cue" id="undoCue" role="status" aria-live="polite">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" stroke="#047857" stroke-width="1.4"/>
+        <path d="M5.2 8.2l1.9 1.9 3.7-3.9" stroke="#047857" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span id="undoText" class="num">#41 saved</span>
+      <span class="undo-dash" aria-hidden="true">-</span>
+      <button type="button" class="undo-btn" id="undoBtn">Undo</button>
+    </div>
+
+    <div class="queue-group" aria-label="Queue progress">
+      <div class="queue-meta">
+        <div class="queue-count num" id="queueCount">42 <span>/ 150</span></div>
+        <div class="queue-pace num" id="queuePace">41 saved · 108 left · break at #75</div>
+      </div>
+      <div class="progress-wrap" role="progressbar" aria-label="Batch progress" aria-valuemin="0" aria-valuemax="150" aria-valuenow="41" id="progressBar">
+        <div class="progress-fill" id="progressFill" style="width: 27.3%;"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- Left Column: Tag Toolbar, Message Canvas, Tagged Spans -->
+    <div class="col-main">
+
+      <!-- Tag Toolbar -->
+      <section class="card toolbar-card" aria-label="Tag toolbar">
+        <div class="toolbar-head">
+          <div class="toolbar-label-row">
+            <h1 class="section-title" style="margin:0;">Tag set</h1>
+            <span class="rule-chip">Multi-label · Overlaps allowed</span>
+          </div>
+          <div class="shortcut-controls">
+            <span id="shortcutGuardNote">Shortcuts pause while typing</span>
+            <label class="shortcut-toggle">
+              <input type="checkbox" id="shortcutToggle" checked>
+              <span>Single-key <span class="mono">1-4</span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="tag-grid" role="toolbar" aria-label="Entity tags">
+          <button type="button" class="tag-btn" data-tag="order" data-key="1" aria-pressed="false">
+            <span class="kbd" aria-hidden="true">1</span>
+            <span class="tag-btn-text">
+              <span class="tag-btn-name">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2.2 4.3h7.6M2.2 7.7h7.6M4.7 1.8L3.7 10.2M8.3 1.8L7.3 10.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                Order ID
+              </span>
+              <span class="tag-btn-sub">Solid rail · Lane 1</span>
+            </span>
+          </button>
+
+          <button type="button" class="tag-btn" data-tag="damage" data-key="2" aria-pressed="false">
+            <span class="kbd" aria-hidden="true">2</span>
+            <span class="tag-btn-text">
+              <span class="tag-btn-name">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M6 1.6L10.8 10H1.2L6 1.6z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+                  <path d="M6 4.7v2.6M6 8.8v.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                Damaged item
+              </span>
+              <span class="tag-btn-sub">Dashed rail · Lane 1</span>
+            </span>
+          </button>
+
+          <button type="button" class="tag-btn" data-tag="refund" data-key="3" aria-pressed="true">
+            <span class="kbd" aria-hidden="true">3</span>
+            <span class="tag-btn-text">
+              <span class="tag-btn-name">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <circle cx="6" cy="6" r="4.8" stroke="currentColor" stroke-width="1.2"/>
+                  <path d="M6 3v6M7.3 4.5c-.2-.5-.8-.7-1.4-.7-.8 0-1.3.4-1.3 1s.5.8 1.3 1 1.4.4 1.4 1.1-.6 1-1.4 1c-.7 0-1.3-.3-1.5-.8" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+                </svg>
+                Refund promise
+              </span>
+              <span class="tag-btn-sub">Thick rail · Lane 1</span>
+            </span>
+          </button>
+
+          <button type="button" class="tag-btn" data-tag="escalation" data-key="4" aria-pressed="false">
+            <span class="kbd" aria-hidden="true">4</span>
+            <span class="tag-btn-text">
+              <span class="tag-btn-name">
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                  <path d="M2.6 9.4l6.8-6.8M4.6 2.6h4.8v4.8" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Escalation claim
+              </span>
+              <span class="tag-btn-sub">Bracket rail · Lane 2</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Customer Message Canvas -->
+      <section class="card message-card" aria-label="Customer complaint message">
+        <div class="card-header">
+          <div class="record-meta">
+            <span class="record-id num" id="recordTitle">Record #42</span>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="record-detail" id="recordMeta">Inbound email · Ticket <span class="mono">HP-T-9914</span> · Dec 27, 2026</span>
+          </div>
+          <div class="header-badges">
+            <span class="overlap-pill" id="overlapPill">
+              <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <rect x="1" y="2.5" width="7" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="4" y="5" width="7" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2" fill="#F5F3FF"/>
+              </svg>
+              Overlap: 2 spans
+            </span>
+            <span class="draft-status" id="draftStatus"><span class="draft-dot" aria-hidden="true"></span>Draft saved</span>
+          </div>
+        </div>
+
+        <div class="message-body-wrap">
+          <p class="msg-prose" id="msgProse">Hi HarborParcel, shipment <span class="ann ann-order" data-span-id="s1" tabindex="0" role="button" aria-label="Tag 1 Order ID: HP-849201-TX"><span class="ann-chip ann-chip-order" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2.2 4.3h7.6M2.2 7.7h7.6M4.7 1.8L3.7 10.2M8.3 1.8L7.3 10.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>1 Order</span>HP-849201-TX<span class="ann-tick tick-l1-order" aria-hidden="true"></span></span> arrived yesterday with <span class="ann ann-damage" data-span-id="s2" tabindex="0" role="button" aria-label="Tag 2 Damaged item: two cracked mugs and a shattered saucer"><span class="ann-chip ann-chip-damage" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M6 1.6L10.8 10H1.2L6 1.6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>2 Damage</span>two cracked mugs and a shattered saucer<span class="ann-tick tick-l1-damage" aria-hidden="true"></span></span> inside. On my second call, <span class="ann ann-escalation" data-span-id="s3" tabindex="0" role="button" aria-label="Tag 4 Escalation claim, Lane 2 outer span containing Refund promise"><span class="ann-chip ann-chip-escalation" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2.6 9.4l6.8-6.8M4.6 2.6h4.8v4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>4 Escalation</span>the agent escalated my ticket and promised <span class="ann ann-refund is-active" data-span-id="s4" tabindex="0" role="button" aria-label="Tag 3 Refund promise, Lane 1 nested inside Escalation claim"><span class="ann-chip ann-chip-refund" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.6" stroke="currentColor" stroke-width="1.5"/></svg>3 Refund</span>a full $84.50 refund to my original card<span class="ann-tick tick-l1-refund" aria-hidden="true"></span><span class="ann-close-label ann-close-l1" aria-hidden="true">3</span></span> within 3 business days<span class="ann-tick tick-l2-esc" aria-hidden="true"></span><span class="ann-close-label" aria-hidden="true">4</span></span>. Nothing shows on my account yet, so please confirm this in writing.</p>
+
+          <div class="selection-bar" id="selectionBar" hidden>
+            <span id="selectionText">Selected text ready to tag</span>
+            <button type="button" class="sel-add-btn" id="selAddBtn">Add span</button>
+          </div>
+        </div>
+
+        <div class="rail-legend" aria-label="Span rail key">
+          <div class="legend-items">
+            <span class="legend-item"><span class="swatch-line sw-order" aria-hidden="true"></span><strong>1</strong> Order ID</span>
+            <span class="legend-item"><span class="swatch-line sw-damage" aria-hidden="true"></span><strong>2</strong> Damaged item</span>
+            <span class="legend-item"><span class="swatch-line sw-refund" aria-hidden="true"></span><strong>3</strong> Refund promise (Lane 1)</span>
+            <span class="legend-item"><span class="swatch-line sw-esc" aria-hidden="true"></span><strong>4</strong> Escalation claim (Lane 2 outer)</span>
+          </div>
+          <span class="legend-overlap-note" id="legendOverlapNote">Nested overlap: #3 inside #4</span>
+        </div>
+      </section>
+
+      <!-- Tagged Spans Inventory -->
+      <section class="card" aria-label="Tagged spans in this message">
+        <div class="card-header">
+          <div class="record-meta">
+            <span class="section-title" id="spanCountTitle">Tagged spans (4)</span>
+            <span class="brand-sep" aria-hidden="true">·</span>
+            <span class="record-detail">Click a row to highlight its exact rail</span>
+          </div>
+          <span class="record-detail mono" id="charTotal">304 chars</span>
+        </div>
+
+        <div class="spans-list" id="spansList">
+          <div class="span-row" data-row-id="s1">
+            <button type="button" class="row-select-btn" data-focus-span="s1">
+              <span class="row-tag-badge rtb-order" aria-hidden="true">1</span>
+              <span class="row-tag-label lbl-order">Order ID</span>
+            </button>
+            <span class="span-quote">“HP-849201-TX”</span>
+            <span class="span-offset">26–38</span>
+            <span class="lane-pill">Lane 1</span>
+            <button type="button" class="row-del-btn" data-del-span="s1" aria-label="Remove Order ID span">×</button>
+          </div>
+
+          <div class="span-row" data-row-id="s2">
+            <button type="button" class="row-select-btn" data-focus-span="s2">
+              <span class="row-tag-badge rtb-damage" aria-hidden="true">2</span>
+              <span class="row-tag-label lbl-damage">Damaged item</span>
+            </button>
+            <span class="span-quote">“two cracked mugs and a shattered saucer”</span>
+            <span class="span-offset">62–101</span>
+            <span class="lane-pill">Lane 1</span>
+            <button type="button" class="row-del-btn" data-del-span="s2" aria-label="Remove Damaged item span">×</button>
+          </div>
+
+          <div class="span-row" data-row-id="s3">
+            <button type="button" class="row-select-btn" data-focus-span="s3">
+              <span class="row-tag-badge rtb-escalation" aria-hidden="true">4</span>
+              <span class="row-tag-label lbl-escalation">Escalation claim</span>
+            </button>
+            <span class="span-quote">“the agent escalated my ticket and promised a full $84.50 refund to my original card within 3 business days”</span>
+            <span class="span-offset">129–235</span>
+            <span class="lane-pill lane-pill-outer">Lane 2 · outer</span>
+            <button type="button" class="row-del-btn" data-del-span="s3" aria-label="Remove Escalation claim span">×</button>
+          </div>
+
+          <div class="span-row is-nested is-active" data-row-id="s4">
+            <button type="button" class="row-select-btn" data-focus-span="s4">
+              <span class="row-tag-badge rtb-refund" aria-hidden="true">3</span>
+              <span class="row-tag-label lbl-refund">Refund promise</span>
+            </button>
+            <span class="span-quote">“a full $84.50 refund to my original card”</span>
+            <span class="span-offset">172–212</span>
+            <span class="lane-pill lane-pill-inner">Lane 1 · in #4</span>
+            <button type="button" class="row-del-btn" data-del-span="s4" aria-label="Remove Refund promise span">×</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Inline Collapsible Guidelines & Reviewer Note -->
+    <aside class="col-side" aria-label="Guidelines and reviewer notes">
+
+      <details class="card guidelines-card" open>
+        <summary>
+          <span class="guide-summary-left">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M2.5 3.2A1.7 1.7 0 014.2 1.5H13v11H4.2a1.7 1.7 0 00-1.7 1.7v-11z" stroke="#0F4C5C" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M2.5 14.2a1.7 1.7 0 011.7-1.7H13" stroke="#0F4C5C" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M5.5 5h5M5.5 7.7h3.8" stroke="#0F4C5C" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+            <span class="section-title">Edge-case guidelines</span>
+            <span class="guide-version">v2.4</span>
+          </span>
+          <svg class="guide-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+
+        <div class="guide-body">
+          <div class="guide-search-wrap">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M10.7 10.7l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="search" class="guide-search" id="guideSearch" placeholder="Filter rules (1–4 shortcuts pause here)" aria-label="Filter edge-case guidelines">
+          </div>
+
+          <ul class="guide-checklist">
+            <li>Tag <strong>both</strong> spans whenever a refund promise sits inside an escalation claim.</li>
+            <li>Exclude greetings, filler verbs, and trailing sentence punctuation.</li>
+            <li>Rule missing or conflicting? Use <strong>Flag guideline gap</strong>—never guess.</li>
+          </ul>
+
+          <div class="guide-rules" id="guideRules">
+            <div class="guide-rule" data-keywords="overlap nested refund promise escalation claim both lane">
+              <div class="guide-rule-title">
+                <span>Refund inside escalation claim</span>
+                <span class="guide-rule-chip">Overlap</span>
+              </div>
+              <div class="guide-pair">
+                <span class="gp-yes">Label</span>
+                <span class="gp-txt">Wrap full agent claim as <code>4</code>, then inner offer (<code>a full $84.50 refund...</code>) as <code>3</code>.</span>
+                <span class="gp-no">Skip</span>
+                <span class="gp-txt">Merging both into one label or dropping the inner <code>3</code> refund span.</span>
+              </div>
+            </div>
+
+            <div class="guide-rule" data-keywords="order id ticket shipment hp header tracking">
+              <div class="guide-rule-title"><span>1 · Order ID vs. ticket header</span></div>
+              <div class="guide-pair">
+                <span class="gp-yes">Label</span>
+                <span class="gp-txt">Shipment/order codes like <code>HP-849201-TX</code> mentioned in text.</span>
+                <span class="gp-no">Skip</span>
+                <span class="gp-txt">Support ticket numbers (<code>HP-T-9914</code>) in the message metadata bar.</span>
+              </div>
+            </div>
+
+            <div class="guide-rule" data-keywords="damaged item cracked broken saucer box transit">
+              <div class="guide-rule-title"><span>2 · Damaged item boundary</span></div>
+              <div class="guide-pair">
+                <span class="gp-yes">Label</span>
+                <span class="gp-txt">Item + damage noun phrase: <code>two cracked mugs and a shattered saucer</code>.</span>
+                <span class="gp-no">Skip</span>
+                <span class="gp-txt">Delivery timing or transit words (<code>arrived yesterday</code>, <code>inside</code>).</span>
+              </div>
+            </div>
+
+            <div class="guide-rule" data-keywords="demand request unconfirmed refund ask promise no agent">
+              <div class="guide-rule-title"><span>3 · Demand vs. Refund promise</span></div>
+              <div class="guide-pair">
+                <span class="gp-yes">Label</span>
+                <span class="gp-txt">Customer citing a concrete refund committed by HarborParcel staff.</span>
+                <span class="gp-no">Skip</span>
+                <span class="gp-txt">Unconfirmed asks (<code>"I want my money back"</code>) with no promise.</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="guide-empty" id="guideEmpty" hidden>No rules match that filter. Clear the box to view all rules.</p>
+        </div>
+      </details>
+
+      <!-- Reviewer Note -->
+      <section class="card note-card" aria-label="Reviewer note">
+        <div class="note-head">
+          <label for="reviewerNote" class="section-title">Reviewer note</label>
+          <span class="note-req-badge" id="noteReqBadge">Optional on Save · Required for Exits</span>
+        </div>
+        <textarea id="reviewerNote" class="note-input" placeholder="Note boundary doubts, missing context, or guideline conflicts (e.g., partial credit vs. refund)..."></textarea>
+        <div class="note-foot">
+          <span id="noteGuardHint">Keys <span class="mono">1-4</span> pause while typing here</span>
+          <span class="note-error" id="noteError" hidden>Add a brief note first.</span>
+        </div>
+      </section>
+
+    </aside>
+  </main>
+
+  <!-- Bottom Action Dock (Exits clearly separated from Tags & Save) -->
+  <footer class="action-dock" aria-label="Record actions">
+    <div class="dock-exits" role="group" aria-label="Operational exits">
+      <span class="exits-label">Exits</span>
+      <button type="button" class="btn btn-exit" id="skipBtn" title="Excluded from entity classes · exported as status: skip_unclear">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3 3l7 5-7 5V3zM12 3v10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Skip / Unclear
+      </button>
+      <button type="button" class="btn btn-flag" id="flagBtn" title="Valid item with unclear rule · exported as status: guideline_gap">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M3.5 2.5v11M3.5 3h8l-1.8 2.8L11.5 8.5h-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Flag guideline gap
+      </button>
+      <button type="button" class="btn btn-quiet" id="corruptBtn" title="Broken or unreadable text · exported as status: corrupted">Corrupted</button>
+    </div>
+
+    <div class="dock-divider" aria-hidden="true"></div>
+
+    <div class="dock-status" id="dockStatus" role="status" aria-live="polite">
+      Active tool: <strong>3 Refund promise</strong> · Exits export separately from tags
+    </div>
+
+    <div class="dock-commit">
+      <button type="button" class="btn btn-draft" id="draftBtn">Save draft</button>
+      <button type="button" class="btn btn-primary" id="saveNextBtn">
+        Save &amp; Next
+        <span class="btn-kbd" aria-hidden="true">Ctrl+↵</span>
+      </button>
+    </div>
+  </footer>
+
+<script>
+(function () {
+  var TOTAL_RECORDS = 150;
+  var TAG_META = {
+    order: { key: "1", short: "1 Order", name: "Order ID", lane: "Lane 1", line: "order" },
+    damage: { key: "2", short: "2 Damage", name: "Damaged item", lane: "Lane 1", line: "damage" },
+    refund: { key: "3", short: "3 Refund", name: "Refund promise", lane: "Lane 1", line: "refund" },
+    escalation: { key: "4", short: "4 Escalation", name: "Escalation claim", lane: "Lane 2", line: "escalation" }
+  };
+
+  var ICONS = {
+    order: '<svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2.2 4.3h7.6M2.2 7.7h7.6M4.7 1.8L3.7 10.2M8.3 1.8L7.3 10.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    damage: '<svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M6 1.6L10.8 10H1.2L6 1.6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    refund: '<svg width="9" height="9" viewBox="0 0 12 12" fill="none"><circle cx="6" cy="6" r="4.6" stroke="currentColor" stroke-width="1.5"/></svg>',
+    escalation: '<svg width="9" height="9" viewBox="0 0 12 12" fill="none"><path d="M2.6 9.4l6.8-6.8M4.6 2.6h4.8v4.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+
+  var RECORDS = {
+    41: {
+      id: 41,
+      meta: 'Inbound chat · Ticket <span class="mono">HP-T-9889</span> · Dec 27, 2026',
+      text: "Order HP-848715-WA arrived with a bent desk lamp arm. Support already approved a $32.00 partial refund to my card.",
+      spans: [
+        { id: "r41_1", tag: "order", start: 6, end: 18 },
+        { id: "r41_2", tag: "damage", start: 34, end: 52 },
+        { id: "r41_3", tag: "refund", start: 79, end: 101 }
+      ],
+      savedStatus: "saved"
+    },
+    42: {
+      id: 42,
+      meta: 'Inbound email · Ticket <span class="mono">HP-T-9914</span> · Dec 27, 2026',
+      text: "Hi HarborParcel, shipment HP-849201-TX arrived yesterday with two cracked mugs and a shattered saucer inside. On my second call, the agent escalated my ticket and promised a full $84.50 refund to my original card within 3 business days. Nothing shows on my account yet, so please confirm this in writing.",
+      spans: [
+        { id: "s1", tag: "order", start: 26, end: 38 },
+        { id: "s2", tag: "damage", start: 62, end: 101 },
+        { id: "s3", tag: "escalation", start: 129, end: 235 },
+        { id: "s4", tag: "refund", start: 172, end: 212 }
+      ]
+    },
+    43: {
+      id: 43,
+      meta: 'Inbound email · Ticket <span class="mono">HP-T-9921</span> · Dec 27, 2026',
+      text: "Regarding shipment HP-849512-IL, the glass carafe arrived cracked along the handle. Your team escalated this to claims and told me a $56.00 refund would post within 5 business days.",
+      spans: [
+        { id: "r43_1", tag: "order", start: 19, end: 31 },
+        { id: "r43_2", tag: "damage", start: 37, end: 82 },
+        { id: "r43_3", tag: "escalation", start: 84, end: 179 },
+        { id: "r43_4", tag: "refund", start: 131, end: 147 }
+      ]
+    }
+  };
+
+  var state = {
+    currentId: 42,
+    savedCount: 41,
+    activeTag: "refund",
+    activeSpanId: "s4",
+    shortcutsEnabled: true,
+    lastSaved: { id: 41, outcome: "saved" },
+    pendingReturnId: null,
+    nextSpanSeq: 10,
+    pendingSelection: null
+  };
+
+  var undoCue = document.getElementById("undoCue");
+  var undoText = document.getElementById("undoText");
+  var undoBtn = document.getElementById("undoBtn");
+  var queueCount = document.getElementById("queueCount");
+  var queuePace = document.getElementById("queuePace");
+  var progressBar = document.getElementById("progressBar");
+  var progressFill = document.getElementById("progressFill");
+  var recordTitle = document.getElementById("recordTitle");
+  var recordMeta = document.getElementById("recordMeta");
+  var overlapPill = document.getElementById("overlapPill");
+  var draftStatus = document.getElementById("draftStatus");
+  var msgProse = document.getElementById("msgProse");
+  var spansList = document.getElementById("spansList");
+  var spanCountTitle = document.getElementById("spanCountTitle");
+  var charTotal = document.getElementById("charTotal");
+  var legendOverlapNote = document.getElementById("legendOverlapNote");
+  var shortcutToggle = document.getElementById("shortcutToggle");
+  var shortcutGuardNote = document.getElementById("shortcutGuardNote");
+  var reviewerNote = document.getElementById("reviewerNote");
+  var noteReqBadge = document.getElementById("noteReqBadge");
+  var noteError = document.getElementById("noteError");
+  var dockStatus = document.getElementById("dockStatus");
+  var guideSearch = document.getElementById("guideSearch");
+  var guideEmpty = document.getElementById("guideEmpty");
+  var selectionBar = document.getElementById("selectionBar");
+  var selectionText = document.getElementById("selectionText");
+  var selAddBtn = document.getElementById("selAddBtn");
+
+  function esc(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isEditableTarget(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var tag = el.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+    if (el.isContentEditable) return true;
+    if (el.closest && el.closest('[contenteditable="true"], [role="dialog"], dialog[open]')) return true;
+    return false;
+  }
+
+  function setStatus(html) {
+    dockStatus.innerHTML = html;
+  }
+
+  function findParentContainer(span, allSpans) {
+    for (var i = 0; i < allSpans.length; i++) {
+      var cand = allSpans[i];
+      if (cand.id === span.id) continue;
+      if (cand.start <= span.start && cand.end >= span.end && (cand.end - cand.start) > (span.end - span.start)) {
+        return cand;
+      }
+    }
+    return null;
+  }
+
+  function countOverlaps(spans) {
+    var count = 0;
+    for (var i = 0; i < spans.length; i++) {
+      for (var j = i + 1; j < spans.length; j++) {
+        if (spans[i].start < spans[j].end && spans[j].start < spans[i].end) count++;
+      }
+    }
+    return count;
+  }
+
+  function buildSpanOpen(span) {
+    var meta = TAG_META[span.tag];
+    var activeCls = span.id === state.activeSpanId ? " is-active" : "";
+    return '<span class="ann ann-' + span.tag + activeCls + '" data-span-id="' + span.id + '" tabindex="0" role="button" aria-label="Tag ' + meta.key + ' ' + meta.name + '">'
+      + '<span class="ann-chip ann-chip-' + span.tag + '" aria-hidden="true">' + ICONS[span.tag] + meta.short + '</span>';
+  }
+
+  function buildSpanClose(span, isNested) {
+    var tickCls = span.tag === "escalation" ? "tick-l2-esc" : "tick-l1-" + span.tag;
+    var extra = "";
+    if (span.tag === "escalation") {
+      extra = '<span class="ann-close-label" aria-hidden="true">4</span>';
+    } else if (isNested) {
+      extra = '<span class="ann-close-label ann-close-l1" aria-hidden="true">' + TAG_META[span.tag].key + '</span>';
+    }
+    return '<span class="ann-tick ' + tickCls + '" aria-hidden="true"></span>' + extra + '</span>';
+  }
+
+  function renderProse(rec) {
+    var sorted = rec.spans.slice().sort(function (a, b) {
+      if (a.start !== b.start) return a.start - b.start;
+      return (b.end - b.start) - (a.end - a.start);
+    });
+
+    var pos = 0;
+    var out = "";
+
+    function renderRange(start, end, items) {
+      var cursor = start;
+      var i = 0;
+      while (i < items.length) {
+        var sp = items[i];
+        if (sp.start < cursor) { i++; continue; }
+        if (sp.end > end) { i++; continue; }
+        out += esc(rec.text.slice(cursor, sp.start));
+        var children = [];
+        var j = i + 1;
+        while (j < items.length && items[j].end <= sp.end) {
+          children.push(items[j]);
+          j++;
+        }
+        var nested = findParentContainer(sp, sorted) !== null;
+        out += buildSpanOpen(sp);
+        if (children.length > 0) {
+          renderRange(sp.start, sp.end, children);
+        } else {
+          out += esc(rec.text.slice(sp.start, sp.end));
+        }
+        out += buildSpanClose(sp, nested);
+        cursor = sp.end;
+        i = j;
+      }
+      out += esc(rec.text.slice(cursor, end));
+    }
+
+    renderRange(pos, rec.text.length, sorted);
+    msgProse.innerHTML = out;
+  }
+
+  function renderSpansList(rec) {
+    var sorted = rec.spans.slice().sort(function (a, b) {
+      if (a.start !== b.start) return a.start - b.start;
+      return (b.end - b.start) - (a.end - a.start);
+    });
+
+    spanCountTitle.textContent = "Tagged spans (" + sorted.length + ")";
+    charTotal.textContent = rec.text.length + " chars";
+
+    var overlaps = countOverlaps(sorted);
+    if (overlaps > 0) {
+      overlapPill.innerHTML = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><rect x="1" y="2.5" width="7" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="4" y="5" width="7" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2" fill="#F5F3FF"/></svg>Overlap: ' + (overlaps + 1) + ' spans';
+      overlapPill.hidden = false;
+      legendOverlapNote.textContent = "Nested overlap active (Lane 1 inside Lane 2)";
+    } else {
+      overlapPill.hidden = true;
+      legendOverlapNote.textContent = "No overlapping spans on this record";
+    }
+
+    if (sorted.length === 0) {
+      spansList.innerHTML = '<div class="span-row" style="grid-template-columns:1fr;color:var(--ink-muted);">No spans tagged yet. Select text in the message to add one.</div>';
+      return;
+    }
+
+    var html = sorted.map(function (sp) {
+      var meta = TAG_META[sp.tag];
+      var parent = findParentContainer(sp, sorted);
+      var rowCls = "span-row" + (parent ? " is-nested" : "") + (sp.id === state.activeSpanId ? " is-active" : "");
+      var laneText = sp.tag === "escalation"
+        ? (sorted.some(function (c) { return findParentContainer(c, sorted) === sp; }) ? "Lane 2 · outer" : "Lane 2")
+        : (parent ? "Lane 1 · in #" + TAG_META[parent.tag].key : "Lane 1");
+      var laneCls = sp.tag === "escalation" ? "lane-pill lane-pill-outer" : (parent ? "lane-pill lane-pill-inner" : "lane-pill");
+      var quote = rec.text.slice(sp.start, sp.end);
+      return '<div class="' + rowCls + '" data-row-id="' + sp.id + '">'
+        + '<button type="button" class="row-select-btn" data-focus-span="' + sp.id + '">'
+        + '<span class="row-tag-badge rtb-' + sp.tag + '" aria-hidden="true">' + meta.key + '</span>'
+        + '<span class="row-tag-label lbl-' + sp.tag + '">' + meta.name + '</span>'
+        + '</button>'
+        + '<span class="span-quote">“' + esc(quote) + '”</span>'
+        + '<span class="span-offset">' + sp.start + '–' + sp.end + '</span>'
+        + '<span class="' + laneCls + '">' + laneText + '</span>'
+        + '<button type="button" class="row-del-btn" data-del-span="' + sp.id + '" aria-label="Remove ' + meta.name + ' span">×</button>'
+        + '</div>';
+    }).join("");
+    spansList.innerHTML = html;
+  }
+
+  function renderQueue() {
+    var remaining = Math.max(0, TOTAL_RECORDS - state.savedCount - 1);
+    queueCount.innerHTML = state.currentId + ' <span>/ ' + TOTAL_RECORDS + '</span>';
+    queuePace.textContent = state.savedCount + ' saved · ' + remaining + ' left · break at #75';
+    var pct = Math.min(100, (state.savedCount / TOTAL_RECORDS) * 100);
+    progressFill.style.width = pct.toFixed(1) + "%";
+    progressBar.setAttribute("aria-valuenow", String(state.savedCount));
+  }
+
+  function renderUndoCue() {
+    if (state.pendingReturnId !== null) {
+      undoCue.classList.add("is-neutral");
+      undoText.textContent = "Editing #" + state.currentId;
+      undoBtn.textContent = "Back to #" + state.pendingReturnId;
+      return;
+    }
+    undoCue.classList.remove("is-neutral");
+    var outcomeLabel = state.lastSaved.outcome === "saved"
+      ? "saved"
+      : state.lastSaved.outcome === "skip_unclear"
+        ? "skipped"
+        : state.lastSaved.outcome === "guideline_gap"
+          ? "flagged"
+          : "corrupted";
+    undoText.textContent = "#" + state.lastSaved.id + " " + outcomeLabel;
+    undoBtn.textContent = "Undo";
+  }
+
+  function renderAll() {
+    var rec = RECORDS[state.currentId];
+    recordTitle.textContent = "Record #" + rec.id;
+    recordMeta.innerHTML = rec.meta;
+    renderProse(rec);
+    renderSpansList(rec);
+    renderQueue();
+    renderUndoCue();
+    selectionBar.hidden = true;
+    state.pendingSelection = null;
+  }
+
+  function setActiveTag(tagKey) {
+    if (!TAG_META[tagKey]) return;
+    state.activeTag = tagKey;
+    var btns = document.querySelectorAll(".tag-btn");
+    btns.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.tag === tagKey ? "true" : "false");
+    });
+    if (state.pendingSelection) {
+      selectionText.textContent = 'Tag “' + state.pendingSelection.quote.slice(0, 40) + (state.pendingSelection.quote.length > 40 ? "…" : "") + '” as ' + TAG_META[tagKey].short;
+      selAddBtn.textContent = "Add " + TAG_META[tagKey].name;
+    }
+    setStatus("Active tool: <strong>" + TAG_META[tagKey].key + " " + TAG_META[tagKey].name + "</strong> · Exits export separately from tags");
+  }
+
+  function clearNoteError() {
+    reviewerNote.classList.remove("needs-note");
+    noteError.hidden = true;
+    noteReqBadge.classList.remove("is-required");
+    noteReqBadge.textContent = "Optional on Save · Required for Exits";
+  }
+
+  function commitRecord(outcome) {
+    if (outcome !== "saved") {
+      if (!reviewerNote.value.trim()) {
+        reviewerNote.classList.add("needs-note");
+        noteError.hidden = false;
+        noteError.textContent = "Add a brief reason for " + outcome.replace("_", " ") + ".";
+        noteReqBadge.classList.add("is-required");
+        noteReqBadge.textContent = "Note required for this exit";
+        reviewerNote.focus();
+        setStatus("Please add a brief reviewer note before exiting with <strong>" + outcome + "</strong>.");
+        return;
+      }
+    }
+    clearNoteError();
+    var justDone = state.currentId;
+    state.lastSaved = { id: justDone, outcome: outcome };
+    if (state.pendingReturnId !== null) {
+      state.currentId = state.pendingReturnId;
+      state.pendingReturnId = null;
+      state.savedCount = Math.max(state.savedCount, state.currentId - 1);
+    } else {
+      state.savedCount = Math.min(TOTAL_RECORDS, state.savedCount + 1);
+      var nextId = justDone + 1;
+      if (!RECORDS[nextId]) nextId = 42;
+      state.currentId = nextId;
+    }
+    var nextRec = RECORDS[state.currentId];
+    state.activeSpanId = nextRec.spans[0] ? nextRec.spans[0].id : null;
+    reviewerNote.value = "";
+    draftStatus.innerHTML = '<span class="draft-dot" aria-hidden="true"></span>Draft saved';
+    renderAll();
+    var msg = outcome === "saved"
+      ? "Saved <strong>#" + justDone + "</strong>. Loaded record #" + state.currentId + "."
+      : "Recorded exit <strong>" + outcome + "</strong> for #" + justDone + " (separate from entity tags).";
+    setStatus(msg);
+  }
+
+  // Event bindings
+  document.querySelectorAll(".tag-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      setActiveTag(btn.dataset.tag);
+    });
+  });
+
+  msgProse.addEventListener("click", function (e) {
+    var ann = e.target.closest(".ann");
+    if (!ann) return;
+    e.stopPropagation();
+    state.activeSpanId = ann.dataset.spanId;
+    var rec = RECORDS[state.currentId];
+    renderProse(rec);
+    renderSpansList(rec);
+    var sp = rec.spans.find(function (x) { return x.id === state.activeSpanId; });
+    if (sp) {
+      setStatus("Focused <strong>" + TAG_META[sp.tag].key + " " + TAG_META[sp.tag].name + "</strong> (chars " + sp.start + "–" + sp.end + ")");
+    }
+  });
+
+  msgProse.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      var ann = e.target.closest(".ann");
+      if (ann) {
+        e.preventDefault();
+        state.activeSpanId = ann.dataset.spanId;
+        var rec = RECORDS[state.currentId];
+        renderProse(rec);
+        renderSpansList(rec);
+      }
+    }
+  });
+
+  msgProse.addEventListener("mouseup", function () {
+    var sel = window.getSelection();
+    if (!sel || sel.isCollapsed) {
+      selectionBar.hidden = true;
+      state.pendingSelection = null;
+      return;
+    }
+    var quote = sel.toString().trim();
+    if (!quote || quote.length < 2) {
+      selectionBar.hidden = true;
+      state.pendingSelection = null;
+      return;
+    }
+    var rec = RECORDS[state.currentId];
+    var idx = rec.text.indexOf(quote);
+    if (idx === -1) {
+      selectionBar.hidden = true;
+      state.pendingSelection = null;
+      return;
+    }
+    state.pendingSelection = { start: idx, end: idx + quote.length, quote: quote };
+    selectionText.textContent = 'Tag “' + quote.slice(0, 40) + (quote.length > 40 ? "…" : "") + '” as ' + TAG_META[state.activeTag].short;
+    selAddBtn.textContent = "Add " + TAG_META[state.activeTag].name;
+    selectionBar.hidden = false;
+  });
+
+  selAddBtn.addEventListener("click", function () {
+    if (!state.pendingSelection) return;
+    var rec = RECORDS[state.currentId];
+    var newId = "u" + (state.nextSpanSeq++);
+    rec.spans.push({
+      id: newId,
+      tag: state.activeTag,
+      start: state.pendingSelection.start,
+      end: state.pendingSelection.end
+    });
+    state.activeSpanId = newId;
+    if (window.getSelection) window.getSelection().removeAllRanges();
+    draftStatus.innerHTML = '<span class="draft-dot" aria-hidden="true"></span>Draft updated';
+    renderAll();
+    setStatus("Added <strong>" + TAG_META[state.activeTag].key + " " + TAG_META[state.activeTag].name + "</strong> span.");
+  });
+
+  spansList.addEventListener("click", function (e) {
+    var focusBtn = e.target.closest("[data-focus-span]");
+    if (focusBtn) {
+      state.activeSpanId = focusBtn.dataset.focusSpan;
+      var rec = RECORDS[state.currentId];
+      renderProse(rec);
+      renderSpansList(rec);
+      return;
+    }
+    var delBtn = e.target.closest("[data-del-span]");
+    if (delBtn) {
+      var id = delBtn.dataset.delSpan;
+      var rec2 = RECORDS[state.currentId];
+      var removed = rec2.spans.find(function (x) { return x.id === id; });
+      rec2.spans = rec2.spans.filter(function (x) { return x.id !== id; });
+      if (state.activeSpanId === id) {
+        state.activeSpanId = rec2.spans[0] ? rec2.spans[0].id : null;
+      }
+      draftStatus.innerHTML = '<span class="draft-dot" aria-hidden="true"></span>Draft updated';
+      renderAll();
+      if (removed) setStatus("Removed <strong>" + TAG_META[removed.tag].name + "</strong> span from #" + rec2.id + ".");
+    }
+  });
+
+  undoBtn.addEventListener("click", function () {
+    if (state.pendingReturnId !== null) {
+      state.currentId = state.pendingReturnId;
+      state.pendingReturnId = null;
+      state.savedCount = Math.max(state.savedCount, state.currentId - 1);
+      state.activeSpanId = RECORDS[state.currentId].spans[0] ? RECORDS[state.currentId].spans[0].id : null;
+      renderAll();
+      setStatus("Returned to record <strong>#" + state.currentId + "</strong>.");
+      return;
+    }
+    var targetId = state.lastSaved.id;
+    if (!RECORDS[targetId]) return;
+    state.pendingReturnId = state.currentId;
+    state.currentId = targetId;
+    state.savedCount = Math.max(0, state.savedCount - 1);
+    state.activeSpanId = RECORDS[targetId].spans[0] ? RECORDS[targetId].spans[0].id : null;
+    renderAll();
+    setStatus("Undid submit for <strong>#" + targetId + "</strong> — restored exact spans for editing.");
+  });
+
+  shortcutToggle.addEventListener("change", function () {
+    state.shortcutsEnabled = shortcutToggle.checked;
+    shortcutGuardNote.textContent = state.shortcutsEnabled
+      ? "Shortcuts pause while typing"
+      : "Single-key shortcuts disabled";
+    setStatus(state.shortcutsEnabled
+      ? "Single-key shortcuts <strong>1–4 enabled</strong> (paused inside inputs)."
+      : "Single-key shortcuts <strong>turned off</strong>.");
+  });
+
+  guideSearch.addEventListener("input", function () {
+    var q = guideSearch.value.trim().toLowerCase();
+    var rules = document.querySelectorAll("#guideRules .guide-rule");
+    var visible = 0;
+    rules.forEach(function (r) {
+      var hay = (r.textContent + " " + (r.dataset.keywords || "")).toLowerCase();
+      var match = !q || hay.indexOf(q) !== -1;
+      r.hidden = !match;
+      if (match) visible++;
+    });
+    guideEmpty.hidden = visible > 0;
+  });
+
+  reviewerNote.addEventListener("input", function () {
+    if (reviewerNote.value.trim()) clearNoteError();
+  });
+
+  document.getElementById("skipBtn").addEventListener("click", function () { commitRecord("skip_unclear"); });
+  document.getElementById("flagBtn").addEventListener("click", function () { commitRecord("guideline_gap"); });
+  document.getElementById("corruptBtn").addEventListener("click", function () { commitRecord("corrupted"); });
+  document.getElementById("saveNextBtn").addEventListener("click", function () { commitRecord("saved"); });
+  document.getElementById("draftBtn").addEventListener("click", function () {
+    draftStatus.innerHTML = '<span class="draft-dot" aria-hidden="true"></span>Draft saved just now';
+    setStatus("Saved draft for <strong>#" + state.currentId + "</strong> without advancing queue.");
+  });
+
+  // Guarded global keyboard shortcuts
+  document.addEventListener("keydown", function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !e.repeat) {
+      e.preventDefault();
+      commitRecord("saved");
+      return;
+    }
+    if (!state.shortcutsEnabled) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (isEditableTarget(document.activeElement) || isEditableTarget(e.target)) return;
+
+    var keyMap = { "1": "order", "2": "damage", "3": "refund", "4": "escalation" };
+    if (keyMap[e.key]) {
+      e.preventDefault();
+      setActiveTag(keyMap[e.key]);
+    }
+  });
+})();
+</script>
+</body>
+</html>

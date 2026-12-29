@@ -1,0 +1,3486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fraud-Alert Policy Builder</title>
+<style>
+  :root {
+    --bg-canvas: #f1f4f9;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-inset: #f4f6fa;
+    --border: #d8e0eb;
+    --border-strong: #c2cddc;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+
+    /* Combinator semantics: ANY (OR) = warm amber, ALL (AND) = crisp indigo */
+    --any-accent: #d97706;
+    --any-accent-strong: #b45309;
+    --any-border: #f2cf84;
+    --any-rail: #e7b451;
+    --any-bg: #fffdf6;
+    --any-tint: #fef3c7;
+    --any-tint-strong: #fde68a;
+
+    --all-accent: #4338ca;
+    --all-accent-strong: #3730a3;
+    --all-border: #c5cef9;
+    --all-rail: #96a4ec;
+    --all-bg: #f6f8ff;
+    --all-tint: #e0e7ff;
+    --all-tint-strong: #c7d2fe;
+
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --success: #047857;
+    --success-bg: #ecfdf5;
+    --success-border: #a7f3d0;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --shadow-bar: 0 -4px 18px rgba(15, 23, 42, 0.05);
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --chevron-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%23475569' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text);
+    background: var(--bg-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+
+  .app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Top Header ── */
+  .topbar {
+    height: 54px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 22px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .title-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.01em;
+  }
+
+  .breadcrumbs span.sep {
+    color: #94a3b8;
+  }
+
+  .policy-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .policy-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border: 1px solid var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .status-badge.is-dirty {
+    border-color: var(--any-border);
+    background: var(--any-tint);
+    color: var(--any-accent-strong);
+  }
+
+  .status-badge.is-invalid {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-chip strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ── Main Two-Column Workspace ── */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 364px;
+    gap: 16px;
+    padding: 14px 20px;
+    overflow: hidden;
+  }
+
+  .builder-pane,
+  .summary-pane {
+    min-height: 0;
+    min-width: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .builder-pane::-webkit-scrollbar,
+  .summary-pane::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .builder-pane::-webkit-scrollbar-thumb,
+  .summary-pane::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+
+  .builder-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 2px;
+    padding-bottom: 4px;
+  }
+
+  .pane-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 26px;
+    padding: 0 2px;
+  }
+
+  .pane-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .legend-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+  }
+
+  .legend-swatch.any {
+    background: var(--any-accent);
+  }
+
+  .legend-swatch.all {
+    background: var(--all-accent);
+  }
+
+  /* ── Group Card & Nested Scoping ── */
+  .group-card {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+    --accent: var(--any-accent);
+    --accent-strong: var(--any-accent-strong);
+    --g-border: var(--any-border);
+    --g-rail: var(--any-rail);
+    --g-bg: var(--any-bg);
+    --g-tint: var(--any-tint);
+    --g-tint-strong: var(--any-tint-strong);
+    --pad-top: 10px;
+    --pad-bottom: 10px;
+    --divider-h: 20px;
+    --rail-gutter: 46px;
+    --rail-offset: -24px;
+  }
+
+  .group-card.is-all {
+    --accent: var(--all-accent);
+    --accent-strong: var(--all-accent-strong);
+    --g-border: var(--all-border);
+    --g-rail: var(--all-rail);
+    --g-bg: var(--all-bg);
+    --g-tint: var(--all-tint);
+    --g-tint-strong: var(--all-tint-strong);
+  }
+
+  .group-card.depth-0 {
+    --pad-top: 12px;
+    --pad-bottom: 10px;
+    --divider-h: 26px;
+    background: var(--bg-surface);
+    border-color: var(--border-strong);
+    border-left: 4px solid var(--accent);
+    box-shadow: var(--shadow-card);
+  }
+
+  .group-card.depth-1 {
+    background: var(--g-bg);
+    border-color: var(--g-border);
+    border-left: 3.5px solid var(--accent);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .group-card.depth-2 {
+    background: var(--bg-surface);
+    border: 1px dashed var(--g-rail);
+    border-left: 3.5px solid var(--accent);
+    --rail-gutter: 40px;
+    --rail-offset: -21px;
+  }
+
+  .group-card.depth-3 {
+    background: var(--g-bg);
+    border: 1px solid var(--g-border);
+    border-left: 3px solid var(--accent);
+    --rail-gutter: 36px;
+    --rail-offset: -19px;
+  }
+
+  .group-card.is-hovered {
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent), var(--shadow-sm);
+    border-color: var(--accent);
+  }
+
+  /* Test overlay highlights */
+  .group-card.test-matched {
+    box-shadow: 0 0 0 1.5px #f87171, var(--shadow-sm);
+  }
+
+  .group-card.test-unmatched {
+    border-color: var(--border);
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 12px 0 12px;
+    height: 36px;
+    border-bottom: 1px solid color-mix(in srgb, var(--g-border) 70%, transparent);
+    background: color-mix(in srgb, var(--g-tint) 38%, transparent);
+    border-top-right-radius: 9px;
+  }
+
+  .group-card.depth-0 > .group-header {
+    height: 46px;
+    padding: 0 14px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--g-tint) 55%, #ffffff) 0%, #ffffff 55%);
+    border-bottom-color: var(--border);
+  }
+
+  .group-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .match-prefix {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .combinator-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border-strong);
+    box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.04);
+  }
+
+  .comb-btn {
+    border: 0;
+    background: transparent;
+    padding: 2px 9px;
+    height: 22px;
+    border-radius: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .group-card.depth-0 > .group-header .comb-btn {
+    height: 24px;
+    padding: 2px 11px;
+    font-size: 11px;
+  }
+
+  .comb-btn:hover:not(.active) {
+    color: var(--text);
+    background: var(--bg-inset);
+  }
+
+  .comb-btn.active.is-any {
+    background: var(--any-accent);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(180, 83, 9, 0.25);
+  }
+
+  .comb-btn.active.is-all {
+    background: var(--all-accent);
+    color: #ffffff;
+    box-shadow: 0 1px 2px rgba(55, 48, 163, 0.25);
+  }
+
+  .group-role-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 19px;
+    padding: 0 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: var(--g-tint);
+    color: var(--accent-strong);
+    white-space: nowrap;
+  }
+
+  .group-scope-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .group-count {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .test-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 19px;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .test-pill.hit {
+    background: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+  }
+
+  .test-pill.miss {
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #e2e8f0;
+  }
+
+  .group-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  /* Compact action buttons inside group headers */
+  .act-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+
+  .act-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .act-btn.add-btn {
+    color: var(--accent-strong);
+    background: rgba(255, 255, 255, 0.72);
+    border-color: color-mix(in srgb, var(--g-border) 90%, #cbd5e1);
+  }
+
+  .act-btn.add-btn:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: var(--accent);
+    color: var(--accent-strong);
+  }
+
+  .act-btn.danger-btn:hover:not(:disabled) {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+
+  .act-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .act-btn svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ── Tree Spine & Elbow Connectors ── */
+  .group-children {
+    position: relative;
+    padding: var(--pad-top) 12px var(--pad-bottom) var(--rail-gutter);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .group-card.depth-0 > .group-children {
+    padding-right: 14px;
+  }
+
+  .child-slot {
+    position: relative;
+  }
+
+  .logic-divider {
+    position: relative;
+    height: var(--divider-h);
+    display: flex;
+    align-items: center;
+  }
+
+  .logic-divider::before {
+    content: "";
+    position: absolute;
+    left: var(--rail-offset);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--g-rail);
+  }
+
+  .logic-pill {
+    position: absolute;
+    left: calc(var(--rail-offset) + 1px);
+    top: 50%;
+    transform: translate(-50%, -50%);
+    height: 17px;
+    min-width: 30px;
+    padding: 0 5px;
+    border-radius: 999px;
+    border: 1px solid var(--g-border);
+    background: var(--g-tint);
+    color: var(--accent-strong);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+    box-shadow: 0 0 0 2px var(--bg-surface);
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+
+  .group-card.depth-1 > .group-children .logic-pill {
+    box-shadow: 0 0 0 2px var(--g-bg);
+  }
+
+  .logic-pill:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+
+  .child-content {
+    position: relative;
+    --tick-y: 19px;
+  }
+
+  .child-content.is-group-node {
+    --tick-y: 18px;
+  }
+
+  .child-content.is-root-rule {
+    --tick-y: 23px;
+  }
+
+  /* Vertical line along middle/first nodes */
+  .child-slot:not(.is-last) > .child-content::before {
+    content: "";
+    position: absolute;
+    left: var(--rail-offset);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--g-rail);
+  }
+
+  /* Extend first child's rail right up to the group header seam */
+  .child-slot.is-first:not(.is-last) > .child-content::before {
+    top: calc(-1 * var(--pad-top));
+  }
+
+  /* Horizontal branch tick for non-last nodes */
+  .child-slot:not(.is-last) > .child-content::after {
+    content: "";
+    position: absolute;
+    left: var(--rail-offset);
+    top: var(--tick-y);
+    width: calc(-1 * var(--rail-offset));
+    height: 2px;
+    background: var(--g-rail);
+  }
+
+  /* Clean rounded L-elbow for last child (terminates rail cleanly!) */
+  .child-slot.is-last > .child-content::before {
+    content: "";
+    position: absolute;
+    left: var(--rail-offset);
+    top: 0;
+    width: calc(-1 * var(--rail-offset));
+    height: calc(var(--tick-y) + 2px);
+    border-left: 2px solid var(--g-rail);
+    border-bottom: 2px solid var(--g-rail);
+    border-bottom-left-radius: 7px;
+    pointer-events: none;
+  }
+
+  .child-slot.is-first.is-last > .child-content::before {
+    top: calc(-1 * var(--pad-top));
+    height: calc(var(--tick-y) + var(--pad-top) + 2px);
+  }
+
+  /* ── Root Group Footer Action Bar ── */
+  .group-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 44px;
+    padding: 0 14px;
+    border-top: 1px dashed var(--border-strong);
+    background: #fafbfd;
+    border-bottom-right-radius: 9px;
+  }
+
+  .footer-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .root-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 120ms ease, background-color 120ms ease, color 120ms ease;
+  }
+
+  .root-add-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: #f8faff;
+  }
+
+  .root-add-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .footer-hint {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Rule Row ── */
+  .rule-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 38px;
+    padding: 4px 6px 4px 8px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    box-shadow: 0 1px 1px rgba(15, 23, 42, 0.03);
+    transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  }
+
+  .rule-row.is-root-rule {
+    min-height: 46px;
+    padding: 6px 8px 6px 10px;
+    border-left: 3px solid #94a3b8;
+    border-radius: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .rule-row:hover {
+    border-color: #94a3b8;
+  }
+
+  .rule-row.is-hovered {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+    background: #fcfdff;
+  }
+
+  .rule-row.is-invalid {
+    border-color: #f87171;
+    background: #fffafa;
+  }
+
+  .rule-row.test-matched {
+    border-color: #f87171;
+    background: #fff8f8;
+  }
+
+  .rule-row.test-unmatched {
+    border-color: #e2e8f0;
+    background: #f9fafb;
+  }
+
+  .rule-kind-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    background: var(--bg-inset);
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+
+  .rule-kind-dot.kind-currency { background: #ecfdf5; color: #047857; }
+  .rule-kind-dot.kind-country { background: #eff6ff; color: #1d4ed8; }
+  .rule-kind-dot.kind-count { background: #fef3c7; color: #b45309; }
+  .rule-kind-dot.kind-days { background: #f3e8ff; color: #6d28d9; }
+  .rule-kind-dot.kind-list { background: #fdf2f8; color: #be185d; }
+  .rule-kind-dot.kind-boolean { background: #f1f5f9; color: #334155; }
+  .rule-kind-dot.kind-enum,
+  .rule-kind-dot.kind-text { background: #f1f5f9; color: #475569; }
+
+  .rule-kind-dot svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .ctrl-select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 28px;
+    padding: 0 24px 0 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+    background-image: var(--chevron-svg);
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 120ms ease, background-color 120ms ease;
+    text-overflow: ellipsis;
+  }
+
+  .ctrl-select:hover {
+    border-color: var(--border-strong);
+    background-color: #ffffff;
+  }
+
+  .ctrl-select.field-select {
+    width: 196px;
+    flex-shrink: 0;
+    font-weight: 600;
+  }
+
+  .ctrl-select.op-select {
+    width: 136px;
+    flex-shrink: 0;
+    color: var(--text-secondary);
+  }
+
+  .value-slot {
+    flex: 1;
+    min-width: 170px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Field-specific input controls */
+  .input-group {
+    display: inline-flex;
+    align-items: stretch;
+    height: 28px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    overflow: hidden;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .input-group:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+  }
+
+  .input-group.is-invalid {
+    border-color: #ef4444;
+  }
+
+  .input-adorn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 8px;
+    background: var(--bg-inset);
+    border-right: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .input-adorn.suffix {
+    border-right: 0;
+    border-left: 1px solid var(--border);
+    font-weight: 500;
+    color: var(--text-muted);
+    font-size: 11px;
+  }
+
+  .input-num {
+    border: 0;
+    outline: none;
+    background: transparent;
+    padding: 0 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    width: 78px;
+    text-align: right;
+  }
+
+  .input-num::-webkit-inner-spin-button,
+  .input-num::-webkit-outer-spin-button {
+    opacity: 0.45;
+  }
+
+  .currency-group .input-num {
+    width: 82px;
+  }
+
+  .currency-between-sep {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* Integer count stepper */
+  .stepper {
+    display: inline-flex;
+    align-items: stretch;
+    height: 28px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .stepper:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+  }
+
+  .stepper-btn {
+    width: 26px;
+    border: 0;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .stepper-btn:hover {
+    background: var(--bg-inset);
+    color: var(--text);
+  }
+
+  .stepper-btn.dec {
+    border-right: 1px solid var(--border);
+  }
+
+  .stepper-btn.inc {
+    border-left: 1px solid var(--border);
+  }
+
+  .stepper-input {
+    width: 44px;
+    border: 0;
+    outline: none;
+    text-align: center;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: #ffffff;
+    padding: 0 2px;
+    -moz-appearance: textfield;
+  }
+
+  .stepper-input::-webkit-inner-spin-button,
+  .stepper-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .unit-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .duration-hint {
+    display: inline-flex;
+    align-items: center;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: #f5f3ff;
+    color: #6d28d9;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Country / attribute comparison picker */
+  .compare-group {
+    display: inline-flex;
+    align-items: stretch;
+    height: 28px;
+    flex: 1;
+    max-width: 248px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .compare-group:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+  }
+
+  .compare-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border-right: 1px solid var(--border);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .compare-tag.mode-field {
+    background: #eff6ff;
+    color: #1d4ed8;
+  }
+
+  .compare-tag.mode-value {
+    background: var(--bg-inset);
+    color: var(--text-secondary);
+  }
+
+  .compare-tag svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .compare-select {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    height: 100%;
+    padding: 0 22px 0 8px;
+    background-color: transparent;
+    background-image: var(--chevron-svg);
+    background-repeat: no-repeat;
+    background-position: right 6px center;
+    appearance: none;
+    -webkit-appearance: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* Managed list token picker */
+  .list-picker-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    flex: 1;
+    max-width: 248px;
+    border-radius: 5px;
+    border: 1px solid #f0c2d8;
+    background: #fdf2f8;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .list-picker-wrap:focus-within {
+    border-color: #be185d;
+    box-shadow: 0 0 0 2px rgba(190, 24, 93, 0.14);
+  }
+
+  .list-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 8px;
+    color: #be185d;
+    pointer-events: none;
+    flex-shrink: 0;
+  }
+
+  .list-icon-badge svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .list-select {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background-color: transparent;
+    background-image: var(--chevron-svg);
+    background-repeat: no-repeat;
+    background-position: right 7px center;
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0 24px 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #831843;
+    cursor: pointer;
+  }
+
+  .input-text {
+    height: 28px;
+    flex: 1;
+    max-width: 248px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 500;
+    outline: none;
+  }
+
+  .input-text:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+  }
+
+  .input-text.is-invalid {
+    border-color: #ef4444;
+  }
+
+  .bool-toggle {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-inset);
+  }
+
+  .bool-btn {
+    border: 0;
+    background: transparent;
+    height: 22px;
+    padding: 0 11px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .bool-btn.active {
+    background: #ffffff;
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.1);
+  }
+
+  .rule-remove-btn {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #94a3b8;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .rule-remove-btn:hover {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .rule-remove-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .empty-state {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px dashed #fca5a5;
+    background: #fef2f2;
+    color: #991b1b;
+    font-size: 12px;
+  }
+
+  .empty-state-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .empty-link-btn {
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1px solid #fca5a5;
+    background: #ffffff;
+    color: #b91c1c;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .empty-link-btn:hover {
+    background: #fee2e2;
+  }
+
+  .root-branch-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  /* ── Right Sidebar: Summary & Evaluator ── */
+  .summary-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 4px;
+  }
+
+  .side-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .side-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    height: 42px;
+    padding: 0 12px 0 14px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .side-tabs {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 6px;
+    background: #e9eef5;
+    border: 1px solid #d7dfe9;
+  }
+
+  .side-tab {
+    border: 0;
+    background: transparent;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .side-tab.active {
+    background: #ffffff;
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 120ms ease, color 120ms ease;
+  }
+
+  .copy-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .copy-btn.copied {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .copy-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .summary-body {
+    padding: 14px 15px 15px;
+  }
+
+  .summary-lead {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .summary-lead strong {
+    color: var(--text);
+  }
+
+  .sum-comb {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.6;
+    vertical-align: baseline;
+    text-transform: uppercase;
+  }
+
+  .sum-comb.is-any {
+    background: var(--any-tint);
+    color: var(--any-accent-strong);
+  }
+
+  .sum-comb.is-all {
+    background: var(--all-tint);
+    color: var(--all-accent-strong);
+  }
+
+  .summary-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .summary-nested-list {
+    list-style: none;
+    margin: 6px 0 0 4px;
+    padding: 0 0 0 10px;
+    border-left: 2px solid var(--all-rail);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .summary-nested-list.is-any {
+    border-left-color: var(--any-rail);
+  }
+
+  .summary-item {
+    position: relative;
+    padding: 7px 9px;
+    border-radius: 7px;
+    border: 1px solid #e6ebf2;
+    background: #fafbfd;
+    font-size: 12px;
+    line-height: 1.52;
+    color: #334155;
+    transition: border-color 120ms ease, background-color 120ms ease;
+    cursor: default;
+  }
+
+  .summary-item.is-root-any {
+    border-left: 2.5px solid var(--any-rail);
+  }
+
+  .summary-item.is-root-all {
+    border-left: 2.5px solid var(--all-rail);
+  }
+
+  .summary-item.is-hovered {
+    border-color: var(--primary);
+    background: #f0f6ff;
+  }
+
+  .summary-num {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 10px;
+    font-weight: 700;
+    vertical-align: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sum-clause {
+    border-radius: 3px;
+    padding: 0 1px;
+    transition: background-color 120ms ease;
+  }
+
+  .sum-clause.is-hovered {
+    background: #dbeafe;
+  }
+
+  .sum-field {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .sum-val {
+    display: inline-block;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: #eef2f7;
+    border: 1px solid #dce3ed;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.5;
+  }
+
+  .sum-val.kind-list {
+    background: #fdf2f8;
+    border-color: #f3c6dc;
+    color: #831843;
+    font-family: var(--font-sans);
+  }
+
+  .sum-val.kind-field {
+    background: #eff6ff;
+    border-color: #c7d9fb;
+    color: #1e40af;
+    font-family: var(--font-sans);
+  }
+
+  .sum-join {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0 3px;
+  }
+
+  .sum-join.is-and { color: var(--all-accent); }
+  .sum-join.is-or { color: var(--any-accent-strong); }
+
+  /* Boolean expression box */
+  .formula-section {
+    padding: 11px 14px 13px;
+    border-top: 1px solid var(--border);
+    background: #f8fafc;
+  }
+
+  .formula-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .formula-code {
+    margin: 0;
+    padding: 9px 10px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.58;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .tok-or { color: #fbbf24; font-weight: 700; }
+  .tok-and { color: #93c5fd; font-weight: 700; }
+  .tok-paren { color: #64748b; }
+  .tok-val { color: #86efac; }
+
+  /* Live Test Tab */
+  .test-body {
+    padding: 12px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .verdict-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--danger-border);
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .verdict-box.clear {
+    border-color: var(--success-border);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .verdict-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .verdict-sub {
+    font-size: 11px;
+    opacity: 0.9;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .test-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .test-field-row {
+    display: grid;
+    grid-template-columns: 1fr 142px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .test-field-row label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .test-input,
+  .test-select {
+    height: 27px;
+    padding: 0 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: #ffffff;
+    font-size: 11.5px;
+    font-weight: 500;
+    width: 100%;
+  }
+
+  .test-note {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-muted);
+    padding-top: 2px;
+    border-top: 1px dashed var(--border);
+  }
+
+  /* Outcome & Stats Card */
+  .config-body {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .config-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .config-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .config-select {
+    flex: 1;
+    max-width: 210px;
+    height: 28px;
+  }
+
+  .sev-group {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 6px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+  }
+
+  .sev-btn {
+    border: 0;
+    background: transparent;
+    height: 22px;
+    padding: 0 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .sev-btn.active.low { background: #e0f2fe; color: #0369a1; }
+  .sev-btn.active.high { background: #fef3c7; color: #b45309; }
+  .sev-btn.active.critical { background: #fee2e2; color: #b91c1c; }
+
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid #edf1f6;
+  }
+
+  .stat-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 4px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid #e6ebf2;
+  }
+
+  .stat-num {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  /* ── Bottom Sticky Save / Apply Bar ── */
+  .save-bar {
+    height: 62px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 22px;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-bar);
+    z-index: 20;
+  }
+
+  .save-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .save-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .save-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    flex-shrink: 0;
+  }
+
+  .save-dot.dirty {
+    background: #f59e0b;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+  }
+
+  .save-dot.invalid {
+    background: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+  }
+
+  .save-meta {
+    font-size: 12px;
+    color: var(--text-muted);
+    border-left: 1px solid var(--border);
+    padding-left: 12px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .save-meta.is-error {
+    color: var(--danger);
+    font-weight: 600;
+  }
+
+  .save-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+
+  .btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--text-secondary);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-inset);
+    color: var(--text);
+  }
+
+  .btn-secondary {
+    background: #ffffff;
+    border-color: var(--border-strong);
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    border-color: #94a3b8;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+    padding: 0 18px;
+    box-shadow: 0 1px 2px rgba(29, 78, 216, 0.25);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Toast notification (Undo / Save feedback) */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 76px;
+    transform: translate(-50%, 10px);
+    opacity: 0;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 500;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.26);
+    transition: opacity 160ms ease, transform 160ms ease;
+    z-index: 50;
+  }
+
+  .toast.visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+  }
+
+  .toast.success {
+    background: #065f46;
+  }
+
+  .toast-undo {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .toast-undo:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  @media (max-width: 1120px), (max-height: 700px) {
+    .app {
+      height: auto;
+      min-height: 100vh;
+      overflow: visible;
+    }
+    .workspace {
+      grid-template-columns: 1fr;
+      overflow: visible;
+    }
+    .save-bar {
+      position: sticky;
+      bottom: 0;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.5 5 5.4v5.3c0 4.5 3 8.6 7 10.3 4-1.7 7-5.8 7-10.3V5.4L12 2.5z"/>
+          <path d="M9.2 12l2 2 3.8-4"/>
+        </svg>
+      </div>
+      <div class="title-stack">
+        <div class="breadcrumbs">
+          <span>Risk Controls</span>
+          <span class="sep">/</span>
+          <span>Fraud Policies</span>
+          <span class="sep">/</span>
+          <span>Checkout</span>
+        </div>
+        <div class="policy-title-row">
+          <h1 class="policy-title">High-Risk Checkout Alert</h1>
+          <span id="headerBadge" class="status-badge">
+            <span class="status-dot"></span>
+            <span id="headerBadgeText">Active · v4</span>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="meta-chip" title="Policy evaluation scope">
+        <span>Trigger:</span>
+        <strong>On checkout submission</strong>
+      </div>
+      <div class="meta-chip" id="topVersionChip">
+        <span>Last applied:</span>
+        <strong id="lastAppliedText">Today, 3:42 PM</strong>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left: Nested Rule Builder -->
+    <section class="builder-pane" aria-label="Nested conditional rule builder">
+      <div class="pane-meta">
+        <div class="pane-title">
+          <span>Condition Builder</span>
+        </div>
+        <div class="legend" aria-label="Combinator color key">
+          <span class="legend-item"><span class="legend-swatch any"></span>Match ANY (OR)</span>
+          <span class="legend-item"><span class="legend-swatch all"></span>Match ALL (AND)</span>
+          <span class="legend-item" style="color:#94a3b8;">·</span>
+          <span class="legend-item">Max 3 nesting levels</span>
+        </div>
+      </div>
+      <div id="builderRoot"></div>
+    </section>
+
+    <!-- Right: Live Plain-Language Summary / Test Tab -->
+    <aside class="summary-pane" aria-label="Policy summary and testing">
+      <div class="side-card">
+        <div class="side-card-head">
+          <div class="side-tabs" role="tablist" aria-label="Summary panel view">
+            <button type="button" role="tab" id="tabSummary" class="side-tab active" aria-selected="true">Plain-language summary</button>
+            <button type="button" role="tab" id="tabTest" class="side-tab" aria-selected="false">Test order</button>
+          </div>
+          <button type="button" id="copySummaryBtn" class="copy-btn" title="Copy plain-language summary">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>
+              <path d="M3.5 10.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v.5"/>
+            </svg>
+            <span id="copyBtnLabel">Copy</span>
+          </button>
+        </div>
+
+        <div id="summaryTabPanel">
+          <div class="summary-body" id="summaryContent"></div>
+          <div class="formula-section">
+            <div class="formula-label">Logic expression</div>
+            <pre class="formula-code" id="formulaCode"></pre>
+          </div>
+        </div>
+
+        <div id="testTabPanel" hidden>
+          <div class="test-body" id="testContent"></div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <div class="config-body">
+          <div class="config-row">
+            <label class="config-label" for="actionSelect">When triggered</label>
+            <select id="actionSelect" class="ctrl-select config-select">
+              <option value="flag">Flag for manual review</option>
+              <option value="hold">Hold order &amp; alert team</option>
+              <option value="block">Block checkout attempt</option>
+              <option value="alert">Send fraud alert only</option>
+            </select>
+          </div>
+          <div class="config-row">
+            <span class="config-label">Alert severity</span>
+            <div class="sev-group" role="group" aria-label="Alert severity">
+              <button type="button" class="sev-btn low" data-sev="medium">Medium</button>
+              <button type="button" class="sev-btn high active" data-sev="high">High</button>
+              <button type="button" class="sev-btn critical" data-sev="critical">Critical</button>
+            </div>
+          </div>
+          <div class="stats-strip" id="statsStrip">
+            <div class="stat-cell">
+              <span class="stat-num" id="statBranches">3</span>
+              <span class="stat-lbl">Branches</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-num" id="statRules">5</span>
+              <span class="stat-lbl">Rules</span>
+            </div>
+            <div class="stat-cell">
+              <span class="stat-num" id="statDepth">2 / 3</span>
+              <span class="stat-lbl">Depth</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Primary Save / Apply Bar -->
+  <footer class="save-bar" role="region" aria-label="Save and apply policy">
+    <div class="save-status">
+      <span class="save-indicator">
+        <span class="save-dot" id="saveDot"></span>
+        <span id="saveStateText">Up to date</span>
+      </span>
+      <span class="save-meta" id="saveMetaText">All 5 rules valid · 3 top-level branches</span>
+    </div>
+    <div class="save-actions">
+      <button type="button" class="btn btn-ghost" id="discardBtn" disabled>Discard changes</button>
+      <button type="button" class="btn btn-secondary" id="saveDraftBtn">Save draft</button>
+      <button type="button" class="btn btn-primary" id="applyBtn">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.2 8.4l3 3 6.6-6.8"/>
+        </svg>
+        <span id="applyBtnLabel">Apply policy</span>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button type="button" class="toast-undo" id="toastUndoBtn" hidden>Undo</button>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const MAX_DEPTH = 3; // 0 = root, 1 = subgroup, 2 = nested subgroup, 3 = max nested
+
+  const ICONS = {
+    plus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3.2v9.6M3.2 8h9.6"/></svg>',
+    subgroup: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="4.5" height="4.5" rx="1"/><rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1"/><path d="M4.25 6.5v5.25H9.5"/></svg>',
+    ungroup: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2.5" width="12" height="11" rx="2" stroke-dasharray="2.4 2"/><path d="M11 8H5.5M7.5 5.8L5.3 8l2.2 2.2"/></svg>',
+    trash: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6 4V2.8a.8.8 0 0 1 .8-.8h2.4a.8.8 0 0 1 .8.8V4m1.3 0-.55 8.4a1.2 1.2 0 0 1-1.2 1.1H6.45a1.2 1.2 0 0 1-1.2-1.1L4.7 4"/></svg>',
+    close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>',
+    currency: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2v11.6M10.7 4.9c-.4-.9-1.4-1.4-2.7-1.4-1.6 0-2.7.8-2.7 2s1 1.8 2.7 2.2 2.8 1 2.8 2.3-1.2 2.1-2.9 2.1c-1.4 0-2.5-.6-2.9-1.5"/></svg>',
+    country: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M2.5 8h11M8 2.2a9 9 0 0 1 0 11.6M8 2.2a9 9 0 0 0 0 11.6"/></svg>',
+    count: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h10M3 10h10M6.2 2.8L4.8 13.2M11.2 2.8L9.8 13.2"/></svg>',
+    days: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8.2" r="5.4"/><path d="M8 5.2v3.2l2.1 1.3"/></svg>',
+    list: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 4.2h.01M3 8h.01M3 11.8h.01M6 4.2h7M6 8h7M6 11.8h7"/></svg>',
+    compare: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 5.5h8.8L9.5 3.3M13.2 10.5H4.4l2.1 2.2"/></svg>',
+    bool: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.8" width="12" height="6.4" rx="3.2"/><circle cx="10.8" cy="8" r="1.4" fill="currentColor"/></svg>'
+  };
+
+  const COUNTRY_FIELDS = [
+    { key: 'billing_country', label: 'Billing country' },
+    { key: 'shipping_country', label: 'Shipping country' },
+    { key: 'ip_country', label: 'IP country' },
+    { key: 'card_country', label: 'Card issuing country' }
+  ];
+
+  const COUNTRIES = [
+    { code: 'US', label: 'United States' },
+    { code: 'CA', label: 'Canada' },
+    { code: 'GB', label: 'United Kingdom' },
+    { code: 'DE', label: 'Germany' },
+    { code: 'FR', label: 'France' },
+    { code: 'SG', label: 'Singapore' },
+    { code: 'BR', label: 'Brazil' },
+    { code: 'NG', label: 'Nigeria' },
+    { code: 'AU', label: 'Australia' },
+    { code: 'JP', label: 'Japan' }
+  ];
+
+  const EMAIL_LISTS = [
+    'disposable domains',
+    'free webmail providers',
+    'high-risk TLDs',
+    'newly registered domains',
+    'trusted corporate domains'
+  ];
+
+  const DISPOSABLE_SAMPLE = new Set([
+    'mailinator.com', 'tempmail.com', 'guerrillamail.com',
+    '10minutemail.com', 'yopmail.com', 'throwaway.email', 'trashmail.com'
+  ]);
+  const FREE_WEBMAIL_SAMPLE = new Set([
+    'gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com'
+  ]);
+
+  const FIELD_DEFS = {
+    order_total: {
+      label: 'Order total',
+      type: 'currency',
+      icon: 'currency',
+      operators: [
+        { value: 'gt', label: 'greater than', sym: '>' },
+        { value: 'gte', label: 'at least', sym: '≥' },
+        { value: 'lt', label: 'less than', sym: '<' },
+        { value: 'lte', label: 'at most', sym: '≤' },
+        { value: 'eq', label: 'is equal to', sym: '=' },
+        { value: 'neq', label: 'is not equal to', sym: '≠' },
+        { value: 'between', label: 'is between', sym: '∈' }
+      ],
+      defaultOp: 'gt',
+      defaultValue: 250
+    },
+    shipping_country: {
+      label: 'Shipping country',
+      type: 'country',
+      icon: 'country',
+      operators: [
+        { value: 'neq', label: 'is not equal to', sym: '≠' },
+        { value: 'eq', label: 'is equal to', sym: '=' }
+      ],
+      defaultOp: 'neq',
+      defaultValue: 'field:billing_country'
+    },
+    billing_country: {
+      label: 'Billing country',
+      type: 'country',
+      icon: 'country',
+      operators: [
+        { value: 'neq', label: 'is not equal to', sym: '≠' },
+        { value: 'eq', label: 'is equal to', sym: '=' }
+      ],
+      defaultOp: 'neq',
+      defaultValue: 'field:ip_country'
+    },
+    card_country: {
+      label: 'Card issuing country',
+      type: 'country',
+      icon: 'country',
+      operators: [
+        { value: 'neq', label: 'is not equal to', sym: '≠' },
+        { value: 'eq', label: 'is equal to', sym: '=' }
+      ],
+      defaultOp: 'neq',
+      defaultValue: 'field:billing_country'
+    },
+    failed_attempts_1h: {
+      label: 'Failed attempts in 1 hour',
+      type: 'count',
+      unit: 'attempts',
+      icon: 'count',
+      operators: [
+        { value: 'gte', label: 'at least', sym: '≥' },
+        { value: 'gt', label: 'greater than', sym: '>' },
+        { value: 'lte', label: 'at most', sym: '≤' },
+        { value: 'lt', label: 'less than', sym: '<' },
+        { value: 'eq', label: 'is equal to', sym: '=' }
+      ],
+      defaultOp: 'gte',
+      defaultValue: 3
+    },
+    account_age_days: {
+      label: 'Account age (days)',
+      type: 'days',
+      unit: 'days',
+      icon: 'days',
+      operators: [
+        { value: 'lt', label: 'less than', sym: '<' },
+        { value: 'lte', label: 'at most', sym: '≤' },
+        { value: 'gt', label: 'greater than', sym: '>' },
+        { value: 'gte', label: 'at least', sym: '≥' },
+        { value: 'eq', label: 'is equal to', sym: '=' }
+      ],
+      defaultOp: 'lt',
+      defaultValue: 14
+    },
+    email_domain: {
+      label: 'Email domain',
+      type: 'list',
+      icon: 'list',
+      operators: [
+        { value: 'in_list', label: 'is in list', sym: '∈' },
+        { value: 'not_in_list', label: 'is not in list', sym: '∉' },
+        { value: 'ends_with', label: 'ends with', sym: 'ends' },
+        { value: 'eq', label: 'is equal to', sym: '=' }
+      ],
+      defaultOp: 'in_list',
+      defaultValue: 'disposable domains'
+    },
+    ip_proxy: {
+      label: 'IP proxy / VPN detected',
+      type: 'boolean',
+      icon: 'bool',
+      operators: [
+        { value: 'is', label: 'is', sym: '=' }
+      ],
+      defaultOp: 'is',
+      defaultValue: true
+    }
+  };
+
+  const ACTION_VERBS = {
+    flag: 'Trigger a fraud alert & flag for review',
+    hold: 'Hold the order & send an alert',
+    block: 'Block checkout & trigger an alert',
+    alert: 'Send a fraud alert'
+  };
+
+  let idCounter = 10;
+  const uid = (prefix) => `${prefix}_${++idCounter}`;
+  const clone = (obj) => JSON.parse(JSON.stringify(obj));
+
+  const INITIAL_STATE = {
+    version: 4,
+    lastApplied: 'Today, 3:42 PM',
+    action: 'flag',
+    severity: 'high',
+    root: {
+      id: 'g_root',
+      type: 'group',
+      combinator: 'ANY',
+      children: [
+        {
+          id: 'g_1',
+          type: 'group',
+          combinator: 'ALL',
+          children: [
+            {
+              id: 'r_1',
+              type: 'rule',
+              field: 'order_total',
+              op: 'gt',
+              value: 750
+            },
+            {
+              id: 'r_2',
+              type: 'rule',
+              field: 'shipping_country',
+              op: 'neq',
+              value: 'field:billing_country'
+            }
+          ]
+        },
+        {
+          id: 'g_2',
+          type: 'group',
+          combinator: 'ALL',
+          children: [
+            {
+              id: 'r_3',
+              type: 'rule',
+              field: 'failed_attempts_1h',
+              op: 'gte',
+              value: 4
+            },
+            {
+              id: 'r_4',
+              type: 'rule',
+              field: 'account_age_days',
+              op: 'lt',
+              value: 7
+            }
+          ]
+        },
+        {
+          id: 'r_5',
+          type: 'rule',
+          field: 'email_domain',
+          op: 'in_list',
+          value: 'disposable domains'
+        }
+      ]
+    }
+  };
+
+  let publishedState = clone(INITIAL_STATE);
+  let state = clone(INITIAL_STATE);
+  let hasDraft = false;
+  let activeTab = 'summary'; // 'summary' | 'test'
+  let hoveredId = null;
+  let undoSnapshot = null;
+  let toastTimer = null;
+
+  const testPayload = {
+    order_total: 920,
+    shipping_country: 'GB',
+    billing_country: 'US',
+    ip_country: 'GB',
+    card_country: 'US',
+    failed_attempts_1h: 2,
+    account_age_days: 45,
+    email_domain: 'acme.com',
+    ip_proxy: false
+  };
+
+  // DOM refs
+  const builderRootEl = document.getElementById('builderRoot');
+  const summaryContentEl = document.getElementById('summaryContent');
+  const formulaCodeEl = document.getElementById('formulaCode');
+  const testContentEl = document.getElementById('testContent');
+  const summaryTabPanel = document.getElementById('summaryTabPanel');
+  const testTabPanel = document.getElementById('testTabPanel');
+  const tabSummaryBtn = document.getElementById('tabSummary');
+  const tabTestBtn = document.getElementById('tabTest');
+  const copySummaryBtn = document.getElementById('copySummaryBtn');
+  const copyBtnLabel = document.getElementById('copyBtnLabel');
+  const actionSelect = document.getElementById('actionSelect');
+  const statBranches = document.getElementById('statBranches');
+  const statRules = document.getElementById('statRules');
+  const statDepth = document.getElementById('statDepth');
+  const headerBadge = document.getElementById('headerBadge');
+  const headerBadgeText = document.getElementById('headerBadgeText');
+  const lastAppliedText = document.getElementById('lastAppliedText');
+  const saveDot = document.getElementById('saveDot');
+  const saveStateText = document.getElementById('saveStateText');
+  const saveMetaText = document.getElementById('saveMetaText');
+  const discardBtn = document.getElementById('discardBtn');
+  const saveDraftBtn = document.getElementById('saveDraftBtn');
+  const applyBtn = document.getElementById('applyBtn');
+  const toastEl = document.getElementById('toast');
+  const toastMsgEl = document.getElementById('toastMsg');
+  const toastUndoBtn = document.getElementById('toastUndoBtn');
+
+  // Utilities
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function plural(n, word) {
+    return n === 1 ? word : word + 's';
+  }
+
+  function getOpMeta(fieldKey, opValue) {
+    const def = FIELD_DEFS[fieldKey];
+    return def.operators.find((o) => o.value === opValue) || def.operators[0];
+  }
+
+  function findGroup(node, id) {
+    if (!node || node.type !== 'group') return null;
+    if (node.id === id) return node;
+    for (const child of node.children) {
+      const hit = findGroup(child, id);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function findRule(node, id) {
+    if (!node) return null;
+    if (node.type === 'rule' && node.id === id) return node;
+    if (node.type === 'group') {
+      for (const child of node.children) {
+        const hit = findRule(child, id);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+
+  function getStats(node, depth = 0) {
+    if (node.type === 'rule') {
+      return { rules: 1, groups: 0, maxDepth: depth };
+    }
+    let rules = 0;
+    let groups = 1;
+    let maxDepth = depth;
+    for (const child of node.children) {
+      const s = getStats(child, depth + (child.type === 'group' ? 1 : 0));
+      rules += s.rules;
+      groups += s.groups;
+      if (s.maxDepth > maxDepth) maxDepth = s.maxDepth;
+    }
+    return { rules, groups, maxDepth };
+  }
+
+  function isRuleValid(rule) {
+    const def = FIELD_DEFS[rule.field];
+    if (!def) return false;
+    if (def.type === 'currency') {
+      if (rule.op === 'between') {
+        if (!rule.value || typeof rule.value !== 'object') return false;
+        const mn = Number(rule.value.min);
+        const mx = Number(rule.value.max);
+        return rule.value.min !== '' && rule.value.max !== '' && Number.isFinite(mn) && Number.isFinite(mx) && mn <= mx;
+      }
+      const n = Number(rule.value);
+      return rule.value !== '' && rule.value !== null && Number.isFinite(n) && n >= 0;
+    }
+    if (def.type === 'count' || def.type === 'days') {
+      const n = Number(rule.value);
+      return rule.value !== '' && rule.value !== null && Number.isFinite(n) && n >= 0;
+    }
+    if (def.type === 'list') {
+      if (rule.op === 'in_list' || rule.op === 'not_in_list') {
+        return typeof rule.value === 'string' && rule.value.trim().length > 0;
+      }
+      return typeof rule.value === 'string' && rule.value.trim().length > 0;
+    }
+    if (def.type === 'country') {
+      return typeof rule.value === 'string' && rule.value.length > 0;
+    }
+    if (def.type === 'boolean') {
+      return typeof rule.value === 'boolean';
+    }
+    return true;
+  }
+
+  function collectValidationErrors(node, out = []) {
+    if (node.type === 'group') {
+      if (node.children.length === 0) {
+        out.push({ id: node.id, reason: node.id === 'g_root' ? 'Add at least one rule' : 'Subgroup is empty' });
+      }
+      for (const child of node.children) collectValidationErrors(child, out);
+    } else if (!isRuleValid(node)) {
+      out.push({ id: node.id, reason: `${FIELD_DEFS[node.field].label} needs a valid value` });
+    }
+    return out;
+  }
+
+  function serializeForDirty(st) {
+    return JSON.stringify({
+      action: st.action,
+      severity: st.severity,
+      root: st.root
+    });
+  }
+
+  function checkDirty() {
+    return serializeForDirty(state) !== serializeForDirty(publishedState);
+  }
+
+  function daysHintText(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n < 0 || val === '') return '';
+    if (n === 0) return 'same day';
+    if (n === 1) return '24 hrs';
+    if (n === 7) return '1 week';
+    if (n === 14) return '2 weeks';
+    if (n === 21) return '3 weeks';
+    if (n === 30) return '1 month';
+    if (n === 60) return '2 months';
+    if (n === 90) return '3 months';
+    if (n === 365) return '1 year';
+    if (n > 7 && n % 7 === 0) return `${n / 7} wks`;
+    if (n > 30) return `~${(n / 30).toFixed(1)} mo`;
+    return '';
+  }
+
+  function formatCountryToken(encoded) {
+    if (typeof encoded !== 'string') return { text: '', isField: false };
+    if (encoded.startsWith('field:')) {
+      const key = encoded.slice(6);
+      const found = COUNTRY_FIELDS.find((f) => f.key === key);
+      return { text: found ? found.label : key, isField: true };
+    }
+    const code = encoded.startsWith('country:') ? encoded.slice(8) : encoded;
+    const found = COUNTRIES.find((c) => c.code === code);
+    return { text: found ? found.label : code, isField: false };
+  }
+
+  function formatRuleValuePlain(rule) {
+    const def = FIELD_DEFS[rule.field];
+    if (def.type === 'currency') {
+      if (rule.op === 'between' && rule.value && typeof rule.value === 'object') {
+        const a = rule.value.min !== '' ? `$${Number(rule.value.min).toLocaleString('en-US')}` : '$?';
+        const b = rule.value.max !== '' ? `$${Number(rule.value.max).toLocaleString('en-US')}` : '$?';
+        return `${a} and ${b}`;
+      }
+      return rule.value !== '' && Number.isFinite(Number(rule.value))
+        ? `$${Number(rule.value).toLocaleString('en-US')}`
+        : '?';
+    }
+    if (def.type === 'country') {
+      return formatCountryToken(rule.value).text;
+    }
+    if (def.type === 'count' || def.type === 'days') {
+      return rule.value !== '' && Number.isFinite(Number(rule.value)) ? String(rule.value) : '?';
+    }
+    if (def.type === 'list') {
+      return rule.value && rule.value.trim() ? rule.value.trim() : '?';
+    }
+    if (def.type === 'boolean') {
+      return rule.value ? 'true' : 'false';
+    }
+    return String(rule.value ?? '');
+  }
+
+  function formatRuleValueHtml(rule) {
+    const def = FIELD_DEFS[rule.field];
+    const text = esc(formatRuleValuePlain(rule));
+    if (def.type === 'country') {
+      const tok = formatCountryToken(rule.value);
+      return `<span class="sum-val ${tok.isField ? 'kind-field' : ''}">${esc(tok.text)}</span>`;
+    }
+    if (def.type === 'list' && (rule.op === 'in_list' || rule.op === 'not_in_list')) {
+      return `<span class="sum-val kind-list">${text}</span>`;
+    }
+    return `<span class="sum-val">${text}</span>`;
+  }
+
+  function opPhraseForSummary(rule) {
+    const op = getOpMeta(rule.field, rule.op);
+    if (rule.field === 'email_domain' && (rule.op === 'ends_with' || rule.op === 'eq')) {
+      return op.label;
+    }
+    if (op.label.startsWith('is ')) return op.label;
+    return `is ${op.label}`;
+  }
+
+  // Test evaluator
+  function evaluateRule(rule) {
+    const def = FIELD_DEFS[rule.field];
+    const raw = testPayload[rule.field];
+    if (!isRuleValid(rule)) return false;
+
+    if (def.type === 'currency' || def.type === 'count' || def.type === 'days') {
+      const actual = Number(raw);
+      if (rule.op === 'between' && rule.value && typeof rule.value === 'object') {
+        return actual >= Number(rule.value.min) && actual <= Number(rule.value.max);
+      }
+      const target = Number(rule.value);
+      switch (rule.op) {
+        case 'gt': return actual > target;
+        case 'gte': return actual >= target;
+        case 'lt': return actual < target;
+        case 'lte': return actual <= target;
+        case 'eq': return actual === target;
+        case 'neq': return actual !== target;
+        default: return false;
+      }
+    }
+    if (def.type === 'country') {
+      const target = rule.value.startsWith('field:')
+        ? testPayload[rule.value.slice(6)]
+        : rule.value.replace(/^country:/, '');
+      return rule.op === 'eq' ? raw === target : raw !== target;
+    }
+    if (def.type === 'list') {
+      const domain = String(raw || '').trim().toLowerCase();
+      const target = String(rule.value || '').trim().toLowerCase();
+      if (rule.op === 'ends_with') return domain.endsWith(target);
+      if (rule.op === 'eq') return domain === target;
+      let inList = false;
+      if (target === 'disposable domains') inList = DISPOSABLE_SAMPLE.has(domain);
+      else if (target === 'free webmail providers') inList = FREE_WEBMAIL_SAMPLE.has(domain);
+      else if (target === 'high-risk tlds') inList = /\.(xyz|top|click|zip|ru)$/.test(domain);
+      else if (target === 'newly registered domains') inList = domain.includes('new');
+      else if (target === 'trusted corporate domains') inList = domain.endsWith('.edu') || domain.endsWith('.gov') || domain === 'acme.com';
+      return rule.op === 'in_list' ? inList : !inList;
+    }
+    if (def.type === 'boolean') {
+      return Boolean(raw) === Boolean(rule.value);
+    }
+    return false;
+  }
+
+  function evaluateTree(node, map = new Map()) {
+    if (node.type === 'rule') {
+      const hit = evaluateRule(node);
+      map.set(node.id, hit);
+      return hit;
+    }
+    if (node.children.length === 0) {
+      map.set(node.id, false);
+      return false;
+    }
+    const results = node.children.map((ch) => evaluateTree(ch, map));
+    const hit = node.combinator === 'ALL' ? results.every(Boolean) : results.some(Boolean);
+    map.set(node.id, hit);
+    return hit;
+  }
+
+  // Toast helper
+  function showToast(message, opts = {}) {
+    clearTimeout(toastTimer);
+    toastMsgEl.textContent = message;
+    toastEl.className = 'toast visible' + (opts.type === 'success' ? ' success' : '');
+    if (opts.allowUndo && undoSnapshot) {
+      toastUndoBtn.hidden = false;
+    } else {
+      toastUndoBtn.hidden = true;
+    }
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('visible');
+    }, opts.allowUndo ? 5500 : 2800);
+  }
+
+  function saveUndo(label) {
+    undoSnapshot = { label, state: clone(state) };
+  }
+
+  // Render builder tree
+  function renderGroupHtml(group, depth, labelIndex, evalMap) {
+    const isRoot = depth === 0;
+    const isAll = group.combinator === 'ALL';
+    const combClass = isAll ? 'is-all' : 'is-any';
+    const ruleStats = getStats(group, depth);
+    const totalImmediate = group.children.length;
+    const canAddSub = depth < MAX_DEPTH;
+    const hoverClass = hoveredId === group.id ? ' is-hovered' : '';
+
+    let testClass = '';
+    let testPillHtml = '';
+    if (activeTab === 'test' && evalMap) {
+      const hit = evalMap.get(group.id);
+      testClass = hit ? ' test-matched' : ' test-unmatched';
+      testPillHtml = `<span class="test-pill ${hit ? 'hit' : 'miss'}">${hit ? (isRoot ? 'Alert' : 'Match') : 'No match'}</span>`;
+    }
+
+    const headerLeft = `
+      <div class="group-header-left">
+        <span class="match-prefix">Match</span>
+        <div class="combinator-toggle" role="group" aria-label="${isRoot ? 'Root' : 'Subgroup'} match logic">
+          <button type="button" class="comb-btn is-all ${isAll ? 'active' : ''}" data-action="set-comb" data-group-id="${group.id}" data-comb="ALL" aria-pressed="${isAll}">ALL</button>
+          <button type="button" class="comb-btn is-any ${!isAll ? 'active' : ''}" data-action="set-comb" data-group-id="${group.id}" data-comb="ANY" aria-pressed="${!isAll}">ANY</button>
+        </div>
+        ${isRoot
+          ? `<span class="group-role-tag">Root group</span>
+             <span class="group-count">${totalImmediate} ${plural(totalImmediate, 'branch')} · ${ruleStats.rules} ${plural(ruleStats.rules, 'rule')}</span>`
+          : `<span class="group-scope-label">Subgroup ${labelIndex}</span>
+             <span class="group-count">(${totalImmediate} ${plural(totalImmediate, 'item')})</span>`
+        }
+        ${testPillHtml}
+      </div>
+    `;
+
+    const headerActions = isRoot ? '' : `
+      <div class="group-header-actions">
+        <button type="button" class="act-btn add-btn" data-action="add-rule" data-group-id="${group.id}" title="Add rule to this subgroup">
+          ${ICONS.plus}<span>Add rule</span>
+        </button>
+        <button type="button" class="act-btn add-btn" data-action="add-subgroup" data-group-id="${group.id}" data-depth="${depth}" ${canAddSub ? '' : 'disabled title="Maximum nesting depth (3) reached"'} title="${canAddSub ? 'Add nested subgroup' : 'Maximum nesting depth (3) reached'}">
+          ${ICONS.subgroup}<span>Add subgroup</span>
+        </button>
+        <button type="button" class="act-btn" data-action="ungroup" data-group-id="${group.id}" title="Move items up to parent group">
+          ${ICONS.ungroup}<span>Ungroup</span>
+        </button>
+        <button type="button" class="act-btn danger-btn" data-action="remove-node" data-node-id="${group.id}" title="Remove this subgroup" aria-label="Remove subgroup ${labelIndex}">
+          ${ICONS.trash}<span>Remove</span>
+        </button>
+      </div>
+    `;
+
+    let subgroupCounter = 0;
+    let bodyHtml = '';
+    if (group.children.length === 0) {
+      bodyHtml = `
+        <div class="empty-state">
+          <span>${isRoot ? 'No rules configured. Add a rule or subgroup to activate this policy.' : 'This subgroup has no rules yet.'}</span>
+          <div class="empty-state-actions">
+            <button type="button" class="empty-link-btn" data-action="add-rule" data-group-id="${group.id}">+ Add rule</button>
+            ${isRoot ? '' : `<button type="button" class="empty-link-btn" data-action="remove-node" data-node-id="${group.id}">Remove</button>`}
+          </div>
+        </div>
+      `;
+    } else {
+      bodyHtml = group.children.map((child, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === group.children.length - 1;
+        const slotCls = `child-slot${isFirst ? ' is-first' : ''}${isLast ? ' is-last' : ''}`;
+        const dividerHtml = isFirst ? '' : `
+          <div class="logic-divider">
+            <button type="button" class="logic-pill" data-action="toggle-comb" data-group-id="${group.id}" title="Click to switch group between ALL and ANY">${isAll ? 'AND' : 'OR'}</button>
+          </div>
+        `;
+        let innerHtml = '';
+        let contentCls = 'child-content';
+        if (child.type === 'group') {
+          subgroupCounter += 1;
+          contentCls += ' is-group-node';
+          innerHtml = renderGroupHtml(child, depth + 1, subgroupCounter, evalMap);
+        } else {
+          if (isRoot) contentCls += ' is-root-rule';
+          innerHtml = renderRuleHtml(child, isRoot, evalMap);
+        }
+        return `<div class="${slotCls}">${dividerHtml}<div class="${contentCls}">${innerHtml}</div></div>`;
+      }).join('');
+    }
+
+    const footerHtml = isRoot ? `
+      <div class="group-footer">
+        <div class="footer-actions">
+          <button type="button" class="root-add-btn" data-action="add-rule" data-group-id="${group.id}">
+            ${ICONS.plus}<span>Add rule</span>
+          </button>
+          <button type="button" class="root-add-btn" data-action="add-subgroup" data-group-id="${group.id}" data-depth="0">
+            ${ICONS.subgroup}<span>Add subgroup</span>
+          </button>
+        </div>
+        <span class="footer-hint">${isAll
+          ? 'Every top-level branch must match to trigger an alert'
+          : 'Any single matching branch triggers an alert'
+        }</span>
+      </div>
+    ` : '';
+
+    return `
+      <div class="group-card depth-${depth} ${combClass}${hoverClass}${testClass}" data-node-id="${group.id}" data-hover-id="${group.id}">
+        <div class="group-header">
+          ${headerLeft}
+          ${headerActions}
+        </div>
+        <div class="group-children">
+          ${bodyHtml}
+        </div>
+        ${footerHtml}
+      </div>
+    `;
+  }
+
+  function renderValueControlHtml(rule) {
+    const def = FIELD_DEFS[rule.field];
+    const valid = isRuleValid(rule);
+
+    if (def.type === 'currency') {
+      if (rule.op === 'between') {
+        const minV = rule.value && typeof rule.value === 'object' ? rule.value.min : '';
+        const maxV = rule.value && typeof rule.value === 'object' ? rule.value.max : '';
+        return `
+          <div class="input-group currency-group${valid ? '' : ' is-invalid'}">
+            <span class="input-adorn">$</span>
+            <input type="number" class="input-num" style="width:62px" min="0" step="10" value="${esc(minV)}" data-role="val-min" data-rule-id="${rule.id}" aria-label="${esc(def.label)} minimum in USD" />
+          </div>
+          <span class="currency-between-sep">to</span>
+          <div class="input-group currency-group${valid ? '' : ' is-invalid'}">
+            <span class="input-adorn">$</span>
+            <input type="number" class="input-num" style="width:62px" min="0" step="10" value="${esc(maxV)}" data-role="val-max" data-rule-id="${rule.id}" aria-label="${esc(def.label)} maximum in USD" />
+          </div>
+        `;
+      }
+      return `
+        <div class="input-group currency-group${valid ? '' : ' is-invalid'}">
+          <span class="input-adorn">$</span>
+          <input type="number" class="input-num" min="0" step="10" value="${esc(rule.value)}" data-role="val-scalar" data-rule-id="${rule.id}" aria-label="${esc(def.label)} in USD" />
+          <span class="input-adorn suffix">USD</span>
+        </div>
+      `;
+    }
+
+    if (def.type === 'count') {
+      return `
+        <div class="stepper${valid ? '' : ' is-invalid'}">
+          <button type="button" class="stepper-btn dec" data-action="step-dec" data-rule-id="${rule.id}" aria-label="Decrease ${esc(def.label)}">−</button>
+          <input type="number" class="stepper-input" min="0" step="1" value="${esc(rule.value)}" data-role="val-scalar" data-rule-id="${rule.id}" aria-label="${esc(def.label)}" />
+          <button type="button" class="stepper-btn inc" data-action="step-inc" data-rule-id="${rule.id}" aria-label="Increase ${esc(def.label)}">+</button>
+        </div>
+        <span class="unit-hint">${esc(def.unit || '')}</span>
+      `;
+    }
+
+    if (def.type === 'days') {
+      const hint = daysHintText(rule.value);
+      return `
+        <div class="input-group${valid ? '' : ' is-invalid'}">
+          <input type="number" class="input-num" style="width:64px" min="0" step="1" value="${esc(rule.value)}" data-role="val-scalar" data-rule-id="${rule.id}" aria-label="${esc(def.label)}" />
+          <span class="input-adorn suffix">days</span>
+        </div>
+        <span class="duration-hint" data-hint-for="${rule.id}" ${hint ? '' : 'hidden'}>${esc(hint)}</span>
+      `;
+    }
+
+    if (def.type === 'country') {
+      const isField = typeof rule.value === 'string' && rule.value.startsWith('field:');
+      const fieldOpts = COUNTRY_FIELDS
+        .filter((f) => f.key !== rule.field)
+        .map((f) => {
+          const val = `field:${f.key}`;
+          return `<option value="${val}" ${rule.value === val ? 'selected' : ''}>${esc(f.label)}</option>`;
+        }).join('');
+      const countryOpts = COUNTRIES.map((c) => {
+        const val = `country:${c.code}`;
+        return `<option value="${val}" ${rule.value === val ? 'selected' : ''}>${esc(c.label)}</option>`;
+      }).join('');
+      return `
+        <div class="compare-group">
+          <span class="compare-tag ${isField ? 'mode-field' : 'mode-value'}" data-compare-tag="${rule.id}">
+            ${isField ? ICONS.compare : ''}${isField ? 'Field' : 'Value'}
+          </span>
+          <select class="compare-select" data-role="val-scalar" data-rule-id="${rule.id}" aria-label="Comparison value for ${esc(def.label)}">
+            <optgroup label="Compare to field">${fieldOpts}</optgroup>
+            <optgroup label="Specific country">${countryOpts}</optgroup>
+          </select>
+        </div>
+      `;
+    }
+
+    if (def.type === 'list') {
+      if (rule.op === 'in_list' || rule.op === 'not_in_list') {
+        const opts = EMAIL_LISTS.map((l) => `<option value="${esc(l)}" ${rule.value === l ? 'selected' : ''}>${esc(l)}</option>`).join('');
+        return `
+          <div class="list-picker-wrap">
+            <span class="list-icon-badge" aria-hidden="true">${ICONS.list}</span>
+            <select class="list-select" data-role="val-scalar" data-rule-id="${rule.id}" aria-label="Domain list">
+              ${opts}
+            </select>
+          </div>
+        `;
+      }
+      return `
+        <input type="text" class="input-text${valid ? '' : ' is-invalid'}" placeholder="e.g. .xyz" value="${esc(rule.value)}" data-role="val-scalar" data-rule-id="${rule.id}" aria-label="${esc(def.label)} value" />
+      `;
+    }
+
+    if (def.type === 'boolean') {
+      const t = Boolean(rule.value);
+      return `
+        <div class="bool-toggle" role="group" aria-label="${esc(def.label)}">
+          <button type="button" class="bool-btn ${t ? 'active' : ''}" data-action="set-bool" data-rule-id="${rule.id}" data-val="true">True</button>
+          <button type="button" class="bool-btn ${!t ? 'active' : ''}" data-action="set-bool" data-rule-id="${rule.id}" data-val="false">False</button>
+        </div>
+      `;
+    }
+
+    return '';
+  }
+
+  function renderRuleHtml(rule, isRootRule, evalMap) {
+    const def = FIELD_DEFS[rule.field];
+    const valid = isRuleValid(rule);
+    const hoverClass = hoveredId === rule.id ? ' is-hovered' : '';
+    let testClass = '';
+    let testBadge = '';
+    if (activeTab === 'test' && evalMap) {
+      const hit = evalMap.get(rule.id);
+      testClass = hit ? ' test-matched' : ' test-unmatched';
+      testBadge = `<span class="test-pill ${hit ? 'hit' : 'miss'}">${hit ? 'Match' : 'Miss'}</span>`;
+    }
+
+    const fieldOpts = Object.entries(FIELD_DEFS)
+      .map(([k, d]) => `<option value="${k}" ${k === rule.field ? 'selected' : ''}>${esc(d.label)}</option>`)
+      .join('');
+    const opOpts = def.operators
+      .map((o) => `<option value="${o.value}" ${o.value === rule.op ? 'selected' : ''}>${esc(o.label)}</option>`)
+      .join('');
+
+    return `
+      <div class="rule-row${isRootRule ? ' is-root-rule' : ''}${valid ? '' : ' is-invalid'}${hoverClass}${testClass}" data-node-id="${rule.id}" data-hover-id="${rule.id}">
+        <span class="rule-kind-dot kind-${def.type}" title="${esc(def.type)} field" aria-hidden="true">${ICONS[def.icon]}</span>
+        <select class="ctrl-select field-select" data-role="field" data-rule-id="${rule.id}" aria-label="Rule field">
+          ${fieldOpts}
+        </select>
+        <select class="ctrl-select op-select" data-role="op" data-rule-id="${rule.id}" aria-label="Operator">
+          ${opOpts}
+        </select>
+        <div class="value-slot">
+          ${renderValueControlHtml(rule)}
+        </div>
+        ${testBadge}
+        ${isRootRule ? '<span class="root-branch-badge">Single rule</span>' : ''}
+        <button type="button" class="rule-remove-btn" data-action="remove-node" data-node-id="${rule.id}" title="Remove rule" aria-label="Remove ${esc(def.label)} rule">
+          ${ICONS.close}
+        </button>
+      </div>
+    `;
+  }
+
+  // Render live plain-language summary
+  function renderRuleClauseHtml(rule) {
+    const def = FIELD_DEFS[rule.field];
+    const phrase = opPhraseForSummary(rule);
+    const valHtml = formatRuleValueHtml(rule);
+    const cls = hoveredId === rule.id ? 'sum-clause is-hovered' : 'sum-clause';
+    if (def.type === 'list' && (rule.op === 'in_list' || rule.op === 'not_in_list')) {
+      return `<span class="${cls}" data-hover-id="${rule.id}"><span class="sum-field">${esc(def.label)}</span> ${rule.op === 'in_list' ? 'is in' : 'is not in'} ${valHtml} list</span>`;
+    }
+    return `<span class="${cls}" data-hover-id="${rule.id}"><span class="sum-field">${esc(def.label)}</span> ${esc(phrase)} ${valHtml}</span>`;
+  }
+
+  function renderNestedSummaryGroup(group) {
+    const isAll = group.combinator === 'ALL';
+    if (group.children.length === 0) {
+      return `<em>empty subgroup</em>`;
+    }
+    const allRules = group.children.every((c) => c.type === 'rule');
+    if (allRules) {
+      const join = ` <span class="sum-join ${isAll ? 'is-and' : 'is-or'}">${isAll ? 'and' : 'or'}</span> `;
+      const lead = group.children.length > 1
+        ? `<span class="sum-comb ${isAll ? 'is-all' : 'is-any'}">${isAll ? 'all' : 'any'}</span> of: `
+        : '';
+      return lead + group.children.map((r) => renderRuleClauseHtml(r)).join(join) + '.';
+    }
+    const items = group.children.map((ch) => {
+      if (ch.type === 'rule') return `<li data-hover-id="${ch.id}">${renderRuleClauseHtml(ch)}</li>`;
+      return `<li data-hover-id="${ch.id}">${renderNestedSummaryGroup(ch)}</li>`;
+    }).join('');
+    return `<span class="sum-comb ${isAll ? 'is-all' : 'is-any'}">${isAll ? 'all' : 'any'}</span> of:<ul class="summary-nested-list ${isAll ? 'is-all' : 'is-any'}">${items}</ul>`;
+  }
+
+  function renderSummary() {
+    const root = state.root;
+    const isAll = root.combinator === 'ALL';
+    const actionLead = ACTION_VERBS[state.action] || ACTION_VERBS.flag;
+    const leadHtml = `
+      <p class="summary-lead">
+        <strong>${esc(actionLead)}</strong> when
+        <span class="sum-comb ${isAll ? 'is-all' : 'is-any'}">${isAll ? 'all' : 'any'}</span>
+        of the following ${plural(root.children.length, 'condition')} ${root.children.length === 1 ? 'matches' : 'match'}:
+      </p>
+    `;
+
+    if (root.children.length === 0) {
+      summaryContentEl.innerHTML = `${leadHtml}<p class="summary-lead" style="color:#b91c1c;">No conditions configured yet. Add a rule or subgroup to complete this policy.</p>`;
+      formulaCodeEl.textContent = '(empty policy)';
+      return;
+    }
+
+    const itemsHtml = root.children.map((ch, idx) => {
+      const hover = hoveredId === ch.id ? ' is-hovered' : '';
+      const edgeCls = isAll ? 'is-root-all' : 'is-root-any';
+      const inner = ch.type === 'rule'
+        ? `${renderRuleClauseHtml(ch)}.`
+        : renderNestedSummaryGroup(ch);
+      return `<li class="summary-item ${edgeCls}${hover}" data-hover-id="${ch.id}"><span class="summary-num">${idx + 1}</span>${inner}</li>`;
+    }).join('');
+
+    summaryContentEl.innerHTML = `${leadHtml}<ol class="summary-list">${itemsHtml}</ol>`;
+    formulaCodeEl.innerHTML = buildFormulaHtml(root, 0);
+  }
+
+  function buildFormulaHtml(node, depth) {
+    if (node.type === 'rule') {
+      const def = FIELD_DEFS[node.field];
+      const op = getOpMeta(node.field, node.op);
+      const val = esc(formatRuleValuePlain(node));
+      return `${esc(def.label)} ${esc(op.sym)} <span class="tok-val">${val}</span>`;
+    }
+    if (node.children.length === 0) return '<span class="tok-paren">(empty)</span>';
+    const tok = node.combinator === 'ALL'
+      ? '<span class="tok-and">AND</span>'
+      : '<span class="tok-or">OR</span>';
+    if (depth === 0) {
+      return node.children.map((ch) => {
+        if (ch.type === 'rule') return `<span class="tok-paren">(</span>${buildFormulaHtml(ch, 1)}<span class="tok-paren">)</span>`;
+        return buildFormulaHtml(ch, 1);
+      }).join(`\n${tok} `);
+    }
+    return `<span class="tok-paren">(</span>${node.children.map((ch) => buildFormulaHtml(ch, depth + 1)).join(` ${tok} `)}<span class="tok-paren">)</span>`;
+  }
+
+  function buildPlainTextSummary() {
+    const root = state.root;
+    const actionLead = ACTION_VERBS[state.action] || ACTION_VERBS.flag;
+    const lines = [`${actionLead} when ${root.combinator} of the following match:`];
+    const fmtNode = (node) => {
+      if (node.type === 'rule') {
+        const def = FIELD_DEFS[node.field];
+        const val = formatRuleValuePlain(node);
+        if (def.type === 'list' && (node.op === 'in_list' || node.op === 'not_in_list')) {
+          return `${def.label} ${node.op === 'in_list' ? 'is in' : 'is not in'} ${val} list`;
+        }
+        return `${def.label} ${opPhraseForSummary(node)} ${val}`;
+      }
+      if (node.children.length === 0) return '(empty subgroup)';
+      const j = node.combinator === 'ALL' ? ' AND ' : ' OR ';
+      return `${node.combinator} of: ` + node.children.map((c) => c.type === 'rule' ? fmtNode(c) : `(${fmtNode(c)})`).join(j);
+    };
+    root.children.forEach((ch, idx) => lines.push(`${idx + 1}. ${fmtNode(ch)}`));
+    return lines.join('\n');
+  }
+
+  function collectUsedFields(node, set = new Set()) {
+    if (node.type === 'rule') {
+      set.add(node.field);
+      if (FIELD_DEFS[node.field].type === 'country' && typeof node.value === 'string' && node.value.startsWith('field:')) {
+        set.add(node.value.slice(6));
+      }
+    } else {
+      node.children.forEach((c) => collectUsedFields(c, set));
+    }
+    return set;
+  }
+
+  function renderTestPanel(evalMap) {
+    const triggered = evalMap.get(state.root.id);
+    const matchedBranches = state.root.children.filter((c) => evalMap.get(c.id)).length;
+    const used = Array.from(collectUsedFields(state.root));
+
+    const fieldsHtml = used.map((fKey) => {
+      if (fKey === 'order_total') {
+        return `<div class="test-field-row"><label for="t_${fKey}">Order total ($)</label><input id="t_${fKey}" class="test-input" type="number" min="0" step="10" value="${esc(testPayload[fKey])}" data-test-field="${fKey}" /></div>`;
+      }
+      if (fKey === 'failed_attempts_1h') {
+        return `<div class="test-field-row"><label for="t_${fKey}">Failed attempts (1h)</label><input id="t_${fKey}" class="test-input" type="number" min="0" step="1" value="${esc(testPayload[fKey])}" data-test-field="${fKey}" /></div>`;
+      }
+      if (fKey === 'account_age_days') {
+        return `<div class="test-field-row"><label for="t_${fKey}">Account age (days)</label><input id="t_${fKey}" class="test-input" type="number" min="0" step="1" value="${esc(testPayload[fKey])}" data-test-field="${fKey}" /></div>`;
+      }
+      if (fKey === 'email_domain') {
+        return `<div class="test-field-row"><label for="t_${fKey}">Email domain</label><input id="t_${fKey}" class="test-input" type="text" placeholder="e.g. mailinator.com" value="${esc(testPayload[fKey])}" data-test-field="${fKey}" /></div>`;
+      }
+      if (fKey === 'ip_proxy') {
+        return `<div class="test-field-row"><label for="t_${fKey}">IP proxy / VPN</label><select id="t_${fKey}" class="test-select" data-test-field="${fKey}"><option value="false" ${!testPayload[fKey] ? 'selected' : ''}>No (false)</option><option value="true" ${testPayload[fKey] ? 'selected' : ''}>Yes (true)</option></select></div>`;
+      }
+      const cLabel = COUNTRY_FIELDS.find((c) => c.key === fKey)?.label || fKey;
+      const opts = COUNTRIES.map((c) => `<option value="${c.code}" ${testPayload[fKey] === c.code ? 'selected' : ''}>${esc(c.label)}</option>`).join('');
+      return `<div class="test-field-row"><label for="t_${fKey}">${esc(cLabel)}</label><select id="t_${fKey}" class="test-select" data-test-field="${fKey}">${opts}</select></div>`;
+    }).join('');
+
+    testContentEl.innerHTML = `
+      <div class="verdict-box ${triggered ? '' : 'clear'}">
+        <div>
+          <div class="verdict-title">${triggered ? 'Alert triggered' : 'No alert triggered'}</div>
+          <div class="verdict-sub">${matchedBranches} of ${state.root.children.length} top-level ${plural(state.root.children.length, 'branch')} matched</div>
+        </div>
+        <span class="test-pill ${triggered ? 'hit' : 'miss'}">${triggered ? 'Match' : 'Clear'}</span>
+      </div>
+      <div class="test-grid">${fieldsHtml}</div>
+      <div class="test-note">Sample disposable domains: <code>mailinator.com</code>, <code>tempmail.com</code>, <code>yopmail.com</code>. Edit values to watch branches highlight live.</div>
+    `;
+  }
+
+  function updateStatusAndMeta() {
+    const stats = getStats(state.root, 0);
+    const errors = collectValidationErrors(state.root);
+    const dirty = checkDirty();
+
+    statBranches.textContent = String(state.root.children.length);
+    statRules.textContent = String(stats.rules);
+    statDepth.textContent = `${stats.maxDepth} / ${MAX_DEPTH}`;
+
+    actionSelect.value = state.action;
+    document.querySelectorAll('.sev-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.sev === state.severity);
+    });
+
+    lastAppliedText.textContent = state.lastApplied;
+
+    if (errors.length > 0) {
+      headerBadge.className = 'status-badge is-invalid';
+      headerBadgeText.textContent = `${errors.length} ${plural(errors.length, 'issue')}`;
+      saveDot.className = 'save-dot invalid';
+      saveStateText.textContent = 'Fix validation issues before applying';
+      saveMetaText.className = 'save-meta is-error';
+      saveMetaText.textContent = errors[0].reason;
+      applyBtn.disabled = true;
+      saveDraftBtn.disabled = true;
+    } else if (dirty) {
+      headerBadge.className = 'status-badge is-dirty';
+      headerBadgeText.textContent = hasDraft ? 'Draft saved' : 'Unsaved changes';
+      saveDot.className = 'save-dot dirty';
+      saveStateText.textContent = hasDraft ? 'Unpublished draft changes' : 'Unsaved changes';
+      saveMetaText.className = 'save-meta';
+      saveMetaText.textContent = `All ${stats.rules} ${plural(stats.rules, 'rule')} valid · ${state.root.children.length} top-level ${plural(state.root.children.length, 'branch')}`;
+      applyBtn.disabled = false;
+      saveDraftBtn.disabled = false;
+    } else {
+      headerBadge.className = 'status-badge';
+      headerBadgeText.textContent = `Active · v${state.version}`;
+      saveDot.className = 'save-dot';
+      saveStateText.textContent = `Policy v${state.version} is live`;
+      saveMetaText.className = 'save-meta';
+      saveMetaText.textContent = `All ${stats.rules} ${plural(stats.rules, 'rule')} valid · ${state.root.children.length} top-level ${plural(state.root.children.length, 'branch')}`;
+      applyBtn.disabled = false;
+      saveDraftBtn.disabled = false;
+    }
+
+    discardBtn.disabled = !dirty;
+  }
+
+  function syncHoverVisuals() {
+    document.querySelectorAll('[data-hover-id]').forEach((el) => {
+      if (el.classList.contains('group-card') || el.classList.contains('rule-row') || el.classList.contains('summary-item') || el.classList.contains('sum-clause')) {
+        el.classList.toggle('is-hovered', hoveredId !== null && el.dataset.hoverId === hoveredId);
+      }
+    });
+  }
+
+  function renderAll(opts = {}) {
+    const evalMap = activeTab === 'test' ? new Map() : null;
+    if (evalMap) evaluateTree(state.root, evalMap);
+
+    if (!opts.skipBuilder) {
+      builderRootEl.innerHTML = renderGroupHtml(state.root, 0, 0, evalMap);
+    }
+    renderSummary();
+    if (activeTab === 'test') {
+      if (!opts.skipTestPanel) renderTestPanel(evalMap);
+    }
+    updateStatusAndMeta();
+
+    if (opts.focusSelector) {
+      const target = builderRootEl.querySelector(opts.focusSelector);
+      if (target) target.focus();
+    }
+  }
+
+  // Structural mutations
+  function pickNewFieldForGroup(group) {
+    const existing = new Set(group.children.filter((c) => c.type === 'rule').map((c) => c.field));
+    const candidates = ['order_total', 'ip_proxy', 'card_country', 'failed_attempts_1h', 'account_age_days', 'email_domain'];
+    return candidates.find((k) => !existing.has(k)) || 'order_total';
+  }
+
+  function createRule(fieldKey) {
+    const def = FIELD_DEFS[fieldKey];
+    return {
+      id: uid('r'),
+      type: 'rule',
+      field: fieldKey,
+      op: def.defaultOp,
+      value: clone(def.defaultValue)
+    };
+  }
+
+  function addRule(groupId) {
+    const g = findGroup(state.root, groupId);
+    if (!g) return;
+    const rule = createRule(pickNewFieldForGroup(g));
+    g.children.push(rule);
+    renderAll({ focusSelector: `[data-role="field"][data-rule-id="${rule.id}"]` });
+  }
+
+  function addSubgroup(groupId, parentDepth) {
+    if (parentDepth >= MAX_DEPTH) return;
+    const g = findGroup(state.root, groupId);
+    if (!g) return;
+    const childComb = g.combinator === 'ALL' ? 'ANY' : 'ALL';
+    const starterRule = createRule(pickNewFieldForGroup(g));
+    g.children.push({
+      id: uid('g'),
+      type: 'group',
+      combinator: childComb,
+      children: [starterRule]
+    });
+    renderAll({ focusSelector: `[data-role="field"][data-rule-id="${starterRule.id}"]` });
+  }
+
+  function findParentAndIndex(node, targetId) {
+    if (node.type !== 'group') return null;
+    const idx = node.children.findIndex((c) => c.id === targetId);
+    if (idx !== -1) return { parent: node, index: idx };
+    for (const child of node.children) {
+      const hit = findParentAndIndex(child, targetId);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function ungroup(groupId) {
+    const hit = findParentAndIndex(state.root, groupId);
+    if (!hit) return;
+    const target = hit.parent.children[hit.index];
+    if (target.type !== 'group') return;
+    const count = target.children.length;
+    saveUndo('Ungrouped subgroup');
+    hit.parent.children.splice(hit.index, 1, ...target.children);
+    renderAll();
+    showToast(`Ungrouped subgroup (${count} ${plural(count, 'item')} moved up)`, { allowUndo: true });
+  }
+
+  function removeNode(nodeId) {
+    const hit = findParentAndIndex(state.root, nodeId);
+    if (!hit) return;
+    const target = hit.parent.children[hit.index];
+    saveUndo(target.type === 'group' ? 'Removed subgroup' : 'Removed rule');
+    hit.parent.children.splice(hit.index, 1);
+    renderAll();
+    if (target.type === 'group') {
+      const n = target.children.length;
+      showToast(`Removed subgroup (${n} ${plural(n, 'item')})`, { allowUndo: true });
+    } else {
+      showToast(`Removed "${FIELD_DEFS[target.field].label}" rule`, { allowUndo: true });
+    }
+  }
+
+  function updateDerivedLiveUi(rule) {
+    // Update duration hint pill in place without tearing down focused input
+    if (FIELD_DEFS[rule.field].type === 'days') {
+      const hintEl = builderRootEl.querySelector(`[data-hint-for="${rule.id}"]`);
+      if (hintEl) {
+        const text = daysHintText(rule.value);
+        hintEl.textContent = text;
+        hintEl.hidden = !text;
+      }
+    }
+    // Update invalid class on row / wrapper
+    const valid = isRuleValid(rule);
+    const rowEl = builderRootEl.querySelector(`.rule-row[data-node-id="${rule.id}"]`);
+    if (rowEl) rowEl.classList.toggle('is-invalid', !valid);
+    rowEl?.querySelectorAll('.input-group, .input-text, .stepper').forEach((g) => g.classList.toggle('is-invalid', !valid));
+
+    // Update compare badge if country
+    if (FIELD_DEFS[rule.field].type === 'country') {
+      const tag = builderRootEl.querySelector(`[data-compare-tag="${rule.id}"]`);
+      if (tag) {
+        const isField = typeof rule.value === 'string' && rule.value.startsWith('field:');
+        tag.className = `compare-tag ${isField ? 'mode-field' : 'mode-value'}`;
+        tag.innerHTML = `${isField ? ICONS.compare : ''}${isField ? 'Field' : 'Value'}`;
+      }
+    }
+
+    // Refresh summary, formula, stats, save bar
+    renderAll({ skipBuilder: true, skipTestPanel: true });
+  }
+
+  // Event delegation: builder clicks
+  builderRootEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const action = btn.dataset.action;
+
+    if (action === 'set-comb') {
+      const g = findGroup(state.root, btn.dataset.groupId);
+      if (g && g.combinator !== btn.dataset.comb) {
+        g.combinator = btn.dataset.comb;
+        renderAll();
+      }
+    } else if (action === 'toggle-comb') {
+      const g = findGroup(state.root, btn.dataset.groupId);
+      if (g) {
+        g.combinator = g.combinator === 'ALL' ? 'ANY' : 'ALL';
+        renderAll();
+      }
+    } else if (action === 'add-rule') {
+      addRule(btn.dataset.groupId);
+    } else if (action === 'add-subgroup') {
+      addSubgroup(btn.dataset.groupId, Number(btn.dataset.depth || 0));
+    } else if (action === 'ungroup') {
+      ungroup(btn.dataset.groupId);
+    } else if (action === 'remove-node') {
+      removeNode(btn.dataset.nodeId);
+    } else if (action === 'step-dec' || action === 'step-inc') {
+      const rule = findRule(state.root, btn.dataset.ruleId);
+      if (!rule) return;
+      const cur = Number(rule.value) || 0;
+      const next = action === 'step-inc' ? cur + 1 : Math.max(0, cur - 1);
+      rule.value = next;
+      renderAll();
+    } else if (action === 'set-bool') {
+      const rule = findRule(state.root, btn.dataset.ruleId);
+      if (!rule) return;
+      rule.value = btn.dataset.val === 'true';
+      renderAll();
+    }
+  });
+
+  // Builder selects (structural changes)
+  builderRootEl.addEventListener('change', (e) => {
+    const el = e.target;
+    const role = el.dataset.role;
+    const ruleId = el.dataset.ruleId;
+    if (!role || !ruleId) return;
+    const rule = findRule(state.root, ruleId);
+    if (!rule) return;
+
+    if (role === 'field') {
+      const nextField = el.value;
+      const def = FIELD_DEFS[nextField];
+      rule.field = nextField;
+      rule.op = def.defaultOp;
+      rule.value = clone(def.defaultValue);
+      renderAll({ focusSelector: `[data-role="field"][data-rule-id="${rule.id}"]` });
+    } else if (role === 'op') {
+      const prevOp = rule.op;
+      rule.op = el.value;
+      const def = FIELD_DEFS[rule.field];
+      if (def.type === 'currency') {
+        if (rule.op === 'between' && prevOp !== 'between') {
+          const base = Number(rule.value) || 500;
+          rule.value = { min: base, max: base + 500 };
+        } else if (rule.op !== 'between' && prevOp === 'between') {
+          rule.value = rule.value && typeof rule.value === 'object' ? (Number(rule.value.min) || 500) : 500;
+        }
+      } else if (def.type === 'list') {
+        const wasList = prevOp === 'in_list' || prevOp === 'not_in_list';
+        const isList = rule.op === 'in_list' || rule.op === 'not_in_list';
+        if (wasList && !isList) rule.value = '.xyz';
+        else if (!wasList && isList) rule.value = EMAIL_LISTS[0];
+      }
+      renderAll({ focusSelector: `[data-role="op"][data-rule-id="${rule.id}"]` });
+    } else if (role === 'val-scalar' && el.tagName === 'SELECT') {
+      rule.value = el.value;
+      updateDerivedLiveUi(rule);
+    }
+  });
+
+  // Live typing inside builder inputs (keeps focus & caret intact)
+  builderRootEl.addEventListener('input', (e) => {
+    const el = e.target;
+    if (el.tagName !== 'INPUT') return;
+    const role = el.dataset.role;
+    const rule = findRule(state.root, el.dataset.ruleId);
+    if (!rule) return;
+
+    if (role === 'val-scalar') {
+      if (el.type === 'number') {
+        rule.value = el.value === '' ? '' : Number(el.value);
+      } else {
+        rule.value = el.value;
+      }
+    } else if (role === 'val-min' || role === 'val-max') {
+      if (!rule.value || typeof rule.value !== 'object') rule.value = { min: '', max: '' };
+      const key = role === 'val-min' ? 'min' : 'max';
+      rule.value[key] = el.value === '' ? '' : Number(el.value);
+    }
+    updateDerivedLiveUi(rule);
+    if (activeTab === 'test') {
+      const map = new Map();
+      evaluateTree(state.root, map);
+      renderTestPanel(map);
+      // Update only match/miss test classes on existing builder DOM? Keep simple: refresh summary badges on live input
+    }
+  });
+
+  // Bidirectional hover sync
+  function handleHoverMove(e) {
+    const target = e.target.closest('[data-hover-id]');
+    const nextId = target ? target.dataset.hoverId : null;
+    if (nextId !== hoveredId) {
+      hoveredId = nextId;
+      syncHoverVisuals();
+    }
+  }
+  builderRootEl.addEventListener('mouseover', handleHoverMove);
+  builderRootEl.addEventListener('mouseleave', () => { hoveredId = null; syncHoverVisuals(); });
+  summaryContentEl.addEventListener('mouseover', handleHoverMove);
+  summaryContentEl.addEventListener('mouseleave', () => { hoveredId = null; syncHoverVisuals(); });
+
+  // Right panel tabs
+  function switchTab(tab) {
+    activeTab = tab;
+    const isSum = tab === 'summary';
+    tabSummaryBtn.classList.toggle('active', isSum);
+    tabSummaryBtn.setAttribute('aria-selected', String(isSum));
+    tabTestBtn.classList.toggle('active', !isSum);
+    tabTestBtn.setAttribute('aria-selected', String(!isSum));
+    summaryTabPanel.hidden = !isSum;
+    testTabPanel.hidden = isSum;
+    copySummaryBtn.style.visibility = isSum ? 'visible' : 'hidden';
+    renderAll();
+  }
+
+  tabSummaryBtn.addEventListener('click', () => switchTab('summary'));
+  tabTestBtn.addEventListener('click', () => switchTab('test'));
+
+  // Test payload live inputs
+  testContentEl.addEventListener('input', (e) => {
+    const key = e.target.dataset.testField;
+    if (!key) return;
+    if (e.target.type === 'number') {
+      testPayload[key] = e.target.value === '' ? 0 : Number(e.target.value);
+    } else if (key === 'ip_proxy') {
+      testPayload[key] = e.target.value === 'true';
+    } else {
+      testPayload[key] = e.target.value;
+    }
+    const evalMap = new Map();
+    evaluateTree(state.root, evalMap);
+    builderRootEl.innerHTML = renderGroupHtml(state.root, 0, 0, evalMap);
+    // Update only verdict banner in test panel so typing keeps focus
+    const verdict = testContentEl.querySelector('.verdict-box');
+    if (verdict) {
+      const triggered = evalMap.get(state.root.id);
+      const matchedBranches = state.root.children.filter((c) => evalMap.get(c.id)).length;
+      verdict.classList.toggle('clear', !triggered);
+      verdict.querySelector('.verdict-title').textContent = triggered ? 'Alert triggered' : 'No alert triggered';
+      verdict.querySelector('.verdict-sub').textContent = `${matchedBranches} of ${state.root.children.length} top-level ${plural(state.root.children.length, 'branch')} matched`;
+      const pill = verdict.querySelector('.test-pill');
+      pill.className = `test-pill ${triggered ? 'hit' : 'miss'}`;
+      pill.textContent = triggered ? 'Match' : 'Clear';
+    }
+  });
+
+  // Action & severity controls
+  actionSelect.addEventListener('change', () => {
+    state.action = actionSelect.value;
+    renderSummary();
+    updateStatusAndMeta();
+  });
+
+  document.querySelectorAll('.sev-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.severity = btn.dataset.sev;
+      updateStatusAndMeta();
+    });
+  });
+
+  // Copy plain-language summary
+  copySummaryBtn.addEventListener('click', async () => {
+    const text = buildPlainTextSummary();
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    copySummaryBtn.classList.add('copied');
+    copyBtnLabel.textContent = 'Copied';
+    setTimeout(() => {
+      copySummaryBtn.classList.remove('copied');
+      copyBtnLabel.textContent = 'Copy';
+    }, 1800);
+  });
+
+  // Save / Apply bar actions
+  function formatCurrentTime() {
+    const d = new Date();
+    return 'Today, ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+
+  discardBtn.addEventListener('click', () => {
+    saveUndo('Discarded edits');
+    state = clone(publishedState);
+    hasDraft = false;
+    renderAll();
+    showToast(`Reverted to active policy v${state.version}`, { allowUndo: true });
+  });
+
+  saveDraftBtn.addEventListener('click', () => {
+    const errs = collectValidationErrors(state.root);
+    if (errs.length > 0) return;
+    hasDraft = checkDirty();
+    updateStatusAndMeta();
+    showToast(hasDraft ? 'Draft saved (not yet applied to live checkout)' : `No changes to save — v${state.version} is already current`, { type: hasDraft ? 'success' : 'info' });
+  });
+
+  applyBtn.addEventListener('click', () => {
+    const errs = collectValidationErrors(state.root);
+    if (errs.length > 0) return;
+    if (!checkDirty()) {
+      showToast(`Policy v${state.version} is already active and up to date`, { type: 'info' });
+      return;
+    }
+    state.version += 1;
+    state.lastApplied = formatCurrentTime();
+    publishedState = clone(state);
+    hasDraft = false;
+    undoSnapshot = null;
+    updateStatusAndMeta();
+    showToast(`Policy v${state.version} applied and active`, { type: 'success' });
+  });
+
+  toastUndoBtn.addEventListener('click', () => {
+    if (!undoSnapshot) return;
+    state = clone(undoSnapshot.state);
+    undoSnapshot = null;
+    renderAll();
+    toastEl.classList.remove('visible');
+  });
+
+  // Cmd/Ctrl+S applies changes
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (!applyBtn.disabled) applyBtn.click();
+    }
+  });
+
+  // Initial render
+  renderAll();
+})();
+</script>
+</body>
+</html>

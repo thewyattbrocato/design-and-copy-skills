@@ -21,6 +21,9 @@ GROUP_SEP = re.compile(r"[,;/]|\s+(?:and|or)\s+")
 BACKTICK_SLUG = re.compile(rf"`({SLUG_PAT})`")
 IF_INSTALLED_SLUG = re.compile(rf"`({SLUG_PAT})`(?=,?\s+if\s+(?:installed|available))", re.IGNORECASE)
 USE_SLUG = re.compile(rf"\buse\s+`({SLUG_PAT})`", re.IGNORECASE)
+# Backticked WAI-ARIA HTML attributes (e.g. `aria-label`, `aria-hidden`) in `When not to use` prose are not
+# neighbor skill slugs.
+NON_SKILL_BACKTICK_PREFIXES = ("aria-",)
 # Deferred dangling neighbor slugs whose SKILL.md edits could not be re-evaluated yet because the original
 # held-out model/judge hit quota limits (agy:gemini-4-neon-medium and agy:gpt-6.3-astra-medium, 429 on 2026-12-27).
 # Remove each entry as soon as the slug is updated and its held-out suite is rerun under the same judge.
@@ -115,6 +118,8 @@ def dangling_neighbor_slugs(text, live_names, skill_name=None):
         for grp in PAREN_GROUP.findall(line):
             found.update(BACKTICK_SLUG.findall(grp))
         for tok in sorted(found):
+            if tok.startswith(NON_SKILL_BACKTICK_PREFIXES):
+                continue
             if tok not in live_names and (skill_name, tok) not in DEFERRED_NEIGHBOR_SLUGS:
                 errors.append(f"SKILL.md:{line_no}: references unknown neighbor skill '{tok}'")
     return errors

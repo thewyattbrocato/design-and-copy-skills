@@ -1,0 +1,3783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support-Ticket Triage — Automation Builder</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  :root {
+    --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+    --bg-app: #f4f6f9;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-muted: #f1f5f9;
+    --dot-color: #c5ced9;
+
+    --border-subtle: #e2e8f0;
+    --border-default: #cbd5e1;
+    --border-strong: #94a3b8;
+    --border-focus: #1d4ed8;
+
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #526071;
+
+    --trigger-fg: #4338ca;
+    --trigger-bg: #eef2ff;
+    --trigger-bd: #c7d2fe;
+
+    --transform-fg: #0f766e;
+    --transform-bg: #f0fdfa;
+    --transform-bd: #99f6e4;
+
+    --condition-fg: #b45309;
+    --condition-bg: #fffbeb;
+    --condition-bd: #fde68a;
+
+    --action-fg: #1d4ed8;
+    --action-bg: #eff6ff;
+    --action-bd: #bfdbfe;
+
+    --error-fg: #b91c1c;
+    --error-bg: #fef2f2;
+    --error-bd: #fca5a5;
+    --error-line: #b91c1c;
+
+    --ok-fg: #0f766e;
+    --ok-bg: #f0fdfa;
+    --ok-bd: #99d5cc;
+
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    --shadow-card-hover: 0 2px 4px rgba(15, 23, 42, 0.08), 0 10px 22px -6px rgba(15, 23, 42, 0.14);
+    --shadow-float: 0 4px 16px -4px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.08);
+    --shadow-selected: 0 0 0 3px #ffffff, 0 0 0 5px #0f172a, 0 14px 28px -10px rgba(15, 23, 42, 0.24);
+
+    --inspector-w: 380px;
+    --topbar-h: 52px;
+    --diag-h: 40px;
+    --inv-zoom: 1;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--text-primary);
+    background: var(--bg-app);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* ── Top Header ── */
+  .topbar {
+    height: var(--topbar-h);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-default);
+    z-index: 30;
+  }
+
+  .topbar-left,
+  .topbar-center,
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: #0f172a;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .wf-crumb {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .wf-sep {
+    color: var(--border-strong);
+    font-size: 12px;
+  }
+
+  .wf-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .status-chip.is-live {
+    background: var(--ok-bg);
+    border-color: var(--ok-bd);
+    color: var(--ok-fg);
+  }
+
+  /* Mode Switcher */
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+    gap: 2px;
+  }
+
+  .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    transition: background 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .mode-btn:hover {
+    color: var(--text-primary);
+  }
+
+  .mode-btn[aria-pressed="true"] {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border-subtle);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    font-weight: 600;
+  }
+
+  .mode-btn[data-mode="test"][aria-pressed="true"] {
+    color: var(--condition-fg);
+    border-color: var(--condition-bd);
+    background: var(--condition-bg);
+  }
+
+  .mode-btn[data-mode="live"][aria-pressed="true"] {
+    color: var(--ok-fg);
+    border-color: var(--ok-bd);
+    background: var(--ok-bg);
+  }
+
+  /* Toolbar buttons */
+  .icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .icon-btn:hover:not(:disabled) {
+    background: var(--bg-subtle);
+    border-color: var(--border-default);
+    color: var(--text-primary);
+  }
+
+  .icon-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 6px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 550;
+    white-space: nowrap;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .btn:hover {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+  }
+
+  .btn-primary {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  .btn-primary:hover {
+    background: #1e293b;
+    border-color: #1e293b;
+  }
+
+  .btn-danger-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--error-fg);
+    padding: 0 8px;
+  }
+
+  .btn-danger-ghost:hover {
+    background: var(--error-bg);
+    border-color: var(--error-bd);
+  }
+
+  .toolbar-div {
+    width: 1px;
+    height: 20px;
+    background: var(--border-subtle);
+    margin: 0 2px;
+  }
+
+  /* ── Main Workspace ── */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ── Canvas Viewport ── */
+  .canvas-pane {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--bg-app);
+    background-image: radial-gradient(var(--dot-color) 1.05px, transparent 1.05px);
+    background-size: 20px 20px;
+    background-position: 0 0;
+    cursor: grab;
+    user-select: none;
+  }
+
+  .canvas-pane.is-panning {
+    cursor: grabbing;
+  }
+
+  .canvas-pane.is-locked {
+    cursor: default;
+  }
+
+  .canvas-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 900px;
+    height: 708px;
+    transform-origin: 0 0;
+    overflow: visible;
+  }
+
+  /* Edges SVG */
+  .edges-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 900px;
+    height: 708px;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .edge-group {
+    pointer-events: auto;
+  }
+
+  .edge-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 16px;
+    cursor: pointer;
+  }
+
+  .edge-path {
+    fill: none;
+    stroke: #64748b;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    transition: stroke 0.14s ease, stroke-width 0.14s ease;
+  }
+
+  .edge-path.edge-yes {
+    stroke: #0f766e;
+    stroke-width: 2.2px;
+  }
+
+  .edge-path.edge-no {
+    stroke: #475569;
+    stroke-dasharray: 6 4;
+    stroke-width: 2px;
+  }
+
+  .edge-path.edge-from-error {
+    stroke: #94a3b8;
+    stroke-dasharray: 4 4;
+  }
+
+  .edge-path.edge-active {
+    stroke: #0f172a;
+    stroke-width: 2.4px;
+  }
+
+  .edge-group:hover .edge-path,
+  .edge-group:focus-within .edge-path {
+    stroke: #1d4ed8;
+    stroke-width: 2.6px;
+  }
+
+  .edge-label-pill {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+    background: var(--bg-surface);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    z-index: 3;
+    pointer-events: auto;
+  }
+
+  .edge-label-yes {
+    color: var(--ok-fg);
+    border: 1.5px solid #5eead4;
+    background: #f0fdfa;
+  }
+
+  .edge-label-no {
+    color: var(--text-secondary);
+    border: 1.5px dashed #64748b;
+    background: #f8fafc;
+  }
+
+  .edge-insert-btn {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(0.92);
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    z-index: 4;
+    opacity: 0;
+    pointer-events: auto;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+    transition: opacity 0.12s ease, transform 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .edge-insert-btn:hover,
+  .edge-insert-btn:focus-visible,
+  .edge-insert-btn.is-visible {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    border-color: var(--border-focus);
+    color: var(--border-focus);
+    background: var(--action-bg);
+  }
+
+  .temp-wire {
+    fill: none;
+    stroke: #1d4ed8;
+    stroke-width: 2.2px;
+    stroke-dasharray: 5 4;
+    pointer-events: none;
+  }
+
+  .temp-wire.is-invalid {
+    stroke: #b91c1c;
+    stroke-dasharray: 3 3;
+  }
+
+  /* ── Canvas Nodes ── */
+  .nodes-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 900px;
+    height: 708px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .node-card {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-default);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card);
+    pointer-events: auto;
+    cursor: grab;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    overflow: visible;
+  }
+
+  .node-card:active {
+    cursor: grabbing;
+  }
+
+  .canvas-pane.is-locked .node-card {
+    cursor: pointer;
+  }
+
+  .node-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-card-hover);
+  }
+
+  .node-card.is-selected {
+    border-color: var(--text-primary);
+    box-shadow: var(--shadow-selected);
+    z-index: 6;
+  }
+
+  .node-card.is-error {
+    border: 2px dashed var(--error-line);
+    background: #fffdfd;
+  }
+
+  .node-card.is-error:hover {
+    border-color: #991b1b;
+  }
+
+  .node-card.is-error.is-selected {
+    border: 2px dashed var(--error-line);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 5px #0f172a, 0 14px 28px -10px rgba(185, 28, 28, 0.25);
+  }
+
+  .node-header {
+    height: 28px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 9px;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 8.5px 8.5px 0 0;
+    background: var(--bg-subtle);
+  }
+
+  .node-card[data-category="trigger"] .node-header {
+    background: var(--trigger-bg);
+    border-bottom-color: var(--trigger-bd);
+  }
+
+  .node-card[data-category="transform"] .node-header {
+    background: var(--transform-bg);
+    border-bottom-color: var(--transform-bd);
+  }
+
+  .node-card[data-category="condition"] .node-header {
+    background: var(--condition-bg);
+    border-bottom-color: var(--condition-bd);
+  }
+
+  .node-card[data-category="action"] .node-header {
+    background: var(--action-bg);
+    border-bottom-color: var(--action-bd);
+  }
+
+  .node-card.is-error .node-header {
+    background: var(--error-bg);
+    border-bottom-color: var(--error-bd);
+    border-radius: 8px 8px 0 0;
+  }
+
+  .node-cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .node-card[data-category="trigger"] .node-cat { color: var(--trigger-fg); }
+  .node-card[data-category="transform"] .node-cat { color: var(--transform-fg); }
+  .node-card[data-category="condition"] .node-cat { color: var(--condition-fg); }
+  .node-card[data-category="action"] .node-cat { color: var(--action-fg); }
+  .node-card.is-error .node-cat { color: var(--error-fg); }
+
+  .node-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 650;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+
+  .node-badge.badge-ready {
+    color: var(--ok-fg);
+    border-color: var(--ok-bd);
+    background: #ffffff;
+  }
+
+  .node-badge.badge-error {
+    color: #ffffff;
+    border-color: #991b1b;
+    background: #b91c1c;
+  }
+
+  .node-badge.badge-dry-pass {
+    color: var(--ok-fg);
+    border-color: #5eead4;
+    background: #f0fdfa;
+  }
+
+  .node-badge.badge-dry-skip {
+    color: var(--text-muted);
+    border-style: dashed;
+    border-color: var(--border-strong);
+    background: #f8fafc;
+  }
+
+  .node-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px 11px 7px;
+    gap: 3px;
+  }
+
+  .node-title {
+    font-size: 13.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-summary {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-expr {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--bg-muted);
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-error-strip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: var(--error-bg);
+    border: 1px solid var(--error-bd);
+    color: var(--error-fg);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .node-branches {
+    height: 22px;
+    flex-shrink: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    border-radius: 0 0 8.5px 8.5px;
+    font-size: 10.5px;
+    font-weight: 650;
+  }
+
+  .branch-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-secondary);
+  }
+
+  .branch-slot:first-child {
+    border-right: 1px solid var(--border-subtle);
+    color: var(--ok-fg);
+  }
+
+  /* ── Padded Port Handles ── */
+  .port-hit {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border-radius: 999px;
+    cursor: crosshair;
+    z-index: 8;
+    transform: translate(-50%, -50%) scale(var(--inv-zoom));
+  }
+
+  .port-hit:hover .port-dot,
+  .port-hit:focus-visible .port-dot {
+    transform: scale(1.28);
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+  }
+
+  .port-hit.is-compat .port-dot {
+    transform: scale(1.35);
+    border-color: var(--ok-fg);
+    background: var(--ok-bg);
+    box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.2);
+  }
+
+  .port-hit.is-incompat .port-dot {
+    opacity: 0.32;
+    border-style: dashed;
+  }
+
+  .port-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 2px solid #475569;
+    transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  }
+
+  .port-hit[data-port-kind="yes"] .port-dot {
+    border-color: var(--ok-fg);
+  }
+
+  .port-hit[data-port-kind="no"] .port-dot {
+    border-color: #475569;
+    background: #f1f5f9;
+  }
+
+  .port-hit.port-in-cap::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #475569;
+    pointer-events: none;
+  }
+
+  /* Port positions relative to node card */
+  .port-pos-top {
+    top: 0;
+    left: 50%;
+  }
+
+  .port-pos-bottom {
+    top: 100%;
+    left: 50%;
+  }
+
+  .port-pos-yes {
+    top: 100%;
+    left: 25%;
+  }
+
+  .port-pos-no {
+    top: 100%;
+    left: 75%;
+  }
+
+  /* ── Canvas Floating Overlays ── */
+  .canvas-meta {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 12;
+    pointer-events: none;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 550;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    pointer-events: auto;
+  }
+
+  .canvas-banner {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 550;
+    z-index: 18;
+    box-shadow: var(--shadow-float);
+    max-width: calc(100% - 28px);
+    white-space: nowrap;
+  }
+
+  .canvas-banner.is-visible {
+    display: inline-flex;
+  }
+
+  .canvas-banner.tone-warn {
+    background: var(--condition-bg);
+    border: 1px solid var(--condition-bd);
+    color: #92400e;
+  }
+
+  .canvas-banner.tone-error {
+    background: var(--error-bg);
+    border: 1px solid var(--error-bd);
+    color: var(--error-fg);
+  }
+
+  .canvas-banner.tone-info {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+  }
+
+  .canvas-banner select {
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 4px;
+    border: 1px solid var(--condition-bd);
+    background: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  /* Bottom-Left Zoom/Pan HUD */
+  .canvas-hud {
+    position: absolute;
+    left: 14px;
+    bottom: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 36px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-float);
+    z-index: 15;
+  }
+
+  .hud-btn {
+    height: 26px;
+    min-width: 26px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 550;
+  }
+
+  .hud-btn:hover {
+    background: var(--bg-muted);
+    color: var(--text-primary);
+  }
+
+  .hud-btn[aria-pressed="true"] {
+    background: var(--action-bg);
+    color: var(--action-fg);
+  }
+
+  .hud-readout {
+    min-width: 46px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .hud-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border-subtle);
+    margin: 0 2px;
+  }
+
+  /* Bottom-Right Minimap */
+  .minimap {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    width: 156px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-float);
+    z-index: 15;
+    overflow: hidden;
+  }
+
+  .minimap-head {
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7px 0 8px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .minimap-toggle {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .minimap-toggle:hover {
+    background: var(--bg-muted);
+    color: var(--text-primary);
+  }
+
+  .minimap-body {
+    width: 154px;
+    height: 106px;
+    padding: 4px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .minimap.is-collapsed .minimap-body {
+    display: none;
+  }
+
+  .minimap.is-collapsed {
+    width: auto;
+  }
+
+  .minimap.is-collapsed .minimap-head {
+    border-bottom: 0;
+    gap: 6px;
+  }
+
+  .minimap-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 5px;
+    background: #f4f6f9;
+  }
+
+  /* Quick Add / Insert Popover */
+  .popover-menu {
+    position: fixed;
+    min-width: 210px;
+    padding: 5px;
+    border-radius: 9px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.22);
+    z-index: 60;
+    display: none;
+  }
+
+  .popover-menu.is-open {
+    display: block;
+  }
+
+  .popover-title {
+    padding: 4px 8px 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 3px;
+  }
+
+  .popover-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 550;
+    color: var(--text-primary);
+  }
+
+  .popover-item:hover {
+    background: var(--bg-muted);
+  }
+
+  .popover-item small {
+    margin-left: auto;
+    font-size: 10.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* ── Right-Side Slide-Over Inspector ── */
+  .inspector {
+    width: var(--inspector-w);
+    flex-shrink: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-surface);
+    border-left: 1px solid var(--border-default);
+    box-shadow: -4px 0 18px -8px rgba(15, 23, 42, 0.1);
+    z-index: 20;
+    overflow: hidden;
+  }
+
+  .inspector.is-closed {
+    display: none;
+  }
+
+  .insp-head {
+    height: 54px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 14px 0 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+  }
+
+  .insp-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .insp-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 1px solid var(--action-bd);
+    background: var(--action-bg);
+    color: var(--action-fg);
+  }
+
+  .insp-icon.cat-trigger { border-color: var(--trigger-bd); background: var(--trigger-bg); color: var(--trigger-fg); }
+  .insp-icon.cat-transform { border-color: var(--transform-bd); background: var(--transform-bg); color: var(--transform-fg); }
+  .insp-icon.cat-condition { border-color: var(--condition-bd); background: var(--condition-bg); color: var(--condition-fg); }
+  .insp-icon.cat-action { border-color: var(--action-bd); background: var(--action-bg); color: var(--action-fg); }
+  .insp-icon.is-err { border-color: var(--error-bd); background: var(--error-bg); color: var(--error-fg); }
+
+  .insp-title-block {
+    min-width: 0;
+  }
+
+  .insp-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    line-height: 1.2;
+  }
+
+  .insp-title {
+    margin: 1px 0 0;
+    font-size: 14.5px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .insp-head-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .insp-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .insp-callout {
+    margin: 10px 16px 0;
+    padding: 8px 10px;
+    border-radius: 7px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .insp-callout.callout-error {
+    background: var(--error-bg);
+    border: 1px solid var(--error-bd);
+    border-left: 3px solid var(--error-line);
+    color: #7f1d1d;
+  }
+
+  .insp-callout.callout-ok {
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-bd);
+    border-left: 3px solid var(--ok-fg);
+    color: #115e59;
+  }
+
+  .insp-callout svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .insp-callout strong {
+    display: block;
+    font-weight: 650;
+  }
+
+  .insp-section {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .insp-section:last-child {
+    border-bottom: 0;
+  }
+
+  .insp-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+  }
+
+  .insp-section-title {
+    margin: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.055em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .sample-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 9px;
+  }
+
+  .field:last-child {
+    margin-bottom: 0;
+  }
+
+  .field-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+
+  .field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .field label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .req-tag {
+    font-size: 10px;
+    font-weight: 650;
+    color: var(--error-fg);
+  }
+
+  .input,
+  .select,
+  .textarea {
+    width: 100%;
+    border: 1px solid var(--border-default);
+    border-radius: 6px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 12px;
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .input,
+  .select {
+    height: 31px;
+    padding: 0 9px;
+  }
+
+  .input.is-mono,
+  .textarea.is-mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+
+  .textarea {
+    min-height: 68px;
+    padding: 7px 9px;
+    line-height: 1.42;
+    resize: none;
+  }
+
+  .input.is-invalid {
+    border: 1.5px solid var(--error-line);
+    background: #fffafa;
+    box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.1);
+  }
+
+  .field-error {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--error-fg);
+  }
+
+  .field-hint {
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+
+  /* Upstream Variable Chips */
+  .var-group {
+    margin-bottom: 7px;
+  }
+
+  .var-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .var-group-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .var-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .var-chip {
+    width: 100%;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    text-align: left;
+    transition: border-color 0.1s ease, background 0.1s ease;
+  }
+
+  .var-chip:hover {
+    border-color: var(--action-bd);
+    background: var(--action-bg);
+  }
+
+  .var-chip-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .var-type {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 0 4px;
+    height: 15px;
+    line-height: 15px;
+    border-radius: 3px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  .var-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .var-sample {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Connections Picker */
+  .conn-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .conn-pill {
+    height: 31px;
+    padding: 0 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 550;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .insp-foot {
+    height: 48px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-top: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+  }
+
+  .insp-foot-right {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* ── Bottom Diagnostics Strip / Drawer ── */
+  .diagnostics {
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-default);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .diag-bar {
+    height: var(--diag-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+  }
+
+  .diag-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .diag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 650;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .diag-badge.has-error {
+    background: var(--error-bg);
+    border-color: var(--error-bd);
+    color: var(--error-fg);
+  }
+
+  .diag-badge.is-clean {
+    background: var(--ok-bg);
+    border-color: var(--ok-bd);
+    color: var(--ok-fg);
+  }
+
+  .diag-badge.is-neutral {
+    background: var(--bg-subtle);
+    border-color: var(--border-subtle);
+    color: var(--text-secondary);
+  }
+
+  .diag-issue-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 12px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .diag-issue-link:hover {
+    background: var(--error-bg);
+    border-color: var(--error-bd);
+  }
+
+  .diag-issue-node {
+    font-weight: 650;
+    white-space: nowrap;
+  }
+
+  .diag-issue-msg {
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .diag-jump-tag {
+    font-size: 11px;
+    font-weight: 650;
+    color: var(--error-fg);
+    white-space: nowrap;
+    padding-left: 4px;
+  }
+
+  .diag-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .kbd-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border-default);
+    background: var(--bg-subtle);
+    color: var(--text-muted);
+  }
+
+  .diag-drawer {
+    display: none;
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-subtle);
+    padding: 10px 14px 12px;
+    max-height: 148px;
+    overflow-y: auto;
+  }
+
+  .diagnostics.is-open .diag-drawer {
+    display: block;
+  }
+
+  .diag-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    border: 1px solid var(--error-bd);
+    border-left: 3px solid var(--error-line);
+    margin-bottom: 6px;
+  }
+
+  .diag-row.row-ok {
+    border-color: var(--border-subtle);
+    border-left: 3px solid var(--ok-fg);
+    margin-bottom: 0;
+  }
+
+  .diag-row-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .diag-sev {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--error-bg);
+    color: var(--error-fg);
+    border: 1px solid var(--error-bd);
+    flex-shrink: 0;
+  }
+
+  .diag-sev.sev-ok {
+    background: var(--ok-bg);
+    color: var(--ok-fg);
+    border-color: var(--ok-bd);
+  }
+
+  @media (max-width: 960px) {
+    .wf-crumb, .wf-sep, .kbd-hint { display: none; }
+    .inspector {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: min(380px, 100%);
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ── Top Application Bar ── -->
+  <header class="topbar" aria-label="Workflow toolbar">
+    <div class="topbar-left">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="2" width="4.5" height="4.5" rx="1"/>
+          <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1"/>
+          <path d="M6.5 4.25h2a2 2 0 0 1 2 2v3.25"/>
+          <circle cx="4.25" cy="11.75" r="2"/>
+        </svg>
+      </span>
+      <div class="title-wrap">
+        <span class="wf-crumb">Automations</span>
+        <span class="wf-sep" aria-hidden="true">/</span>
+        <h1 class="wf-title">Support-Ticket Triage</h1>
+      </div>
+      <span class="status-chip" id="wf-status-chip">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="8" cy="8" r="5.5" stroke-dasharray="3 2.5"/>
+        </svg>
+        <span id="wf-status-text">Draft</span>
+      </span>
+    </div>
+
+    <div class="topbar-center">
+      <div class="mode-switch" role="group" aria-label="Workflow mode">
+        <button type="button" class="mode-btn" data-mode="design" aria-pressed="true">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11.5 2.5l2 2L5 13H3v-2l8.5-8.5z"/>
+          </svg>
+          Design
+        </button>
+        <button type="button" class="mode-btn" data-mode="test" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2.5h4M7 2.5v3.8L3.6 12a1.2 1.2 0 0 0 1 1.8h6.8a1.2 1.2 0 0 0 1-1.8L9 6.3V2.5"/>
+          </svg>
+          Test (Dry-run)
+        </button>
+        <button type="button" class="mode-btn" data-mode="live" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 8h2.5l2-4.5 3 9 2-4.5H14"/>
+          </svg>
+          Live
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="icon-btn" id="btn-undo" title="Undo (Cmd/Ctrl+Z)" aria-label="Undo" disabled>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h7a3.5 3.5 0 1 1 0 7H7"/>
+          <path d="M5.5 3.5L3 6l2.5 2.5"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btn-redo" title="Redo (Cmd/Ctrl+Shift+Z)" aria-label="Redo" disabled>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13 6H6a3.5 3.5 0 1 0 0 7h3"/>
+          <path d="M10.5 3.5L13 6l-2.5 2.5"/>
+        </svg>
+      </button>
+      <button type="button" class="btn" id="btn-autolayout" title="Auto-layout nodes">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="1.75" width="4" height="3.2" rx="0.8"/>
+          <rect x="1.75" y="10.8" width="4.4" height="3.2" rx="0.8"/>
+          <rect x="9.85" y="10.8" width="4.4" height="3.2" rx="0.8"/>
+          <path d="M8 5v3M4 10.8V8h8v2.8"/>
+        </svg>
+        Clean up
+      </button>
+      <button type="button" class="btn" id="btn-add-step" aria-haspopup="menu" aria-expanded="false">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 3v10M3 8h10"/>
+        </svg>
+        Add step
+      </button>
+      <span class="toolbar-div" aria-hidden="true"></span>
+      <button type="button" class="btn" id="btn-save">Save</button>
+      <button type="button" class="btn btn-primary" id="btn-activate">Activate</button>
+    </div>
+  </header>
+
+  <!-- ── Workspace Row: Canvas + Slide-Over Inspector ── -->
+  <div class="workspace">
+    <!-- 2D Node Canvas Pane -->
+    <main class="canvas-pane" id="canvas-pane" aria-label="Workflow canvas for Support-Ticket Triage">
+      <!-- Subtle top-left canvas metadata -->
+      <div class="canvas-meta" aria-hidden="true">
+        <span class="meta-pill" id="canvas-stats">6 nodes · 6 connections · Snap 16px</span>
+      </div>
+
+      <!-- Mode / feedback banner -->
+      <div class="canvas-banner tone-warn" id="canvas-banner" role="status" aria-live="polite"></div>
+
+      <!-- Transformed World (1:1 CSS pixels & SVG coordinates) -->
+      <div class="canvas-world" id="canvas-world">
+        <svg class="edges-layer" id="edges-svg" viewBox="0 0 900 708" width="900" height="708" aria-label="Workflow connections">
+          <!-- Static initial edges (progressively re-rendered on drag/edit) -->
+          <g class="edge-group" data-edge-id="e1" aria-label="Ticket Created to Classify Priority">
+            <path class="edge-hit" d="M 450 114 L 450 152"/>
+            <path class="edge-path" d="M 450 114 L 450 152"/>
+          </g>
+          <g class="edge-group" data-edge-id="e2" aria-label="Classify Priority to Urgent?">
+            <path class="edge-hit" d="M 450 232 L 450 270"/>
+            <path class="edge-path" d="M 450 232 L 450 270"/>
+          </g>
+          <g class="edge-group" data-edge-id="e3" aria-label="Urgent? Yes branch to Page On-Call">
+            <path class="edge-hit" d="M 388 362 C 388 394, 276 384, 276 420"/>
+            <path class="edge-path edge-yes edge-active" d="M 388 362 C 388 394, 276 384, 276 420"/>
+          </g>
+          <g class="edge-group" data-edge-id="e4" aria-label="Urgent? No branch to Assign Queue">
+            <path class="edge-hit" d="M 512 362 C 512 396, 624 386, 624 424"/>
+            <path class="edge-path edge-no" d="M 512 362 C 512 396, 624 386, 624 424"/>
+          </g>
+          <g class="edge-group" data-edge-id="e5" aria-label="Page On-Call to Log Event">
+            <path class="edge-hit" d="M 276 518 C 276 558, 450 538, 450 576"/>
+            <path class="edge-path edge-from-error" d="M 276 518 C 276 558, 450 538, 450 576"/>
+          </g>
+          <g class="edge-group" data-edge-id="e6" aria-label="Assign Queue to Log Event">
+            <path class="edge-hit" d="M 624 508 C 624 556, 450 536, 450 576"/>
+            <path class="edge-path" d="M 624 508 C 624 556, 450 536, 450 576"/>
+          </g>
+          <path class="temp-wire" id="temp-wire" d="" style="display:none"/>
+        </svg>
+
+        <!-- Edge branch labels & hover insert buttons -->
+        <div id="edge-overlays" style="position:absolute;inset:0;pointer-events:none;z-index:3;">
+          <span class="edge-label-pill edge-label-yes" style="left:332px;top:390px;" data-label-for="e3">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+            Yes
+          </span>
+          <span class="edge-label-pill edge-label-no" style="left:568px;top:392px;" data-label-for="e4">
+            <svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>
+            No
+          </span>
+          <button type="button" class="edge-insert-btn" style="left:450px;top:133px;" data-insert-edge="e1" aria-label="Insert step between Ticket Created and Classify Priority">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+          </button>
+          <button type="button" class="edge-insert-btn" style="left:450px;top:251px;" data-insert-edge="e2" aria-label="Insert step between Classify Priority and Urgent?">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+          </button>
+          <button type="button" class="edge-insert-btn" style="left:363px;top:548px;" data-insert-edge="e5" aria-label="Insert step between Page On-Call and Log Event">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+          </button>
+          <button type="button" class="edge-insert-btn" style="left:537px;top:544px;" data-insert-edge="e6" aria-label="Insert step between Assign Queue and Log Event">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+          </button>
+        </div>
+
+        <!-- Nodes Layer (Static semantic HTML so full graph renders without JS) -->
+        <div class="nodes-layer" id="nodes-layer">
+          <!-- 1. Ticket Created (Trigger) -->
+          <div class="node-card" id="node-trigger" data-node-id="trigger" data-category="trigger" role="button" tabindex="0"
+               style="left:326px;top:34px;width:248px;height:80px;"
+               aria-label="Ticket Created, Trigger node, Ready. Connected to Classify Priority.">
+            <div class="node-header">
+              <span class="node-cat">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg>
+                Trigger
+              </span>
+              <span class="node-badge badge-ready" data-badge-for="trigger">
+                <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+                Ready
+              </span>
+            </div>
+            <div class="node-body">
+              <div class="node-title">Ticket Created</div>
+              <div class="node-summary">Intake webhook · New support ticket</div>
+            </div>
+            <button type="button" class="port-hit port-pos-bottom" data-port-node="trigger" data-port-dir="out" data-port-kind="default" aria-label="Drag output from Ticket Created">
+              <span class="port-dot"></span>
+            </button>
+          </div>
+
+          <!-- 2. Classify Priority (AI / Transform) -->
+          <div class="node-card" id="node-classify" data-node-id="classify" data-category="transform" role="button" tabindex="0"
+               style="left:326px;top:152px;width:248px;height:80px;"
+               aria-label="Classify Priority, AI / Transform node, Ready. Connected from Ticket Created to Urgent?.">
+            <div class="node-header">
+              <span class="node-cat">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4L8 2z"/><path d="M12.5 11.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z"/></svg>
+                AI / Transform
+              </span>
+              <span class="node-badge badge-ready" data-badge-for="classify">
+                <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+                Ready
+              </span>
+            </div>
+            <div class="node-body">
+              <div class="node-title">Classify Priority</div>
+              <div class="node-summary">Outputs priority, category &amp; summary</div>
+            </div>
+            <button type="button" class="port-hit port-pos-top port-in-cap" data-port-node="classify" data-port-dir="in" data-port-kind="default" aria-label="Input port for Classify Priority">
+              <span class="port-dot"></span>
+            </button>
+            <button type="button" class="port-hit port-pos-bottom" data-port-node="classify" data-port-dir="out" data-port-kind="default" aria-label="Drag output from Classify Priority">
+              <span class="port-dot"></span>
+            </button>
+          </div>
+
+          <!-- 3. Urgent? (Condition split) -->
+          <div class="node-card" id="node-urgent" data-node-id="urgent" data-category="condition" role="button" tabindex="0"
+               style="left:326px;top:270px;width:248px;height:92px;"
+               aria-label="Urgent?, Condition node, Ready. Yes branch to Page On-Call, No branch to Assign Queue.">
+            <div class="node-header">
+              <span class="node-cat">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="4" cy="12" r="1.8"/><path d="M4 5.8v4.4M12 7.3c0 2.7-4 2.2-8 2.9"/></svg>
+                Condition
+              </span>
+              <span class="node-badge badge-ready" data-badge-for="urgent">
+                <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+                Ready
+              </span>
+            </div>
+            <div class="node-body" style="padding:5px 11px;">
+              <div class="node-title">Urgent?</div>
+              <div class="node-expr">priority == "urgent"</div>
+            </div>
+            <div class="node-branches" aria-hidden="true">
+              <span class="branch-slot">Yes</span>
+              <span class="branch-slot">No</span>
+            </div>
+            <button type="button" class="port-hit port-pos-top port-in-cap" data-port-node="urgent" data-port-dir="in" data-port-kind="default" aria-label="Input port for Urgent?">
+              <span class="port-dot"></span>
+            </button>
+            <button type="button" class="port-hit port-pos-yes" data-port-node="urgent" data-port-dir="out" data-port-kind="yes" aria-label="Drag Yes branch output from Urgent?">
+              <span class="port-dot"></span>
+            </button>
+            <button type="button" class="port-hit port-pos-no" data-port-node="urgent" data-port-dir="out" data-port-kind="no" aria-label="Drag No branch output from Urgent?">
+              <span class="port-dot"></span>
+            </button>
+          </div>
+
+          <!-- 4. Page On-Call (Action — ERROR + SELECTED) -->
+          <div class="node-card is-error is-selected" id="node-page" data-node-id="page" data-category="action" role="button" tabindex="0" aria-pressed="true"
+               style="left:148px;top:420px;width:256px;height:98px;"
+               aria-label="Page On-Call, Action node, Error: Missing required webhook URL. Selected. Connected from Urgent? Yes branch to Log Event.">
+            <div class="node-header">
+              <span class="node-cat">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.6L2.7 10.5c-.3.5 0 1.1.6 1.1h9.4c.6 0 .9-.6.6-1.1L12 8.6V6a4 4 0 0 0-4-4z"/><path d="M6.5 13.2a1.7 1.7 0 0 0 3 0"/></svg>
+                Action
+              </span>
+              <span class="node-badge badge-error" data-badge-for="page">
+                <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.4v3M8 11.3v.1"/></svg>
+                1 Error
+              </span>
+            </div>
+            <div class="node-body" style="padding:6px 10px 7px;gap:4px;">
+              <div class="node-title">Page On-Call</div>
+              <div class="node-error-strip" data-summary-for="page">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.1"/></svg>
+                <span>Missing required webhook URL</span>
+              </div>
+            </div>
+            <button type="button" class="port-hit port-pos-top port-in-cap" data-port-node="page" data-port-dir="in" data-port-kind="default" aria-label="Input port for Page On-Call">
+              <span class="port-dot"></span>
+            </button>
+            <button type="button" class="port-hit port-pos-bottom" data-port-node="page" data-port-dir="out" data-port-kind="default" aria-label="Drag output from Page On-Call">
+              <span class="port-dot"></span>
+            </button>
+          </div>
+
+          <!-- 5. Assign Queue (Action) -->
+          <div class="node-card" id="node-assign" data-node-id="assign" data-category="action" role="button" tabindex="0"
+               style="left:496px;top:424px;width:256px;height:84px;"
+               aria-label="Assign Queue, Action node, Ready. Connected from Urgent? No branch to Log Event.">
+            <div class="node-header">
+              <span class="node-cat">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5h3l1.2 2h2.6l1.2-2h3"/><path d="M3.6 3h8.8l1.6 6.5V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9.5L3.6 3z"/></svg>
+                Action
+              </span>
+              <span class="node-badge badge-ready" data-badge-for="assign">
+                <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+                Ready
+              </span>
+            </div>
+            <div class="node-body">
+              <div class="node-title">Assign Queue</div>
+              <div class="node-summary" data-summary-for="assign">Route to queue: General Support</div>
+            </div>
+            <button type="button" class="port-hit port-pos-top port-in-cap" data-port-node="assign" data-port-dir="in" data-port-kind="default" aria-label="Input port for Assign Queue">
+              <span class="port-dot"></span>
+            </button>
+            <button type="button" class="port-hit port-pos-bottom" data-port-node="assign" data-port-dir="out" data-port-kind="default" aria-label="Drag output from Assign Queue">
+              <span class="port-dot"></span>
+            </button>
+          </div>
+
+          <!-- 6. Log Event (Action — merge) -->
+          <div class="node-card" id="node-log" data-node-id="log" data-category="action" role="button" tabindex="0"
+               style="left:326px;top:576px;width:248px;height:80px;"
+               aria-label="Log Event, Action node, Ready. Reached from Page On-Call and Assign Queue.">
+            <div class="node-header">
+              <span class="node-cat">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h5.5L13 5.5V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M9.5 2v3.5H13M5.5 8.5h5M5.5 11h3.5"/></svg>
+                Action
+              </span>
+              <span class="node-badge badge-ready" data-badge-for="log">
+                <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+                Ready
+              </span>
+            </div>
+            <div class="node-body">
+              <div class="node-title">Log Event</div>
+              <div class="node-summary" data-summary-for="log">Append triage record to audit log</div>
+            </div>
+            <button type="button" class="port-hit port-pos-top port-in-cap" data-port-node="log" data-port-dir="in" data-port-kind="default" aria-label="Input port for Log Event">
+              <span class="port-dot"></span>
+            </button>
+            <button type="button" class="port-hit port-pos-bottom" data-port-node="log" data-port-dir="out" data-port-kind="default" aria-label="Drag output from Log Event">
+              <span class="port-dot"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Zoom / Pan HUD (Bottom-Left) -->
+      <div class="canvas-hud" role="toolbar" aria-label="Canvas view controls">
+        <button type="button" class="hud-btn" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>
+        </button>
+        <button type="button" class="hud-btn hud-readout" id="btn-zoom-reset" title="Reset zoom to 100%" aria-label="Current zoom 100 percent. Click to reset.">100%</button>
+        <button type="button" class="hud-btn" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>
+        </button>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <button type="button" class="hud-btn" id="btn-fit" title="Fit graph to screen (Shift+1)" aria-label="Fit to screen">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>
+          </svg>
+          Fit
+        </button>
+        <span class="hud-sep" aria-hidden="true"></span>
+        <button type="button" class="hud-btn" id="btn-lock" title="Lock canvas panning and dragging" aria-label="Lock canvas" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="7" width="9" height="6.5" rx="1.4"/>
+            <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Compact Interactive Minimap (Bottom-Right) -->
+      <div class="minimap" id="minimap" role="region" aria-label="Canvas overview minimap">
+        <div class="minimap-head">
+          <span>Minimap</span>
+          <button type="button" class="minimap-toggle" id="btn-minimap-toggle" aria-expanded="true" aria-label="Collapse minimap" title="Toggle minimap">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>
+          </button>
+        </div>
+        <div class="minimap-body" id="minimap-body">
+          <svg class="minimap-svg" id="minimap-svg" viewBox="0 0 900 708" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <g id="minimap-edges" stroke="#94a3b8" stroke-width="10" fill="none">
+              <path d="M 450 114 L 450 152"/>
+              <path d="M 450 232 L 450 270"/>
+              <path d="M 388 362 C 388 394, 276 384, 276 420" stroke="#0f766e"/>
+              <path d="M 512 362 C 512 396, 624 386, 624 424" stroke-dasharray="22 14"/>
+              <path d="M 276 518 C 276 558, 450 538, 450 576" stroke-dasharray="18 14"/>
+              <path d="M 624 508 C 624 556, 450 536, 450 576"/>
+            </g>
+            <g id="minimap-nodes">
+              <rect x="326" y="34" width="248" height="80" rx="14" fill="#eef2ff" stroke="#4338ca" stroke-width="12"/>
+              <rect x="326" y="152" width="248" height="80" rx="14" fill="#f0fdfa" stroke="#0f766e" stroke-width="12"/>
+              <rect x="326" y="270" width="248" height="92" rx="14" fill="#fffbeb" stroke="#b45309" stroke-width="12"/>
+              <rect x="148" y="420" width="256" height="98" rx="14" fill="#fef2f2" stroke="#b91c1c" stroke-width="18" stroke-dasharray="28 16"/>
+              <rect x="136" y="408" width="280" height="122" rx="22" fill="none" stroke="#0f172a" stroke-width="12"/>
+              <rect x="496" y="424" width="256" height="84" rx="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="12"/>
+              <rect x="326" y="576" width="248" height="80" rx="14" fill="#eff6ff" stroke="#1d4ed8" stroke-width="12"/>
+            </g>
+            <rect id="minimap-viewport" x="2" y="2" width="896" height="704" rx="14" fill="rgba(29,78,216,0.06)" stroke="#1d4ed8" stroke-width="14"/>
+          </svg>
+        </div>
+      </div>
+    </main>
+
+    <!-- ── Contextual Right-Side Slide-Over Inspector ── -->
+    <aside class="inspector" id="inspector" aria-label="Selected node inspector">
+      <div class="insp-head" id="insp-head">
+        <div class="insp-head-left">
+          <span class="insp-icon is-err" id="insp-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2a4 4 0 0 0-4 4v2.6L2.7 10.5c-.3.5 0 1.1.6 1.1h9.4c.6 0 .9-.6.6-1.1L12 8.6V6a4 4 0 0 0-4-4z"/><path d="M6.5 13.2a1.7 1.7 0 0 0 3 0"/></svg>
+          </span>
+          <div class="insp-title-block">
+            <div class="insp-eyebrow" id="insp-eyebrow">Action · Step 4 of 6</div>
+            <h2 class="insp-title" id="insp-title">Page On-Call</h2>
+          </div>
+        </div>
+        <div class="insp-head-right">
+          <span class="node-badge badge-error" id="insp-status-badge">
+            <svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.4v3M8 11.3v.1"/></svg>
+            1 Error
+          </span>
+          <button type="button" class="icon-btn" id="btn-close-inspector" style="width:26px;height:26px;" title="Close inspector" aria-label="Close inspector">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="insp-scroll" id="insp-body">
+        <!-- Static initial inspector for Page On-Call -->
+        <div class="insp-callout callout-error" id="page-callout" role="alert">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L14.2 13.2H1.8L8 2z"/><path d="M8 6.2v3.3M8 11.4v.1"/></svg>
+          <div>
+            <strong>Missing required field</strong>
+            Enter an <span style="font-family:var(--font-mono);font-size:10.5px;">https://</span> webhook URL before activating this workflow.
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="field-webhook-url">Webhook URL</label>
+              <span class="req-tag">* Required</span>
+            </div>
+            <input id="field-webhook-url" type="url" class="input is-mono is-invalid"
+                   placeholder="https://hooks.example.com/oncall"
+                   value=""
+                   aria-required="true"
+                   aria-invalid="true"
+                   aria-describedby="webhook-url-error">
+            <div class="field-error" id="webhook-url-error">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.1"/></svg>
+              Required URL is empty — destination endpoint needed.
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="field" style="margin-bottom:0;">
+              <label for="field-method">HTTP Method</label>
+              <select id="field-method" class="select">
+                <option value="POST" selected>POST</option>
+                <option value="PUT">PUT</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="field-format">Content Type</label>
+              <select id="field-format" class="select">
+                <option value="application/json" selected>JSON</option>
+                <option value="application/x-www-form-urlencoded">Form URL-encoded</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="field-payload">Payload template</label>
+              <span class="field-hint">Click chip to insert</span>
+            </div>
+            <textarea id="field-payload" class="textarea is-mono" spellcheck="false">{
+  "ticket_id": "{{Ticket Created.ticket_id}}",
+  "priority": "{{Classify Priority.priority}}",
+  "summary": "{{Classify Priority.summary}}"
+}</textarea>
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-section-head">
+            <h3 class="insp-section-title">Upstream variables</h3>
+            <span class="sample-tag">Sample values</span>
+          </div>
+
+          <div class="var-group">
+            <div class="var-group-head">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="#4338ca" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg>
+              Ticket Created
+            </div>
+            <div class="var-list">
+              <button type="button" class="var-chip" data-insert-var="{{Ticket Created.ticket_id}}">
+                <span class="var-chip-left"><span class="var-type">str</span><span class="var-name">ticket_id</span></span>
+                <span class="var-sample">TKT-4821</span>
+              </button>
+              <button type="button" class="var-chip" data-insert-var="{{Ticket Created.subject}}">
+                <span class="var-chip-left"><span class="var-type">str</span><span class="var-name">subject</span></span>
+                <span class="var-sample">Checkout failing on Safari</span>
+              </button>
+              <button type="button" class="var-chip" data-insert-var="{{Ticket Created.requester}}">
+                <span class="var-chip-left"><span class="var-type">str</span><span class="var-name">requester</span></span>
+                <span class="var-sample">maya@northstar.example</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="var-group">
+            <div class="var-group-head">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="#0f766e" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4L8 2z"/></svg>
+              Classify Priority
+            </div>
+            <div class="var-list">
+              <button type="button" class="var-chip" data-insert-var="{{Classify Priority.priority}}">
+                <span class="var-chip-left"><span class="var-type">enum</span><span class="var-name">priority</span></span>
+                <span class="var-sample">urgent</span>
+              </button>
+              <button type="button" class="var-chip" data-insert-var="{{Classify Priority.category}}">
+                <span class="var-chip-left"><span class="var-type">str</span><span class="var-name">category</span></span>
+                <span class="var-sample">billing-checkout</span>
+              </button>
+              <button type="button" class="var-chip" data-insert-var="{{Classify Priority.summary}}">
+                <span class="var-chip-left"><span class="var-type">str</span><span class="var-name">summary</span></span>
+                <span class="var-sample">502 error on card confirm</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="var-group">
+            <div class="var-group-head">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="#b45309" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="4" cy="12" r="1.8"/><path d="M4 5.8v4.4M12 7.3c0 2.7-4 2.2-8 2.9"/></svg>
+              Urgent?
+            </div>
+            <div class="var-list">
+              <button type="button" class="var-chip" data-insert-var="{{Urgent?.matched}}">
+                <span class="var-chip-left"><span class="var-type">bool</span><span class="var-name">matched</span></span>
+                <span class="var-sample">true (Yes branch)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="insp-section">
+          <div class="insp-section-head">
+            <h3 class="insp-section-title">Connections</h3>
+          </div>
+          <div class="conn-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label>Incoming from</label>
+              <div class="conn-pill" title="Urgent? (Yes branch)">Urgent? · Yes</div>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="field-next-node">Next step</label>
+              <select id="field-next-node" class="select" data-conn-out="page">
+                <option value="log" selected>Log Event</option>
+                <option value="assign">Assign Queue</option>
+                <option value="">None</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="insp-foot">
+        <button type="button" class="btn btn-danger-ghost" id="btn-delete-node">Delete step</button>
+        <div class="insp-foot-right">
+          <button type="button" class="btn" id="btn-test-step">Test step</button>
+          <button type="button" class="btn btn-primary" id="btn-apply-node">Done</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ── Persistent Bottom Diagnostics Badge / Drawer Strip ── -->
+  <section class="diagnostics" id="diagnostics" aria-label="Workflow diagnostics">
+    <div class="diag-bar">
+      <div class="diag-left">
+        <button type="button" class="diag-badge has-error" id="diag-toggle-badge" aria-expanded="false" aria-controls="diag-drawer">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L14.2 13.2H1.8L8 2z"/><path d="M8 6.2v3.3M8 11.4v.1"/></svg>
+          <span id="diag-error-count">1 error</span>
+        </button>
+        <span class="diag-badge is-neutral" id="diag-ready-count">
+          <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+          5 ready
+        </span>
+        <span class="toolbar-div" aria-hidden="true" id="diag-div"></span>
+        <button type="button" class="diag-issue-link" id="diag-quick-jump">
+          <span class="diag-issue-node">Page On-Call</span>
+          <span aria-hidden="true">·</span>
+          <span class="diag-issue-msg">Missing required webhook URL</span>
+          <span class="diag-jump-tag">Jump to node ↵</span>
+        </button>
+      </div>
+      <div class="diag-right">
+        <span class="kbd-hint" title="Jump to first diagnostic issue">Arrows nudge · Shift+1 fit</span>
+        <button type="button" class="btn" id="btn-diag-drawer" style="height:26px;font-size:11.5px;" aria-expanded="false" aria-controls="diag-drawer">
+          <span id="diag-drawer-label">Show diagnostics</span>
+          <svg id="diag-chevron" width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="diag-drawer" id="diag-drawer" role="region" aria-label="Validation issue list">
+      <div id="diag-list">
+        <div class="diag-row">
+          <div class="diag-row-main">
+            <span class="diag-sev">Error</span>
+            <strong>Page On-Call</strong>
+            <span style="color:var(--text-muted);">Webhook URL is required for the outgoing pager request.</span>
+          </div>
+          <button type="button" class="btn" style="height:26px;font-size:11.5px;border-color:var(--error-bd);color:var(--error-fg);" data-jump-node="page" data-focus-field="field-webhook-url">
+            Jump to field →
+          </button>
+        </div>
+        <div class="diag-row row-ok">
+          <div class="diag-row-main">
+            <span class="diag-sev sev-ok">Ready</span>
+            <span>5 of 6 nodes pass required-field checks (Ticket Created, Classify Priority, Urgent?, Assign Queue, Log Event).</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Smart-drop / Add-step popover menu -->
+<div class="popover-menu" id="add-menu" role="menu" aria-label="Add workflow step">
+  <div class="popover-title" id="add-menu-title">Add step</div>
+  <button type="button" class="popover-item" role="menuitem" data-add-cat="action">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h12M9 3l5 5-5 5"/></svg>
+    <span>HTTP Action</span>
+    <small>Action</small>
+  </button>
+  <button type="button" class="popover-item" role="menuitem" data-add-cat="transform">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4L8 2z"/></svg>
+    <span>Transform / AI</span>
+    <small>Transform</small>
+  </button>
+  <button type="button" class="popover-item" role="menuitem" data-add-cat="condition">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#b45309" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="4" cy="12" r="1.8"/><path d="M4 5.8v4.4M12 7.3c0 2.7-4 2.2-8 2.9"/></svg>
+    <span>Condition Split</span>
+    <small>Condition</small>
+  </button>
+</div>
+
+<div class="sr-only" id="live-announcer" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const GRID = 16;
+  const MIN_ZOOM = 0.4;
+  const MAX_ZOOM = 2.0;
+
+  const INITIAL_NODES = [
+    {
+      id: 'trigger',
+      category: 'trigger',
+      catLabel: 'Trigger',
+      title: 'Ticket Created',
+      x: 326, y: 34, w: 248, h: 80,
+      summary: 'Intake webhook · New support ticket',
+      config: { source: 'Support intake webhook', event: 'ticket.created' },
+      outputs: ['default']
+    },
+    {
+      id: 'classify',
+      category: 'transform',
+      catLabel: 'AI / Transform',
+      title: 'Classify Priority',
+      x: 326, y: 152, w: 248, h: 80,
+      summary: 'Outputs priority, category & summary',
+      config: { preset: 'Support triage classifier', fields: 'priority, category, summary' },
+      outputs: ['default']
+    },
+    {
+      id: 'urgent',
+      category: 'condition',
+      catLabel: 'Condition',
+      title: 'Urgent?',
+      x: 326, y: 270, w: 248, h: 92,
+      expr: 'priority == "urgent"',
+      summary: 'priority == "urgent"',
+      config: { field: 'Classify Priority.priority', operator: 'equals', value: 'urgent' },
+      outputs: ['yes', 'no']
+    },
+    {
+      id: 'page',
+      category: 'action',
+      catLabel: 'Action',
+      title: 'Page On-Call',
+      x: 148, y: 420, w: 256, h: 98,
+      summary: 'POST pager webhook',
+      config: {
+        webhookUrl: '',
+        method: 'POST',
+        format: 'application/json',
+        payload: '{\n  "ticket_id": "{{Ticket Created.ticket_id}}",\n  "priority": "{{Classify Priority.priority}}",\n  "summary": "{{Classify Priority.summary}}"\n}'
+      },
+      outputs: ['default']
+    },
+    {
+      id: 'assign',
+      category: 'action',
+      catLabel: 'Action',
+      title: 'Assign Queue',
+      x: 496, y: 424, w: 256, h: 84,
+      summary: 'Route to queue: General Support',
+      config: { queue: 'General Support', keepOwner: 'Unassigned' },
+      outputs: ['default']
+    },
+    {
+      id: 'log',
+      category: 'action',
+      catLabel: 'Action',
+      title: 'Log Event',
+      x: 326, y: 576, w: 248, h: 80,
+      summary: 'Append triage record to audit log',
+      config: { stream: 'ticket-triage-audit', includePayload: 'Summary fields' },
+      outputs: ['default']
+    }
+  ];
+
+  const INITIAL_EDGES = [
+    { id: 'e1', from: 'trigger', kind: 'default', to: 'classify' },
+    { id: 'e2', from: 'classify', kind: 'default', to: 'urgent' },
+    { id: 'e3', from: 'urgent', kind: 'yes', to: 'page', label: 'Yes' },
+    { id: 'e4', from: 'urgent', kind: 'no', to: 'assign', label: 'No' },
+    { id: 'e5', from: 'page', kind: 'default', to: 'log' },
+    { id: 'e6', from: 'assign', kind: 'default', to: 'log' }
+  ];
+
+  const UPSTREAM_VARS = [
+    {
+      group: 'Ticket Created',
+      cat: 'trigger',
+      fromId: 'trigger',
+      items: [
+        { type: 'str', name: 'ticket_id', token: '{{Ticket Created.ticket_id}}', sample: 'TKT-4821' },
+        { type: 'str', name: 'subject', token: '{{Ticket Created.subject}}', sample: 'Checkout failing on Safari' },
+        { type: 'str', name: 'requester', token: '{{Ticket Created.requester}}', sample: 'maya@northstar.example' }
+      ]
+    },
+    {
+      group: 'Classify Priority',
+      cat: 'transform',
+      fromId: 'classify',
+      items: [
+        { type: 'enum', name: 'priority', token: '{{Classify Priority.priority}}', sample: 'urgent' },
+        { type: 'str', name: 'category', token: '{{Classify Priority.category}}', sample: 'billing-checkout' },
+        { type: 'str', name: 'summary', token: '{{Classify Priority.summary}}', sample: '502 error on card confirm' }
+      ]
+    },
+    {
+      group: 'Urgent?',
+      cat: 'condition',
+      fromId: 'urgent',
+      items: [
+        { type: 'bool', name: 'matched', token: '{{Urgent?.matched}}', sample: 'true (Yes branch)' }
+      ]
+    }
+  ];
+
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const snap = (n) => Math.round(n / GRID) * GRID;
+  const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+  const state = {
+    nodes: clone(INITIAL_NODES),
+    edges: clone(INITIAL_EDGES),
+    selectedId: 'page',
+    inspectorOpen: true,
+    diagOpen: false,
+    mode: 'design',
+    samplePriority: 'urgent',
+    locked: false,
+    zoom: 1,
+    tx: 0,
+    ty: 0,
+    undoStack: [],
+    redoStack: [],
+    lastFocusedFieldId: 'field-payload',
+    seq: 1,
+    pendingAdd: null,
+    isLive: false,
+    bannerTimer: null
+  };
+
+  const els = {
+    pane: document.getElementById('canvas-pane'),
+    world: document.getElementById('canvas-world'),
+    edgesSvg: document.getElementById('edges-svg'),
+    edgeOverlays: document.getElementById('edge-overlays'),
+    nodesLayer: document.getElementById('nodes-layer'),
+    tempWire: document.getElementById('temp-wire'),
+    stats: document.getElementById('canvas-stats'),
+    banner: document.getElementById('canvas-banner'),
+    inspector: document.getElementById('inspector'),
+    inspIcon: document.getElementById('insp-icon'),
+    inspEyebrow: document.getElementById('insp-eyebrow'),
+    inspTitle: document.getElementById('insp-title'),
+    inspBadge: document.getElementById('insp-status-badge'),
+    inspBody: document.getElementById('insp-body'),
+    diagnostics: document.getElementById('diagnostics'),
+    diagToggleBadge: document.getElementById('diag-toggle-badge'),
+    diagErrCount: document.getElementById('diag-error-count'),
+    diagReadyCount: document.getElementById('diag-ready-count'),
+    diagDiv: document.getElementById('diag-div'),
+    diagQuickJump: document.getElementById('diag-quick-jump'),
+    diagDrawerBtn: document.getElementById('btn-diag-drawer'),
+    diagDrawerLabel: document.getElementById('diag-drawer-label'),
+    diagChevron: document.getElementById('diag-chevron'),
+    diagList: document.getElementById('diag-list'),
+    minimap: document.getElementById('minimap'),
+    minimapBody: document.getElementById('minimap-body'),
+    minimapSvg: document.getElementById('minimap-svg'),
+    minimapEdges: document.getElementById('minimap-edges'),
+    minimapNodes: document.getElementById('minimap-nodes'),
+    minimapVp: document.getElementById('minimap-viewport'),
+    minimapToggle: document.getElementById('btn-minimap-toggle'),
+    zoomReset: document.getElementById('btn-zoom-reset'),
+    btnUndo: document.getElementById('btn-undo'),
+    btnRedo: document.getElementById('btn-redo'),
+    btnLock: document.getElementById('btn-lock'),
+    addMenu: document.getElementById('add-menu'),
+    addMenuTitle: document.getElementById('add-menu-title'),
+    btnAddStep: document.getElementById('btn-add-step'),
+    wfStatusChip: document.getElementById('wf-status-chip'),
+    wfStatusText: document.getElementById('wf-status-text'),
+    live: document.getElementById('live-announcer')
+  };
+
+  function announce(msg) {
+    els.live.textContent = '';
+    requestAnimationFrame(() => { els.live.textContent = msg; });
+  }
+
+  function showBanner(text, tone = 'info', autoHide = 3200, extraHtml = '') {
+    clearTimeout(state.bannerTimer);
+    els.banner.className = `canvas-banner is-visible tone-${tone}`;
+    els.banner.innerHTML = extraHtml || text;
+    if (autoHide > 0) {
+      state.bannerTimer = setTimeout(() => {
+        if (state.mode === 'test') {
+          renderModeBanner();
+        } else {
+          els.banner.classList.remove('is-visible');
+        }
+      }, autoHide);
+    }
+  }
+
+  function renderModeBanner() {
+    clearTimeout(state.bannerTimer);
+    if (state.mode === 'test') {
+      els.banner.className = 'canvas-banner is-visible tone-warn';
+      els.banner.innerHTML = `
+        <span><strong>Dry-run · Sample payload</strong> — external actions simulated</span>
+        <label for="sample-prio-sel" class="sr-only">Sample priority</label>
+        <select id="sample-prio-sel">
+          <option value="urgent" ${state.samplePriority === 'urgent' ? 'selected' : ''}>Sample: urgent</option>
+          <option value="normal" ${state.samplePriority === 'normal' ? 'selected' : ''}>Sample: normal</option>
+        </select>
+      `;
+      const sel = document.getElementById('sample-prio-sel');
+      sel.addEventListener('change', (e) => {
+        state.samplePriority = e.target.value;
+        renderNodes();
+        renderEdges();
+        announce(`Dry-run sample set to ${state.samplePriority}`);
+      });
+    } else if (state.mode === 'live') {
+      const issues = getIssues();
+      if (state.isLive && issues.length === 0) {
+        els.banner.className = 'canvas-banner is-visible tone-info';
+        els.banner.textContent = 'Live view · Editing stays paused until you switch back to Design';
+      } else {
+        els.banner.className = 'canvas-banner is-visible tone-error';
+        els.banner.textContent = issues.length
+          ? `Not live — resolve ${issues.length} error before activating.`
+          : 'Ready to go live — click Activate to publish this draft.';
+      }
+    } else {
+      els.banner.classList.remove('is-visible');
+    }
+  }
+
+  function iconSvg(cat, size = 11) {
+    if (cat === 'trigger') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8l1-5.5z"/></svg>`;
+    }
+    if (cat === 'transform') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4L8 2z"/><path d="M12.5 11.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z"/></svg>`;
+    }
+    if (cat === 'condition') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="4" cy="4" r="1.8"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="4" cy="12" r="1.8"/><path d="M4 5.8v4.4M12 7.3c0 2.7-4 2.2-8 2.9"/></svg>`;
+    }
+    return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v2.6L2.7 10.5c-.3.5 0 1.1.6 1.1h9.4c.6 0 .9-.6.6-1.1L12 8.6V6a4 4 0 0 0-4-4z"/><path d="M6.5 13.2a1.7 1.7 0 0 0 3 0"/></svg>`;
+  }
+
+  function nodeIconSvg(node, size = 11) {
+    if (node.id === 'assign') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5h3l1.2 2h2.6l1.2-2h3"/><path d="M3.6 3h8.8l1.6 6.5V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V9.5L3.6 3z"/></svg>`;
+    }
+    if (node.id === 'log') {
+      return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2h5.5L13 5.5V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path d="M9.5 2v3.5H13M5.5 8.5h5M5.5 11h3.5"/></svg>`;
+    }
+    return iconSvg(node.category, size);
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function getNode(id) {
+    return state.nodes.find((n) => n.id === id) || null;
+  }
+
+  function isValidUrl(val) {
+    const s = (val || '').trim();
+    if (!s) return false;
+    try {
+      const u = new URL(s);
+      return u.protocol === 'https:' || u.protocol === 'http:';
+    } catch {
+      return false;
+    }
+  }
+
+  function getNodeError(node) {
+    if (node.id === 'page' || (node.category === 'action' && Object.prototype.hasOwnProperty.call(node.config, 'webhookUrl'))) {
+      const raw = (node.config.webhookUrl || '').trim();
+      if (!raw) {
+        return { fieldId: 'field-webhook-url', short: 'Missing required webhook URL', detail: 'Webhook URL is required for the outgoing pager request.' };
+      }
+      if (!isValidUrl(raw)) {
+        return { fieldId: 'field-webhook-url', short: 'Invalid webhook URL', detail: 'Webhook URL must start with https:// or http://.' };
+      }
+    }
+    return null;
+  }
+
+  function getIssues() {
+    const list = [];
+    for (const n of state.nodes) {
+      const err = getNodeError(n);
+      if (err) list.push({ nodeId: n.id, nodeTitle: n.title, ...err });
+    }
+    return list;
+  }
+
+  function portPoint(node, dir, kind = 'default') {
+    if (dir === 'in') return { x: node.x + node.w / 2, y: node.y };
+    if (kind === 'yes') return { x: node.x + node.w * 0.25, y: node.y + node.h };
+    if (kind === 'no') return { x: node.x + node.w * 0.75, y: node.y + node.h };
+    return { x: node.x + node.w / 2, y: node.y + node.h };
+  }
+
+  function edgeGeometry(edge) {
+    const a = getNode(edge.from);
+    const b = getNode(edge.to);
+    if (!a || !b) return null;
+    const p1 = portPoint(a, 'out', edge.kind);
+    const p2 = portPoint(b, 'in', 'default');
+    const dx = Math.abs(p2.x - p1.x);
+    const dy = p2.y - p1.y;
+    if (dx < 2 && dy > 0) {
+      return {
+        d: `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`,
+        mx: (p1.x + p2.x) / 2,
+        my: (p1.y + p2.y) / 2
+      };
+    }
+    const bend = Math.max(30, Math.min(90, Math.abs(dy) * 0.55 + 14));
+    const c1y = dy >= 0 ? p1.y + bend : p1.y + 60;
+    const c2y = dy >= 0 ? p2.y - bend : p2.y - 60;
+    const d = `M ${p1.x} ${p1.y} C ${p1.x} ${c1y}, ${p2.x} ${c2y}, ${p2.x} ${p2.y}`;
+    const mx = 0.125 * p1.x + 0.375 * p1.x + 0.375 * p2.x + 0.125 * p2.x;
+    const my = 0.125 * p1.y + 0.375 * c1y + 0.375 * c2y + 0.125 * p2.y;
+    return { d, mx, my };
+  }
+
+  function pushUndo() {
+    state.undoStack.push({ nodes: clone(state.nodes), edges: clone(state.edges) });
+    if (state.undoStack.length > 40) state.undoStack.shift();
+    state.redoStack = [];
+    updateHistoryButtons();
+  }
+
+  function updateHistoryButtons() {
+    els.btnUndo.disabled = state.undoStack.length === 0;
+    els.btnRedo.disabled = state.redoStack.length === 0;
+  }
+
+  function applyTransform() {
+    els.world.style.transform = `translate(${state.tx}px, ${state.ty}px) scale(${state.zoom})`;
+    const step = 20 * state.zoom;
+    els.pane.style.backgroundSize = `${step}px ${step}px`;
+    els.pane.style.backgroundPosition = `${state.tx}px ${state.ty}px`;
+    document.documentElement.style.setProperty('--inv-zoom', String(clamp(1 / state.zoom, 0.75, 2.2)));
+    const pct = Math.round(state.zoom * 100);
+    els.zoomReset.textContent = `${pct}%`;
+    els.zoomReset.setAttribute('aria-label', `Current zoom ${pct} percent. Click to reset.`);
+    updateMinimapViewport();
+  }
+
+  function updateMinimapViewport() {
+    const pw = els.pane.clientWidth || 900;
+    const ph = els.pane.clientHeight || 708;
+    const vx = -state.tx / state.zoom;
+    const vy = -state.ty / state.zoom;
+    const vw = pw / state.zoom;
+    const vh = ph / state.zoom;
+    els.minimapVp.setAttribute('x', clamp(vx, 0, 880));
+    els.minimapVp.setAttribute('y', clamp(vy, 0, 688));
+    els.minimapVp.setAttribute('width', Math.max(40, Math.min(900, vw)));
+    els.minimapVp.setAttribute('height', Math.max(40, Math.min(708, vh)));
+  }
+
+  function renderMinimap() {
+    els.minimapEdges.innerHTML = state.edges.map((e) => {
+      const g = edgeGeometry(e);
+      if (!g) return '';
+      const stroke = e.kind === 'yes' ? '#0f766e' : '#64748b';
+      const dash = (e.kind === 'no' || (getNode(e.from) && getNodeError(getNode(e.from)))) ? 'stroke-dasharray="22 14"' : '';
+      return `<path d="${g.d}" stroke="${stroke}" ${dash}/>`;
+    }).join('');
+
+    const colors = {
+      trigger: ['#eef2ff', '#4338ca'],
+      transform: ['#f0fdfa', '#0f766e'],
+      condition: ['#fffbeb', '#b45309'],
+      action: ['#eff6ff', '#1d4ed8']
+    };
+
+    els.minimapNodes.innerHTML = state.nodes.map((n) => {
+      const err = getNodeError(n);
+      const sel = n.id === state.selectedId;
+      const [fill, stroke] = err ? ['#fef2f2', '#b91c1c'] : (colors[n.category] || colors.action);
+      const dash = err ? 'stroke-dasharray="28 16"' : '';
+      const ring = sel ? `<rect x="${n.x - 12}" y="${n.y - 12}" width="${n.w + 24}" height="${n.h + 24}" rx="22" fill="none" stroke="#0f172a" stroke-width="12"/>` : '';
+      return `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="14" fill="${fill}" stroke="${stroke}" stroke-width="${err ? 18 : 12}" ${dash}/>${ring}`;
+    }).join('');
+
+    updateMinimapViewport();
+  }
+
+  function renderEdges() {
+    const tempD = els.tempWire.getAttribute('d') || '';
+    const tempDisp = els.tempWire.style.display;
+    const tempCls = els.tempWire.className.baseVal;
+
+    const svgParts = state.edges.map((e) => {
+      const g = edgeGeometry(e);
+      if (!g) return '';
+      const fromNode = getNode(e.from);
+      const toNode = getNode(e.to);
+      const isSelectedLink = e.from === state.selectedId || e.to === state.selectedId;
+      const fromErr = fromNode && getNodeError(fromNode);
+      const cls = ['edge-path'];
+      if (e.kind === 'yes') cls.push('edge-yes');
+      if (e.kind === 'no') cls.push('edge-no');
+      if (fromErr) cls.push('edge-from-error');
+      if (isSelectedLink && e.kind !== 'yes' && e.kind !== 'no' && !fromErr) cls.push('edge-active');
+      const labelTxt = `${fromNode ? fromNode.title : e.from}${e.label ? ' ' + e.label + ' branch' : ''} to ${toNode ? toNode.title : e.to}`;
+      return `<g class="edge-group" data-edge-id="${esc(e.id)}" aria-label="${esc(labelTxt)}">
+        <path class="edge-hit" d="${g.d}"/>
+        <path class="${cls.join(' ')}" d="${g.d}"/>
+      </g>`;
+    }).join('');
+
+    els.edgesSvg.innerHTML = svgParts + `<path class="${tempCls}" id="temp-wire" d="${tempD}" style="display:${tempDisp}"/>`;
+    els.tempWire = document.getElementById('temp-wire');
+
+    const overlayParts = state.edges.map((e) => {
+      const g = edgeGeometry(e);
+      if (!g) return '';
+      const fromNode = getNode(e.from);
+      const toNode = getNode(e.to);
+      if (e.label) {
+        const isYes = e.kind === 'yes';
+        const icon = isYes
+          ? '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>'
+          : '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>';
+        return `<span class="edge-label-pill ${isYes ? 'edge-label-yes' : 'edge-label-no'}" style="left:${g.mx}px;top:${g.my}px;" data-label-for="${esc(e.id)}">${icon}${esc(e.label)}</span>`;
+      }
+      return `<button type="button" class="edge-insert-btn" style="left:${g.mx}px;top:${g.my}px;" data-insert-edge="${esc(e.id)}" aria-label="Insert step between ${esc(fromNode?.title || '')} and ${esc(toNode?.title || '')}">
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+      </button>`;
+    }).join('');
+    els.edgeOverlays.innerHTML = overlayParts;
+
+    // Reveal midpoint insert buttons on edge hover
+    els.edgesSvg.querySelectorAll('.edge-group').forEach((grp) => {
+      const id = grp.dataset.edgeId;
+      grp.addEventListener('mouseenter', () => {
+        const b = els.edgeOverlays.querySelector(`[data-insert-edge="${id}"]`);
+        if (b) b.classList.add('is-visible');
+      });
+      grp.addEventListener('mouseleave', () => {
+        const b = els.edgeOverlays.querySelector(`[data-insert-edge="${id}"]`);
+        if (b) b.classList.remove('is-visible');
+      });
+    });
+
+    els.edgeOverlays.querySelectorAll('[data-insert-edge]').forEach((btn) => {
+      btn.addEventListener('mouseenter', () => btn.classList.add('is-visible'));
+      btn.addEventListener('mouseleave', () => btn.classList.remove('is-visible'));
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = btn.getBoundingClientRect();
+        openAddMenu(rect.left + rect.width / 2, rect.bottom + 6, { mode: 'insertEdge', edgeId: btn.dataset.insertEdge });
+      });
+    });
+
+    els.stats.textContent = `${state.nodes.length} nodes · ${state.edges.length} connections · Snap ${GRID}px`;
+  }
+
+  function dryRunBadgeFor(node) {
+    if (state.mode !== 'test') return null;
+    const err = getNodeError(node);
+    const urgent = state.samplePriority === 'urgent';
+    if (node.id === 'page') {
+      if (!urgent) return { cls: 'badge-dry-skip', text: 'Skipped' };
+      return err ? { cls: 'badge-error', text: 'Blocked' } : { cls: 'badge-dry-pass', text: 'Simulated' };
+    }
+    if (node.id === 'assign') {
+      return urgent ? { cls: 'badge-dry-skip', text: 'Skipped' } : { cls: 'badge-dry-pass', text: 'Simulated' };
+    }
+    return { cls: 'badge-dry-pass', text: 'Passed' };
+  }
+
+  function renderNodes() {
+    els.nodesLayer.innerHTML = state.nodes.map((n) => {
+      const err = getNodeError(n);
+      const selected = n.id === state.selectedId;
+      const dry = dryRunBadgeFor(n);
+      const cls = ['node-card'];
+      if (selected) cls.push('is-selected');
+      if (err) cls.push('is-error');
+
+      let badgeHtml;
+      if (dry) {
+        const ic = dry.cls === 'badge-error'
+          ? '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.4v3M8 11.3v.1"/></svg>'
+          : dry.cls === 'badge-dry-skip'
+          ? '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 8h9"/></svg>'
+          : '<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+        badgeHtml = `<span class="node-badge ${dry.cls}">${ic}${esc(dry.text)}</span>`;
+      } else if (err) {
+        badgeHtml = `<span class="node-badge badge-error"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.4v3M8 11.3v.1"/></svg>1 Error</span>`;
+      } else {
+        badgeHtml = `<span class="node-badge badge-ready"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>Ready</span>`;
+      }
+
+      const bodyHtml = err
+        ? `<div class="node-body" style="padding:6px 10px 7px;gap:4px;">
+             <div class="node-title">${esc(n.title)}</div>
+             <div class="node-error-strip">
+               <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.1"/></svg>
+               <span>${esc(err.short)}</span>
+             </div>
+           </div>`
+        : n.category === 'condition'
+        ? `<div class="node-body" style="padding:5px 11px;">
+             <div class="node-title">${esc(n.title)}</div>
+             <div class="node-expr">${esc(n.expr || n.summary)}</div>
+           </div>
+           <div class="node-branches" aria-hidden="true">
+             <span class="branch-slot">Yes</span>
+             <span class="branch-slot">No</span>
+           </div>`
+        : `<div class="node-body">
+             <div class="node-title">${esc(n.title)}</div>
+             <div class="node-summary">${esc(n.id === 'page' ? `POST ${n.config.webhookUrl}` : n.summary)}</div>
+           </div>`;
+
+      const inPort = n.category === 'trigger' ? '' :
+        `<button type="button" class="port-hit port-pos-top port-in-cap" data-port-node="${esc(n.id)}" data-port-dir="in" data-port-kind="default" aria-label="Input port for ${esc(n.title)}"><span class="port-dot"></span></button>`;
+
+      const outPorts = n.outputs.includes('yes')
+        ? `<button type="button" class="port-hit port-pos-yes" data-port-node="${esc(n.id)}" data-port-dir="out" data-port-kind="yes" aria-label="Drag Yes branch output from ${esc(n.title)}"><span class="port-dot"></span></button>
+           <button type="button" class="port-hit port-pos-no" data-port-node="${esc(n.id)}" data-port-dir="out" data-port-kind="no" aria-label="Drag No branch output from ${esc(n.title)}"><span class="port-dot"></span></button>`
+        : `<button type="button" class="port-hit port-pos-bottom" data-port-node="${esc(n.id)}" data-port-dir="out" data-port-kind="default" aria-label="Drag output from ${esc(n.title)}"><span class="port-dot"></span></button>`;
+
+      const statusText = err ? `Error: ${err.short}` : 'Ready';
+      return `<div class="${cls.join(' ')}" id="node-${esc(n.id)}" data-node-id="${esc(n.id)}" data-category="${esc(n.category)}" role="button" tabindex="0" aria-pressed="${selected}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px;" aria-label="${esc(`${n.title}, ${n.catLabel} node, ${statusText}.`)}">
+        <div class="node-header">
+          <span class="node-cat">${nodeIconSvg(n, 11)}${esc(n.catLabel)}</span>
+          ${badgeHtml}
+        </div>
+        ${bodyHtml}
+        ${inPort}
+        ${outPorts}
+      </div>`;
+    }).join('');
+
+    bindNodeInteractions();
+  }
+
+  function renderDiagnostics() {
+    const issues = getIssues();
+    const readyCount = state.nodes.length - issues.length;
+
+    if (issues.length > 0) {
+      els.diagToggleBadge.className = 'diag-badge has-error';
+      els.diagErrCount.textContent = `${issues.length} ${issues.length === 1 ? 'error' : 'errors'}`;
+      els.diagReadyCount.textContent = `${readyCount} ready`;
+      els.diagReadyCount.className = 'diag-badge is-neutral';
+      els.diagDiv.style.display = '';
+      els.diagQuickJump.style.display = '';
+      const first = issues[0];
+      els.diagQuickJump.innerHTML = `
+        <span class="diag-issue-node">${esc(first.nodeTitle)}</span>
+        <span aria-hidden="true">·</span>
+        <span class="diag-issue-msg">${esc(first.short)}</span>
+        <span class="diag-jump-tag">Jump to node ↵</span>
+      `;
+      els.diagQuickJump.dataset.jumpNode = first.nodeId;
+      els.diagQuickJump.dataset.focusField = first.fieldId;
+    } else {
+      els.diagToggleBadge.className = 'diag-badge is-clean';
+      els.diagErrCount.textContent = '0 errors';
+      els.diagReadyCount.textContent = `${readyCount} ready`;
+      els.diagReadyCount.className = 'diag-badge is-clean';
+      els.diagDiv.style.display = 'none';
+      els.diagQuickJump.style.display = 'none';
+    }
+
+    const issueRows = issues.map((i) => `
+      <div class="diag-row">
+        <div class="diag-row-main">
+          <span class="diag-sev">Error</span>
+          <strong>${esc(i.nodeTitle)}</strong>
+          <span style="color:var(--text-muted);">${esc(i.detail)}</span>
+        </div>
+        <button type="button" class="btn" style="height:26px;font-size:11.5px;border-color:var(--error-bd);color:var(--error-fg);" data-jump-node="${esc(i.nodeId)}" data-focus-field="${esc(i.fieldId)}">
+          Jump to field →
+        </button>
+      </div>`).join('');
+
+    const readyNames = state.nodes.filter((n) => !getNodeError(n)).map((n) => n.title).join(', ');
+    els.diagList.innerHTML = issueRows + `
+      <div class="diag-row row-ok">
+        <div class="diag-row-main">
+          <span class="diag-sev sev-ok">Ready</span>
+          <span>${readyCount} of ${state.nodes.length} nodes pass required-field checks (${esc(readyNames)}).</span>
+        </div>
+      </div>`;
+
+    els.diagList.querySelectorAll('[data-jump-node]').forEach((btn) => {
+      btn.addEventListener('click', () => jumpToNode(btn.dataset.jumpNode, btn.dataset.focusField));
+    });
+  }
+
+  function renderUpstreamGroups(excludeId) {
+    const allowed = [];
+    const seen = new Set();
+    const walk = (id) => {
+      for (const e of state.edges) {
+        if (e.to === id && !seen.has(e.from)) {
+          seen.add(e.from);
+          allowed.push(e.from);
+          walk(e.from);
+        }
+      }
+    };
+    walk(excludeId);
+    const groups = UPSTREAM_VARS.filter((g) => allowed.includes(g.fromId));
+    if (!groups.length) {
+      return '<div class="field-hint">No upstream variables yet. Connect a node above to expose output fields.</div>';
+    }
+    return groups.map((g) => `
+      <div class="var-group">
+        <div class="var-group-head">
+          ${iconSvg(g.cat, 11)}
+          ${esc(g.group)}
+        </div>
+        <div class="var-list">
+          ${g.items.map((v) => `
+            <button type="button" class="var-chip" data-insert-var="${esc(v.token)}">
+              <span class="var-chip-left"><span class="var-type">${esc(v.type)}</span><span class="var-name">${esc(v.name)}</span></span>
+              <span class="var-sample">${esc(v.sample)}</span>
+            </button>`).join('')}
+        </div>
+      </div>`).join('');
+  }
+
+  function renderInspector() {
+    const node = getNode(state.selectedId);
+    if (!node || !state.inspectorOpen) {
+      els.inspector.classList.add('is-closed');
+      return;
+    }
+    els.inspector.classList.remove('is-closed');
+
+    const idx = state.nodes.findIndex((n) => n.id === node.id) + 1;
+    const err = getNodeError(node);
+    els.inspIcon.className = `insp-icon cat-${node.category}${err ? ' is-err' : ''}`;
+    els.inspIcon.innerHTML = nodeIconSvg(node, 16);
+    els.inspEyebrow.textContent = `${node.catLabel} · Step ${idx} of ${state.nodes.length}`;
+    els.inspTitle.textContent = node.title;
+    els.inspBadge.className = `node-badge ${err ? 'badge-error' : 'badge-ready'}`;
+    els.inspBadge.innerHTML = err
+      ? `<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.4v3M8 11.3v.1"/></svg>1 Error`
+      : `<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>Ready`;
+
+    const inEdges = state.edges.filter((e) => e.to === node.id);
+    const inLabel = inEdges.length
+      ? inEdges.map((e) => `${getNode(e.from)?.title || e.from}${e.label ? ' · ' + e.label : ''}`).join(', ')
+      : 'None (Entry point)';
+    const outEdge = state.edges.find((e) => e.from === node.id && e.kind === 'default');
+    const outTargets = state.nodes.filter((n) => n.id !== node.id && n.category !== 'trigger');
+
+    let fieldsHtml = '';
+    if (node.id === 'page' || Object.prototype.hasOwnProperty.call(node.config, 'webhookUrl')) {
+      fieldsHtml = `
+        <div class="insp-callout ${err ? 'callout-error' : 'callout-ok'}" id="page-callout" role="${err ? 'alert' : 'status'}">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${err ? '<path d="M8 2L14.2 13.2H1.8L8 2z"/><path d="M8 6.2v3.3M8 11.4v.1"/>' : '<path d="M3 8.5l3.2 3.2L13 4.8"/>'}</svg>
+          <div>
+            <strong>${err ? 'Missing required field' : 'Configuration complete'}</strong>
+            ${err ? 'Enter an <span style="font-family:var(--font-mono);font-size:10.5px;">https://</span> webhook URL before activating this workflow.' : 'This step passes validation and is ready to test or activate.'}
+          </div>
+        </div>
+        <div class="insp-section">
+          <div class="field">
+            <div class="field-label-row">
+              <label for="field-webhook-url">Webhook URL</label>
+              <span class="req-tag">* Required</span>
+            </div>
+            <input id="field-webhook-url" type="url" class="input is-mono${err ? ' is-invalid' : ''}"
+                   placeholder="https://hooks.example.com/oncall"
+                   value="${esc(node.config.webhookUrl || '')}"
+                   aria-required="true"
+                   aria-invalid="${err ? 'true' : 'false'}"
+                   ${err ? 'aria-describedby="webhook-url-error"' : ''}>
+            ${err ? `<div class="field-error" id="webhook-url-error"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.1"/></svg>${esc(err.short)} — destination endpoint needed.</div>` : ''}
+          </div>
+          <div class="field-row-2">
+            <div class="field" style="margin-bottom:0;">
+              <label for="field-method">HTTP Method</label>
+              <select id="field-method" class="select">
+                <option value="POST" ${node.config.method === 'POST' ? 'selected' : ''}>POST</option>
+                <option value="PUT" ${node.config.method === 'PUT' ? 'selected' : ''}>PUT</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="field-format">Content Type</label>
+              <select id="field-format" class="select">
+                <option value="application/json" ${node.config.format === 'application/json' ? 'selected' : ''}>JSON</option>
+                <option value="application/x-www-form-urlencoded" ${node.config.format === 'application/x-www-form-urlencoded' ? 'selected' : ''}>Form URL-encoded</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="field-payload">Payload template</label>
+              <span class="field-hint">Click chip to insert</span>
+            </div>
+            <textarea id="field-payload" class="textarea is-mono" spellcheck="false">${esc(node.config.payload || '')}</textarea>
+          </div>
+        </div>`;
+    } else if (node.category === 'condition') {
+      fieldsHtml = `
+        <div class="insp-section">
+          <div class="field">
+            <label for="field-cond-field">Compare field</label>
+            <input id="field-cond-field" class="input is-mono" value="${esc(node.config.field || 'Classify Priority.priority')}">
+          </div>
+          <div class="field-row-2" style="margin-bottom:0;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="field-cond-op">Operator</label>
+              <select id="field-cond-op" class="select">
+                <option value="equals" ${node.config.operator === 'equals' ? 'selected' : ''}>equals</option>
+                <option value="not_equals" ${node.config.operator === 'not_equals' ? 'selected' : ''}>does not equal</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="field-cond-val">Value</label>
+              <input id="field-cond-val" class="input is-mono" value="${esc(node.config.value || 'urgent')}">
+            </div>
+          </div>
+          <div class="field-hint" style="margin-top:8px;">Matching tickets follow the <strong>Yes</strong> branch; all others follow <strong>No</strong>.</div>
+        </div>`;
+    } else if (node.category === 'trigger') {
+      fieldsHtml = `
+        <div class="insp-section">
+          <div class="field">
+            <label for="field-src">Event source</label>
+            <input id="field-src" class="input" value="${esc(node.config.source || 'Support intake webhook')}">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="field-evt">Event name</label>
+            <input id="field-evt" class="input is-mono" value="${esc(node.config.event || 'ticket.created')}">
+          </div>
+        </div>`;
+    } else {
+      const k1 = Object.keys(node.config)[0] || 'setting';
+      const k2 = Object.keys(node.config)[1] || 'notes';
+      fieldsHtml = `
+        <div class="insp-section">
+          <div class="field">
+            <label for="field-k1">${esc(k1.replace(/^\w/, (c) => c.toUpperCase()))}</label>
+            <input id="field-k1" class="input" value="${esc(node.config[k1] || '')}">
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="field-k2">${esc(k2.replace(/^\w/, (c) => c.toUpperCase()))}</label>
+            <input id="field-k2" class="input" value="${esc(node.config[k2] || '')}">
+          </div>
+        </div>`;
+    }
+
+    const connHtml = node.outputs.includes('yes')
+      ? `<div class="conn-grid">
+           <div class="field" style="margin-bottom:0;"><label>Yes branch</label><div class="conn-pill">${esc(getNode(state.edges.find((e) => e.from === node.id && e.kind === 'yes')?.to)?.title || 'None')}</div></div>
+           <div class="field" style="margin-bottom:0;"><label>No branch</label><div class="conn-pill">${esc(getNode(state.edges.find((e) => e.from === node.id && e.kind === 'no')?.to)?.title || 'None')}</div></div>
+         </div>`
+      : `<div class="conn-grid">
+           <div class="field" style="margin-bottom:0;"><label>Incoming from</label><div class="conn-pill" title="${esc(inLabel)}">${esc(inLabel)}</div></div>
+           <div class="field" style="margin-bottom:0;">
+             <label for="field-next-node">Next step</label>
+             <select id="field-next-node" class="select">
+               ${outTargets.map((t) => `<option value="${esc(t.id)}" ${outEdge?.to === t.id ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}
+               <option value="" ${!outEdge ? 'selected' : ''}>None</option>
+             </select>
+           </div>
+         </div>`;
+
+    els.inspBody.innerHTML = `
+      ${fieldsHtml}
+      <div class="insp-section">
+        <div class="insp-section-head">
+          <h3 class="insp-section-title">Upstream variables</h3>
+          <span class="sample-tag">Sample values</span>
+        </div>
+        ${renderUpstreamGroups(node.id)}
+      </div>
+      <div class="insp-section">
+        <div class="insp-section-head"><h3 class="insp-section-title">Connections</h3></div>
+        ${connHtml}
+      </div>`;
+
+    bindInspectorInputs(node);
+  }
+
+  function bindInspectorInputs(node) {
+    const wh = document.getElementById('field-webhook-url');
+    if (wh) {
+      wh.addEventListener('focus', () => { state.lastFocusedFieldId = 'field-webhook-url'; });
+      wh.addEventListener('input', () => {
+        const hadErr = Boolean(getNodeError(node));
+        node.config.webhookUrl = wh.value;
+        const hasErr = Boolean(getNodeError(node));
+        if (hadErr !== hasErr) {
+          // Preserve cursor & update everything cleanly
+          const pos = wh.selectionStart;
+          renderNodes();
+          renderEdges();
+          renderMinimap();
+          renderDiagnostics();
+          updateInspectorValidationUI(node);
+          wh.focus();
+          try { wh.setSelectionRange(pos, pos); } catch {}
+          announce(hasErr ? 'Webhook URL error returned' : 'Webhook URL valid — 0 errors remaining');
+        } else {
+          renderNodes();
+          renderDiagnostics();
+        }
+      });
+    }
+
+    const methodSel = document.getElementById('field-method');
+    if (methodSel) methodSel.addEventListener('change', () => { node.config.method = methodSel.value; });
+
+    const fmtSel = document.getElementById('field-format');
+    if (fmtSel) fmtSel.addEventListener('change', () => { node.config.format = fmtSel.value; });
+
+    const payload = document.getElementById('field-payload');
+    if (payload) {
+      payload.addEventListener('focus', () => { state.lastFocusedFieldId = 'field-payload'; });
+      payload.addEventListener('input', () => { node.config.payload = payload.value; });
+    }
+
+    // Condition live summary update
+    const cf = document.getElementById('field-cond-field');
+    const co = document.getElementById('field-cond-op');
+    const cv = document.getElementById('field-cond-val');
+    if (cf && co && cv) {
+      const syncCond = () => {
+        node.config.field = cf.value;
+        node.config.operator = co.value;
+        node.config.value = cv.value;
+        const shortField = cf.value.split('.').pop() || 'field';
+        const opSym = co.value === 'equals' ? '==' : '!=';
+        node.expr = `${shortField} ${opSym} "${cv.value}"`;
+        node.summary = node.expr;
+        renderNodes();
+      };
+      cf.addEventListener('input', syncCond);
+      co.addEventListener('change', syncCond);
+      cv.addEventListener('input', syncCond);
+    }
+
+    // Generic config update
+    const k1 = document.getElementById('field-k1');
+    const k2 = document.getElementById('field-k2');
+    if (k1) {
+      const key = Object.keys(node.config)[0];
+      k1.addEventListener('input', () => {
+        node.config[key] = k1.value;
+        if (node.id === 'assign') node.summary = `Route to queue: ${k1.value || 'Unassigned'}`;
+        renderNodes();
+      });
+    }
+    if (k2) {
+      const key = Object.keys(node.config)[1];
+      k2.addEventListener('input', () => { node.config[key] = k2.value; });
+    }
+
+    const nextSel = document.getElementById('field-next-node');
+    if (nextSel) {
+      nextSel.addEventListener('change', () => {
+        pushUndo();
+        state.edges = state.edges.filter((e) => !(e.from === node.id && e.kind === 'default'));
+        if (nextSel.value) {
+          state.edges.push({ id: `e${Date.now()}`, from: node.id, kind: 'default', to: nextSel.value });
+        }
+        renderAll();
+        announce(`Updated outgoing connection for ${node.title}`);
+      });
+    }
+
+    els.inspBody.querySelectorAll('[data-insert-var]').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const token = chip.dataset.insertVar;
+        const target = document.getElementById(state.lastFocusedFieldId) || document.getElementById('field-payload') || els.inspBody.querySelector('input, textarea');
+        if (!target) return;
+        const start = target.selectionStart ?? target.value.length;
+        const end = target.selectionEnd ?? target.value.length;
+        target.value = target.value.slice(0, start) + token + target.value.slice(end);
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        target.focus();
+        try { target.setSelectionRange(start + token.length, start + token.length); } catch {}
+        showBanner(`Inserted ${token}`, 'info', 1800);
+        announce(`Inserted variable ${token}`);
+      });
+    });
+  }
+
+  function updateInspectorValidationUI(node) {
+    const err = getNodeError(node);
+    els.inspIcon.className = `insp-icon cat-${node.category}${err ? ' is-err' : ''}`;
+    els.inspBadge.className = `node-badge ${err ? 'badge-error' : 'badge-ready'}`;
+    els.inspBadge.innerHTML = err
+      ? `<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2L14 13H2L8 2.2z"/><path d="M8 6.4v3M8 11.3v.1"/></svg>1 Error`
+      : `<svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>Ready`;
+    const callout = document.getElementById('page-callout');
+    if (callout) {
+      callout.className = `insp-callout ${err ? 'callout-error' : 'callout-ok'}`;
+      callout.setAttribute('role', err ? 'alert' : 'status');
+      callout.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${err ? '<path d="M8 2L14.2 13.2H1.8L8 2z"/><path d="M8 6.2v3.3M8 11.4v.1"/>' : '<path d="M3 8.5l3.2 3.2L13 4.8"/>'}</svg>
+        <div><strong>${err ? 'Missing required field' : 'Configuration complete'}</strong>${err ? 'Enter an <span style="font-family:var(--font-mono);font-size:10.5px;">https://</span> webhook URL before activating this workflow.' : 'This step passes validation and is ready to test or activate.'}</div>`;
+    }
+    const wh = document.getElementById('field-webhook-url');
+    if (wh) {
+      wh.classList.toggle('is-invalid', Boolean(err));
+      wh.setAttribute('aria-invalid', err ? 'true' : 'false');
+      let errEl = document.getElementById('webhook-url-error');
+      if (err && !errEl) {
+        errEl = document.createElement('div');
+        errEl.className = 'field-error';
+        errEl.id = 'webhook-url-error';
+        wh.after(errEl);
+      }
+      if (err && errEl) {
+        errEl.innerHTML = `<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.1"/></svg>${esc(err.short)} — destination endpoint needed.`;
+      } else if (!err && errEl) {
+        errEl.remove();
+      }
+    }
+  }
+
+  function renderAll() {
+    renderEdges();
+    renderNodes();
+    renderMinimap();
+    renderDiagnostics();
+    renderInspector();
+    applyTransform();
+  }
+
+  function selectNode(id, openInsp = true) {
+    state.selectedId = id;
+    if (openInsp) state.inspectorOpen = true;
+    renderEdges();
+    renderNodes();
+    renderMinimap();
+    renderInspector();
+  }
+
+  function setDiagOpen(open) {
+    state.diagOpen = open;
+    els.diagnostics.classList.toggle('is-open', open);
+    els.diagToggleBadge.setAttribute('aria-expanded', String(open));
+    els.diagDrawerBtn.setAttribute('aria-expanded', String(open));
+    els.diagDrawerLabel.textContent = open ? 'Hide diagnostics' : 'Show diagnostics';
+    els.diagChevron.innerHTML = open ? '<path d="M4 6l4 4 4-4"/>' : '<path d="M4 10l4-4 4 4"/>';
+  }
+
+  function jumpToNode(nodeId, fieldId) {
+    const node = getNode(nodeId);
+    if (!node) return;
+    selectNode(nodeId, true);
+    const pw = els.pane.clientWidth || 900;
+    const ph = els.pane.clientHeight || 708;
+    state.tx = pw / 2 - (node.x + node.w / 2) * state.zoom;
+    state.ty = ph / 2 - (node.y + node.h / 2) * state.zoom;
+    applyTransform();
+    if (fieldId) {
+      requestAnimationFrame(() => {
+        const f = document.getElementById(fieldId);
+        if (f) f.focus();
+      });
+    }
+    announce(`Jumped to ${node.title}`);
+  }
+
+  function fitToScreen() {
+    if (!state.nodes.length) return;
+    const minX = Math.min(...state.nodes.map((n) => n.x));
+    const minY = Math.min(...state.nodes.map((n) => n.y));
+    const maxX = Math.max(...state.nodes.map((n) => n.x + n.w));
+    const maxY = Math.max(...state.nodes.map((n) => n.y + n.h));
+    const gw = maxX - minX;
+    const gh = maxY - minY;
+    const pw = els.pane.clientWidth || 900;
+    const ph = els.pane.clientHeight || 708;
+    const padX = 56;
+    const padTop = 34;
+    const padBottom = 56;
+    const scale = clamp(Math.min((pw - padX * 2) / gw, (ph - padTop - padBottom) / gh), MIN_ZOOM, 1.15);
+    state.zoom = Math.round(scale * 100) / 100;
+    state.tx = (pw - gw * state.zoom) / 2 - minX * state.zoom;
+    state.ty = padTop + (ph - padTop - padBottom - gh * state.zoom) / 2 - minY * state.zoom;
+    applyTransform();
+    announce(`Fit graph to screen at ${Math.round(state.zoom * 100)} percent`);
+  }
+
+  function zoomAt(nextZoom, clientX, clientY) {
+    const rect = els.pane.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const clamped = clamp(Math.round(nextZoom * 100) / 100, MIN_ZOOM, MAX_ZOOM);
+    const wx = (px - state.tx) / state.zoom;
+    const wy = (py - state.ty) / state.zoom;
+    state.zoom = clamped;
+    state.tx = px - wx * state.zoom;
+    state.ty = py - wy * state.zoom;
+    applyTransform();
+  }
+
+  function openAddMenu(clientX, clientY, pending) {
+    state.pendingAdd = pending;
+    els.addMenuTitle.textContent = pending.mode === 'insertEdge' ? 'Insert step on connection' : 'Add step';
+    els.addMenu.style.left = `${Math.min(window.innerWidth - 224, Math.max(8, clientX - 10))}px`;
+    els.addMenu.style.top = `${Math.min(window.innerHeight - 160, Math.max(8, clientY))}px`;
+    els.addMenu.classList.add('is-open');
+    els.btnAddStep.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeAddMenu() {
+    els.addMenu.classList.remove('is-open');
+    els.btnAddStep.setAttribute('aria-expanded', 'false');
+    state.pendingAdd = null;
+  }
+
+  function addStep(cat) {
+    const pending = state.pendingAdd || { mode: 'canvas' };
+    closeAddMenu();
+    pushUndo();
+    const id = `step_${state.seq++}`;
+    const meta = {
+      action: { catLabel: 'Action', title: 'Send Notification', summary: 'Webhook action · Configure URL', config: { webhookUrl: '', method: 'POST', format: 'application/json', payload: '{}' }, h: 98 },
+      transform: { catLabel: 'AI / Transform', title: 'Format Summary', summary: 'Maps upstream ticket fields', config: { template: 'Concise summary', output: 'formatted_text' }, h: 80 },
+      condition: { catLabel: 'Condition', title: 'Check Rule', summary: 'field == "value"', expr: 'field == "value"', config: { field: 'Classify Priority.category', operator: 'equals', value: 'billing' }, h: 92 }
+    }[cat];
+
+    let x = 60, y = 260;
+    if (pending.mode === 'insertEdge') {
+      const edge = state.edges.find((e) => e.id === pending.edgeId);
+      const g = edge && edgeGeometry(edge);
+      if (g) {
+        x = snap(g.mx - 124);
+        y = snap(g.my - meta.h / 2);
+      }
+      state.nodes.push({ id, category: cat, catLabel: meta.catLabel, title: meta.title, x, y, w: 248, h: meta.h, summary: meta.summary, expr: meta.expr, config: clone(meta.config), outputs: cat === 'condition' ? ['yes', 'no'] : ['default'] });
+      if (edge) {
+        const oldTo = edge.to;
+        edge.to = id;
+        state.edges.push({ id: `e_${state.seq++}`, from: id, kind: cat === 'condition' ? 'yes' : 'default', to: oldTo, label: cat === 'condition' ? 'Yes' : undefined });
+      }
+    } else if (pending.mode === 'wireDrop') {
+      x = snap(pending.wx - 124);
+      y = snap(pending.wy);
+      state.nodes.push({ id, category: cat, catLabel: meta.catLabel, title: meta.title, x, y, w: 248, h: meta.h, summary: meta.summary, expr: meta.expr, config: clone(meta.config), outputs: cat === 'condition' ? ['yes', 'no'] : ['default'] });
+      state.edges.push({ id: `e_${state.seq++}`, from: pending.fromId, kind: pending.kind, to: id, label: pending.kind === 'yes' ? 'Yes' : pending.kind === 'no' ? 'No' : undefined });
+    } else {
+      x = 48;
+      y = 260;
+      state.nodes.push({ id, category: cat, catLabel: meta.catLabel, title: meta.title, x, y, w: 248, h: meta.h, summary: meta.summary, expr: meta.expr, config: clone(meta.config), outputs: cat === 'condition' ? ['yes', 'no'] : ['default'] });
+    }
+    selectNode(id, true);
+    announce(`Added ${meta.title} step`);
+  }
+
+  function bindNodeInteractions() {
+    els.nodesLayer.querySelectorAll('.node-card').forEach((card) => {
+      const id = card.dataset.nodeId;
+      let drag = null;
+
+      card.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.port-hit')) return;
+        e.stopPropagation();
+        selectNode(id, true);
+        if (state.locked || e.button !== 0) return;
+        const n = getNode(id);
+        drag = { startX: e.clientX, startY: e.clientY, origX: n.x, origY: n.y, moved: false };
+        card.setPointerCapture(e.pointerId);
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dx = (e.clientX - drag.startX) / state.zoom;
+        const dy = (e.clientY - drag.startY) / state.zoom;
+        if (!drag.moved && Math.hypot(dx, dy) > 4) {
+          pushUndo();
+          drag.moved = true;
+        }
+        if (drag.moved) {
+          const n = getNode(id);
+          n.x = snap(drag.origX + dx);
+          n.y = snap(drag.origY + dy);
+          card.style.left = `${n.x}px`;
+          card.style.top = `${n.y}px`;
+          renderEdges();
+          renderMinimap();
+        }
+      });
+
+      card.addEventListener('pointerup', () => {
+        if (drag && drag.moved) announce(`Moved ${getNode(id)?.title || id}`);
+        drag = null;
+      });
+
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectNode(id, true);
+          return;
+        }
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && !state.locked) {
+          e.preventDefault();
+          pushUndo();
+          const n = getNode(id);
+          const step = e.shiftKey ? GRID * 2 : GRID;
+          if (e.key === 'ArrowLeft') n.x -= step;
+          if (e.key === 'ArrowRight') n.x += step;
+          if (e.key === 'ArrowUp') n.y -= step;
+          if (e.key === 'ArrowDown') n.y += step;
+          renderAll();
+          document.getElementById(`node-${id}`)?.focus();
+        }
+      });
+    });
+
+    // Port drag-to-connect + smart-drop + live validation
+    els.nodesLayer.querySelectorAll('.port-hit[data-port-dir="out"]').forEach((port) => {
+      port.addEventListener('pointerdown', (e) => {
+        if (state.locked || e.button !== 0) return;
+        e.stopPropagation();
+        const fromId = port.dataset.portNode;
+        const kind = port.dataset.portKind;
+        const fromNode = getNode(fromId);
+        const start = portPoint(fromNode, 'out', kind);
+        port.setPointerCapture(e.pointerId);
+
+        // Highlight compatible/incompatible target ports
+        els.nodesLayer.querySelectorAll('.port-hit[data-port-dir="in"]').forEach((inp) => {
+          const targetId = inp.dataset.portNode;
+          const dup = state.edges.some((ed) => ed.from === fromId && ed.kind === kind && ed.to === targetId);
+          const bad = targetId === fromId || dup;
+          inp.classList.toggle('is-compat', !bad);
+          inp.classList.toggle('is-incompat', bad);
+        });
+
+        const onMove = (ev) => {
+          const rect = els.pane.getBoundingClientRect();
+          const wx = (ev.clientX - rect.left - state.tx) / state.zoom;
+          const wy = (ev.clientY - rect.top - state.ty) / state.zoom;
+          const bend = Math.max(30, Math.abs(wy - start.y) * 0.5);
+          els.tempWire.style.display = '';
+          els.tempWire.setAttribute('d', `M ${start.x} ${start.y} C ${start.x} ${start.y + bend}, ${wx} ${wy - bend}, ${wx} ${wy}`);
+          const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('.port-hit[data-port-dir="in"]');
+          const overSelf = hit && hit.dataset.portNode === fromId;
+          els.tempWire.classList.toggle('is-invalid', Boolean(overSelf));
+        };
+
+        const onUp = (ev) => {
+          port.removeEventListener('pointermove', onMove);
+          port.removeEventListener('pointerup', onUp);
+          els.tempWire.style.display = 'none';
+          els.tempWire.setAttribute('d', '');
+          els.nodesLayer.querySelectorAll('.port-hit[data-port-dir="in"]').forEach((inp) => {
+            inp.classList.remove('is-compat', 'is-incompat');
+          });
+
+          const elUnder = document.elementFromPoint(ev.clientX, ev.clientY);
+          const inHit = elUnder?.closest?.('.port-hit[data-port-dir="in"]');
+          const cardHit = elUnder?.closest?.('.node-card');
+          if (inHit) {
+            const toId = inHit.dataset.portNode;
+            if (toId === fromId) {
+              showBanner('Cannot connect a node to itself.', 'error', 2800);
+              announce('Connection rejected: self-loop not allowed');
+              return;
+            }
+            if (state.edges.some((ed) => ed.from === fromId && ed.kind === kind && ed.to === toId)) {
+              showBanner('Those nodes are already connected on this branch.', 'info', 2500);
+              return;
+            }
+            pushUndo();
+            state.edges.push({ id: `e_${state.seq++}`, from: fromId, kind, to: toId, label: kind === 'yes' ? 'Yes' : kind === 'no' ? 'No' : undefined });
+            renderAll();
+            announce(`Connected ${fromNode.title} to ${getNode(toId)?.title}`);
+          } else if (cardHit && getNode(cardHit.dataset.nodeId)?.category === 'trigger') {
+            showBanner('Cannot connect into a Trigger node — triggers start the workflow.', 'error', 3200);
+            announce('Connection rejected: cannot connect to Trigger input');
+          } else if (elUnder?.closest?.('#canvas-pane')) {
+            const rect = els.pane.getBoundingClientRect();
+            const wx = (ev.clientX - rect.left - state.tx) / state.zoom;
+            const wy = (ev.clientY - rect.top - state.ty) / state.zoom;
+            openAddMenu(ev.clientX, ev.clientY, { mode: 'wireDrop', fromId, kind, wx, wy });
+          }
+        };
+
+        port.addEventListener('pointermove', onMove);
+        port.addEventListener('pointerup', onUp);
+      });
+    });
+  }
+
+  // ── Canvas Panning & Pointer-Centered Zoom ──
+  let panDrag = null;
+  let spaceHeld = false;
+
+  els.pane.addEventListener('pointerdown', (e) => {
+    closeAddMenu();
+    if (state.locked) return;
+    const isBg = e.target === els.pane || e.target === els.world || e.target === els.edgesSvg || e.target === els.edgeOverlays;
+    if (!isBg && e.button !== 1 && !spaceHeld) return;
+    panDrag = { startX: e.clientX, startY: e.clientY, tx: state.tx, ty: state.ty };
+    els.pane.classList.add('is-panning');
+    els.pane.setPointerCapture(e.pointerId);
+  });
+
+  els.pane.addEventListener('pointermove', (e) => {
+    if (!panDrag) return;
+    state.tx = panDrag.tx + (e.clientX - panDrag.startX);
+    state.ty = panDrag.ty + (e.clientY - panDrag.startY);
+    applyTransform();
+  });
+
+  els.pane.addEventListener('pointerup', () => {
+    panDrag = null;
+    els.pane.classList.remove('is-panning');
+  });
+
+  els.pane.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > 0) {
+      if (e.ctrlKey || e.metaKey) {
+        const factor = e.deltaY < 0 ? 1.09 : 0.91;
+        zoomAt(state.zoom * factor, e.clientX, e.clientY);
+      } else if (!state.locked) {
+        state.tx -= e.deltaX;
+        state.ty -= e.deltaY;
+        applyTransform();
+      }
+    }
+  }, { passive: false });
+
+  // Minimap click / drag recenter
+  let miniDrag = false;
+  function panFromMinimap(e) {
+    const rect = els.minimapSvg.getBoundingClientRect();
+    const rx = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    const ry = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+    const wx = rx * 900;
+    const wy = ry * 708;
+    const pw = els.pane.clientWidth || 900;
+    const ph = els.pane.clientHeight || 708;
+    state.tx = pw / 2 - wx * state.zoom;
+    state.ty = ph / 2 - wy * state.zoom;
+    applyTransform();
+  }
+  els.minimapBody.addEventListener('pointerdown', (e) => {
+    miniDrag = true;
+    els.minimapBody.setPointerCapture(e.pointerId);
+    panFromMinimap(e);
+  });
+  els.minimapBody.addEventListener('pointermove', (e) => { if (miniDrag) panFromMinimap(e); });
+  els.minimapBody.addEventListener('pointerup', () => { miniDrag = false; });
+
+  els.minimapToggle.addEventListener('click', () => {
+    const collapsed = els.minimap.classList.toggle('is-collapsed');
+    els.minimapToggle.setAttribute('aria-expanded', String(!collapsed));
+    els.minimapToggle.setAttribute('aria-label', collapsed ? 'Expand minimap' : 'Collapse minimap');
+    els.minimapToggle.innerHTML = collapsed
+      ? '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3.5v9M3.5 8h9"/></svg>'
+      : '<svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 8h9"/></svg>';
+  });
+
+  // ── HUD & Toolbar Actions ──
+  document.getElementById('btn-zoom-out').addEventListener('click', () => {
+    const r = els.pane.getBoundingClientRect();
+    zoomAt(state.zoom - 0.1, r.left + r.width / 2, r.top + r.height / 2);
+  });
+  document.getElementById('btn-zoom-in').addEventListener('click', () => {
+    const r = els.pane.getBoundingClientRect();
+    zoomAt(state.zoom + 0.1, r.left + r.width / 2, r.top + r.height / 2);
+  });
+  els.zoomReset.addEventListener('click', () => {
+    state.zoom = 1;
+    state.tx = 0;
+    state.ty = 0;
+    applyTransform();
+  });
+  document.getElementById('btn-fit').addEventListener('click', fitToScreen);
+  els.btnLock.addEventListener('click', () => {
+    state.locked = !state.locked;
+    els.btnLock.setAttribute('aria-pressed', String(state.locked));
+    els.pane.classList.toggle('is-locked', state.locked);
+    announce(state.locked ? 'Canvas locked' : 'Canvas unlocked');
+  });
+
+  document.getElementById('btn-autolayout').addEventListener('click', () => {
+    pushUndo();
+    const layoutMap = new Map(INITIAL_NODES.map((n) => [n.id, { x: n.x, y: n.y }]));
+    state.nodes.forEach((n) => {
+      const target = layoutMap.get(n.id);
+      if (target) { n.x = target.x; n.y = target.y; }
+    });
+    state.zoom = 1;
+    state.tx = 0;
+    state.ty = 0;
+    renderAll();
+    showBanner('Cleaned up layout (undo to restore manual positions).', 'info', 2600);
+    announce('Auto-layout applied');
+  });
+
+  els.btnUndo.addEventListener('click', () => {
+    const snapState = state.undoStack.pop();
+    if (!snapState) return;
+    state.redoStack.push({ nodes: clone(state.nodes), edges: clone(state.edges) });
+    state.nodes = snapState.nodes;
+    state.edges = snapState.edges;
+    if (!getNode(state.selectedId)) state.selectedId = state.nodes[0]?.id || null;
+    updateHistoryButtons();
+    renderAll();
+    announce('Undid last change');
+  });
+
+  els.btnRedo.addEventListener('click', () => {
+    const snapState = state.redoStack.pop();
+    if (!snapState) return;
+    state.undoStack.push({ nodes: clone(state.nodes), edges: clone(state.edges) });
+    state.nodes = snapState.nodes;
+    state.edges = snapState.edges;
+    updateHistoryButtons();
+    renderAll();
+    announce('Redid change');
+  });
+
+  els.btnAddStep.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = els.btnAddStep.getBoundingClientRect();
+    openAddMenu(rect.left, rect.bottom + 6, { mode: 'canvas' });
+  });
+
+  els.addMenu.querySelectorAll('[data-add-cat]').forEach((item) => {
+    item.addEventListener('click', () => addStep(item.dataset.addCat));
+  });
+
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mode = btn.dataset.mode;
+      document.querySelectorAll('.mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderModeBanner();
+      renderNodes();
+      announce(`Switched to ${btn.textContent.trim()} mode`);
+    });
+  });
+
+  document.getElementById('btn-save').addEventListener('click', () => {
+    const issues = getIssues();
+    if (issues.length) {
+      showBanner(`Draft saved · ${issues.length} error still needs attention before activation.`, 'warn', 3200);
+      announce('Draft saved with remaining validation error');
+    } else {
+      showBanner('Draft saved · All checks passed.', 'info', 2400);
+      announce('Draft saved cleanly');
+    }
+  });
+
+  document.getElementById('btn-activate').addEventListener('click', () => {
+    const issues = getIssues();
+    if (issues.length > 0) {
+      setDiagOpen(true);
+      jumpToNode(issues[0].nodeId, issues[0].fieldId);
+      showBanner(`Cannot activate yet: ${issues.length} ${issues.length === 1 ? 'error' : 'errors'} found. Fix ${issues[0].nodeTitle}.`, 'error', 3800);
+      announce(`Activation blocked: ${issues[0].nodeTitle} — ${issues[0].short}`);
+      return;
+    }
+    state.isLive = true;
+    els.wfStatusChip.classList.add('is-live');
+    els.wfStatusText.textContent = 'Live';
+    showBanner('Workflow activated (sample preview — no live traffic connected).', 'info', 3400);
+    announce('Workflow activated');
+  });
+
+  // Inspector actions
+  document.getElementById('btn-close-inspector').addEventListener('click', () => {
+    state.inspectorOpen = false;
+    els.inspector.classList.add('is-closed');
+    updateMinimapViewport();
+  });
+  document.getElementById('btn-apply-node').addEventListener('click', () => {
+    const node = getNode(state.selectedId);
+    const err = node && getNodeError(node);
+    if (err) {
+      document.getElementById(err.fieldId)?.focus();
+      showBanner(`${node.title}: ${err.short}`, 'error', 2800);
+      return;
+    }
+    showBanner(`${node?.title || 'Step'} configuration saved.`, 'info', 2000);
+  });
+  document.getElementById('btn-test-step').addEventListener('click', () => {
+    state.mode = 'test';
+    document.querySelectorAll('.mode-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === 'test')));
+    renderModeBanner();
+    renderNodes();
+  });
+  document.getElementById('btn-delete-node').addEventListener('click', () => {
+    const node = getNode(state.selectedId);
+    if (!node) return;
+    if (node.category === 'trigger') {
+      showBanner('The Trigger step cannot be deleted from this workflow.', 'warn', 2600);
+      return;
+    }
+    pushUndo();
+    state.nodes = state.nodes.filter((n) => n.id !== node.id);
+    state.edges = state.edges.filter((e) => e.from !== node.id && e.to !== node.id);
+    state.selectedId = state.nodes[0]?.id || null;
+    renderAll();
+    announce(`Deleted ${node.title}`);
+  });
+
+  // Diagnostics controls
+  els.diagToggleBadge.addEventListener('click', () => setDiagOpen(!state.diagOpen));
+  els.diagDrawerBtn.addEventListener('click', () => setDiagOpen(!state.diagOpen));
+  els.diagQuickJump.addEventListener('click', () => {
+    const nodeId = els.diagQuickJump.dataset.jumpNode || 'page';
+    const fieldId = els.diagQuickJump.dataset.focusField || 'field-webhook-url';
+    jumpToNode(nodeId, fieldId);
+  });
+
+  // Global keyboard shortcuts (safely guarded from form inputs)
+  document.addEventListener('keydown', (e) => {
+    const tag = (document.activeElement?.tagName || '').toLowerCase();
+    const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+    if (e.key === 'Escape') {
+      closeAddMenu();
+      if (state.diagOpen) setDiagOpen(false);
+    }
+    if (e.code === 'Space' && !typing) spaceHeld = true;
+    if (typing) return;
+
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) els.btnRedo.click();
+      else els.btnUndo.click();
+    } else if (e.shiftKey && e.key === '!') {
+      e.preventDefault();
+      fitToScreen();
+    }
+  });
+  document.addEventListener('keyup', (e) => { if (e.code === 'Space') spaceHeld = false; });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#add-menu') && !e.target.closest('#btn-add-step') && !e.target.closest('[data-insert-edge]')) {
+      closeAddMenu();
+    }
+  });
+  window.addEventListener('resize', updateMinimapViewport);
+
+  // Initial progressive hydration (matching static HTML cleanly)
+  bindNodeInteractions();
+  bindInspectorInputs(getNode('page'));
+  els.edgesSvg.querySelectorAll('.edge-group').forEach((grp) => {
+    const id = grp.dataset.edgeId;
+    grp.addEventListener('mouseenter', () => {
+      const b = els.edgeOverlays.querySelector(`[data-insert-edge="${id}"]`);
+      if (b) b.classList.add('is-visible');
+    });
+    grp.addEventListener('mouseleave', () => {
+      const b = els.edgeOverlays.querySelector(`[data-insert-edge="${id}"]`);
+      if (b) b.classList.remove('is-visible');
+    });
+  });
+  els.edgeOverlays.querySelectorAll('[data-insert-edge]').forEach((btn) => {
+    btn.addEventListener('mouseenter', () => btn.classList.add('is-visible'));
+    btn.addEventListener('mouseleave', () => btn.classList.remove('is-visible'));
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const rect = btn.getBoundingClientRect();
+      openAddMenu(rect.left + rect.width / 2, rect.bottom + 6, { mode: 'insertEdge', edgeId: btn.dataset.insertEdge });
+    });
+  });
+  els.diagList.querySelectorAll('[data-jump-node]').forEach((btn) => {
+    btn.addEventListener('click', () => jumpToNode(btn.dataset.jumpNode, btn.dataset.focusField));
+  });
+  applyTransform();
+})();
+</script>
+</body>
+</html>
