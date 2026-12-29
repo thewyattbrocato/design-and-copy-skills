@@ -120,8 +120,8 @@ seed, model and the gate numbers, so a verdict can be audited and the gate recom
 
 ### Keeping the skills and the tasks apart
 
-`scripts/check_skill_fixtures.py` pulls distinctive strings out of every `tasks.json` prompt and rubric (quoted
-strings, capitalized product and place names, specific numbers, counts and listed values, URL paths) and fails with
+`scripts/check_skill_fixtures.py` pulls distinctive strings out of every `tasks.json` prompt and rubric (see the
+script docstring for the categories and same-skill scoping rules) and fails with
 file and line when one appears in any file of a skill folder: `skills/`, `copy-skills/`, and any skill folder under
 `withdrawn/` that has a `SKILL.md` (evidence-only folders there are archived answers, not skill text, and are skipped).
 Held-out hits always fail. Dev-suite hits are printed
