@@ -30,15 +30,12 @@ Name the trigger (a sign-up, an action, an inaction, a date) and the one job of 
 
 ## What shows before the open
 
-Even an unopened email delivers a brand impression and prompt through its envelope (sender name, address, reply-to, subject, preview text).
-
-- **Sender:** a recognizable brand name that stays the same. A person only if that person stands behind the message (pair person + brand in B2B). If the brand name is short, a brief extension can signal the stream (`Brand Support`, `Brand | Weekly`) while keeping the brand first and the full sender line roughly under 20 characters so it does not truncate. Prefer a branded reply-to address and monitor replies rather than hiding behind `no-reply@` on marketing or outreach mail.
-- **Subject:** says what is inside or what to do. About 20 to 40 characters survives most phone inboxes and browserless triage (smartwatches, voice); if longer, front-load the point. Treat as a default to check against any stated cap, not a law.
-- **Preview text:** completes the subject like a second subject line (secondary offer, deadline/code, answer to a question, or specific item). Keep it inside roughly the first 70 HTML text characters—never let `"View in browser"` or a repeat of the subject occupy it.
-- **Envelope accessibility:** never insert spaces between letters for emphasis (screen readers spell them out letter by letter), go easy on abbreviations, and put any emoji at the *end* of the subject line so its spoken name does not interrupt the opening words.
+- **Sender:** a recognizable name that stays the same. A person only if that person stands behind the message.
+- **Subject:** says what is inside or what to do. About 40 characters survives most phone inboxes; treat it as a default to check against any stated cap, not a law.
+- **Preview text:** completes the subject with a detail, the deadline or the answer. Never "View in browser" or a repeat of the subject.
 - **Inbox test:** show only sender, subject and preview to a stranger. Can they say what this is and what it asks?
 - **Curiosity** is fine on a content email when the first lines pay it off. Not on billing, security, deadlines or promotions.
-- When comparing subject lines, judge them on clicks that lead to the outcome and on replies or purchases, not opens—optimizing for opens breeds vague bait that erodes trust and future replies.
+- When comparing subject lines, judge them on clicks that lead to the outcome and on replies or purchases, not opens.
 
 ## Body
 
@@ -57,7 +54,6 @@ Even an unopened email delivers a brand impression and prompt through its envelo
 - Per-type jobs, spacing defaults and stop rules are in [sequence-patterns.md](references/sequence-patterns.md); load it for any series.
 - Link ranking with a skip list, subject sets, trial wording, reputation and testing: [inbox-decisions-and-sequence-logic.md](references/inbox-decisions-and-sequence-logic.md); load it for those.
 - Recap after a call, "send me more information", a quiet buyer in a live deal, a last check-in, a decline: [sales-follow-ups.md](references/sales-follow-ups.md); load it for those, not for cold first touches. Calls and voicemail: sales-conversations, if installed.
-- Send errors, corrections, apologies, crises, unsubscribe/preference pages, and landing-page continuity: [errors-exits-and-inactivity.md](references/errors-exits-and-inactivity.md); load only when those arise.
 
 ## Cold outreach
 
