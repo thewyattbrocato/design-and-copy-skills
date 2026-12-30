@@ -1,0 +1,1 @@
+A: it says plainly what they'll get, who it's from and that they can unsubscribe, while B bundles privacy-policy acceptance with a vague marketing consent, which [NZ privacy and anti-spam rules](https://www.dia.govt.nz/Spam) make a poor footing for sending newsletters.

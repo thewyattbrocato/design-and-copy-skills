@@ -1,23 +1,18 @@
-Mostly no. I'd keep status colors separate from the brand palette.
+I wouldn't. Status colors need to carry meaning, and a brand palette is built to look good together. Your brand red makes this sharper: **#d93a35 reads as "failed."** If it also marks running or waiting, people will think something broke.
 
-**Why it backfires**
+I'd use a fixed set of status colors, kept separate from the brand:
 
-- **Your brand red reads as "failed."** Red already means error or failure to nearly everyone. If your primary buttons are `#d93a35`, a red "Deploy" button sits next to red "Failed" badges, and the dashboard gives two different messages in the same color. If you pull status colors from the brand palette, "succeeded" and "failed" are likely to end up too close together or the wrong way round.
-- **Status colors carry meaning, so they need to be easy to tell apart and recognize at a glance.** Brand palettes are built for identity and harmony, so their colors tend to sit close together. Status colors need to be clearly different from each other.
-- **People scan for status quickly.** Someone checking whether a deploy broke production shouldn't have to learn a custom color mapping first. Green, red, amber and blue are conventions people already know.
+| Status | Color | Hex | Icon idea |
+|---|---|---|---|
+| Running | Blue | `#257de0` | spinner or partial ring |
+| Succeeded | Green | `#0aac23` | check |
+| Failed | Red | `#dc3c3d` | ✕ |
+| Waiting for approval | Amber | `#fbb315` | pause or person |
 
-**What I'd do**
+- **Always pair color with an icon and a text label.** Red and green are hard to tell apart for many colorblind users. Amber is also faint on white (1.82:1), so don't use it for text; keep labels in your normal text color.
+- **Your buttons are the real conflict.** The failed red is nearly identical to your brand red, so a red "Deploy" or "Approve" button beside a red "Failed" badge muddies both. On the dashboard, I'd make routine actions neutral (dark fill or outline) and keep solid red for the logo and brand accents. If the red buttons have to stay, make statuses look clearly unlike buttons: an icon plus a label, with no solid pill.
+- **"Waiting for approval" should stand out**, because it's the one state that needs someone to act. Consider sorting it near the top, next to failures.
 
-| Status | Color family | Note |
-|---|---|---|
-| Succeeded | Green | Standard convention |
-| Failed | Red | Keep it clearly different from the brand red (see below) |
-| Waiting for approval | Amber/yellow | Signals "needs a human" |
-| Running | Blue | Pair with a spinner or animation |
+You can still be creative and on-brand in the header, navigation, empty states, illustrations and typography. 
 
-- **Make failed red distinct from the brand red.** Either shift it (for example, more toward crimson or a different lightness) or, better, limit the brand red to buttons and chrome and use a status red only in badges and icons. You can also make buttons more clearly "actions" by giving them a solid fill, while status badges use a tinted background with a colored dot or icon.
-- **Don't rely on color alone.** About 8% of men have some red-green color blindness, and red and green are exactly your success and failure colors. Give every status an icon (check, X, clock, spinner) and a text label.
-- **Check contrast.** Aim for at least 4.5:1 for text, in both light and dark themes.
-- **Keep the saturation and tone of the status colors consistent**, and tune them to sit comfortably next to your brand red. That's where the on-brand feel comes from: a coherent palette, not borrowed colors.
-
-If you'd like, I can draft a concrete palette with hex values for light and dark themes and check the contrast ratios.
+These hex values are a starting point from a reference palette. I haven't tested this particular set together for colorblind separation or against your backgrounds, including dark mode. I can mock up the status row with your red to compare the button options.

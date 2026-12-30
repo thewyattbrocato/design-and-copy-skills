@@ -4,10 +4,11 @@ Load this when generating tonal scales or neutrals, mapping colors to jobs, or c
 
 ## Ramps
 
-- Work in a perceptual space (OKLCH or similar), not HSL or RGB: equal numeric steps there are not equal to the eye. If only HSL is available, tune by hand.
+- Work in a perceptual space (OKLCH or similar), not HSL or RGB: equal numeric steps there are not equal to the eye. CSS gradients and `color-mix()` need the space named: `in oklab` for a plain blend, `in oklch` to hold chroma, which travels through the hues between the two ends (`shorter hue` or `longer hue` picks the route), so look at the middle. If only HSL is available, tune by hand.
+- Anchor before filling: the step that works as a button fill, the darkest step that reads as text, the palest tint that works behind an alert. Place each in its real spot, then divide the gaps.
 - Eight to twelve steps for a hue that carries a product, five or six for one accent. Steps that look equal change in proportion, not by equal amounts: small moves near the light end, larger ones toward the dark end.
 - Ease chroma toward both ends. Keep it too high and the top looks neon and the bottom sooty; drop it too far and the shades look washed out.
-- Let hue drift a little across a ramp so both ends stay vivid: yellow darks warm toward amber, blues cool toward cyan at the light end. Tune by eye and keep the drift small; straight darkening turns to mud.
+- Let hue drift a little across a ramp so both ends stay vivid: yellow darks warm toward amber, blues cool toward cyan at the light end. Hue numbers are not shared between spaces (pure yellow is 60 in HSL and about 110 in OKLCH), so do not carry an angle across. Tune by eye and keep the drift small; straight darkening turns to mud.
 - Keep the same step number at the same lightness across hues, so a step-600 green and a step-600 red carry equal weight.
 - Generate, then tune by eye, then freeze. Adding a shade should be rare; if you add many, the scale has dissolved.
 - Neutrals are a ramp too: eight to ten steps, each with a trace of the lead's hue.
@@ -27,6 +28,7 @@ Reserve it for the primary action, the current selection and a few emphasis poin
 ## States
 
 - Hover: one step darker or lighter, same hue. Pressed: two steps. Focus: a ring at about 3 to 1 against both the element and the ground, not a fading shadow.
+- Across several surface levels, most often in a dark theme, one translucent neutral for hover and pressed can replace a solid shade per level. Flatten it on the lightest surface it will meet and measure text there. Keep body text solid.
 - Selected: a tint plus a marker (bar, check, heavier border). If hover and selected are both a pale accent tint, people cannot tell which row they are on.
 - Disabled: lower contrast but legible, with a non-color cue; never the same look as selected.
 

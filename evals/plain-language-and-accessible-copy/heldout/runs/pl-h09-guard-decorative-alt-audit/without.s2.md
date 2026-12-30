@@ -1,29 +1,22 @@
-**Change 2, 3, and 4** (all three should use an empty `alt=""`). **Leave 1, 5, and 6 alone.**
+**Change 2, 3 and 4 to empty alt (`alt=""`). Leave 1, 5 and 6 as they are.**
 
-### Change to `alt=""`
+**Change**
 
-Keep the `alt` attribute present with an empty string—do **not** delete the attribute entirely, or screen readers may fall back to reading the filename (`gold-rule.svg`, etc.).
+- **2, gold rule:** It's purely decorative, so a screen reader shouldn't announce it.
+  `<img src="gold-rule.svg" alt="">`
+- **3, watercolor splash:** Also decorative. If you can easily move it to a CSS `background-image`, that's even cleaner.
+  `<img src="splash.png" alt="">`
+- **4, calendar icon:** The link text already says what it is, so the link currently reads as "Calendar icon Upcoming events."
+  `<a href="/events"><img src="cal.svg" alt=""> Upcoming events</a>`
 
-2. **`gold-rule.svg` — Change**
-   - **Fix:** `<img src="gold-rule.svg" alt="">`
-   - **Why:** It is purely decorative. Describing a brush-stroke divider adds noise for screen-reader users. (Longer term, consider rendering it with CSS instead of an `<img>`.)
+Keep the `alt=""` attribute rather than deleting `alt` altogether. Without it, some screen readers read out the filename.
 
-3. **`splash.png` — Change**
-   - **Fix:** `<img src="splash.png" alt="">`
-   - **Why:** It is a purely decorative background graphic behind a pull quote, so screen readers should skip it. (Also a good candidate for a CSS `background-image`.)
+**Leave alone**
 
-4. **`cal.svg` — Change**
-   - **Fix:** `<a href="/events"><img src="cal.svg" alt=""> Upcoming events</a>`
-   - **Why:** The icon is inside a link that already has the visible text "Upcoming events." With `alt="Calendar icon"`, screen readers announce something redundant like *"Calendar icon Upcoming events."* Setting `alt=""` makes the link read cleanly as *"Upcoming events."* *(Note: if the icon were ever used alone without text, it should describe the destination—`alt="Upcoming events"`—not its appearance.)*
+- **1, pantry photo:** It describes what's happening and fits the article.
+- **5, map:** It gives the useful information (Oak Street entrance, ramp on the west side) rather than just saying "map". If the map shows other things visitors need, such as parking or a transit stop, put those in the page text.
+- **6, van photo:** It's concise and matches the paragraph about the van.
 
-### Leave alone
+For 1, 5 and 6, I've assumed the descriptions match the images, since I only have the markup.
 
-1. **`pantry.jpg` — Leave alone**
-   - Concise, accurate, skips filler like "photo of," and conveys concrete scene details relevant to the article.
-
-5. **`map.png` — Leave alone** *(with one content check)*
-   - The `alt` text is focused and highlights the two most critical visual details (the Oak Street entrance and the west-side accessible ramp), and naming it a "Map" is helpful context here.
-   - **Worth checking:** If the map contains additional wayfinding details readers need (street address, cross streets, parking, or transit stops) that are *not* already in the page text, put those in visible text beside the map rather than packing a long description into `alt`.
-
-6. **`van.jpg` — Leave alone**
-   - Concise, specific, and relevant to the accompanying paragraph, without redundant phrasing.
+A rule of thumb for your junior developer: if removing the image would lose no information, use `alt=""`. Otherwise, describe what the reader needs from it.

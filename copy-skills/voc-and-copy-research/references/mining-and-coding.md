@@ -8,7 +8,7 @@ Every channel filters who speaks and what mood they are in, and in every volunta
 
 - **Public star reviews:** skew toward very happy buyers and angry edge cases; silent on shoppers who almost bought and walked away.
 - **Support tickets and chat logs:** over-index on friction, setup snags and urgent problems; strong for objections and unclear copy, weak for purchase motivation.
-- **Sales and demo call notes:** capture pre-purchase doubts, competing alternatives and switching triggers; often filtered through a rep's summary unless quoted directly.
+- **Sales and demo call notes:** capture pre-purchase doubts, competing alternatives and switching triggers; often filtered through a rep's summary unless quoted directly. Prefer the recording or transcript: separate what the buyer said from what the rep said or suggested (a buyer's "yes" to a rep's phrase is the rep's wording), and mark where the buyer hedges, changes the subject or returns to a topic unprompted. Label a hedge as your reading, not as a stated objection.
 - **Cancellation and churn notes:** reflect only cancelled users who chose to write back (missing silent churners); watch for polite defaults ("too busy", "budget") hiding a concrete snag.
 - **Forums and community threads:** blunt, unprompted wording and real rival comparisons; verify whether posters are actual buyers or bystanders.
 

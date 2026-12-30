@@ -1,0 +1,1 @@
+No space: separate keywords with commas only (e.g. `photo,editor,filter`), since the field is capped at 100 characters and spaces would waste them. Spaces are fine inside a multi-word phrase if you need one.

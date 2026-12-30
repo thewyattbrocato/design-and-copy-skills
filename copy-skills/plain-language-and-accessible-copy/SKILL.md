@@ -37,17 +37,18 @@ Required legal disclosures stay complete; when a binding clause cannot be altere
 
 Work through four checks in order:
 
-1. **Relevant first:** Lead with the decision, outcome, deadline, or action the reader cares about right now. Put background, statutory citations, and edge paths after the core answer.
-2. **Findable structure:** Break walls of text into short, task-oriented headings (ordered logically — no skipped heading levels in HTML) and short lists for parallel requirements or choices. Put steps in the order the reader actually performs them (for example check eligibility before gathering documents, then submit).
+1. **Relevant first:** Lead with the decision, outcome, deadline, or action the reader cares about right now. Serve the core 80% of readers first and give wrong-page readers a quick eligibility exit ("If you already filed online, stop here and...") so they do not waste time reading the wrong rules. Put background, statutory citations, and edge paths after the core answer.
+2. **Findable structure:** Break walls of text into short, task-oriented headings and link lists **front-loaded with the distinguishing word** (strip filler prefixes like `"How to..."` or `"When will my..."` — write `"Appeal a decision"` rather than `"How to appeal a decision"`). Keep heading levels strictly logical with no skipped levels, and put steps in the order the reader actually performs them (for example check eligibility before gathering documents, then submit).
 3. **Understandable on first read:**
    - Use direct active voice and clear subjects (`"you"` for the reader, `"we"` for the organization).
    - Put the condition before the action or consequence (`"If you do not get approval first, we may pay only part of the cost"`).
+   - Keep sentences tight: aim for roughly **15 to 20 words** on average for general-audience notices; treat sentences past ~25–29 words as warning flags and split anything near or over 40 words into shorter sentences or a list.
    - Unpack nominalizations into plain verbs (`"make a determination"` → `"decide"`, `"procure prior authorization"` → `"get approval first"`).
    - Rewrite double or nested negatives (`"not ineligible"`, `"not less than"`, `"unless ... except"`) into positive conditions.
-   - Define unavoidable technical or legal terms in plain words on first use, and expand acronyms on first use.
-4. **Usable without guessing:** Keep every date, threshold, exception, address, and document requirement intact. When a necessary detail is missing (dollar cap, phone number, deadline), insert a visible placeholder such as `[reply deadline]` or `[phone number]` instead of inventing one.
+   - Define unavoidable technical or legal terms in plain words on first use, expand acronyms the stated reader may not know, and stick to familiar punctuation (avoid semicolons, slash pairs, and unnecessary square brackets in public notices).
+4. **Usable across literacy types without guessing:** Check prose, document (forms, tables, labels), and quantitative literacy (dates, percentages, fees, and simple arithmetic—do the calculation or spell out exact counts rather than making stressed readers compute them). Keep every date, threshold, exception, address, and document requirement intact. When a necessary detail is missing (dollar cap, phone number, deadline), insert a visible placeholder such as `[reply deadline]` or `[phone number]` instead of inventing one.
 
-Detailed before-and-after rewrite patterns live in [plain-language-transforms.md](references/plain-language-transforms.md).
+Detailed before-and-after rewrite patterns, readability-formula caveats, and layered summaries live in [plain-language-transforms.md](references/plain-language-transforms.md).
 
 ## Non-visual copy and alt text
 
@@ -57,15 +58,17 @@ Write every non-visual string for what a person loses if they cannot see the scr
 - **Decorative visuals and redundant icons:** Use empty `alt=""` for dividers, background textures, visual flourishes, and icons sitting right beside visible text that says the same thing. Describing them creates screen-reader noise.
 - **Functional icons and linked logos:** Name the action or destination (`"Download assembly PDF"`, `"Acme Transit home"`), not the icon's geometry.
 - **Charts and complex diagrams:** Give a brief `alt` naming the chart type and main takeaway, paired with an adjacent text or data summary containing the exact supplied figures.
-- **Links and cues:** Every link must make sense read aloud in a list of links out of context. Never rely on color, shape, or screen position alone (`"marked in red"` → `"marked (required)"`).
+- **Links and cues:** Every link must make sense read aloud in a list of links out of context, name non-HTML file types inline (`"Application form (PDF)"`), and avoid duplicating image-plus-text teaser cards into two separate links (combine them into one link with `alt=""` on the redundant image). Never rely on color, shape, or screen position alone (`"marked in red"` → `"marked (required)"`), and never rely on `title` hover tooltips for essential text.
+- **Language and symbols:** Mark inline shifts to another language with a `lang` attribute so screen readers pronounce them properly. Skip ASCII emoticons; if an emoji is truly needed, place it at the end of a phrase (never mid-sentence or replacing a word) and check its spoken name and light/dark legibility.
 
-Full alt-text decision trees and edge cases are in [alt-text-and-nonvisual-copy.md](references/alt-text-and-nonvisual-copy.md).
+Full alt-text decision trees, HTML edge cases, and caption/media distinctions are in [alt-text-and-nonvisual-copy.md](references/alt-text-and-nonvisual-copy.md).
 
 ## Judgment calls
 
 - **Audience level:** Default to everyday plain language for general-public, customer, patient, or applicant communications. Change when the stated readers are peers in a specialist field (such as ICU clinicians, pharmacists, or engineers): keep exact clinical/technical terms, standard abbreviations, and units intact and organize for fast scanning instead of simplifying vocabulary.
 - **Pressure to hide limits or stuff keywords:** If asked to cut binding exclusions, drop required conditions, stuff SEO keywords into `alt` text, or add unverified claims, decline that part briefly in one or two lines with the concrete harm, and still deliver the clean, honest result.
-- **Already working copy:** When auditing `alt` attributes or notices, explicitly state which items already work and keep them untouched instead of rewriting for taste.
+- **Already working copy:** When a notice or an `alt` attribute already works, open with that verdict and leave the text exactly as supplied, even when asked for an overhaul. The rules above are for text that fails its reader, not a reason to expand a familiar label or split a clear sentence. Offer at most two changes, listed separately and marked optional.
+- **Specialist records:** Reorganize for scanning only. Add no status label, urgency word, recommendation or finding the author did not write; raise a gap in your note, outside the record.
 
 ## Quick checks
 

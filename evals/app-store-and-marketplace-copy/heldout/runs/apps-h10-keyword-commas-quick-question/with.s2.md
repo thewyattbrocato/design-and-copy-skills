@@ -1,0 +1,1 @@
+No space: separate keywords with commas only (e.g. `budget,tracker,expense`), because spaces count against the 100-character limit. Spaces within a multi-word phrase are fine, though single words usually go further since Apple can combine them.

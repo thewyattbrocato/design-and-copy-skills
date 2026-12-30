@@ -1,33 +1,28 @@
-*Assumption: the seamless paper sits roughly 2 m behind the apron, and you are shooting with a single studio light.*
+Moving the light changed two separate things: how **big** the softbox looks from the apron, and how much **farther** the wall is than the apron, proportionally.
 
-Moving that one softbox closer changed **two optical levers at the same time**: its **apparent angular size** (which controls shadow softness) and its **distance ratio** to the subject versus the wall (which controls backdrop brightness).
+**Softer folds: the source got bigger from the apron's point of view**
 
----
+A 90 cm box spans about 17° at 3 m and about 65° at 0.7 m. With a wider source, more points on each fold can see part of the box but not all of it. That partly lit zone is the penumbra, so it widens and the light wraps further around each ridge. Turning the power down has no effect on this.
 
-### 1. Why both changes happened at once
+**Dark backdrop: inverse-square falloff**
 
-- **Softer fold shadows = larger apparent angular size (wider penumbra).**
-  A softbox isn’t inherently “soft” at every distance—softness depends on how big the light looks *from the apron’s point of view*. At `3 m`, a `90 cm` softbox spans a narrow angle (~17°), so rays arrive from a tight bundle of directions and cast crisper shadow edges along the linen folds. At `0.7 m`, that exact same box spans ~65° (nearly 4× wider), so light wraps around the folds from many angles at once, stretching the shadow transition (the **penumbra**) into a gentle gradient.
+You reset the power so the apron got the same exposure as before, but the wall depends on its distance *relative to the apron's*. I don't know your apron-to-wall gap, so assume 1.5 m, with the box roughly in line with both:
 
-- **Charcoal backdrop = steeper inverse-square distance ratio.**
-  Light doesn’t “run out” at a fixed distance; its intensity drops with the square of distance (`1 / d²`). What sets backdrop brightness relative to a properly exposed apron is the **ratio** of light-to-wall distance over light-to-apron distance:
-  - **At `3 m` from the apron** (wall `2 m` behind = `5 m` total): the distance ratio is `5 / 3 ≈ 1.7:1`. Squaring that gives roughly `2.8×` less light on the wall (**~1.5 stops darker** than the apron)—so mid-gray stays mid-gray.
-  - **At `0.7 m` from the apron** (wall `2 m` behind = `2.7 m` total): the distance ratio jumps to `2.7 / 0.7 ≈ 3.9:1`. Squaring that means the wall gets roughly `1/15` the light (**~4 stops darker**) once you dial power down for the apron—pushing mid-gray paper straight into charcoal.
+| | Light to apron | Light to wall | Wall light compared with apron |
+|---|---|---|---|
+| Before | 3 m | 4.5 m | about 1.2 stops less |
+| After | 0.7 m | 2.2 m | about 3.3 stops less |
 
----
+The paper is now getting about 2 stops less light than before, so mid-gray records as near-charcoal. A 90 cm box at 0.7 m isn't a true point source, so expect the real drop to be somewhat smaller than these figures.
 
-### 2. How to keep the soft shadows AND a bright mid-gray backdrop
+**Keeping soft folds and a mid-gray wall**
 
-You need to **uncouple apparent light size from the distance ratio**. Three ways to do it, depending on your gear and space:
+1. **Light the wall separately (my recommendation).** Leave the softbox at 0.7 m and aim a second light at the paper. Raise its power until an incident meter reads the same at the wall as at the apron, which renders the paper at about its true gray. Go up to a stop higher if you want it brighter. Keep the gap, and flag that light so it doesn't spill onto the apron.
 
-1. **Add a dedicated backdrop light (best control).**
-   Keep your `90 cm` softbox right at `0.7 m` for the exact fold softness you like, and aim a second light evenly at the seamless paper (flagged/feathered off the apron) to dial the wall back up to mid-gray independently.
+2. **With only one light, move the apron and softbox together toward the wall.** Keep them 0.7 m apart. A 30 cm gap puts the wall only about 1 stop under the apron, and 15 cm about 0.6 stop under. The catch is that the apron will probably cast a visible shadow on the paper, and you lose some depth separation.
 
-2. **Move the apron much closer to the backdrop (zero extra gear).**
-   Keep the softbox at `0.7 m`, but pull the apron to within `~0.3–0.5 m` of the paper. That flattens the distance ratio back to `~1.4–1.7:1`, lifting the backdrop back to mid-gray.
-   *Trade-off:* less background blur and a more visible cast shadow on the paper (angle the softbox slightly higher or more to the side to push the cast shadow out of frame).
+3. **Use a much bigger source farther back.** To keep the same softness at 2 m, you'd need a source about 2.6 m across, such as a large scrim. With the 1.5 m gap, the wall would still be about 1.6 stops down, so this only gets you partway.
 
-3. **Use a much larger diffuser placed further back (single-light solution with depth).**
-   To preserve the same wide apparent angle *and* a gentle distance ratio, scale up the source as you pull it back—for example, bounce into or shoot through a `2–3 m` diffusion frame, scrim, or white V-flat placed `2–3 m` away. You get the same soft wrap on the folds with far less falloff to the wall.
+Simply pulling your 90 cm box back to 3 m would brighten the wall relative to the apron, but you'd lose the softness you like.
 
-**Quick texture check:** Because you’re shooting textured linen, keep that close softbox angled roughly **45°–75° off-axis** rather than flat from the camera so the soft transitions still rake across the weave and folds—and make sure the apron’s tone still separates cleanly from the brightened mid-gray paper rather than merging into a matching mid-tone.
+**Check the linen texture:** a very close, large source can flatten the weave if it's near the camera axis. Keep it well off to one side, around 45–90°, and fine-tune the angle while watching the texture and folds.

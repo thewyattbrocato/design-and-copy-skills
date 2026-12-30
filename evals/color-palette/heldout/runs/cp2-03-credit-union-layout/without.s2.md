@@ -1,19 +1,16 @@
-**Go with the deep forest green.** The name Fernhollow already points to it. Green also reads as local and member-owned, where navy reads as "generic bank" and is the default for most competitors in a mid-size town. Plum is distinctive, but it's harder to make feel trustworthy around money, and it's harder to pair with the red/green/amber semantic colors you'll need for rates and calculator results. Pick a green that's dark and slightly blue-leaning (around `#1F4D3A`), not a yellow-leaning one, so it feels steady rather than "eco" or "cannabis." Pair it with a warm off-white background and one small accent, such as a muted gold or clay, used sparingly.
+**Go with deep forest green**, around `#1F4D3A`. Navy is the usual bank color, so it won't set Fernhollow apart, and plum is distinctive but harder to carry across rates and calculators. Green suits the name and reads as money and local roots without feeling corporate.
 
-**Where color should show up**
+The rule for the whole page: **solid green means "you can act here."** Everything else stays white, near-black text, or a very pale green-gray (`#F3F6F2`).
 
-- **Hero:** This is the biggest use of green. Use either a solid green panel or a photo with a green overlay. The **Join today** button should be the single most saturated, highest-contrast thing on the page. On a green hero, make it the warm accent or off-white with green text. On a light hero, make it solid green.
-- **Rate strip:** Keep the background quiet (off-white or a very pale green tint). Use green only for the rate numbers themselves, or as a thin top rule. The numbers are the content, so they should be the only thing carrying color.
-- **Calculator tiles:** Use white or off-white tiles with a green icon and a green text link or arrow. Green appears on hover and focus states. This shows "interactive" without three heavy green blocks competing with the hero.
-- **Testimonials:** Use almost no color. A small green quote mark or a thin rule is enough. Let the faces and words do the work.
-- **Footer:** Use a very dark green-black instead of neutral charcoal, so the footer feels like part of the brand. Branch hours should be off-white text. Use the accent color only for links or the "today's hours" highlight.
+| Section | Use color | Keep neutral |
+|---|---|---|
+| **Hero** | Solid green **Join today** button with white text. This should be the strongest thing on the screen. | White or pale background, near-black headline. No green wash over a photo. |
+| **Rate strip** | Pale green-gray band to set it apart. A small green "See all rates" link. | The rate numbers, in large near-black figures. Don't color savings green and loans red, which implies good and bad. |
+| **Calculator tiles** | Green icon and green "Calculate" text link, plus a green border on hover and a visible focus ring. | White tiles with thin gray borders. No solid green fills, or three blocks will compete with Join today. |
+| **Testimonials** | Nothing, or at most a small green quotation mark. | White background, dark text, real photos if you have them. Let members be the warmth here. |
+| **Footer** | A very dark green-black (`#14241D`), so it belongs to the brand without looking like a giant button. | White or light gray hours and links. Underline links instead of coloring them bright green. |
 
-**Where color shouldn't show up**
+Two things to watch:
 
-- **Body text and headings:** Use near-black or a very dark green-gray, not brand green. Green text on white at body size is tiring to read and can fail contrast.
-- **Section backgrounds:** Don't make every band a different tint. Alternate between off-white and white, with green reserved for the hero and footer so they act as bookends.
-- **Rate direction or good/bad signals:** Brand green will be confused with "positive" status. If you show rate changes or calculator results, use a separate semantic palette, and never use brand green to mean "good" or "approved."
-- **More than one filled button style:** If the calculators and rates also get solid green buttons, **Join today** loses its pull. Make everything else an outline or text link.
-- **The accent color:** Keep it to the primary CTA and one or two small highlights. If it appears in every section, it stops being an accent.
-
-As a rule of thumb, green should cover roughly 15–20% of the page: the hero, the footer, the CTA, and small interactive cues. Everything else should be neutral, so that when green appears it tells people where to look or click.
+- **Contrast:** white on `#1F4D3A` is comfortably readable, but the green all but disappears on the dark footer. If you repeat Join today down there, invert it to a white button with green text.
+- **A second accent:** skip it for now. If the page feels flat once built, try a muted gold in tiny decorative doses, such as the testimonial quote marks, but not for buttons or small text on white.

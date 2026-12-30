@@ -1,1 +1,0 @@
-Pair the teal with a cool gray that has a slight teal tint, such as #f5f8f8 for page backgrounds and #1c2729 for body text, which gives about 14:1 contrast. Keep #0f7c80 for accents and links, since it reaches only about 5:1 on white and reads better in small type when it isn't the text color.

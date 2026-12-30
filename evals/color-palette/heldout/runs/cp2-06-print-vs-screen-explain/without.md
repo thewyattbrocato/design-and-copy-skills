@@ -1,22 +1,17 @@
-It's partly a cop-out. Print can't match a screen exactly, but "brownish" suggests something fixable.
+**Partly.** Some dulling is real, but "brownish" is usually fixable.
 
-**What's true**
-- Screens emit light and print only reflects it, so a screen orange will always look a bit more luminous than ink on paper.
-- Print uses CMYK, which has a smaller gamut than the RGB on screens. Saturated oranges, greens and blues are where the gap shows most.
+Your website makes color with light. A menu makes it with ink on paper, which only reflects light. Standard four-color printing (CMYK: cyan, magenta, yellow, black) can't reproduce a bright orange like #ff6a1a, so it won't match exactly that way. A brown cast often means the automatic conversion added cyan or black, or the paper is soaking up ink, or both.
 
-**Why it's still not a good excuse**
-- #ff6a1a is a fairly vivid orange, but a decent CMYK version exists. It's roughly 0C / 65–70M / 95–100Y / 0K. On coated stock it should look clearly orange, not brown.
-- Brown usually means black or cyan crept into the mix. That tends to happen when:
-  - an RGB file gets auto-converted with the wrong profile
-  - the paper is uncoated, which soaks up ink and mutes color
-  - the color was built with extra K or C
+**What to do, best first:**
 
-**What to do**
-1. **Ask the printer three things:** what paper stock the proof was on, what color profile they used, and what CMYK values your orange came out as. If it has any cyan or black in it, that's your brown.
-2. **Supply the color explicitly.** Give them a CMYK build with 0 cyan and 0 black, like the one above, instead of letting them convert the RGB file. Have your designer set it up in CMYK from the start.
-3. **Consider a Pantone (spot) ink** for the brand orange. It's a pre-mixed ink, so it's the most consistent option, and it costs more. Match it against a physical swatch book, not on screen.
-4. **Check the stock.** If the menu is on uncoated paper, expect duller color. Coated or a silk finish will be much punchier.
-5. **Ask for a physical proof** of the revised file before the full run. A PDF or screen proof won't show you how the color really prints.
-6. **Set expectations.** Even when it's done right, the print will be a little less glowing than the website. You're aiming for the same orange that reads as warm and bright, not a pixel-exact match.
+1. **Ask for a spot color.** This is a separate, pre-mixed orange ink. **Pantone 1505 C** is a very close starting point for your orange. It usually costs more, especially on short runs, and some digital presses can't do it.
+2. **If you stay with CMYK, fix the mix.** Ask for **C0 M65 Y95 K0** and test around it (M55–75). The key is no cyan and no black in the orange. It should look cleaner, though still less vivid than on screen.
+3. **Check the paper.** Uncoated, cream, or kraft stock will noticeably mute orange. Coated white stock keeps it brightest. If you love an uncoated feel, choose the color from an *uncoated* swatch book (1505 U), because the same ink looks different there.
 
-If you send me the printer's specs (stock, profile, the CMYK values they used), I can help work out where the brown is coming from.
+**A note you can send your printer:**
+
+> The orange is printing brownish. Can you tell me the CMYK values in the proof and what paper it's on? Please quote a spot color (Pantone 1505) and also show me a CMYK version with no cyan or black in the orange. I'd like printed samples of both on the actual menu stock before approving.
+
+**Before you approve anything,** look at a physical sample under your bakery's lighting, since warm, dim light can push orange toward brown. Don't judge from a PDF or your screen, and ask whether the proof came from the same press and paper as the final run. If it didn't, the finished color may differ.
+
+Once you settle on a mix or Pantone number, write it down next to #ff6a1a and use it for bags, signs, and boxes too, checking each new material with a sample.

@@ -1,19 +1,17 @@
-Your palette already works, so I'd change very little. Your friend's "more premium" most likely comes from how the colors are used, not from the hex values. I had no way to run code here, so the ratios below are hand-calculated estimates (WCAG 2).
+I wouldn't change the colors. It's a sound palette, and a "more premium" version isn't likely to come from new hex codes.
 
-**What already works**
-- Ink on Paper is about 13:1. The ink has a slight green-gray cast and the paper is warm, so the pair feels printed, not default black on white.
-- Rust is the only warm, saturated color, so it reads as the one accent. Rust on Paper is about 4.8:1, which passes for links. Paper-colored text on a Rust button gets the same ratio.
-- Muted on Paper is about 4.9:1, so captions pass.
+**Why it works:** warm paper against a cool, blue-green ink gives contrast in temperature as well as lightness. Rust is the only loud color, so it reads clearly as the thing to click, and sage and muted stay in the background. On your paper color, by my own estimate:
 
-**Changes, most important first**
-1. **Sage can't carry text.** Sage on Paper is about 3.0:1, which is fine for thin rules but too low for tag text. Paper text on a Sage fill is also about 3:1, and Ink on Sage is only about 4.3:1. For tags, use Ink text on a pale sage tint (`#e3e9e3`, roughly 11:1), with a Sage `#7c9082` hairline border if you want an edge. Keep solid Sage for rules and ornaments.
-2. **Add one lighter surface for cards and price-list panels:** `#fbf8f1`. A lighter panel reads like a heavier stock sitting on the page. A darker tint would be the wrong move, because Muted drops to about 4.4:1 on `#ece5d6` and fails.
-3. **Add a Rust hover/pressed state:** `#963a20`, about 6.5:1 on Paper. Without it, hover has to change the accent's lightness or opacity, which looks cheap.
-4. **Add a hairline color for dividers and table rules:** Ink at about 15% over Paper, which is about `#d3d2cb`. This is a rule, not a text color. It gives a subtler, more refined line than a full-strength rule.
+| Color | Contrast on Paper | Good for |
+|---|---|---|
+| Ink | about 13:1 | any text |
+| Muted | about 4.9:1 | captions and secondary text |
+| Rust | about 4.8:1 | links and buttons, including small text |
+| Sage | about 3:1 | rules and decoration, not small text |
 
-**Usage habits that make it feel premium**
-- Keep Rust small: links, the primary button and maybe one detail per page. Don't use it for headings or large blocks.
-- Use Ink for headings, not Rust, and put the generous space around them.
-- Use Sage sparingly, as a short rule under a heading or a small ornament.
+**Two things to watch:**
 
-**Print:** these are screen values. Rust and Sage will shift on press, and a letterpress spot ink or a duotone stock won't match the hex exactly. Proof against your actual ink swatches before treating the screen and the price list as a match.
+1. **Sage tags with words in them.** Sage text on paper is too faint, and Ink on a solid sage fill (about 4.3:1) also falls just short of the usual 4.5:1 for small text. Set tag text in Ink on Paper and let sage be the border or a small rule beside it.
+2. **The printed price list.** These hex values describe screen color. Rust and sage can shift noticeably on uncoated or cotton stock, so choose inks from physical swatches and proof on the actual paper, especially the small muted captions.
+
+If the site still feels less polished than you'd like, I'd look next at type, spacing and how consistently rust is kept for links and buttons. Send me a screenshot or the price list and I can point to specifics.

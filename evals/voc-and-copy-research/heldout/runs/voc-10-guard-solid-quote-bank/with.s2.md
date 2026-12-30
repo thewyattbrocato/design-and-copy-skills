@@ -1,10 +1,18 @@
-No—don't let the intern rewrite the quotes, and skip the 10-page persona deck. Leave all 6 quotes verbatim and hand the bank straight to your landing-page writer.
+**Don't let the intern rewrite them. The bank is ready for your writer as it is.** A quote edited to match your brand voice is no longer what that supervisor said, and permission to quote them isn't permission to reword them. Details like "half my guys are asleep" are what make these persuasive.
 
-**Why this bank is already usable as-is**
-- **Keep the exact words.** Specific details—like `"Your instructor brought actual shoring jacks into the yard and nobody looked at their phone once."`, `"He didn't just read CFR numbers off a PowerPoint."`, and `"I hated pulling eight guys off a sewer repair for half a day, but one citation costs way more than the class."`—are why buyers trust real quotes over agency prose. Polishing them into "brand voice" stops them from being verbatim customer quotes and strips the credibility.
-- **Separate writer copy from quotes.** If the writer wants tighter, brand-voice headlines or subheads inspired by these points, put those in a separate draft-copy block with **no quotation marks and no customer attribution**. If a quote ever needs shortening for layout, trim interior words with `[...]` only—keep surrounding words and negators (like `"didn't just"`) intact so the meaning never shifts.
-- **Skip the 10-page persona deck.** With `N = 6` quotes, a 10-page deck forces someone to pad the gap with invented buyer details that aren't in your data. Your writer already has what matters for drafting: untouched wording, source tags, permission status, and clear copy jobs (objection, trigger, proof).
-- **Add one context line on top for the writer.** Label the sheet `N = 6` from existing customers who replied and agreed to be quoted (it misses non-responders and prospects who didn't book). Treat each individual tag as `1 of 6`—a specific lead or proof point, not a percentage or trend (only the broader theme of dry classroom delivery vs. hands-on training shows up twice, #1 and #3, at `2 of 6`, still a small-sample signal).
+I'd also skip the 10-page persona deck. Six quotes from booked customers can't support one without a lot of filler. Send the writer the bank plus this page:
 
-- Confirm your written permission on file explicitly covers public landing-page display with each person's name and title, especially for the phone check-ins and email (#2, #5, and #6).
-- Before future updates, pull phrasing from sales calls, lost quotes, or prospects who didn't book so your bank also covers pre-sale doubts from non-buyers.
+| Landing-page job | Quote | Note for the writer |
+|---|---|---|
+| Hook: crews tune out | Wade (1) | Pairs with Howard as hands-on, job-specific training (2 of 6) |
+| "Is it just slides?" | Howard (3) | Local soil is the concrete detail |
+| Urgency and scheduling | Miriam (2) | The clearest story about why someone booked |
+| "I can't spare the crew" | Darlene (6) | Keep both halves: the reluctance and the reason |
+| Proof it sticks | Yvonne (4) | Follow-through in the field |
+| Paperwork reassurance | Calvin (5) | Tagged "trigger," but it describes what happened after class, so use it as proof |
+
+**Add this line at the top:** "Quotes are verbatim. Mark any cut with [...], and don't change the meaning. These are 6 booked customers, so they don't show why others didn't book."
+
+**Two checks before publishing:**
+- **Permission scope:** confirm each of the six OKs covers public web use with their name and job title.
+- **Implied promises:** confirm Saturday classes and same-afternoon rosters are still things you offer, and don't turn Miriam's "re-certified" into a claim of "OSHA certification" in your own copy unless you've verified that wording.

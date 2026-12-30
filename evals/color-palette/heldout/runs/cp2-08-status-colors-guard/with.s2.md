@@ -1,18 +1,16 @@
-**Not for these four. Use the brand red for buttons and identity, and give statuses their own conventional hues.**
+**Not for the statuses.** Your brand color is red, and on a deploy dashboard red means "something broke". If status colors come from the brand palette, a healthy screen can look alarming and a real failure can blend in with your buttons. Keep the brand red for actions, and use conventional status colors that people can read without learning them.
 
-Your brand is red, and red already means "failed" on a deployment dashboard. If statuses come from the brand palette, a red "Create deployment" button sits next to red "Failed" badges and users can't tell an action from an error. The other three statuses would also need hues that read as running, succeeded and waiting, and a brand palette rarely has those. People expect blue or teal for running, green for success and amber for waiting. Following that convention means nobody has to learn your colors.
+| Status | Text and icon | Pill background | Icon and label | Contrast (est.) |
+|---|---|---|---|---|
+| Running | `#1d5bbf` blue | `#e8f0fc` | spinner, "Running" | about 5.5:1 |
+| Succeeded | `#17692f` green | `#e6f4ea` | check, "Succeeded" | about 6:1 |
+| Failed | `#a8132f` deep crimson | `#fde8ec` | ✕, "Failed" | about 6:1 |
+| Waiting for approval | `#855300` amber | `#fdf0d2` | pause, "Waiting for approval" | about 5.5:1 |
 
-You can still make the set feel on-brand without borrowing hues. Give the greens, blues and ambers the same saturation and the same slightly warm neutrals as your red. Use tinted pill badges, not solid fills. Solid red then always means "click this", never "something broke".
+**Keeping "Failed" apart from your buttons:** a different shade alone won't do it, since both still read as red. Shape and wording do most of the work:
+- **Buttons:** solid `#d93a35`, white text, verb labels such as "Deploy" or "Approve".
+- **Failed:** pale pill, dark crimson text, ✕ icon, never styled like a button.
 
-| Status | Text/icon on tint | Tint background | Icon + label |
-|---|---|---|---|
-| Running | `#1458a8` | `#e8f1fc` | spinner or progress arc, "Running" |
-| Succeeded | `#17663a` | `#e6f4ec` | check in circle, "Succeeded" |
-| Failed | `#a3201c` | `#fdeceb` | ✕ in circle, "Failed" |
-| Waiting for approval | `#8a5a00` | `#fdf3dc` | pause or clock, "Awaiting approval" |
+**Where to be on-brand:** the main buttons, logo, navigation accent and empty-state illustrations. You could also tint your grays very slightly warm so the whole dashboard feels related to the red.
 
-- **Contrast:** Each text color on its tint is about 5.5 to 7 to 1, so it clears the 4.5 to 1 body-text floor. Those figures are my estimates, because I haven't run a contrast checker. Please verify them before shipping.
-- **Failed vs. brand red:** The failed red is a deeper, darker shade than `#d93a35`. It always appears as dark text on a pale tint, with an ✕ icon and the word "Failed". It never appears as a solid fill or as a button.
-- **Not by color alone:** Green and red come out at similar lightness, and they are the pair most likely to be confused in red-green color blindness. The icon and label carry the meaning, so the badges stay readable in grayscale.
-
-I assumed a light UI. For a dark theme, the status colors need to be remapped and re-measured, not inverted.
+One risk to check in your mockups: a red "Approve" button beside a waiting deployment can read as "Reject" or "danger". If it does, make the approval buttons dark neutral and keep red for "Deploy". The ratios above are my estimates for text on each pill, so verify them with a contrast checker, along with a grayscale view of the status list.

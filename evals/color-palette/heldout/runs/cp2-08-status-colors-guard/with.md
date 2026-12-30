@@ -1,22 +1,15 @@
-Not a good idea, and it's riskier for you than for most products.
+**Not for the statuses.** Your brand color is red, and on a deploy dashboard red already means "failed". A "Deploy" button and a failure badge in the same red would blur "click this" with "something broke". Keep #d93a35 for actions and brand moments, and use conventional status colors:
 
-- **Your brand red is the status color for "failed."** Red already means failed or danger, so a red primary button next to a red "Failed" badge makes "Deploy" and "something broke" look alike. People shouldn't have to wonder whether a red element is an action or an alarm.
-- **Brand-derived hues make statuses hard to tell apart.** Tints of one palette sit close together, and people scan status columns quickly. Status colors need to be clearly different from each other, and users expect green to mean success.
+| Status | Text | Fill | Icon and label | Contrast (est.) |
+|---|---|---|---|---|
+| Running | `#1d4ed8` | `#e8effd` | spinner, "Running" | about 5.8:1 |
+| Succeeded | `#17663a` | `#e6f4ea` | check, "Succeeded" | about 6:1 |
+| Waiting for approval | `#8a5300` | `#fdf0d5` | pause, "Needs approval" | about 5.5:1 |
+| Failed | `#ffffff` | `#9f1239` | ✕, "Failed" | about 8:1 |
 
-**What I'd do:** use conventional status hues and keep the brand red for actions and identity. Make failed visibly different from the button red through form, not hue:
+- **Failed is a solid, deep crimson.** It stands out in a list of pale badges, and it's darker and cooler than your button red. Shade alone won't separate them, so the badge shape, icon and word matter. Don't style it like a button.
+- **Every status gets an icon and a word.** Red-green color blindness affects a meaningful share of users, so color can't carry the meaning alone.
 
-| Status | Badge text | Badge fill | Icon + label |
-|---|---|---|---|
-| Running | `#1d6fd1` | `#e8f1fc` | spinner, "Running" |
-| Succeeded | `#1a7f4b` | `#e6f4ec` | check, "Succeeded" |
-| Failed | `#9f1f1b` | `#fdecea` | ✕, "Failed" |
-| Waiting for approval | `#8a5a00` | `#fff4d6` | pause or clock, "Waiting for approval" |
+You can still make it feel on-brand through the header, logo, primary buttons, selected navigation and neutrals with a very slight warm tint. Status badges that look familiar are a feature, because people read them without learning your palette.
 
-- **Failed is a darker red than `#d93a35`.** It only ever appears as a pale tinted badge with an ✕ and a word. Your brand red stays a solid fill on buttons.
-- **Each status carries an icon and a label, not just color.** That keeps the set readable for red-green colorblind users and in grayscale.
-- **Amber text is the dark `#8a5a00`.** Bright amber text fails contrast on light backgrounds.
-- **Contrast is about 5:1 or better for each text color on its own fill.** These are my estimates, not measured, so run them through a checker before shipping.
-
-**Where to keep it on-brand:** use the neutrals and surfaces. Give the grays a faint warm-red tint, and use the brand red for buttons, focus, and the logo. Then the status colors read as a separate layer.
-
-I assumed a light theme. Dark mode needs these remapped to lighter, calmer values and re-measured.
+One thing to watch: white on #d93a35 is about 4.5:1, which only just passes for normal-size text, so don't lighten it for hover states. Darken it instead.

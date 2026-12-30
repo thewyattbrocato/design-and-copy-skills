@@ -1,13 +1,10 @@
-If you need planned, non-emergency tooth-replacement care (such as a crown, bridge, or denture) that costs **`[dollar threshold]`** or more, get our approval—called *pre-authorization*—before your procedure.
+**Getting approval before dental prosthetic work**
 
-- **If you don't get approval first:** After the work is done, we will review whether the treatment was necessary before deciding what to pay.
-- **What that could mean for your bill:** Based on that review, the plan may pay only part of what it would normally cover—or nothing at all—leaving you to pay the rest.
-- **Emergencies aren't included:** This rule only applies to non-emergency care.
-- **Questions before your appointment?** Call Member Services at **`[phone number]`**.
+- **Ask us first.** If you're planning non-emergency work to replace or restore teeth, such as crowns, bridges or dentures, get our approval *before* treatment starts. This is called "pre-authorization."
+- **If you skip this step,** we'll review the work afterward to decide whether it was necessary. We may then pay only part of the cost, or nothing, and you could be responsible for the rest.
+- **Questions?** Before you schedule treatment, call Member Services at **[phone number]**.
 
----
-
-**Before you publish, fill in or confirm:**
-- **`[dollar threshold]`**: Add the dollar amount and match your plan's wording (for example, *over $X*, *$X or more*, or *total cost* vs. *covered amount*).
-- **`[phone number]`**: Insert your Member Services number.
-- **Examples**: Confirm that *crown, bridge, or denture* matches your plan's definition of "prosthodontic" care (and whether implants should be mentioned or left out).
+**Check before publishing:**
+- **Dollar threshold:** The sentence you quoted doesn't mention one. If pre-authorization applies only above a certain amount, change the first bullet to read "...work expected to cost more than **[$ amount]**..."
+- **Examples:** "Prosthodontic" usually covers crowns, bridges and dentures, but confirm that matches your plan's definition, including how it treats implants.
+- **Emergencies:** The sentence limits this rule to non-emergency work. It doesn't say how emergency work is reviewed or paid, so I haven't promised coverage for it.

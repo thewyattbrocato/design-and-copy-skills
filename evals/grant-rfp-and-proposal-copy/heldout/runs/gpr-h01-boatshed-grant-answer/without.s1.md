@@ -1,0 +1,5 @@
+Tidewrack Boatshed is a charity where young people aged 15 to 19 build a wooden rowing skiff over 16 weeks, two evenings a week. The need for hands-on learning is real: since 2019, two of the county's three high schools have closed their shop classes, and last year we turned away 19 applicants because we had no space.
+
+We will add one group next year, creating 24 more places. It will cost $52,000, and we are asking the Foundation for $38,400. The town has confirmed $9,000. We have applied to the credit union for the remaining $4,600 and expect to hear in May. The money for this group pays for an instructor, lumber and hardware, and safety gear.
+
+We will know it worked by looking at who comes, who finishes and what they do next. We take attendance at every session, and we phone every finisher six months later to ask what they are doing. For comparison, 41 young people started last year and 33 finished. Of those finishers, 12 went on to a trades program or apprenticeship. We will track the same results for the new group, so you can see whether the added places are filled, whether participants stay to the end and where finishers go.

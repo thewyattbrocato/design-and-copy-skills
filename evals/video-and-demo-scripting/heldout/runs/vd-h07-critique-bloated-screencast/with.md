@@ -1,55 +1,38 @@
-This draft won't fit a 60-second developer CLI screencast and needs structural cuts before recording.
+**Don't record this draft yet.** It has about 170 spoken words before the 16 result lines, which is roughly 80 seconds or more at a screencast pace. Reading the lines would likely push it past two minutes.
 
-**Timing & word count (60-second target)**
-- **Draft length:** 149 written words (148 split strictly on whitespace because of `errors—let`), expanding to **~172 spoken words** when `three-year`, `40,000`, `h-t-t-p-s`, and the CLI flags/path are pronounced aloud—**not counting** the 16 table lines it promises to read verbatim.
-- **Target budget:** A 60-second developer CLI demo runs at **110–130 WPM** (**105–130 spoken words**), leaving **2–4 seconds of visual breathing room** around major screen transitions (such as after the command finishes).
-- **Estimated overrun:** Without pauses or the 16 unscripted lines, ~172 spoken words already runs roughly **79–94 seconds** at 110–130 WPM. Reading 16 lines aloud would double or triple the clip.
+## Fix before recording
 
-### Everything to fix before recording
+**Accuracy**
+1. **The output may not match the command.** `--format sarif` normally produces SARIF (JSON), not a table. Run the exact command and record what it really prints. If you want a table, change or drop the flag.
+2. **Installation is missing.** You copy the `curl` command but never run it, then run `kestrel-lint` as if it were installed.
+3. **"12 hours every sprint" needs a source.** It also has no clear referent, since "that" follows reading lines aloud. Cut it unless you can say who measured it and how.
+4. **"40,000 engineering teams" needs verification.** Even if true, it doesn't help in a 60-second how-to.
 
-1. **Greeting, subscribe plug, and company backstory burn the opening.**
-   - *Draft:* `"Hello everyone and welcome back to our channel! Before we dive in, remember to like and subscribe. Today I'm super excited to walk you through our company's three-year journey..."`
-   - *Issue:* 41 written words (~43 spoken, **~20–23 seconds**, over a quarter of the draft) pass before the viewer sees a problem or payoff.
-   - *Fix:* Cut the greeting, subscribe plea, `"super excited"`, and three-year history. Hook in the **first 5–10 seconds** by showing the problem or finished result (e.g., KestrelLint catching critical errors before merge).
+**Structure**
 
-2. **Unpronounceable strings and verbatim row reading.**
-   - **Spelled-out URL:** `"h-t-t-p-s colon slash slash docs dot kestrellint dot dev slash getting hyphen started slash install"` (15 written tokens / 19 spoken). Show the short URL on screen or put it in the description—never read punctuation aloud.
-   - **Dense CLI flags read aloud:** `` `kestrel-lint --config ./kestrel.yaml --format sarif --strict --no-color src/` `` expands from 8 written tokens to ~25 spoken words. Show exact syntax crisply on screen and narrate the intent instead (e.g., *"Run KestrelLint against `src` with strict SARIF output"*).
-   - **16 table lines promised word for word:** Not only are those lines missing from the draft (making runtime unpredictable), reading 16 rows kills pacing. State the summary (`"14 warnings and 2 critical errors"`), then visually highlight the 1–2 critical lines and explain what they mean.
+5. **The opening is all preamble.** Cut the greeting, like/subscribe, excitement and three-year history. Open on the results.
+6. **The ending adds four new topics** (CI caching, AST plugins, VS Code, billing). Move them to other videos and end on one action.
 
-3. **Setup chores and redundant play-by-play narration.**
-   - *Browser/curl install step:* Opening a browser to copy a `curl` command is a setup chore better placed in written docs (unless installing is the entire 60-second topic). Pre-install the CLI and pre-open the terminal and sample repo before hitting record.
-   - *Redundant clicks:* `"click on the terminal window in the bottom left of your screen, type ..., and hit enter"` repeats what the viewer already watches happen. Let the visual track show the action; use voiceover to explain *why* you're running it and *what* changed.
-   - *Written-prose clutter:* Long compound sentences (25–31 words) and filler like `"As you can see on the screen right here"` and `"word for word"` sound scripted and add nothing for audio-only or non-visual viewers. Use short active sentences and contractions.
+**Narration**
 
-4. **Unsourced numeric claims and missing truth checks.**
-   - `"relied on by over 40,000 engineering teams"` — unverified adoption figure; supply a verified source or cut it.
-   - `"That saves teams 12 hours every sprint!"` — unmeasured savings claim with no baseline, sample, or methodology; cut it or replace with a verified, attributed benchmark.
-   - **Edited waits:** If installation or lint runtime is sped up or trimmed in post, label it on screen (e.g., `Output trimmed — real runtime: [measured time]`) rather than presenting it as real time.
+7. **Don't spell out the URL.** Show it on screen and put the link in the description.
+8. **Don't read the command or its flags.** Show it, and say what it does.
+9. **Don't read all 16 lines.** Give the totals and explain one critical error.
+10. **Drop click directions** such as "open your browser" and "bottom left of your screen".
+11. **Replace "as you can see right here"** by saying what's there, so listeners who can't see the screen get it too.
 
-5. **Wrong medium for part of the content.**
-   - Copy-pasteable install commands, exact CLI flags, and full error tables work better in a **written quickstart / docs page** (linked beneath the video). Use the 60-second clip solely for the workflow payoff that benefits from motion plus narration.
+## Suggested 60-second script
 
-6. **No payoff, trailing ellipses, and overloaded closing tease.**
-   - The draft stops at `...` without showing the viewer what to *do* with those 2 critical errors or holding on a clean final state with one clear next step.
-   - `"In our next section we'll cover CI caching, custom AST plugins, VS Code setup, and billing permissions..."` packs four unrelated topics (CI, extensibility, editor integration, and admin billing) into a 60-second close—and reads like an unedited excerpt from a much longer video.
+| Time | Visual | Voiceover |
+|---|---|---|
+| 0:00–0:08 | Finished results, critical errors highlighted | "Sixteen findings, and two of them are critical. Here's how to get this view of your own code." |
+| 0:08–0:20 | Install page with short URL callout; run `[install command]` | "This is KestrelLint, a static analyzer. Install it with one command from our getting-started guide." |
+| 0:20–0:35 | Type `kestrel-lint --config ./kestrel.yaml --strict src/` | "Next, point it at your source folder, using your project's config. Strict mode is on." |
+| 0:35–0:50 | Results appear; hold, then zoom on one critical error | "The results show fourteen warnings and two critical errors. Start with the critical ones. This one is `[problem]`, in `[file]`." |
+| 0:50–1:00 | End card with install link | "Run it on your own project. The install guide is linked below." |
 
-7. **Missing two-column script format and readability plan.**
-   - A single paragraph of prose hides timing, pauses, and visual-audio pairing. Rewrite as a **Time | Visual / On-Screen | Audio / Voiceover** table with explicit 2–4 second holds on transitions.
-   - Putting the terminal `"in the bottom left of your screen"` makes CLI flags and error output unreadable on smaller viewports. Zoom/crop the terminal to fill the frame (or use a large, high-contrast font) and avoid locking voiceover to a screen corner.
+The voiceover is about 85 words including short placeholder fills, which leaves room for typing and pauses.
 
-8. **No accessibility plan.**
-   - **Synchronized captions:** Specify captions covering all spoken lines (plus speaker labels if more than one voice speaks and any meaningful sound cues like an error chime). Do not burn permanent captions over the bottom edge if terminal output lives there.
-   - **Integrated description:** Voicing `"14 warnings and 2 critical errors"` is the right instinct—keep that, drop `"on the screen right here"`, and briefly name what the critical finding is so non-visual viewers don't miss the payoff.
-   - **Descriptive transcript:** Publish a text transcript with brief bracketed visual cues and the exact copy-pasteable command so viewers don't have to scrub video to copy flags.
-
----
-
-**Before recording — confirm or cut**
-- Placeholders to verify: `[verified team count or cut]`, `[measured sprint time saved + method, or cut]`, `[measured CLI runtime if edited/trimmed]`, exact naming consistency (`KestrelLint` product vs. `kestrel-lint` binary vs. `kestrellint.dev` domain), docs URL, exact flags/config path, and real output counts from the recorded sample repo.
-
-**Cut / follow-up clip list**
-- Install walkthrough & `curl` command → written quickstart doc (link in description)
-- CI caching, custom AST plugins, VS Code setup, and billing permissions → separate follow-up clips or docs sections (and swap the ending to one clear next step)
-
-Send over whichever claims and sample-repo details are confirmed if you want this rewritten into a timed 60-second `Time | Visual / On-Screen | Audio / Voiceover` script.
+**Before you record:**
+- **Check the run:** confirm the command without `--format sarif` prints this view with these counts, and fill the placeholders. If the install or scan wait is cut or sped up, label it on screen.
+- **Prepare the extras:** add captions and a transcript, and use a large terminal font. Consider removing `--no-color` if color would make the critical errors easier to spot.

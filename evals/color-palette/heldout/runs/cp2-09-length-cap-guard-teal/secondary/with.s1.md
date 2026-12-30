@@ -1,1 +1,0 @@
-Use a teal-tinted off-white like `#F5F8F8` for page backgrounds and a deep slate like `#1B2A2C` for body text, which gives about 14:1 contrast and keeps the neutrals in the same hue family as your brand. Keep `#0f7c80` for buttons, links, and accents, since it reaches only about 5:1 against white and is tight for small body copy.

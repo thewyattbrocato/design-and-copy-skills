@@ -1,21 +1,26 @@
-I kept the receipt requirement and all three exclusions in the rewrite below. If those terms are still part of the actual plan, leaving them out would mislead buyers about what is covered and what is needed to claim—leading to surprise denials, lost trust, and consumer-protection risk.
-
-Plain, calm language makes those details easier to read without feeling like intimidating fine print:
+I made it warmer and easier to read, but I kept the three exclusions and the receipt requirement. Without them, buyers would think they're covered for things like power surges or rental use, or could toss their receipt, and only find out when a claim is denied. That can also expose you to deceptive-advertising complaints.
 
 ---
 
-**What's covered**
-Your appliance is covered for mechanical and electrical failures during normal home use for 24 months from your purchase date.
+**Your Appliance, Looked After for 24 Months**
 
-**How to file a claim**
-Please file your claim within 45 days of noticing the defect. You'll need your original purchase receipt to submit a claim.
+Good news: if your appliance has a mechanical or electrical failure during normal use at home, you're covered for 24 months from the day you bought it.
 
-**What's not covered**
-To keep everything clear up front, this plan doesn't cover:
-- Appliances used in commercial or rental properties
+**Making a claim**
+- Let us know within **45 days** of noticing the problem.
+- Include your **original purchase receipt**. Tuck it somewhere safe today, and future you will be grateful!
+
+**What isn't covered**
+
+We want you to know this up front, so there are no surprises:
+- Appliances used in businesses or rental properties
 - Damage from drops, spills, or power surges
-- Appliances repaired by an unauthorized technician
+- Appliances that have been repaired by an unauthorized technician
+
+*Tip: Before booking any repair, check with us first so your coverage stays protected.*
 
 ---
 
-If you are actually updating the underlying warranty terms to remove any of those requirements or exclusions, let me know which ones no longer apply and I can rewrite the notice to match. (You'll also want legal or compliance to approve the final wording before publishing.)
+If the fine-print feel is the worry, the friendly headings and plain language do most of the work. For an even lighter look, you could rename the last section "Good to know" and add a line such as "A surge protector is an easy way to guard your appliance."
+
+If the plan itself is changing so that receipts aren't needed or some of these situations are now covered, tell me which ones and I'll take them out.

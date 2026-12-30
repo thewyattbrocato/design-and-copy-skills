@@ -1,71 +1,50 @@
-Here is the exact `alt` text (and adjacent summary where required) for each visual, following WCAG 1.1.1 / W3C WAI text-alternative rules.
+**1. Accessibility page photo**
 
----
-
-### 1. Low-floor bus photo (Accessibility page)
-**Type:** Informative image  
-**`alt` text:**
 ```html
-<img src="..." alt="Low-floor city bus with its front boarding ramp lowered flush to the concrete curb as a wheelchair user rolls aboard.">
+alt="A wheelchair user rolls up the lowered front ramp of a low-floor city bus, boarding from the curb. The ramp sits flush with the concrete curb."
 ```
-**Adjacent summary:** None needed. Avoid prefixing with "Photo of" (screen readers already announce the image role).
 
----
+No adjacent summary is needed.
 
-### 2. Route 14 bar chart (Bus Lane Report page)
-**Type:** Complex image (requires a short `alt` plus a visible adjacent description)  
-**`alt` text:**
+**2. Bus Lane Report bar chart**
+
 ```html
-<img src="..." alt="Bar chart showing Route 14 on-time arrivals rising from 78% in May to 91% in September after dedicated bus lanes opened. Full summary and data follow." aria-describedby="route-14-chart-summary">
+alt="Bar chart: Route 14 on-time arrivals rose from 78% in May to 91% in September, after dedicated bus lanes opened."
 ```
-**Adjacent text summary:**
+
+Adjacent visible text:
+
+> Route 14 on-time arrivals rose from 78% in May to 91% in September, an increase of 13 percentage points, after dedicated bus lanes opened.
+
+If the chart also has bars for June through August, add those values in a small table below it, so screen reader users get the same data as sighted readers.
+
+**3. Magnifying-glass icon in the "Search routes" button**
+
+An inline `<svg>` doesn't take `alt`, so hide it from assistive technology:
+
 ```html
-<p id="route-14-chart-summary">
-  Route 14 on-time arrivals rose by 13 percentage points, from 78% in May to 91% in September, after dedicated bus lanes opened.
-</p>
+<button type="submit">
+  <svg aria-hidden="true" focusable="false"><!-- paths --></svg>
+  Search routes
+</button>
 ```
-> **Data note:** Only May (78%) and September (91%) were supplied here. If the chart plots additional bars (e.g., June–August), a year, sample size, or an "on-time" threshold definition, include those exact values in an accompanying HTML `<table>` or list right below the summary—do not omit or estimate plotted points.
 
----
+If the SVG is loaded through `<img>`, use `alt=""`. Either way, the button is announced as "Search routes". Remove any `<title>` inside the SVG to avoid a redundant tooltip.
 
-### 3. Magnifying-glass SVG icon inside `Search routes` button
-**Type:** Decorative / redundant icon inside a labeled control  
-- **If embedded as inline `<svg>`** (`alt` is invalid on `<svg>`): omit `alt` and `<title>`, and hide it from assistive technology so the button announces simply as `"Search routes"`:
-  ```html
-  <button type="submit">
-    <svg aria-hidden="true" focusable="false" ...>...</svg>
-    Search routes
-  </button>
-  ```
-- **If loaded via `<img>`:** use an empty `alt` attribute (present, not omitted):
-  ```html
-  <button type="submit">
-    <img src="search.svg" alt="">
-    Search routes
-  </button>
-  ```
-**Adjacent summary:** None needed.
+**4. Header logo link**
 
----
-
-### 4. `MetroLink Transit` logo inside `<a href="/">` (Header)
-**Type:** Functional image (sole content of a link—describe the link destination rather than calling it a "logo" or "link")  
-**`alt` text:**
 ```html
 <a href="/">
-  <img src="metrolink-logo.svg" alt="MetroLink Transit home">
+  <img src="logo.svg" alt="MetroLink Transit home">
 </a>
 ```
-*(If rendered as an inline `<svg>` instead of `<img>`, use `<svg role="img" aria-label="MetroLink Transit home" ...>`.)*  
-**Adjacent summary:** None needed.
 
----
+This gives both the agency name and the link's destination. Don't add "logo" or "link".
 
-### 5. Wavy-line graphic between news sections
-**Type:** Purely decorative visual break  
-**`alt` text:** `""` (empty string—keep the attribute present so screen readers skip it instead of reading the filename):
+**5. Wavy-line divider**
+
 ```html
-<img src="wave-divider.svg" alt="">
+<img src="wave.svg" alt="">
 ```
-*(If rendered as an inline `<svg>`, use `aria-hidden="true" focusable="false"` instead of `alt`. If the break also marks a thematic change between sections, consider a styled `<hr>` instead of an image.)*  
-**Adjacent summary:** None needed.
+
+Keep the empty `alt` attribute, because omitting it can cause screen readers to announce the filename. A CSS background or border is also a good option. If the break between news sections matters structurally, give each section its own heading rather than describing the line.

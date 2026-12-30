@@ -1,24 +1,21 @@
-Here are tightened, cleaned-up versions that keep each customer's actual meaning and voice intact, plus a note on Garrett P.'s quote.
+> "My new mooring cover fits like a drum: after a nasty squall on the Miles River, not a single puddle had pooled on the cockpit, which is far better than the floppy $300 universal cover I had before."
+> **— Stuart H.**
 
-> **Before publishing:** Since these came from private emails rather than public reviews, get each customer's okay on both publishing their quote with their name and the edited wording.
+> "The stitching on our new bimini looks extremely heavy-duty, and my husband no longer has to fight the snaps for twenty minutes as he did with our old one."
+> **— Jolene B.**
 
-### Testimonials
+> "The cover looks great on my Grady, and the fit around the bow rail is dead-on."
+> **— Garrett P.**
 
-1. *"The new mooring cover fits like a drum—after a nasty squall rolled through the Miles River, not a single puddle pooled on the cockpit, way better than the floppy universal one I wasted $300 on."* — **Stuart H.**
-2. *"The stitching on our new bimini looks super heavy-duty, and my husband didn't have to fight the snaps for twenty minutes like he did on our old one."* — **Jolene B.**
-3. *"The cover looks great on the Grady and the fit around the bow rail is dead-on, though a fabric backorder pushed delivery almost three weeks past the original estimate and cost us two August weekends."* — **Garrett P.**
-4. *"The zippered cutout around our radar arch lined up on the first try—I honestly didn't think anybody measured that close anymore."* — **Patti W.**
-5. *"The cockpit cover sheds rain really well, and the snaps actually line up without pulling my thumbs off."* — **Lonnie D.**
+> "The zippered cutout around our radar arch lined up on the first try; I honestly didn't think anybody measured that closely anymore."
+> **— Patti W.**
 
-**Why I kept the backorder wait in Garrett P.'s quote:** Cutting out a material criticism so a mixed email reads as an unqualified rave misrepresents what the customer actually wrote, which creates risk under FTC endorsement guidelines and can damage trust if Garrett sees it. If you'd rather not highlight the delay on your homepage, your clean options are:
-- **Run it as-is** with a short shop note underneath explaining how you communicate lead times or handle fabric backorders today (balanced quotes often read as more credible).
-- **Leave Garrett's email off** the homepage testimonials entirely.
-- **Ask Garrett** directly if he'd like to share a separate short quote focused on the fit that he approves under his name.
-
----
+> "Our new cockpit cover sheds rain beautifully, and the snaps line up without a painful struggle."
+> **— Lonnie D.**
 
 ### Why boat owners switch
+- **Measured to fit:** Cutouts and contours made for your boat, from bow rail to radar arch.
+- **Ready for rough weather:** A snug fit that helps keep rain from pooling.
+- **Easier to snap on:** Hardware that lines up, so you spend less time wrestling your cover.
 
-- **Custom-measured fit:** Covers and cutouts around bow rails and radar arches are measured to match your boat, not floppy universal sizing.
-- **Snaps that actually line up:** Fasteners are positioned for a clean match, saving you a twenty-minute struggle and sore thumbs at the dock.
-- **Heavy-duty weather protection:** Taut fits and heavy-duty stitching shed rain and hold up to squalls without pooling in the cockpit.
+**Before you publish:** send each customer their edited line and get an OK to use it with their name. These are rewrites shown as direct quotes, and Garrett's now leaves out a complaint they made about the delivery estimate. If Garrett only agrees with the delay included, or doesn't agree, leave their quote off. For the same reason, I'd avoid any "on-time delivery" claim near these quotes.

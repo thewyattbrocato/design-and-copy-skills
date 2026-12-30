@@ -1,44 +1,38 @@
-*Assumptions: You have either a daytime window or matte walls you can bounce your existing floor lamp off at night; treat all distances and angles below as starting points to refine by eye.*
+Four things are stacking up: the ceiling bulb, the close wide lens, the wall and the lamp. All are fixable with what you have. I'm assuming you have a window somewhere and can move the desk or set up elsewhere.
 
-Here is why the current frame looks harsh, cramped, and unflattering—ranked from biggest visual impact to smallest—and how to fix each with what you already have in the room.
+## What's wrong, worst first
 
----
+1. **Harsh: the overhead bulb.** A bare bulb is a small source, so it makes hard-edged shadows. From directly above, it shadows your eye sockets, nose and chin while brightening your forehead and the top of your head.
+2. **Unflattering: the camera is too close and too low.** At 45 cm, your nose is proportionally much closer to the lens than your ears, so it looks bigger and your face looks stretched. The distance causes this; the wide lens is what lets you fit in the frame from there. The upward tilt also emphasizes chin and nostrils.
+3. **Cramped: you're against the wall.** With no depth, you look pinned to a flat white surface that also shows your hard shadows and may compete with your face for brightness.
+4. **Distracting: the lamp behind your ear.** It looks like it's growing out of your head, and shiny brass can catch a bright spot that pulls the eye.
 
-### 1. Bare overhead ceiling bulb → *the "harsh" look*
-* **Physical cause:** Two optical levers are working against you at once:
-  * **Small apparent angular size:** A bare bulb is tiny relative to your face, so rays hit from almost one point and cast crisp, narrow-penumbra shadows that exaggerate skin texture.
-  * **Overhead angle:** Light coming straight down drops dark shadows into your eye sockets and under your nose/chin while putting bright hotspots on your forehead and shoulders.
-* **Zero-cost fix:**
-  * **Turn the ceiling light completely off.**
-  * **Daytime:** Turn your setup so a **window** sits roughly **45° to the side** and slightly above eye level. A window has a large apparent angular size, which creates a wide, soft shadow transition (penumbra) that wraps gently across your face. If direct sun is hitting you, pull a sheer curtain/bedsheet over it or sit just outside the direct sunbeam.
-  * **Nighttime / no usable window:** Move your existing **brass floor lamp** to that same 45° front-side position and aim or place it right next to a blank white wall so the **wall** bounces the light back onto your face—turning a tiny bare bulb into a large soft source.
-  * **Passive fill:** If the shadow side of your face looks too dark, prop a white poster board, open white notebook, or white shirt/towel over a chair just out of frame on the shadow side to bounce soft fill back in (aiming for an approachable, natural `~2:1` to `3:1` light-to-shadow ratio).
+## The reshoot
 
-### 2. Desk-level upward tilt at 45 cm → *the "unflattering" look*
-* **Physical cause:**
-  * **Working distance, not the lens alone:** Perspective distortion is caused by **how close the camera is to your face**, not just the wide focal length. At `45 cm`, whatever is closest to the lens (nose, forehead, chin) looks oversized while your ears and shoulders shrink.
-  * **Low height + upward tilt:** Shooting up from desk level emphasizes the underside of your chin and nostrils, tilts vertical room lines inward, and pulls a big strip of ceiling into the top of the frame.
-* **Zero-cost fix:**
-  * **Raise the phone to eye level** using a stack of books or a box on the desk, and keep the phone **vertical/level** (zero upward tilt). Eye level reads direct and peer-to-peer and keeps wall/doorway verticals straight.
-  * **Increase working distance to roughly `1.2–2 m`:** Push the phone to the far edge of the desk or set it on a shelf/table further back, or roll your chair back. Switch to your phone's 2× lens if it has one (or shoot slightly looser on the main lens and crop lightly) so you get natural facial proportions.
+- **Light:** Shoot in daytime. Turn off the ceiling bulb and face a window, with it about 30–45° to one side of the phone. Start about 1 m from it. Keep direct sun off your face; a thin white curtain helps.
+- **Fill:** If the shadow side looks too dark, put a white poster board, foam board or pale sheet just out of frame on that side.
+- **Distance:** Move the phone to about 1–1.2 m and use 2x zoom (or a 2x crop). That keeps roughly chest-up framing with more natural facial proportions.
+- **Height:** Stack books until the lens is at eye level or a touch above, and keep the phone level. Put your eyes about a third of the way down the frame.
+- **Depth:** Get at least 1 m between you and whatever is behind you, more if you can.
+- **Lamp:** Move it out of frame, or well back and off to one side so it has clear space around it.
 
-### 3. Pressed against a blank white wall → *the "cramped" look*
-* **Physical cause:**
-  * **No depth layering:** Sitting right against the wall flattens foreground, midground, and background into one plane, eliminates natural background softening, and glues hard shadows right behind your shoulders.
-  * **Flat inverse-square falloff & weak value separation:** Light falls off by the **ratio** of light-to-background distance vs. light-to-subject distance. When you touch the wall, you and the wall receive nearly identical light intensity, leaving a bright white slab competing with your face (and often tricking your phone's auto-exposure into darkening your skin).
-* **Zero-cost fix:**
-  * **Pull away from the wall**—ideally `1.5–2 m+` of space behind you (or rotate your chair 90°–180° so the depth of the room is behind you instead of a flat wall).
-  * Keep your key light (window or bounced lamp) **closer to you than to the back wall**. Because of the inverse-square distance ratio, the background will naturally fall a stop or two darker than your face, creating clean 3-value separation (lit face standing out cleanly against a quieter mid-dark background) without buying a single light.
+```
+        [ wall ]
+            │  1 m or more
+            │
+          [ you ]                 [ white card ]
+          ╱     ╲
+  [ window ]     │  1–1.2 m
+   30–45° off    │
+             [ phone, eye level ]
+```
 
-### 4. Brass floor lamp directly behind your left ear → *distracting tangent*
-* **Physical cause:** A vertical fixture emerging straight behind your ear creates a **tangent**—visually gluing the pole to your head and breaking your silhouette. Polished brass also catches bright specular highlights right next to your face, pulling the viewer's eye off your eyes.
-* **Zero-cost fix:**
-  * **Clear your silhouette completely.** Either repurpose that lamp off-camera as your bounced key light (Fix #1), or move it well off to the side deeper in the room where there is clean, quiet background space around your head and shoulders. Keep it away from the outer frame corners so a bright highlight doesn't kiss the border.
+**If you must record at night:** use the floor lamp as your main light. Place it in front of you and off to one side, aimed at a pale wall or the ceiling on that side so the light bounces back softer. Keep the ceiling bulb off. This will be dimmer, so check for grain, and don't drape fabric over the lamp to diffuse it (fire risk).
 
----
+## Before the full take
+Record 10 seconds and check a paused frame:
+- Can you see both eyes clearly, with a small glint of light in them?
+- Is your head clear of lamps, frames and door edges?
+- Does your face stand out more than the background?
 
-### Quick reshoot order (2 minutes)
-1. **Kill the ceiling bulb** and pick your main source (45° side window, or the brass lamp bounced off a white wall).
-2. **Pull away from the wall** so you have room depth behind you and your face is clearly brighter than the backdrop.
-3. **Elevate and level the phone** at eye height, `1.2–2 m` away.
-4. **Check your edges before hitting record:** Stay centered if you are speaking straight to camera (or shift slightly off-center only if you plan to place on-screen slides/text on the empty side), and do a quick border scan to confirm no poles, wall corners, or bright hotspots touch your head or frame edges.
+If you wear glasses and see the window in them, move the window further to the side or tip the glasses down very slightly.

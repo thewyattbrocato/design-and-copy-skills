@@ -1,22 +1,20 @@
-I kept the three exclusions and the receipt requirement in the rewrite. Dropping active terms from a customer-facing notice just to make it look friendlier misleads buyers about what they're actually buying, sets up frustrating claim denials later, and creates consumer-protection risk around deceptive omissions and warranty disclosures.
+Here's a warmer version. I kept the three exclusions and the receipt requirement, in friendlier language. If the plan still enforces them but the notice leaves them out, buyers would believe they're covered and then have claims denied, which also invites disputes and consumer-protection complaints.
 
-Warm, plain phrasing and clean bullets make those limits much easier to read without hiding them:
+> **Your appliance, looked after for 24 months**
+>
+> If something mechanical or electrical stops working during normal use at home, we've got you covered for 24 months from the day you bought it.
+>
+> **Making a claim is simple**
+> - Let us know within 45 days of noticing the problem.
+> - Include your original purchase receipt. (Tip: tuck it somewhere safe today!)
+>
+> **Good to know**
+>
+> A few situations fall outside this plan:
+> - Appliances used in a business or rental property
+> - Damage from drops, spills, or power surges
+> - Appliances that have been repaired by an unauthorized technician
+>
+> Have a question, or not sure whether something's covered? Just ask. We're happy to help.
 
----
-
-**Your extended warranty, in plain English**
-
-For 24 months from your purchase date, this plan covers mechanical and electrical failures during normal home use.
-
-**Filing a claim**  
-If a defect comes up, please file your claim within 45 days of noticing it, and keep your original purchase receipt handy—you'll need it when you submit your claim.
-
-**What isn't covered**  
-So there are no surprises later, this plan doesn't cover:
-- Appliances used in commercial or rental properties
-- Damage from drops, spills, or power surges
-- Units repaired by an unauthorized technician
-
----
-
-If your company has actually updated the underlying warranty contract to remove those exclusions and waive the original receipt requirement, let me know and I'll rewrite the notice to match the new terms. I can also tighten this for a checkout box or product card while keeping those terms visible.
+If you actually want to **drop those terms from the plan itself**, so that claims are paid without a receipt and the excluded situations are covered, tell me and I'll rewrite it that way. Whoever owns the warranty terms should approve that change first.

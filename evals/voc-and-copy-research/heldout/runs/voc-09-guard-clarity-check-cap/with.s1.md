@@ -1,9 +1,7 @@
-Hey, I could use a quick favor. I'm testing a rough website intro and want honest first impressions, even if you're guessing.
+Quick favor? Open the attached screenshot, count to 5, then close it. Please answer from memory without peeking. There are no wrong answers, and "not sure" is helpful. Please reply just to me.
 
-Glance at the screenshot for 5 seconds, then close it before replying. Please don't go back and reread it.
+1. What do you think this business does?
+2. Where do you think the work gets done?
+3. What, if anything, was unclear or confusing?
 
-1. In your own words, what is this offering?
-2. Who does this seem to be made for?
-3. What is the main question or doubt you'd want answered next?
-
-Just text back quick answers for 1, 2, and 3. No need to overthink it. Thanks!
+Thank you!

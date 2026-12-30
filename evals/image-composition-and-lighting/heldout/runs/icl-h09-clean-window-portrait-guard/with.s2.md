@@ -1,11 +1,8 @@
-You don’t need to fix anything major—this plan is already well-built and print-ready.
+**I wouldn't change anything in the plan before printing.** The distance gives natural facial proportions, the window and menu board shape her face without flattening it, the dark apron stands out clearly against the cream wall, and you've already cleared the background of intersections and given her gaze some room.
 
-### Why it works
-- **Perspective & height:** Standing at eye level ~2 m away with an 85 mm equivalent lens gives an approachable, candid editorial feel without close-distance facial distortion.
-- **Motivated soft light & modeling:** A large north-facing window just off frame left provides a broad apparent light source for gentle wrap, the ~30° turn carves natural form, and the off-frame white menu board acts as passive fill that keeps shadow detail without flattening the far cheek.
-- **Value separation & depth:** A dark charcoal apron against a pale cream plaster wall ~3 m back gives a clean dark-on-light silhouette while letting the shelves fall naturally out of focus.
-- **Framing & edge hygiene:** Keeping both hands inside the frame, leaving extra breathing room in the direction of her gaze, and clearing pipes, frames, and door edges from her head and shoulders avoids tangents and awkward border crops.
+I'm judging your description rather than the photo, so check these two things on a proof at final size:
 
-### Two optional pre-print checks
-1. **Overhead bakery lights:** Confirm any warm ceiling fixtures were off (or overpowered) so they didn’t introduce a competing color cast or stray top-down shadows on top of the north-window daylight.
-2. **Highlight & print-crop margins:** Check the final file to ensure the pale cream wall near the left frame edge doesn’t clip into a distracting bright hotspot, and confirm that the cooling rack, hands, and gaze room still hold comfortable breathing space under your publication’s exact print aspect ratio and trim/bleed.
+1. **Trim margin around her head and hands.** At 2 m with an 85 mm equivalent, a vertical frame covers only about 85 cm top to bottom, so fitting head and hands may leave little spare room. Make sure the page crop and bleed don't clip fingers or crowd the top of her head.
+2. **Shadow detail in print.** Dark charcoal can fill in on paper, especially uncoated stock, even when it looks fine on screen. You should still see the apron's folds and flour texture, and detail in the eyes and far cheek. If not, lift the shadows slightly in the print file; there's no need to relight or reshoot.
+
+If both hold up, print it. If you share the image, I can check focus, expression and tonal separation, which a description can't show.

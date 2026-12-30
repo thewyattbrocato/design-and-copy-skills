@@ -1,53 +1,49 @@
-**Sample & bias:** `N = 14` items from last quarter (`8` cancellation notes, `6` support tickets). This is a self-selected, reactive slice: it misses silent churners, accounts working around friction without writing in, and prospects who left before signing up, while support tickets over-index on operational friction rather than purchase motivation. Counts are reported as `n of N` (too small and self-selected for percentages).
+**The payroll export surprise is the clearest driver of cancellations: 3 of 8 cancel notes, plus 1 support ticket.** Login trouble and lost signal also recur. This log is 14 notes (8 cancellations, 6 tickets) from people who chose to write, so treat the counts as signals, not churn rates.
 
-### 1. Recurring drivers vs. one-off exits
+## What's driving exits
 
-| Rank | Theme (bucket) | Total (`N = 14`) | Cancels (`8`) | Tickets (`6`) | Exact customer anchors | Stake / interpretation |
-|---|---|---:|---:|---:|---|---|
-| 1 (tied) | **Payroll export gated behind $89 Plus** (Anxiety) | `4 of 14` | `3 of 8` (#2, #6, #10) | `1 of 6` (#14) | "Found out after entering 14 staff that payroll export is locked behind the $89 Plus tier. Feels like bait and switch." (#2); "Didn't realize ADP export wasn't in the base plan until our first payroll run. Not paying $89/mo just for a CSV." (#6); "didn't find out till week two that Gusto sync costs $40 extra a month." (#10); "Trying to export hours to Gusto on the $49 plan and the button is grayed out." (#14) | Highest recorded cancel driver; discovery hits *after* onboarding effort or at first payroll run, triggering distrust ("bait and switch"). |
-| 1 (tied) | **Offline / dead-zone clock-in failures** (Push + Anxiety) | `4 of 14` | `1 of 8` (#1) | `3 of 6` (#5, #9, #12) | "where the cinderblock kills the wifi. App just spins and drops their punch half the time so I'm fixing timecards every Friday anyway." (#1); "loses signal and logs them out mid-shift. Had to override six missed clock-outs this week." (#5); "Does ShiftPeg work offline at all? Couldn't find anything about this on your site." (#9); "Dead zone in our isolation ward means techs can't clock in until they walk back to the lobby" (#12) | Lower recorded cancel count so far, but the largest ticket cluster—active accounts are absorbing manual Friday/weekly overrides, making this a live churn risk. |
-| 3 | **Email-based login & reset friction for floor staff** (Push) | `3 of 14` | `2 of 8` (#8, #13) | `1 of 6` (#3) | "password reset link expires in 10 minutes and they don't check email on shift. Is there just a 4-digit PIN?" (#3); "hates smartphones and keeps getting stuck in the email verification loop every Monday morning. Going back to our wall punch clock." (#8); "Too many login hoops for part-time high schoolers cleaning cages—reset link expired twice and they just stopped clocking in." (#13) | Two cancels cite email-based auth breaking down for part-time/younger staff or a non-smartphone manager; #3 explicitly asks for a 4-digit PIN alternative. |
-| — | **Clinic retirement** (non-controllable exit) | `1 of 14` — lead, not a pattern | `1 of 8` (#4) | `0 of 6` | "Closing the clinic at the end of March—retiring after 28 years! Nothing wrong with ShiftPeg." (#4) | True external exit; no copy or product action. |
-| — | **Staff preference for Excel** (single mention) | `1 of 14` — lead, not a pattern | `1 of 8` (#11) | `0 of 6` | "Hired my nephew to manage the front desk and he prefers doing everything in Excel." (#11) | One-off personnel/preference exit unless more accounts cite switching to spreadsheets. |
-| — | **Accidental cancel click** (excluded from exit intent) | `1 of 14` — lead, not a pattern | `0 of 8` | `1 of 6` (#7) | "Our receptionist accidentally hit cancel subscription instead of update credit card—please don't delete our April schedule!!" (#7) | Not a cancellation driver, but flags a factual billing-UX risk that can create accidental churn and schedule-loss panic. |
-
-**Bottom line:** `6 of 8` recorded cancellations and `5 of 6` tickets cluster into just three recurring issues (payroll paywall, dead-zone wifi, and email-based logins). Only `2 of 8` cancels are one-off/external exits (#4, #11), and #7 is a misclick rather than exit intent. Note: items #1, #3, #5, #8, #9, #12, and #13 all mention real shift spaces/roles (`back run`, `tub room`, `boarding wing`, `isolation ward`, `weekend kennel kids`, `part-time high schoolers cleaning cages`, `older kennel manager`)—the common thread is frontline animal-care work under poor connectivity and low smartphone/email access.
-
----
-
-### 2. Expectation gaps to fix in pricing and signup copy
-
-The log reveals three areas where site copy either implies the wrong tier/capability or leaves an operational requirement unstated. **Exact customer wording** is kept separate from **Draft copy inspired by it** (no customer quote marks).
-
-| Area & copy job | Exact customer wording | Company wording mentioned in log | Copy shift | Draft copy inspired by it (test after confirming facts) |
+| Theme | Cancels (of 8) | Tickets (of 6) | Items | In their words |
 |---|---|---|---|---|
-| **Payroll export tier boundary**<br>*(Pricing table, homepage, signup flow — Anxiety)* | "export straight to Gusto like the homepage implied" (#2); "ADP export wasn't in the base plan" (#6); "Not paying $89/mo just for a CSV." (#6); "Gusto sync costs $40 extra a month." (#10); "export hours to Gusto on the $49 plan and the button is grayed out." (#14) | `'Payroll-ready timecards'` under the `$49` box (#10); homepage/sales page described as implying Gusto export without stating Plus is required (#2, #14) | Replace vague `'Payroll-ready timecards'` with what Standard actually exports vs. what Plus includes; name Gusto, ADP, and CSV explicitly next to the `$49` and `$89` prices, and show the plan badge before users enter staff data. | Standard ($49/mo): Timecards ready for manual payroll review `[confirm: does Standard include CSV download or view/print only?]`.<br>Plus ($89/mo): Direct Gusto sync and ADP export `[confirm: exact integrations, direct sync vs. formatted CSV, and whether CSV is Plus-only]`. |
-| **Offline / weak-wifi behavior**<br>*(FAQ, product/specs page, signup expectations — Anxiety)* | "cinderblock kills the wifi" (#1); "loses signal and logs them out mid-shift" (#5); "Does ShiftPeg work offline at all? Couldn't find anything about this on your site." (#9); "Dead zone in our isolation ward" (#12) | Nothing found on site about offline support (#9) | State wifi/signal requirements plainly before signup—do not hide connectivity limits in silence. Call out concrete spaces (`back runs`, `tub rooms`, `boarding wings`, `isolation wards`). | Requires an active wifi or cellular connection to clock in and stay signed in; check signal in back runs, tub rooms, boarding wings, and isolation wards before rollout `[confirm: true offline/queued-punch behavior and whether dropouts actually log users out]`. |
-| **How floor staff log in**<br>*(Setup/FAQ, pricing or signup expectation — Anxiety)* | "password reset link expires in 10 minutes and they don't check email on shift. Is there just a 4-digit PIN?" (#3); "hates smartphones and keeps getting stuck in the email verification loop" (#8); "Too many login hoops for part-time high schoolers cleaning cages" (#13) | Not quoted in log | Clarify whether each worker needs a smartphone and active email to punch in—and whether any shared-device, PIN, or non-email option exists—so managers know before rolling out to weekend/part-time staff. | Each employee signs in with their own email address and verification/reset links on their device `[confirm: whether 4-digit PIN, shared kiosk, SMS, or extended reset-link timing exist]`. |
+| Payroll export requires Plus | 3 | 1 | #2, 6, 10, 14 | "Feels like bait and switch." |
+| Login and verification friction | 2 | 1 | #3, 8, 13 | "Too many login hoops" |
+| Weak or no signal | 1 | 3 | #1, 5, 9, 12 | "drops their punch half the time" |
 
----
+**One-offs:** retirement and closure (#4), and a new manager who prefers Excel (#11).
 
-### 3. What copy can fix vs. what is a product, pricing, or UX issue
+**Not a cancellation:** #7 is an accidental click. Check that it was resolved and the April schedule survived, and look at how easily "cancel" can be mistaken for "update card."
 
-| Issue | What copy **can** fix | What copy **cannot** fix (product / pricing / UX) |
+Signal problems show up mostly in tickets, so they may be a churn risk that's still building. A dropped punch also puts payroll accuracy at risk, so I'd rank it high despite only 1 cancel.
+
+## For marketing: expectation gaps to fix
+
+1. **Say which plan includes payroll export, inside the $49 box.** A customer reports that box said "Payroll-ready timecards" (#10). Check the live and past versions.
+   - Draft: "Gusto and ADP export: Plus plan ($89/mo). Not included in Standard." `[confirm: exact integrations, sync vs. CSV file, and whether Standard has any export]`
+2. **Fix the homepage too.** #2 says it implied you could "export straight to Gusto."
+3. **Show the limit before staff setup.** #2 found out "after entering 14 staff." At signup, ask "Do you need payroll export?" and label the grayed-out button "Included in Plus."
+4. **State offline behavior.** #9: "Couldn't find anything about this on your site."
+   - Draft, only if true: "Clocking in needs a live connection. Check signal in kennel runs, tub rooms and isolation areas before you roll out." `[confirm: offline behavior]`
+5. **Set login expectations.** Say what staff need in order to sign in, such as email access. `[confirm: actual login and reset requirements]`
+
+## Copy fix vs. product fix
+
+| Issue | Copy can | Needs product or pricing |
 |---|---|---|
-| **Payroll export paywall** (#2, #6, #10, #14) | Eliminates surprise and "bait and switch" backlash by separating Standard vs. Plus capabilities upfront on the homepage, pricing table, and before staff onboarding—and cuts bad-fit `$49` signups that immediately churn at payroll time. | **Packaging/pricing:** Whether basic CSV belongs in `$49` Standard vs. `$89` Plus, and whether direct Gusto/ADP integrations justify a `$40/mo` jump for small clinics/kennels (see #6). **In-app UX:** Don't wait until payroll week or post-setup to show a dead/grayed-out button (#14) with no upfront plan notice during onboarding. |
-| **Dead-zone / wifi clock-ins** (#1, #5, #9, #12) | Answers the unasked pre-purchase question ("Does it work offline?") so buyers with cinderblock walls or dead zones self-screen or plan wifi coverage instead of discovering it after buying. | **Core product:** Offline punch queueing/sync, graceful handling of signal dips without spinning/freezing (#1, #9), and keeping sessions alive instead of logging staff out mid-shift (#5). Copy cannot turn a clinic's isolation ward or tub room into a strong signal zone. |
-| **Email/smartphone login friction** (#3, #8, #13) | Sets expectations before signup that staff need device/email access (if that remains true) so buyers aren't blindsided on Monday morning. | **Auth product:** Shared-tablet/kiosk clock-in with a 4-digit PIN (#3), reducing email verification loops (#8), longer-lived or manager-assisted password resets instead of 10-minute expiring email links (#3, #13), and a non-smartphone option for older/floor staff (#8). |
-| **Accidental cancel click** (#7) | Microcopy explaining clearly that updating a card is separate, plus confirming what happens to existing schedules on cancellation `[confirm: retention/deletion policy]`. | **Billing UX:** Visually separating "Update credit card" from "Cancel subscription," adding a clear confirmation/undo step, and guaranteeing accidental cancels don't wipe future schedules (#7). |
-| **Retirement / Excel** (#4, #11) | Nothing needed for #4; nothing clear from a single mention on #11. | Not a product bug based on this log alone (monitor if Excel switches recur). |
+| Export gating | Remove the surprise | Whether Standard should include a basic export (#6: "Not paying $89/mo just for a CSV") |
+| Signal | Warn buyers honestly | Offline punch capture and sync; staying logged in through signal drops |
+| Login | State requirements | Longer reset links (now reported as 10 minutes), PIN or shared-device kiosk, fix for the verification loop |
+| Accidental cancel | Little | Clearer buttons, confirmation step, data retention |
 
----
+Clearer pricing copy may reduce $49 signups from people who need export. It prevents a bad surprise but doesn't give them the feature.
 
-### 4. What we still can't tell from this log alone
+## What this log can't tell you
 
-- **True rates and silent churn:** We have no denominator (total customers, total cancels, total tickets, or active accounts on Standard vs. Plus last quarter), nor any count of accounts that canceled without writing a note or put up with dead-zone/login issues silently.
-- **How these notes were collected:** The brief doesn't state whether cancellation notes came from a required exit form, optional survey, or free-form email—which changes nonresponse bias and whether `"Nothing wrong"` or `"prefers Excel"` hides secondary issues.
-- **Account context & value at risk:** Plan tier of every account (not stated for #1, #3–#5, #7–#9, #11–#13), headcount (only #2 mentions `14 staff`), tenure before canceling, MRR lost per theme, and whether the issue splits differently between **independent vet clinics** vs. **pet-boarding kennels** vs. hybrid grooming/boarding sites (e.g., #1/#3/#8/#9/#13 look kennel/grooming-heavy; #12 looks clinic-heavy).
-- **Pre-purchase expectations vs. actual live copy:** We only have customer descriptions of the homepage, sales page, and pricing box (`'Payroll-ready timecards'`)—not the verbatim live copy, screenshots, or whether ads/sales calls reinforce payroll-sync expectations.
-- **Exact product truth behind the gaps:** Whether Standard includes a basic CSV export, whether Plus includes true API sync for both Gusto and ADP (or CSV formatting only), whether offline punching exists in any form, why #5 logs users out on signal loss, whether any PIN/kiosk or reset-timeout setting already exists, and whether canceling actually deletes future schedules (#7).
-- **Resolution & retention outcomes:** Whether the 6 support tickets (#3, #5, #7, #9, #12, #14) were saved, upgraded to Plus (especially #14), refunded, or churned later.
-- **What keeps satisfied customers staying:** Tickets and cancels capture friction, not why retained clinics/kennels chose ShiftPeg or stayed past month one—so this log cannot inform hero outcomes or "why switch" proof copy.
+- Total cancellations and customers last quarter, and whether these 14 are all the notes or a selection
+- Revenue, plan, tenure or size of each account
+- Whether any tickets and cancellations come from the same account, or whether ticket writers later left
+- What your pages actually said when these people signed up
+- Whether #2, #6 or #10 would have stayed with clear copy or a cheaper export
+- Whether #8 is mainly about the login loop or about disliking smartphones
+- Why the nephew's preference for Excel won (#11)
+- Which devices and networks are involved in the signal failures
 
-- All quotes come from private support tickets and cancellation notes—treat them as internal research only and get customer permission or anonymize details before publishing any quote externally.
-- Next step: pull last quarter's full churn/tier denominator plus your live homepage, pricing, and sales-page copy alongside product confirmation on `[confirm: ...]` items above, then run neutral exit/onboarding prompts to capture silent churners and retention reasons (`20–50` total real replies).
+**Next step:** match these 14 to account records and follow up with the three export cancellations. Get permission before publishing any customer's words; the quotes here are for internal use.

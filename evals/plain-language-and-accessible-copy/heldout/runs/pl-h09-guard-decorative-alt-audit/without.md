@@ -1,18 +1,24 @@
-**Change 2, 3, and 4** (all three should use an empty `alt=""` attribute). **Leave 1, 5, and 6 alone.**
+**Change 2, 3 and 4 to an empty `alt=""`. Leave 1, 5 and 6 as they are.**
 
-### Change (set to `alt=""`)
+| # | Image | Verdict | Why |
+|---|---|---|---|
+| 1 | Pantry volunteers | **Leave** | It's informative and describes what matters for the article. |
+| 2 | Gold rule divider | **Change** to `alt=""` | It's purely decorative, so a description only interrupts screen reader users. |
+| 3 | Watercolor splash | **Change** to `alt=""` | Also decorative. |
+| 4 | Calendar icon | **Change** to `alt=""` | The link would be announced as "Calendar icon Upcoming events". The visible text already names it. |
+| 5 | Entrance map | **Leave** | It gives the information a visitor needs: the street, the entrance and the ramp's side. |
+| 6 | Delivery van | **Leave** | It's concise and matches the paragraph's subject. |
 
-- **2. `gold-rule.svg`** — Change to `alt=""`.
-  - Purely decorative divider. Describing it adds noise for screen reader users. *(Optionally, use `<hr>` or CSS borders instead of an `<img>`.)*
-- **3. `splash.png`** — Change to `alt=""`.
-  - Purely decorative background graphic behind a pull quote, so assistive tech should skip it. *(Optionally, apply it as a CSS `background-image` instead.)*
-- **4. `cal.svg`** — Change to `alt=""`.
-  - The adjacent link text (`Upcoming events`) already states the link's purpose. Leaving `alt="Calendar icon"` makes screen readers announce redundant text like *"Calendar icon Upcoming events, link."*
+The fixes:
 
-> **Important:** Use `alt=""` (empty string, no space) rather than removing the `alt` attribute altogether—a missing `alt` can cause screen readers to read the raw filename (e.g., `cal.svg`).
+```html
+<img src="gold-rule.svg" alt="">
+<img src="splash.png" alt="">
+<a href="/events"><img src="cal.svg" alt=""> Upcoming events</a>
+```
 
-### Leave alone
+Keep the `alt` attribute even when it's empty. If it's missing altogether, some screen readers read out the filename instead.
 
-- **1. `pantry.jpg`** — Informative, concise, and specific to the article without filler like *"Photo of…"*
-- **5. `map.png`** — Clearly states the key spatial and accessibility details (Oak Street entrance, west-side ramp). Using *"Map showing…"* is appropriate here because the graphic type is useful context. *(Just verify that any other critical wayfinding details on the map—cross streets, parking, transit stops, signage—are also written in the surrounding section text.)*
-- **6. `van.jpg`** — Concise, relevant description that complements the paragraph without filler.
+**A tip for the junior developer:** ask "what would someone miss if this image didn't load?" If the answer is nothing, or the nearby text already says it, use `alt=""`. For 3, moving the splash to a CSS `background-image` would also work well.
+
+For 5, check that the page text also gives the entrance and ramp directions, if it doesn't already. That helps anyone who can't make out the map, not only screen reader users.

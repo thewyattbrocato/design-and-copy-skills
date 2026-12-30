@@ -1,14 +1,10 @@
-**Before planned dental work, get approval first**
+Here's a plain-language version:
 
-If you need non-emergency work to replace missing or heavily damaged teeth (such as crowns, bridges, or dentures) costing `[dollar threshold]` or more, get **pre-authorization**—our approval before your appointment.
+**Get approval before non-emergency dentures, bridges, crowns, or similar work.** This approval is called "pre-authorization." If you don't get it first, we'll review the treatment afterward to decide whether it was necessary, and **we may pay only part of the cost or nothing at all**, which could leave you paying the rest. Emergency care is treated differently under this rule. Not sure if your treatment needs approval? Contact Member Services before you schedule it.
 
-- **If it isn't approved beforehand:** After the work is done, we will review whether the treatment was necessary before deciding what to pay.
-- **What that means for your bill:** We may pay less than your plan would normally cover, or nothing at all—which could leave you paying up to the full cost.
-- **Not sure if your treatment needs approval?** Call Member Services at `[Member Services phone number]` before your appointment.
+Before publishing, check these:
 
----
-
-**Before you publish:**
-- Fill in `[Member Services phone number]` and `[dollar threshold]` (and switch "or more" to "more than" if the threshold itself is exempt, or note whether it applies to the dentist's billed amount vs. the plan's allowed amount).
-- Confirm the examples ("crowns, bridges, or dentures") match your plan's definition of prosthodontic care (for instance, whether to add implants or adjust crowns).
-- This draft reflects only the sentence you shared—if callers also ask about emergencies or how to request approval, add a pointer to those sections in your booklet.
+- **Procedures listed:** "Prosthodontic" usually means replacing or restoring teeth, such as dentures and bridges. Whether crowns or implants count varies by plan, so confirm the list against your booklet's definitions.
+- **Dollar threshold:** I left it out because the sentence you quoted doesn't mention one. If pre-authorization applies only above a certain amount, add that to the first line (e.g., "work costing more than $___").
+- **Emergencies:** The sentence only says this rule is for non-emergency work. It doesn't promise that emergency care is covered, so I didn't either.
+- **Phone number:** When you have it, change the last line to "Call Member Services at ___ before you schedule it."

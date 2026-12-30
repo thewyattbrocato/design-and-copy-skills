@@ -1,0 +1,1 @@
+Bid security is a guarantee (often from your bank) that the buyer can claim if you withdraw your bid while it's still valid, or win and then refuse to sign or provide required performance security. Tell the bank it must be **valid until at least 1 June 2027** (90 days counting from 4 March), unless the tender defines the count differently or adds a claim period.

@@ -1,36 +1,29 @@
-Here is a plain-language rewrite that leads with the decision, separates the notice date from the appeal deadline, and keeps every required detail from the original:
+**Your application for the Tier A winter heating credit was not approved**
 
----
+**Why:** The gross monthly income (before taxes and deductions) reported for your household was more than the Tier A limit of **$2,850 for a two-person household**.
 
-**Notice of Determination: Not Eligible for Tier A Winter Heating Credit**  
-Notice date: October 19, 2026 | Application date: October 3, 2026
+**You can ask us to look again (reconsideration) if either of these applies:**
+- Your household income has **gone down** since you applied on October 3, 2026, **or**
+- Someone in your household had a qualifying medical need that depends on utility service, and your application **did not show it**
 
-Based on your October 3, 2026 application, you are **not eligible** for the **Tier A winter heating credit** under **Municipal Utility Relief Program Guideline 4.2**.
+**Deadline: Tuesday, November 3, 2026**
 
-**Why**  
-The household gross monthly income you reported was above the **$2,850** Tier A limit for a **two-person household**.
-
-**How to appeal (submit a written request for reconsideration)**  
-You can ask us to reconsider this decision if either of these applies:
-- Your household income has **dropped since October 3, 2026**, or
-- Your household experienced a **qualifying medical utility dependency** that was not included in your original application.
-
-To appeal, follow these steps:
-1. **Write a request** asking for reconsideration of this decision.
-2. **Include proof:**
-   - **Current pay stubs** (if your income dropped), or
-   - A **clinician verification form** (if you are appealing based on a qualifying medical utility dependency).
-3. **Send or deliver it** so it is **postmarked or received within 15 calendar days of the notice date** — by **November 3, 2026** — to:  
-   Office of Utility Assistance  
+**How to ask:**
+1. **Write a request** asking us to reconsider.
+2. **Include** current pay stubs or a clinician verification form (a form completed by a medical provider).
+3. **Send or bring it to:**
+   Office of Utility Assistance
    410 Cedar Ave, Suite 200
 
-**If you miss the deadline**  
-If your written request is not postmarked or received within 15 calendar days of October 19, 2026 (**November 3, 2026**), this determination becomes **final for the 2026–2027 heating season**.
+Your request must be **postmarked or received by November 3, 2026**. This is 15 calendar days from the date of this notice, October 19, 2026.
+
+**If you miss this deadline, this decision is final for the 2026–2027 heating season.**
+
+*Notice dated October 19, 2026. Decision made under Municipal Utility Relief Program Guideline 4.2.*
 
 ---
 
-**Before sending, confirm two things:**
-- **Calculated deadline (`November 3, 2026`):** The original notice names the *notice date* (October 19, 2026) and a 15-calendar-day window, which can easily be misread as an October 19 deadline. November 3 assumes day-after counting (Day 1 = October 20) with no holiday or weekend adjustment under Guideline 4.2—verify that rule before mailing.
-- **Missing contact details:** The original omits city, state, ZIP code, and any phone number, email, or link for obtaining the clinician verification form; none were added so nothing is invented.
-
-*(Note: I kept `"gross monthly income"` and `"qualifying medical utility dependency"` verbatim rather than paraphrasing them, to avoid altering the legal definitions under Guideline 4.2.)*
+**Check before sending:**
+- **The deadline has passed.** November 3 was almost two months ago. If this notice hasn't gone out yet, it needs a new notice date and deadline. If it did go out and you're reissuing it, confirm whether residents can still appeal.
+- **Date meaning:** I read October 19 as the date of the notice, which makes the deadline November 3. If October 19 was meant to be the deadline, correct it throughout.
+- **Worth adding if available:** a phone number for help, where to get the clinician verification form, and language or disability assistance. The original includes none of these.

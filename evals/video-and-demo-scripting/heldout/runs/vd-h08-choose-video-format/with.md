@@ -1,40 +1,27 @@
-| Placement | Recommended format | Primary reason |
+| Spot | Format | Video needed? |
 |---|---|---|
-| 1. Top of product feature page (drag-and-drop calendar snapping) | **Short looping clip** (15–45s, silent by default) | Spatial UI motion communicates conflict detection and snapping faster than paragraphs of directional prose. |
-| 2. Expired OAuth refresh token troubleshooting page | **Written guide** | Readers arrive mid-incident needing to scan directly to the cause, copy exact commands or error strings, and verify syntax. |
-| 3. Initial 15-minute multi-cloud IAM role setup | **Written guide** (optional 60–120s narrated overview *only* to orient the mental model) | Security admins must audit policies, copy exact JSON/CLI syntax, jump straight to a specific cloud step, and revisit steps later without scrubbing a 15-minute timeline. |
+| 1. Feature page hero | Short silent looping clip, about 15 seconds, no voiceover | Yes |
+| 2. Expired OAuth refresh token | Written guide | No |
+| 3. Multi-cloud IAM role setup | Written guide | No |
 
-### Why each format fits
+**1. Drag-and-drop rescheduling: looping clip.** Snapping is spatial motion, which is quicker to see than to read. Show one action: drag a shift into a conflict, watch it snap, and hold on the resolved calendar. Add one or two short labels, and start close to the drag rather than on a logo or login.
 
-1. **Product feature page — Short looping clip (15–45s)**
-   - Dragging a shift, triggering a conflict highlight, and watching it snap into place is a visual, spatial interaction; words force the reader to simulate motion in their head.
-   - Start on the friction or payoff within the first 5–10 seconds (skip logos and intros), keep it silent by default so it works cleanly on auto-playing marketing pages, and hold briefly on the final snapped state so viewers absorb the result.
-   - If you ever add optional light voiceover (instead of silent), budget **135–150 WPM** (about **60–75 words** for 30s or **95–115 words** for 45s) and disclose any trimmed wait or sped-up motion on screen rather than implying real-time speed.
+**2. OAuth error: written guide.** Someone with this error wants to search the exact message, jump to the fix and copy commands. Lead with the error string, then the likely causes, re-authorization steps and how to confirm it worked. A cropped screenshot can help if the fix involves a hard-to-find button.
 
-2. **OAuth refresh token troubleshooting page — Written guide**
-   - Troubleshooting is non-linear and copy-heavy. Engineers need to scan headers, inspect token-expiry conditions, copy exact curl/CLI commands or config snippets, and verify exact error strings.
-   - A video slows time-to-fix and turns minor error-message or UI changes into expensive re-records.
+**3. IAM setup: written guide.** Security admins need to copy policies exactly, check permissions before applying them and resume partway through. Use a section per cloud, a prerequisites list, copyable policy blocks and a verification step after each stage. The 15 minutes is setup time, not a reason for a 15-minute video. If marketing wants video here, a 60–90 second narrated overview of what gets connected could sit *alongside* the guide, not replace it.
 
-3. **15-minute multi-cloud IAM role setup — Written guide**
-   - Security admins cannot audit IAM policies, permissions, or role trust JSON from a linear video stream, and re-entering step 4 during a rollout across clouds is painful in a recording.
-   - If stakeholders still want video here, limit it to a **companion 60–120s narrated walkthrough** covering only how the cross-cloud trust flow connects end to end (linking straight down to the written guide for all syntax, ARNs, and CLI flags). Keep conceptual voiceover around **130–150 WPM** (or **110–130 WPM** if showing live console/code output), show exact syntax crisply on screen rather than reading raw URLs, UUIDs, or dense flags aloud, and leave 2–4 seconds of breathing room after major transitions.
+### Accessibility deliverables for the clip
+- **Text alternative:** a description next to the clip that covers the whole action. For example: "A user drags [shift] onto a time that conflicts with [shift]. The calendar [describe exact snap result]."
+- **Pause control:** required under WCAG 2.2.2 for motion like this that starts automatically, runs longer than five seconds and sits beside other content.
+- **Reduced motion:** when the visitor has `prefers-reduced-motion` set, show a still frame with a play button.
+- **Readability:** legible labels with strong contrast, readable on mobile, not relying on color alone to show the conflict, and no flashing.
+- **Captions:** none needed while the clip has no audio.
 
----
+### If you add the narrated IAM overview
+It also needs:
+- Corrected synchronized captions.
+- Narration that says every important visual change aloud, or a separate audio description.
+- A descriptive transcript.
+- Keyboard-accessible player controls, with no autoplay.
 
-### Accessibility deliverables (wherever video is used)
-
-No video accessibility deliverables are required for **spot 2** (written only). Plan the following directly in scripting/production for **spot 1** — and for **spot 3** only if you add the optional companion narrated walkthrough:
-
-- **Descriptive transcript (all video):** A readable text version combining any spoken lines with brief bracketed descriptions of key visual actions (for example: `[Shift is dragged onto an occupied slot; conflict indicator appears and the shift snaps to the next open slot.]`). This gives users who cannot watch or listen the complete workflow.
-- **Text alternative / integrated description:**
-  - *Silent looping clip (spot 1, no audio):* Pair the clip with a concise adjacent text description (or descriptive transcript) covering the start state, drag action, conflict cue, and final snapped state so non-visual users get the same information.
-  - *Any narrated video (spot 1 if voiced, or optional spot 3 overview):* Build **integrated description** into the script—voice essential visual states and outcomes directly (`"two overlapping shifts highlight and snap apart"` rather than `"look at this here"`). Where fast screen action cannot fit inside the main narration, leave a pause or supply a separate **audio-description track**.
-- **Synchronized closed captions (any video with audio):** Deliver a toggleable caption track (e.g., WebVTT/SRT) covering all spoken lines, speaker labels if multiple voices appear, and meaningful sound effects (such as an error chime or snap tone). Do **not** burn permanent captions over UI controls along the bottom of the screen.
-- **Looping & motion controls (spot 1):** Because auto-looping video can distract or affect motion-sensitive users, include a visible **pause/stop control** and honor `prefers-reduced-motion` (showing a static keyframe image instead of auto-playing motion).
-- **Legibility, color-independence & edit honesty (all video):** Zoom/crop UI captures so labels stay readable on smaller viewports, show conflicts via shape, label, or border shift (not color alone), and place a visible disclosure on screen if any wait or interaction is accelerated or trimmed.
-
----
-
-**Two quick follow-up notes:**
-- Plan captions, integrated description, and the descriptive transcript *before* recording—not as post-production cleanup—so lines are paced for both clarity and screen transitions.
-- Keeping exact IAM policies, flags, and OAuth commands solely in text lets documentation update Markdown directly whenever APIs or cloud consoles change, without re-recording video.
+Before recording the clip, confirm what "snaps" actually does: whether it moves the dragged shift, moves the other one or only flags the conflict.

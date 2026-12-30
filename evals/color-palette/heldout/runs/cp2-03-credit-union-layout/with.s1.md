@@ -1,36 +1,27 @@
-**Pick: deep forest green, `#1F4D3A`.**
+**Go with deep forest green, `#1F4D36`.** It feels local and steady, and it sets you apart from the many banks that use navy. Plum is distinctive too, but I'd expect it to be a harder sell for a place that holds people's money.
 
-The name is Fernhollow, so green is the one color that belongs to the brand rather than to the category. Navy is what every bank and credit union already uses, so it makes you look like the bank you're an alternative to. Plum reads as warm and distinctive, but it says less about money and trust. Green says growth and stability, and it suits a member-owned local institution.
+The rule across the page is that **solid green means "you can click this."** Everything else stays quiet.
+
+| Section | Where color goes | Where it stays out |
+|---|---|---|
+| **Hero** | Solid green **Join today** button with white text. It should be the strongest color on the first screen. | Headline in dark ink on an off-white background. No green wash or gradient. |
+| **Rates strip** | A pale green band, `#EAF1EC`, to set it apart. | Rate numbers and labels in ink or gray. Green numbers could read as "rate went up," especially next to loan rates. |
+| **Calculator tiles** | Green on each tile's link or button, and a green outline on keyboard focus. | White tiles with a thin neutral border. No solid green tiles and no different color per calculator. |
+| **Testimonials** | None needed. | Ink quotes and gray names on off-white. This gives the eye a rest before the footer. |
+| **Footer** | A very dark green, `#14261C`, which ties back to the lead without competing with the button. | Hours and links in off-white and soft sage, not bright green. Underline the links. |
 
 **Palette**
 
-| Role | Value | Notes |
+| Role | Value | Contrast |
 |---|---|---|
-| Lead green | `#1F4D3A` | White text on it: about 9.6:1 |
-| Page ground | `#F7F5EF` | Warm off-white. Green on it: about 8.8:1 |
-| Rate strip tint | `#E3ECE6` | Pale green-gray |
-| Ink (text) | `#17211C` | Green-tinted near-black |
-| Footer ground | `#14211B` | Text `#E8EFEA` on it: about 14:1 |
-| Action accent | `#E8B04A` | Warm gold, used only for Join today. Dark text `#14211B` on it: about 8.5:1. The gold against the green hero is about 4.9:1. |
+| Button and links | `#1F4D36` | White on it about 9.7:1; as link text on the page about 9:1 |
+| Button hover | `#173B29` | Darker than the button, so white text stays readable |
+| Page background | `#F7F8F5` | |
+| Main text | `#1C2420` | About 15:1 on the page |
+| Secondary text | `#4F5B54` | About 6:1 or better on the page and the rates band |
+| Rates band | `#EAF1EC` | |
+| Footer background | `#14261C` | |
+| Footer text / secondary | `#E8EEE9` / `#A9BBAF` | About 13:1 and 8:1 |
+| Errors (calculator inputs) | `#A32D22` | About 7:1 on white; pair it with an icon and a message |
 
-I couldn't run a contrast checker here, so all ratios are hand-calculated estimates. Re-run them before you ship.
-
-**Where color shows up**
-
-- **Hero:** This is the one place green fills a large area. Use a solid `#1F4D3A` ground with white headline text. The Join today button is gold with dark text, the only gold on the page, so it's the clear next step. Don't use a gradient or a photo wash.
-- **Rate strip:** Use the pale `#E3ECE6` band with the rate numbers in ink. Make the numbers large and the labels small. Keep the numbers out of green so they read as data. A thin green rule or label is enough.
-- **Calculator tiles:** Use white or cream cards with a hairline border. The only green is the icon and the link or arrow. Don't fill the tiles with color. Three filled tiles would compete with the hero.
-- **Testimonials:** Keep this row neutral: ink on cream. At most, add a small green quote mark or name rule. Don't use color to decorate it, because it should feel like real people rather than marketing.
-- **Footer:** Use the green-black ground with off-white text. Branch hours are plain text. Green links are fine only if they're lightened to about `#9CC7AE` (roughly 8:1 on the footer). Don't put gold here.
-
-**Where color should not show up**
-
-- **Success states:** Don't use the brand green for "approved" or "rate went down." Use a separate, more yellow or bluer success green with a check icon and a word, so brand and status stay distinct.
-- **Errors:** Use a red with an icon and text, never the brand color.
-- **Body text and long copy:** Keep it ink, not green.
-- **Every heading:** Don't make them green. Green on the hero, small accents, and icons is enough. If it's everywhere, the hero stops standing out.
-- **Gold:** Don't use it for anything but the primary action.
-
-**Notes**
-- I assumed no existing brand color. If Fernhollow already has a logo color, I'd match the green to it.
-- The trade-off is that a green hero plus a dark green footer bookends the page heavily. That's intentional, and the cream middle keeps the rates and calculators easy to read.
+I didn't add a second accent, because with one action color **Join today** has nothing to compete with. The ratios are my own estimates, so run the final pairs through a contrast checker before launch.

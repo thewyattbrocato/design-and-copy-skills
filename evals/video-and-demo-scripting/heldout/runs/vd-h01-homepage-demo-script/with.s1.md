@@ -1,20 +1,23 @@
-**Target runtime:** 90 seconds (1:30) | **Spoken word count:** 175 words (176 if `QuickBooks-ready` is counted as two words) | **Pace:** ~117 WPM overall (~140 WPM during active speech, ~15 seconds reserved for visual transitions and end hold)
+# FernLedger homepage walkthrough
 
-| Time | Visual / On-Screen | Audio / Voiceover |
+**Runtime:** 90 seconds. **Narration:** 143 words, counting each bracketed placeholder as one, which leaves room for pauses while the screen changes.
+
+| Time | Visual / on-screen | Voiceover (also the caption text) |
 |---|---|---|
-| 0:00–0:13 | Open directly on `[sample spreadsheet]` beside a folder of `[sample contractor PDFs]`, no logo splash. Small corner label: `Sample data`. Cut cleanly into the live FernLedger web app on the **Inbox** tab. *(~1.9s visual pause on cut)* | Partners at small architecture studios spend Friday afternoons matching contractor PDF invoices to project phases in spreadsheets. Here's how FernLedger handles that workflow, step by step. |
-| 0:13–0:35 | On the **Inbox** tab, cursor drags `[sample contractor PDF]` into the drop zone. Show the file being read *(if the wait is trimmed or sped up in edit, display: `Wait time accelerated — real duration: [measured time]`)*. Three extracted fields populate: `[sample vendor name]`, `[sample amount]`, and `[sample project code]`. Brief zoom or highlight ring around those three fields; hold ~2.7s so viewers can read them. | Start in the Inbox tab and drop a contractor PDF invoice straight in. You don't have to copy those details into a sheet by hand. FernLedger reads the vendor name, the amount, and the project code from the file, and puts all three on screen. |
-| 0:35–1:01 | Cursor triggers `[match control label]` (one click) on the extracted line item; UI assigns it to `[sample project phase]`. Keep the screen focused on the phase budget row showing a **>10%** overrun (`[sample overrun %]`, marked with both text and icon—not color alone) so the overrun flag appears clearly. Hold ~3.7s total across the state shift and flag readout. | Next, tie that invoice to the right part of the project. One click assigns the line item to its project phase, without opening a spreadsheet. And if that phase goes more than 10 percent over budget, FernLedger flags the overrun right on screen, so you notice it before anything leaves the app. |
-| 1:01–1:17 | Cursor opens `[export control label]`, showing the two verified options: clean **CSV** and **QuickBooks-ready journal batch**. Select one option and show the exported file confirmation (`[exported filename]`). Hold ~2.3s on the completed export state. | Once your line items are matched, choose the format your studio needs. Export a clean CSV, or pull a QuickBooks-ready journal batch. Either option gives you a structured file for your books. |
-| 1:17–1:30 | Brief clean view of the matched/exported state, then hold ~4.4s on a simple end card showing the FernLedger wordmark and `[confirmed CTA label and URL]`. | Drop the PDF, match the phase, catch overruns above 10 percent, and export your batch. That's the workflow inside FernLedger. |
+| 0:00–0:10 | Spreadsheet beside a sample contractor PDF. Label: **Friday afternoon** | It's Friday afternoon. You're a partner at your studio, and you're matching contractor invoices to project phases in a spreadsheet. |
+| 0:10–0:18 | Cut to the FernLedger web app. Title: **FernLedger: bookkeeping for small architecture studios** | FernLedger is a bookkeeping tool for small architecture studios. Here's how it handles that job. |
+| 0:18–0:38 | Open the **Inbox** tab. Drag in the sample PDF. Zoom to the vendor name, amount and project code, highlighting each as it's spoken. | Start on the Inbox tab and drop in a contractor's PDF invoice. FernLedger reads the vendor name, amount, and project code. In our sample, that's [vendor], [amount], and project [code]. |
+| 0:38–1:00 | Click [match control]. Show the line item landing in [phase name]. Hold on the overrun flag for 3 seconds. Label: **Flags overruns above 10%** | Next, one click matches the line item to its project phase. This one goes to [phase]. FernLedger also flags budget overruns above ten percent. Here, this phase is [percent] over budget, so it's flagged. |
+| 1:00–1:17 | Open [export control]. Show both choices: **CSV** and **QuickBooks-ready journal batch**. Select one and show the actual result. | When you're ready to move the data on, you have two options. Export a clean CSV file, or a journal batch that's ready for QuickBooks. |
+| 1:17–1:30 | Return to the matched invoice. End card: **FernLedger** and [button label and link] | Drop in the invoice, match it to a phase, and export. That's FernLedger. Start with your next contractor invoice. |
 
-### Accessibility cues
+## Captions and accessibility
+- **Captions:** Match the final narration word for word, time them to the audio, and keep them clear of the fields and buttons being shown. Identify the speaker as "Narrator."
+- **Sound:** Keep any music well below the voice. Caption it, along with any sound that carries meaning.
+- **Visuals:** Show the overrun with text or an icon as well as color. If the app uses color alone, add a callout.
+- **Transcript:** Publish one below the video that includes both the narration and the on-screen actions.
+- **Player:** Provide keyboard-accessible controls and don't autoplay with sound.
 
-- **Synchronized closed captions:** Deliver as toggleable WebVTT/SRT captions rather than burning text over the bottom of the screen where app tabs or export controls sit. Include all spoken lines, add speaker identification if more than one voice is used, and bracket any meaningful UI sound cues (for example `[subtle chime as invoice fields populate]` or `[soft alert tone on overrun flag]`; keep any background music optional and well below speech level).
-- **Integrated narration:** All key workflow elements shown visually—the Inbox tab, vendor name, amount, project code, one-click project phase match, budget overrun above 10%, CSV, and QuickBooks-ready journal batch—are voiced directly in the main narration. Keep the overrun flag distinguishable by text/icon as well as color.
-- **Descriptive transcript:** Place a plain-text transcript next to or below the homepage player combining every spoken line with brief bracketed visual descriptions (for example `[Sample contractor PDF dropped into Inbox tab; vendor name, amount, and project code populate]`, `[One-click match assigns line item to sample project phase; overrun flag above 10% appears]`, `[CSV and QuickBooks-ready journal batch export options shown; file exports]`).
-
-### Follow-up notes
-
-1. **Before recording:** Confirm all bracketed placeholders (`[sample contractor PDF]`, `[sample vendor name]`, `[sample amount]`, `[sample project code]`, `[sample project phase]`, `[sample overrun %]`, `[match control label]`, `[export control label]`, `[exported filename]`, `[confirmed CTA label and URL]`, and `[measured time]` if any wait is edited). If you want the narrator to read specific sample figures aloud (such as the exact dollar amount or overrun percentage), swap them into Beats 2–3 and re-check the word count; otherwise record those sample values in the descriptive transcript.
-2. **Kept out intentionally:** No customer counts, time-saved statistics, pricing tiers, processing-speed claims, OCR/accuracy claims, or direct QuickBooks sync language were included because none were verified.
+## Before recording
+- **Sample data:** Use a fictional or cleared invoice on a phase that really is more than 10% over budget. Fill in the placeholders from what the app shows, then read it aloud against the clock.
+- **Honest footage:** If you shorten any processing wait, label it "Wait shortened." The script makes no time-saved, customer-count or pricing claims.

@@ -1,37 +1,19 @@
-A clean mask only solves the **silhouette**. The human eye reads a composite as fake whenever the object doesn't obey the scene's **lighting, tone, color, optics, and physical grounding**.
+The backpack looks pasted in because it was lit by a different world from the one it now sits in. Clean edges only fix the outline, while the light, colour, depth and ground contact inside it still say "studio". In rough order of how much each gives it away:
 
-Here is every cue giving it away—and how to fix each one:
+1. **Light direction and hardness.** The bag has a hard key from the upper left and crisp shadows. The forest has a broad, soft overcast sky from above and slightly right. This is the hardest to fix, because the shading is baked into the fabric.
+2. **No grounding.** The short shadow under the straps only describes the bag shading itself. Nothing shows it touching or blocking light from the trail, so it floats.
+3. **White balance.** A neutral 5600K bag sits in a scene with cool light from above and a warm haze in the distance.
+4. **Black level and contrast.** Its punchy blacks are probably deeper than anything at the same depth in the trail photo.
+5. **Sharpness and grain.** Razor-sharp seams against a softer, noisier plate read as two different cameras.
 
-### 1. Light Direction & Hardness Mismatch
-* **The clash:** The backpack has a **hard key light from the upper left**, creating crisp, tight shadows under the straps. The forest is lit by **soft, diffused overcast sky light from above and slightly right**.
-* **Why it looks fake:** The light is coming from the wrong side *and* has the wrong quality (a small studio modifier vs. a giant overcast sky). Hard shadow edges don't exist in overcast lighting.
-* **Fix:** If possible, horizontally flip the backpack so the brighter side roughly aligns with the right-hand sky light. Soften and lift the hard shadows beneath the straps (dodge/clone/heal or paint them down) and gently shade the left/bottom-left planes to match top-right overhead light.
+**Fixes, in this order:**
 
-### 2. Black Levels & Contrast (Atmospheric Mismatch)
-* **The clash:** The studio shot has **punchy, deep blacks**, while the forest has **softened mid-distance contrast** and misty, overcast tonal range.
-* **Why it looks fake:** Nothing in a misty, overcast scene hits pure black except the tightest crevices right next to the camera. Deep studio blacks make the pack "pop" off the background like a sticker.
-* **Fix:** Lift the backpack's black point (using Levels/Curves) to match the darkest shadows at the same depth in the forest. Slightly compress its overall contrast and micro-contrast so it sits *inside* the scene's tonal range.
+1. **Flatten the key light.** Lower the highlights on the upper left and lift the shadows under the straps. Then dodge and burn gently (a 50% grey Soft Light layer works) to brighten the top and right side. If the strap shadows still read hard, reshooting under a large soft source from above right will beat any retouching.
+2. **Build the shadows.** Paint a tight, dark contact shadow where the base meets the ground, then a wider, very soft, faint one around it on a Multiply layer. Sample the colour from the trail's own shadows rather than using black.
+3. **Match tones.** Use Curves clipped to the bag, and match its black and white points to objects on the trail at the same distance.
+4. **Match colour.** Cool the upward-facing surfaces slightly and let the lower areas pick up earthy brown bounce. Add amber rim light only if the haze is positioned to hit that edge. Check that the olive still matches the real product.
+5. **Match the lens.** Soften the bag very slightly, match the grain, and add a little light wrap at the edges where bright background sits behind it. Don't add haze over the whole bag if it's in the foreground, since atmosphere belongs to distance.
 
-### 3. Color Temperature & Environmental Spill
-* **The clash:** The backpack is balanced to **neutral 5600K daylight**, while the trail has **cool-blue sky light from above**, **warm amber haze in the distance**, and **damp-earth tones below**.
-* **Why it looks fake:** Real objects act like sponges for surrounding color. A neutral 5600K object looks clinically isolated in a cool-top / warm-horizon / earthy-bottom environment.
-* **Fix:**
-  * Tint the **top-facing surfaces and highlights** slightly cool blue-cyan to match the overcast sky.
-  * Add a subtle **warm amber rim/haze** along edges facing the background sunset glow.
-  * Tint the **undersides and lower shadows** toward muted damp-earth/olive-brown to simulate ground bounce.
+Also check **perspective and scale**. If the studio camera height or focal length doesn't match the trail shot, no grading will fix it. The ground plane under the bag should look like it's seen from the same angle as the bag itself.
 
-### 4. Sharpness, Depth of Field & Grain
-* **The clash:** The backpack is **razor-sharp across every seam** (typical of a stopped-down studio lens), while the trail has softer optical rendering and atmospheric falloff.
-* **Why it looks fake:** Mismatched acutance and noise floors immediately betray two different cameras/lenses.
-* **Fix:** Slightly blur the backpack (often just a 0.3–1.0 px Gaussian or Lens Blur, plus subtle depth falloff toward its back edges) to match the sharpness of objects at the same focal plane in the trail photo. Match the background's **grain/noise** over the cutout.
-
-### 5. Missing Grounding & Edge Integration
-* **The clash:** Even with a perfect cutout edge, a pasted object has no physical interaction with the scene.
-* **Why it looks fake:** Real objects block ambient light where they meet a surface and pick up subtle optical bleed around their edges.
-* **Fix:**
-  * **Contact shadow (ambient occlusion):** Paint a tight, dark, soft-edged shadow directly where the backpack meets the ground/surface, plus a wider, very soft, cool-tinted diffuse shadow falling slightly down-left.
-  * **Light wrap:** Gently bleed the bright/warm background haze slightly over the silhouette edges (a few pixels at low opacity) so the cutout edge doesn't look razor-cut against the background.
-
----
-
-**Quick diagnostic trick:** Convert the composite to **black and white** to match black levels, contrast, and light direction first, then check a **saturation map** (Hue/Saturation or Selective Color check layer) to make sure the olive canvas isn't more saturated than the damp-earth forest around it.
+**Quick test:** view the composite small and in greyscale. If the bag still jumps out, the problem is light or contrast. If it only jumps out in colour, it's white balance or saturation.

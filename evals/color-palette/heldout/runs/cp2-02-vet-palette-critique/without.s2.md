@@ -1,28 +1,32 @@
-The palette has no contrast and no hue variety, so nothing stands out and everything looks muddy. I didn't render it. These are numbers from the hex values.
+**Almost every color is a greyed olive-khaki at a similar, middling lightness.** That causes both problems:
 
-**1. Everything is the same color.**
-Five of the six colors are desaturated olive, khaki or sage, with hues between about 43° and 90° and saturation mostly 13–26%. That's the usual recipe for "muddy": yellow-brown with the chroma drained out. It reads as dusty and tired, the opposite of warm and friendly.
+- **Muddy:** the colors are low in saturation and lean yellow-green. That reads as khaki, cardboard or faded canvas rather than warm. Warmth tends to come from clear creams, corals, apricots and browns.
+- **Tired:** there's very little light-dark contrast, so nothing stands out and people have to work to read it.
 
-**2. Body text is nearly unreadable.**
-`#a39b82` on `#cfc8b0` is about **1.65:1**. WCAG AA needs 4.5:1. This is probably the biggest contributor to the tired feeling, because the whole page looks faded.
+The second is also a real usability problem, especially for a worried owner reading vet advice on a phone:
 
-**3. Nothing has hierarchy.**
-- Primary (`#8a7f5c`) and secondary (`#7d8a6b`) buttons have almost the same lightness and saturation, so users can't tell which action matters.
-- Links (`#9c8b5e`) are nearly the same color as body text (`#a39b82`), so they don't read as clickable.
-- Primary buttons on the background are only about 2.4:1, so they barely separate from the page. White text on them is about 4:1, which is borderline.
+| Pairing | Contrast | Usual minimum (WCAG AA, normal text) |
+|---|---|---|
+| Body text on background | **1.7:1** | 4.5:1 |
+| Links on background | **2.0:1** | 4.5:1 |
+| Error text on background | **2.6:1** | 4.5:1 |
+| White label on primary button | **4.0:1** | 4.5:1 |
+| White label on secondary button | **3.7:1** | 4.5:1 |
 
-**4. The error color is too quiet.**
-`#b5654a` is the only color with a distinct hue, but it's about 2.5:1 against the background. Errors in a health app need to be noticed.
+Your primary and secondary buttons are also nearly the same lightness, so neither looks like the main action.
 
-**5. The background is dark and yellow.**
-`#cfc8b0` is a mid-light beige, so it dulls everything on top of it. Warm doesn't have to mean dim. Cream or off-white backgrounds feel warmer and friendlier.
+Here's a palette that keeps it warm and friendly:
 
-**How I'd fix it**
-- Make the background a light warm cream (around `#FFF8EE`) and the text a deep warm brown (around `#3A2E28`). That gives high contrast and still feels warm.
-- Choose one saturated primary, such as a coral/terracotta or a friendly teal, with enough contrast for white button text.
-- Make the secondary clearly different: an outlined button, or a tint of the primary, rather than another muted green.
-- Make links their own color and underline them, so they differ from body text.
-- Keep the error red, but darker and more saturated, and pair it with an icon.
-- Keep the earthy sage and khaki as small accents, such as illustrations and card tints. They work as supporting colors but not as the whole palette.
+| Role | Color | Contrast |
+|---|---|---|
+| Page background | `#FFF8EF` (cream) | |
+| Body text | `#3D2E26` (cocoa) | about 12:1 on cream |
+| Primary button | `#1F6F6A` (teal), white label | about 6:1 |
+| Secondary button | Cream fill, teal border and label | about 5.6:1 |
+| Links | `#1F6F6A`, underlined | about 5.6:1 |
+| Highlight | `#FFC56E` (apricot), cocoa text | about 8:1 |
+| Error messages | `#B3261E` (red), with an icon | about 6:1 |
 
-I can write out a full palette with checked contrast ratios, or a quick HTML mock of a screen in both versions so you can compare them side by side. Which would you like?
+The warmth comes from the cream, cocoa and apricot. The teal gives your actions a clear, calm color that stands apart from them. I avoided a terracotta primary button because it would look too much like an error.
+
+Use apricot as a fill behind things, never as text on cream, where it would be too faint. If you share your stylesheet or theme file, I can apply these.

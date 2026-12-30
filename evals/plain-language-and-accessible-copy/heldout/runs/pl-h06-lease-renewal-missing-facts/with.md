@@ -1,63 +1,81 @@
 # Lease Renewal Notice
 
-**Date:** [notice date]  
-**To:** [tenant name(s)]  
-**Property and unit:** [property name], [building street address], Unit [unit number]
+**Date:** [DATE DELIVERED]
+**To:** [TENANT NAME(S), all adults on the lease]
+**Address:** [BUILDING ADDRESS], Unit [NUMBER]
+**From:** [OWNER / MANAGEMENT COMPANY NAME]
 
-Your current lease ends on **[current lease end date]**. Starting **[effective date]**, the monthly rent for Unit [unit number] will change from **[current monthly rent]** to **[new monthly rent]**. Please let us know by **[response deadline]** whether you plan to renew your lease or move out.
+Dear [TENANT NAME(S)],
 
-## Key details at a glance
+Thank you for making your home with us. **Your current lease ends on [LEASE END DATE].** We would be glad to have you stay, and this notice explains your options.
 
-- **Current lease ends:** [current lease end date]
-- **Current monthly rent:** [current monthly rent]
-- **New monthly rent:** [new monthly rent]
-- **Date new rent starts:** [effective date]
-- **New lease length:** [new lease length]
-- **Other lease changes:** [list any other changes, or write "None — all other lease terms stay the same"]
-- **Response deadline:** [response deadline]
-- **Move-out notice required:** At least [move-out notice period] before [current lease end date] (no later than **[move-out notice deadline]**)
+### Your new rent
 
-## Option 1: Renew your lease
+| | |
+|---|---|
+| Current monthly rent | $[CURRENT RENT] |
+| New monthly rent | $[NEW RENT] |
+| Monthly change | [INCREASE / DECREASE] of $[AMOUNT] |
+| New rent takes effect | [EFFECTIVE DATE] |
+| New lease term | [START DATE] to [END DATE], or [MONTH-TO-MONTH] |
 
-If you want to stay and renew your lease at **[new monthly rent]** a month starting **[effective date]**:
+Other changes to your lease: [LIST CHANGES, OR "None"]
 
-1. Review [name of attached renewal document or written renewal terms], including the new lease length and rent.
-2. Tell us you want to renew by **[response deadline]** using one of these methods:
-   - [accepted renewal method 1, such as returning the signed renewal agreement to the office]
-   - [accepted renewal method 2, if offered]
-3. Reach out to the office before signing if you have any questions about the terms.
+### Please reply by [RESPONSE DEADLINE]
 
-Your renewal takes effect once [state when renewal becomes binding, such as after everyone named on the lease and management sign].
+Choose one option on the reply form below.
 
-## Option 2: Move out when your lease ends
+- **To renew:** Return the form. We will send you a lease to review and sign by [SIGNING DEADLINE]. [STATE WHETHER THE FORM ALONE IS BINDING.]
+- **To move out:** Return the form, or give us written notice, at least **[NOTICE PERIOD] days before [LEASE END DATE]**, which means no later than **[LAST DATE TO GIVE NOTICE]**. We will send information about the move-out inspection and your security deposit.
 
-If you plan to move out instead of renewing, you need to give us written notice at least **[move-out notice period]** before **[current lease end date]**.
+### If we don't hear from you
 
-1. Send us written notice stating your planned move-out date no later than **[move-out notice deadline]**.
-2. Deliver your written notice using one of these approved methods so we have a dated record:
-   - [accepted move-out notice method 1]
-   - [accepted move-out notice method 2, if offered]
-3. After we receive your notice, we will send you move-out instructions, including [key return steps and any other move-out details].
+If we do not receive your reply by [RESPONSE DEADLINE], [CHOOSE ONE, BASED ON YOUR LEASE AND LOCAL LAW]:
 
-## What happens if you do not reply
+- **A.** your tenancy will continue month-to-month starting [DATE], at $[MONTH-TO-MONTH RENT] per month, under the terms allowed by your lease and the law.
+- **B.** your lease will end on [LEASE END DATE], and you will be expected to move out by that date.
+- **C.** your lease will renew automatically for [TERM] at $[RENT] per month, as provided in section [NUMBER] of your lease.
 
-If we do not receive your renewal response by **[response deadline]** and you have not sent written move-out notice by **[move-out notice deadline]**, [insert the exact outcome from your current lease and local law — for example, whether the tenancy ends on [current lease end date], shifts to month-to-month (a monthly lease with no fixed end date) at [month-to-month rent], or renews automatically].
+This notice does not limit any rights you have under your lease or under federal, state, or local law.
 
-[If additional notice is still required to end a month-to-month or renewed lease, state how much notice is required and how to send it.]
+### Questions or help
 
-## Questions or office contact
+We are happy to talk through your options. If you need this notice in another language or format, or need a reasonable accommodation, please let us know.
 
-We appreciate having you in our building and are happy to talk through your options before you decide. Please contact our office:
+**Property office:** [ADDRESS]
+**Phone:** [PHONE]
+**Email:** [EMAIL]
+**Office hours:** [DAYS AND TIMES]
 
-- **Office name:** [property office name]
-- **Address:** [property office street address, suite or unit]
-- **Hours:** [office hours]
-- **Phone:** [office phone number]
-- **Email:** [office email address]
-- **Contact:** [manager name and title]
+Sincerely,
+
+[NAME]
+[TITLE]
 
 ---
 
-**Notes before sending**
-1. Replace every `[bracketed]` field with your finalized details, delete any unused method lines, and check that `[response deadline]`, `[move-out notice deadline]`, delivery methods, and the non-reply outcome match your existing lease and local landlord-tenant rules (including whether the two deadlines are the same date or different).
-2. If your lease or local law requires exact disclosure wording (for example, specific rent-increase text, statutory timelines, or tenant-rights statements), keep that official wording unchanged alongside this notice and state that the required wording governs.
+## Tenant Reply Form
+
+**Tenant name(s):** ______________________
+**Unit:** ______
+
+☐ I/We want to **renew** at the new rent described above.
+☐ I/We will **move out** on or before ______________ (date).
+☐ I/We have questions. Please contact me/us at ______________________.
+
+*Checking "questions" does not extend any deadline.*
+
+**Signature(s):** ______________________ **Date:** ________
+
+**Return to:** [OFFICE ADDRESS / DROP BOX / EMAIL] by [RESPONSE DEADLINE]
+
+---
+
+## Before you send it (not part of the notice)
+
+- **Check the timing.** Many states and cities set minimum notice for rent increases or non-renewal, sometimes longer for large increases or long-term tenants. Rent control or "just cause" rules may also limit what you can change, and subsidized units may have extra requirements.
+- **Choose the no-reply outcome carefully.** You can't necessarily pick any of A, B, or C. Silence alone may not legally end a tenancy, and automatic renewal clauses may require specific wording or a separate reminder.
+- **Line up the dates.** Set the response deadline on or before the last date to give move-out notice.
+- **Deliver it properly.** Use a method your lease and local law accept, and keep a record for each unit.
+
+If you tell me the city and state, I can help you work out which rules to check.

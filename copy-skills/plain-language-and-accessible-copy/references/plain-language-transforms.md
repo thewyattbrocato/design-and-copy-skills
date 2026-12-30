@@ -20,7 +20,18 @@ Simplifying wording never means softening or changing legal, financial, or eligi
 - **Keep every exception and limit:** If a warranty excludes commercial use or requires an original receipt within a fixed window, keep every exclusion and deadline visible in plain bullets ("What is not covered").
 - **Keep exact modal strength:** Do not turn `"may be reduced or denied"` into `"will be denied"` or `"will be approved"`. Match the exact certainty of the source.
 - **Keep exact dates, thresholds, and addresses:** Never round a dollar cutoff, shorten a calendar-day count to "about two weeks", or drop a suite number.
-- **Summary beside binding text:** When a regulated contract or plan booklet requires exact legal wording, label the rewrite as a plain-language summary and note that the official policy wording governs.
+- **Summary beside binding text:** When a regulated contract or plan booklet requires exact legal wording, label the rewrite as a plain-language summary and note that the official policy wording governs. On a form, run the summary in the order the reader decides: what this is and who it covers, what they get, what it does not cover, what they must do, then the official wording, then how to sign and return it.
+
+## Readability formulas, layered summaries, and literacy
+
+- **Formulas are early-warning alarms, not comprehension tests:** Grade-level scores count sentence length and syllables only—they cannot check whether a reader can find the deadline, grasp a rule, or apply an exception. Never replace accurate, familiar words with awkward short substitutes just to chase a target grade number.
+- **Layered summaries over separate duplicate pages:** For dense or long documents, open with a brief **Key points** box (what happened, deadline, action) above the full detail, or pair an Easy Read version when the audience needs it. Prefer updating one main page cleanly over maintaining a separate "plain version" URL—separate alternate versions routinely drift out of date and leave readers with stale rules.
+- **Check all three literacy demands:**
+  - *Prose literacy:* plain, continuous sentences carrying rules and explanations.
+  - *Document literacy:* scanning forms, tables, checklists, and bulleted conditions without hunting across columns.
+  - *Quantitative literacy:* working with dates, fees, percentages, and cutoffs. Show exact dates and totals explicitly (when all inputs are supplied) rather than making readers compute intervals or compare raw ratios.
+- **Front-loading and quick exits:** In headings and link lists, lead with the exact word the reader is scanning for (drop `"How to..."`, `"Information about..."`, `"When will my..."`). Put a one-line scope check near the top of conditional notices so ineligible readers exit immediately instead of reading four paragraphs first.
+- **Familiar punctuation:** In public-service and consumer notices, prefer periods, commas, and question marks. Replace semicolons with two sentences, spell out slash pairs (`"and"` / `"or"` instead of `"/"`), and avoid nested parentheses or unnecessary square brackets (reserve brackets for genuine missing-fact placeholders).
 
 ## Task-first layout for stressed readers
 

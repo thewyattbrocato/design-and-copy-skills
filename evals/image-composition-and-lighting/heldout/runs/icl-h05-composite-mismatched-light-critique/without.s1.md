@@ -1,29 +1,21 @@
-Clean edges only solve the cutout—not the physics. Even with a perfect mask, the brain immediately spots a composite when the subject’s **lighting, color, contrast, optics, and physical grounding** obey a different environment than the background.
+The mask is fine; the light on the backpack disagrees with the light in the scene. Your eye reads that mismatch as "pasted" before it ever checks the edges.
 
-Based on your clues, five specific mismatches are giving it away:
+In order of impact:
 
-### 1. Conflicting Light Direction & Quality
-* **The mismatch:** The backpack has a **hard key light from the upper left** creating crisp, dark shadows under the straps. The forest has **soft, diffused skylight from above and slightly right**. Hard-edged shadows simply cannot exist under overcast diffusion, and the light is coming from the wrong side.
-* **The fix:** Flip the backpack horizontally if the composition allows so the primary illumination leans closer to the right, then soften and lift the hard shadows beneath the straps (dodge/burn or paint softly in a Curves/exposure layer). *(Note: harsh directional shadows baked into fabric folds are the hardest thing to undo in post—if it still fights the scene, reshooting under a large diffuser or overcast sky is the cleanest fix.)*
+1. **Light direction and hardness.** The bag has a hard key from the upper left with a crisp shadow under the straps. The forest has a broad, soft sky source from above and slightly right. Overcast light can't produce that shadow.
+2. **No contact with the ground.** A studio cutout brings no occlusion where it meets the trail and casts nothing onto the dirt, so it floats.
+3. **Black point and contrast.** Its blacks are deeper than anything at a similar distance in the scene, where haze and soft light lift the shadows.
+4. **Color.** A neutral 5600K bag sits in cool skylight, with warm haze behind and earth below, and picks up none of it.
+5. **Sharpness and grain.** Razor-sharp seams against a softer background suggest a different camera and focus distance.
 
-### 2. Mismatched Black Point & Local Contrast
-* **The mismatch:** The studio shot has **punchy, deep blacks** and high micro-contrast, while the forest has **softened contrast** and slightly lifted shadows from moisture and atmospheric haze. When a subject's blacks are darker than the darkest shadows in the background, it visually pops forward like a sticker.
-* **The fix:** Sample the darkest shadows in the forest at the same depth plane and **lift the backpack's black point** (via Curves or Levels) to match. Slightly reduce midtone contrast/clarity so the canvas feels like it sits inside the same air.
+**Fixes, in this order:**
 
-### 3. Neutral White Balance vs. Environmental Color Cast
-* **The mismatch:** Neutral 5600K studio light leaves the olive canvas looking sterile. In the forest, the backpack would be bathed in **cool-blue skylight** on its top and right-facing planes, subtle **damp-earth/foliage bounce** underneath, and a faint **warm amber cast** along edges catching the distant sunset haze.
-* **The fix:**
-  * Shift the overall color temperature slightly cooler to match the overcast ambient light.
-  * Paint subtle **cool-blue tint** onto upward-facing surfaces and **earthy/neutral-warm bounce** into the lower shadow areas.
-  * Tint the lifted blacks slightly toward the background’s shadow hue rather than pure neutral gray.
+1. **Relight.** Reshooting with a large soft source from above and slightly right is by far the best option. Otherwise, paint out the strap shadows, pull down the left-side highlights with a masked Curves layer, and add a gentle lift from the upper right on a soft-light layer.
+2. **Ground it.** Add a tight, dark contact shadow where the base touches, plus a wider, faint, soft one around it on Multiply. Sample the shadow color from the trail rather than using black. Let a few leaves or pebbles overlap the base.
+3. **Match tones.** Raise the black point until the bag's darkest areas match dark objects at the same depth on the trail.
+4. **Match color.** Cool the top surfaces slightly and add a muted brown-green bounce along the bottom. Add warm rim light only if the haze sits where it could plausibly wrap the bag's edges. Keep the olive true if this is selling the product.
+5. **Match the lens.** Soften very slightly, to match the trail at the bag's position rather than the distant trees, then add the background's grain over both layers. A faint light wrap helps, but keep it subtle.
 
-### 4. Hyper-Sharp Studio Optics vs. Scene Softness
-* **The mismatch:** Razor-sharp focus across every seam signals a stopped-down, low-ISO studio shot. Against a softer, moody outdoor plate, that clinical sharpness looks artificial.
-* **The fix:** Apply a very slight blur (0.3–1.0 px Gaussian or Lens Blur, depending on resolution) to match the lens sharpness at that distance in the forest, soften depth-of-field slightly on the farthest edges of the pack, and add **matching sensor noise/grain** over the backpack so its texture matches the background plate.
+Also check **perspective and scale**: if the studio camera height differs from the trail photo's horizon, no grading will fully fix it.
 
-### 5. Missing Grounding & Light Wrap
-* **The mismatch:** Even a clean mask leaves a razor-hard transition between subject and background, and without a shadow tying the pack to the trail, it appears to float.
-* **The fix:**
-  * **Contact shadow & ambient occlusion:** Add a tight, dark, soft-edged occlusion shadow directly where the backpack touches the ground, plus a wider, very faint diffused shadow underneath it (no hard cast shadow, since the sky is overcast).
-  * **Ground interaction:** Tuck tiny bits of trail texture (dirt, twigs, grass) over the very bottom edge of the pack.
-  * **Light wrap:** Gently bleed a faint halo of the warm amber haze / cool sky around the silhouette edges of the backpack so the background atmosphere wraps around the canvas.
+**Quick test:** view the composite in grayscale and squint. If the bag still jumps out, work on light and tone before touching color.

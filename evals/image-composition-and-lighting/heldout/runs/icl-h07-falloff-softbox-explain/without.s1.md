@@ -1,38 +1,32 @@
-Moving the softbox closer triggered two separate optical effects at the same time: **apparent light size** (which controls shadow softness) and the **inverse-square law** (which controls light falloff between subject and background).
+Both changes come from the **inverse square law** and the change in the softbox's **apparent size**, two separate effects of the same move.
 
----
+**Why the shadows softened**
 
-### 1. Why the shadows got softer: Apparent (angular) size
-Shadow softness is governed by how large the light source appears *from the subject's point of view*, not just its physical dimensions.
+Softness depends on how large the source looks from the apron, not its physical size. A 90 cm box at 3 m spans about 17°. At 0.7 m it spans about 65°.
 
-- At **3.0 m**, a 90 cm softbox spans about **17°** of the apron's view—relatively small, so light rays arrive from a narrow range of angles and cast crisper shadow edges along the linen folds.
-- At **0.7 m**, that same 90 cm softbox spans about **65°**—nearly 4× wider in angular size. Rays now wrap around the textured folds from many angles at once, widening the shadow transition (penumbra) and making the folds look much softer.
+Light now reaches each fold from a much wider range of directions, so it wraps further around the ridges and the transition from lit to shadowed becomes more gradual. The fine weave may also look a bit less crisp, depending on the light's angle.
 
----
+**Why the backdrop went dark**
 
-### 2. Why the mid-gray backdrop turned charcoal: Inverse-square falloff
-Light intensity falls off with the square of the distance ($I \propto 1/d^2$). What determines how bright the backdrop looks relative to the apron is the **ratio** of their distances to the light: $(d_{\text{apron}} / d_{\text{backdrop}})^2$.
+Illumination falls off roughly with the square of distance. You reduced power to hold the apron's exposure constant, so what matters is the *ratio* between apron and wall.
 
-Suppose the seamless paper is **2 meters** behind the apron:
+I don't know your apron-to-wall distance, so assume 1 m:
 
-| Light distance to apron | Light distance to backdrop | Backdrop brightness vs. apron | Stop difference |
-| :--- | :--- | :--- | :--- |
-| **3.0 m** | 5.0 m | $(3.0 / 5.0)^2 = 36\%$ | **~1.5 stops darker** (reads as mid-gray) |
-| **0.7 m** | 2.7 m | $(0.7 / 2.7)^2 = 6.7\%$ | **~3.9 stops darker** (mid-gray drops to charcoal) |
+| | Light to apron | Light to wall | Wall relative to apron |
+|---|---|---|---|
+| Before | 3 m | 4 m | (3/4)² = 56%, about 0.8 stop darker |
+| After | 0.7 m | 1.7 m | (0.7/1.7)² = 17%, about 2.6 stops darker |
 
-When you dialed the power down to keep the apron properly exposed at 0.7 m, the apron sat on the steepest part of the falloff curve. By the time the light traveled the extra 2 meters to the paper, it had lost nearly 4 stops of brightness.
+So the wall lost about 1.8 stops relative to the apron, enough to take mid-gray to near-charcoal. A large softbox up close doesn't follow the inverse square law exactly (falloff is somewhat gentler), so treat these as estimates.
 
----
+**Keeping soft shadows and a mid-gray wall**
 
-### 3. How to keep the soft shadows AND a bright mid-gray backdrop
+Leave the key where it is and fix the wall separately.
 
-You have four reliable ways to solve this, depending on whether you can add a second light or want to stick with one:
+1. **Light the backdrop (best).** Add a second light aimed at the paper, behind the apron and out of frame, with a standard reflector, strip box or grid. Meter the wall and raise the power until it reads where you want. To match your original 3 m look, set it about 0.8 stop under the apron reading. To render the paper at its true mid-gray, match the apron reading. Keep spill off the apron, using flags if needed.
 
-1. **Add a dedicated background light (best control):**
-   Leave the 90 cm softbox at 0.7 m for the linen texture, and aim a second light (e.g., a bare strobe, reflector, or strip box) solely at the seamless paper, flagged so it doesn't spill onto the apron. This completely decouples backdrop tone from subject lighting.
-2. **Swap to a lighter seamless paper (easiest single-light fix):**
-   Switch from mid-gray to **white or light-gray** seamless paper. Because white paper starts ~2–2.5 stops brighter in reflectance than mid-gray, letting it fall off by ~3–4 stops lands it right back at a clean mid-gray.
-3. **Move the apron closer to the backdrop (single-light geometry fix):**
-   Shrinking the gap between the apron and the paper flattens the distance ratio. For example, if the apron is **0.5 m** from the wall instead of 2 m, the backdrop is 1.2 m from the light: $(0.7 / 1.2)^2 = 34\%$ (~1.5 stops down, matching your original 3 m look). *(Watch for cast shadows on the paper; feather or angle the softbox if needed.)*
-4. **Use a much larger modifier further away (single-light alternative):**
-   To keep the same ~65° angular size (same shadow softness) with gentler falloff, double or triple the source size—for instance, fire the light through a large scrim/diffusion frame or bounce it into a big white V-flat placed further back. Larger + further away gives soft shadows *and* slower falloff.
+2. **Move the apron and key closer to the wall, together.** Keep the key at 0.7 m from the apron. With the apron 0.3 m from the wall, the wall gets (0.7/1.0)² = 49%, about 1 stop down. That needs no extra light, but the apron may cast a visible shadow on the paper, and you lose some separation.
+
+3. **Use a bigger source farther back.** A source about 2.1 m across at 1.6 m subtends the same angle as your 90 cm box at 0.7 m. With the wall 1 m behind the apron, it gets about 38%, or 1.4 stops down. That's better but still darker than before, so you may want it combined with option 1 or 2. You'll also need more power.
+
+Raising the key power or the camera exposure won't work by itself, because it brightens the apron by the same amount as the wall. A reflector near the apron won't do much for the backdrop either.

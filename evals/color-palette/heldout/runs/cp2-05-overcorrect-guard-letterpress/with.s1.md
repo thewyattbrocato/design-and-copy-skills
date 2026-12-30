@@ -1,24 +1,14 @@
-Your palette already works, so I wouldn't change any of the five colors. I did this by hand, so treat the contrast ratios as estimates.
+I'd keep all five colors. It's a coherent palette: warm paper, a deep blue-green ink that's softer than black, and rust as the only loud color. Swapping hex values is unlikely to make it feel more premium.
 
-**What's already working**
-- **Neutrals:** Ink and Muted lean slightly blue-green, and Paper leans warm. That's why it feels like stationery and not default black on white.
-- **One accent:** Rust is the only warm saturated color, so links and buttons stand out clearly.
-- **Contrast on Paper:**
-  - Ink: about 13:1.
-  - Muted: about 4.9:1.
-  - Rust: about 4.8:1, which passes for body-size links.
+Two things to watch in how you use them (ratios are my hand-calculated estimates, on your paper color):
 
-**Small fixes**
-1. **Sage tags with text.** Sage is about 3:1 against Paper, which is fine for rules but too low for text. Ink on a Sage tag is about 4.3:1, just under 4.5. Keep tag text at 14px or larger and semibold, or use a paler tag fill of `#dfe6df` with Ink text, which is roughly 11:1. Sage then stays as the rule or border color.
-2. **Rust hover state.** Add `#8f3720` for link and button hover. It's about 6.8:1 on Paper, and the darker shade reads as a deliberate press. You don't have a hover color yet.
-3. **Rust on a card.** If you add a card or panel color such as `#ede6d6`, Rust text on it drops to about 4.4:1. Keep small Rust links on Paper itself, or use the `#8f3720` shade on cards.
+1. **Underline your links.** Rust reads fine on paper (about 4.8:1), but it's almost the same lightness as Muted. A rust link in a caption can disappear for a color-blind reader or on a black-and-white printout.
+2. **Keep Sage away from small text.** It's about 3:1 on paper, and Ink on a solid Sage fill is only about 4.3:1. For tags, use a Sage border with Ink text on the paper background. Your decorative rules are fine as they are.
 
-**What will make it feel more premium**
-Your friend's impression probably comes from how the colors are used, not from the colors. These help most:
-- Use Rust sparingly, on one button or link per screen and not on headings.
-- Leave generous Paper space around things.
-- Use thin Sage hairlines as dividers.
-- Don't add gradients or shadows.
+Ink (about 13:1) and Muted (about 4.9:1) both work for text, as do Paper-colored labels on Rust buttons (about 4.8:1).
 
-**Print**
-Hex values won't match your printed price list. Paper stock, ink, and press impression shift the result, so proof Rust and Sage on your actual stock. If you print with spot inks, pick the nearest ink match by eye on that stock.
+For more polish, I'd look at spacing and type first: wider margins, a consistent type scale, prices aligned in a column, and thin rules used sparingly. Using Rust in fewer places may help too.
+
+For the printed price list, don't match from the screen. Choose your inks against swatches on uncoated stock and proof on the actual paper. Let the stock supply the Paper color rather than printing it as a background.
+
+If you send me a screenshot or the price list itself, I can point to specific changes.

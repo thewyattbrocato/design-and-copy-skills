@@ -13,7 +13,7 @@ Load this when a color behaves differently in place, for dark themes, images, au
 
 ## Text on images
 
-- Contrast is a property of the image, so fix the image: an overlay (dark under light text, light under dark), lowered image contrast, a colorized duotone, or a soft glow-like text shadow with large blur and no offset. A little of two methods beats a heavy dose of one.
+- Contrast is a property of the image, so fix the image: a scrim that is densest at the text edge and gone before the subject, an even overlay (dark under light text, light under dark), lowered image contrast, a colorized duotone, or a soft glow-like text shadow with large blur and no offset. A little of two methods beats a heavy dose of one.
 - Check the brightest or busiest region under the text. Translucent white text on a photo or a colored panel looks washed out and lets the picture show through the letters; use a solid hue-matched tint.
 - A scrim is a veil that shifts everything beneath it at once; account for that in the image's colors.
 

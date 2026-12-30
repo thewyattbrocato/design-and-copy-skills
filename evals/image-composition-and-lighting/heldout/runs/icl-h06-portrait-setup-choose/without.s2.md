@@ -1,41 +1,34 @@
-### Portrait A: Veteran Children’s Librarian
-*Goal: Approachable, trustworthy, open, and welcoming*
+The pair works best if (A) is bright, level and nearly frontal, and (B) is directional, darker and more spacious. Distances assume a full-frame camera, vertical head-and-shoulders framing, and a source of about 90–120 cm.
 
-1. **Camera Height:** **Strict eye level.**
-   * *Why:* Places the viewer on equal footing with the subject, fostering direct rapport and warmth. Shooting down would diminish a veteran professional; shooting up would introduce formality or authority that works against approachability.
-2. **Lens Focal-Length Feel & Working Distance:** **50mm–70mm full-frame equivalent** at **5–7 ft (1.5–2.1 m)** (waist-up to head-and-shoulders framing).
-   * *Why:* Avoids wide-angle facial distortion while staying close enough to preserve conversational, "across-the-table" intimacy. Longer telephotos (135mm+) flatten space and can feel observational or detached.
-3. **Lighting Orientation & Angle:** **Broad lighting**; **20°–35° off-axis horizontally** and **15°–25° above eye level vertically** (soft loop lighting).
-   * *Why:* Illuminating the side of the face turned toward the camera opens up the features and reads as candid and welcoming. A modest vertical angle keeps the eye sockets bright with lively catchlights and softens facial texture rather than raking across lines.
-4. **Approximate Key-to-Fill Ratio:** **2:1 to 3:1** (1–1.5 stops), using the **white side** of the foam board close on the shadow side (and angled slightly upward if needed).
-   * *Why:* Retains gentle three-dimensional modeling without deep shadow pockets, keeping the overall tonality bright, clear, and reassuring.
-5. **Subject-to-Background Distance Strategy:** **Relatively close to a light- or mid-toned background—approx. 3–5 ft (1–1.5 m)**—with the light backed off slightly from the subject to reduce falloff between subject and backdrop.
-   * *Why:* With only one light, inverse-square falloff governs background brightness. Keeping the subject close enough for controlled spill lets the single key light illuminate both subject and backdrop in one pass for an airy, open tone, while 3–5 ft still prevents harsh cast shadows and allows gentle background blur.
+| | A: Children's librarian | B: Astrophotographer |
+|---|---|---|
+| **Camera height** | Eye level | 5–10 cm below eye level |
+| **Lens and distance** | 85 mm at about 1.7 m | 105 mm at about 2.2 m |
+| **Orientation** | Gentle broad | Short |
+| **Face turn from camera** | 10–15° away from the key side | 30–40° toward the key side |
+| **Key angle** | 25–30° from the lens axis, 25–30° above the eyes | 65–75° from the lens axis, 35–40° above the eyes |
+| **Key-to-fill** | About 2:1 (1 stop) | About 6:1 (2.5 stops) |
+| **Subject to background** | 1–1.5 m | 2.5–3 m |
 
----
+## A: Open and welcoming
 
-### Portrait B: Night-Sky Astrophotographer
-*Goal: Introspective, low-key, quiet, and contemplative*
+- **Height:** Eye level puts viewer and sitter on equal footing. For someone who has spent a career getting down to children's height, a lens that neither looks up nor down suits the subject. Have them sit and lean in slightly.
+- **Lens:** 85 mm at 1.7 m keeps features natural while still feeling conversational. You can talk without raising your voice, which helps the expression.
+- **Light:** Broad lighting puts the lit side of the face toward the camera, so more of what the viewer sees is bright. Keeping the key fairly frontal gives a soft loop shadow and light in both eyes. If it widens the face more than you like, turn the head the other way for a mild short light and keep everything else.
+- **Fill:** Put the white side of the board about 50 cm from the shadow cheek. Shadows should show form without suggesting mood.
+- **Background:** Use a warm mid-tone, or bookshelves thrown soft at f/4. The short separation lets enough light reach the background to keep it airy, at roughly 1–2 stops under the face.
 
-1. **Camera Height:** **Eye level to subtly below eye level** (chin-to-upper-chest height, ~2–4 in below the eyes).
-   * *Why:* Keeps the portrait grounded while adding quiet dignity and a subtle visual cue of looking upward/outward—echoing the posture of someone who studies the night sky—without feeling theatrical or imposing.
-2. **Lens Focal-Length Feel & Working Distance:** **85mm–135mm full-frame equivalent** at **8–12 ft (2.4–3.6 m)**.
-   * *Why:* Greater working distance creates respectful psychological space so the viewer feels like a quiet observer rather than intruding on a private moment. The narrower field of view also makes it easier to isolate a clean, dark background.
-3. **Lighting Orientation & Angle:** **Short lighting**; **45°–75° off-axis horizontally** and **30°–45° above eye level vertically** (Rembrandt to near-split lighting, feathered forward away from the backdrop).
-   * *Why:* Turning the shadowed side of the face toward the camera carves out facial planes and immediately establishes depth and introspection. The steeper vertical angle adds directional, nocturnal weight (evoking overhead starlight/moonlight) while keeping a restrained catchlight in the key-side eye.
-4. **Approximate Key-to-Fill Ratio:** **6:1 to 8:1** (2.5–3 stops), using the **black side** of the foam board close to the shadow side as **negative fill**.
-   * *Why:* In a single-light setup, ambient room bounce will quickly lift shadows and ruin a low-key mood. Close negative fill absorbs stray bounce to hold rich, quiet shadow density while retaining subtle detail.
-5. **Subject-to-Background Distance Strategy:** **Far from the background—at least 8–12+ ft (2.5–3.5+ m)**—paired with placing the key light **close to the subject** and feathered away from the backdrop.
-   * *Why:* Maximizing inverse-square falloff causes light intensity to drop several stops between the subject and the backdrop. Even a mid-gray wall will fall into deep charcoal or near-black with zero spill, achieving a true low-key aesthetic from a single source.
+## B: Quiet and contemplative
 
----
+- **Height:** A slightly low lens adds a sense of looking upward without becoming heroic. Ask for a gaze just off camera toward the key and a little above the lens.
+- **Lens:** 105 mm at 2.2 m gives a calmer, more observed feeling. The extra physical space also helps a reserved sitter settle.
+- **Light:** Short lighting leaves most of the visible face in gradual shadow. Aim for a small, soft triangle of light on the near cheek, and check that both eyes keep a catchlight.
+- **Fill:** Use the black side of the board 50–80 cm from the shadow side to absorb room bounce. If the near eye disappears, pull the board back or switch to white at a distance. It should read as night, not menace.
+- **Background:** Use deep charcoal or blue-black. Bring the key close (about 80 cm) and feather it forward, away from the background, aiming for 3 or more stops under the face. Flag spill with a second board only if you have one, since the reflector is already in use.
 
-### Quick Comparison
+## On set
 
-| Element | (A) Children’s Librarian | (B) Astrophotographer |
-| :--- | :--- | :--- |
-| **Camera Height** | Eye level | Eye level to slightly below (2–4 in) |
-| **Focal Length / Distance** | 50–70mm eq. / 5–7 ft | 85–135mm eq. / 8–12 ft |
-| **Orientation & Angle** | Broad; 20°–35° H, 15°–25° V | Short; 45°–75° H, 30°–45° V |
-| **Key-to-Fill Ratio** | 2:1–3:1 (white board fill) | 6:1–8:1 (black board negative fill) |
-| **Subject–Background** | Close (3–5 ft) for gentle spill | Far (8–12+ ft) + close key for rapid falloff |
+- **Aperture:** Start at f/4 for both and focus on the near eye.
+- **Measuring the ratio:** Compare readings from the lit and shadow cheeks with a spot meter, keeping exposure settings fixed. These figures are starting points, so judge the final ratio on a test print, especially for B, because shadows often block up in catalog reproduction.
+- **Glasses:** If either sitter wears them, raise the key or move it farther to the side until the reflections clear the eyes.
+- **Keeping them a pair:** Match the crop, eye position on the page and white balance. Let light and space carry the difference. For B, I would avoid a composited starry sky; a small catchlight and a dark background are enough.

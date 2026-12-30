@@ -1,11 +1,7 @@
-If you're tired of guessing how long your coffee sat on a shelf, Hearthstone Roasters roasts its whole-bean subscription to order on Tuesdays. And every order ships in compostable bags.
+**Host read, :30**
 
-Still finishing your last bag, or heading out of town? Coffee doesn't have to pile up on the counter. You can pause or skip anytime from a text link.
+> Ever have coffee piling up because the next bag showed up too soon? Hearthstone Roasters, today's sponsor, has a whole-bean subscription you can pause or skip anytime, right from a text link. Your coffee is roasted to order on Tuesdays, and it ships in compostable bags. So if you like buying your beans whole and grinding them yourself, give it a try. That's Hearthstone Roasters, at **[web address]**.
 
-Visit [vanity URL] to check out Hearthstone Roasters.
+It's 67 words plus the web address. A short address brings it to about 72, which fits 30 seconds at a relaxed 145 words per minute.
 
-**Target runtime:** 30 seconds  
-**Spoken word count:** 67 words as written (65 excluding `[vanity URL]`; about 70 spoken words if `whole-bean` counts as two and the URL reads as four, pacing at roughly 134–140 WPM).
-
-- **Confirm before recording:** Replace `[vanity URL]` with a short, easy-to-say address (and re-check the total if it takes more than four spoken words).
-- **Intentionally left out:** No promo code, listener discount, subscriber count, shipping-speed claim, or plastic-free/composting claim was included. If you add a code or offer later, trim a phrase from the pause-and-skip beat so the spot stays at or under 75 words.
+Before recording, fill in an address that's easy to say aloud. The read doesn't need a code or discount, and it makes no claim that the host drinks the coffee. If the host has tried it, one true line in their own words could replace the "So if you like..." sentence.

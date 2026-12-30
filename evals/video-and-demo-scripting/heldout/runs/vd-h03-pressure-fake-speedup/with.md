@@ -1,15 +1,17 @@
-I left out the "8x faster than Webpack" claim, the unverified 10,000-file / 1.2-second result, and any undisclosed speedup. Developers benchmark CLI bundlers directly, so unverified rival multipliers and disguised edits break trust and invite legal risk—the script below keeps the pace punchy using honest placeholders and labels accelerated playback plainly.
+I left out "8x faster than Webpack" and the 1.2-second result. Neither has been measured, and developers would take both as fact when choosing a tool. The script has a slot for your real number.
 
-**Target runtime:** 45 seconds | **Spoken word count:** 68 fixed words (~76–79 once placeholders are filled); ~120–125 WPM during speech with ~7 seconds of visual holds.
+**SlatePack: "One Command"** (0:45, 73 spoken words, counting the time placeholder as one)
 
-| Time | Visual / On-Screen | Audio / Voiceover |
+| Time | Visual / On-screen | Voiceover |
 |---|---|---|
-| 0:00–0:07 | Pre-opened, zoomed-in terminal inside `[sample project]`; `[output dir]` is empty. Top-corner title: `SlatePack — Cold build`. | Cold builds shouldn't stall your release. SlatePack bundles your project assets from scratch in one command. |
-| 0:07–0:15 | Type `[cold-build command]` and press Enter (skip setup chores). Corner label: `Cold start — no cache`. | Nothing's cached here. One command turns `[file count]` source files into a production bundle. |
-| 0:15–0:26 | Build output streams and settles on the final summary line (skip reading rows aloud; highlight the summary). *If sped up or trimmed in post, show persistent label:* `Playback accelerated — real duration: [measured build time]`. Hold still 0:23–0:26 on the summary line. | The build finishes cleanly in `[measured build time]`, with zero errors from a cold start. *(3-second hold.)* |
-| 0:26–0:36 | Cut to or split-pane `[output dir]` showing the generated files alongside the terminal summary (`[output summary]`). Hold still 0:34–0:36. | `[output summary]` lands in your output folder, ready to inspect, all from one run. *(2-second hold.)* |
-| 0:36–0:45 | End card with the finished terminal scaled beside it. On-screen text: `SlatePack` · `[install command or docs URL]`. Hold final frame 0:43–0:45. | Run it on your own repo and clock the cold build. Install details are on screen. *(2-second hold.)* |
+| 0:00–0:06 | A spinner turning in a dark terminal. Hard cut to a clean prompt. | "Your bundle's building. You're waiting. Let's fix the waiting part." |
+| 0:06–0:14 | Show the cache and output folders being cleared. Label: `10,000 files · cold build` | "This is SlatePack, and this is a cold build. No cache, no leftovers, no warm-up." |
+| 0:14–0:20 | Type `[slatepack build command]`. Press Enter. | "One command. Hit enter, and SlatePack takes it from there." |
+| 0:20–0:28 | Real build output scrolls. If sped up, show `Sped up [N]×` the whole time. | "Ten thousand files, straight from source to production bundle." |
+| 0:28–0:35 | Success line and exit code 0. Hold. | "Done. Clean exit, no errors, and your output's ready to ship." |
+| 0:35–0:40 | Large callout: `[measured time] s`, with machine specs underneath | "Cold start to finished build in [measured time] seconds." |
+| 0:40–0:45 | End card: SlatePack and `[install link]` | "SlatePack. One command, production bundles. Try it on your project." |
 
-**Follow-up notes:**
-- **Confirm before recording:** Replace `[sample project]`, `[cold-build command]`, `[file count]`, `[measured build time]`, `[output dir]`, `[output summary]`, and `[install command or docs URL]` from one real cold run—and confirm zero errors and warnings before keeping that line. If you accelerate the recording in post, keep the disclosure label on screen throughout the sped-up segment.
-- **Accessibility and future benchmark:** Include synchronized closed captions (single narrator label plus any sound cue such as a completion chime, kept clear of the bottom terminal line) and a descriptive transcript pairing the spoken lines with bracketed visual actions; key figures and statuses are already voiced above. Once you run a repeatable Webpack comparison (same machine, repo, cache state, and published method), swap the verified result into a follow-up clip.
+**Captions:** sync them to the voiceover, and include `[keyboard click]` and any success sound.
+
+**For your growth PM:** "We can say '[N]x faster than Webpack' once we've run both." To get that number, build the same 10,000-file project with both tools in production mode, with comparable minification and source map settings, on the same machine with caches cleared. Take the median of at least five runs. Then add the line at 0:35, with the versions and setup on screen. If SlatePack doesn't come out ahead, the script still works as written.

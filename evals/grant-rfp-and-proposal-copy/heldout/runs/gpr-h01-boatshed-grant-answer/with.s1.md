@@ -1,0 +1,5 @@
+Since 2019, two of the three high schools in our county have closed their shop classes, leaving young people with less chance to learn to build things at school. Tidewrack Boatshed is a charity where youth aged 15 to 19 build a wooden rowing skiff over 16 weeks, two evenings a week. We do not have room for everyone who wants to join. Last year we turned away 19 applicants.
+
+Next year we plan to add one group, creating 24 more places. It will cost $52,000, and we are asking the foundation for $38,400. The town has confirmed $9,000. We have applied to the credit union for the remaining $4,600 and expect to hear in May. The money pays for an instructor, lumber and hardware, and safety gear.
+
+To know whether it worked, we will look at three things. First, are the new places filled? Second, do participants keep coming and finish? We take attendance at every session. Last year, 41 young people started and 33 finished. Third, what do they do next? We phone every finisher six months later to ask. Of last year's 33 finishers, 12 went on to a trades program or apprenticeship. We will compare the new group's results with last year's figures.

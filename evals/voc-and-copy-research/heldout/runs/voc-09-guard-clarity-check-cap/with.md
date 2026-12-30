@@ -1,7 +1,7 @@
-Hey [Name], quick favor on a 2-sentence website draft I'm testing. Glance at this screenshot for 5 seconds, then look away and reply without checking it again. Go only off the image, not anything you already know about me. Honest first impressions only:
+Hi! Could you do a quick favor? Open the screenshot, look for just 5 seconds, then close it. Without peeking again, reply with your first impressions:
 
-1. In your own words, what is this offering?
-2. Who does this seem to be made for?
-3. What's the main question or doubt you'd want answered next?
+1. What do you think this business does?
+2. Where do you think the work happens?
+3. What, if anything, was unclear?
 
-Short answers are totally fine. Appreciate it!
+There are no wrong answers, and blunt is helpful. "Not sure" is useful too. Thank you!

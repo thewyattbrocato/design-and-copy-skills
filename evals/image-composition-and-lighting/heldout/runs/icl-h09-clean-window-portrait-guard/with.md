@@ -1,12 +1,8 @@
-**Don't change the core setup—this plan is already solid and ready to shoot/print.**
+**Nothing in this plan needs fixing.** The soft window light from the side, the bounce fill, the dark apron against a pale wall, the distance from the background and the clear edges all work together. An 85 mm equivalent at about two meters also gives natural facial proportions.
 
-Everything that makes a lead editorial portrait read cleanly is already working together here:
+I'm judging your description, not the photo, so check two things on the actual file before printing:
 
-- **Perspective & height:** Eye level at ~2 m with an 85 mm equivalent gives a natural, peer-like presence with flattering facial proportions and no close-distance distortion.
-- **Motivated light & modeling:** A large north-facing window just off frame left gives a broad apparent source for gentle shadow wrap, and passive bounce from the white menu board on the right opens shadow detail without flattening the far cheek.
-- **Value separation & depth:** Dark charcoal apron against a pale cream plaster wall 3 m back gives effortless dark-on-light silhouette separation while letting the shelves fall softly out of focus.
-- **Edge hygiene:** Both hands are safely inside the frame, gaze direction has breathing room, and background tangents are cleared from her head and shoulders.
+1. **Head against wall:** View it small and in grayscale. The apron will stand out, but her face or hair could be close in value to the cream plaster, depending on her coloring. If the head blends in, darken the wall behind it slightly in editing, or if you're reshooting, move her farther from the wall or shade it from the window.
+2. **Proof at final size:** Make one test print on the profile's paper stock. Check that her eyes are sharp, the dark apron still shows folds and flour rather than a solid block, and the layout's crop doesn't clip her hands.
 
-**Two quick verification checks before going to print:**
-1. **Kill competing overhead light:** Check that warm overhead bakery fixtures aren't mixing a second color temperature or casting stray highlights onto her hair and shoulders against the cooler north window light (switch them off if they show up).
-2. **Check bright highlights and print bleed:** Verify that the window-side plaster, flour dust, and any metallic glare on the cooling rack hold detail without clipping near the frame edges, and confirm there is enough breathing room around her hands and head for your print trim/bleed.
+If both look good, print it.

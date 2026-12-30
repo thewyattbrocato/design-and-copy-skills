@@ -1,13 +1,16 @@
-**Bed 14 — Acute hyperkalemia (telemetry transfer)**
+**ICU HANDOFF: Bed 14** | Telemetry transfer | **Acute hyperkalemia**
 
-**Pending**
-- **Regular insulin 10 units IV with D50W** — ordered, awaiting pharmacy verification
-- **Stat repeat K+** (drawn 14:25) — pending
-- **NPO** — pending nephrology consult for possible urgent HD
+**⚠️ OPEN ITEMS**
+- [ ] **Stat repeat K+** (drawn 14:25): **PENDING**
+- [ ] **Regular insulin 10 units IV + D50W**: ordered, **NOT yet given**, awaiting pharmacy verification
+- [ ] **Nephrology consult**: pending, for possible urgent HD
 
-**Given**
-- **14:10** — Calcium gluconate 1 g IV
+**KEY DATA**
+- **K+ (initial):** 6.4 mEq/L
+- **12-lead ECG (14:05):** peaked T waves, narrow QRS
 
-**Initial Data**
-- **K+:** 6.4 mEq/L
-- **14:05 12-lead ECG:** Peaked T waves, narrow QRS
+**GIVEN**
+- **Calcium gluconate 1 g IV** at 14:10
+
+**DIET**
+- **NPO** pending nephrology consult

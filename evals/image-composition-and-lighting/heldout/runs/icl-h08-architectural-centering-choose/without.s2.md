@@ -1,36 +1,33 @@
-### Verdict: Keep It Dead-Center
+**Keep it dead-center.** Your subject is the symmetry itself: the arch, the table and the aisle share one axis, and that alignment says order, permanence and civic seriousness. Centered composition looks amateurish when it's a default or when it's *almost* centered. Here it's deliberate, so execute it precisely. The rule of thirds is a useful heuristic, not a standard the frame has to pass.
 
-Keep the shot **dead-center** in strict one-point perspective.
+## The tradeoff
 
-The junior designer is misapplying the rule of thirds. Centered compositions aren’t inherently amateurish—*accidentally* centered or *sloppily near-centered* compositions are. When a room’s architecture is bilaterally symmetrical (a limestone archway with an axial oak table), forcing it onto a rule-of-thirds intersection fights the geometry of the space and reads like a framing mistake rather than a deliberate choice.
+| | Symmetrical, centered | Off-center, on a third |
+|---|---|---|
+| Reads as | Stately, calm, institutional | Candid, dynamic, narrative |
+| Eye movement | Straight down the table, through the arch | Lateral, between the desk and whatever balances it |
+| Risk | Static or flat without depth and light | Arch looks accidentally misframed; table lines fight the architecture |
+| Best when | The room is the story | A person or activity is the story |
 
----
+Sliding the arch and table sideways within a square-on view keeps the geometry but leaves uneven margins that look like a mistake. Moving the camera or table off-axis gives up the symmetry altogether.
 
-### The Visual Tradeoff: Symmetry vs. Asymmetry
+## Camera position and height
+- **Position:** on the room's centerline, found by measuring from both walls, with the sensor parallel to the arch. Check that the left and right reveals match on a tethered screen with a grid.
+- **Height:** start around **1.35–1.5 m**, roughly 60–75 cm above the tabletop. Lower turns the oak into a thin sliver; much higher feels like surveillance and weakens the arch.
 
-* **Dead-Center (Symmetry) — Best for this brief**
-  * **What it communicates:** Civic permanence, order, calm, and institutional authority—the exact tone a library annual report hero image should project.
-  * **The risk:** Symmetry has zero margin for error (even a 1–2° camera yaw or slight lateral offset ruins the effect) and can look sterile or flat if lighting and depth aren't carefully managed.
-  * **Layout note:** If the designer needs clean space for annual report cover type, get it from **vertical headroom** (the limestone vaulting/arch above) or a wider crop—not by shifting the architectural axis sideways.
-* **Off-Center (Rule of Thirds / Asymmetry) — Better for secondary spreads**
-  * **What it communicates:** Narrative motion, intimacy, and editorial energy, while naturally opening one side of the frame for typography.
-  * **The risk:** It breaks the monumental balance of the archway, creates uneven perspective convergence on the left and right masonry, and sends the oak table diagonally out of frame—weakening the "civic landmark" presence the hero shot needs. Save off-center framing for lifestyle or patron-focused interior spreads.
+## Lens and verticals
+- **Lens:** on full frame, a **24 mm tilt-shift** if the room is tight. If you can back up, use about 35 mm for calmer proportions and a larger-looking arch.
+- **Verticals:** level the camera in pitch and roll, then use **front rise** to take in the top of the arch. Don't tilt up.
+- **Without tilt-shift:** keep the camera level, shoot wider and crop. If you must correct keystoning in software, leave 10–15% margin.
+- **Settings:** tripod, base ISO, about f/8. Focus stack if the near table edge and far stonework aren't both sharp, and bracket for the windows.
 
----
+## Layering
+- **Foreground:** the near end of the oak table, filling roughly the bottom fifth. Add at most one quiet object, such as an open book, close to the axis.
+- **Midground:** the table's length, with chairs evenly tucked and lamps repeating in pairs to measure out depth.
+- **Background:** the arch and what lies beyond it, ideally a little brighter so the eye finishes there.
+- **Light:** soft side light raking across the limestone to show texture, a bit stronger from one side so the stone has volume. Avoid flat on-camera flash. Warm lamps against cooler daylight help separate the planes.
 
-### Technical Specification: Making It Stately, Not Flat
+## Check the layout before the shoot
+If this runs as a **double-page spread, the gutter will cut straight down your axis**. That is a reason to change the layout, not the composition: use a single full page, or a horizontal image on one page with a margin. Also ask where the headline goes, and leave clean ceiling or floor for it.
 
-#### 1. Camera Height & Alignment
-* **Height:** Set the lens at **chest-to-low-eye level (~4.5–5 ft / 135–150 cm)**, or roughly 1.5–2 feet above the tabletop. This is high enough to reveal the continuous polished plane of the oak table (giving it visual weight and leading lines without exposing the underside) while staying low enough that the limestone archway still towers overhead with monumental scale.
-* **Precision:** Mount on a tripod with a **geared head** and dual-axis level. Align the lens axis to the exact physical centerline of both the oak table and the arch's keystone—verify with a live-view grid before shooting.
-
-#### 2. Lens Choice & Vertical-Line Handling
-* **Lens:** Use a **24mm tilt-shift (perspective-control) lens** on full-frame (or a **28mm–35mm** if the room allows more pullback for tighter, more dignified compression). Avoid ultra-wides (14–16mm), which exaggerate foreground table width and distort the outer limestone edges. Shoot around **f/8–f/11** for crisp edge-to-edge architectural sharpness.
-* **Verticals:** Keep the camera sensor **strictly plumb (0° pitch, 0° roll)** so all vertical piers, columns, and window mullions stay dead-vertical with zero keystoning. To include the full crown of the limestone archway without tilting the camera up, apply **vertical rise (shift)** on the lens.
-* **If no tilt-shift is available:** Shoot level with a slightly wider lens (20–24mm) and crop the excess foreground floor in post, rather than tilting upward and relying on heavy digital keystone correction (which softens corners and compresses vertical proportions).
-
-#### 3. Foreground / Midground / Background Layering
-Symmetry goes flat when everything sits on one tonal plane. Build depth through **receding planes, raking light, and controlled warmth**:
-* **Foreground (Anchor):** Let the near end of the oak table (or the stone aisle leading into it) enter symmetrically from the bottom edge, with clean, deliberate framing of the nearest chair backs (no awkwardly clipped chair legs). Keep the foreground slightly lower-key than the midground to create a natural visual vignette that pulls the eye inward.
-* **Midground (Rhythm & Warmth):** Use the long oak table as a central spine. Turn on the reading lamps to create a rhythmic row of warm amber pools contrasting against the cooler limestone. To keep the room feeling *civic and alive* rather than sterile, introduce one subtle break in the symmetry—such as a single open book or a lone seated reader off to one side of the table—small enough that the architectural balance stays intact.
-* **Background (Depth & Relief):** Use the symmetrical limestone archway as a **frame within a frame** looking into a deeper, softly lit bay, bookshelves, or tall windows. Time the shoot for **directional side light** (raking window light rather than flat overhead lighting) so the carved limestone shows crisp sculptural relief, and keep the space beyond the arch slightly brighter to pull the viewer's eye all the way through the frame.
+**For the junior designer:** their instinct to give the eye somewhere to go is sound. Here depth does that job, leading front to back instead of side to side.

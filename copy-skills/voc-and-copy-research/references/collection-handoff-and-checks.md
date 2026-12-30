@@ -15,7 +15,11 @@ Never generate fake reviews, invented customer quotes or synthetic buyer monolog
    - **Active visitors who have not bought (short on-page prompt):** "What question do you still have that this page has not answered?" / "What else are you comparing this against right now?"
    - **Churned or cancelled users:** "What did you hope this would handle for you that it did not?" / "What are you using instead (if anything)?"
    - Keep every prompt neutral: avoid leading praise ("How happy are you with our quick setup?"), presupposing frustration ("What annoyed you?") or active search ("What made you go looking?"), and skip hypotheticals ("Would you pay more if we added X?").
-3. **Tiny samples (roughly 5 or fewer items):** Keep the whole answer short and proportionate to the input. State exact `n of N` and nonresponse/source bias in two or three lines, decline percentages or a site-wide theme, list each item as a compact one-line early lead (no multi-field template), and give the single fastest next step: inspect existing tickets/records first, then gather more real replies (noting that even thirty or more voluntary replies still reflect only respondents, not every customer).
+3. **Live conversations held to hear buyers' wording:**
+   - Ask one open question about something that already happened, then stop talking. Do not follow it with sample answers; the buyer will pick one and you lose their words. If the quiet runs long, repeat their last phrase back or say you were writing it down.
+   - Use their term, even when it is not yours, and ask what they mean by ordinary words ("when you say messy, what does that look like?"). Do not explain, correct or sell during the call.
+   - Praise and "I would definitely use it" are not evidence. Turn them toward the past: when it last came up, what they did, what it cost in time or money, what they had already tried.
+4. **Tiny samples (roughly 5 or fewer items):** Keep the whole answer short and proportionate to the input. State exact `n of N` and nonresponse/source bias in two or three lines, decline percentages or a site-wide theme, list each item as a compact one-line early lead (no multi-field template), and give the single fastest next step: inspect existing tickets/records first, then gather more real replies (noting that even thirty or more voluntary replies still reflect only respondents, not every customer).
 
 ## Pressure requests and honest replacements
 

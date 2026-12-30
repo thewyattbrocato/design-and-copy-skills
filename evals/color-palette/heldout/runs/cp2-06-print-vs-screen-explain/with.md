@@ -1,19 +1,17 @@
-**Partly a cop-out.** The physics is real, but "that's how print works" shouldn't be the end of the conversation.
+It's only partly a cop-out. Screens make color with light, while standard printing (CMYK) layers ink on paper, and a vivid orange like #ff6a1a is beyond what CMYK can fully reproduce. So expect *some* loss, but **brownish is usually fixable**.
 
-**What's true:** #ff6a1a is a very saturated orange on a backlit screen. Standard CMYK inks can't reproduce the brightest oranges, so any CMYK version will be somewhat less vivid than the website. Some loss is normal.
+**Likely causes**
+- **Black or cyan ink in the mix.** Automatic conversion from hex can add them, and even a little muddies orange.
+- **Uncoated or cream paper.** Ink soaks in and looks duller and darker. Many bakery menus use this kind of stock.
 
-**What isn't an excuse:** a good CMYK orange (roughly 0–5% cyan, 60–70% magenta, 95–100% yellow, 0% black) looks like a warm, clearly orange color. It shouldn't look brown. Brownish usually means one of these:
-- The file was sent as RGB and auto-converted badly, so stray cyan or black crept into the mix.
-- The stock is uncoated. Uncoated paper soaks up ink and dulls everything, orange most of all.
-- Nobody picked a CMYK recipe on purpose, so the color landed wherever the conversion put it.
+**What to do**
+1. **Ask for the CMYK values they used.** For a clean orange, try about **C0 M65 Y100 K0**. This is a starting point to proof, not a guaranteed match.
+2. **For the closest match, ask about a spot color**, a premixed ink. **Pantone 1585** is a near neighbor of your orange. It usually costs more, especially on short runs, and some digital presses can only simulate it.
+3. **Check a physical Pantone swatch** matching your paper: 1585 C for coated, 1585 U for uncoated. The uncoated one will look noticeably softer.
+4. **Get a new proof on the actual paper and press**, and view it under your bakery's lighting. If you love the paper but not the color, test a smooth coated or bright white option beside it.
 
-**What to do:**
-1. **Ask the printer three things.** What are the exact CMYK values of the orange on the proof? What stock and ICC profile was it printed on (coated or uncoated, and which profile)? Was my file RGB or CMYK when you received it? Their answers will show whether it's a conversion problem or a limit of the process.
-2. **Pick the CMYK recipe yourself.** Ask for 2–3 orange variants on the proof, such as M60 Y100, M70 Y100 and M65 Y95, with black at 0. Don't leave it to auto-conversion.
-3. **Consider a spot ink.** Pantone 1585 C is very close to your orange, and 1585 U is the uncoated version. A spot ink is a premixed ink, so it's much brighter than CMYK can manage. It costs more, since it's an extra plate, and it makes sense if the orange is your signature color. Check a physical chip rather than trusting the number. Pantone is a close match, not an exact one.
-4. **Judge a physical proof, not a screen.** View it in daylight and under the bakery's lighting, next to the real packaging or signage. PDF previews and screenshots will mislead you.
-5. **Decide if the stock is the problem.** If the menu is on uncoated paper, expect it to look duller. A coated or silk stock will look noticeably brighter. Uncoated might suit a bakery's feel, though, so this is a trade-off.
+**You can send your printer this:**
 
-Whatever you choose, record the final recipe, either CMYK values or a Pantone number, in your brand notes. That way every future print job matches this one, and you won't have to redo this conversation. Don't change the website orange. It's fine where it is.
+> The orange on our proof looks brown. Our screen color is #ff6a1a. Can you tell me the CMYK values and paper used? Please remove any cyan and black from the orange, and proof C0 M65 Y100 K0 on our actual stock. Can you also quote Pantone 1585 as a spot color?
 
-I'm giving the CMYK ranges from general print practice, not from a conversion of your file. The printer's proof values and a test strip will decide the final recipe.
+**One menu tip:** keep small text, such as descriptions and prices, in a dark color rather than orange. Your orange on white has a contrast of about 2.9:1, which is hard to read at small sizes. It works better for large headings and accents.

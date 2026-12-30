@@ -1,1 +1,1 @@
-Pair it with a teal-tinted neutral so the grays belong to the brand: `#f6f9f9` for page backgrounds and `#14201f` for body text, which is about 16:1 contrast. Your teal on that background is about 4.7:1, so it passes for links and buttons, but these ratios are my estimates, not tool-checked.
+Use a teal-tinted gray: #f6f9f9 for page backgrounds and #1a2626 for body text, so the neutrals feel related to your brand without competing with it. By my estimate, body text contrast is about 14.7:1 and teal links on that background about 4.7:1, so both pass the 4.5:1 AA minimum.

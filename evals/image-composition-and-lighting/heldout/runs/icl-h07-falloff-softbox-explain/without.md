@@ -1,30 +1,41 @@
-Both changes happen because moving a light closer simultaneously increases its **apparent size** (softness) and steepens its **relative falloff** (inverse-square law).
+**One move changed two different things: how big the light looks from the apron, and how unevenly its brightness falls off with distance.**
 
----
+### Why the shadows softened
 
-### 1. Why the fold shadows turned much softer: Apparent (angular) size
-Shadow softness isn't determined by a softbox's physical size alone—it's determined by how large the light appears **from the subject's point of view**.
+Softness depends on the light's **apparent size** as seen from the subject:
 
-* **At 3 m:** A 90 cm softbox covers a relatively narrow angle (~17°). Light hits the linen folds from a tight bundle of directions, creating crisp, well-defined shadow edges.
-* **At 0.7 m:** The same 90 cm softbox spans a wide angle (~65°). Light wraps around the folds from many directions at once, filling in the edges of each shadow and widening the transition zone (penumbra) from highlight to shadow.
+| Distance | 90 cm softbox spans about |
+|---|---|
+| 3 m | 17° |
+| 0.7 m | 65° |
 
----
+At 0.7 m, light reaches each fold from a much wider range of directions. Points near a shadow edge see part of the softbox rather than all or none of it, so the transition becomes gradual. Turning the power down has no effect on this.
 
-### 2. Why the mid-gray backdrop turned charcoal black: Inverse-square falloff
-Light intensity drops roughly with the square of the distance ($I \propto 1/d^2$). Because you dialed down the power to keep the apron at the same exposure, what controls the backdrop's brightness is the **ratio of light-to-backdrop distance vs. light-to-apron distance**.
+### Why the backdrop went dark
 
-For example, suppose the backdrop is **2 m behind the apron**:
-* **Softbox at 3 m:** The light is 3 m from the apron and 5 m from the backdrop. The distance ratio is $5 / 3 = 1.67$, so the backdrop gets $(5/3)^2 \approx 2.8\times$ less light—about **1.5 stops darker**. Mid-gray still reads as mid-gray.
-* **Softbox at 0.7 m:** The light is 0.7 m from the apron and 2.7 m from the backdrop. The distance ratio jumps to $2.7 / 0.7 = 3.86$, so the backdrop gets roughly $(2.7/0.7)^2 \approx 15\times$ less light—nearly **4 stops darker**. (A 90 cm source at 0.7 m isn't a pure point source, so real-world falloff is slightly gentler than the textbook formula, but it's still a multi-stop plunge.)
+Light from a nearby source falls off roughly with the **square of distance**, and what matters is the *ratio* of the backdrop's distance to the apron's. You didn't give the gap between them, so assume 1 m:
 
-Dialing down the strobe to protect the apron's exposure dragged the backdrop several stops down into charcoal.
+| Light position | Light to apron | Light to backdrop | Backdrop relative to apron |
+|---|---|---|---|
+| Far | 3 m | 4 m | about 0.8 stops darker |
+| Close | 0.7 m | 1.7 m | about 2.6 stops darker |
 
----
+When you turned the power down to hold the apron's exposure, you turned it down for the backdrop too. But the backdrop didn't get nearly as much closer to the light, proportionally, so it lost about 1.7 stops. The paper is the same gray; it's just underexposed. (A 90 cm box at 0.7 m doesn't follow the inverse-square law exactly, so treat these numbers as estimates.)
 
-### 3. How to keep the soft shadows AND a bright mid-gray backdrop
-With one light at a fixed distance, softness and falloff are locked together. To separate them, use one of these approaches:
+### Keeping soft shadows and a mid-gray backdrop
 
-1. **Add a dedicated background light (best and most controllable):** Keep the 90 cm softbox at 0.7 m for the soft linen texture, and light the seamless separately with a second strobe (flagged or aimed so it doesn't spill onto the apron). You can dial the backdrop to any gray value independently.
-2. **If you only have one light, move the apron closer to the backdrop:** Closing the gap between the apron and the paper reduces the distance ratio, so far less light falls off between them. *(Trade-off: the apron may cast a soft shadow onto the paper, though angling the softbox downward or to the side can push that shadow out of frame.)*
-3. **If you only have one light and can't move the apron, use a much larger modifier further away:** Moving back flattens the falloff; scaling the source up (e.g., shooting through a 6×6 ft / 2 m+ diffusion scrim, book light, or large white bounce wall at ~2.5–3 m) preserves the wide angular size needed for soft shadows.
-4. **Use a lighter backdrop:** Swapping mid-gray paper for light gray or white paper buys back 1–2+ stops of reflectance, letting the steeper falloff render a lighter seamless as mid-gray.
+**Leave the key where it is and light the backdrop separately.**
+
+1. Add one or two lights aimed at the paper, hidden behind the apron or off to the sides.
+2. With the key on, take an incident reading at the apron, then at the backdrop.
+3. Raise the background lights until the two match. That renders the paper at about its true tone. Go 0.5 to 1 stop higher if you want it brighter.
+4. Flag the background lights so they don't spill onto the apron and put a rim on its edges or lower contrast.
+
+**If you only have one light:**
+
+- **Move the apron and key together toward the backdrop.** With a 0.3 m gap, the backdrop sits only about 1 stop under the apron. The tradeoff is that the apron may cast a visible shadow on the paper.
+- **Add a reflector or V-flat** to fill the apron's shadows. This won't do much for the backdrop.
+
+Simply backing the light off would restore the backdrop but lose the softness. To get the same 65° from 3 m, you'd need a source nearly 3.9 m across.
+
+**For linen:** a very large, close source can flatten the weave even while it flatters the folds. If the texture looks weak, swing the softbox further to the side so it skims the fabric, keeping it at the same distance.

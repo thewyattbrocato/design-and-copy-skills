@@ -1,1 +1,1 @@
-Use a teal-tinted off-white like **#f6f9f9** for page backgrounds and a deep teal-gray like **#1b2a2b** for body text. That keeps the neutrals in the same hue family as your brand, and I estimate body text at about 13:1 contrast (I didn't run a checker). Your teal on that background comes to roughly 4.7:1, so it also passes for links and buttons.
+Use a teal-tinted gray: **#f7f9f9** for page backgrounds and **#1c2626** for body text (about 14.7:1 contrast). Your teal also works for links and buttons, at roughly 4.7:1 on that background and 5:1 with white text on it.
