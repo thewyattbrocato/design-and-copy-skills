@@ -34,9 +34,7 @@ Build the effect inside the media query rather than deleting transitions globall
 
 Avoid a blanket rule that sets every `transition` and `animation` to none; it also strips focus and state feedback. If a blanket rule is the only practical fix, exempt focus and state styles. In script, read the same preference and branch before starting movement, and listen for changes.
 
-Build the start and end styles in the same layer, so the end state shows even if the animation never runs. Never place an element off-screen or at `opacity: 0` in base CSS waiting for a separate JS/animation bundle to bring it into view.
-
-- **Consistent abstraction across senses:** match motion weight, visual style, and any optional sound or haptic cue to the same physical register—realistic physical objects feel broken with cartoonish bounce, while crisp abstract shapes tolerate sharper curves.
+Build the start and end styles in the same layer, so the end state shows even if the animation never runs.
 
 ## Vestibular triggers
 

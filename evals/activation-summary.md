@@ -4,9 +4,9 @@
 
 This is a routing check from descriptions only. A model is shown the name and description of every skill (what an agent sees before it loads anything) and one request, and says which single skill, if any, it would load. It does not show that a skill is good, and it is not the loaded rate of the held-out runs, which stays the evidence for whether the model uses a skill in a real task. Descriptions are only changed when backed by a fresh held-out run (for example, clarifying `user-research-basics`'s not-for scope). Requests are in `evals/<skill>/activation.json` and per-request picks in `evals/<skill>/activation-results.json`; regenerate with `python3 scripts/activation_summary.py`.
 
-**Overall:** recall 507 of 546 (93%); false-pick rate 1 of 364 (0%) across 91 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-28.
+**Overall:** recall 483 of 522 (93%); false-pick rate 1 of 348 (0%) across 87 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-27.
 
-**Catalog note:** 91 of 91 files predate the current 91-skill catalog (spanning 32 catalogs: 34 on 1818804d (38 skills), 16 on d9e9b8ef (77 skills), 5 on 084592e3 (50 skills), 4 on 82b1c243 (89 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 2 on 7b1863b6 (78 skills), 1 on 1c2f46dd (40 skills), 1 on 87e4cc7b (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on cfe99b8a (40 skills), 1 on f2c39fd4 (40 skills), 1 on fce2db36 (40 skills), 1 on 1be1baf7 (42 skills), 1 on 3ce31a61 (42 skills), 1 on 0caf1ead (45 skills), 1 on 129bb0d3 (45 skills), 1 on 6c2eccf0 (45 skills), 1 on e614ccde (45 skills), 1 on 261e6670 (47 skills), 1 on 47fee43c (47 skills), 1 on 7d97db70 (47 skills), 1 on b50b5f14 (47 skills), 1 on c9eb4aa8 (47 skills), 1 on d9ce4e29 (47 skills), 1 on 1949f3bd (53 skills), 1 on 03489d73 (78 skills), 1 on 3877ef66 (78 skills), 1 on 57223eb6 (78 skills), 1 on 81409c9e (78 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
+**Catalog note:** 87 of 87 files predate the current 87-skill catalog (spanning 31 catalogs: 34 on 1818804d (38 skills), 16 on d9e9b8ef (77 skills), 5 on 084592e3 (50 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 2 on 7b1863b6 (78 skills), 1 on 1c2f46dd (40 skills), 1 on 87e4cc7b (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on cfe99b8a (40 skills), 1 on f2c39fd4 (40 skills), 1 on fce2db36 (40 skills), 1 on 1be1baf7 (42 skills), 1 on 3ce31a61 (42 skills), 1 on 0caf1ead (45 skills), 1 on 129bb0d3 (45 skills), 1 on 6c2eccf0 (45 skills), 1 on e614ccde (45 skills), 1 on 261e6670 (47 skills), 1 on 47fee43c (47 skills), 1 on 7d97db70 (47 skills), 1 on b50b5f14 (47 skills), 1 on c9eb4aa8 (47 skills), 1 on d9ce4e29 (47 skills), 1 on 1949f3bd (53 skills), 1 on 03489d73 (78 skills), 1 on 3877ef66 (78 skills), 1 on 57223eb6 (78 skills), 1 on 81409c9e (78 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
 
 ## Flagged
 
@@ -80,8 +80,6 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | ui-motion | 6 of 6 | 0 of 4 | - | none 2, brand-motion 1, form-design 1 |
 | ui-polish-pass | 4 of 6 | 0 of 4 | generated-ui-restyle 1, none 1 | design-critique 1, none 1, responsive-layout 1, typeface-selection 1 |
 | user-research-basics | 5 of 6 | 0 of 4 | none 1 | design-critique 1, form-design 1, landing-page-copy 1, none 1 |
-| video-and-motion-sound | 6 of 6 | 0 of 4 | - | none 3, ui-motion 1 |
-| video-captions | 6 of 6 | 0 of 4 | - | none 2, typesetting 1, video-and-demo-scripting 1 |
 | video-continuity-and-storyboarding | 6 of 6 | 0 of 4 | - | journey-and-service-mapping 1, none 1, video-and-demo-scripting 1, video-shot-prompting 1 |
 | video-editing-and-pacing | 6 of 6 | 0 of 4 | - | none 2, ui-motion 1, video-and-demo-scripting 1 |
 | video-shot-prompting | 6 of 6 | 0 of 4 | - | brand-identity 1, none 1, showing-work 1, ui-motion 1 |
@@ -97,7 +95,6 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | editing-and-cutting | 6 of 6 | 0 of 4 | - | headlines-and-leads 1, honest-claims 1, landing-page-copy 1, none 1 |
 | email-and-sequences | 5 of 6 | 0 of 4 | sales-conversations 1 | honest-claims 1, landing-page-copy 1, none 1, ux-microcopy 1 |
 | fair-persuasion | 6 of 6 | 0 of 4 | - | form-design 1, honest-claims 1, none 1, ux-microcopy 1 |
-| grant-rfp-and-proposal-copy | 6 of 6 | 0 of 4 | - | internal-and-decision-writing 1, plain-language-and-accessible-copy 1, pricing-and-packaging 1, sales-conversations 1 |
 | headlines-and-leads | 6 of 6 | 0 of 4 | - | email-and-sequences 1, landing-page-copy 1, none 1, ux-microcopy 1 |
 | honest-claims | 6 of 6 | 0 of 4 | - | none 2, editing-and-cutting 1, fair-persuasion 1 |
 | incident-postmortems | 6 of 6 | 0 of 4 | - | agent-interface-design 1, none 1, technical-documentation 1, ux-microcopy 1 |
@@ -109,7 +106,6 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | product-naming-and-nomenclature | 6 of 6 | 0 of 4 | - | brand-identity 1, positioning-and-messaging 1, pricing-and-packaging 1, ux-microcopy 1 |
 | release-notes-and-changelogs | 6 of 6 | 0 of 4 | - | content-strategy 1, email-and-sequences 1, none 1, ux-microcopy 1 |
 | search-and-ai-answer-copy | 6 of 6 | 0 of 4 | - | content-strategy 1, landing-page-copy 1, none 1, website-copy-audit 1 |
-| sms-and-short-messaging-copy | 6 of 6 | 0 of 4 | - | email-and-sequences 1, notification-and-alert-architecture 1, product-naming-and-nomenclature 1, ux-microcopy 1 |
 | technical-documentation | 6 of 6 | 0 of 4 | - | content-strategy 1, editing-and-cutting 1, none 1, ux-microcopy 1 |
 | ux-microcopy | 5 of 6 | 0 of 4 | none 1 | email-and-sequences 1, form-design 1, none 1, teaching-interfaces 1 |
 | video-and-demo-scripting | 6 of 6 | 0 of 4 | - | landing-page-copy 1, none 1, presentation-design 1, teaching-interfaces 1 |

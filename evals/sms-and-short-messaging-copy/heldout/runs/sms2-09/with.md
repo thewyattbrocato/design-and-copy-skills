@@ -1,5 +1,0 @@
-[해맑은치과] 7월 22일(수) 10:30 검진 예약 안내입니다. 변경 문의: 02-555-0164
-`55/70 code units | UCS-2 | 1 segment`
-
-- **Encoding & counts:** **UCS-2** (mandatory for Hangul), **55 characters**, **55 UTF-16 code units** (**110 bytes** of the 140-byte single-segment SMS payload), **1 segment**, with **15 code units of headroom** before a message would hit 71+ units and drop to 67 code units per part (6-byte UDH overhead; 2 segments cap at 134 code units). There are no non-BMP characters, and `[` / `]` cost 1 code unit each in UCS-2. On domestic Korean gateways using EUC-KR, this string is **76/90 bytes** (21 Hangul × 2 bytes + 34 ASCII × 1 byte), also a single SMS.
-- **Fact check & headroom:** Only the provided facts were used (no year, address, arrival lead time, or link added). Because this is a one-off transactional appointment reminder, no promotional opt-out line was added. If your gateway appends a prefix/signature or you want to insert a year/label, stay within the remaining 15 code units to keep it in 1 UCS-2 segment.
