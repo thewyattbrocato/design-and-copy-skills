@@ -2,7 +2,7 @@
 
 ## Breaking changes
 
-- Starting with version 4.3.0 on July 16, 2027, the legacy JSON v1 import format for recurring appointments is removed, and all imports now use JSON v2. JSON v2 replaces the single `pet` string with separate `pet_name` and `species` fields and requires 24-hour times (`HH:MM`). Clinics importing schedules from spreadsheets or scripts must update their files to JSON v2 before uploading.
+- Version 4.3.0 removes the legacy JSON v1 import format for recurring appointments on July 16, 2027. All imports now use JSON v2, which replaces the single `pet` string with separate `pet_name` and `species` fields and requires 24-hour times (`HH:MM`). Clinics importing schedules from spreadsheets or scripts must update their files before uploading.
 
 ## Security
 
@@ -10,8 +10,8 @@
 
 ## New
 
-- On Multi-Clinic plans only, automated vaccination-due reminders are now available. Clinic admins must turn on "Send vaccination reminders" under Settings > Reminders.
+- On Multi-Clinic plans only, automated vaccination-due reminders are available. Clinic admins must turn on "Send vaccination reminders" under Settings > Reminders.
 
 ## Fixed
 
-- Fixed a double-booking bug when two receptionists confirmed the same exam room within 2 seconds of each other.
+- Fixed a double-booking bug that occurred when two receptionists confirmed the same exam room within 2 seconds of each other.

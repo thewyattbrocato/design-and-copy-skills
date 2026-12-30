@@ -1,5 +1,5 @@
-Skip this week's public changelog entry for Trellisrun. All six commits are internal-only maintenance with no change to product behavior, UI, API, pricing, documented bugs, or measured performance, so there is nothing customer-facing to report.
+Skip publishing a customer-facing changelog entry for Trellisrun this week. All six merged commits are internal maintenance with no change to product behavior, UI, API, pricing, documented bugs, or measured performance, so there is nothing customers can observe or act on.
 
-If your publishing cadence requires a weekly post, use this single line:
+If your cadence requires posting an entry every week, you can use this optional single line:
 
-> Internal maintenance only. This update includes no changes to product behavior, UI, API, pricing, or documented bugs.
+> Internal maintenance only this week, with no changes to Trellisrun's behavior, UI, API, or pricing.

@@ -271,7 +271,7 @@ class ResultsChartTest(unittest.TestCase):
         for text in (" ".join(note_lines), alt):
             self.assertIn("Pre-upgrade (2 skills: alpha, beta):", text)
             self.assertIn("pre-upgrade Claude version (not rerun)", text)
-            self.assertIn("2026-12-27–2026-12-28 upgrades were gated by Antigravity-only A/B testing", text)
+            self.assertIn("2026-12-27 to 2026-12-29 upgrades were gated by Antigravity-only A/B testing", text)
             self.assertIn("unconfirmed on Claude", text)
 
     def test_unverified_agy_isolation_rows_are_tagged_and_disclosed(self):

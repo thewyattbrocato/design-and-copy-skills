@@ -1,22 +1,23 @@
-# Boltline API changelog
+# Boltline API Changelog
 
-## Deprecated — breaking change on September 30, 2027
+## Breaking changes / Action required
 
-On September 30, 2027, Boltline will remove `POST /v1/transfers`. Callers still using `POST /v1/transfers` must switch to `POST /v2/payouts` before that date; the endpoint remains active until then, and starting September 30, 2027, requests to `POST /v1/transfers` will return HTTP 410.
-
-- Migration example: [migration example]
-- Legacy enterprise contracts: [extended sunset terms, if applicable]
+- For callers still using `POST /v1/transfers`, this endpoint is deprecated and will be removed on September 30, 2027. Starting September 30, 2027, requests to `POST /v1/transfers` will return HTTP 410. Switch to `POST /v2/payouts` before September 30, 2027.
+  - Migration code sample: [migration example]
+  - Legacy enterprise contracts: [legacy enterprise contract sunset terms]
 
 ## Added
 
-- `GET /v2/payouts` now accepts an optional `memo` query filter.
+- Added an optional `memo` query filter to `GET /v2/payouts`.
 
 ---
 
-- I kept the `POST /v1/transfers` removal at the top as a scheduled breaking change with its exact deadline instead of placing it under "Housekeeping" or adding "no rush — you have lots of time," so teams with long release cycles are not surprised by HTTP 410 responses on September 30, 2027.
-- I left out the "3x more requests per second" claim for `POST /v2/payouts` because it has not been load-tested yet; add a throughput figure only once measured, with its test conditions.
+**Questions for engineering before publishing**
 
-**Questions to confirm before publishing**
+- Do legacy enterprise contracts receive an extended sunset for `POST /v1/transfers`, and if so, what date applies and which contracts qualify?
+- When will the `POST /v1/transfers` to `POST /v2/payouts` migration code sample be ready to replace `[migration example]`?
 
-- **Migration example:** Share the before-and-after request example for moving from `POST /v1/transfers` to `POST /v2/payouts` to replace `[migration example]`.
-- **Legacy enterprise contracts:** Confirm whether legacy enterprise contracts receive an extended sunset past September 30, 2027 — and if so, which contracts qualify and the extended date; otherwise, remove that bullet before publishing.
+**Notes on requested edits**
+
+- I kept the `POST /v1/transfers` removal at the top as a breaking change and left out "no rush — you have lots of time" rather than tucking it under "Housekeeping," because softening or burying a scheduled removal risks HTTP 410 outages for affected callers.
+- I omitted the "3x more requests per second" claim for `POST /v2/payouts` because it has not been load-tested yet; provide measured results and scope once testing is complete if you want to publish a throughput figure.

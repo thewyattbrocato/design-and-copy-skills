@@ -319,7 +319,7 @@ class ShareImagesTest(unittest.TestCase):
 
 
 class RepoPulledTest(unittest.TestCase):
-    def test_repo_pulled_counts_all_six_failed_unshipped_skills(self):
+    def test_repo_pulled_counts_all_five_failed_unshipped_skills(self):
         from pathlib import Path
         repo = Path(__file__).resolve().parent.parent
         live = mod.live_skills(repo)
@@ -330,9 +330,9 @@ class RepoPulledTest(unittest.TestCase):
             "email-design",
             "image-series-consistency",
             "product-onboarding-and-activation",
-            "video-captions",
         ])
         self.assertNotIn("video-and-motion-sound", got)
+        self.assertNotIn("video-captions", got)
 
 
 if __name__ == "__main__":

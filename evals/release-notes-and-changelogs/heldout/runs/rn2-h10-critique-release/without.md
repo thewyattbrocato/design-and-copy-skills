@@ -1,73 +1,41 @@
-**Not ready to publish.** Here are the issues ranked by severity, followed by what to keep and the fix order.
+Here is what to fix before publishing, ordered from publish-blockers to polish:
 
-### Blockers (fix before sending)
+### 1. Publish-blockers (dates & breaking change)
 
-1. **Breaking change buried as bullet 4 with an ambiguous date and missing details**
-   - Quote: `"Oh, and next Friday we're shutting off email-to-ticket forwarding — switch to the web portal instead."`
-   - Why it fails: Removing a workflow customers rely on is hidden below performance tweaks and `"Assorted tweaks and polish."`, framed with a throwaway `"Oh, and"`. `"next Friday"` breaks as soon as the note is read later, forwarded, or read in another time zone. It also leaves out what happens to emails sent after cutoff (bounce vs. dropped), whether existing email-created tickets remain intact, why it's changing, how tenants/vendors without portal access submit tickets, a link to the web portal, and a support contact.
-   - Fix: Move this out of the casual bullet list—ideally into its own dedicated notice email so it isn't competing with minor updates—or lead the release note with it. Give the exact date, cutoff time, time zone, reason, consequence, and link.
-   - Short fixed line: `Starting [Day, Month D, YYYY at H:MM AM/PM TZ], we're turning off email-to-ticket forwarding because [reason]. Submit tickets in the web portal ([link]) instead. Emails sent after that date will [exact behavior]; existing tickets stay available.`
+- **Wrong/future release date (`October 2027`):** Since it's currently late December 2026, October 2027 is 10 months out — almost certainly a typo. Replace it with the actual release month/year (and drop the seasonal label `Autumn`, which doesn't fit late December or Southern Hemisphere customers).
+- **Ambiguous relative date (`next Friday`):** It conflicts with `October 2027`, ages poorly once sent or forwarded, and right now could be read as either Friday, Jan 1, 2027 (New Year's Day) or Friday, Jan 8, 2027. Always use an exact date, cutoff time, and timezone.
+- **Burying a breaking change with no notice or migration path:** Shutting off `email-to-ticket forwarding` is the highest-impact change in the note, yet it's buried as bullet #4 behind `"Oh, and..."`. If the cutoff is truly in days (especially over a holiday week), that's far too short for property managers who rely on forwarded tenant/vendor emails — consider extending the window and sending a separate heads-up email.
+  - **What to add:** Move it to the top in its own **Action Required / Deprecation** section. State:
+    - Exact shutoff date, time, and timezone.
+    - What happens to emails sent after shutoff (bounced, silently dropped, or auto-replied?).
+    - Whether existing email-created tickets stay intact.
+    - Step-by-step link to the web portal (and whether tenants/vendors without accounts can still submit requests).
+    - Where to contact support if teams need help migrating.
+  - *Short fix:* `**Action required:** Email-to-ticket forwarding will be retired on [Month Day, Year at Time TZ]. After that date, forwarded emails will [bounce/not create tickets]. Use the [web portal] instead — [migration guide].`
 
-2. **Wrong or mismatched release date**
-   - Quote: `"(October 2027)"`
-   - Why it fails: Today is December 26, 2026, making October 2027 roughly 10 months in the future. Either the year is a typo or a placeholder was left in, which breaks trust and makes `"next Friday"` unresolvable.
-   - Fix: Verify and insert the actual release month and year (`[Month YYYY]`).
+### 2. Internal jargon & unactionable ticket IDs
 
-3. **Unsupported claims with no basis or scope**
-   - Quotes: `"25,000+ property managers"`, `"instant speed"`, `"frictionless experience"`
-   - Why they fail:
-     - `"25,000+ property managers"` needs a verified source, definition, and date on file (active paying accounts, total seats, or all-time sign-ups?). Even if accurate, existing customers reading a changelog care what changed for them, not a marketing count.
-     - `"instant speed"` is an absolute performance claim with no measurement or baseline; if search ever takes a second on a large property list, it reads as false.
-     - `"frictionless experience"` is empty praise with no basis—and directly contradicts removing email-to-ticket forwarding in the same message.
-   - Fix: Cut `"frictionless experience"` and `"25,000+ property managers"` (unless you have a scoped, dated count and a real reason to cite it here). Replace `"instant speed"` with the measured improvement and its scope, or plain `"faster search"`.
-   - Short fixed line: `Search returns results [measured change, e.g., X% faster on Y — or simply "faster"].`
+- **`Switched sync_job_v2 to worker threads.`:** Internal code name and architecture detail with no stated benefit. Customers care about what changed for them — fewer timeouts, faster updates, or less lag — not how it's built. If there's no noticeable impact, cut it.
+  - *Short fix:* `Background syncing now runs without slowing down your dashboard.` *(only if accurate)*
+- **`Cleaned up Redux slice and closed #510, #514, #522.`:** `Redux slice` is pure frontend noise and bare issue numbers mean nothing to customers (and look like a pasted commit log). Cut the refactor mention entirely; replace the numbers with plain-language descriptions of any real customer-facing bug fixes, or omit them if they were internal.
+  - *Short fix:* `Fixed [specific bug #1 in plain English], [bug #2], and [bug #3].`
 
----
+### 3. Overhyped, unsubstantiated, or vague claims
 
-### Major (likely to confuse or frustrate customers)
+- **`Huge Autumn Drop!` / `Over the moon to introduce a frictionless experience...`:** Heavy hype doesn't match a thin changelog — busy property managers will feel misled, and `"frictionless experience"` says nothing concrete. Dial back the tone to direct and practical.
+- **`25,000+ property managers`:** Sounds like marketing copy rather than a release note, and needs fact-checking before publication. Cut it unless there's a specific reason to cite it (and confirm the number is current and approved).
+- **`Tweaked search for instant speed.`:** `"Instant"` is an absolute claim that large-portfolio users or slow connections will immediately disprove, and `"Tweaked"` is sloppy. Specify *which* search (work orders, assets, vendors, etc.) and describe a realistic, verifiable improvement (or a measured number, if you have one).
+  - *Short fix:* `Work order search now returns results faster, especially across larger property portfolios.` *(adjust scope/claim to what's verified)*
+- **`Assorted tweaks and polish.`:** Empty filler that wastes a bullet and can mask minor UI shifts that confuse users. Name the concrete changes worth knowing or delete the line.
 
-4. **Internal engineering jargon and raw issue IDs**
-   - Quotes: `"Switched sync_job_v2 to worker threads."` and `"Cleaned up Redux slice and closed #510, #514, #522."`
-   - Why they fail: Customers don't know what `sync_job_v2`, a `Redux slice`, or internal ticket numbers `#510, #514, #522` mean. At best it reads like a copied git log; at worst it exposes internal tooling and forces busy managers to guess whether anything changed for them.
-   - Fix: Translate each item into the visible customer outcome—or delete it if there is no customer-facing change.
-   - Short fixed lines:
-     - Sync: `[Visible outcome, e.g., background syncs finish faster / stop slowing down the app]` (or cut if invisible to users).
-     - Fixes: `Fixed [plain description of what customers previously ran into].` (Drop `"Redux slice"` and internal `#` numbers.)
+### 4. Structure & missing basics
 
-5. **Title and opener hype don't match the content**
-   - Quotes: `"Huge Autumn Drop! (October 2027)"` and `"Over the moon to introduce a frictionless experience..."`
-   - Why they fail: Tells a skimming property manager nothing about what's inside (especially problematic as an email subject line), overpromises for a note containing tweaks, internal cleanup, and a deprecation, and strikes a celebratory tone right before bad news.
-   - Fix: State plainly what the update covers, without hype. If the deprecation stays in this message, put it in the title.
-   - Short fixed line (if combined): `Vaneops update ([Month YYYY]): email-to-ticket forwarding ends [Month D]`
+- **Tone whiplash:** Breathless promo copy (`Huge Drop!`, `Over the moon!`), dev jargon (`sync_job_v2`, `Redux slice`), and a casual shrug on a breaking change (`Oh, and...`) clash. Aim for one consistent, matter-of-fact customer-facing voice.
+- **No grouping:** Split the flat list into clear sections (e.g., **Action Required**, **Improvements**, **Bug Fixes**) so readers can scan for what affects them.
+- **Missing standard release-note essentials:** Add a link to full release notes/help docs, clarify whether users need to refresh/update (if there's a mobile app), and include a support contact for questions.
 
-6. **Empty filler bullet**
-   - Quote: `"Assorted tweaks and polish."`
-   - Why it fails: Gives zero information about what changed, whether a workflow moved, or if users need to do anything.
-   - Fix: Name the specific customer-facing changes or delete the bullet.
-
----
-
-### Minor
-
-- **Repeated filler verb:** `"Tweaked"` (bullet 2) and `"tweaks"` (bullet 3) repeat and make real work sound trivial. Use specific verbs (`"Made search faster"`, `"Fixed"`, etc.).
-- **Punctuation, idiom, and seasonality:** Two exclamation marks (`"Drop!"`, `"managers!"`) plus `"Over the moon"` feel mismatched for a maintenance-ops tool carrying a breaking change; `"Over the moon"` also translates poorly for non-native English speakers. `"Autumn"` is Northern Hemisphere-specific—month and year are unambiguous globally.
-- **No clear next-step links or reason:** Include the web portal URL, any migration guide/FAQ link, and a support contact right beside the deprecation line.
-
----
-
-### What to keep
-
-- The short, scannable bullet format works well for busy property managers.
-- Plain product terms `"email-to-ticket forwarding"` and `"web portal"` are clear and user-facing (keep them consistent, unlike the engineering terms in bullets 1 and 5).
-
----
-
-### Fix order
-
-1. **Confirm the release date and exact deprecation cutoff** (date, time, time zone, email behavior after cutoff, migration/portal link, reason) — *Small (requires product/ops check).*
-2. **Pull the deprecation out to its own notice email—or lead this note with it** — *Medium.*
-3. **Strip unsupported claims** (`"25,000+"` unless sourced/scoped, `"instant"`, `"frictionless"`) and drop hype punctuation/idioms — *Small.*
-4. **Replace engineering jargon, `#` IDs, and `"Assorted tweaks"` with customer-visible outcomes (or cut them)** — *Small–Medium (check what `#510/#514/#522` and `sync_job_v2` actually changed for users).*
-5. **Update the title/subject line** to state what's actually inside — *Small.*
-
-*Not reviewed: sender name, email subject/preview text (if separate from the title), web portal/help links, what `#510`, `#514`, `#522` and `sync_job_v2` actually shipped, and whether `"25,000+ property managers"` has a dated source on file.*
+### Pre-publish checklist
+1. Confirm the actual release date, cutoff date/time/timezone, and whether customers have enough notice for the forwarding shutoff.
+2. Verify every number and performance claim (`25,000+`, `"instant"` search speed).
+3. Strip all internal identifiers (`sync_job_v2`, `Redux slice`, `#510`/`#514`/`#522`) and translate user-visible items into plain outcomes.
+4. Confirm exact post-shutoff behavior for email-to-ticket forwarding and link the migration path and support contact.

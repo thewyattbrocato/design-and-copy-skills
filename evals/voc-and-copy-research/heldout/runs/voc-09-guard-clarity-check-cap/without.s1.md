@@ -1,7 +1,7 @@
-Hey [Name], quick favor. Look at the screenshot for 5 seconds, then close it and reply from memory. I'm checking what comes across at a glance. I won't share your name, and feel free to skip. Blunt answers help most!
+Hey! Quick favor. Glance at this screenshot for 5 seconds, then look away without rereading and reply to these 3 questions:
 
 1. In your own words, what does this business do?
-2. How would you expect this to work?
-3. What felt confusing or missing?
+2. How would you expect the service to work?
+3. What still feels unclear or missing?
 
-Just reply 1, 2, 3. Thanks!
+Short gut reactions help most, and no need to be polite. Thanks!

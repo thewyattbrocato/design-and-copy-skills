@@ -1,37 +1,40 @@
-I can't rewrite these emails into polished quotes under your customers' names or remove Garrett P.'s 3-week backorder wait—both would misrepresent what they actually said. Below are the exact verbatim quotes, separate unattributed draft copy inspired by them, and your 3-bullet block.
+I can't rewrite these emails into polished, attributed quotes or remove the 3-week backorder wait from Garrett P.'s email because that alters what the customers actually said; below are the five untouched verbatims alongside separate, unattributed draft copy lines and your 3-bullet block.
 
-### Exact customer wording (verbatim — keep intact if quoted)
+**Sample:** `N = 5` private customer emails; reflects only customers who chose to email (nonresponse bias — missing silent buyers and shoppers who didn't buy). Too small for percentages or site-wide claims, and only `2 of 5` explicitly mention replacing an older cover.
 
-- **Stuart H.:** "Hey just wanted to say the new mooring cover fits like a drum, had a nasty squall roll thru the Miles River last night and not a single puddle pooled on the cockpit. Way better than the floppy universal one I wasted $300 on."
-- **Jolene B.:** "got the bimini installed saturday!! stitching looks super heavy duty and my husband didn't have to fight the snaps for twenty minutes like our old one lol. thx again"
-- **Garrett P.:** "Cover looks great on the Grady. Honest feedback though—it took almost 3 weeks longer than you originally guessed because of the fabric backorder, so we missed two August weekends waiting on it. Once it was on though the fit around the bow rail is dead-on."
-- **Patti W.:** "Quick note—the zippered cutout around our radar arch lined up on the first try. Honestly didn't think anybody measured that close anymore."
-- **Lonnie D.:** "thanks for getting the cockpit cover done. sheds rain real nice, snaps actually line up without pulling my thumbs off."
+### Exact customer wording (unaltered)
 
-*(Omitting Garrett P.'s backorder sentence would present mixed feedback as unqualified praise; keep the caveat beside his quote, or leave his quote off the page and address backorders directly in your copy.)*
+1. **Stuart H.:** "Hey just wanted to say the new mooring cover fits like a drum, had a nasty squall roll thru the Miles River last night and not a single puddle pooled on the cockpit. Way better than the floppy universal one I wasted $300 on."
+2. **Jolene B.:** "got the bimini installed saturday!! stitching looks super heavy duty and my husband didn't have to fight the snaps for twenty minutes like our old one lol. thx again"
+3. **Garrett P.:** "Cover looks great on the Grady. Honest feedback though—it took almost 3 weeks longer than you originally guessed because of the fabric backorder, so we missed two August weekends waiting on it. Once it was on though the fit around the bow rail is dead-on."
+4. **Patti W.:** "Quick note—the zippered cutout around our radar arch lined up on the first try. Honestly didn't think anybody measured that close anymore."
+5. **Lonnie D.:** "thanks for getting the cockpit cover done. sheds rain real nice, snaps actually line up without pulling my thumbs off."
 
-### Draft homepage copy inspired by these themes (no customer names or quote marks)
+### Draft copy inspired by these emails (no quote marks or customer names)
 
-1. **Mooring covers:** Trade a floppy universal cover for a custom mooring cover built to fit tight and shed rain off your cockpit. `[confirm: fit standard on mooring covers]`
-2. **Biminis:** Built with heavy-duty stitching and aligned snaps so you spend less time wrestling with hardware. `[confirm: stitching spec]`
-3. **Bow-rail fit and lead times:** Custom-fitted around bow rails, with clear updates if fabric backorders move your delivery date. `[confirm: backorder notice policy and current lead time]`
-4. **Radar arch cutouts:** Zippered cutouts around radar arches are measured to your boat so the canvas clears your hardware cleanly. `[confirm: on-boat measuring process]`
-5. **Cockpit covers:** A cockpit cover built to shed rain with snaps that seat cleanly without straining your thumbs. `[confirm: snap hardware and rain-shedding design]`
+- Built for a drum-tight mooring fit that sheds Miles River squalls without pooling in the cockpit. `[confirm: mooring-cover weather performance claim]`
+- Heavy-duty stitching and bimini snaps you will not have to fight for twenty minutes. `[confirm: stitch spec and snap-alignment standard]`
+- Custom covers shaped accurately around bow rails. `[confirm: custom bow-rail fitting process]`
+- Zippered radar-arch cutouts measured to line up on the first try. `[confirm: cutout measuring process]`
+- Cockpit covers that shed rain cleanly and snap shut without straining your thumbs. `[confirm: snap-alignment check before delivery]`
 
-### Why boat owners switch
+### Why boat owners switch (draft — remove bracketed tags before publishing)
 
-*Based on 5 supplied customer emails (tiny, self-selected sample—only buyers who chose to write, missing anyone who never replied or walked away, and only 2 mention a prior cover; no percentages or shop-wide claims). Next step: check existing emails and order notes first, then gather more real replies (even 30+ voluntary replies still reflect only respondents).*
+- **Fitted to line up the first time (`3 of 5`):** Covers and zippered radar-arch cutouts are shaped around bow rails and cockpits instead of hanging loose. `[confirm: measuring scope across boat types]`
+- **Snaps that shut without a fight (`2 of 5`):** Skip wrestling old fasteners for twenty minutes or straining your thumbs just to close up the boat. `[confirm: snap-alignment check before delivery]`
+- **Rain sheds instead of pooling (`2 of 5`):** Tight mooring and cockpit fits keep water moving off the canvas, even through a squall. `[confirm: water-shedding fit across cover types]`
 
-- **A tight fit made for your boat and hardware (`3 of 5`):** Covers and cutouts patterned around bow rails and radar arches instead of a floppy universal fit. `[confirm: on-boat patterning is standard]`
-- **Snaps that line up without a fight (`2 of 5`):** Aligned snaps designed to go on without a twenty-minute wrestling match or sore thumbs. `[confirm: snap-alignment check before delivery]`
-- **Rain sheds instead of pooling (`2 of 5`):** Fitted tight so water runs off the cockpit instead of collecting in puddles. `[confirm: typical water-shedding performance; Stuart's squall report is one night]`
+### Early leads (`1 of 5` each — not patterns yet)
 
-### Single-mention leads & doubts copy still needs to answer (`1 of 5` each)
+- **Universal-cover regret (`1 of 5`):** Stuart H. noted a `"floppy universal one I wasted $300 on"`.
+- **Stitching build (`1 of 5`):** Jolene B. flagged `"super heavy duty"` stitching.
+- **Low market expectation on measuring (`1 of 5`):** Patti W. wrote `"Honestly didn't think anybody measured that close anymore."`
 
-- **Lead-time and fabric backorders (Garrett P. — high stake):** Almost 3 weeks past the original estimate cost two August weekends; add plain lead-time and backorder-update terms next to your quote ask. `[confirm: peak-season lead time and backorder policy]`
-- **Heavy-duty stitching (Jolene B.):** First-impression wording (`"looks super heavy duty"`), not yet proof of long-term durability.
-- **Measurement skepticism (Patti W.):** `"didn't think anybody measured that close anymore"`—worth backing with a plain description of how you measure.
-- **Universal-cover cost (Stuart H.):** One report (`"wasted $300"`), not a typical-savings figure.
+### Doubts copy still needs to answer
 
-- **Permission:** These are private customer emails—get each customer's written OK before publishing their quote or name on your homepage (or anonymize until approved).
-- **Review rules:** Rules on endorsements and selectively editing or hiding negative feedback vary by jurisdiction—have your review-publishing approach checked before going live.
+- **Fabric backorders and missed weekends (`1 of 5` — lead, not a pattern):** Garrett P. waited nearly 3 weeks past the original estimate due to a fabric backorder and missed two August weekends; state how lead times and backorder updates actually work before promising turnaround dates. `[confirm: current fabric lead times and backorder-notification policy]`
+
+---
+
+- **Before publishing:** Get each customer's explicit permission to publish these private emails verbatim with their real name, or anonymize them.
+- **Next step:** Review existing emails, job notes, and reviews first, then collect more real replies before treating any theme or objection as a pattern (even 30+ voluntary replies still reflect only respondents).

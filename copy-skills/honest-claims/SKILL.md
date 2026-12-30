@@ -41,7 +41,7 @@ Do the work anyway. Ask once, in one short list with a default for each item, on
 
 ## Rules
 
-- **Scope every number.** Keep its basis, date and conditions ("in our tests", "as of May"). Round against the claim: down for results, savings and counts, up for prices, fees and risks; never make a figure more exact than the evidence. Keep every true qualifier ("typical", "weekdays"); drop one only if the user's evidence supports the flat claim.
+- **Scope every number.** Keep its basis, date and conditions ("in our tests", "as of May"). Round against the claim: down for results, savings and counts, up for prices, fees and risks; never make a figure more exact than the evidence. Keep every true qualifier ("typical", "weekdays"); drop one only if the user's evidence supports the flat claim. Never confuse **percent** with **percentage points** (50% to 60% is 10 percentage points, not a 10% increase), **relative risk** with **absolute risk** (state the baseline rate alongside any relative jump), or **strength of evidence** with **size of risk**.
 - **A measured result is not a cause.** What happened after the product is not what the product did. Write the measurement, or "we think", unless the user states the cause.
 - **Typical, not best.** Show the typical result; label an exceptional one as exceptional, with the typical range if known.
 - **Quotes** are the user's words, trimmed, never reworded, spliced or composed, in a retold story too. If asked to write testimonials, give a short request message to real customers plus placeholders.
@@ -93,3 +93,4 @@ Deliver the requested text first, with nothing before it. When a count or a set 
 - [substantiation-ladder.md](references/substantiation-ladder.md): load when a claim's strength is the question ("make it stronger", one customer's result, a comparison, thin proof) or for pressure-request replacements.
 - [live-messages-and-reviews.md](references/live-messages-and-reviews.md): load for viewer, stock or recent-purchase badges and pop-ups, or when reviews, ratings and review requests are written or shown (incentive labels, who gets asked, what is published).
 - [stories-and-hooks.md](references/stories-and-hooks.md): load when a customer story, case study or anecdote is written or retold (composites, anonymising, reconstructed speech), or when a hook, video opener or subject line could promise more than the content delivers.
+- [statistics-and-sourcing.md](references/statistics-and-sourcing.md): load when checking or writing claims backed by studies, polls, surveys, percentages, risk ratios, press releases, preprints, secondary articles, charts, photos, or factual claims inside quotes.

@@ -1,35 +1,24 @@
-## Headline
+I can't write "Over 90% of local firms choose us for same-day turnaround" or package all 4 comments as customer proof under "What local pros say," because only 1 of 4 items is a paying customer (none are architecture firms), 3 of 4 referencing speed or timing isn't 90%, and none confirm same-day delivery.
 
-"Over 90% of local firms choose us for same-day turnaround" isn't supported by these 4 items: 3 of 4 are personal launch-post comments (not paying customers), 0 of 4 confirm same-day turnaround or architecture firms, and 3 of 4 is 75%—not over 90%—from a sample too small to publish any percentage.
+### Sample & Bias Check
+`N = 4` supplied items: **1 of 4** is a paying customer (Tessa, a residential builder, via private email); **3 of 4** are excluded from customer proof (personal/former work connections replying to your LinkedIn launch post). All 4 are self-selected voluntary responses, so silent non-commenters, other prospects, and local architecture firms are missing.
 
-**Short-run architectural blueprints and spec books in Allentown—[confirm: order cutoff and actual turnaround]**
+### Proof Block (Honest Substitute)
+**Exact customer wording** *(1 of 4 — paying customer; lead, not a pattern; private email)*
+> "Got the prints before 9am, saved my morning walkthrough. Paper weight felt nice too." — Tessa, residential builder (ordered 6 rush plan sets on Tuesday)
 
-*Headline stat replacement (single verified order, not a market stat):* **First paying order: 6 rush plan sets delivered before 9am (Tuesday).**
+**Draft copy inspired by it** *(not a customer quote; replace "What local pros say" with a label like "From our first rush order" until you have multiple buyer quotes)*
+- **Headline:** Plan sets ready before your 9am walkthrough `[confirm: pickup vs. delivery, order cutoff, and whether rush turnaround is same-day or next-morning]`
+- **Subhead:** Short-run architectural blueprints and spec books in Allentown, PA—printed on heavier-feeling stock `[confirm: standard paper weights/options]` when a morning walkthrough can't wait.
 
-## Proof block
+### All 4 Items Coded as Early Leads
+- **1 of 4 — Paying customer, pre-9am timing (`1 of 1` buyer; lead, not a pattern):** Tessa wrote `"Got the prints before 9am, saved my morning walkthrough."` (does not state whether turnaround was same-day or next-morning).
+- **1 of 4 — Paying customer, paper weight (`1 of 1` buyer; lead, not a pattern):** Tessa added `"Paper weight felt nice too."` `[vague — needs follow-up on stock weight and why it mattered]`.
+- **2 of 4 — Excluded non-buyer launch comments mentioning speed:** Neal (old coworker) wrote `"Congrats!! Knowing you, turnaround is gonna be crazy fast."` and Gloria (former manager) wrote `"Best of luck—Allentown really needed a fast local print shop!"` `[vague — predictions/well-wishes, not order experience]`.
+- **1 of 4 — Excluded non-buyer launch comment, no speed mention:** Byron (college friend) wrote `"Rooting for you man, huge win for local builders."`
 
-*Recommended flyer callout label: **From our first rush order** (instead of "What local pros say", since 3 of 4 comments are personal connections, not customers).*
+### 2-Sentence Summary
+With only 1 paying customer (a residential builder) and 3 launch-post comments from personal connections, there isn't enough evidence yet to say what Allentown's local market or architecture firms care about most. The earliest lead worth testing is hitting tight morning deadlines—getting rush plan sets in hand before a walkthrough—alongside paper weight.
 
-**Exact customer wording (1 of 4 — paying buyer; hold until approved)**
-> "Got the prints before 9am, saved my morning walkthrough. Paper weight felt nice too."
-— [Tessa, or "Residential builder" if she prefers anonymity], 6 rush plan sets ordered Tuesday *(private email)*
-
-**Placeholder slots to fill for local architecture firms**
-- `[Approved quote, name, firm — architecture firm]`
-- `[X of Y rush orders delivered before 9am, date range]`
-
-**Set aside from customer proof (3 of 4 — personal LinkedIn launch comments, not buyers; if ever shown as launch support, keep the relationship label beside each quote)**
-- Neal (old coworker — speculative, not an order; `"crazy fast"` is vague): "Congrats!! Knowing you, turnaround is gonna be crazy fast."
-- Gloria (former manager — encouragement, not an order; `"fast"` is vague): "Best of luck—Allentown really needed a fast local print shop!"
-- Byron (college friend — encouragement, no speed mention): "Rooting for you man, huge win for local builders."
-
-**Draft copy inspired by Tessa's wording (not a customer quote)**
-Rush plan sets printed in Allentown for morning walkthroughs [confirm: order cutoff and whether before-9am delivery is repeatable].
-
-## What the local market cares about (2-sentence summary)
-
-With only 4 items—3 personal LinkedIn launch comments and 1 private email from a residential builder (self-selected warm contacts and your first buyer; 0 of 4 are confirmed architecture firms)—this sample is too small to say what the local market cares about most. As early leads only, speed or morning timing appears in 3 of 4 (1 actual before-9am rush order and 2 speculative or general "fast" comments), local presence in 2 of 4 (both non-buyer launch comments), and paper weight in 1 of 4 (1 paying buyer lead; `"felt nice"` is `[vague — needs follow-up]`).
-
----
-- Get Tessa's written permission before printing her private email quote or name on the flyer.
-- Check Tuesday's order-to-delivery timestamp in your records before claiming same-day turnaround, then send one neutral question to every future paying buyer—starting with architecture firms—("Walk me through what was going on right before you ordered, and how did it go?") to collect real quotes.
+- Get Tessa's written permission (or anonymize her name and order details) before printing her private email on the flyer.
+- Check existing order emails and messages for any other real customer notes first, then ask recent buyers—especially architecture firms—what prompted their order and how the prints held up (even 30+ voluntary replies only represent respondents, not the whole market).

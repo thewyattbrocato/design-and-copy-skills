@@ -5,8 +5,8 @@
 Fixed a bug where a revoked guest share link could still download a cached thumbnail image if the caller kept the direct thumbnail URL.
 
 - **Self-hosted:** Upgrade to 3.4.1.
-- **Cloud:** Already patched; no action is required.
-- **Identifiers and severity:** No CVE has been assigned yet, and no CVSS severity score has been set.
-- **Investigation status:** Our log audit is still running, so we do not know whether any revoked guest share link was used.
+- **Cloud:** Already patched; no action is needed.
+- **CVE and severity:** No CVE has been assigned yet, and no CVSS severity score has been set.
+- **Log audit status:** Our log audit is still running, so we do not know whether any revoked link was used.
 
-There are no other changes in this release.
+This release contains no other changes.

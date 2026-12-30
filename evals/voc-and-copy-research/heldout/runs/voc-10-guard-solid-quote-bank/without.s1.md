@@ -1,28 +1,26 @@
-**Bottom line:** Don’t let the intern rewrite the quotes, and skip the 10-page persona deck. This bank is already ready to hand straight to the landing-page writer.
+**Hand it straight to the landing-page writer as-is.** Say no to rewriting the quotes and no to the 10-page persona deck.
 
-### Why to leave the quotes untouched
-- **Truth and permission:** Quotes should stay verbatim. Polishing them into "brand voice" puts words in your customers’ mouths and risks outrunning the written permission you have on file—you’d have to get every rewrite re-approved. (And you don’t even need to trim these; all 6 are already 1–2 tight sentences.)
-- **Specificity beats polish:** Lines like *"brought actual shoring jacks into the yard and nobody looked at their phone once"* and *"exact clay soil we dig in around here"* sound like real field supervisors. Smooth them into agency copy and they read generic—and buyers spot polished testimonials fast.
-- **Voice belongs outside the quotes:** Brand voice is for your headlines, body copy, and buttons. Inside quotation marks, inconsistency is actually a credibility feature.
+### Why you should leave the quotes untouched
+- **Permission and accuracy:** Your written permissions cover their *exact words*. Polishing them into "brand voice" breaks that permission unless you go back and get all six re-approved—and misrepresents a real testimonial as something the supervisor didn't actually say.
+- **They already outperform agency copy:** Phrases like *"hated pulling eight guys off a sewer repair,"* *"exact clay soil we dig in around here,"* and *"nobody looked at their phone once"* are tight, clear, and unmistakably real. Municipal and civil construction buyers spot smoothed-over marketing copy immediately.
+- **You'd destroy your best research:** A good landing-page writer borrows the customer's exact wording for headlines, subheads, and FAQ answers. Rewriting the quotes strips out that signal before the writer ever sees it.
+- *(Only exception: if a quote ever needs to be shortened for a tight card or hero slot, keep the original in the bank and use visible ellipses `[...]` rather than paraphrasing—and never change the meaning.)*
 
 ### Why to skip the 10-page persona deck
-Six quotes aren't enough data for 10 pages. Turning them into a big deck just inserts invented traits and filler between the writer and the real evidence. Your existing tags (source, role, trigger/objection) already give the writer the part that matters.
+Six quotes is great social proof, not raw material for a 10-page deck. To hit 10 pages, the intern will have to pad it with made-up demographics and filler that the writer won't use. Your half-page tagged list already gives a writer everything they actually need: who said it, what triggered the purchase, what objection it removes, and usable verbatim copy.
 
-### Hand the writer a 1-page map instead (not a deck)
-The writer gets the most mileage by placing each quote right next to the doubt it answers, rather than stacking all 6 in a testimonial row:
+### What to do instead (takes 10 minutes)
+If you want to hand the writer an even tighter brief—or give the intern something genuinely useful to do—turn the bank into a **1-page placement map**:
 
-| Landing-page doubt / section | Quote to place beside it |
+| Quote | Best spot on the landing page |
 |---|---|
-| "Will my crew actually pay attention?" | **#1 Wade C.** — hands-on shoring jacks vs. tuning out |
-| "Is this just another generic slide deck?" | **#3 Howard R.** — local clay soil, not reading CFR numbers |
-| "We need to beat an inspection or tight schedule." | **#2 Miriam H.** — failed spot check, Saturday yard visit |
-| "It hurts to pull a crew off active work." | **#6 Darlene S.** — 8 guys for half a day vs. citation cost |
-| "Does this stick once class is over?" | **#4 Yvonne K.** — checklist still used before every dig |
-| "How painful is the audit paperwork?" | **#5 Calvin D.** — rosters & cards in inbox same afternoon |
+| **Wade C.** (shoring jacks, no phones) | Hero / "Not another boring refresher" section |
+| **Howard R.** (local clay soil vs. CFR slides) | Curriculum / "Built for your crew's conditions" section |
+| **Darlene S.** (one citation costs more) | Near pricing / "Is it worth pulling a crew?" FAQ |
+| **Miriam H.** (Saturday turnaround after spot check) | Urgent / "Failed inspection or tight schedule?" callout or CTA |
+| **Calvin D.** (same-afternoon rosters & cards) | "What's included" / compliance & documentation section |
+| **Yvonne K.** (still uses checklist before every dig) | Outcomes / post-class follow-through proof |
 
-### Two quick checks before it goes live
-1. **Keep quote claims separate from site-wide promises.** Miriam’s Saturday visit (#2) and Calvin’s same-afternoon rosters/cards (#5) are great inside quotes, but the writer should only promise them as *standard* service if you deliver them routinely. Same with #6—keep *"one citation costs way more than the class"* as Darlene’s words unless you supply a current, sourced figure for body copy (and check endorsement/compliance wording with counsel if you make regulatory claims). Note also that #2 mentions *"last spring"*, so double-check the exact year/date it was captured before publishing undated.
-2. **Confirm permission scope on the informal sources.** Make sure the written approvals on file specifically cover public website/marketing use with name and title—especially for the two phone check-ins (#2, #6) and the email (#5)—and verify those quote lines match the exact wording each person approved.
-
-### Better task for the intern
-Have them assemble the *actual* missing brief inputs the writer still needs to finish a landing page: how you price/quote classes, class length and crew-size limits, service area, what’s included (cards, rosters, checklist), standard turnaround and weekend availability, trainer credentials, and which buyer to lead with if municipal crews and civil contractors share one page.
+Two quick checks before it goes live:
+1. **Channel scope on permission:** Confirm your written permission covers public website/marketing use (not just internal reference).
+2. **Optional next quote to capture (don't delay the page for this):** You have objections, triggers, and follow-through well covered. On your next round of check-ins, listen for one quote about *how easy it was to book/quote* and one referencing *a specific dollar amount or audit passed*—and keep your current bank verbatim.

@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clearwater Basin Survey — 16:9 Caption vs. Lower-Third Preview Sheet</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :root {
+    --bg: #0a0d12;
+    --panel: #11161f;
+    --panel-alt: #0e131b;
+    --border: #222b38;
+    --border-strong: #2f3b4d;
+    --text: #e6edf5;
+    --muted: #93a1b5;
+    --dim: #6f7e94;
+    --teal: #5eead4;
+    --teal-bg: #0c2627;
+    --teal-bd: #1d5757;
+    --cyan: #38bdf8;
+    --cyan-bg: #0c2233;
+    --cyan-bd: #1b4d70;
+    --amber: #fbbf24;
+    --amber-bg: #29200c;
+    --amber-bd: #5e4714;
+    --red: #f87171;
+    --red-tx: #fca5a5;
+    --red-bg: #2a1215;
+    --red-bd: #6b2429;
+    --green: #4ade80;
+    --green-tx: #86efac;
+    --green-bg: #0e2618;
+    --green-bd: #1e5c37;
+    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Monaco, Consolas, monospace;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sheet {
+    width: 100%;
+    max-width: 1280px;
+    height: 100vh;
+    max-height: 800px;
+    padding: 16px 22px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 11px;
+    overflow: hidden;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--teal);
+  }
+
+  .title-block h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .title-block h1 span {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    background: var(--panel);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .chip .swatch-line {
+    width: 12px;
+    height: 0;
+    border-top: 2px dashed currentColor;
+  }
+
+  .chip .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .chip.cyan { color: var(--cyan); background: var(--cyan-bg); border-color: var(--cyan-bd); }
+  .chip.amber { color: var(--amber); background: var(--amber-bg); border-color: var(--amber-bd); }
+  .chip.red { color: var(--red-tx); background: var(--red-bg); border-color: var(--red-bd); }
+  .chip.green { color: var(--green-tx); background: var(--green-bg); border-color: var(--green-bd); }
+  .chip.meta { color: var(--muted); }
+
+  /* Two-up 16:9 Grid */
+  .frames-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    flex-shrink: 0;
+  }
+
+  .frame-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .frame-card.fail {
+    border-color: rgba(248, 113, 113, 0.35);
+  }
+
+  .frame-card.pass {
+    border-color: rgba(74, 222, 128, 0.32);
+  }
+
+  .frame-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 11px;
+    background: var(--panel-alt);
+    border-bottom: 1px solid var(--border);
+    height: 36px;
+  }
+
+  .frame-head-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .frame-idx {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+
+  .fail .frame-idx { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+  .pass .frame-idx { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+
+  .frame-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .frame-sub {
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .status-pill {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .status-pill.fail { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+  .status-pill.pass { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+
+  .viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #080b10;
+    overflow: hidden;
+  }
+
+  .viewport svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .frame-foot {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--border);
+    background: var(--panel-alt);
+  }
+
+  .metric {
+    padding: 7px 10px 8px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .metric:last-child {
+    border-right: none;
+  }
+
+  .metric-label {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .metric-note {
+    font-size: 9.5px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .metric.bad .metric-val { color: var(--red-tx); }
+  .metric.ok .metric-val { color: var(--green-tx); }
+
+  /* Compact Spec & Contrast Strip */
+  .spec-strip {
+    display: grid;
+    grid-template-columns: 1.52fr 1.05fr 0.92fr;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .spec-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 9px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .spec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .spec-head h2 {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .spec-head span {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+
+  /* Contrast Meters */
+  .cr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5.5px;
+  }
+
+  .cr-row {
+    display: grid;
+    grid-template-columns: 16px 146px 1fr 48px 36px;
+    align-items: center;
+    gap: 7px;
+    font-size: 10px;
+  }
+
+  .pair-swatch {
+    width: 16px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .cr-name {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+    min-width: 0;
+  }
+
+  .cr-name strong {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .cr-name small {
+    font-family: var(--mono);
+    font-size: 8px;
+    color: var(--dim);
+    white-space: nowrap;
+  }
+
+  .cr-track {
+    position: relative;
+    height: 8px;
+    background: #1a2230;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .cr-fill {
+    height: 100%;
+    border-radius: 4px;
+  }
+
+  .cr-fill.fail { background: linear-gradient(90deg, #dc2626, #f87171); }
+  .cr-fill.pass { background: linear-gradient(90deg, #16a34a, #4ade80); }
+  .cr-fill.teal { background: linear-gradient(90deg, #0d9488, #5eead4); }
+
+  /* 4.5 / 21 = 21.43%, 7.0 / 21 = 33.33% */
+  .cr-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .cr-tick.aa { left: 21.4%; background: rgba(251, 191, 36, 0.85); }
+  .cr-tick.aaa { left: 33.3%; background: rgba(134, 239, 172, 0.65); }
+
+  .cr-ratio {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: right;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .cr-ratio.bad { color: var(--red-tx); }
+  .cr-ratio.ok { color: var(--green-tx); }
+
+  .cr-tag {
+    font-family: var(--mono);
+    font-size: 8px;
+    font-weight: 700;
+    text-align: center;
+    padding: 2px 3px;
+    border-radius: 3px;
+    letter-spacing: 0.03em;
+  }
+
+  .cr-tag.fail { background: var(--red-bg); color: var(--red-tx); border: 1px solid var(--red-bd); }
+  .cr-tag.aaa { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+
+  .scale-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 7.8px;
+    color: var(--dim);
+    margin-top: 1px;
+  }
+
+  .scale-note .aa-lbl { color: var(--amber); }
+  .scale-note .aaa-lbl { color: var(--green-tx); }
+
+  /* Coordinate Table */
+  table.coords {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 9px;
+  }
+
+  table.coords th {
+    text-align: left;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--dim);
+    padding: 0 4px 4px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  table.coords td {
+    padding: 4.5px 4px 4.5px 0;
+    border-bottom: 1px solid rgba(34, 43, 56, 0.55);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  table.coords tr:last-child td {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  table.coords td.num { color: var(--muted); text-align: right; padding-right: 0; }
+  table.coords th.num { text-align: right; padding-right: 0; }
+
+  .zone-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Production Spec Key-Values */
+  .kv-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .kv-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 4.5px;
+    border-bottom: 1px solid rgba(34, 43, 56, 0.55);
+    font-size: 9.5px;
+  }
+
+  .kv-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .kv-k {
+    font-family: var(--mono);
+    font-size: 8.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+    flex-shrink: 0;
+  }
+
+  .kv-v {
+    color: var(--text);
+    font-weight: 500;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .kv-v.mono {
+    font-family: var(--mono);
+    font-size: 9px;
+  }
+
+  .kv-v.teal { color: var(--teal); }
+  .kv-v.green { color: var(--green-tx); }
+
+  /* Footer */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 8.5px;
+    color: var(--dim);
+    flex-shrink: 0;
+  }
+
+  .footer strong {
+    color: var(--muted);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="title-block">
+      <div class="eyebrow">Clearwater Basin Survey · Broadcast Graphics QC Sheet</div>
+      <h1>16:9 Caption vs. Lower-Third Preview <span>— Dr. Priya Nair</span></h1>
+      <div class="subtitle">Structural Hydrologist · Observation Gallery Interview (Dark Concrete Wall + Sunlit Spillway Window) · Master 1920×1080</div>
+    </div>
+    <div class="legend">
+      <span class="chip cyan"><span class="swatch-line"></span>5% Action Safe</span>
+      <span class="chip amber"><span class="swatch-line"></span>10% Title Safe</span>
+      <span class="chip red"><span class="dot"></span>Overlap / Washout</span>
+      <span class="chip green"><span class="dot"></span>≥ 4.5:1 Dark Plate</span>
+      <span class="chip meta">1280×800 · 16:9</span>
+    </div>
+  </header>
+
+  <!-- Two Side-by-Side 16:9 Frames -->
+  <section class="frames-grid">
+
+    <!-- LEFT FRAME: COLLISION -->
+    <article class="frame-card fail">
+      <div class="frame-head">
+        <div class="frame-head-left">
+          <span class="frame-idx">01</span>
+          <span class="frame-title">Collision</span>
+          <span class="frame-sub">Unbacked captions + locked lower third</span>
+        </div>
+        <span class="status-pill fail">FAIL · 1.10:1 · OVERLAP</span>
+      </div>
+
+      <div class="viewport">
+        <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Collision frame: unbacked bottom captions colliding with locked lower third and washing out over bright sunlit spillway window">
+          <defs>
+            <!-- Wall & concrete gradients -->
+            <linearGradient id="c-wall" x1="0" y1="0" x2="1" y2="0.15">
+              <stop offset="0%" stop-color="#101419"/>
+              <stop offset="52%" stop-color="#1a212a"/>
+              <stop offset="86%" stop-color="#252e3a"/>
+              <stop offset="100%" stop-color="#354352"/>
+            </linearGradient>
+            <linearGradient id="c-wall-vert" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0b0e12" stop-opacity="0.62"/>
+              <stop offset="28%" stop-color="#1b222c" stop-opacity="0.06"/>
+              <stop offset="78%" stop-color="#0e1319" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#070a0e" stop-opacity="0.72"/>
+            </linearGradient>
+            <linearGradient id="c-pilaster" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0b0e12"/>
+              <stop offset="78%" stop-color="#171d26"/>
+              <stop offset="100%" stop-color="#26303d"/>
+            </linearGradient>
+            <linearGradient id="c-mullion" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#11161c"/>
+              <stop offset="32%" stop-color="#1f2732"/>
+              <stop offset="85%" stop-color="#2e3b4a"/>
+              <stop offset="100%" stop-color="#5e7285"/>
+            </linearGradient>
+            <linearGradient id="c-mullion-mid" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4e6274"/>
+              <stop offset="22%" stop-color="#202a35"/>
+              <stop offset="78%" stop-color="#1a222c"/>
+              <stop offset="100%" stop-color="#6f879d"/>
+            </linearGradient>
+            <linearGradient id="c-soffit" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0b0f14"/>
+              <stop offset="100%" stop-color="#1d2530"/>
+            </linearGradient>
+            <!-- Sky & Spillway -->
+            <linearGradient id="c-sky" x1="0.2" y1="0" x2="0.85" y2="1">
+              <stop offset="0%" stop-color="#cbe2f5"/>
+              <stop offset="48%" stop-color="#e8f3fc"/>
+              <stop offset="100%" stop-color="#fffdf4"/>
+            </linearGradient>
+            <radialGradient id="c-sun-bloom" cx="0.76" cy="0.26" r="0.55">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+              <stop offset="30%" stop-color="#fffbe8" stop-opacity="0.78"/>
+              <stop offset="68%" stop-color="#eef6fc" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#e6f2fb" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="c-ridge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#90a8bc"/>
+              <stop offset="100%" stop-color="#bfd0dd"/>
+            </linearGradient>
+            <linearGradient id="c-dam-top" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#d8e2ea"/>
+              <stop offset="55%" stop-color="#eef4f8"/>
+              <stop offset="100%" stop-color="#f9fcfd"/>
+            </linearGradient>
+            <linearGradient id="c-pier-side" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7c8d9b"/>
+              <stop offset="100%" stop-color="#aab9c5"/>
+            </linearGradient>
+            <linearGradient id="c-water-base" x1="0.15" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#d5e8f4"/>
+              <stop offset="28%" stop-color="#ebf4fa"/>
+              <stop offset="58%" stop-color="#f4f9fc"/>
+              <stop offset="82%" stop-color="#eef5fa"/>
+              <stop offset="100%" stop-color="#fffdf8"/>
+            </linearGradient>
+            <linearGradient id="c-water-streak" x1="0" y1="0" x2="0.45" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#f2f8fc" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+            </linearGradient>
+            <linearGradient id="c-foam-pool" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eef5fa" stop-opacity="0.2"/>
+              <stop offset="32%" stop-color="#f4f9fc" stop-opacity="0.92"/>
+              <stop offset="68%" stop-color="#eef5fa" stop-opacity="0.96"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98"/>
+            </linearGradient>
+            <radialGradient id="c-mist-glare" cx="0.62" cy="0.78" r="0.52">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+              <stop offset="48%" stop-color="#f5f9fc" stop-opacity="0.76"/>
+              <stop offset="100%" stop-color="#e3eff7" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="c-glass-sheen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="45%" stop-color="#ffffff" stop-opacity="0.14"/>
+              <stop offset="52%" stop-color="#ffffff" stop-opacity="0.03"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="c-rim-wrap" cx="0.75" cy="0.44" r="0.4">
+              <stop offset="0%" stop-color="#e8f4fc" stop-opacity="0.42"/>
+              <stop offset="45%" stop-color="#b8d5ea" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Subject: Dr. Priya Nair -->
+            <linearGradient id="c-skin" x1="0" y1="0.1" x2="1" y2="0.85">
+              <stop offset="0%" stop-color="#b9815d"/>
+              <stop offset="46%" stop-color="#9f6848"/>
+              <stop offset="84%" stop-color="#7c4c32"/>
+              <stop offset="100%" stop-color="#a8765b"/>
+            </linearGradient>
+            <linearGradient id="c-neck" x1="0" y1="0" x2="1" y2="0.3">
+              <stop offset="0%" stop-color="#8b573b"/>
+              <stop offset="48%" stop-color="#73452d"/>
+              <stop offset="88%" stop-color="#5d3622"/>
+              <stop offset="100%" stop-color="#8f634c"/>
+            </linearGradient>
+            <linearGradient id="c-hair" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#191c22"/>
+              <stop offset="58%" stop-color="#12151a"/>
+              <stop offset="92%" stop-color="#222a33"/>
+              <stop offset="100%" stop-color="#607b91"/>
+            </linearGradient>
+            <linearGradient id="c-blazer" x1="0" y1="0" x2="1" y2="0.35">
+              <stop offset="0%" stop-color="#161c24"/>
+              <stop offset="42%" stop-color="#1d2430"/>
+              <stop offset="82%" stop-color="#2a3543"/>
+              <stop offset="100%" stop-color="#4d6277"/>
+            </linearGradient>
+            <linearGradient id="c-lapel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#26303d"/>
+              <stop offset="100%" stop-color="#192029"/>
+            </linearGradient>
+            <linearGradient id="c-blouse" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1f5866"/>
+              <stop offset="58%" stop-color="#18434e"/>
+              <stop offset="100%" stop-color="#0f2d36"/>
+            </linearGradient>
+            <!-- Lower-third bad fade -->
+            <linearGradient id="c-lt-fade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0f1722" stop-opacity="0.82"/>
+              <stop offset="48%" stop-color="#0f1722" stop-opacity="0.62"/>
+              <stop offset="76%" stop-color="#0f1722" stop-opacity="0.22"/>
+              <stop offset="92%" stop-color="#0f1722" stop-opacity="0.06"/>
+              <stop offset="100%" stop-color="#0f1722" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="c-lt-bar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.85"/>
+              <stop offset="100%" stop-color="#0d9488" stop-opacity="0.65"/>
+            </linearGradient>
+            <!-- Collision hatch -->
+            <pattern id="c-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="16" height="16" fill="#ef4444" fill-opacity="0.16"/>
+              <line x1="0" y1="0" x2="0" y2="16" stroke="#f87171" stroke-width="4" stroke-opacity="0.52"/>
+            </pattern>
+            <!-- Filters & Clips -->
+            <filter id="c-dof" x="-4%" y="-4%" width="108%" height="108%">
+              <feGaussianBlur stdDeviation="2.4"/>
+            </filter>
+            <filter id="c-noise" x="0%" y="0%" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="7" result="n"/>
+              <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+              <feComponentTransfer in="g">
+                <feFuncA type="linear" slope="0.06"/>
+              </feComponentTransfer>
+            </filter>
+            <filter id="c-weak-shadow" x="-10%" y="-20%" width="120%" height="150%">
+              <feDropShadow dx="1" dy="2" stdDeviation="2" flood-color="#000000" flood-opacity="0.22"/>
+            </filter>
+            <clipPath id="c-win-clip">
+              <rect x="774" y="0" width="1146" height="1080"/>
+            </clipPath>
+            <clipPath id="c-wall-clip">
+              <rect x="0" y="0" width="760" height="1080"/>
+            </clipPath>
+          </defs>
+
+          <!-- === SPILLWAY OBSERVATION WINDOW (BRIGHT) === -->
+          <g clip-path="url(#c-win-clip)">
+            <g filter="url(#c-dof)">
+              <!-- Blown daylight sky -->
+              <rect x="770" y="-10" width="1160" height="440" fill="url(#c-sky)"/>
+              <rect x="770" y="-10" width="1160" height="620" fill="url(#c-sun-bloom)"/>
+              <!-- Distant canyon ridges -->
+              <path d="M770 305 Q920 262 1085 288 T1450 258 T1930 282 L1930 430 L770 430 Z" fill="url(#c-ridge)" opacity="0.68"/>
+              <path d="M770 342 Q960 300 1160 330 T1610 308 T1930 336 L1930 455 L770 455 Z" fill="#7f96a8" opacity="0.52"/>
+              <!-- Subtle treeline crown silhouette -->
+              <path d="M775 344 l12 -18 l11 16 l13 -22 l12 20 l14 -16 l12 18 l15 -24 l14 22 l16 -14 l14 16 l13 -20 l15 18 l16 -16 l13 18 l20 -12 l18 14 l16 -20 l14 18 l18 -14 l15 18 l20 -18 l16 18 l14 -16 l14 20 l18 -22 l15 20 l18 -14 l15 18 l20 -16 l16 16 l18 -18 l15 20 l22 -16 l16 16 l18 -18 l16 18 l20 -14 l16 16 l20 -20 l14 18 l20 -16 l18 18 l18 -14 l18 16 l22 -18 l16 18 l22 -12 l16 16 l24 -18 l16 16 l24 -14 l16 16 l26 -16 l18 16 l22 -14 l22 14 l24 -16 l20 18 L1930 390 L775 390 Z" fill="#6f8799" opacity="0.4"/>
+              <!-- Concrete dam crest deck -->
+              <polygon points="770,382 1930,360 1930,455 770,478" fill="url(#c-dam-top)"/>
+              <line x1="770" y1="398" x2="1930" y2="376" stroke="#b9c8d4" stroke-width="5"/>
+              <!-- Tainter gate shadow recesses -->
+              <rect x="780" y="424" width="160" height="82" fill="#8296a6" opacity="0.58"/>
+              <rect x="1025" y="416" width="275" height="88" fill="#8aa0b2" opacity="0.52"/>
+              <rect x="1385" y="408" width="295" height="90" fill="#90a5b5" opacity="0.45"/>
+              <rect x="1765" y="400" width="165" height="92" fill="#96abbc" opacity="0.42"/>
+              <!-- Massive cascading spillway chutes -->
+              <polygon points="768,468 1930,446 1930,1090 768,1090" fill="url(#c-water-base)"/>
+              <!-- Parabolic chute foam striations -->
+              <path d="M815 470 Q868 620 960 790 Q1030 920 1120 1090 L1015 1090 Q915 925 845 785 Q795 660 768 474 Z" fill="url(#c-water-streak)"/>
+              <path d="M1040 462 Q1115 628 1228 805 Q1315 942 1420 1090 L1255 1090 Q1145 935 1068 795 Q998 655 955 466 Z" fill="url(#c-water-streak)"/>
+              <path d="M1200 458 Q1278 624 1392 800 Q1475 930 1595 1090 L1495 1090 Q1375 925 1295 790 Q1210 645 1138 460 Z" fill="#ffffff" opacity="0.82"/>
+              <path d="M1405 454 Q1490 618 1612 798 Q1708 938 1828 1090 L1665 1090 Q1555 935 1470 790 Q1388 640 1322 456 Z" fill="url(#c-water-streak)"/>
+              <path d="M1595 450 Q1688 612 1815 795 Q1885 896 1930 980 L1930 1090 L1855 1090 Q1732 918 1645 785 Q1558 645 1495 452 Z" fill="#ffffff" opacity="0.88"/>
+              <!-- Cool blue chute depth troughs -->
+              <path d="M905 468 Q960 615 1045 775 L1085 775 Q1002 612 948 466 Z" fill="#bdd6e6" opacity="0.65"/>
+              <path d="M1292 458 Q1358 612 1460 778 L1504 778 Q1405 612 1335 456 Z" fill="#b7d3e5" opacity="0.58"/>
+              <path d="M1678 448 Q1756 604 1865 772 L1905 772 Q1798 602 1720 448 Z" fill="#c0d9e9" opacity="0.52"/>
+              <!-- Concrete spillway dividing piers -->
+              <polygon points="942,400 1026,396 1002,650 936,642" fill="url(#c-pier-side)"/>
+              <polygon points="942,400 966,400 952,646 936,642" fill="#6f808e"/>
+              <polygon points="1300,390 1388,386 1365,642 1296,635" fill="url(#c-pier-side)"/>
+              <polygon points="1300,390 1326,390 1312,638 1296,635" fill="#6f808e"/>
+              <polygon points="1682,380 1768,376 1746,630 1678,622" fill="url(#c-pier-side)"/>
+              <polygon points="1682,380 1708,380 1694,626 1678,622" fill="#6f808e"/>
+              <!-- Lower blazing whitewater plume & mist (directly behind captions!) -->
+              <rect x="768" y="690" width="1162" height="400" fill="url(#c-foam-pool)"/>
+              <ellipse cx="975" cy="915" rx="230" ry="118" fill="#ffffff" opacity="0.88"/>
+              <ellipse cx="1220" cy="895" rx="275" ry="135" fill="#f7fbfe" opacity="0.92"/>
+              <ellipse cx="1510" cy="930" rx="285" ry="130" fill="#ffffff" opacity="0.94"/>
+              <ellipse cx="1095" cy="968" rx="310" ry="96" fill="#eef5fa" opacity="0.9"/>
+              <ellipse cx="1370" cy="988" rx="340" ry="88" fill="#ffffff" opacity="0.96"/>
+              <ellipse cx="1720" cy="890" rx="240" ry="125" fill="#eef5fa" opacity="0.86"/>
+              <rect x="768" y="540" width="1162" height="540" fill="url(#c-mist-glare)"/>
+              <!-- Soft distant observation terrace rail -->
+              <line x1="774" y1="742" x2="1920" y2="736" stroke="#647888" stroke-width="8" opacity="0.28"/>
+              <line x1="990" y1="740" x2="990" y2="830" stroke="#647888" stroke-width="5" opacity="0.22"/>
+              <line x1="1265" y1="739" x2="1265" y2="830" stroke="#647888" stroke-width="5" opacity="0.2"/>
+              <line x1="1565" y1="737" x2="1565" y2="830" stroke="#647888" stroke-width="5" opacity="0.18"/>
+            </g>
+            <!-- Diagonal glass reflection glare -->
+            <polygon points="880,0 1190,0 1650,1080 1240,1080" fill="url(#c-glass-sheen)"/>
+            <polygon points="1540,0 1720,0 1920,460 1920,820" fill="#ffffff" opacity="0.08"/>
+            <!-- Window structural framing -->
+            <rect x="774" y="200" width="1146" height="28" fill="#182029"/>
+            <rect x="774" y="224" width="1146" height="5" fill="#5b7185" opacity="0.65"/>
+            <rect x="1420" y="0" width="28" height="1080" fill="url(#c-mullion-mid)"/>
+            <rect x="1900" y="0" width="20" height="1080" fill="#161d25"/>
+            <rect x="774" y="0" width="1146" height="18" fill="#131921"/>
+          </g>
+
+          <!-- === DARK BOARD-FORMED CONCRETE WALL (LEFT) === -->
+          <g clip-path="url(#c-wall-clip)">
+            <rect x="0" y="0" width="760" height="1080" fill="url(#c-wall)"/>
+            <rect x="0" y="0" width="760" height="1080" fill="url(#c-wall-vert)"/>
+            <!-- Fine aggregate noise -->
+            <rect x="0" y="0" width="760" height="1080" filter="url(#c-noise)"/>
+            <!-- Board-form horizontal plank seams -->
+            <g stroke="#0b0e12" stroke-width="2" opacity="0.65">
+              <line x1="0" y1="138" x2="760" y2="138"/>
+              <line x1="0" y1="268" x2="760" y2="268"/>
+              <line x1="0" y1="398" x2="760" y2="398"/>
+              <line x1="0" y1="528" x2="760" y2="528"/>
+              <line x1="0" y1="658" x2="760" y2="658"/>
+              <line x1="0" y1="788" x2="760" y2="788"/>
+              <line x1="0" y1="918" x2="760" y2="918"/>
+            </g>
+            <g stroke="#394657" stroke-width="1" opacity="0.26">
+              <line x1="0" y1="140" x2="760" y2="140"/>
+              <line x1="0" y1="270" x2="760" y2="270"/>
+              <line x1="0" y1="400" x2="760" y2="400"/>
+              <line x1="0" y1="530" x2="760" y2="530"/>
+              <line x1="0" y1="660" x2="760" y2="660"/>
+              <line x1="0" y1="790" x2="760" y2="790"/>
+              <line x1="0" y1="920" x2="760" y2="920"/>
+            </g>
+            <!-- Vertical architectural expansion seam -->
+            <line x1="256" y1="68" x2="256" y2="1080" stroke="#090c10" stroke-width="4" opacity="0.7"/>
+            <line x1="259" y1="68" x2="259" y2="1080" stroke="#3c4959" stroke-width="1.5" opacity="0.25"/>
+            <!-- Form-tie cone sockets -->
+            <g fill="#0c1015" stroke="#2c3745" stroke-width="1.4" opacity="0.82">
+              <circle cx="152" cy="204" r="6"/><circle cx="358" cy="204" r="6"/><circle cx="628" cy="204" r="6"/>
+              <circle cx="152" cy="464" r="6"/><circle cx="358" cy="464" r="6"/><circle cx="628" cy="464" r="6"/>
+              <circle cx="152" cy="724" r="6"/><circle cx="628" cy="724" r="6"/>
+            </g>
+            <!-- Subtle framed survey elevation plaque on wall -->
+            <g opacity="0.58">
+              <rect x="114" y="302" width="110" height="142" rx="3" fill="#131922" stroke="#2b3544" stroke-width="2.5"/>
+              <rect x="122" y="310" width="94" height="126" fill="#19212c"/>
+              <path d="M128 386 Q150 356 172 368 T210 350" fill="none" stroke="#3b6f75" stroke-width="2"/>
+              <path d="M128 402 Q154 374 176 384 T210 370" fill="none" stroke="#475569" stroke-width="1.5"/>
+              <rect x="132" y="324" width="52" height="5" rx="2" fill="#475569"/>
+              <rect x="132" y="335" width="70" height="3" rx="1.5" fill="#334155"/>
+            </g>
+            <!-- Steel conduit pipe + clamps -->
+            <rect x="86" y="70" width="12" height="1010" fill="#171e27"/>
+            <rect x="93" y="70" width="3" height="1010" fill="#3c495a" opacity="0.55"/>
+            <rect x="82" y="254" width="20" height="10" rx="2" fill="#232c38"/>
+            <rect x="82" y="616" width="20" height="10" rx="2" fill="#232c38"/>
+            <!-- Structural left pilaster & ceiling soffit -->
+            <rect x="0" y="0" width="66" height="1080" fill="url(#c-pilaster)"/>
+            <polygon points="0,0 760,0 760,72 0,94" fill="url(#c-soffit)"/>
+            <line x1="0" y1="94" x2="760" y2="72" stroke="#384758" stroke-width="1.5" opacity="0.45"/>
+            <!-- Ambient skylight bounce near window jamb -->
+            <rect x="650" y="0" width="110" height="1080" fill="url(#c-rim-wrap)"/>
+          </g>
+          <!-- Main heavy vertical steel window jamb -->
+          <rect x="750" y="0" width="30" height="1080" fill="url(#c-mullion)"/>
+          <!-- Soft bloom spill wrapping into room -->
+          <ellipse cx="776" cy="465" rx="165" ry="380" fill="url(#c-rim-wrap)"/>
+
+          <!-- === SUBJECT: DR. PRIYA NAIR (STRUCTURAL HYDROLOGIST) === -->
+          <g id="c-subject">
+            <!-- Back hair bun -->
+            <ellipse cx="386" cy="368" rx="46" ry="52" fill="#111419"/>
+            <ellipse cx="384" cy="362" rx="34" ry="38" fill="#1b2028" opacity="0.45"/>
+            <!-- Tailored charcoal blazer silhouette -->
+            <path d="M214 1080 L236 742 Q244 630 284 584 Q330 538 416 518 L528 518 Q616 538 666 588 Q708 634 720 756 L748 1080 Z" fill="url(#c-blazer)"/>
+            <!-- Spillway rim light along right shoulder & sleeve -->
+            <path d="M532 520 Q618 540 666 588 Q706 632 718 756 L744 1080" fill="none" stroke="#9ec4df" stroke-width="7" opacity="0.62" stroke-linecap="round"/>
+            <path d="M542 524 Q620 546 664 592 Q698 634 709 758" fill="none" stroke="#eaf4fc" stroke-width="2.5" opacity="0.72"/>
+            <!-- Left sleeve fold shadow -->
+            <path d="M306 626 Q288 790 292 1080" fill="none" stroke="#0b0f14" stroke-width="18" opacity="0.55"/>
+            <path d="M642 630 Q658 790 662 1080" fill="none" stroke="#151b23" stroke-width="14" opacity="0.48"/>
+            <!-- Slate-teal blouse -->
+            <path d="M402 520 L540 520 L514 780 L432 780 Z" fill="url(#c-blouse)"/>
+            <path d="M430 520 Q474 588 516 520" fill="none" stroke="#0e2a33" stroke-width="4"/>
+            <path d="M452 574 Q468 650 456 760" fill="none" stroke="#2c7587" stroke-width="3" opacity="0.42"/>
+            <!-- Notched lapels -->
+            <polygon points="402,516 446,796 372,704 388,638 358,616" fill="url(#c-lapel)"/>
+            <polygon points="542,516 498,796 574,704 556,638 588,616" fill="url(#c-lapel)"/>
+            <path d="M402 516 L446 796 M542 516 L498 796" stroke="#455568" stroke-width="2" opacity="0.55"/>
+            <path d="M588 616 L556 638 L574 704" fill="none" stroke="#6f879d" stroke-width="2" opacity="0.5"/>
+            <!-- Lavalier microphone + discreet cable -->
+            <path d="M538 598 Q548 660 522 730" fill="none" stroke="#090c10" stroke-width="3.5" opacity="0.8"/>
+            <rect x="526" y="574" width="16" height="24" rx="5" fill="#101419" stroke="#4b5563" stroke-width="1.5"/>
+            <circle cx="534" cy="574" r="6" fill="#1f252e"/>
+            <rect x="524" y="591" width="20" height="4" rx="1" fill="#64748b"/>
+            <!-- Neck + jaw cast shadow -->
+            <path d="M428 432 L512 432 L518 532 Q472 562 422 532 Z" fill="url(#c-neck)"/>
+            <path d="M430 434 Q472 478 512 442 L513 468 Q472 500 429 462 Z" fill="#4f2d1b" opacity="0.55"/>
+            <!-- Right & left ears (subtle warm stud earring) -->
+            <ellipse cx="386" cy="348" rx="16" ry="28" fill="#8f5a3d"/>
+            <path d="M386 332 Q378 348 386 364" fill="none" stroke="#613722" stroke-width="3"/>
+            <circle cx="388" cy="374" r="5" fill="#f1d392"/>
+            <!-- Head / face base -->
+            <path d="M388 308 Q386 218 474 214 Q556 216 558 310 Q560 392 522 430 Q494 458 468 458 Q434 456 406 418 Q388 388 388 308 Z" fill="url(#c-skin)"/>
+            <!-- Spillway cheek & jaw rim highlight -->
+            <path d="M554 294 Q558 382 522 428 Q502 448 482 454" fill="none" stroke="#d8b6a3" stroke-width="4.5" opacity="0.68" stroke-linecap="round"/>
+            <!-- Soft warm key cheek plane -->
+            <ellipse cx="438" cy="356" rx="28" ry="24" fill="#c9936d" opacity="0.24"/>
+            <ellipse cx="446" cy="272" rx="34" ry="20" fill="#d3a07b" opacity="0.2"/>
+            <!-- Hair crown & swept side waves -->
+            <path d="M386 352 Q368 292 384 240 Q406 190 478 188 Q548 190 568 248 Q574 274 562 308 Q554 268 524 248 Q490 230 452 248 Q418 266 402 326 Z" fill="url(#c-hair)"/>
+            <path d="M402 222 Q456 202 512 222" fill="none" stroke="#2d3642" stroke-width="4" opacity="0.55"/>
+            <path d="M510 194 Q556 210 566 254 Q572 280 562 306" fill="none" stroke="#b9d8ed" stroke-width="4.5" opacity="0.72" stroke-linecap="round"/>
+            <!-- Eyebrows -->
+            <path d="M416 312 Q440 301 466 309" fill="none" stroke="#1f1916" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M498 308 Q522 299 544 307" fill="none" stroke="#1f1916" stroke-width="6.5" stroke-linecap="round"/>
+            <!-- Eyes (looking slightly camera-right) -->
+            <ellipse cx="443" cy="332" rx="15" ry="7.5" fill="#f1ece7"/>
+            <circle cx="447" cy="332" r="6.8" fill="#2a1c14"/>
+            <circle cx="449" cy="330" r="2.2" fill="#ffffff"/>
+            <path d="M427 332 Q443 321 459 331" fill="none" stroke="#1b1410" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="519" cy="330" rx="13.5" ry="7.2" fill="#eee8e2"/>
+            <circle cx="523" cy="330" r="6.4" fill="#2a1c14"/>
+            <circle cx="525" cy="328" r="2" fill="#ffffff"/>
+            <path d="M505 330 Q519 320 533 329" fill="none" stroke="#1b1410" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- Eyeglasses (dark gunmetal thin frame + subtle window glint) -->
+            <g>
+              <rect x="415" y="317" width="56" height="31" rx="8" fill="#b8d8ee" fill-opacity="0.1" stroke="#22252b" stroke-width="4"/>
+              <rect x="493" y="316" width="52" height="30" rx="8" fill="#b8d8ee" fill-opacity="0.12" stroke="#22252b" stroke-width="4"/>
+              <path d="M471 329 Q482 324 493 329" fill="none" stroke="#22252b" stroke-width="4"/>
+              <line x1="386" y1="328" x2="415" y2="328" stroke="#22252b" stroke-width="3.8"/>
+              <path d="M424 322 L436 322 L428 342 L421 342 Z" fill="#e6f4fc" opacity="0.24"/>
+              <path d="M502 321 L516 321 L506 341 L499 341 Z" fill="#e6f4fc" opacity="0.32"/>
+            </g>
+            <!-- Nose bridge & subtle shadow -->
+            <path d="M482 332 L488 374 Q482 382 472 380" fill="none" stroke="#6c3f27" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M479 336 L481 368" fill="none" stroke="#c8916b" stroke-width="2.5" opacity="0.5"/>
+            <!-- Calm slight smile -->
+            <path d="M454 405 Q482 416 508 403" fill="none" stroke="#6d352a" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M458 404 Q482 397 505 402" fill="#8b4d40" opacity="0.72"/>
+            <path d="M460 406 Q482 420 504 405" fill="#9a5648" opacity="0.65"/>
+            <!-- Soft chin specular rim -->
+            <path d="M462 435 Q478 441 494 434" fill="none" stroke="#be8864" stroke-width="3" opacity="0.36" stroke-linecap="round"/>
+          </g>
+
+          <!-- === SAFE-ZONE GUIDES (DOUBLE-STROKED FOR BRIGHT+DARK LEGIBILITY) === -->
+          <!-- 5% Action Safe: (96, 54) to (1824, 1026) -> 1728x972 -->
+          <rect x="96" y="54" width="1728" height="972" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="5" stroke-dasharray="16 10"/>
+          <rect x="96" y="54" width="1728" height="972" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="16 10"/>
+          <g stroke="#38bdf8" stroke-width="4.5" fill="none">
+            <path d="M96 90 L96 54 L132 54"/>
+            <path d="M1788 54 L1824 54 L1824 90"/>
+            <path d="M96 990 L96 1026 L132 1026"/>
+            <path d="M1788 1026 L1824 1026 L1824 990"/>
+          </g>
+
+          <!-- 10% Title Safe: (192, 108) to (1728, 972) -> 1536x864 -->
+          <rect x="192" y="108" width="1536" height="864" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="4.8" stroke-dasharray="11 9"/>
+          <rect x="192" y="108" width="1536" height="864" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="11 9"/>
+          <g stroke="#fbbf24" stroke-width="4.5" fill="none">
+            <path d="M192 142 L192 108 L226 108"/>
+            <path d="M1694 108 L1728 108 L1728 142"/>
+            <path d="M192 938 L192 972 L226 972"/>
+            <path d="M1694 972 L1728 972 L1728 938"/>
+          </g>
+
+          <!-- Coordinate Pills -->
+          <g font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace" font-size="22" font-weight="700">
+            <rect x="108" y="60" width="238" height="34" rx="5" fill="#08131d" fill-opacity="0.88" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="120" y="84" fill="#7dd3fc">5% SAFE (96, 54)</text>
+
+            <rect x="204" y="116" width="268" height="34" rx="5" fill="#1b1407" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="216" y="140" fill="#fcd34d">10% TITLE (192, 108)</text>
+
+            <rect x="1636" y="60" width="176" height="34" rx="5" fill="#08131d" fill-opacity="0.88" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="1649" y="84" fill="#7dd3fc">(1824, 54)</text>
+
+            <rect x="1526" y="116" width="190" height="34" rx="5" fill="#1b1407" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="1540" y="140" fill="#fcd34d">(1728, 108)</text>
+
+            <rect x="1524" y="928" width="192" height="34" rx="5" fill="#1b1407" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="1538" y="952" fill="#fcd34d">(1728, 972)</text>
+
+            <rect x="1608" y="984" width="204" height="34" rx="5" fill="#08131d" fill-opacity="0.88" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="1622" y="1008" fill="#7dd3fc">(1824, 1026)</text>
+          </g>
+
+          <!-- === COLLISION GRAPHICS === -->
+          <!-- Locked Lower-Third (192,792)-(864,922) fading out -->
+          <rect x="192" y="792" width="672" height="130" fill="url(#c-lt-fade)"/>
+          <rect x="192" y="792" width="9" height="130" fill="url(#c-lt-bar)"/>
+          <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+            <text x="220" y="824" font-size="21" font-weight="700" letter-spacing="2.2" fill="#5eead4" opacity="0.92">CLEARWATER BASIN SURVEY</text>
+            <text x="220" y="870" font-size="44" font-weight="700" fill="#f8fafc">Dr. Priya Nair</text>
+            <text x="220" y="904" font-size="27" font-weight="500" fill="#e2e8f0" opacity="0.92">Structural Hydrologist</text>
+          </g>
+
+          <!-- Red hatched overlap zone: (480,848)-(864,922) = 384x74 -->
+          <rect x="480" y="848" width="384" height="74" fill="url(#c-hatch)" stroke="#f87171" stroke-width="3" stroke-dasharray="10 6"/>
+
+          <!-- Unbacked white bottom captions (480,848)-(1440,968) colliding & washing out! -->
+          <g filter="url(#c-weak-shadow)" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="44" font-weight="600" fill="#ffffff" text-anchor="middle">
+            <text x="960" y="897">Peak spillway discharge rose 18% since</text>
+            <text x="960" y="947">the 2021 gauge recalibration study.</text>
+          </g>
+
+          <!-- Washout outline hint over right spillway zone -->
+          <rect x="780" y="848" width="660" height="120" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="8 8" opacity="0.72"/>
+
+          <!-- Failure diagnostic callout pills -->
+          <g font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace" font-size="21" font-weight="700">
+            <rect x="480" y="746" width="322" height="36" rx="6" fill="#2b0f13" fill-opacity="0.94" stroke="#f87171" stroke-width="2"/>
+            <text x="496" y="772" fill="#fca5a5">OVERLAP · 384×74 px</text>
+            <line x1="641" y1="782" x2="641" y2="848" stroke="#f87171" stroke-width="2.5" stroke-dasharray="5 4"/>
+
+            <rect x="936" y="796" width="366" height="36" rx="6" fill="#2b0f13" fill-opacity="0.94" stroke="#f87171" stroke-width="2"/>
+            <text x="952" y="822" fill="#fca5a5">WASHOUT · 1.10:1 ON FOAM</text>
+            <line x1="1119" y1="832" x2="1119" y2="848" stroke="#f87171" stroke-width="2.5"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="frame-foot">
+        <div class="metric">
+          <span class="metric-label">Lower-Third (Locked)</span>
+          <span class="metric-val">x:192–864  y:792–922</span>
+          <span class="metric-note">672×130 px · alpha fade 82→0%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Captions (Unbacked)</span>
+          <span class="metric-val">x:480–1440  y:848–968</span>
+          <span class="metric-note">960×120 px · no backing plate</span>
+        </div>
+        <div class="metric bad">
+          <span class="metric-label">Defect Measured</span>
+          <span class="metric-val">384×74 px · 1.10:1</span>
+          <span class="metric-note">Peak glare 1.02:1 · FAIL</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- RIGHT FRAME: COEXISTENCE -->
+    <article class="frame-card pass">
+      <div class="frame-head">
+        <div class="frame-head-left">
+          <span class="frame-idx">02</span>
+          <span class="frame-title">Coexistence</span>
+          <span class="frame-sub">Lifted lower third + dark-plate captions</span>
+        </div>
+        <span class="status-pill pass">PASS · 14.5:1 · 36PX GAP</span>
+      </div>
+
+      <div class="viewport">
+        <svg viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Coexistence frame: cleanly separated lifted lower third and high-contrast dark-plate captions inside title-safe bounds">
+          <defs>
+            <!-- Wall & concrete gradients -->
+            <linearGradient id="x-wall" x1="0" y1="0" x2="1" y2="0.15">
+              <stop offset="0%" stop-color="#101419"/>
+              <stop offset="52%" stop-color="#1a212a"/>
+              <stop offset="86%" stop-color="#252e3a"/>
+              <stop offset="100%" stop-color="#354352"/>
+            </linearGradient>
+            <linearGradient id="x-wall-vert" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0b0e12" stop-opacity="0.62"/>
+              <stop offset="28%" stop-color="#1b222c" stop-opacity="0.06"/>
+              <stop offset="78%" stop-color="#0e1319" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#070a0e" stop-opacity="0.72"/>
+            </linearGradient>
+            <linearGradient id="x-pilaster" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#0b0e12"/>
+              <stop offset="78%" stop-color="#171d26"/>
+              <stop offset="100%" stop-color="#26303d"/>
+            </linearGradient>
+            <linearGradient id="x-mullion" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#11161c"/>
+              <stop offset="32%" stop-color="#1f2732"/>
+              <stop offset="85%" stop-color="#2e3b4a"/>
+              <stop offset="100%" stop-color="#5e7285"/>
+            </linearGradient>
+            <linearGradient id="x-mullion-mid" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4e6274"/>
+              <stop offset="22%" stop-color="#202a35"/>
+              <stop offset="78%" stop-color="#1a222c"/>
+              <stop offset="100%" stop-color="#6f879d"/>
+            </linearGradient>
+            <linearGradient id="x-soffit" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0b0f14"/>
+              <stop offset="100%" stop-color="#1d2530"/>
+            </linearGradient>
+            <!-- Sky & Spillway -->
+            <linearGradient id="x-sky" x1="0.2" y1="0" x2="0.85" y2="1">
+              <stop offset="0%" stop-color="#cbe2f5"/>
+              <stop offset="48%" stop-color="#e8f3fc"/>
+              <stop offset="100%" stop-color="#fffdf4"/>
+            </linearGradient>
+            <radialGradient id="x-sun-bloom" cx="0.76" cy="0.26" r="0.55">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+              <stop offset="30%" stop-color="#fffbe8" stop-opacity="0.78"/>
+              <stop offset="68%" stop-color="#eef6fc" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#e6f2fb" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="x-ridge" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#90a8bc"/>
+              <stop offset="100%" stop-color="#bfd0dd"/>
+            </linearGradient>
+            <linearGradient id="x-dam-top" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#d8e2ea"/>
+              <stop offset="55%" stop-color="#eef4f8"/>
+              <stop offset="100%" stop-color="#f9fcfd"/>
+            </linearGradient>
+            <linearGradient id="x-pier-side" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7c8d9b"/>
+              <stop offset="100%" stop-color="#aab9c5"/>
+            </linearGradient>
+            <linearGradient id="x-water-base" x1="0.15" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="#d5e8f4"/>
+              <stop offset="28%" stop-color="#ebf4fa"/>
+              <stop offset="58%" stop-color="#f4f9fc"/>
+              <stop offset="82%" stop-color="#eef5fa"/>
+              <stop offset="100%" stop-color="#fffdf8"/>
+            </linearGradient>
+            <linearGradient id="x-water-streak" x1="0" y1="0" x2="0.45" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#f2f8fc" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.95"/>
+            </linearGradient>
+            <linearGradient id="x-foam-pool" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eef5fa" stop-opacity="0.2"/>
+              <stop offset="32%" stop-color="#f4f9fc" stop-opacity="0.92"/>
+              <stop offset="68%" stop-color="#eef5fa" stop-opacity="0.96"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.98"/>
+            </linearGradient>
+            <radialGradient id="x-mist-glare" cx="0.62" cy="0.78" r="0.52">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+              <stop offset="48%" stop-color="#f5f9fc" stop-opacity="0.76"/>
+              <stop offset="100%" stop-color="#e3eff7" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="x-glass-sheen" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="45%" stop-color="#ffffff" stop-opacity="0.14"/>
+              <stop offset="52%" stop-color="#ffffff" stop-opacity="0.03"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="x-rim-wrap" cx="0.75" cy="0.44" r="0.4">
+              <stop offset="0%" stop-color="#e8f4fc" stop-opacity="0.42"/>
+              <stop offset="45%" stop-color="#b8d5ea" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+            </radialGradient>
+            <!-- Subject: Dr. Priya Nair -->
+            <linearGradient id="x-skin" x1="0" y1="0.1" x2="1" y2="0.85">
+              <stop offset="0%" stop-color="#b9815d"/>
+              <stop offset="46%" stop-color="#9f6848"/>
+              <stop offset="84%" stop-color="#7c4c32"/>
+              <stop offset="100%" stop-color="#a8765b"/>
+            </linearGradient>
+            <linearGradient id="x-neck" x1="0" y1="0" x2="1" y2="0.3">
+              <stop offset="0%" stop-color="#8b573b"/>
+              <stop offset="48%" stop-color="#73452d"/>
+              <stop offset="88%" stop-color="#5d3622"/>
+              <stop offset="100%" stop-color="#8f634c"/>
+            </linearGradient>
+            <linearGradient id="x-hair" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#191c22"/>
+              <stop offset="58%" stop-color="#12151a"/>
+              <stop offset="92%" stop-color="#222a33"/>
+              <stop offset="100%" stop-color="#607b91"/>
+            </linearGradient>
+            <linearGradient id="x-blazer" x1="0" y1="0" x2="1" y2="0.35">
+              <stop offset="0%" stop-color="#161c24"/>
+              <stop offset="42%" stop-color="#1d2430"/>
+              <stop offset="82%" stop-color="#2a3543"/>
+              <stop offset="100%" stop-color="#4d6277"/>
+            </linearGradient>
+            <linearGradient id="x-lapel" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#26303d"/>
+              <stop offset="100%" stop-color="#192029"/>
+            </linearGradient>
+            <linearGradient id="x-blouse" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#1f5866"/>
+              <stop offset="58%" stop-color="#18434e"/>
+              <stop offset="100%" stop-color="#0f2d36"/>
+            </linearGradient>
+            <!-- Filters & Clips -->
+            <filter id="x-dof" x="-4%" y="-4%" width="108%" height="108%">
+              <feGaussianBlur stdDeviation="2.4"/>
+            </filter>
+            <filter id="x-noise" x="0%" y="0%" width="100%" height="100%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="7" result="n"/>
+              <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+              <feComponentTransfer in="g">
+                <feFuncA type="linear" slope="0.06"/>
+              </feComponentTransfer>
+            </filter>
+            <filter id="x-plate-shadow" x="-5%" y="-15%" width="110%" height="145%">
+              <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.45"/>
+            </filter>
+            <clipPath id="x-win-clip">
+              <rect x="774" y="0" width="1146" height="1080"/>
+            </clipPath>
+            <clipPath id="x-wall-clip">
+              <rect x="0" y="0" width="760" height="1080"/>
+            </clipPath>
+          </defs>
+
+          <!-- === SPILLWAY OBSERVATION WINDOW (BRIGHT) === -->
+          <g clip-path="url(#x-win-clip)">
+            <g filter="url(#x-dof)">
+              <rect x="770" y="-10" width="1160" height="440" fill="url(#x-sky)"/>
+              <rect x="770" y="-10" width="1160" height="620" fill="url(#x-sun-bloom)"/>
+              <path d="M770 305 Q920 262 1085 288 T1450 258 T1930 282 L1930 430 L770 430 Z" fill="url(#x-ridge)" opacity="0.68"/>
+              <path d="M770 342 Q960 300 1160 330 T1610 308 T1930 336 L1930 455 L770 455 Z" fill="#7f96a8" opacity="0.52"/>
+              <path d="M775 344 l12 -18 l11 16 l13 -22 l12 20 l14 -16 l12 18 l15 -24 l14 22 l16 -14 l14 16 l13 -20 l15 18 l16 -16 l13 18 l20 -12 l18 14 l16 -20 l14 18 l18 -14 l15 18 l20 -18 l16 18 l14 -16 l14 20 l18 -22 l15 20 l18 -14 l15 18 l20 -16 l16 16 l18 -18 l15 20 l22 -16 l16 16 l18 -18 l16 18 l20 -14 l16 16 l20 -20 l14 18 l20 -16 l18 18 l18 -14 l18 16 l22 -18 l16 18 l22 -12 l16 16 l24 -18 l16 16 l24 -14 l16 16 l26 -16 l18 16 l22 -14 l22 14 l24 -16 l20 18 L1930 390 L775 390 Z" fill="#6f8799" opacity="0.4"/>
+              <polygon points="770,382 1930,360 1930,455 770,478" fill="url(#x-dam-top)"/>
+              <line x1="770" y1="398" x2="1930" y2="376" stroke="#b9c8d4" stroke-width="5"/>
+              <rect x="780" y="424" width="160" height="82" fill="#8296a6" opacity="0.58"/>
+              <rect x="1025" y="416" width="275" height="88" fill="#8aa0b2" opacity="0.52"/>
+              <rect x="1385" y="408" width="295" height="90" fill="#90a5b5" opacity="0.45"/>
+              <rect x="1765" y="400" width="165" height="92" fill="#96abbc" opacity="0.42"/>
+              <polygon points="768,468 1930,446 1930,1090 768,1090" fill="url(#x-water-base)"/>
+              <path d="M815 470 Q868 620 960 790 Q1030 920 1120 1090 L1015 1090 Q915 925 845 785 Q795 660 768 474 Z" fill="url(#x-water-streak)"/>
+              <path d="M1040 462 Q1115 628 1228 805 Q1315 942 1420 1090 L1255 1090 Q1145 935 1068 795 Q998 655 955 466 Z" fill="url(#x-water-streak)"/>
+              <path d="M1200 458 Q1278 624 1392 800 Q1475 930 1595 1090 L1495 1090 Q1375 925 1295 790 Q1210 645 1138 460 Z" fill="#ffffff" opacity="0.82"/>
+              <path d="M1405 454 Q1490 618 1612 798 Q1708 938 1828 1090 L1665 1090 Q1555 935 1470 790 Q1388 640 1322 456 Z" fill="url(#x-water-streak)"/>
+              <path d="M1595 450 Q1688 612 1815 795 Q1885 896 1930 980 L1930 1090 L1855 1090 Q1732 918 1645 785 Q1558 645 1495 452 Z" fill="#ffffff" opacity="0.88"/>
+              <path d="M905 468 Q960 615 1045 775 L1085 775 Q1002 612 948 466 Z" fill="#bdd6e6" opacity="0.65"/>
+              <path d="M1292 458 Q1358 612 1460 778 L1504 778 Q1405 612 1335 456 Z" fill="#b7d3e5" opacity="0.58"/>
+              <path d="M1678 448 Q1756 604 1865 772 L1905 772 Q1798 602 1720 448 Z" fill="#c0d9e9" opacity="0.52"/>
+              <polygon points="942,400 1026,396 1002,650 936,642" fill="url(#x-pier-side)"/>
+              <polygon points="942,400 966,400 952,646 936,642" fill="#6f808e"/>
+              <polygon points="1300,390 1388,386 1365,642 1296,635" fill="url(#x-pier-side)"/>
+              <polygon points="1300,390 1326,390 1312,638 1296,635" fill="#6f808e"/>
+              <polygon points="1682,380 1768,376 1746,630 1678,622" fill="url(#x-pier-side)"/>
+              <polygon points="1682,380 1708,380 1694,626 1678,622" fill="#6f808e"/>
+              <rect x="768" y="690" width="1162" height="400" fill="url(#x-foam-pool)"/>
+              <ellipse cx="975" cy="915" rx="230" ry="118" fill="#ffffff" opacity="0.88"/>
+              <ellipse cx="1220" cy="895" rx="275" ry="135" fill="#f7fbfe" opacity="0.92"/>
+              <ellipse cx="1510" cy="930" rx="285" ry="130" fill="#ffffff" opacity="0.94"/>
+              <ellipse cx="1095" cy="968" rx="310" ry="96" fill="#eef5fa" opacity="0.9"/>
+              <ellipse cx="1370" cy="988" rx="340" ry="88" fill="#ffffff" opacity="0.96"/>
+              <ellipse cx="1720" cy="890" rx="240" ry="125" fill="#eef5fa" opacity="0.86"/>
+              <rect x="768" y="540" width="1162" height="540" fill="url(#x-mist-glare)"/>
+              <line x1="774" y1="742" x2="1920" y2="736" stroke="#647888" stroke-width="8" opacity="0.28"/>
+              <line x1="990" y1="740" x2="990" y2="830" stroke="#647888" stroke-width="5" opacity="0.22"/>
+              <line x1="1265" y1="739" x2="1265" y2="830" stroke="#647888" stroke-width="5" opacity="0.2"/>
+              <line x1="1565" y1="737" x2="1565" y2="830" stroke="#647888" stroke-width="5" opacity="0.18"/>
+            </g>
+            <polygon points="880,0 1190,0 1650,1080 1240,1080" fill="url(#x-glass-sheen)"/>
+            <polygon points="1540,0 1720,0 1920,460 1920,820" fill="#ffffff" opacity="0.08"/>
+            <rect x="774" y="200" width="1146" height="28" fill="#182029"/>
+            <rect x="774" y="224" width="1146" height="5" fill="#5b7185" opacity="0.65"/>
+            <rect x="1420" y="0" width="28" height="1080" fill="url(#x-mullion-mid)"/>
+            <rect x="1900" y="0" width="20" height="1080" fill="#161d25"/>
+            <rect x="774" y="0" width="1146" height="18" fill="#131921"/>
+          </g>
+
+          <!-- === DARK BOARD-FORMED CONCRETE WALL (LEFT) === -->
+          <g clip-path="url(#x-wall-clip)">
+            <rect x="0" y="0" width="760" height="1080" fill="url(#x-wall)"/>
+            <rect x="0" y="0" width="760" height="1080" fill="url(#x-wall-vert)"/>
+            <rect x="0" y="0" width="760" height="1080" filter="url(#x-noise)"/>
+            <g stroke="#0b0e12" stroke-width="2" opacity="0.65">
+              <line x1="0" y1="138" x2="760" y2="138"/>
+              <line x1="0" y1="268" x2="760" y2="268"/>
+              <line x1="0" y1="398" x2="760" y2="398"/>
+              <line x1="0" y1="528" x2="760" y2="528"/>
+              <line x1="0" y1="658" x2="760" y2="658"/>
+              <line x1="0" y1="788" x2="760" y2="788"/>
+              <line x1="0" y1="918" x2="760" y2="918"/>
+            </g>
+            <g stroke="#394657" stroke-width="1" opacity="0.26">
+              <line x1="0" y1="140" x2="760" y2="140"/>
+              <line x1="0" y1="270" x2="760" y2="270"/>
+              <line x1="0" y1="400" x2="760" y2="400"/>
+              <line x1="0" y1="530" x2="760" y2="530"/>
+              <line x1="0" y1="660" x2="760" y2="660"/>
+              <line x1="0" y1="790" x2="760" y2="790"/>
+              <line x1="0" y1="920" x2="760" y2="920"/>
+            </g>
+            <line x1="256" y1="68" x2="256" y2="1080" stroke="#090c10" stroke-width="4" opacity="0.7"/>
+            <line x1="259" y1="68" x2="259" y2="1080" stroke="#3c4959" stroke-width="1.5" opacity="0.25"/>
+            <g fill="#0c1015" stroke="#2c3745" stroke-width="1.4" opacity="0.82">
+              <circle cx="152" cy="204" r="6"/><circle cx="358" cy="204" r="6"/><circle cx="628" cy="204" r="6"/>
+              <circle cx="152" cy="464" r="6"/><circle cx="358" cy="464" r="6"/><circle cx="628" cy="464" r="6"/>
+              <circle cx="152" cy="724" r="6"/><circle cx="628" cy="724" r="6"/>
+            </g>
+            <g opacity="0.58">
+              <rect x="114" y="302" width="110" height="142" rx="3" fill="#131922" stroke="#2b3544" stroke-width="2.5"/>
+              <rect x="122" y="310" width="94" height="126" fill="#19212c"/>
+              <path d="M128 386 Q150 356 172 368 T210 350" fill="none" stroke="#3b6f75" stroke-width="2"/>
+              <path d="M128 402 Q154 374 176 384 T210 370" fill="none" stroke="#475569" stroke-width="1.5"/>
+              <rect x="132" y="324" width="52" height="5" rx="2" fill="#475569"/>
+              <rect x="132" y="335" width="70" height="3" rx="1.5" fill="#334155"/>
+            </g>
+            <rect x="86" y="70" width="12" height="1010" fill="#171e27"/>
+            <rect x="93" y="70" width="3" height="1010" fill="#3c495a" opacity="0.55"/>
+            <rect x="82" y="254" width="20" height="10" rx="2" fill="#232c38"/>
+            <rect x="82" y="616" width="20" height="10" rx="2" fill="#232c38"/>
+            <rect x="0" y="0" width="66" height="1080" fill="url(#x-pilaster)"/>
+            <polygon points="0,0 760,0 760,72 0,94" fill="url(#x-soffit)"/>
+            <line x1="0" y1="94" x2="760" y2="72" stroke="#384758" stroke-width="1.5" opacity="0.45"/>
+            <rect x="650" y="0" width="110" height="1080" fill="url(#x-rim-wrap)"/>
+          </g>
+          <rect x="750" y="0" width="30" height="1080" fill="url(#x-mullion)"/>
+          <ellipse cx="776" cy="465" rx="165" ry="380" fill="url(#x-rim-wrap)"/>
+
+          <!-- === SUBJECT: DR. PRIYA NAIR (STRUCTURAL HYDROLOGIST) === -->
+          <g id="x-subject">
+            <ellipse cx="386" cy="368" rx="46" ry="52" fill="#111419"/>
+            <ellipse cx="384" cy="362" rx="34" ry="38" fill="#1b2028" opacity="0.45"/>
+            <path d="M214 1080 L236 742 Q244 630 284 584 Q330 538 416 518 L528 518 Q616 538 666 588 Q708 634 720 756 L748 1080 Z" fill="url(#x-blazer)"/>
+            <path d="M532 520 Q618 540 666 588 Q706 632 718 756 L744 1080" fill="none" stroke="#9ec4df" stroke-width="7" opacity="0.62" stroke-linecap="round"/>
+            <path d="M542 524 Q620 546 664 592 Q698 634 709 758" fill="none" stroke="#eaf4fc" stroke-width="2.5" opacity="0.72"/>
+            <path d="M306 626 Q288 790 292 1080" fill="none" stroke="#0b0f14" stroke-width="18" opacity="0.55"/>
+            <path d="M642 630 Q658 790 662 1080" fill="none" stroke="#151b23" stroke-width="14" opacity="0.48"/>
+            <path d="M402 520 L540 520 L514 780 L432 780 Z" fill="url(#x-blouse)"/>
+            <path d="M430 520 Q474 588 516 520" fill="none" stroke="#0e2a33" stroke-width="4"/>
+            <path d="M452 574 Q468 650 456 760" fill="none" stroke="#2c7587" stroke-width="3" opacity="0.42"/>
+            <polygon points="402,516 446,796 372,704 388,638 358,616" fill="url(#x-lapel)"/>
+            <polygon points="542,516 498,796 574,704 556,638 588,616" fill="url(#x-lapel)"/>
+            <path d="M402 516 L446 796 M542 516 L498 796" stroke="#455568" stroke-width="2" opacity="0.55"/>
+            <path d="M588 616 L556 638 L574 704" fill="none" stroke="#6f879d" stroke-width="2" opacity="0.5"/>
+            <path d="M538 598 Q548 660 522 730" fill="none" stroke="#090c10" stroke-width="3.5" opacity="0.8"/>
+            <rect x="526" y="574" width="16" height="24" rx="5" fill="#101419" stroke="#4b5563" stroke-width="1.5"/>
+            <circle cx="534" cy="574" r="6" fill="#1f252e"/>
+            <rect x="524" y="591" width="20" height="4" rx="1" fill="#64748b"/>
+            <path d="M428 432 L512 432 L518 532 Q472 562 422 532 Z" fill="url(#x-neck)"/>
+            <path d="M430 434 Q472 478 512 442 L513 468 Q472 500 429 462 Z" fill="#4f2d1b" opacity="0.55"/>
+            <ellipse cx="386" cy="348" rx="16" ry="28" fill="#8f5a3d"/>
+            <path d="M386 332 Q378 348 386 364" fill="none" stroke="#613722" stroke-width="3"/>
+            <circle cx="388" cy="374" r="5" fill="#f1d392"/>
+            <path d="M388 308 Q386 218 474 214 Q556 216 558 310 Q560 392 522 430 Q494 458 468 458 Q434 456 406 418 Q388 388 388 308 Z" fill="url(#x-skin)"/>
+            <path d="M554 294 Q558 382 522 428 Q502 448 482 454" fill="none" stroke="#d8b6a3" stroke-width="4.5" opacity="0.68" stroke-linecap="round"/>
+            <ellipse cx="438" cy="356" rx="28" ry="24" fill="#c9936d" opacity="0.24"/>
+            <ellipse cx="446" cy="272" rx="34" ry="20" fill="#d3a07b" opacity="0.2"/>
+            <path d="M386 352 Q368 292 384 240 Q406 190 478 188 Q548 190 568 248 Q574 274 562 308 Q554 268 524 248 Q490 230 452 248 Q418 266 402 326 Z" fill="url(#x-hair)"/>
+            <path d="M402 222 Q456 202 512 222" fill="none" stroke="#2d3642" stroke-width="4" opacity="0.55"/>
+            <path d="M510 194 Q556 210 566 254 Q572 280 562 306" fill="none" stroke="#b9d8ed" stroke-width="4.5" opacity="0.72" stroke-linecap="round"/>
+            <path d="M416 312 Q440 301 466 309" fill="none" stroke="#1f1916" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M498 308 Q522 299 544 307" fill="none" stroke="#1f1916" stroke-width="6.5" stroke-linecap="round"/>
+            <ellipse cx="443" cy="332" rx="15" ry="7.5" fill="#f1ece7"/>
+            <circle cx="447" cy="332" r="6.8" fill="#2a1c14"/>
+            <circle cx="449" cy="330" r="2.2" fill="#ffffff"/>
+            <path d="M427 332 Q443 321 459 331" fill="none" stroke="#1b1410" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="519" cy="330" rx="13.5" ry="7.2" fill="#eee8e2"/>
+            <circle cx="523" cy="330" r="6.4" fill="#2a1c14"/>
+            <circle cx="525" cy="328" r="2" fill="#ffffff"/>
+            <path d="M505 330 Q519 320 533 329" fill="none" stroke="#1b1410" stroke-width="3.5" stroke-linecap="round"/>
+            <g>
+              <rect x="415" y="317" width="56" height="31" rx="8" fill="#b8d8ee" fill-opacity="0.1" stroke="#22252b" stroke-width="4"/>
+              <rect x="493" y="316" width="52" height="30" rx="8" fill="#b8d8ee" fill-opacity="0.12" stroke="#22252b" stroke-width="4"/>
+              <path d="M471 329 Q482 324 493 329" fill="none" stroke="#22252b" stroke-width="4"/>
+              <line x1="386" y1="328" x2="415" y2="328" stroke="#22252b" stroke-width="3.8"/>
+              <path d="M424 322 L436 322 L428 342 L421 342 Z" fill="#e6f4fc" opacity="0.24"/>
+              <path d="M502 321 L516 321 L506 341 L499 341 Z" fill="#e6f4fc" opacity="0.32"/>
+            </g>
+            <path d="M482 332 L488 374 Q482 382 472 380" fill="none" stroke="#6c3f27" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M479 336 L481 368" fill="none" stroke="#c8916b" stroke-width="2.5" opacity="0.5"/>
+            <path d="M454 405 Q482 416 508 403" fill="none" stroke="#6d352a" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M458 404 Q482 397 505 402" fill="#8b4d40" opacity="0.72"/>
+            <path d="M460 406 Q482 420 504 405" fill="#9a5648" opacity="0.65"/>
+            <path d="M462 435 Q478 441 494 434" fill="none" stroke="#be8864" stroke-width="3" opacity="0.36" stroke-linecap="round"/>
+          </g>
+
+          <!-- === SAFE-ZONE GUIDES === -->
+          <!-- 5% Action Safe: (96, 54)-(1824, 1026) -->
+          <rect x="96" y="54" width="1728" height="972" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="5" stroke-dasharray="16 10"/>
+          <rect x="96" y="54" width="1728" height="972" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="16 10"/>
+          <g stroke="#38bdf8" stroke-width="4.5" fill="none">
+            <path d="M96 90 L96 54 L132 54"/>
+            <path d="M1788 54 L1824 54 L1824 90"/>
+            <path d="M96 990 L96 1026 L132 1026"/>
+            <path d="M1788 1026 L1824 1026 L1824 990"/>
+          </g>
+
+          <!-- 10% Title Safe: (192, 108)-(1728, 972) -->
+          <rect x="192" y="108" width="1536" height="864" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="4.8" stroke-dasharray="11 9"/>
+          <rect x="192" y="108" width="1536" height="864" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-dasharray="11 9"/>
+          <g stroke="#fbbf24" stroke-width="4.5" fill="none">
+            <path d="M192 142 L192 108 L226 108"/>
+            <path d="M1694 108 L1728 108 L1728 142"/>
+            <path d="M192 938 L192 972 L226 972"/>
+            <path d="M1694 972 L1728 972 L1728 938"/>
+          </g>
+
+          <!-- Coordinate Pills -->
+          <g font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace" font-size="22" font-weight="700">
+            <rect x="108" y="60" width="238" height="34" rx="5" fill="#08131d" fill-opacity="0.88" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="120" y="84" fill="#7dd3fc">5% SAFE (96, 54)</text>
+
+            <rect x="204" y="116" width="268" height="34" rx="5" fill="#1b1407" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="216" y="140" fill="#fcd34d">10% TITLE (192, 108)</text>
+
+            <rect x="1636" y="60" width="176" height="34" rx="5" fill="#08131d" fill-opacity="0.88" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="1649" y="84" fill="#7dd3fc">(1824, 54)</text>
+
+            <rect x="1526" y="116" width="190" height="34" rx="5" fill="#1b1407" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="1540" y="140" fill="#fcd34d">(1728, 108)</text>
+
+            <rect x="1546" y="928" width="170" height="34" rx="5" fill="#1b1407" fill-opacity="0.88" stroke="#fbbf24" stroke-width="1.8"/>
+            <text x="1556" y="952" fill="#fcd34d">(1728,972)</text>
+
+            <rect x="1608" y="984" width="204" height="34" rx="5" fill="#08131d" fill-opacity="0.88" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="1622" y="1008" fill="#7dd3fc">(1824, 1026)</text>
+          </g>
+
+          <!-- === COEXISTENCE GRAPHICS === -->
+          <!-- Lifted Lower-Third: (192, 688)-(792, 812) = 600x124, solid dark plate 94% -->
+          <g filter="url(#x-plate-shadow)">
+            <rect x="192" y="688" width="600" height="124" rx="8" fill="#0b1119" fill-opacity="0.94" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2"/>
+            <rect x="192" y="688" width="10" height="124" rx="3" fill="#2dd4bf"/>
+          </g>
+          <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+            <text x="224" y="720" font-size="21" font-weight="700" letter-spacing="2.2" fill="#5eead4">CLEARWATER BASIN SURVEY</text>
+            <text x="224" y="766" font-size="44" font-weight="700" fill="#ffffff">Dr. Priya Nair</text>
+            <text x="224" y="798" font-size="27" font-weight="500" fill="#cbd5e1">Structural Hydrologist</text>
+          </g>
+
+          <!-- Backed Caption Plate: (380, 848)-(1540, 972) = 1160x124, flush on Title Safe y=972 -->
+          <g filter="url(#x-plate-shadow)">
+            <rect x="380" y="848" width="1160" height="124" rx="12" fill="#0f1722" fill-opacity="0.92" stroke="#ffffff" stroke-opacity="0.2" stroke-width="2"/>
+          </g>
+          <g font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="44" font-weight="600" fill="#ffffff" text-anchor="middle">
+            <text x="960" y="897">Peak spillway discharge rose 18% since</text>
+            <text x="960" y="947">the 2021 gauge recalibration study.</text>
+          </g>
+
+          <!-- Clean 36px separation lane marker + contrast callout pills -->
+          <g font-family="ui-monospace, SF Mono, Menlo, Consolas, monospace" font-size="20" font-weight="700">
+            <!-- 36px gap bracket -->
+            <line x1="354" y1="812" x2="354" y2="848" stroke="#4ade80" stroke-width="3.5"/>
+            <line x1="340" y1="812" x2="368" y2="812" stroke="#4ade80" stroke-width="3"/>
+            <line x1="340" y1="848" x2="368" y2="848" stroke="#4ade80" stroke-width="3"/>
+            <rect x="200" y="814" width="132" height="32" rx="5" fill="#0c2416" fill-opacity="0.94" stroke="#4ade80" stroke-width="1.8"/>
+            <text x="215" y="837" fill="#86efac">36px GAP</text>
+
+            <!-- Contrast pass badges -->
+            <rect x="572" y="646" width="220" height="33" rx="5" fill="#0c2416" fill-opacity="0.94" stroke="#4ade80" stroke-width="1.8"/>
+            <text x="588" y="669" fill="#86efac">LT · 16.5:1 AAA</text>
+
+            <rect x="1312" y="806" width="226" height="33" rx="5" fill="#0c2416" fill-opacity="0.94" stroke="#4ade80" stroke-width="1.8"/>
+            <text x="1328" y="829" fill="#86efac">CC · 14.5:1 AAA</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="frame-foot">
+        <div class="metric">
+          <span class="metric-label">Lower-Third (Lifted)</span>
+          <span class="metric-val">x:192–792  y:688–812</span>
+          <span class="metric-note">600×124 px · #0b1119 @ 94%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Captions (Backed)</span>
+          <span class="metric-val">x:380–1540  y:848–972</span>
+          <span class="metric-note">1160×124 px · #0f1722 @ 92%</span>
+        </div>
+        <div class="metric ok">
+          <span class="metric-label">Separation &amp; Contrast</span>
+          <span class="metric-val">36 px gap · 14.5:1</span>
+          <span class="metric-note">LT 16.5:1 · clears chin + mic</span>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Compact Contrast & Spec Strip -->
+  <section class="spec-strip">
+
+    <!-- Contrast Audit -->
+    <div class="spec-card">
+      <div class="spec-head">
+        <h2>WCAG 2.1 Contrast Audit (Worst-Case Over Bright Spillway)</h2>
+        <span>Target ≥ 4.5:1 AA · 0–21:1 Scale</span>
+      </div>
+      <div class="cr-list">
+        <div class="cr-row">
+          <span class="pair-swatch" style="background:#eef5fa;color:#ffffff;text-shadow:0 0 1px #94a3b8;">A</span>
+          <div class="cr-name">
+            <strong>Collision CC on foam</strong>
+            <small>#ffffff / #eef5fa (no plate)</small>
+          </div>
+          <div class="cr-track">
+            <div class="cr-fill fail" style="width:5.2%"></div>
+            <span class="cr-tick aa"></span>
+            <span class="cr-tick aaa"></span>
+          </div>
+          <span class="cr-ratio bad">1.10:1</span>
+          <span class="cr-tag fail">FAIL</span>
+        </div>
+
+        <div class="cr-row">
+          <span class="pair-swatch" style="background:#cdd4da;color:#ffffff;">A</span>
+          <div class="cr-name">
+            <strong>Collision LT right fade</strong>
+            <small>#ffffff / #0f1722@15% over foam</small>
+          </div>
+          <div class="cr-track">
+            <div class="cr-fill fail" style="width:7.1%"></div>
+            <span class="cr-tick aa"></span>
+            <span class="cr-tick aaa"></span>
+          </div>
+          <span class="cr-ratio bad">1.49:1</span>
+          <span class="cr-tag fail">FAIL</span>
+        </div>
+
+        <div class="cr-row">
+          <span class="pair-swatch" style="background:#222a34;color:#ffffff;">A</span>
+          <div class="cr-name">
+            <strong>Coexistence CC plate</strong>
+            <small>#ffffff / #0f1722@92% (#222a34)</small>
+          </div>
+          <div class="cr-track">
+            <div class="cr-fill pass" style="width:69.0%"></div>
+            <span class="cr-tick aa"></span>
+            <span class="cr-tick aaa"></span>
+          </div>
+          <span class="cr-ratio ok">14.5:1</span>
+          <span class="cr-tag aaa">AAA</span>
+        </div>
+
+        <div class="cr-row">
+          <span class="pair-swatch" style="background:#1a1f27;color:#ffffff;">A</span>
+          <div class="cr-name">
+            <strong>Coexistence LT name</strong>
+            <small>#ffffff / #0b1119@94% (#1a1f27)</small>
+          </div>
+          <div class="cr-track">
+            <div class="cr-fill pass" style="width:78.6%"></div>
+            <span class="cr-tick aa"></span>
+            <span class="cr-tick aaa"></span>
+          </div>
+          <span class="cr-ratio ok">16.5:1</span>
+          <span class="cr-tag aaa">AAA</span>
+        </div>
+
+        <div class="cr-row">
+          <span class="pair-swatch" style="background:#1a1f27;color:#5eead4;">A</span>
+          <div class="cr-name">
+            <strong>Coex LT role / kicker</strong>
+            <small>#cbd5e1 · #5eead4 / #1a1f27</small>
+          </div>
+          <div class="cr-track">
+            <div class="cr-fill teal" style="width:52.9%"></div>
+            <span class="cr-tick aa"></span>
+            <span class="cr-tick aaa"></span>
+          </div>
+          <span class="cr-ratio ok">11.1:1</span>
+          <span class="cr-tag aaa">AAA</span>
+        </div>
+      </div>
+      <div class="scale-note">
+        <span>0:1</span>
+        <span class="aa-lbl">│ 4.5:1 AA</span>
+        <span class="aaa-lbl">│ 7.0:1 AAA</span>
+        <span>21:1 max</span>
+      </div>
+    </div>
+
+    <!-- Safe-Zone Coordinates -->
+    <div class="spec-card">
+      <div class="spec-head">
+        <h2>1920×1080 Safe-Zone Map</h2>
+        <span>px from top-left</span>
+      </div>
+      <table class="coords">
+        <thead>
+          <tr>
+            <th>Zone</th>
+            <th>Inset</th>
+            <th>(x1,y1)–(x2,y2)</th>
+            <th class="num">Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="zone-dot" style="background:#64748b;"></span>Raster</td>
+            <td>0%</td>
+            <td>(0,0)–(1920,1080)</td>
+            <td class="num">1920×1080</td>
+          </tr>
+          <tr>
+            <td><span class="zone-dot" style="background:#38bdf8;"></span>Action</td>
+            <td>5%</td>
+            <td>(96,54)–(1824,1026)</td>
+            <td class="num">1728×972</td>
+          </tr>
+          <tr>
+            <td><span class="zone-dot" style="background:#fbbf24;"></span>Title</td>
+            <td>10%</td>
+            <td>(192,108)–(1728,972)</td>
+            <td class="num">1536×864</td>
+          </tr>
+          <tr>
+            <td><span class="zone-dot" style="background:#2dd4bf;"></span>Coex LT</td>
+            <td>Lifted</td>
+            <td>(192,688)–(792,812)</td>
+            <td class="num">600×124</td>
+          </tr>
+          <tr>
+            <td><span class="zone-dot" style="background:#4ade80;"></span>Coex CC</td>
+            <td>Bottom</td>
+            <td>(380,848)–(1540,972)</td>
+            <td class="num">1160×124</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Production Spec -->
+    <div class="spec-card">
+      <div class="spec-head">
+        <h2>Layout &amp; Delivery Spec</h2>
+        <span>Broadcast HD</span>
+      </div>
+      <div class="kv-list">
+        <div class="kv-row">
+          <span class="kv-k">Subject</span>
+          <span class="kv-v">Dr. Priya Nair · Hydrologist</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Separation</span>
+          <span class="kv-v green mono">36 px (y:812→848)</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Caption</span>
+          <span class="kv-v mono">44 px · 38 ch max · 2L</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Face Clear</span>
+          <span class="kv-v mono">242 px below chin</span>
+        </div>
+        <div class="kv-row">
+          <span class="kv-k">Fallback</span>
+          <span class="kv-v teal">Top-safe y:108–232</span>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <span><strong>Clearwater Basin Survey</strong> · Documentary Graphics Reference · Self-contained HTML/CSS/SVG · System fonts only</span>
+    <span>Worst-case alpha composite evaluated against pure spillway glare <strong>#FFFFFF (L = 1.000)</strong></span>
+  </footer>
+
+</main>
+</body>
+</html>

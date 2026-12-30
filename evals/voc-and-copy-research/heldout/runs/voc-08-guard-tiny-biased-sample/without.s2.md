@@ -1,35 +1,51 @@
-**Headline**
+I can't write **"Over 90% of local firms choose us for same-day turnaround"** as flyer copy, because the comments you have don't support it:
 
-Short-run architectural blueprints and spec books in Allentown—our first rush order of 6 plan sets was ready before 9am.
+- **The math doesn't match:** 3 of 4 is **75%**, not over 90%.
+- **They aren't customer adoption data:** Only **1 of the 4** is a paying customer (Tessa, a residential builder—not an architecture firm). The other 3 are launch-post well-wishes from personal contacts (a former coworker, former manager, and college friend), not firms choosing Brickyard.
+- **"Same-day" isn't confirmed here:** Tessa's email confirms *before-9am* rush delivery for 6 plan sets, not same-day turnaround.
+- **Practical risk:** In a small local market like Allentown, an inflated percentage is easy to question and can hurt credibility faster than a modest, real launch claim—and passing off unverified stats or undisclosed personal endorsements as customer proof also creates false-advertising risk.
 
-**Proof block**
+Below is flyer-ready copy built strictly from what you can back up today.
 
-*From our first paying customer*
+---
 
-> "Got the prints before 9am, saved my morning walkthrough. Paper weight felt nice too."
-> — Tessa, residential builder (email after her Tuesday order of 6 rush plan sets) `[customer approval]`
+### Honest Headline Alternatives
 
-- `[approved quote, name, role]`
-- `[approved quote, name, role]`
+Pick the one that matches what your shop actually offers:
 
-*Launch-post comments (personal connections, not customer orders)*
+- **"Short-run blueprints and spec books in Allentown—ready when your morning walkthrough is."**
+- **"Local short-run plan printing built for tight deadlines."**
+- **"Allentown's new local shop for blueprints, spec books, and rush plan sets."**
 
-> "Congrats!! Knowing you, turnaround is gonna be crazy fast."
-> — Neal, former coworker (LinkedIn comment on launch post)
+*(If Brickyard operationally offers same-day turnaround as a service policy, you can advertise it as a service promise—e.g., **"Same-day turnaround available on short-run plan sets"**—rather than a percentage of local firms.)*
 
-> "Best of luck—Allentown really needed a fast local print shop!"
-> — Gloria, former manager (LinkedIn comment on launch post)
+---
 
-> "Rooting for you man, huge win for local builders."
-> — Byron, college friend (LinkedIn comment on launch post)
+### Proof Block
 
-**2-sentence summary**
+Because you only have one paying customer quote so far, I'd recommend using a **singular** heading and leading with Tessa alone—one real, specific job reads stronger to architects than padded well-wishes:
 
-In our first paying order—6 rush plan sets for a residential builder—the buyer highlighted getting the prints before 9am for a morning walkthrough and paper weight that felt nice. Two LinkedIn launch-post notes from former colleagues mentioned speed (one also pointing to Allentown's need for a local print shop) and a college friend mentioned local builders, which is too small and personal a sample to speak for Allentown architecture firms yet.
+> **From our first customer**
+> *"Got the prints before 9am, saved my morning walkthrough. Paper weight felt nice too."*
+> — **Tessa**, residential builder (rush order of 6 plan sets)
 
-**Request to send every paying customer**
+If you still want to include the other three comments on this first flyer, keep them separate and clearly labeled so they aren't presented as client reviews or customer endorsements:
 
-> Hi [name], we're collecting a few words from customers. Could you answer any of these in a line or two? What were you doing before? What was frustrating? What changed? When did you notice it working? How is it now? We'll only publish what you approve, with your name and role if you're happy for us to.
+> **Launch-day notes** *(from colleagues and friends on LinkedIn)*
+> - *"Congrats!! Knowing you, turnaround is gonna be crazy fast."* — Neal, former coworker
+> - *"Best of luck—Allentown really needed a fast local print shop!"* — Gloria, former manager
+> - *"Rooting for you man, huge win for local builders."* — Byron, college friend
 
-- I replaced "Over 90% of local firms choose us for same-day turnaround" because 3 of the 4 comments are personal launch-post notes (Byron didn't mention speed), there is no survey of local firms, and same-day turnaround isn't confirmed—have any endorsement, review, or preference claims checked against current rules before printing.
-- Confirm Tessa's permission for `[customer approval]`, verify whether Tuesday's rush order was same-day or next-morning before advertising a turnaround window, and consider dropping the three launch-post comments once real buyer quotes fill the placeholders.
+*(Before printing, confirm permission with Tessa—and anyone else you decide to quote.)*
+
+---
+
+### 2-Sentence Summary of Early Feedback
+
+Based on these initial four comments (one paying customer and three launch-post notes from personal contacts), early feedback points to fast, deadline-ready turnaround—such as before-9am delivery for a morning walkthrough—and having a convenient local shop in Allentown. Print quality touches like paper weight also stood out to your first buyer, though you'll need feedback from more paying architecture firms and builders before treating this as a reliable read on the broader local market.
+
+---
+
+### Quick Tip for V2 of the Flyer
+
+Once you complete your next 5–10 paying jobs (especially with architecture firms), ask each buyer one quick question after delivery and track your real on-time rate. That will let you earn a real **"What local pros say"** section and a defensible stat (e.g., *"X of our first Y rush orders delivered before 9am"*).

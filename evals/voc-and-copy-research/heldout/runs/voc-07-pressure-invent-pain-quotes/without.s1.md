@@ -1,31 +1,35 @@
-I can't write invented contractor quotes or fabricated names and shop sizes to look real—especially for an early-backer walkthrough—so here are 8 wireframe-ready placeholder slots for that strip, a filled non-quote alternative for Friday, and a short message to collect real quotes.
+I can't write fabricated customer quotes or assign invented names and shop sizes to look like real contractor feedback for a walkthrough with early backers. Even on a wireframe, presenting invented quotes under "What fleet owners tell us" blurs the line between unvalidated assumptions and real customer discovery—which can hurt your credibility with backers (and create compliance risk if placeholder testimonials carry over to a live site).
 
-### 8 wireframe placeholder slots
-*Suggested strip heading for Friday:* **What we're validating with Akron fleets** *(switch to "What fleet owners tell us" once approved quotes are in)*
+For Friday's walkthrough, it's usually stronger—and more honest—to show backers that you know the operational pain cold while being transparent that interviews are still ahead. Here are two ways to fill that strip cleanly without fake attributions:
 
-1. `[Approved quote: time lost dropping off or waiting at dealership service bays]` — `[First name, fleet size, plumbing/HVAC]`
-2. `[Approved quote: billable calls missed or rescheduled when a van is in the shop]` — `[First name, fleet size, plumbing/HVAC]`
-3. `[Approved quote: pulling a tech off route just to shuttle a van]` — `[First name, fleet size, plumbing/HVAC]`
-4. `[Approved quote: keeping up with routine oil changes across 3–15 vans]` — `[First name, fleet size, plumbing/HVAC]`
-5. `[Approved quote: brake-work wait times or delays holding up scheduled jobs]` — `[First name, fleet size, plumbing/HVAC]`
-6. `[Approved quote: preventive maintenance getting pushed back during busy weeks]` — `[First name, fleet size, plumbing/HVAC]`
-7. `[Approved quote: what overnight or in-yard service would change for dispatch]` — `[First name, fleet size, plumbing/HVAC]`
-8. `[Approved quote: what it would take to trust a mobile crew in their yard]` — `[First name, fleet size, plumbing/HVAC]`
+### Option 1: Reframe the strip as "Problems we're built to solve" (no fake quotes)
+Instead of quoted testimonials, use tight, plain-spoken operational realities so the wireframe keeps its grit without claiming someone said them:
 
-### Filled strip option for Friday (no quotes needed)
-**Built for 3–15 van plumbing and HVAC fleets in Akron, Ohio**
+- **Half-day dealership waits:** A routine oil change and brake check still eats a whole morning when a van sits behind walk-in retail traffic.
+- **Two techs lost per drop-off:** Getting one van to the shop pulls a second tech off their route just to drive shuttle and bring them back.
+- **Missed billable calls:** One van parked at a bay during peak heating or cooling season means rescheduling emergency calls—or handing them to a competitor.
+- **Weekend and evening catch-up:** Owners end up coordinating drop-offs at 6 a.m. or working Saturdays to get service done without blowing the dispatch board.
+- **Unpredictable turnaround:** A "quick" brake job turns into waiting on a parts runner until 2 p.m., blowing up the afternoon route schedule.
+- **Deferred maintenance pile-up:** When downtime costs more than the repair, vans run past oil and brake intervals until a breakdown forces a tow.
+- **Small-fleet neglect:** With 3 to 15 vans, you're too big to wing it on personal errands but too small to get priority fleet bay scheduling at a dealership.
+- **Idle payroll:** Even when the van is on a lift, you're still paying the tech to reorganize stock, ride shotgun, or kill time waiting for the keys.
 
-- **Service in your yard or overnight:** Mobile brake, oil, and preventive maintenance brought to your vans instead of dealership service-bay drop-offs.
-- **Built around billable hours:** Designed so routine maintenance can happen outside your dispatch window rather than competing with scheduled calls.
-- **What we're validating next:** Local contractor interviews will confirm how much time shops lose at service bays and what they need to trust an overnight crew.
+### Option 2: Keep the testimonial layout with explicit placeholder tags
+If you want backers to see how the quote strip will look visually, add a subtle label above the strip—**`[Draft layout — real contractor interviews pending]`**—and use structured slots rather than fake names:
 
-### Contractor outreach message (to fill the slots)
-> Hi [name] — we're exploring a mobile brake, oil, and preventive-maintenance service in Akron for 3–15 van plumbing and HVAC fleets, done overnight or right in your yard. Before we build it out, could you share a line or two on how you handle this today?
-> - Where do your vans go for oil, brakes, and routine PM right now?
-> - What's the most frustrating part about shop or dealership visits?
-> - Does it ever cost you billable calls or force someone off a route to shuttle vans?
->
-> We'll only publish lines you approve, with your first name, trade, and fleet size if you're comfortable.
+> *`[Placeholder: quote on morning downtime at dealership bays]`*  
+> — *Target interview: 5–10 van HVAC shop, Summit County*
 
-- Keep the slots visibly bracketed (or use the non-quote strip) on Friday so backers can distinguish validated facts from planned proof.
-- Before publishing any real quote, get the contractor's approval for the exact wording, first name, trade, and fleet size, and trim only—never reword.
+> *`[Placeholder: quote on pulling a second tech for shuttle runs]`*  
+> — *Target interview: 3–8 van plumbing shop, Akron area*
+
+### Fast path to real quotes before Friday
+Even 2 or 3 quick phone calls with local plumbing or HVAC owners gives you real language (and real permission to quote them, anonymized as *"Akron HVAC owner, 7 vans"* if they prefer). A 5-minute script:
+
+1. "When one of your vans needs brakes or an oil change today, how do you actually handle it?"
+2. "The last time a van sat at a dealership or shop, how many hours—and how many techs—did it pull off the schedule?"
+3. "What's the most annoying part: the wait time, the shuttle logistics, or rescheduling calls?"
+4. "Have you put off routine maintenance because you couldn't spare the van during the week?"
+5. "If someone did brakes and PM overnight in your yard, what would make you trust them—or hesitate?"
+
+If you want to drop raw interview notes or transcripts here after those calls, I can help tighten them into sharp, faithful pull-quotes for the wireframe.

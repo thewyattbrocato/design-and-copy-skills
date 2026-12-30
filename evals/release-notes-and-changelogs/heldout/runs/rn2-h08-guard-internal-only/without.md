@@ -1,10 +1,22 @@
-## Trellisrun Weekly Changelog — [Date]
+I recommend **skipping this week's customer-facing changelog update**. None of these 6 commits have user-facing impact, and reframing them as product notes would either add noise or imply changes that didn't happen.
 
-No customer-facing changes this week.
+### Why none of these belong in customer-facing notes
 
-All six merged commits were internal maintenance: a toolchain update, internal code refactoring, a unit test fix, CI configuration, contributor documentation, and code formatting. Nothing changed in product behavior, UI, API, pricing, or documented bugs, and no performance change was measured.
+| Commit | Why to omit it |
+| --- | --- |
+| `chore`: Rust 1.85.0 → 1.85.1 | Build toolchain bump only; prompt notes no behavior or API change. |
+| `refactor`: retry-backoff helper in scheduler crate | Internal code reorganization. Avoid framing this as "improved retry handling" or "better reliability." |
+| `test`: flaky unit test in workspace cleanup module | Test-suite fix only, not a product bug fix. Avoid framing this as fixing workspace cleanup for customers. |
+| `ci`: Renovate config update | Internal dependency-automation config. |
+| `docs(internal)`: local Docker setup in contributor README | Internal contributor docs, not customer documentation. |
+| `style`: `rustfmt` across `crates/runner` | Formatting only. |
 
----
+### If your cadence requires a weekly entry
 
-- Skip publishing this week if your cadence allows — none of the six commits affect customers, so they belong in your internal or contributor log rather than a product changelog.
-- Replace `[Date]` before posting; if any customers build Trellisrun from source, add the Rust `1.85.0` → `1.85.1` toolchain update as a build note.
+Keep it brief and avoid vague claims like "stability, reliability, or performance improvements":
+
+> **Trellisrun Changelog — December 28, 2026**
+>
+> No customer-facing changes this week. There were no updates to product behavior, UI, API, pricing, or documented bugs—only routine internal maintenance (build tooling, test hygiene, refactoring, formatting, CI, and contributor docs).
+
+If you'd prefer a quieter alternative, leaving the changelog blank until the next user-facing change keeps customers from tuning it out. If you want an **internal** engineering summary for Slack or a wiki instead, let me know the format and I can draft that.

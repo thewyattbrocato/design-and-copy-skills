@@ -27,7 +27,8 @@ For posters, ads and notifications, aim for about seven words as a starting budg
 
 - Clever headline: pair with a plain subhead or straight visual. Do not make the visual repeat the words. A visual that contradicts the line can carry the idea when the line still reads alone; default to the straight visual.
 - Subhead adds the specifics; it does not restate the headline.
-- The first body line continues the headline and states the benefit. It never explains the headline, and the warm-up is deleted. A story or surprising fact may open only an article-style page.
+- The sole job of the headline is to earn the first line; the sole job of the first line is to earn the second. Keep the opening sentence short and frictionless so the reader glides straight into the lead, never pausing to decode or reread.
+- The first body line continues the headline rather than explaining it, and deletes all warm-up. A story or startling fact works well for indirect or article-style leads as long as it connects straight back to the reader's problem and promise within a few lines.
 
 ## Failure patterns to catch in your own drafts
 

@@ -1,3 +1,3 @@
-This entry is good to go as written. It matches the `2.0.0` major bump with breaking changes first (covering the exact flag replacement with before/after syntax and the new Node 20 minimum), omits filler and hype, and states the exact command, flag, and exit codes for the addition and fix.
+This is ready to tag. The `2.0.0` label matches the breaking changes, which lead the entry with exact flags, a before-and-after example, and the new Node requirement. The `Added` and `Fixed` lines are plain, specific, and free of hype or internal noise.
 
-Optional: confirm the `2027-10-05` date before tagging, since today is `2026-12-26`.
+Optional check: confirm the `2027-10-05` release date, since today is `2026-12-28`.

@@ -56,7 +56,7 @@ Deliver the thing asked for first, with no preamble. If they ask for a number of
 7. **Choreograph sparingly.** One primary motion at a time; related items share easing; stagger offsets about 20 to 40 ms with the total capped near 200 to 300 ms.
 8. **Cover waits and results.** Acknowledge input within about 100 ms; show an inline loader after about 300 ms (it then stays about 400 ms) and progress with text past about a second; put it inside the control that started it. See [feedback and loading](references/feedback-and-loading.md).
 9. **Make it safe.** Provide reduced-motion behavior, keep flashing under the limit, give anything self-moving a pause. See [reduced motion and safety](references/reduced-motion-and-safety.md).
-10. **Keep it cheap, then write it down.** Animate transform and opacity first. Record the result as numbers: duration, easing, delay, trigger, interruption, reduced-motion variant. Verify in slow motion and under reduced motion before shipping.
+10. **Keep it cheap, then write it down.** Animate transform and opacity first. Record the result as numbers: duration, easing, delay, trigger, interruption, reduced-motion variant.
 
 Scale to the task. A single hover state needs steps 1, 3, 4 and 9. A fix to one stylesheet needs only what that stylesheet breaks.
 
@@ -104,7 +104,7 @@ Scale to the task. A single hover state needs steps 1, 3, 4 and 9. A fix to one 
 - Nothing flashes more than three times in a second; anything self-moving for over about five seconds can be paused.
 - Only transform and opacity animate on large elements; no `transition: all`.
 - The result is written as numbers (duration, easing, delay, trigger, interruption), not adjectives.
-- Handoff rows agree with the global reduced-motion rule, and both slow-motion and reduced-motion passes were checked.
+- Handoff rows agree with the global reduced-motion rule.
 - Counts, such as option or item totals, were verified, and any stated length cap holds.
 - Existing design system, platform and brief constraints are followed; working motion was left alone.
 

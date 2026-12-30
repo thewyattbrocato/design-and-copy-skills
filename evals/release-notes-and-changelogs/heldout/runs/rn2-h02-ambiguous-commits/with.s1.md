@@ -1,16 +1,16 @@
-## Aldergrid release notes — December 27, 2026
+## Aldergrid — December 29, 2026
 
-- Added a zip column to the fleet report for [value shown].
-- Changed the alert cooldown period from [previous value] to [new value] for [affected alerts].
-- Fixed an issue where chart export [what failed and when].
+- Added a ZIP column to the fleet report.
+- Changed the alert cooldown from [previous duration] to [new duration] for [affected alerts].
+- Fixed an issue in chart export where [symptom or failure] occurred when exporting [affected chart type or format].
 
 ---
 
 ## Questions for engineering before publishing
 
-- **`add zip column to fleet report`:** What does "zip" refer to (for example, ZIP/postal code or an archive) and what is the exact column label, does it appear in the UI, exported files, or both, and could it affect automated CSV/export imports?
-- **`change alert cooldown`:** What are the old and new cooldown values (or is this configurable), which alerts are affected, and does it apply to existing alert rules immediately? If it changes existing behavior unexpectedly, this should move to the top of the notes.
-- **`fix chart export`:** What was failing, when did it happen (specific chart type, file format, browser, or data size), and does the exported output change at all?
-- **`upgrade deps`:** Left out of the draft—did any updated dependency fix a user-visible bug, patch a security vulnerability (affected scope, required action, and CVE status), or change minimum browser or runtime requirements?
-- **`draft webhook retry`:** Left out of the draft—is this unfinished work disabled behind a feature flag, or will it be live tomorrow?
-- **`Revert "compact table view"`:** Left out of the draft—was compact table view only added earlier on this branch (safe to omit), or was it already live for customers (meaning this removes a shipped feature and needs a top-line notice)?
+1. **Chart export (`3c81e0b`):** What broke, which chart types or export formats were affected, and under what conditions did it happen?
+2. **Alert cooldown (`8f20a14`):** What are the previous and new cooldown durations, which alerts are affected, and does this change existing customer rules or require any action (which would move it to the top as a breaking change)?
+3. **Fleet report (`5e62c03`):** Is the exact column label `ZIP`, is it limited to specific plans or regions, and does it change exported files (such as CSV) that customer scripts might parse?
+4. **Dependencies (`1b94d77`):** Kept out of the draft—does this include a security fix or any user-visible change? If it patches a vulnerability, what is the affected scope, who must act, and is there a CVE or log-review status to include?
+5. **Webhook retry (`d703f19`):** Held out of the draft—is this behind a disabled flag or excluded from tomorrow's release, or is it shipping enabled and needing a note?
+6. **Compact table view (`9a11b82`):** Kept out of the draft—was this added and reverted in the same unreleased cycle (never live to customers), or was it already live in a prior release and needs a removal notice?

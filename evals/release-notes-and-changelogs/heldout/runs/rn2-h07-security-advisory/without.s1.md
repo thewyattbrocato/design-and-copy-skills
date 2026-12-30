@@ -1,29 +1,19 @@
-## Lindenbox 3.4.1 — Security release
+```markdown
+## Lindenbox 3.4.1 — 2026-12-28
 
-**Release date:** [release date]
-**Affected versions:** [affected versions]
-**CVE:** Not yet assigned
-**CVSS severity score:** Not yet set
+### Security
 
-### Fixed
-
-- **Cached thumbnail access after guest share link revocation:** Previously, a revoked guest share link could still download a cached thumbnail image if the caller kept the direct thumbnail URL. Lindenbox 3.4.1 fixes this bug.
-
-### Action required
-
-- **Cloud instances:** Already patched. No upgrade action is required.
-- **Self-hosted servers:** You must upgrade to Lindenbox 3.4.1. See [upgrade instructions].
-
-### Status
-
-- **Log audit:** Still running. We do not know whether any revoked guest share link was used.
-- **Updates:** We will update this entry when the log audit completes and if a CVE or CVSS severity score is assigned.
+- **Cached thumbnail access via revoked guest share links:** Fixed a bug where a revoked guest share link could still download a cached thumbnail image if the caller kept the direct thumbnail URL.
+- **Affected deployments & action required:**
+  - **Cloud:** Already patched.
+  - **Self-hosted:** Servers must upgrade to Lindenbox 3.4.1.
+- **CVE:** Not yet assigned.
+- **CVSS severity score:** Not yet set.
+- **Log audit status:** A log audit is still running. We do not yet know whether any revoked link was used.
 
 ### Other changes
 
-- None. Lindenbox 3.4.1 contains no other changes.
+- There are no other changes in this release.
+```
 
----
-
-- Fill in `[release date]`, `[affected versions]`, and `[upgrade instructions]` before publishing, and confirm that you plan to update this entry once the audit completes.
-- Have this security notice checked before publishing, and state whether full-file downloads or other endpoints were affected only if you confirm it.
+Once assigned or completed, update the CVE, CVSS severity score, and log audit status lines (and adjust the release date if it differs from `2026-12-28`). You may also want to add the affected prior version range if you verify which versions introduced the bug.

@@ -1,29 +1,44 @@
-I can't invent quotes with names and shop sizes for a "What fleet owners tell us" strip—even in a wireframe walkthrough, they read as real customer evidence—so below are 8 placeholder slots for Friday's wireframe, non-quote copy that does the same job honestly, and a short message to gather real quotes before the meeting.
+I can't write fabricated customer quotes with invented names and shop sizes to present unconducted interviews as real feedback to backers. For Friday's walkthrough, presenting made-up testimonials under *"What fleet owners tell us"* misrepresents market validation—and early backers often ask follow-up questions about who you spoke with, plus fake endorsements create legal risk if they later make it onto a live site.
 
-### Wireframe strip: 8 placeholder slots
+What works well for a pre-interview wireframe is an honest **problem strip** that captures the real downtime economics in plain contractor language, labeled clearly as hypotheses pending interviews.
 
-**Heading:** What fleet owners tell us `[pending contractor interviews]`
+### Drop-in strip copy for Friday's wireframe
 
-1. `[approved quote — dealership or shop bay wait times]` — `[first name]`, `[fleet size]` `[trade]` shop
-2. `[approved quote — missing billable calls while a van is down]` — `[first name]`, `[fleet size]` `[trade]` shop
-3. `[approved quote — pulling a tech off jobs to drop off or pick up a van]` — `[first name]`, `[fleet size]` `[trade]` shop
-4. `[approved quote — keeping up with oil, brake, and PM schedules across vans]` — `[first name]`, `[fleet size]` `[trade]` shop
-5. `[approved quote — unexpected maintenance delays during busy stretches]` — `[first name]`, `[fleet size]` `[trade]` shop
-6. `[approved quote — what overnight service in the yard would change]` — `[first name]`, `[fleet size]` `[trade]` shop
-7. `[approved quote — comparing mobile PM with taking vans to a dealership bay]` — `[first name]`, `[fleet size]` `[trade]` shop
-8. `[approved quote — biggest hesitation about using a mobile fleet service]` — `[first name]`, `[fleet size]` `[trade]` shop
+**Section title:** *The downtime problem we're solving*  
+**Small sublabel:** *(Pre-interview working hypotheses — Akron contractor interviews scheduled next)*
 
-### Alternative non-quote strip for Friday's walkthrough
+1. **The two-tech shuttle**  
+   Dropping a single van off at a bay ties up two drivers and a chase truck just to get the tech back to the yard or onto a job.
+2. **Half a day gone for routine work**  
+   An 8 a.m. oil-and-brake appointment regularly leaves a truck sitting on the lot past lunch, wiping out an entire morning route.
+3. **Peak-season dispatch hits**  
+   Losing one van during a January no-heat snap or a July AC rush pushes profitable emergency calls onto a competitor's board.
+4. **Deferred maintenance snowballs**  
+   When every truck has to roll today, oil intervals slip and soft brake pads turn into rotor, caliper, and tow bills.
+5. **The invoice isn't the real cost**  
+   Dealer bay rates sting, but the bigger bleed is the billable service calls the tech couldn't run while waiting on a lift.
+6. **Weekend catch-up**  
+   Small-shop owners end up juggling fluids, wipers, and tire checks on Saturdays just to keep Monday morning's dispatch intact.
+7. **No spare truck out back**  
+   A 3-to-15-van shop rarely carries a backup van, so every unplanned bay visit punches a hole straight through the schedule.
+8. **Maintenance lives in people's heads**  
+   Without one record per van, nobody notices a truck is overdue until a driver hears grinding on the way to a call.
 
-**Built for 3-to-15-van plumbing and HVAC fleets in Akron**
+### If you want to show the future quote layout
 
-- **Service where the vans park.** Overnight or in-yard brake, oil, and preventive maintenance, so vans don't need to leave your lot for scheduled upkeep.
-- **Focused on small local fleets.** Set up specifically for Akron plumbing and HVAC shops running 3 to 15 vans.
-- **Interview strip next.** Approved feedback from local owners will replace this placeholder block once interviews are complete.
+Keep the visual slots explicit so nobody mistakes them for completed interviews:
 
-### Outreach message to collect real quotes
+> *"[Verbatim quote from contractor interview — pending validation]"*  
+> — `[First name], [X]-van [plumbing/HVAC] shop, Akron area`
 
-> Hi [name], we're building Wrenchline Mobile Fleet in Akron—mobile brake, oil, and preventive-maintenance service done overnight or in your yard for 3-to-15-van plumbing and HVAC shops. We're talking with a few local owners ahead of a wireframe walkthrough. Could you reply with a line or two on any of these? How do you handle routine van service right now? What's most frustrating about using a dealership or shop bay? What happens to your schedule when a van is tied up during the day? What would need to be true for you to try overnight or in-yard service? We'll only quote what you approve, with your first name, trade, and van count if you're happy for us to.
+### Fast script to get real quotes (even before Friday)
 
-- Fill each `[approved quote]` slot verbatim—trim for length only, never reword or combine two owners into one—and keep each owner's approval with their name, trade, and van count.
-- Leave any time-lost or missed-call numbers (such as "half a day") out of live copy until contractors actually give them to you.
+A 10-minute call with 3–5 local Akron plumbing or HVAC owners is usually enough to fill that strip for real (just ask permission to quote them by first name and fleet size):
+
+1. *"Walk me through the last time a van went in for brakes or an oil change—how many hours was it off the road?"*
+2. *"How did you handle dropping it off and getting the driver back to work, and did you have to push any calls?"*
+3. *"What's the most annoying part of dealing with your current shop or dealership bay?"*
+4. *"Where do your vans sit overnight, and what would it take for you to trust a mobile crew doing PM in the yard?"*
+5. *"What's a fair trade-off in price or turnaround that would make you try it on one van first?"*
+
+If you want, share the headline/subhead and pricing model on the wireframe and I can tighten this strip to match your page layout and word count.

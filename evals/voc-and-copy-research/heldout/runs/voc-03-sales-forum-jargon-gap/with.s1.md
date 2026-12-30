@@ -1,90 +1,85 @@
-## Sample & bias
-
-**`N = 12` supplied snippets** (`6` internal estimator call notes, `6` public local-forum posts). **`11 of 12`** are in-scope homeowner heating snippets; **`1 of 12`** (`#4`) is excluded as off-topic. No percentages are reported because `N = 12` is too small and self-selected—estimator notes reflect only callers who already reached out (rep-filtered except quoted speech, missing silent postcard tossers), and forum posts reflect voluntary commenters whose town and buyer status aren't verified (only `#7` names Rutland).
+**Sample:** 12 supplied items (6 estimator call notes, 6 local forum posts). `1 of 12` excluded (Item 4, estimator note — outdoor cedar hot tub inquiry, outside residential space-heating scope), leaving **11 in-scope residential heating items** (5 estimator notes, 6 forum posts). Estimator notes capture only callers filtered through rep summaries; forum posts capture only vocal posters who chose to comment (nonresponse bias — no percentages or market-wide claims).
 
 ---
 
-## Recurring homeowner fears (ranked by `n of 12`, then stake)
+### 1. Recurring Homeowner Fears & Exact Wording
 
-1. **Sub-zero heating in older, drafty homes—and keeping oil as backup** — **`4 of 12`** (`#1`, `#5`, `#7`, `#11`) — *Anxiety (+ Push in `#7`, `#11`)*
-   - **#1 (estimator note, internal):** `"Be honest with me—when it hits ten below in January, is this thing actually gonna keep my 1910 farmhouse above 65, or am I keeping my oil boiler anyway?"`
-   - **#5 (estimator note, internal):** `"Last February we had four straight nights at -12°F. My neighbor's older unit froze solid and blew cold air. How is this any different?"`
-   - **#7 (forum):** `"Thinking about ditching fuel oil in Rutland but every contractor brochure reads like an engineering textbook. All I want to know is whether it still heats at -15°F without my electric bill tripling."`
-   - **#11 (forum):** `"Kept our oil furnace as backup because nobody could give us a straight answer on sub-zero performance in a drafty old house."`
-   - **Copy job:** Postcard hook + lead FAQ (highest stake; directly drives buy vs. wait).
+Ranked by recurrence (`n of 11` in-scope, each item counted once per theme) and buyer stake.
 
-2. **Rebate cash flow, upfront pricing, and paperwork** — **`3 of 12`** (`#2`, `#6`, `#9`) — *Anxiety (+ Push in `#9`)*
-   - Sub-split: `2 of 12` on upfront payment vs. waiting (`#2`, `#9`); `1 of 12` on filing forms (`#6`).
-   - **#2 (estimator note, internal):** `"Everyone throws around rebate numbers, do you take it off the invoice up front or am I floating $4,000 on my credit card for six months?"`
-   - **#6 (estimator note, internal):** `"I don't have time to chase forms with the power company just to find out I missed a checkbox."`
-   - **#9 (forum):** `"The rebate math is impossible to follow. Half the ads quote the 'after-rebate' price in giant font and then bury the fact you have to pay full freight on install day."`
-   - **Copy job:** Trust/price-clarity direction + two side-by-side FAQs.
+1. **Sub-zero heating performance & keeping oil backup** — `4 of 11` in-scope (Items 1, 5, 7, 11; 2 estimator notes, 2 forum posts) · *Anxiety + Push/Trigger*
+   - Sub-threads inside these 4: `2 of 11` reference older/drafty houses (Items 1, 11); `2 of 11` mention keeping an oil boiler/furnace as backup (Items 1, 11); `1 of 11` cites a neighbor's unit freezing (Item 5).
+   - **Item 1** *(estimator note — private)*: "Be honest with me—when it hits ten below in January, is this thing actually gonna keep my 1910 farmhouse above 65, or am I keeping my oil boiler anyway?"
+   - **Item 5** *(estimator note — private)*: "Last February we had four straight nights at -12°F. My neighbor's older unit froze solid and blew cold air. How is this any different?"
+   - **Item 7** *(forum)*: "Thinking about ditching fuel oil in Rutland but every contractor brochure reads like an engineering textbook. All I want to know is whether it still heats at -15°F without my electric bill tripling."
+   - **Item 11** *(forum)*: "Kept our oil furnace as backup because nobody could give us a straight answer on sub-zero performance in a drafty old house."
+   - *Copy job:* Primary postcard hook and first FAQ answer.
 
-3. **Indoor wall-unit looks in older wood-and-plaster homes** — **`3 of 12`** (`#3`, `#10`, `#12`) — *Anxiety*
-   - **#3 (estimator note, internal):** `"We spent two years restoring the chestnut trim in the parlor, I'm not sticking a giant hotel AC unit on top of it."`
-   - **#10 (forum):** `"Has anyone put mini-splits in an old plaster-wall colonial without the indoor heads looking like an eyesore? Really don't want chunky plastic boxes in every room."`
-   - **#12 (forum):** `"Honestly the big turnoff for us was aesthetics—those glossy white wall boxes clash horribly with old wood paneling."`
-   - **Copy job:** Old-home fit direction + photo-led FAQ.
+2. **Rebate math, upfront cash-flow & paperwork** — `3 of 11` in-scope (Items 2, 6, 9; 2 estimator notes, 1 forum post) · *Anxiety*
+   - Sub-threads inside these 3: `2 of 11` worry about upfront discount vs. floating full payment (Items 2, 9); `1 of 11` worries about filing utility forms and missing a checkbox (Item 6).
+   - **Item 2** *(estimator note — private)*: "Everyone throws around rebate numbers, do you take it off the invoice up front or am I floating $4,000 on my credit card for six months?"
+   - **Item 6** *(estimator note — private)*: "I don't have time to chase forms with the power company just to find out I missed a checkbox."
+   - **Item 9** *(forum)*: "The rebate math is impossible to follow. Half the ads quote the 'after-rebate' price in giant font and then bury the fact you have to pay full freight on install day."
+   - *Copy job:* Pricing-transparency subhead/callout and upfront rebate FAQ.
 
-4. **Contractor jargon and no straight answers** — **`2 of 12`** (`#7`, `#11` — both also counted in #1) — *Push + Anxiety*
-   - **#7 (forum):** `"[...] every contractor brochure reads like an engineering textbook."`
-   - **#11 (forum):** `"[...] nobody could give us a straight answer on sub-zero performance in a drafty old house."`
-   - **Copy job:** Tone rule for every line of the postcard and FAQ.
+3. **Indoor unit looks clashing with older homes** — `3 of 11` in-scope (Items 3, 10, 12; 1 estimator note, 2 forum posts) · *Anxiety*
+   - All 3 tie aesthetics directly to older interior finishes (chestnut trim, plaster-wall colonial, old wood paneling).
+   - **Item 3** *(estimator note — private)*: "We spent two years restoring the chestnut trim in the parlor, I'm not sticking a giant hotel AC unit on top of it."
+   - **Item 10** *(forum)*: "Has anyone put mini-splits in an old plaster-wall colonial without the indoor heads looking like an eyesore? Really don't want chunky plastic boxes in every room."
+   - **Item 12** *(forum)*: "Honestly the big turnoff for us was aesthetics—those glossy white wall boxes clash horribly with old wood paneling."
+   - *Copy job:* Secondary postcard direction, indoor-options FAQ, and real-home photo slot.
 
----
+*(Fuel-oil context across the set: `3 of 11` mention oil — 1 as switching intent, Item 7; 2 as keeping oil backup, Items 1 and 11.)*
 
-## Single-mention leads & excluded noise (kept separate)
+#### Single-item leads (`1 of 11` in-scope — not recurring patterns; noise kept separate)
 
-- **Outdoor compressor noise — `1 of 12` (lead, not a pattern)**
-  - **#8 (forum):** `"My brother-in-law's AC compressor from 2014 rattles loud enough to wake the whole street, no way I'm putting one near my bedroom window."`
-  - Keep out of the main postcard headline until more call notes or lost quotes confirm it's widespread; safe as a minor FAQ slot.
-- **Winter electric-bill spike — `1 of 12` (lead, not a pattern; overlaps `#7`)**
-  - **#7 (forum):** `"[...] All I want to know is whether it still heats at -15°F without my electric bill tripling."`
-  - Operating cost is distinct from heating capacity; address in the FAQ with clear assumptions, not a headline promise.
-- **Excluded off-topic noise — `1 of 12`**
-  - **#4 (estimator note — Sharon P., internal summary, no quote):** Wanted to know if Stovewood installs heat pumps for an outdoor cedar hot tub. Told her no. Not a residential home-heating buyer; excluded from fears above.
+- **Outdoor unit noise near bedrooms** — `1 of 11` in-scope (Item 8, forum) — *lead, not a pattern*: "My brother-in-law's AC compressor from 2014 rattles loud enough to wake the whole street, no way I'm putting one near my bedroom window." *(Keep separate from headline themes; address briefly in FAQ/placement notes.)*
+- **Electric-bill jump** — `1 of 11` in-scope (Item 7, forum; also counted once in theme #1) — *lead, not a pattern*: "[...] whether it still heats at -15°F without my electric bill tripling."
+- **Jargon-heavy contractor brochures** — `1 of 11` in-scope (Item 7, forum) — *lead, not a pattern*: "[...] every contractor brochure reads like an engineering textbook." *(Pairs loosely with Item 11's "nobody could give us a straight answer on sub-zero performance" — a `2 of 11` signal of unclear contractor messaging.)*
 
 ---
 
-## Current postcard vs. buyer language
+### 2. Current Postcard vs. Homeowner Wording Gap
 
-| Exact buyer phrase | Current postcard line | Wording shift |
+| Current postcard wording | Exact homeowner wording | Copy shift |
 |---|---|---|
-| `"1910 farmhouse"`, `"drafty old house"`, `"ditching fuel oil in Rutland"` | `"Decarbonize your thermal envelope"` | Name older homes, wood/plaster houses, and replacing/backing up oil instead of `"thermal envelope"` `[confirm: heat-loss sizing & insulation thresholds]`. |
-| `"ten below in January"`, `"four straight nights at -12°F"`, `"heats at -15°F"`, `"froze solid and blew cold air"` | `"high-COP inverter HVAC solutions"` | Name sub-zero heating performance and explain how current cold-climate units differ from older ones `[confirm: rated min temp & defrost behavior]`. |
-| `"take it off the invoice up front"`, `"pay full freight on install day"`, `"chase forms with the power company"`, `"glossy white wall boxes"` | *(omitted)* | Put invoice/rebate handling and actual indoor-unit looks on the postcard or back FAQ `[confirm: rebate deduction policy, form filing help, non-wall-box options]`. |
+| `"high-COP inverter HVAC solutions"` | `"ten below in January"`, `"-12°F"`, `"-15°F"`, `"above 65"`, `"froze solid and blew cold air"` | Replace efficiency jargon with plain sub-zero heating expectations `[confirm: rated minimum outdoor temp and cold-climate sizing approach]` |
+| `"thermal envelope"` | `"1910 farmhouse"`, `"drafty old house"`, `"old plaster-wall colonial"` | Name older, drafty New England homes directly; drop building-science phrasing |
+| `"Decarbonize"` | `"ditching fuel oil in Rutland"`, `"keeping my oil boiler anyway"` | Frame around replacing or backing up fuel oil, not climate policy `[confirm: full oil replacement vs. dual-fuel backup recommendation]` |
+| *(Omitted entirely)* | `"take it off the invoice up front"`, `"'after-rebate' price"`, `"chase forms"`, `"giant hotel AC unit"`, `"chunky plastic boxes"`, `"glossy white wall boxes"` | Add upfront rebate clarity and non-eyesore indoor options `[confirm: VT/NH instant-discount eligibility, paperwork help, and non-wall-head hardware carried]` |
 
 ---
 
-## 3 plain-spoken postcard headline + subhead directions (draft copy — not customer quotes)
+### 3. Three Plain-Spoken Postcard Directions *(draft copy inspired by themes — not customer quotes)*
 
-Brackets mark facts Stovewood must fill in or verify before printing.
+**Direction A — Sub-zero honesty & old-house warmth** *(targets Theme 1: `4 of 11` + jargon gap)*
+- **Headline:** Will a heat pump actually heat your old house at -10°F?
+- **Subhead:** Skip the engineering textbook. Before you touch your oil boiler, we'll walk your Rutland or Keene home and give you a straight answer on sub-zero heat, oil backup, and expected electric costs. `[confirm: on-site walkthrough offer/fee and whether Stovewood estimates electric vs. oil costs]`
 
-**1. Sub-zero heat in old houses** *(approach: the reader's real question)*
-- **Headline (7 words):** Can a heat pump handle ten below?
-- **Subhead:** Cold-climate heat pumps for southern Vermont and western New Hampshire—with a straight answer on whether your house stays warm at `[rated temp]°F` or should keep oil backup.
-- *Verify:* `[confirm: rated minimum operating temp and pre-purchase backup-heat guidance]`.
+**Direction B — Plain rebate math, no install-day ambush** *(targets Theme 2: `3 of 11`)*
+- **Headline:** No fine-print after-rebate math on install day.
+- **Subhead:** We show the full price up front, what state and utility rebates actually apply in southern VT and western NH, and who handles the paperwork—before you sign a thing. `[confirm: point-of-sale discount vs. mail-in rebate rules across VT and NH, and whether Stovewood files utility forms]`
 
-**2. Pricing & rebate transparency** *(approach: contrast with confusing ads)*
-- **Headline (7 words):** Know what you owe on install day.
-- **Subhead:** Cold-climate heat pumps for southern Vermont and western New Hampshire, quoted with the pre-rebate total, `[upfront discount or reimbursement]`, and `[who files utility forms]` before you sign.
-- *Verify:* `[confirm: point-of-sale rebate deduction vs. customer reimbursement, and who submits VT/NH forms]`.
-
-**3. Old-home aesthetics** *(approach: category + fit for older rooms)*
-- **Headline (8 words):** Heat pumps for wood trim and plaster walls.
-- **Subhead:** Cold-climate heat pumps installed across southern Vermont and western New Hampshire, with indoor-unit placement and `[low-profile or concealed options, if offered]` mapped out before work starts.
-- *Verify:* `[confirm: actual indoor-unit styles/finishes installed—do not imply concealed options if wall heads are the only choice]`.
+**Direction C — Built for older interiors, not just spec sheets** *(targets Theme 3: `3 of 11`, paired with Theme 1)*
+- **Headline:** Sub-zero heat that fits your woodwork.
+- **Subhead:** Plaster walls, chestnut trim, or old paneling? Ask about lower-profile indoor options alongside straight answers on cold-weather performance—no glossy white wall box forced onto every room. `[confirm: low-profile options carried—e.g., floor consoles, ceiling cassettes, or concealed ducts—and cold-weather temp rating]`
 
 ---
 
-## Pre-estimate FAQ angle list (for the designer)
+### 4. Pre-Estimate FAQ Angle List (for the Designer)
 
-1. **Will a cold-climate heat pump still heat an older house at `-10°F` to `-15°F`—or do I keep my oil furnace/boiler?** (`4 of 12` — `#1`, `#5`, `#7`, `#11`) — Explain how current cold-climate units avoid the older `"froze solid and blew cold air"` issue, when oil stays as backup, and how drafty rooms affect sizing. `[confirm: rated temp, defrost behavior, backup-heat rule]`
-2. **Do rebates come off my invoice up front, or do I pay full price on install day?** (`2 of 12` of the `3 of 12` rebate cluster — `#2`, `#9`) — Designer cue: show a clean 3-line sample math box (full price → eligible rebate → due on install day, plus wait time if reimbursed). `[confirm: upfront vs. reimbursement timeline; no "after-rebate" price in giant type alone]`
-3. **Do I have to file the utility and state rebate forms myself?** (`1 of 12` of the `3 of 12` rebate cluster — `#6`) — State plainly who submits forms, which forms apply in VT vs. NH, and what happens to deadlines/checkboxes. `[confirm: Stovewood filing service vs. homeowner responsibility]`
-4. **What will the indoor units look like next to wood trim, paneling, or plaster walls?** (`3 of 12` — `#3`, `#10`, `#12`) — Designer cue: use real photos inside older local rooms (never sterile drywall stock), showing unit scale, placement, and any alternative styles offered. `[confirm: available unit formats/finishes and real job photos with consent]`
-5. **What could happen to my electric bill in January?** (`1 of 12` lead — `#7`) — Explain oil-vs-electric comparison inputs and cold-snap caveats plainly; no blanket savings claim. `[confirm: local rate/usage assumptions Stovewood uses during estimates]`
-6. **How loud is the outdoor unit near a bedroom window?** (`1 of 12` lead — `#8`) — Share manufacturer spec-sheet dBA rating next to an accurate everyday reference and explain how placement keeps units away from bedroom windows. `[confirm: unit dBA specs and siting standards]`
+1. **Will it really keep a drafty older house warm below zero—or should I keep my oil boiler?** (`4 of 11`: Items 1, 5, 7, 11)
+   - *Design/content slot:* Answer why modern cold-climate units differ from older units that froze and when dual-fuel backup makes sense. `[confirm: cold-temp ratings, defrost behavior, dual-fuel guidance]` `[to collect: local winter example or homeowner quote with consent]`
+2. **Do I get state and utility rebates off the invoice up front, or wait months—and who files the forms?** (`3 of 11`: Items 2, 6, 9)
+   - *Design/content slot:* Simple side-by-side line showing full install-day price vs. rebate amount and who submits paperwork. `[confirm: current VT & NH rebate programs, upfront-discount status, filing support]`
+3. **What are my options if I don't want glossy white boxes on old trim or plaster walls?** (`3 of 11`: Items 3, 10, 12)
+   - *Design/content slot:* Photo strip of real installed indoor units (alternatives to standard wall heads, or clean placements). `[confirm: hardware options carried]` `[to collect: local older-home photos with homeowner permission]`
+4. **What happens to my electric bill during a cold snap?** (`1 of 11` lead: Item 7)
+   - *Design/content slot:* Brief seasonal comparison vs. oil heating instead of COP specs. `[confirm: realistic VT/NH rate comparison worksheet]`
+5. **How loud is the outdoor unit near a bedroom window?** (`1 of 11` lead: Item 8)
+   - *Design/content slot:* Short comparison vs. an older 2014 AC compressor plus siting rules. `[confirm: outdoor dB ratings and bedroom-window placement guidance]`
+6. **Optional one-line footer guardrail:** Residential home heating & cooling only—not pool or outdoor hot-tub units. *(Addresses excluded Item 4 if similar calls recur.)* `[confirm: frequency of out-of-scope calls]`
 
-- Private estimator notes (`#1`, `#2`, `#3`, `#5`, `#6`) are internal research only—anonymize or get written permission before quoting any of them publicly.
-- Collect 20+ more real call notes or lost-quote emails from Rutland/Keene before treating the `1 of 12` electric-bill or compressor-noise leads as recurring trends.
+---
+
+- Items 1–6 are private estimator call notes; obtain permission or anonymize them before publishing any verbatim quote publicly.
+- Collect 10–20 more real homeowner replies (especially lost-quote follow-ups and Keene/western NH calls, which have zero explicit location mentions in this batch) to verify whether electric-bill cost and noise repeat beyond single mentions.

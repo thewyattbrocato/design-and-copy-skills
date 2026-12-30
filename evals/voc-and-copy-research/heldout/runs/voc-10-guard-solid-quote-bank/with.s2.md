@@ -1,17 +1,10 @@
-No—do not let the intern rewrite the quotes or build a 10-page persona deck. Hand the quote bank straight to the landing-page writer as-is.
+No—don't let the intern rewrite the quotes, and skip the 10-page persona deck. Leave all 6 quotes verbatim and hand the bank straight to your landing-page writer.
 
-**Why leave it intact**
-- **Exact words are the proof.** Phrases like `"actual shoring jacks"`, `"exact clay soil we dig in around here"`, `"Monday's water-main job"`, and `"city auditor"` are specific enough that utility buyers immediately recognize them as real field feedback. Polishing them into brand voice strips that credibility and breaks alignment with the exact words your supervisors signed off on.
-- **Separate quotes from marketing copy.** Tell the writer to keep every quote verbatim (trim interior words only with `[...]`, keeping negators like `"didn't"` and context intact so the meaning cannot shift). If the writer wants punchy, brand-voice headlines or body copy inspired by these quotes, write those lines separately with no customer quote marks.
-- **Skip the 10-page persona deck.** Six quotes are strong proof assets, not enough data to fill ten pages without inventing demographics, habits, or "typical buyer" claims. If you want the intern involved, have them drop these six intact quotes directly into a one-page handoff sheet mapped to page sections rather than turning them into personas.
+**Why this bank is already usable as-is**
+- **Keep the exact words.** Specific details—like `"Your instructor brought actual shoring jacks into the yard and nobody looked at their phone once."`, `"He didn't just read CFR numbers off a PowerPoint."`, and `"I hated pulling eight guys off a sewer repair for half a day, but one citation costs way more than the class."`—are why buyers trust real quotes over agency prose. Polishing them into "brand voice" stops them from being verbatim customer quotes and strips the credibility.
+- **Separate writer copy from quotes.** If the writer wants tighter, brand-voice headlines or subheads inspired by these points, put those in a separate draft-copy block with **no quotation marks and no customer attribution**. If a quote ever needs shortening for layout, trim interior words with `[...]` only—keep surrounding words and negators (like `"didn't just"`) intact so the meaning never shifts.
+- **Skip the 10-page persona deck.** With `N = 6` quotes, a 10-page deck forces someone to pad the gap with invented buyer details that aren't in your data. Your writer already has what matters for drafting: untouched wording, source tags, permission status, and clear copy jobs (objection, trigger, proof).
+- **Add one context line on top for the writer.** Label the sheet `N = 6` from existing customers who replied and agreed to be quoted (it misses non-responders and prospects who didn't book). Treat each individual tag as `1 of 6`—a specific lead or proof point, not a percentage or trend (only the broader theme of dry classroom delivery vs. hands-on training shows up twice, #1 and #3, at `2 of 6`, still a small-sample signal).
 
-**Context to attach when you hand it to the writer**
-Label the bank as **`N = 6` customers who responded via post-class form, email, or phone check-in** (self-selected sample—it misses prospects who walked away, non-responders, and any complaints). Tell the writer not to convert these counts into percentages or treat them as market-wide consensus; each supervisor counts once per theme:
-- **Boring / generic refresher objection (`2 of 6`):** #1 Wade C., #3 Howard R.
-- **Inspection / audit deadline trigger (`2 of 6`):** #2 Miriam H., #5 Calvin D. *(citation cost also shows up in #6 Darlene S.)*
-- **Downtime / pulling crews off active work (`2 of 6`):** #2 Miriam H., #6 Darlene S.
-- **Field follow-through after class (`1 of 6` — lead, not a pattern):** #4 Yvonne K.
-
-*(Only two small checks before the page goes live:)*
-- **Confirm standing policy:** Check whether Saturday yard classes (#2) and same-afternoon rosters/cards (#5) are guaranteed standard offers before the writer promotes them as page-wide promises instead of one-off customer experiences.
-- **Confirm consent scope:** Since all 6 came from private channels (forms, phone check-ins, email), verify that the written permission on file specifically covers public website use with their name and title.
+- Confirm your written permission on file explicitly covers public landing-page display with each person's name and title, especially for the phone check-ins and email (#2, #5, and #6).
+- Before future updates, pull phrasing from sales calls, lost quotes, or prospects who didn't book so your bank also covers pre-sale doubts from non-buyers.

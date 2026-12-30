@@ -1,16 +1,16 @@
-Not quite—there’s one clear error and a few important things to verify before tagging `v2.0.0`:
+Almost, but there are a couple of things worth fixing or double-checking before tagging `v2.0.0`:
 
-### Fix before tagging
-- **Future release date (`2027-10-05`):** Today is `2026-12-26`, so `2027-10-05` is over 9 months in the future. Update it to `2026-12-26` (or the actual release date).
+### Likely issues
+- **Future release date (`2027-10-05`):** Today is `2026-12-28`, so that date is over nine months in the future. If you're tagging today, update it to `2026-12-28` (or verify whether `2027` was a year typo).
+- **Node 20 is already EOL:** Requiring "Node 20 or newer" sets your new major version's floor to an unsupported runtime—Node 18 reached EOL on **April 30, 2025**, and **Node 20 reached EOL on April 30, 2026**. Since `2.0.0` is already a major bump, double-check whether you meant to target **Node 22+** (Maintenance LTS until April 30, 2027) or **Node 24+** (Maintenance LTS until April 30, 2028) instead, and make sure `package.json` (`engines.node`) and CI match whatever you write here.
 
-### Verify / call out clearly
-- **Node 20 is already End-of-Life:** Node 20 ("Iron") reached EOL on **April 30, 2026** ([nodejs.org](https://nodejs.org/en/about/releases/)). Keeping it as a minimum is fine if you need compatibility, as long as `engines.node` and CI match—otherwise consider jumping to **Node 24** (EOL April 30, 2028), since **Node 22** also hits EOL on April 30, 2027.
-- **`0` → `1` exit code change is CI-breaking:** Even though exiting `0` on invalid JSON was a bug, changing a linter’s exit code from `0` to `1` can turn currently green pipelines red. In a major release, surface that under `### Breaking changes` (or cross-reference it there) rather than leaving it solely under `### Fixed`. Also double-check your exit-code contract if `plumb` distinguishes lint violations (`1`) from config/runtime errors (often `2`).
-- **`--quiet-errors` vs. `--log-level=silent` may not be 1:1:** The names suggest different scopes—silencing *errors* vs. silencing *all* logs (info, warnings, and errors). Confirm and note whether warnings/info (or findings on stdout) are also suppressed, whether exit codes stay the same, whether `--quiet-errors` existed on subcommands beyond `check`, and whether `--log-level` is new in `2.0.0` (if so, mention it under `### Added`).
-- **SARIF details:** `"for machine-readable output"` is vague (and implies no other machine-readable format like JSON exists yet). Specify the SARIF schema version (e.g., `2.1.0`, expected by GitHub Code Scanning) and note whether it writes to stdout or pairs with an output flag.
+### Worth double-checking
+- **Invalid JSON exit-code fix (`0` → `1`) is potentially breaking:** Even though it's a bug fix, CI pipelines with previously broken configs that were silently passing will now fail—consider calling it out under `### Breaking changes` (or adding a brief heads-up). Also verify whether `plumb` distinguishes fatal/config errors from lint failures (many linter CLIs reserve `1` for lint findings and `2` for invalid config/runtime errors).
+- **`--quiet-errors` vs. `--log-level=silent`:** Confirm they're actually equivalent—`--quiet-errors` sounds scoped to errors, while `--log-level=silent` typically silences warnings and info output too (and verify exit codes are unchanged). If `--log-level=silent` is new in `2.0.0` rather than carried over from `1.x`, note it under `### Added` (or say "the new `--log-level=silent` flag").
 
-### Minor checks
-- **Link reference:** `## [2.0.0]` will render literal brackets unless `[2.0.0]: <compare-url>` is defined at the bottom of `CHANGELOG.md`.
-- **Section naming & wording:** `### Breaking changes` reads clearly for humans, though strict Keep a Changelog parsers expect only `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, and `Security`. Minor tense polish: `contains invalid JSON` instead of `contained`.
+### Minor polish / format notes
+- **Reference link for `[2.0.0]`:** If you're following Keep a Changelog, make sure there's a matching `[2.0.0]: <compare-or-release-url>` definition at the bottom of the file so it doesn't render as literal brackets.
+- **Heading convention:** `### Breaking changes` isn't a standard Keep a Changelog section (standard sections are `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`). Fine if your repo uses it intentionally, just worth noting if any release tooling parses the changelog strictly.
+- **`--format=sarif` wording:** Mentioning the SARIF version (e.g., `2.1.0`) and/or its use case (e.g., static-analysis / GitHub Code Scanning integration) is a bit clearer than "machine-readable output," especially if `plumb` already has a JSON format. Also clarify if `--format` itself is new or just the `sarif` value.
 
-*(Note: this workspace has no repo files, so this review covers only the snippet above—not `package.json`, CI config, or CLI behavior.)*
+*Note: I reviewed the snippet as pasted and didn't verify flags, `engines.node`, exit codes, or existing `CHANGELOG.md` conventions against the repo itself.*
