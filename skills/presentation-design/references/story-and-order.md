@@ -43,6 +43,14 @@ When the room needs context before the takeaway makes sense (a technical audienc
 
 End on the recap and the ask, in a firmer or slower tone than the body. The last content slide holds the takeaway and the ask with owner and date, and it stays up during questions. Do not end on "That's all", "Thanks for listening" or a bare "Questions?"; thanks can be said, not shown. If nothing is being asked, close on the takeaway and what changes because of it.
 
+## Persuasive talks and change decks (optional)
+
+For keynotes, pitches, or change initiatives—not short factual status readouts—three tools help ideas stick after the room empties:
+
+- **Contrast current reality against what could be.** Alternate plainly between today's cost or friction and the achievable outcome so tension rises toward the recommendation rather than staying flat.
+- **Anchor with one memorable moment.** Place one sincere, room-appropriate moment that embodies the main idea—a concrete demo or prop, a stark sourced number, a short story, a pair of contrasting visuals, or one repeatable plain sentence (repeated once, followed by a brief pause). Skip gimmicks for skeptical technical rooms.
+- **Make the ask actionable by role and end on the outcome.** When a broad room has different ways to help (hands-on doers, budget/resource owners, advocates, builders), give each a simple next step—and follow the to-do list with one crisp line showing the reward once the change succeeds.
+
 ## Worked outline (invented)
 
 Context: a ferry operator's planner has twelve minutes at a harbour council meeting. Action: the council approves a revised winter timetable at its next vote. Takeaway: dropping the 06:10 sailing from November to March frees crew for the foggy-morning backup and costs under one rider in twenty.

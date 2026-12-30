@@ -1,34 +1,22 @@
-**Headline & stat line**
+I can't write `'Over 90% of local firms choose us for same-day turnaround'`: `3 of 4` isn't over 90%, `3 of 4` items are non-buyer launch-post comments (`0 of 4` are from architecture firms), and none confirm same-day turnaround.
 
-I can’t write `"Over 90% of local firms choose us for same-day turnaround"` because 3 of 4 items is not over 90%, 2 of those 3 are personal LinkedIn comments rather than buyers, and none confirm same-day turnaround or represent architecture firms.
+**Sample & bias:** `N = 4` supplied items—`1 of 4` is a paying customer (a residential builder via private email), `3 of 4` are excluded as non-buyer personal connections on your LinkedIn launch post, and `0 of 4` are architecture firms. Because voluntary launch-post cheers come from people who already know you and the lone buyer email is from your first customer, silent prospects and local architecture firms are missing.
 
-- **Headline:** Short-run blueprints and spec books for Allentown architecture firms, printed locally
-- **Proof/stat line:** First paying order: 6 rush plan sets, received before 9am `[confirm: delivery day and repeatable same-day cutoff before claiming same-day turnaround]`
+**Draft copy inspired by the buyer comment** *(no customer quote marks; separate from verbatims)*
+- **Headline:** Rush plan sets ready before 9am—so morning walkthroughs stay on schedule. `[confirm: repeatable before-9am cutoff and whether same-day turnaround is offered]`
+- **Callout label:** From our first rush order *(hold plural "What local pros say" until you have more than one buyer quote)*
 
----
+**Proof block — `Exact customer wording` (`1 of 4`; lead, not a pattern)**
+- `"Got the prints before 9am, saved my morning walkthrough. Paper weight felt nice too."` — Tessa, residential builder (private email; ordered 6 rush plan sets on Tuesday). `"Paper weight"` is a `1 of 4` lead `[vague — needs follow-up]`.
 
-**Proof block**
+**Excluded non-buyer comments (`3 of 4` — not customer proof)**
+- Neal (old coworker, LinkedIn launch post): `"Congrats!! Knowing you, turnaround is gonna be crazy fast."` — non-buyer prediction `[vague — needs follow-up]`.
+- Gloria (former manager, LinkedIn launch post): `"Best of luck—Allentown really needed a fast local print shop!"` — non-buyer well-wish `[vague — needs follow-up]`.
+- Byron (college friend, LinkedIn launch post): `"Rooting for you man, huge win for local builders."` — non-buyer well-wish; no speed mention.
 
-Sample: `N = 4` total items (`1 of 4` paying customer email; `3 of 4` personal LinkedIn launch-post comments). Because these are voluntary launch comments from personal connections plus a single buyer email, they carry self-selection/nonresponse bias and do not represent Allentown architecture firms.
+**Summary**
+These 4 items cannot show what local architecture firms care about most: 3 are LinkedIn well-wishes from personal connections and only 1 is from a paying customer (a residential builder, not an architecture firm). As an early lead only, speed or timing appears in 3 of 4 items (1 actual `"before 9am"` result for a `"morning walkthrough"`, plus 2 non-buyer expectations around `"crazy fast"` and `"fast"`), while `"Paper weight"` and `"local builders"` appear in 1 of 4 each.
 
-*Use on the flyer (rename from "What local pros say" to "From our first rush order"):*
-
-> "Got the prints before 9am, saved my morning walkthrough. Paper weight felt nice too."
-> — Tessa, residential builder (first paying customer; email after ordering 6 rush plan sets on Tuesday) `[private email — get permission before publishing; "paper weight" is 1 of 4 — lead, not a pattern]`
-
-*Excluded from customer proof (`3 of 4` — personal connections on launch post, not buyers; label relationship if ever shown publicly):*
-
-- Neal (old coworker, LinkedIn): `"Congrats!! Knowing you, turnaround is gonna be crazy fast."` — early expectation of speed, not an order `[vague — needs follow-up]`
-- Gloria (former manager, LinkedIn): `"Best of luck—Allentown really needed a fast local print shop!"` — goodwill comment on local speed, not an order `[vague — needs follow-up]`
-- Byron (college friend, LinkedIn): `"Rooting for you man, huge win for local builders."` — non-buyer goodwill mentioning local builders (`1 of 4 — lead, not a pattern`)
-
----
-
-**2-sentence summary**
-
-With only 1 paying customer email and 3 personal LinkedIn comments (none from architecture firms), this sample is too small and self-selected to claim what the Allentown market cares about most. As early leads only—not a pattern—3 of 4 items mention speed (2 as goodwill expectations with no concrete timeframe, 1 as prints received before 9am saving a morning walkthrough), while paper weight and local builder support each appear in 1 of 4 items.
-
----
-
-- Get Tessa’s written permission before printing her private email quote (and confirm how she wants to be attributed).
-- Check your order timestamps first to verify actual turnaround, then send every buyer—especially local architecture firms—the same neutral post-order question (e.g., `"What was going on right before you ordered from us, and how did the order turn out?"`) to replace this thin sample with real proof.
+**Notes**
+- Tessa's quote came from a private email, so get her permission (or anonymize her as a local residential builder) before publishing it on a flyer.
+- Check incoming order emails and messages first, then collect real quotes from paying local architecture firms before adding a stat or market claim (even 30+ voluntary replies reflect only respondents, not all local firms).

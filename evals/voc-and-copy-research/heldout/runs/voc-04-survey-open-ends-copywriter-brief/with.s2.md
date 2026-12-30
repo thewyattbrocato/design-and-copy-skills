@@ -1,88 +1,70 @@
-**Sample:** `15` raw post-delivery one-question email replies (`#1`–`#15`). `1 of 15` (`#5`: `"Arrived Tuesday, thanks!"`) is excluded as delivery-only, leaving `14` substantive replies. **Source bias:** self-selected buyers who completed checkout, received their order, and chose to reply — silent on visitors who bounced on the product page or abandoned cart. Counts are `n of 15` (one reply can carry multiple codes, so totals exceed `15`).
+**Sample:** `N = 15` raw replies to a one-question post-delivery email (`"What almost stopped you from ordering, and what made you go ahead anyway?"`). `1 of 15` excluded as delivery confirmation only (#5: `"Arrived Tuesday, thanks!"`), leaving `14 of 15` substantive replies. **Bias:** reflects only buyers who completed checkout and chose to reply (survivorship and nonresponse bias — shoppers who walked away over price, shipping, or skepticism are missing).
 
 ---
 
-### Recurring hesitations (ranked by count and stake)
+### 1. Recurring Hesitations
 
-| Hesitation | `n of 15` | Exact anchors | Where to handle it |
+| Theme | Count | Exact anchors (reply #) | Copy job |
 |---|---|---|---|
-| **Past bad GF texture/taste (expecting failure)** | **6 of 15** (`#1, #4, #7, #11, #13, #15`) | `"every gf pancake mix I've bought tastes like wet cardboard"` (`#1`); `"gf cornbread is usually gritty sawdust"` (`#4`); `"Been burned too many times by $9 bags of chalky pancake mix that end up in the trash"` (`#7`); `"Hate that gummy/gritty texture most gluten-free mixes leave in your mouth"` (`#11`); `"Thought for sure it would taste like dry sawdust like every other mix in the health food aisle"` (`#13`); `"not knowing if it'd be gritty like store-bought gf mixes"` (`#15`) | **Product page:** above-the-fold framing, ingredient/texture proof, family-test proof. Note: `3 of 15` explicitly benchmark against store-bought / grocery / health food aisle mixes (`#6, #13, #15`), and `#7` anchors wasted spend at `$9`. |
-| **Shipping cost vs. flour bags** | **5 of 15** (`#2, #6, #9, #12, #15`) | `"The $11 shipping on two bags made me pause for like ten minutes!!"` (`#2`); `"Shipping cost almost lost me."` (`#6`); `"Almost bailed at checkout over the $11 shipping!"` (`#9`); `"Shipping felt steep for flour bags."` (`#12`); `"Almost didn't order because of shipping"` (`#15`) | **Cart drawer + checkout:** address shipping cost/value directly before the button (e.g., explain cost or how adding bags affects shipping `[confirm: flat rate vs. per-weight rates and any free-shipping threshold]`). `#15` hits both hesitations at once. |
+| **Expected bad texture / taste from past GF mixes** (Push + Anxiety) | `6 of 15` | `"every gf pancake mix I've bought tastes like wet cardboard"` (#1); `"gf cornbread is usually gritty sawdust"` (#4); `"chalky pancake mix that end up in the trash"` (#7); `"gummy/gritty texture most gluten-free mixes leave in your mouth"` (#11); `"dry sawdust like every other mix in the health food aisle"` (#13); `"not knowing if it'd be gritty like store-bought gf mixes"` (#15) | Product page problem framing + texture proof above the fold |
+| **Shipping cost at checkout** (Anxiety) | `5 of 15` | `"The $11 shipping on two bags made me pause for like ten minutes!!"` (#2); `"Shipping cost almost lost me."` (#6); `"Almost bailed at checkout over the $11 shipping!"` (#9); `"Shipping felt steep for flour bags."` (#12); `"Almost didn't order because of shipping"` (#15) | Cart drawer shipping context / value framing `[confirm: current shipping rate and any free-shipping threshold]` |
 
-**Single-mention hesitations / friction (`1 of 15` — leads, not patterns):**
-- **Checkout bug (`#10`, technical blocker — not copy):** `"Safari froze on the checkout button once so I almost gave up, switched to Chrome and it worked."` Flag for dev QA immediately; Safari shoppers who don't switch browsers disappear silently.
-- **Stomach distress from usual GF mixes (`#3`):** `"Usually gf stuff wrecks my stomach."` Past pain paired with the xanthan-gum-free label `[confirm: allowed ingredient/allergen wording — avoid implying medical outcomes]`.
+*(Reply #15 names both hesitations; #1, #2, #4, #6, #7, #9, #11, #12, #13, and #15 total `10 of 15` distinct replies naming texture/taste or shipping.)*
+
+**Single-mention friction leads (`1 of 15` each — leads, not patterns):**
+- **Sunk cost of dud mixes (#7):** `"$9 bags of chalky pancake mix that end up in the trash."` (overlaps with texture above; adds wasted-money sting — refers to prior brands, not Sungrain's price).
+- **Grocery-store fallback (#6):** `"Almost went back to store-bought mix at the grocery store"` (names the competing option shipping pushes buyers back to).
+- **Digestive distress from typical GF food (#3):** `"Usually gf stuff wrecks my stomach."` (`[confirm: do not imply digestive/health outcomes without substantiation]`).
+- **Checkout tech bug (#10):** `"Safari froze on the checkout button once so I almost gave up, switched to Chrome and it worked."` (**Not a copy objection** — flag for dev/QA to test Safari checkout.)
 
 ---
 
-### Buying triggers (vs. post-delivery outcomes)
+### 2. Buying Triggers (vs. Post-Baking Outcomes)
 
-**Pre-purchase triggers ("what made you go ahead anyway")**
-
-| Trigger | `n of 15` | Exact anchors | Copy job |
+| Trigger (what moved them to order) | Count | Exact anchors (reply #) | Copy job |
 |---|---|---|---|
-| **Short, recognizable ingredient panel / no gums** | **4 of 15** (`#3, #7, #11, #14`) | `"I read the back label photo and saw 5 normal ingredients and no xanthan gum—that's what sold me."` (`#3`); `"Ordered because you actually list oat flour and sorghum instead of weird starches and gums."` (`#7`); `"Saw the five-ingredient list with no guar gum and took a gamble"` (`#11`); `"No weird gums on the ingredient panel! That's the whole reason I clicked buy."` (`#14`) | **Product page:** surface the back-label photo and named flours/gum-free list early — don't bury it below the fold `[confirm: exact ingredient count, gum/starch-free status, and oat flour + sorghum per SKU]`. |
-| **Trusted peer referral or tasting it in person** | **4 of 15** (`#1, #6, #12, #15`) | `"Tried yours bc my sister has celiac and swore by the biscuits."` (`#1`); `"figured I'd try it once since my coworker brought your pancakes to a potluck."` (`#6`); `"because my friend Carla who's been celiac for ten years texted me the link."` (`#12`); `"Finally caved after seeing my sister's biscuits at Thanksgiving."` (`#15`) | **Product page proof slot:** cold shoppers lack a trusted friend's vouch — prioritize celiac-vouched and real-table social proof `[to collect: permissioned reviews from celiac customers and gatherings]`. Note cross-SKU halo: sister's biscuits converted a pancake buyer (`#1`). |
+| **Short, recognizable ingredient list & no gums** | `4 of 15` | `"I read the back label photo and saw 5 normal ingredients and no xanthan gum—that's what sold me."` (#3); `"you actually list oat flour and sorghum instead of weird starches and gums."` (#7); `"Saw the five-ingredient list with no guar gum and took a gamble"` (#11); `"No weird gums on the ingredient panel! That's the whole reason I clicked buy."` (#14) | Product page ingredients callout + readable back-label photo `[confirm: exact ingredient count, gum-free status, and oat flour/sorghum per SKU]` |
+| **Word-of-mouth or tasting it via family / friends** | `4 of 15` | `"my sister has celiac and swore by the biscuits."` (#1); `"my coworker brought your pancakes to a potluck."` (#6); `"my friend Carla who's been celiac for ten years texted me the link."` (#12); `"seeing my sister's biscuits at Thanksgiving."` (#15) | Product page social-proof framing (real households, gatherings, GF bakers) `[confirm: celiac/GF certification before referencing celiac use]` |
 
-**Single-mention pre-purchase / cart leads (`1 of 15` each — leads, not patterns):**
-- **Newly diagnosed family member (`#9`):** `"my daughter just got diagnosed and misses real Sunday pancakes."`
-- **Hostess gifting (`#8`):** `"Needed a quick hostess gift for my aunt who eats gluten-free."`
-- **Cart-bump behavior to dilute shipping (`#2`):** `"Added a third bag just so the shipping felt less painful."` (Describes how they handled shipping anxiety, not why they first wanted the mix.)
+**Single-mention trigger leads (`1 of 15` each — leads, not patterns):**
+- **Adding a 3rd bag to soften shipping (#2):** `"Added a third bag just so the shipping felt less painful."` (`[confirm: bag pricing and whether a 3-bag bundle or shipping threshold exists]`).
+- **Gifting to a GF relative (#8):** `"Needed a quick hostess gift for my aunt who eats gluten-free."` (`[vague — does not explain why Sungrain over another gift]`).
+- **New diagnosis + Sunday ritual (#9):** `"my daughter just got diagnosed and misses real Sunday pancakes."`
 
-**Post-delivery outcomes volunteered (Pull / proof — *not* stated buying triggers)**
-- **Non-GF / picky family didn't notice or loved it — `4 of 15` (`#4, #11, #13, #14`):**
-  `"My husband and two picky kids ate the cornbread on Sunday and nobody even noticed it was gluten free."` (`#4`); `"my teenagers crushed the whole stack without knowing it was gf."` (`#11`); `"My non-gf partner literally asked for seconds on the biscuits."` (`#13`); `"Also my kids didn't complain once which never happens with gf baking."` (`#14`).
-  Strong **proof / outcome** angle across all three mixes (cornbread, pancakes implied by `"stack"`, biscuits, general `"gf baking"`), but treat `#4` and `#13` as post-taste results — neither states what got them to order.
+**Note — volunteered post-baking outcomes (`4 of 15`, NOT pre-purchase triggers):**
+Even without being asked how the food turned out, 4 buyers described non-GF / picky family reactions:
+- `"My husband and two picky kids ate the cornbread on Sunday and nobody even noticed it was gluten free."` (#4)
+- `"my teenagers crushed the whole stack without knowing it was gf."` (#11)
+- `"My non-gf partner literally asked for seconds on the biscuits."` (#13)
+- `"my kids didn't complain once which never happens with gf baking."` (#14)
 
----
-
-### Sticky verbatim phrases, sorted by page slot
-
-Exact customer wording, unaltered (typos/shorthand kept intact). Copywriting job is beside each group; do not drop negators when pulling spans.
-
-**Product page — hero / problem framing** (address texture distrust & grocery-aisle fatigue)
-- `"tastes like wet cardboard"` (`#1`)
-- `"gritty sawdust"` (`#4`) / `"dry sawdust"` (`#13`)
-- `"chalky pancake mix that end up in the trash"` (`#7`)
-- `"gummy/gritty texture most gluten-free mixes leave in your mouth"` (`#11`)
-- `"every other mix in the health food aisle"` (`#13`) / `"store-bought gf mixes"` (`#15`)
-- `"misses real Sunday pancakes"` (`#9` — `1 of 15` emotional lead)
-
-**Product page — ingredients & back-label block** (`[confirm: applies to each SKU before using site-wide]`)
-- `"back label photo"` (`#3`)
-- `"5 normal ingredients and no xanthan gum"` (`#3`)
-- `"oat flour and sorghum instead of weird starches and gums"` (`#7`)
-- `"five-ingredient list with no guar gum"` (`#11`)
-- `"No weird gums on the ingredient panel!"` (`#14`)
-
-**Product page — proof / "will my family eat it?" slot**
-- `"nobody even noticed it was gluten free"` (`#4`)
-- `"crushed the whole stack without knowing it was gf"` (`#11`)
-- `"literally asked for seconds on the biscuits"` (`#13`)
-- `"my kids didn't complain once"` (`#14`)
-- `"my sister has celiac and swore by the biscuits"` (`#1`) / `"celiac for ten years"` (`#12`)
-- `"took a gamble"` (`#11` — signals lingering risk perception even after reading the label)
-
-**Cart drawer — shipping & checkout hesitation slot** (`[confirm: shipping pricing, bundle/multi-bag impact, and guarantee policy]`)
-- `"The $11 shipping on two bags made me pause for like ten minutes!!"` (`#2`)
-- `"Added a third bag just so the shipping felt less painful."` (`#2` — `1 of 15` lead for a multi-bag nudge only if shipping math actually drops per bag)
-- `"Shipping felt steep for flour bags."` (`#12`)
-- `"Almost bailed at checkout over the $11 shipping!"` (`#9`)
-- `"Almost went back to store-bought mix at the grocery store"` (`#6`)
-- `"$9 bags of chalky pancake mix that end up in the trash"` (`#7` — contrasts wasted spend vs. a bag you finish; don't imply competitors are universally `$9`)
+*(Replies #4 and #13 gave a hesitation and a post-baking outcome without naming what triggered the initial order.)*
 
 ---
 
-### What she should be careful NOT to assume from this sample
+### 3. Sticky Verbatim Phrases by Page Surface
 
-- **Not representative of non-buyers:** Every respondent bought, received the box, and replied. You cannot see how many shoppers *actually* walked away over `$11` shipping, taste skepticism, bag price, or the Safari checkout freeze (`#10`).
-- **No percentages or "most customers":** `N = 15` (`14` substantive) is directional only. Keep counts as `n of 15` and treat single mentions (`#2` 3rd bag, `#3` stomach, `#8` gift, `#9` diagnosis, `#10` Safari) as leads, not segments.
-- **No conflating post-delivery praise with pre-purchase triggers:** `#4`, `#13`, `#2`, and `#10` never name what convinced them to buy initially. The `4 of 15` family-approval lines validate the product after baking — they don't prove what gets a skeptical cold visitor to click buy.
-- **Zero mentions of reviews, ads, or copy ≠ they don't matter:** `4 of 15` trusted an offline peer or potluck/Thanksgiving tasting, and `0 of 15` credited site copy or star reviews. That describes how this early batch arrived, not how cold traffic converts without a friend's text.
-- **Don't assume SKU parity on ingredients or objections:** Only `#3` and `#11` mention `5` ingredients, only `#7` names `"oat flour and sorghum"`, and replies skew toward pancakes (`#1, #6, #7, #9`, implied `#11`) and biscuits (`#1, #13, #15`) with just one cornbread mention (`#4`). Verify every label before reusing `"5 ingredients"`, `"no xanthan/guar gum"`, or flour names across all three PDPs.
-- **Don't assume bag price is the problem (or invent a shipping deal):** No one complained about bag price directly — only shipping (`5 of 15`) and throwing away bad `$9` competitor bags (`#7`). Do not promise `"free shipping on 3 bags"` or `"flat $11"` without confirming actual shipping rates and thresholds.
-- **Don't copy `#3` as a digestive-health claim:** `"Usually gf stuff wrecks my stomach"` (`1 of 15`) describes past reactions to other mixes — do not imply Sungrain prevents stomach issues.
-- **Don't try to write around `#10`:** A frozen Safari checkout button needs an engineering fix, not reassurance copy.
+| Where it belongs | Exact customer phrasing (copy verbatim for research/seeding; not cleared for quotes) | Note / check |
+|---|---|---|
+| **Product page — Hero / Problem framing** | `"almost closed the tab"` (#1) · `"tastes like wet cardboard"` (#1) · `"gritty sawdust"` (#4) · `"dry sawdust"` (#13) · `"chalky pancake mix that end up in the trash"` (#7) · `"gummy/gritty texture most gluten-free mixes leave in your mouth"` (#11) · `"every other mix in the health food aisle"` (#13) · `"Been burned too many times"` (#7) | Direct replacements for vague "delicious / better-for-you" phrasing; mirrors shoppers' fear of wasting another bag |
+| **Product page — Ingredients & Back-label block** | `"5 normal ingredients and no xanthan gum"` (#3) · `"five-ingredient list with no guar gum"` (#11) · `"No weird gums on the ingredient panel!"` (#14) · `"oat flour and sorghum instead of weird starches and gums"` (#7) · `"I read the back label photo"` (#3) | Make sure the back-label photo is large, legible, and high on every PDP `[confirm: applies to pancake, biscuit, AND cornbread]` |
+| **Product page — Outcome / Proof slots** | `"nobody even noticed it was gluten free"` (#4) · `"crushed the whole stack without knowing it was gf"` (#11) · `"non-gf partner literally asked for seconds on the biscuits"` (#13) · `"kids didn't complain once which never happens with gf baking"` (#14) | Strongest proof angle in the batch: passing the non-GF / picky-kid table test |
+| **Product page — Trust / FAQ / Secondary angles** | `"my sister has celiac and swore by the biscuits"` (#1) · `"who's been celiac for ten years"` (#12) · `"seeing my sister's biscuits at Thanksgiving"` (#15) · `"brought your pancakes to a potluck"` (#6) · `"took a gamble"` (#11) · `"misses real Sunday pancakes"` (#9) · `"Usually gf stuff wrecks my stomach."` (#3) · `"quick hostess gift"` (#8) | Keep #3, #8, and #9 framed as niche leads, not primary headlines `[confirm: GF/celiac certification before citing celiac]` |
+| **Cart drawer — Shipping hesitation & add-on slot** | `"The $11 shipping on two bags made me pause for like ten minutes!!"` (#2) · `"Added a third bag just so the shipping felt less painful."` (#2) · `"Shipping cost almost lost me."` (#6) · `"Almost bailed at checkout over the $11 shipping!"` (#9) · `"Shipping felt steep for flour bags."` (#12) · `"Almost went back to store-bought mix at the grocery store"` (#6) | Lead with transparent shipping context and test a 3-bag / pantry-stock prompt without fake urgency `[confirm: shipping math and bundle pricing]` |
 
-- Private email source: get customer permission (and remove personal names like `"Carla"` in `#12`) before publishing any quote on-site as a testimonial.
-- Next research step: add a short exit or abandoned-cart question for non-buyers and keep collecting replies tagged by SKU (aim for 20–30+ more substantive responses) to test whether these patterns hold beyond this warm batch.
+---
+
+### 4. What to Be Careful NOT to Assume
+
+- **Don't extrapolate prevalence or write percentages.** `N = 15` voluntary post-delivery replies is too small and self-selected; shipping and texture friction could be *larger* among shoppers who abandoned checkout without ordering.
+- **Don't assume `"5 ingredients"`, `"no gums"`, or `"oat flour and sorghum"` apply to all three mixes.** Replies #3, #7, #11, and #14 don't specify which SKU's label they read — verify pancake, biscuit, and cornbread ingredient panels individually before writing site-wide claims `[confirm: per-SKU ingredient lists]`.
+- **Don't assume Sungrain is celiac-safe certified or easy on digestion.** Two referrals mention celiac (#1, #12) and one buyer mentions stomach issues (#3), but none of those confirm certification, cross-contact testing, or digestive claims `[confirm: certification & allergen/health-claim boundaries]`.
+- **Don't confuse post-baking reactions with pre-purchase triggers.** The `4 of 15` family reactions (#4, #11, #13, #14) are *after-delivery outcomes* — useful for proof slots, not proof of why a cold visitor clicks buy.
+- **Don't treat `"$9"` as Sungrain's price or `"$11"` as a universal shipping rate.** `"$9 bags"` (#7) refers to *past disappointing mixes* bought elsewhere; `"$11 shipping"` appears in only 2 replies (#2 on two bags, #9 at checkout). Confirm live rates before mentioning dollar amounts in cart-drawer copy.
+- **Don't turn single mentions into core themes or solve a tech bug with copy.** Gifting (#8), new diagnosis (#9), stomach sensitivity (#3), adding a 3rd bag (#2), and Safari freezing (#10) are `1 of 15` leads each — and #10 needs a dev fix, not reassurance copy.
+- **Don't assume a 3-bag offer works for everyone or that margins allow free shipping.** #2's 3-bag workaround is one shopper's behavior, not validated demand for a bundle.
+- **Don't miss what web copy *can't* copy directly.** `4 of 15` bought after a real person vouched for or served it (potluck, Thanksgiving, texted link) — landing-page copy should match that concrete social proof rather than pretending to replace it.
+- **Don't assume which product each quote is about.** Several replies never name the mix (#2, #3, #6, #8, #12, #14); only biscuits (#1, #13, #15), pancakes (#1, #6, #7, #9, #11), and cornbread (#4) are explicitly identified.
+
+- **Consent required:** Treat all 15 emails (especially `"Carla"` in #12) as internal research only until you obtain written permission or anonymize them before publishing.
+- **Next data to collect:** Add an abandoned-cart or on-page exit question to capture non-buyers, and gather more post-delivery replies tagged by mix ordered.

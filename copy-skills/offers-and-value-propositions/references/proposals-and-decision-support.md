@@ -30,8 +30,10 @@ When the budget or readiness is below the largest package, suggest a smaller fir
 
 ## Answering "this costs more than we expected"
 Default: restate the goal the buyer gave, state the price once as a single figure with what it includes and replaces, ask how it compares with what they had in mind, and stop. Do not open with a concession.
-- Offer a reshaped scope before a lower price: what drops, what stays, the new figure, with the arithmetic. A smaller scope at a smaller price is a different offer. The same scope for less is not.
-- Every concession gets something back with a stated reason: a longer term, payment up front, a smaller scope, a reference the buyer agrees to give. Where a shorter term or instalments cost the seller more, show that as a visible difference in the total.
+- **Separate "too much right now" from "too much overall":**
+  - *Payment-timing downsell* (same scope, same or higher total, less due today): when the buyer wants the full scope but resists the upfront outlay, offer scheduled installments, half-now/half-later, or financing if the business offers them. Frame a lower paid-in-full price as a **prepayment discount** rather than framing installments as a punitive surcharge—while showing both totals transparently. Note that payment plans only help when they win *extra* buyers rather than cannibalizing buyers who would have paid in full.
+  - *Scope/feature downsell* (lower total, smaller offer): cut **quantity** (shorter term, fewer sessions), **service level** (slower response, group vs. 1-on-1, recorded vs. live, DIY vs. done-for-you), or an optional component (such as an extended guarantee—which often also clarifies the value of the original package). Show what drops, what stays, and the new figure with arithmetic. A smaller scope at a smaller price is a different offer; the same scope for less erodes trust.
+- Every concession gets something back with a stated reason: a longer term, payment up front, a smaller scope, or an agreed case study/reference (disclosed if used publicly as an incentivized review). Where shorter terms or installments cost the seller more, show that as a visible difference in the total.
 - A one-off exception for a real circumstance is written down with its reason and a date to review it, and is not quoted as the standard price.
 - Change when the user wants the price held: restate the value in the buyer's terms, name what the price covers, and say the figure stays.
 

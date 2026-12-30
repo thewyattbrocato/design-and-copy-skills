@@ -43,7 +43,7 @@ Summary of the blind A/B upgrade gate run on 2026-12-27 against the existing des
 
 ## Round 2 upgrades (2026-12-27, Antigravity-only)
 
-A second round of targeted upgrades ran blind old-versus-new A/B testing on Antigravity (0 Claude calls; scores from different judges are never compared directly). All five passing upgrades below shipped with their original Claude `evals/<name>/heldout/results.json` rows marked `pre-upgrade` (16 pre-upgrade skills total in `evals/pre-upgrade-heldout.json`, including `pricing-and-packaging` and `ui-motion` which received follow-up upgrades on top of round 1).
+A second round of targeted upgrades ran blind old-versus-new A/B testing on Antigravity (0 Claude calls; scores from different judges are never compared directly). All five passing upgrades below shipped with their original Claude `evals/<name>/heldout/results.json` rows marked `pre-upgrade` (16 pre-upgrade skills as of 2026-12-27 in `evals/pre-upgrade-heldout.json`, 20 total after the 2026-12-29 batch in [antigravity-upgrade-ab-2026-12-29.md](antigravity-upgrade-ab-2026-12-29.md), including `pricing-and-packaging` and `ui-motion` which received follow-up upgrades on top of round 1).
 
 | Skill | Suite | Samples/arm | Generator / Judge | Wins / losses / ties | Loaded | Mean rubric (new vs. old) | Delta | Notes |
 |---|---|---:|---|---|---|---|---:|---|

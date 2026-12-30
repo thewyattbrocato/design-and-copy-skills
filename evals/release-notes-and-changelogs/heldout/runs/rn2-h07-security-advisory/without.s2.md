@@ -1,24 +1,20 @@
-## Lindenbox 3.4.1 — 2026-12-26
-
-**Security release**
+## Lindenbox 3.4.1 — 2026-12-28
 
 ### Security
-- We fixed a bug where a revoked guest share link could still download a cached thumbnail image if the caller kept the direct thumbnail URL.
 
-### Action required
-- **Cloud:** Already patched. No upgrade is needed.
-- **Self-hosted:** Must upgrade to 3.4.1.
+- **Cached thumbnail access via revoked guest share links:** Fixed a bug where a revoked guest share link could still download a cached thumbnail image if the caller kept the direct thumbnail URL.
 
-### Status
-- **Affected versions:** [affected versions]
-- **CVE:** Not yet assigned.
-- **CVSS severity score:** Not yet set.
-- **Log audit:** Still running. We do not know whether any revoked link was used.
+### Advisory Details
 
-### Other changes
-- There are no other changes in this release.
+- **CVE:** Not yet assigned
+- **CVSS Severity:** Not yet set
+- **Exploitation status:** Unknown. Our log audit is still running, so we do not yet know whether any revoked link was used.
 
----
+### Required Action
 
-- Fill in `[affected versions]` (or delete that line) before publishing, and update the CVE, CVSS, and log audit lines once confirmed.
-- The release date uses today (`2026-12-26`) based on "just released"; change it if the release went out on a different date.
+- **Cloud:** Already patched. No upgrade is required.
+- **Self-hosted:** Must upgrade to Lindenbox 3.4.1.
+
+### Other Changes
+
+There are no other changes in this release.

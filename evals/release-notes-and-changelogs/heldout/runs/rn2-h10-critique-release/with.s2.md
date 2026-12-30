@@ -1,52 +1,68 @@
-Ranked from highest risk to lowest. No full rewrite below — just each flagged line, why it fails, and the short fix or check needed before sending.
+Do not publish this draft as written. Ranked from highest risk to lowest, here are the issues and the specific fixes needed:
 
-1. **Buried breaking change with a relative date and missing migration details**
-   > "Oh, and next Friday we're shutting off email-to-ticket forwarding — switch to the web portal instead."
-   - **Why it fails:** It sits fourth under internal noise, softens a workflow removal with "Oh, and," uses a relative date ("next Friday") that breaks the moment the note is sent or forwarded, and omits who is affected, what happens to emails sent after the cutoff, and where to go in the web portal. (Also keep deprecation vs. removal clear: if forwarding still works until that date, label it an upcoming removal / action required, then move it to Removed once shut off.)
-   - **Fix (place first, at the top of the note):**
-     > **Action required — Email-to-ticket forwarding ends [Month Day, Year]**
-     > Starting [Month Day, Year], email-to-ticket forwarding will stop working for [affected accounts or users]. Emails sent after that date will [bounce / not create tickets — confirm behavior]. Submit maintenance requests in the web portal at [menu path or link] instead.
-   - **Confirm:** Exact shutdown date, whether submitters without portal logins need new access, and whether queued or in-flight emails before cutoff are still processed.
+### 1. Buried breaking change with a relative date and missing details
+> `Oh, and next Friday we're shutting off email-to-ticket forwarding — switch to the web portal instead.`
 
-2. **Unsupported performance claim**
-   > "Tweaked search for instant speed."
-   - **Why it fails:** "Instant" is an unverified exaggeration with no measurement or scope, and "tweaked" doesn't tell users which search improved or by how much.
-   - **Fix:**
-     > Improved [search screen name] speed [from X to Y / by X% — include only if measured; otherwise omit the claim or say what changed].
-   - **Confirm:** Which search view changed and whether you have a measured before/after result. If it was a minor backend tweak with no noticeable change, drop the bullet.
+- **Why it fails:** A workflow-breaking removal is buried near the bottom in a casual aside, uses a relative date (`next Friday`) that becomes ambiguous once forwarded or archived, and omits who is affected, what happens to incoming emails after cutoff, and the exact portal path to use instead.
+- **Fix:** Move it to the very top under a clear `Action required` or `Breaking changes` heading with a calm, direct tone:
+  > **Action required — Email-to-ticket forwarding ends on [exact Month Day, Year]**
+  > Accounts using email-to-ticket forwarding must switch to the web portal at [exact menu path/screen] before [exact Month Day, Year]. After that date, [what happens to incoming emails].
 
-3. **Unverified customer count and disproportionate hype**
-   > "Over the moon to introduce a frictionless experience for 25,000+ property managers!"
-   - **Why it fails:** "25,000+ property managers" carries no source, date, or definition (active accounts vs. all-time signups), and "over the moon" / "frictionless experience" overhypes a release that lists no new features and removes an intake channel.
-   - **Fix:** Cut the opener and lead directly with the email-to-ticket notice. If you keep the count anywhere, confirm it is current, sourced, and accurately scoped first.
+### 2. Implausible date and disproportionate hype in the title
+> `Huge Autumn Drop! (October 2027)`
 
-4. **Suspect, incomplete release date and hype headline**
-   > "**Huge Autumn Drop! (October 2027)**"
-   - **Why it fails:** "Huge Autumn Drop!" oversells a maintenance update with a removal, "October 2027" is ten months out from today (December 26, 2026) and conflicts with "next Friday," and customer-facing notes should give an exact month, day, and year.
-   - **Fix:**
-     > **Vaneops update — [Month Day, Year]**
-   - **Confirm:** The real publish date (and version number, if customers recognize one).
+- **Why it fails:** Today is December 28, 2026 — `October 2027` is roughly ten months in the future (either a typo or unshipped work), and `"Huge Autumn Drop!"` oversells a list that contains no new features and removes a workflow.
+- **Fix:** Confirm the real publish date and drop the hype:
+  > **Vaneops release notes — [Month Day, Year]**
 
-5. **Bare ticket numbers with no user-facing descriptions**
-   > "...and closed #510, #514, #522."
-   - **Why it fails:** Raw ticket IDs tell property managers nothing about what broke or whether their bug was fixed, and don't belong in end-user notes without plain descriptions.
-   - **Fix (one bullet per user-visible fix):**
-     > Fixed [symptom and when it happened, e.g., screen or action affected].
-   - **Confirm:** What each of `#510`, `#514`, and `#522` fixed for users; drop any that were internal-only.
+### 3. Unverified customer count and cheerleading opener
+> `Over the moon to introduce a frictionless experience for 25,000+ property managers!`
 
-6. **Internal backend detail with no observable impact**
-   > "Switched `sync_job_v2` to worker threads."
-   - **Why it fails:** Exposes internal job naming and threading architecture that customers cannot see or act on.
-   - **Fix:** Drop it unless customers can observe a concrete change — if so, describe only that effect: `[What changed for users, e.g., schedule updates sync without timeouts — confirm before writing.]`
+- **Why it fails:** `"25,000+ property managers"` is an unverified claim unless sourced and approved, and `"Over the moon"` / `"frictionless"` reads as hype that clashes with turning off a customer workflow.
+- **Fix:** Cut this line and open straight with `Action required`. If you want an intro sentence, keep it plain and fact-only (with no customer count unless verified).
 
-7. **Internal frontend refactor**
-   > "Cleaned up Redux slice..."
-   - **Why it fails:** Internal code cleanup with no observable customer change.
-   - **Fix:** Drop it completely (do not rephrase as "stability" or "performance" improvements).
+### 4. Unmeasured, exaggerated performance claim
+> `Tweaked search for instant speed.`
 
-8. **Generic filler**
-   > "Assorted tweaks and polish."
-   - **Why it fails:** Communicates zero real changes and pads the list.
-   - **Fix:** Delete it.
+- **Why it fails:** `"Instant speed"` is hype rather than a verifiable claim, and `"Tweaked search"` hides which search view changed and what actually improved.
+- **Fix:** Replace with the real scope and measured gain — or drop the speed claim if it wasn't benchmarked:
+  > Improved search speed in [affected search/screen] ([verified measurement, if available]).
 
-**Note before sending:** Once you drop the internal items, filler, and hype opener, check what is actually left — if `#510`/`#514`/`#522`, search, and `sync_job_v2` have no confirmed user-visible changes, send only the email-to-ticket forwarding notice instead of padding it into a "release drop."
+### 5. Internal backend detail with no observable effect
+> `Switched sync_job_v2 to worker threads.`
+
+- **Why it fails:** Property managers do not know what `sync_job_v2` or worker threads are, and the line states no user-visible result.
+- **Fix:** Drop it completely if there is no visible change (do not pad it into "stability improvements"). If it fixes a visible delay or freeze, write that effect instead:
+  > [Affected sync action] now [observable user-visible result].
+
+### 6. Internal refactor and unexplained ticket IDs
+> `Cleaned up Redux slice and closed #510, #514, #522.`
+
+- **Why it fails:** `"Cleaned up Redux slice"` is an internal refactor with zero customer impact, and raw ticket numbers (`#510`, `#514`, `#522`) give readers no description of what was fixed.
+- **Fix:** Drop the Redux refactor. Remove raw ticket IDs from customer-facing notes, and replace any customer-visible fix with a plain symptom description:
+  > Fixed an issue where [symptom users saw] occurred when [screen or trigger].
+
+### 7. Empty filler bullet
+> `Assorted tweaks and polish.`
+
+- **Why it fails:** Adds noise and tells readers nothing about what changed.
+- **Fix:** Delete this line. Only list specific, user-visible changes or fixes.
+
+### 8. Missing impact-based structure
+- **Why it fails:** Mixing a breaking removal, internal chores, and vague improvements in one flat list forces customers to hunt for actions that affect them.
+- **Fix:** Group surviving items in impact order (`Action required` / `Breaking changes`, then `Improved` and `Fixed` only if non-empty) using complete sentences with conditions/scope up front. If internal engineering details (`sync_job_v2`, `#510`) are needed for developers, put them in a separate developer changelog rather than blending them into customer notes.
+
+---
+
+### Questions to confirm before publishing
+
+1. **Release date:** Is `October 2027` a typo for the intended release date, or is this a draft for a future release?
+2. **Email-to-ticket forwarding:**
+   - What is the exact calendar date it turns off (replacing `"next Friday"`)?
+   - Which accounts/users are affected (including whether admins need to warn tenants or vendors who send emails directly)?
+   - What happens to emails sent after cutoff (for example, do they bounce or fail silently)?
+   - What exact screen/menu path in the web portal replaces it?
+3. **Customer count:** Is `25,000+ property managers` verified and approved for external release notes?
+4. **Search change:** Which search feature changed, and do you have a measured improvement to back up the speed claim?
+5. **`sync_job_v2` and Redux cleanup:** Did either produce a change customers can observe, or should both be dropped silently?
+6. **Tickets `#510`, `#514`, `#522`:** Which of these resolved a customer-facing issue, and what symptom did users hit for each?

@@ -1,14 +1,17 @@
-Not quite ready to tag — there is one clear error and one major runtime-support trap to check first (plus a few smaller items). Since this workspace is empty, I couldn't cross-check against `plumb`'s source or `package.json`.
+Hold off on tagging — a couple of things jump out right away, plus a few clarifications worth making for upgraders.
 
-### Fix or confirm before tagging
-1. **Release date is in the future (`2027-10-05`)**: Today is `2026-12-26`, so `2027-10-05` is over nine months ahead. Update it to `2026-12-26` (or the actual tag date).
-2. **Minimum Node version (Node 20) is already EOL**: Node.js 20 reached End-of-Life on **April 30, 2026**, so shipping `2.0.0` with "Node 20 or newer" sets your new major floor on an unmaintained runtime. (For context: **Node 22** hits EOL on **April 30, 2027**, **Node 24** on **April 30, 2028**, and **Node 26** on **April 30, 2029**.) Keeping Node 20 for wider compatibility is fine if intentional, just make sure it's a deliberate choice and matches `engines.node`.
+### Fix before tagging
+- **Future release date (`2027-10-05`):** Today is `2026-12-28`, so that date is over 9 months in the future (probably meant `2026-12-28` if you're tagging today).
+- **Node 20 is already EOL:** You're dropping Node 18 (EOL `2025-04-30`), but **Node 20 also hit EOL on `2026-04-30`**. For a fresh major release, consider bumping the floor to a supported LTS line — **Node 22** (Maintenance LTS, EOL `2027-04-30`, though that's only ~4 months away), **Node 24** (Maintenance LTS, EOL `2028-04-30`), or **Node 26** (Active LTS, EOL `2029-04-30`). If requiring Node 20+ is intentional, it's worth knowing you're pinning the minimum to an EOL version (and make sure `engines.node` and CI match).
 
-### Worth double-checking
-3. **Invalid-JSON exit code (`0` → `1`) can break CI**: It's fair to list a bug fix under `### Fixed`, and since this is already a major bump you're covered on SemVer, *but* pipelines with malformed JSON that were silently passing will now fail. Consider calling out the CI impact or moving it under `### Breaking changes`. Also verify `1` matches your exit-code contract (some CLI linters use `1` for lint failures and `2` for config/usage errors).
-4. **`--quiet-errors` vs `--log-level=silent` equivalence**: `--log-level=silent` usually suppresses *all* output (info, warnings, and errors), whereas `--quiet-errors` sounds narrower. If their output differs, spell that out in the migration note. If `--log-level` is new in `2.0.0`, mention it under `### Added` too.
+### Worth clarifying for upgraders
+- **Exit code `0` → `1` on invalid JSON config (`### Fixed`):** It's a genuine bug fix, *and* it's a breaking behavior change for any CI job currently passing with a malformed config file. Consider noting that impact (or cross-referencing it under Breaking changes). Also double-check whether `1` is intentional for config errors if your CLI uses `1` for lint failures (`2` is a common convention for config/runtime errors).
+- **`--quiet-errors` → `--log-level=silent`:** Double-check semantic equivalence — the names imply `--quiet-errors` only silenced errors, while `--log-level=silent` likely suppresses warnings/info/summaries too. Clarify whether `--log-level=silent` leaves structured output (e.g., `--format=sarif`) intact, and add `--log-level` under `### Added` if it didn't exist in `1.x`.
+- **`--format=sarif`:** Consider naming the SARIF spec version (e.g., `2.1.0`) and confirming it writes to stdout, which helps CI integrators.
 
 ### Minor polish
-5. **Keep a Changelog heading compatibility**: `### Breaking changes` reads well for humans, though strict Keep a Changelog parsers only recognize `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, and `Security`. If automation parses `CHANGELOG.md`, split those entries into `### Removed` and `### Changed` (e.g., with a `**Breaking:**` prefix).
-6. **Link reference for `[2.0.0]`**: Make sure there is a matching `[2.0.0]: <compare-url>` definition at the bottom of `CHANGELOG.md` so it renders as a link instead of literal brackets.
-7. **`--format=sarif` wording**: If `plumb` already has another machine-readable format (like JSON), "for machine-readable output" reads as if SARIF is the first — naming the schema/use case (e.g., SARIF version or code-scanning/CI integration) is clearer.
+- **Reference link:** `[2.0.0]` uses markdown link syntax — make sure you have `[2.0.0]: <repo>/compare/v1.x.y...v2.0.0` at the bottom of the file, or drop the brackets.
+- **Section naming:** `### Breaking changes` is totally readable for a major release, though if you follow strict Keep a Changelog conventions the sections are `### Changed` and `### Removed`.
+- **Tense:** "when the config file **contains** invalid JSON" matches the tense of the other entries slightly better than "contained."
+
+*(Note: I only reviewed the snippet — double-check `package.json`, CI Node matrices, and CLI help text match what's written here before tagging.)*

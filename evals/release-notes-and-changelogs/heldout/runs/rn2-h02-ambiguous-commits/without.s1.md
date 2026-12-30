@@ -1,22 +1,35 @@
-# Aldergrid Release Notes — December 27, 2026
-
-## New
-- **ZIP column in fleet report.** Added a ZIP column to the fleet report [specify: on-screen table, exports, or both].
-
-## Changed
-- **Alert cooldown.** Updated alert cooldown behavior [state old and new duration/rule, which alerts are affected, and whether existing settings change].
-
-## Fixed
-- **Chart export.** Fixed an issue with chart exports [describe what was failing and which charts or formats were affected].
+Here’s a safe-to-start draft using only what the log confirms, plus a short list of questions you can paste straight into chat with engineering.
 
 ---
 
-## Questions for engineering before publishing
+### Draft Release Notes — Aldergrid (December 29, 2026)
 
-1. **Webhook retry (`d703f19` — `draft webhook retry`):** Is this actually shipping live tomorrow, dark-launched behind a flag, or unfinished work? *Default: leave out.* If live, share the retry schedule, max attempts, triggering status codes, and duplicate-delivery handling.
-2. **Compact table view (`9a11b82` — `Revert "compact table view"`):** Was this already live for customers, or only added and reverted before release? *Default: omit if customers never saw it.* If it was live, share why it's being pulled, whether saved views/preferences are affected, and whether it's coming back so I can add a rollback note.
-3. **Alert cooldown (`8f20a14` — `change alert cooldown`):** What changed (old → new rule or duration, longer or shorter), which alerts are affected, and does it change existing customer configurations or active alerts? *(Do not publish without this.)*
-4. **Chart export (`3c81e0b` — `fix chart export`):** What broke, and which charts or export formats (e.g., PNG, SVG, CSV, PDF) are fixed?
-5. **Fleet report ZIP column (`5e62c03` — `add zip column to fleet report`):** Confirm this is a postal/ZIP code column (not a `.zip` file link), whether it appears in the UI table, exports, or both, how missing values display, and whether adding a column could break customer export scripts.
-6. **Dependency upgrade (`1b94d77` — `upgrade deps`):** Any security fixes, breaking changes, or customer-visible effects? *Default: omit unless yes.*
-7. **Full scope:** Are these six commits everything going live tomorrow, or are there feature-flag flips, migrations, or config changes not listed here?
+> **Note:** Hold off on publishing until engineering confirms the items below. Items marked in brackets need exact details.
+
+**New & Improved**
+- **Fleet report:** Added a `zip` column to the fleet report. `[Confirm wording: ZIP/postal code, and note if this affects exported CSV/API column order.]`
+- **Alerts:** Updated alert cooldown behavior. `[Insert old → new duration and which alerts are affected, including whether custom customer settings change.]`
+
+**Bug Fixes**
+- **Chart export:** Fixed an issue affecting chart exports. `[Add one-line symptom, e.g., what was failing or wrong, if helpful to customers.]`
+
+---
+
+### Held / Omitted Pending Confirmation
+- **`d703f19` (`draft webhook retry`):** Left out — sounds unfinished or possibly flagged off.
+- **`9a11b82` (`Revert "compact table view"`):** Left out — only mention it if customers already had access to compact table view.
+- **`1b94d77` (`upgrade deps`):** Left out as routine maintenance unless it fixes a security issue or changes compatibility.
+
+---
+
+### Questions for Engineering
+Before I publish tomorrow's notes, can someone quick-check these?
+
+1. **`d703f19` — `draft webhook retry`:** Is this actually shipping live, behind a flag, or still WIP that should stay out of the notes? If live, what’s the retry behavior customers will see?
+2. **`9a11b82` — `Revert "compact table view"`:** Was compact table view ever released to customers, or only added and reverted internally? If customers had it, why is it being pulled (and will saved views reset)?
+3. **`8f20a14` — `change alert cooldown`:** What did the cooldown change from and to, which alerts does it apply to, and does it override existing customer settings?
+4. **`5e62c03` — `add zip column to fleet report`:** Is this a ZIP/postal code column, and does it change CSV/scheduled export schemas in a way that could affect customer scripts or parsers?
+5. **`3c81e0b` — `fix chart export`:** What was broken (one sentence) and does exported output change in any noticeable way?
+6. **`1b94d77` — `upgrade deps`:** Anything customer-relevant here (security/CVE fixes, API changes, or dropped browser/runtime support)?
+
+*(Also grab a release/version number if you include one in your changelog.)*

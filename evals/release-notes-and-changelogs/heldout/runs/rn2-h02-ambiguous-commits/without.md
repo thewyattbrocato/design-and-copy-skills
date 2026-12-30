@@ -1,27 +1,36 @@
-## Aldergrid Release Notes — December 27, 2026 ([version])
+Here’s a conservative draft that sticks strictly to what’s in the log, with bracketed placeholders wherever you’ll need details before publishing.
 
-### New
-- **Fleet report:** Added a ZIP column to the fleet report [specify if included in exports, sortable/filterable, or populated for historical records].
+### Draft Release Notes
 
-### Changed
-- **Alert cooldown:** Updated alert cooldown behavior [old value → new value, affected alert types, and whether existing rules change].
+**Aldergrid Release — December 29, 2026** *(add version number if applicable)*
 
-### Fixed
-- **Chart export:** Fixed an issue affecting chart exports [describe what broke and which chart types or export formats were affected].
+**New**
+- **Fleet report:** Added a `[ZIP code]` column to the fleet report.
 
-### Held back — do not publish until confirmed
-- **Compact table view (`9a11b82`):** Include a rollback note under **Changed** only if customers previously had access ([reason pulled, whether saved preferences reset, and whether it will return]).
-- **Webhook retry (`d703f19`):** Omitted pending confirmation; `draft` reads as unfinished or behind a flag.
-- **Dependency upgrades (`1b94d77`):** Omitted by default; assumed internal with no customer-facing change.
+**Changes** *(confirm before publishing)*
+- **Alert cooldown:** Updated alert cooldown behavior. `[Specify old vs. new duration and whether customers may see more or fewer alerts.]`
+- **Compact table view:** *(Include only if this was live in the previous release.)* Reverted the compact table view. `[Add brief reason / whether it will return.]`
+
+**Fixes**
+- **Chart export:** Fixed an issue affecting chart exports. `[Specify what was failing and which chart/export formats were affected.]`
 
 ---
 
-## Questions to ask engineering before publishing
+### Left Out of the Draft for Now
+- **`d703f19` (`draft webhook retry`):** Excluded because "draft" suggests unfinished work or code behind a flag.
+- **`1b94d77` (`upgrade deps`):** Typically omitted from customer-facing notes unless it includes a security fix or changes compatibility requirements.
 
-1. **Alert cooldown (`8f20a14`)** — What changed (old → new value, or default/range), which alerts does it affect, and does it apply to existing alert rules? *(Default: hold until confirmed — customers will notice if alert frequency shifts.)*
-2. **Webhook retry (`d703f19`)** — Is this actually live tomorrow or disabled/behind a flag? If it's live, what are the retry schedule, max attempts, and duplicate-delivery expectations? *(Default: omit.)*
-3. **Compact table view revert (`9a11b82`)** — Did customers ever see this view, or was it only merged since the last release? If it was live, why was it reverted, do saved view preferences fall back cleanly, and is it coming back? *(Default: omit if unreleased; otherwise add a rollback note.)*
-4. **Fleet report ZIP column (`5e62c03`)** — Does it show up in exports/APIs too (and could column changes break saved reports or scripts), is it US ZIP or international postal code, and what appears for older records? *(Default: describe as an on-screen column only, without claiming export or filter support.)*
-5. **Chart export fix (`3c81e0b`)** — What symptom were customers hitting (failed download, blank output, truncated labels, etc.), and which chart types, formats, or browsers were affected? *(Default: keep the generic fix line only if you confirm the scope.)*
-6. **Dependency upgrades (`1b94d77`)** — Any security fixes (CVEs/advisories to disclose), performance/behavior changes, or dropped browser/API/integration versions? *(Default: omit.)*
-7. **Release completeness** — Is this the full set of changes shipping tomorrow (no missing commits, feature-flag flips, migrations, or expected downtime), and what version/tag should go on the notes?
+---
+
+### Questions for Engineering
+You can paste this straight into chat:
+
+1. **Chart export (`3c81e0b`):** What was the bug from a customer’s perspective, and which charts/export formats were affected?
+2. **Alert cooldown (`8f20a14`):** What changed (old vs. new timing/rules), and should customers expect more or fewer alerts? Any impact on existing alert configs?
+3. **Fleet report (`5e62c03`):** Is "zip" a ZIP/postal code (or something else), what’s the exact column label, and does it change CSV/export column order for automated parsers?
+4. **Webhook retry (`d703f19`):** Is this incomplete/flagged off, or actually shipping live tomorrow? If live, what’s the retry behavior customers should know about?
+5. **Revert (`9a11b82`):** Was "compact table view" live in the last release, or introduced and reverted within this cycle? If customers saw it, how should we explain the removal (and is it coming back)?
+6. **Dependency upgrades (`1b94d77`):** Any security fixes, customer-visible bug fixes, or compatibility/browser/API changes we need to disclose?
+7. **Full scope:** Is this the complete commit list going out tomorrow, and is there any expected downtime or migration?
+
+Once you get answers back, drop them here and I can tighten this into final publish-ready notes.

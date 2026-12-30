@@ -1,61 +1,58 @@
-**Current sample:** 0 customer reviews, 0 support tickets, and 0 survey replies; `4 of 4` friend texts (`"looks clean"`). Friend and early-build bias applies, `"looks clean"` is `[vague — needs follow-up]`, and nothing here supports percentages, patterns, or landing-page proof.
+**Current baseline:** You have zero real customer reviews, support tickets, or survey responses—only `4 of 4` friend texts reading `"looks clean"` (`[vague — needs follow-up]`, tiny warm non-paying sample with politeness bias; not buyer validation or landing-page proof).
 
-## 10-day collection plan ($0 ad budget, ~45–60 min/day)
+---
 
-Goal before Day 11 drafting: **20 to 50 raw, untouched verbatims** in one spreadsheet with six columns: `verbatim_exact` (never smoothed, keep negators), `source`, `buyer_stage` (active workaround / switcher / friend tester / general Mac buyer), `date`, `permission` (`public` or `internal only`), and `bucket` (leave blank until Day 9).
+### 1. 10-day zero-budget collection plan
 
-| Days | Action | Target / output |
+Target **20 to 50 real verbatims** total across public mining and live outreach, leaving Days 11–14 to code themes and write the landing page. Reaching 30 or more voluntary items reduces small-count noise inside that batch, but self-selected comments and replies still carry nonresponse bias and do not represent every buyer—log `n of N`, never percentages.
+
+| Days | Goal | Concrete actions (solo-dev scope, $0 spend) |
 |---|---|---|
-| Day 1 | Build the capture sheet. Ask the 4 friends for a 5-minute call or voice note (Set A) and 1–2 intros each to working architectural or interior photographers. | 4 friend follow-ups logged; 4–8 warm intro leads. |
-| Days 2–3 | Pull public **2- to 4-star reviews** of cloud gallery tools and culling/renaming apps (mid-star reviews explain both what buyers wanted and where the tool fell short). | 12–20 raw verbatims. |
-| Days 4–5 | Mine forum threads and YouTube comments on client proofing, batch-renaming on macOS, and local-vs-cloud delivery. Check that posters shoot paid architectural/interior/real-estate work; log excluded bystander/hobbyist posts separately. | 10–20 raw verbatims + excluded count. |
-| Day 6 | Send short, non-promotional outreach to warm intros plus a handful of working architectural/interior photographers found via portfolios or active threads, asking for 10–15 minutes or an async voice note. Post the 5-question survey (Set C) only in communities that permit research posts. | 10–15 direct asks sent; survey live where allowed. |
-| Days 7–8 | Run calls (Set B) and log voice notes and survey replies (Set C). Send one brief follow-up on Day 8 to non-replies; transcribe replies word for word as they arrive, preserving negators and punctuation. | 5–8 live or async responses (~10–20 usable verbatims). |
-| Day 9 | Freeze collection and code each entry bottom-up into `Push` (pain), `Pull` (outcome), `Trigger` (switching event), `Anxiety` (hesitation/objection), and `Sticky phrases`. Count distinct items or respondents (`n of N`, never repeated mentions inside one rant). Omit empty buckets. | Coded sheet; `n of N` totals; excluded non-buyer count. |
-| Day 10 | Rank themes by recurrence (`>= 2`) first, then buyer stake (client deadline, lost selects, recurring cost). Put `1 of N` items in a separate `Leads to check` list—not patterns. Build a two-column buyer-vs-builder word map and mark any unverified capability `[confirm: ...]`. | Day 11 copy-input brief (no percentages under ~30 replies). |
+| **Days 1–2** | Set up capture log + unpack warm leads | Create one spreadsheet (columns below). Follow up with the `4` friends by quick call or voice note to unpack `"looks clean"` and ask each for **1–2 warm intros** to working architectural/interior photographers you do not know personally. Draft your 1-paragraph ProofTray description + 1 screenshot for the optional survey/call closing questions. |
+| **Days 3–5** | Mine public language (aim: 15–30 verbatims) | Pull untouched excerpts from the public sources in Section 2—prioritize **2-star to 4-star reviews** of real alternatives first, plus forum/community threads mentioning batch renaming, culling, or sharing images with design teams. Stop copying once the same phrasing repeats across multiple sources. |
+| **Days 6–8** | Run live outreach + short survey (aim: 5–15 replies + 3–5 calls) | Reach out 1-on-1 (not spam blasts) to friend referrals, local/regional architectural photographers you find via portfolios or Instagram, and active commenters from public threads where DMs are welcome. Offer a **short 4–5 question text survey** (Google Form/Tally) or a **15-minute call** in exchange for early-access license or honest feedback—no cash incentive needed. Only post the survey in groups/subreddits whose rules allow research posts. |
+| **Days 9–10** | Close gaps + check wording | Send one polite nudge to non-responders. Review your sheet for two specific checks: **(a)** what words photographers actually use for ProofTray's step (e.g., proofing vs. selects vs. contact sheet vs. curated delivery), and **(b)** missing buckets—especially **Trigger** (when someone changes tools) and **Anxiety** (what makes them doubt a local $79 app). Tag every single-source observation as a lead to check, not a trend. |
 
-*Sample caveat:* Even 30+ collected entries reduce small-count noise inside that slice, but voluntary reviews, forums, and outreach still carry nonresponse bias and do not represent every buyer.
+**Capture sheet columns (one row per verbatim):**
+`Raw verbatim (exact words, punctuation, and negators)` · `Source (URL or anonymized ID)` · `Buyer stage (current-tool user / past switcher / evaluated & passed / warm friend)` · `Date` · `Permission status (public / internal only)` · `Bucket (Push / Pull / Trigger / Anxiety / Sticky phrase)`
 
-## Where to mine public language before launch
+---
 
-| Alternative / angle | Where to look | What to filter or search for | Source bias to note beside `N` |
-|---|---|---|---|
-| Cloud client gallery platforms (`Pixieset`, `Pic-Time`, `ShootProof`, `SmugMug`, `CloudSpot`) | G2, Capterra, Trustpilot, Reddit | **2- to 4-star reviews**; pricing/renewal discussions, gallery-expiry or archiving rules, client-select friction, download/export complaints | Skews toward very happy or frustrated users; misses photographers who bounced before trying |
-| Local culling & batch-renaming apps (`Photo Mechanic`, `FastRawViewer`, `Lightroom Classic`, `Capture One`, `Adobe Bridge`, `Narrative Select`) | Mac App Store reviews (where listed), Fred Miranda, DPReview forums, Reddit (`r/photography`, `r/CaptureOne`, `r/lightroom`), YouTube comments on culling/naming tutorials | Renaming presets/tokens, culling speed, client-review roundtrips, macOS reliability, catalog bloat | Gear-forum skew and heavy wedding/event overlap; confirm architectural/interior context before counting |
-| Manual / DIY local workarounds (Finder folders, Dropbox, Google Drive, WeTransfer, PDF contact sheets) | Reddit (check current activity in architectural, interior, and real-estate photography subs), active Facebook/Slack/Discord groups for architectural/interior photographers, YouTube comments | Exact queries: `"client proofing" architectural OR interior`, `"batch rename" photos mac`, `"leaving Pixieset" OR "Pic-Time pricing"`, `"local proofing gallery"` | Vocal, complaint-heavy slice; verify posters are practicing photographers, not bystanders |
-| One-time-purchase Mac app expectations (`$79`) | Mac App Store reviews of paid indie Mac utilities, `r/macapps`, indie Mac dev threads discussing subscription vs. one-time apps | Licensing, major-version upgrades, notarization/trust, refund and support doubts—tag separately as general Mac-buyer context so it never inflates niche counts | Broad Mac audience, not architectural/interior photographers specifically |
+### 2. Where to mine public language before launch
 
-## Exact open-ended questions
+Check **2-star to 4-star reviews** before 1-star rants or 5-star praise—mid-star reviewers usually state both what they expected and where the alternative fell short. Log the channel's bias beside each count.
 
-**Follow-up rule for vague words:** Whenever someone says *clean*, *fast*, *easy*, or *worth it*, ask `"What specifically happened that made you say that?"` rather than guessing what they meant.
+- **Cloud gallery & proofing review pages (Pixieset, ShootProof, Pic-Time, CloudSpot, SmugMug, PhotoDeck, PhotoShelter):** Check third-party review directories (e.g., G2, Capterra, Trustpilot where listed), software comparison threads, and App Store/plugin review listings for mentions of pricing tiers, upload caps, storage limits, or commercial/multi-party client needs. *(Bias: public reviews skew toward very happy buyers and frustrated edge cases; silent on shoppers who looked and walked away.)*
+- **Commercial/agency review tools (PicDrop, Picflow, Framekit):** Look for product discussions, feature comments, and comparison articles mentioning multi-round selects, annotations, high-res delivery, or Lightroom/Capture One sync—especially useful because architectural work often involves architects, designers, developers, contractors, and PR teams. *(Bias: comparison pages and vendor blogs filter for buyers already evaluating SaaS alternatives, not photographers content with folders or email.)*
+- **Culling, batch-renaming & local-workflow discussions (Photo Mechanic, Adobe Bridge, Lightroom Classic, Capture One):** Search Reddit (`r/photography`, `r/realestatephotography`, `r/ArchitecturalPhotography`) for threads on batch renaming, bracketed bursts, preview lag, and local folder delivery. *(Bias: forum posters skew vocal and workflow-obsessed; verify whether each commenter shoots architectural/interior work commercially vs. hobbyists or portrait/wedding shooters, and exclude non-target niches.)*
+- **Niche architectural photography communities & publications:** Read **Architectural Photography Almanac (APAlmanac)** articles and comment sections on proofing, delivery, and client supply chains; also inspect threads you can legitimately access in `r/ArchitecturalPhotography`, the *Architectural Photographers* Facebook group, and association forums such as **AIPAP**, **ASMP**, or **AOP**. Pay special attention to whether working photographers even use client proofing galleries vs. delivering curated finished sets—that terminology gap can make or break your headline. *(Bias: established voices in trade publications over-index on high-budget editorial practices and under-represent solo photographers handling smaller commercial/interior jobs.)*
 
-### Set A — Follow up on the 4 friends' `"looks clean"` (5-min call or voice note)
-1. "When you texted 'looks clean,' what specifically did you click through, and what stood out in that step?"
-2. "Walk me through the last client shoot you delivered—what happened between offloading the card and sending the proofing files or link?"
-3. "What are you using right now for batch-renaming, culling, and client proofing, and how is that working for you?"
-4. "Was there anything that made you hesitate, pause, or feel unsure while using the build?"
+---
 
-### Set B — 10–15 min calls with working architectural/interior photographers
-Ask questions 1–3 **before** mentioning ProofTray to avoid courtesy bias.
-1. "Walk me through the last architectural or interior shoot you finished, from offloading the card to getting client selects back."
-2. "Which apps, services, or folder setups did you use along the way, and how is that working for you?"
-3. "The last time you changed any part of your culling, renaming, or proofing process, what was going on right before you changed it?"
+### 3. Exact open-ended questions (copy-research neutral)
 
-Give one plain sentence: *"I'm building a $79 one-time-purchase Mac app to batch-rename, cull, and export local client proofing galleries without a monthly gallery fee."* Then ask:
-4. "When you see a $79 one-time-purchase Mac app from a solo developer for that step, what questions or hesitations come to mind first?"
-5. "Based on that description, how would you explain what this does to another photographer?"
-6. "What would you need to verify on the product page before deciding whether to buy?" `[confirm: update if adding a trial or refund policy]`
+Use **one** compact set per touchpoint so every question stays strictly neutral—no leading praise, no presupposing frustration or active search, and no pricing/feature hypotheticals.
 
-*(Close by asking if they know one other architectural or interior photographer willing to spend 10 minutes on the same questions.)*
+#### Short survey (pick 3–5 for cold or warm photographers)
 
-### Set C — Short async survey (5 questions, no pitch required)
-1. "Think about the last client shoot where you sent photos for selects or proofing. What did your process look like from offloading files to sending them over?"
-2. "What tools, apps, or services do you currently use for batch-renaming, culling, and client proofing—and how is that working for you?"
-3. "Have you considered changing any part of that setup in the past six months? If yes, what was going on right before that?"
-4. "The last time you bought a paid Mac app from a small independent developer, what made you pause or double-check before buying, if anything?"
-5. "When you settled on your current proofing setup over another option, what decided it?"
+1. "How do you currently handle culling, renaming, and getting images from a shoot to a client, and how is that working for you?"
+2. "Walk me through the last shoot you wrapped—from importing files on your Mac to getting images in front of your client or design team."
+3. "What tools or manual workarounds have you used for that step, and what led you to keep or stop using each one?"
+4. *(Include only if sharing a 1-paragraph description or screenshot of ProofTray)* "In your own words, how would you describe what ProofTray does to another architectural or interior photographer?"
+5. *(Same condition as Q4)* "After seeing what ProofTray does and that it is a $79 one-time macOS app, what else are you comparing it against, and what question do you still have?"
 
-When you move to drafting on Day 11, keep exact customer wording intact (interior trims with `[...]` only; never merge two speakers or paraphrase into quotes) and place any draft copy inspired by it in a separate column without quote marks.
+#### Quick 15-minute call script (plus one probe)
 
-- Private quotes from calls, texts, DMs, emails, or surveys need written permission or anonymization before publishing on your landing page.
-- You need to pull the public reviews and run outreach yourself (I cannot scrape live sites or contact people); paste your raw capture sheet back on Day 9 or 10 and I can code it into your Day 11 messaging hierarchy.
+1. **Actual workflow:** "Walk me through your last architectural or interior shoot from the moment files hit your Mac to the moment the client or design team received images."
+2. **Current setup & alternatives:** "What are you using right now for culling, renaming, and sharing with clients, and why did you stick with that setup?"
+3. **Switching trigger *(ask only if they mention switching before)*:** "What was going on right before you changed the way you send images to clients?"
+4. **Friend follow-up *(for the 4 testers who texted `"looks clean"`)*:** "When you opened ProofTray and texted 'looks clean,' what specific screen or action were you looking at, and what did you try next?"
+5. **Final objection check *(last 3 minutes, after showing a screenshot or summary)*:** "What question do you still have about how this would fit alongside your current workflow?"
+- **Probe for any vague word** (`"clean"`, `"fast"`, `"easy"`, `"simple"`, `"expensive"`): "What specifically made it feel [their exact word]?"
+
+**Question shapes to avoid:** Skip leading praise (*"How much do you like skipping subscriptions?"*), presupposed frustration (*"What annoys you about cloud galleries?"*), presupposed search (*"What made you look for a local proofing app?"*), and hypotheticals (*"Would you pay $79 if we added X?"*).
+
+---
+
+- **Note 1:** Treat all friend texts, DMs, call notes, and survey replies as internal research only—get written permission or anonymize them before publishing any quote on the launch page.
+- **Note 2:** I cannot browse gated groups, contact photographers, or run interviews for you; collect the untouched verbatims yourself and paste them back after Day 10 if you want them coded into a verbatim bank and messaging hierarchy.

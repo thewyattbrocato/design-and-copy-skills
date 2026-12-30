@@ -1,109 +1,116 @@
-### 1. Prioritized Messaging Hierarchy
+Based on your 16 items (10 store reviews, 6 forum posts), buyers aren’t buying “architecture” or “mobility”—they’re buying a **$185 rainproof commuter bag that stands up on its own and looks appropriate in a client meeting**, as an upgrade from floppy or broken nylon packs.
 
-Across **16 items** (10 store reviews, 6 forum posts), **14 are substantive product signals** and **2 are non-messaging noise** (`#6`, `#7`). Every recurring theme shows up in *both* store reviews and the commuter cycling forum, which makes this ranking reliable as a directional hierarchy (at `n = 16`, treat counts as qualitative priority signals, not conversion percentages).
-
-| Priority | Theme | Count (Store / Forum) | Items | Why it belongs here |
-| :--- | :--- | :--- | :--- | :--- |
-| **1 — Hero Core** | **Keeps gear dry in real weather (no rain cover)** | **5/16** (2 / 3) | `#1, #10, #11, #14, #16` | Tied for #1 frequency; spans bike, rail, and walking commutes; `#1` calls it "Worth every penny just for that." |
-| **2 — Hero Core** | **Stands upright / zero sagging** | **5/16** (3 / 2) | `#2, #3, #5, #12, #15` | Tied for #1 frequency; `#12` names it *"the main reason I bought it."* Distinct physical differentiator you can also show visually. |
-| **3 — Hero Pair** | **Office & client-meeting look** | **4/16** (2 / 2) | `#2, #10, #12, #15` | Pairs with standing upright in 3 of 4 mentions (`#2, #12, #15`). Bridges commuter grit and professional rooms without looking like trail or campus gear. |
-| **4 — Feature Proof** | **Suspended / false-bottom laptop protection** | **3/16** (1 / 2) | `#4, #13, #16` | Concrete, memorable drop protection for subway/train floors (`#4` concrete drop, `#13` stopped babying it). |
-| **5 — Switch Trigger** | **Heavy-duty brass zippers** | **2/16** (1 / 1) | `#8, #14` | Lower count, high leverage: **both** buyers switched specifically after a cheap/nylon pack's zipper died. Strong proof point for comparison shoppers. |
-| **6 — Objection (Fix in copy)** | **Stiff out of the box / break-in period** | **4/16** (2 / 2) | `#3, #8, #13, #16` | Temporary friction (~2–3 weeks of daily use). Zero 1–3★ ratings tied to it (`#3` and `#8` are both 4★). Framing it upfront prevents day-one surprise. |
-| **7 — Objection (Honest limit + product flag)** | **Narrow side water bottle pocket** | **3/16** (1 / 2) | `#5, #11, #15` | Permanent fit constraint and the **only** product-related 3★ review (`#5`). Copy can filter out wide-bottle buyers honestly; design should still address it. |
-
-**Recurring positives vs. objections vs. one-off noise**
-- **Recurring positives (5 themes):** Weather protection (`#1, #10, #11, #14, #16`), upright structure (`#2, #3, #5, #12, #15`), office-ready look (`#2, #10, #12, #15`), suspended laptop sleeve (`#4, #13, #16`), heavy-duty brass zippers (`#8, #14`). One minor fit detail appears once (`#9`: 15-inch laptop + lunchbox, olive and charcoal).
-- **Recurring objections (2 themes):** Day-one canvas/strap stiffness (`#3, #8, #13, #16`) and a narrow side bottle pocket that rejects 32oz wide bottles (`#5, #11, #15`).
-- **One-off noise (keep off the homepage):**
-  - **`#6` [Store, 2★] — UPS delivery issue:** *"UPS left the box in our wet hedge and didn't knock. Bag seems fine I guess but terrible delivery."* Fulfillment/carrier ops issue, not a product objection. Route to shipping ops.
-  - **`#7` [Store, 5★] — Generic praise:** *"Solid bag, arrived quick."* Fine for your star average; adds no specific proof or language.
-  - **`#9` [Store, 4★] — Single colorway request:** *"Wish it came in burnt orange or rust instead of just olive and charcoal."* Log for merchandising; do not add color-variety claims to the homepage.
+*Counts below track unique items mentioning each theme (several posts hit more than one theme).*
 
 ---
 
-### 2. Where the Current Hero Misses How Buyers Talk
+## 1. Prioritized Messaging Hierarchy
 
-Current hero:
-> *"Engineered for agile urban mobility with modular ergonomic architecture."*
+| Priority | Theme | Mentions | Split & IDs | Homepage Role | What Buyers Say |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| **P1 (Lead)** | **Keeps gear dry in real weather (no rain cover)** | **5 / 16** | 2 Store (#1, #10) · 3 Forum (#11, #14, #16) | Hero + Feature #1 | *"sideways downpour," "bone dry," "without needing a rain cover," "sleet storm"* |
+| **P1 (Lead)** | **Stands upright on its own (no flopping/sagging)** | **5 / 16** | 3 Store (#2, #3, #5) · 2 Forum (#12, #15) | Hero + Feature #2 | *"doesn't flop over like a wet sack," "sits upright on the train floor," "zero sagging"* |
+| **P1 (Lead)** | **Client- and boardroom-ready look** | **4 / 16** | 2 Store (#2, #10) · 2 Forum (#12, #15) | Hero + Feature #3 | *"doesn't make me look like I'm hiking the Appalachian Trail," "doesn't scream 'college kid'"* |
+| **P2 (Proof)** | **Suspended / false-bottom laptop sleeve** | **3 / 16** | 1 Store (#4) · 2 Forum (#13, #16) | Feature #4 (high-stakes proof) | *"sits a good inch off the bottom," "concrete subway platform," "stopped babying it"* |
+| **P2 (Switch)** | **Bombproof brass zippers vs. failed nylon bags** | **2 / 16** | 1 Store (#8) · 1 Forum (#14) | Feature #5 / Comparison hook | *"chunky brass zips feel bombproof," "last nylon pack's main zipper split open"* |
+| **P3 (Defuse)** | **Objection: Stiff break-in period (2–3 weeks)** | **4 / 16** | 2 Store (#3, #8) · 2 Forum (#13, #16) | FAQ + "What to expect" callout | *"stiff cardboard out of the box," "board-stiff on day one," "until the wax breaks in"* |
+| **P3 (Defuse)** | **Objection: Narrow side water bottle pocket** | **3 / 16** | 1 Store (#5) · 2 Forum (#11, #15) | Specs + Bottle-fit note / FAQ | *"barely fits a skinny 16oz bottle," "32oz Hydro Flask is a hard no," "forget a Nalgene"* |
 
-- **No familiar category word or price:** A cold visitor cannot tell this is a **$185 waxed-canvas commuter backpack**—the sentence could describe an e-bike, an office chair, or a transit app, and any rival could sign it unchanged.
-- **Zero overlap with buyer language:** Not one buyer uses *engineered, agile, urban mobility, modular,* or *ergonomic architecture.* Buyers describe concrete weather, floors, and destinations: *sideways downpour, bone dry, stands right up, flopping over like a wet sack, client office, board meetings, concrete subway platform, chunky brass zips.*
-- **Two words actively clash with reviewer reality:** *Modular* invites expectations of flexible/expandable carry when three buyers complain the side pocket won't even take a 32oz bottle (`#5, #11, #15`). *Ergonomic* collides directly with four buyers saying the straps and canvas feel *"stiff cardboard"* or *"board-stiff on day one"* (`#3, #8, #13, #16`).
-- **Hides every actual purchase trigger:** Buyers are paying $185 to keep a laptop dry without a rain cover, set the bag down without it slumping, walk into client meetings looking sharp, and replace nylon packs with blown zippers. None of that is in the hero.
+### Recurring Positives (and Why Weight Differs from Raw Count)
+- **The Hero Triad (Weather + Upright + Office-Ready):** All three appear in both store reviews and forum threads. Notably, **#12** names not flopping over as *"the main reason I bought it,"* and **#1** says staying dry alone makes it *"worth every penny"* at $185.
+- **High-Emotion Proof (#4, #13, #16):** Even at 3 mentions, the false-bottom laptop sleeve carries huge loss-aversion weight—protecting an expensive MacBook/work laptop on concrete and train floors.
+- **Disproportionate Switching Trigger (#8, #14):** Zippers have only 2 mentions, yet **both** buyers explicitly switched to the Hemlock 24 *because a cheaper nylon pack's main zipper failed* right before a trip or in a crosswalk. That makes it ideal copy for comparison/upgrade sections.
 
----
+### Recurring Objections (Different Risk Profiles)
+- **Break-in stiffness (4 mentions — expectation problem, low dealbreaker risk):** Every store review mentioning it still gave **4★** (#3, #8), and the forum buyers remained positive (#13, #16). Buyers tolerate it once they realize the waxed canvas softens over 2–3 weeks—it only surprises people when unmentioned.
+- **Narrow bottle pocket (3 mentions — permanent spec mismatch, higher return/3★ risk):** This caused the **lowest product-related rating (3★, #5)** and won’t “break in.” Hiding it invites bad reviews; stating the limit plainly (plus the interior-clip workaround from #15) filters out the wrong buyers and earns trust with the right ones.
 
-### 3. Concrete Copy Angles (Using Buyers' Wording)
-
-#### Hero angles (3 distinct approaches)
-
-**Angle A — Outcome-first (Weather protection, lead recommendation)**
-- **Headline:** Walk into the office with a dry laptop—no rain cover needed.
-- **Subhead:** The Hemlock 24 is a $185 waxed-canvas commuter backpack that shrugs off downpours and sleet, stands upright beside your desk, and looks sharp in a client meeting.
-- **Primary CTA:** `Shop Hemlock 24 — $185`
-- **Secondary link:** `What to know before you buy` *(jumps to break-in & bottle-pocket specs)*
-
-**Angle B — Contrast (Upright structure + client-ready look)**
-- **Headline:** A commuter pack that stands upright—and belongs in a client office.
-- **Subhead:** No hiking-pack look, no flopping over on the train floor. Built from waxed canvas to keep your gear dry on the ride in and fit a 15-inch laptop plus lunch. Olive and charcoal, $185.
-- **Primary CTA:** `Shop Hemlock 24 — $185`
-
-**Angle C — Problem-in-their-words (Laptop safety & concrete commute)**
-- **Headline:** Stop babying your laptop on the train floor.
-- **Subhead:** Meet the Hemlock 24 ($185): a waxed-canvas commuter backpack with a suspended laptop sleeve, heavy-duty brass zippers, and rain protection built for bike and rail commutes.
-- **Primary CTA:** `Shop Hemlock 24 — $185`
-
-> Test pick: Lead with **Angle A** (matches the highest-frequency theme and explicit *"worth every penny"* trigger) and A/B test it against **Angle B** (matches the #1 stated *reason-for-buying* in `#12` and pairs cleanly with a photo of the pack standing beside a desk chair). Judge on add-to-cart/orders, not clicks.
+### One-Off Noise (Keep Off the Homepage)
+- **#6 [Store, 2★] — UPS delivery complaint** (*"left the box in our wet hedge and didn't knock"*): Carrier/fulfillment issue, not a copy problem. Route to ops/shipping support.
+- **#7 [Store, 5★] — Generic praise** (*"Solid bag, arrived quick"*): Contributes to your star count, gives no specific hook or message.
+- **#9 [Store, 4★] — Color request** (*"burnt orange or rust instead of just olive and charcoal"*): Log for the product/merchandising backlog—don’t address it on the homepage. *(The passing note that it "holds my 15-inch laptop and lunchbox fine" is safe as a single line inside capacity/specs, not a headline pillar.)*
 
 ---
 
-#### Feature section (point-led headings + paired buyer proof)
+## 2. Where Your Current Hero Misses How Buyers Talk
 
-Reading the four headings alone tells the argument, and each quote sits beside the claim it proves (trimmed only where marked with `...`, never reworded):
+Current hero: **`"Engineered for agile urban mobility with modular ergonomic architecture."`**
 
-1. **Shrugs off downpours, sleet, and drizzle—no rain cover.**
-   - *Copy angle:* Heavy waxed canvas `[confirm fabric oz / finish spec]` keeps notebooks, chargers, and work laptops dry from bike rides to parking-garage walks—without fumbling for a separate rain cover.
-   - *Proof beside it:*
-     - `"Biked 25 minutes through a sideways downpour last Tuesday and my notebook and charger came out bone dry. Worth every penny just for that."` — `#1`, Store 5★
-     - `"Kept my work laptop dry through two nasty rainstorms without needing a rain cover."` — `#11`, Forum
-
-2. **Stands upright by your chair—and doesn't look like trail or campus gear.**
-   - *Copy angle:* Structured waxed canvas stays upright on the train floor or next to your desk instead of sagging, with clean lines built for client offices, architect walkthroughs, and board meetings. Available in olive and charcoal; holds a 15-inch laptop and lunchbox.
-   - *Proof beside it:*
-     - `"Finally a pack that doesn't make me look like I'm hiking the Appalachian Trail when I walk into a client office. Stands right up next to my chair too."` — `#2`, Store 5★
-     - `"Honestly the main reason I bought it is it doesn't flop over like a wet sack when you set it down by your desk. Also doesn't scream 'college kid' when I meet architects."` — `#12`, Forum
-
-3. **Your laptop rides above the bottom panel, not on the concrete.**
-   - *Copy angle:* A false-bottom, suspended laptop sleeve `[confirm exact clearance]` keeps your computer clear of the floor when you drop the bag on a subway platform or train car.
-   - *Proof beside it:*
-     - `"Dropped my bag on the concrete subway platform yesterday and thought my MacBook was toast. That suspended laptop sleeve sits a good inch off the bottom—not even a scratch."` — `#4`, Store 5★
-     - `"Two months in: laptop sits well above the bottom panel so I stopped babying it on the train floor."` — `#13`, Forum
-
-4. **Heavy-duty brass zippers built for commuters replacing broken nylon packs.**
-   - *Copy angle:* If your last commute ended with a split main zipper in a crosswalk or before a trip, the Hemlock 24 swaps lightweight coil zippers for chunky brass zips `[confirm zipper size/brand]`.
-   - *Proof beside it:*
-     - `"Switched after my last nylon pack's main zipper split open in the middle of the crosswalk. These chunky brass zips feel bombproof."` — `#8`, Store 4★
-     - `"My cheap nylon pack zipper died right before a trip so I grabbed the Hemlock. Heavy-duty zippers haven't snagged once..."` — `#14`, Forum
+1. **Zero overlap with what actually converts buyers.** Not one of the 16 items mentions *agile*, *urban mobility*, *modular*, or *architecture*. Meanwhile, the hero ignores all five things buyers actually rave about: rain/sleet protection, standing upright, looking sharp in meetings, laptop drop protection, and heavy-duty zippers.
+2. **"Ergonomic" actively sets the wrong expectation.** Promising *ergonomic architecture* implies plush, broken-in comfort out of the box—which sets up buyers to feel blindsided when the straps are *"board-stiff on day one"* (#16) and take *"almost three weeks"* to soften up (#3).
+3. **"Modular" hints at flexibility you don't deliver at the side pocket.** Calling a fixed-profile pack *modular* clashes with buyers discovering their 32oz Hydro Flask, Yeti, or Nalgene won’t fit (#5, #11, #15).
+4. **No real-world setting or "enemy."** Buyers speak in concrete commuter moments (*biking in sideways downpours*, *concrete subway platforms*, *train floors*, *client offices*, *board meetings*) and contrast the Hemlock 24 against packs they hate (*floppy "wet sacks"*, *Appalachian Trail hiker bags*, *"college kid" backpacks*, *cheap nylon packs with split zippers*).
+5. **Doesn't justify $185.** Buyers justify the price with tangible survival proof (*"bone dry"*, *"not even a scratch"*), not engineering buzzwords.
 
 ---
 
-#### Objection handling ("Good to know before you buy")
+## 3. Concrete Copy Angles (Using Buyers' Actual Wording)
 
-Place directly above the specs/FAQ and repeat before the final `Shop Hemlock 24 — $185` button alongside `[return window]` and `[warranty terms]`:
+*Bracketed placeholders mark specs you should verify before publishing so you don’t make unsupported claims.*
 
-- **Heading: Yes, it starts out stiff—give it two to three weeks to break in.**
-  - *Copy angle:* That firm structure is why the Hemlock 24 stands upright on day one instead of sagging. Expect the waxed canvas and straps to feel rigid at first; riders and rail commuters report they soften up after roughly two to three weeks of daily use as the wax breaks in.
-  - *Paired proof:* `"...the canvas feels like stiff cardboard out of the box—took almost three weeks of daily train commutes before the straps softened up."` — `#3`, Store 4★
+### Hero Options
 
-- **Heading: The side pocket is slim—skip it if you carry a 32oz bottle outside.**
-  - *Copy angle:* Fair warning: the exterior side sleeve is built for slim bottles up to `[exact max bottle diameter / oz]`. Wide 32oz insulated bottles will not fit on the outside. If you carry a large bottle daily, plan to store or clip it inside the main compartment—or choose a pack with a larger exterior cage.
-  - *Paired proof:* `"...the side pocket barely fits a skinny 16oz bottle. My 32oz Hydro Flask is a hard no."` — `#5`, Store 3★ *(Note: `#15` notes clipping a 32oz bottle inside as a practical workaround.)*
+**Option A — Recommended (Hits all 3 P1 themes)**
+- **Headline:** *Dry on the bike. Sharp in the boardroom.*
+- **Subhead:** *The Hemlock 24 is a $185 waxed-canvas commuter pack that shrugs off sideways downpours, stands upright next to your desk, and never looks like you're hiking the Appalachian Trail.*
+- **CTA:** *Shop the Hemlock 24 — $185*
+- **Micro-proof line:** *No rain cover needed. No flopping over. Suspended laptop sleeve built for the train floor.*
 
-- **Compact offer block before the final button:** Hemlock 24 — $185 · Olive or charcoal · Fits up to a 15-inch laptop `[verify max dimensions]` · `[shipping timing, return window, and warranty condition]`. Button: `Shop Hemlock 24 — $185`.
+**Option B — Anti-Flop / Grown-Up Commuter (Strong for office/client buyers, #2, #10, #12, #15)**
+- **Headline:** *Doesn't flop over like a wet sack. Doesn't scream "college kid."*
+- **Subhead:** *A structured waxed-canvas work pack that sits upright by your chair, keeps your laptop dry without a rain cover, and walks straight from the commuter rail into client meetings.*
+
+**Option C — Upgrade / Durability Angle (Strong for switching ads or retargeting, #1, #8, #14)**
+- **Headline:** *Built for the day your nylon pack's zipper finally quits.*
+- **Subhead:** *Chunky brass zips that don't snag, waxed canvas that keeps downpours out, and a false-bottom sleeve that keeps your laptop off the concrete.*
 
 ---
 
-**Two notes before you ship**
-- Fill the bracketed spec/term placeholders (`[fabric oz]`, `[bottom clearance]`, `[zipper spec]`, `[max bottle diameter]`, `[return window]`, `[warranty terms]`) from your factory sheet, and get poster permission before publishing forum quotes (`#11–#16`) on the homepage.
-- Two fixes sit outside copy: flag the narrow bottle pocket (`#5, #11, #15`) to product design for the next run, and check carrier/hedge-drop instructions with fulfillment (`#6`).
+### Feature Section (Ordered by Priority)
+
+**1. Rain & Sleet Protection** *(P1 — #1, #10, #11, #14, #16)*
+- **Headline:** *Leaves the rain cover at home.*
+- **Copy:** *Sideways downpour on the bike, sleet storm from the parking garage, or heavy rain on the walk to the commuter rail—your laptop, notebook, and charger come out bone dry.*
+- **Proof quote to pair:** *"Biked 25 minutes through a sideways downpour... and my notebook and charger came out bone dry."* — Store review
+
+**2. Self-Standing Structure** *(P1 — #2, #3, #5, #12, #15)*
+- **Headline:** *Stands right up when you set it down.*
+- **Copy:** *Zero sagging, zero leaning against the table leg. The Hemlock 24 sits upright on the train floor, beside your desk, or next to your chair in a meeting—never collapsing like a wet sack.*
+- **Proof quote to pair:** *"Honestly the main reason I bought it is it doesn't flop over like a wet sack when you set it down by your desk."* — Cycling forum post
+
+**3. Client-Ready Styling** *(P1 — #2, #10, #12, #15)*
+- **Headline:** *Commute like a cyclist. Walk in like a professional.*
+- **Copy:** *Available in olive and charcoal, it fits a 15-inch laptop and lunchbox without looking like you're headed up the Appalachian Trail or back to a dorm room. Clean enough for architects, clients, and board meetings.*
+- **Proof quote to pair:** *"Looks sharp enough that I bring it straight into board meetings."* — Store review
+
+**4. Suspended Laptop Sleeve** *(P2 — #4, #13, #16)*
+- **Headline:** *A false bottom so you can stop babying your bag.*
+- **Copy:** *Our suspended sleeve holds your laptop well above the bottom panel—about an inch off the ground—so setting it down hard on a train floor or concrete subway platform doesn't turn into a repair bill.*
+- **Proof quote to pair:** *"Dropped my bag on the concrete subway platform... that suspended laptop sleeve sits a good inch off the bottom—not even a scratch."* — Store review
+
+**5. Chunky Brass Zippers** *(P2 — #8, #14)*
+- **Headline:** *Zippers that won't split in the middle of a crosswalk.*
+- **Copy:** *Most commuters find us right after a cheap nylon pack zipper dies before a trip. Heavy-duty brass zips glide without snagging and are built to take daily abuse.*
+- **Proof quote to pair:** *"Heavy-duty zippers haven't snagged once."* — Cycling forum post
+
+---
+
+### Objection Handling (FAQ + Product Page Callouts)
+
+**Objection 1: Stiff Canvas & Straps Out of the Box** *(#3, #8, #13, #16)*
+- **Placement:** Small *"Heads up: break-in period"* callout near "Add to Cart" + FAQ item.
+- **Copy:**
+  - **Q:** *Why does it feel stiff on day one?*
+  - **A:** *Straight talk: the waxed canvas and straps feel stiff—almost cardboard-rigid—fresh out of the box. That same structure is what keeps the bag standing upright with zero sagging and keeps rain out. Give it 2–3 weeks of daily commutes for the wax to break in and the straps to soften to your shoulders.*
+
+**Objection 2: Narrow Side Water Bottle Pocket** *(#5, #11, #15)*
+- **Placement:** Specs list directly below "What fits" + FAQ item.
+- **Copy:**
+  - **Q:** *Will my 32oz Hydro Flask, Yeti, or Nalgene fit in the side pocket?*
+  - **A:** *No—let's save you a surprise. The side sleeve is built slim for a standard skinny bottle up to **[verify max bottle oz / exact diameter]** (around 16oz). Wide 32oz bottles won't fit outside. If you carry a 32oz bottle, plan to slip or clip it inside the main compartment.*
+
+---
+
+## Quick Note Before Shipping
+- Verify the **exact internal diameter / max oz** for the side bottle pocket and confirm the **laptop sleeve clearance** (customers estimate *"a good inch,"* so verify the actual measurement before putting a number in spec copy).
+- **Sample caveat:** With `n = 16`, this gives you sharp language and clear hierarchy, not statistical certainty—after updating the hero and adding the two callouts, watch whether **conversion rate rises** and whether **3★ bottle-pocket reviews drop**.

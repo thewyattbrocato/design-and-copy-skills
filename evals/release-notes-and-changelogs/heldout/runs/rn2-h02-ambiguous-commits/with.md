@@ -1,16 +1,16 @@
-## Aldergrid — December 27, 2026
+## Aldergrid — December 29, 2026
 
-- Added a zip column to the fleet report.
-- For [affected alerts], changed the alert cooldown from [previous duration] to [new duration]. [Note whether existing alert rules keep their current setting or update automatically.]
-- When exporting [affected chart type or format], fixed an issue where [observed symptom].
+- Changed the alert cooldown from [previous duration] to [new duration] for [affected alerts].
+- Added a [ZIP code] column to the fleet report.
+- Fixed an issue where [symptom] occurred when exporting [chart type or format].
 
 ---
 
 ### Questions for engineering before publishing
 
-- **`change alert cooldown`:** What are the previous and new cooldown durations, which alerts are affected, and do existing alert rules keep their current setting or update automatically? (If this overrides customer settings or suppresses expected alerts, move it to the top as a notice.)
-- **`fix chart export`:** What failed during export, which chart types or export formats were affected, and do customers need to re-export previous files?
-- **`add zip column to fleet report`:** What is the exact UI column label and format, is it enabled for all accounts, and does it change CSV/API export column order?
-- **`upgrade deps`:** Does this include any security fix, compatibility requirement, or user-visible behavior change that should be disclosed?
-- **`draft webhook retry`:** Is this behind a disabled flag or not shipping tomorrow? If it is going live, what is the retry behavior and could webhook endpoints receive duplicate deliveries?
-- **`Revert "compact table view"`:** Was compact table view ever released to customers in a previous build, or was it added and reverted before shipping? (If customers already have it, reverting it needs a removal note.)
+- **`8f20a14 change alert cooldown`**: What are the previous and new cooldown values, which alerts are affected, and does this override existing customer-configured settings? (If it changes expected alert behavior for existing setups, it should move to the top under an Action required or Breaking changes heading.)
+- **`5e62c03 add zip column to fleet report`**: What is the exact column label (and is it postal/ZIP codes across all regions or blank when missing)? Does it also appear in CSV or API exports where existing scripts or scheduled reports could be affected?
+- **`3c81e0b fix chart export`**: What went wrong for users, and which chart types, export formats, or conditions triggered it?
+- **`d703f19 draft webhook retry`**: Is this excluded from the release or behind a disabled feature flag? If it is going live tomorrow, what is the retry behavior and is any customer setup needed?
+- **`1b94d77 upgrade deps`**: Do any dependency updates fix a security vulnerability (scope, CVE or log status, and whether customers need to act) or change supported versions or user-visible behavior? If not, it stays out of the notes.
+- **`9a11b82 Revert "compact table view"`**: Was this added earlier in this same release (safe to leave out), or was it already live to customers in an earlier release so we need to note its removal?
