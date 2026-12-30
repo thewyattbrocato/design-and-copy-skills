@@ -1,30 +1,47 @@
-*Assumptions: natural afternoon window light with no studio kit (only household diffusion like a sheer curtain/parchment and a dark board/cloth for negative fill); distances and focal lengths are full-frame starting points to refine by eye.*
+**The fix:** turn the set so the window light rakes in from the side and slightly behind, make the cut face the hero, and dim everything that competes with it.
 
-### 1. Lighting: Shift from Flat Front Sun to Raking Diffused Side Light
-- **Re-angle the light 90°–110° off camera axis:** Move the camera (or rotate the setup) so the window sits to the **side or slightly behind the loaf** rather than behind the lens. Raking side/back-side light carves highlight-to-shadow relief across the blistered crust, open crumb, flour dusting, and linen weave instead of flattening them.
-- **Increase apparent light size:** Hang a sheer white curtain, thin bedsheet, or taped parchment over the window—or pull the marble slab just out of the direct sunbeam into the bright edge of open shade beside the window. Turning bare sun (small, hard source) into a wide diffused window broadens the penumbra for organic editorial wrap while keeping crisp surface texture.
-- **Add negative fill on the shadow side:** Prop a matte black card, dark baking sheet, or dark cloth just outside the frame opposite the window. This absorbs stray bounce off the pale marble, deepens the shadows to a rich ~3:1–4:1 editorial ratio, and gives the loaf and butter dish grounded weight.
+I'm assuming a portrait page with the title at top left, one cut face on the loaf, and a camera angled 45° down (not straight overhead).
 
-### 2. Camera Height, Distance & Chapter-Opener Framing
-- **Lower the angle to ~25°–35°:** Dropping down from 45° gives the loaf stature, shows off its rise and scored ear, and cleanly separates foreground, midground, and background planes.
-- **Step back and use a longer focal length:** Move from 1 m back to roughly **1.3–1.8 m** with a **50–85 mm** equivalent lens. Greater working distance narrows the field of view (taming the kitchen background without changing props) and produces smoother natural background blur.
-- **Frame asymmetrically for chapter-opener typography:** Place the loaf off-center (slightly lower-right or lower-left) with its sliced face opening toward the center, leaving a calm, evenly shaded upper zone of pale marble/soft background for the chapter title.
+## Layout (seen from above)
 
-### 3. Three-Value Massing & Prop Hierarchy (Fixing the Busy Tie)
-Right now the loaf, flour bowl, and crumpled white napkin are equal in size and brightness—a three-way tie. Reduce the scene mentally to three values (**light, mid, dark**):
-- **Hero focal mass (dark/rich-mid anchor):** Turn the **rustic loaf** roughly **3/4 toward the lens** so the scored ear and open sliced crumb face both the camera and the raking side light. Its warm, dark crust and shadowed crumb create the sharpest value jump against the pale marble.
-- **Linen napkin (flattened mid-light layer):** Uncrumple the white napkin and fold or drape it **flat and low** beneath the loaf or tucked gently under one side of the butter dish. Removing its vertical bulk eliminates a rival bright mound and turns it into a quiet tonal bridge with soft raked folds.
-- **Flour bowl (receded secondary prop):** Push the flour bowl **further back into the midground/background** toward the shadow side of the frame. Perspective shrinks its apparent size, and softer light plus gentle focus falloff drop its brightness below the loaf.
-- **Butter dish (compact foreground/midground companion):** Set it closer to the sliced face of the loaf as a smaller secondary accent. If it is glossy or ceramic, angle it slightly so it catches a soft, tapered window gradient along one edge rather than a blown direct reflection.
+```
+                         BACK
+         [calm marble,               faucet
+          title space]            (soft, dim, partly cropped)
+  WINDOW
+  + sheer   ───►        flour bowl
+  9:30                        LOAF
+                     napkin     ◣ cut face toward 7:30
+                        butter        ╲ spoon
+                                                   white card
+                                                   4–5 o'clock
+                        CAMERA (6 o'clock)
+```
 
-### 4. Edge, Tangent & Chrome Faucet Cleanup
-- **Wooden spoon:** Pull the spoon **completely inside the frame** with comfortable margin from the bottom border—never poking straight off the edge. Rest it diagonally beside the flour bowl or folded napkin so the handle points **inward toward the loaf** as a subtle leading line without touching or crossing the loaf's silhouette.
-- **Sunlit chrome faucet:** Keep it as an authentic kitchen cue, but neutralize its corner glare with three optical moves:
-  1. **Pull it out of the direct reflection zone:** Rotating 90°–110° for side light and diffusing the window removes the raw sunbeam from the chrome, killing the clipped white spike.
-  2. **Clear the top-left border:** Re-angling the camera and narrowing the field of view shifts the faucet away from the frame corner so no bright highlight kisses the edge.
-  3. **Use distance for falloff and blur:** Pull the pale marble slab further forward from the sink. Because the window sits closer to the loaf than to the sink, inverse-square falloff naturally darkens the faucet relative to the loaf while the wider subject-to-background gap melts it into a quiet, soft-focus background shape.
+## Changes, in order of impact
 
-### Quick Pre-Shutter Check
-- **Squint test:** Blur your eyes—does the dark/textured sourdough loaf read instantly as the single dominant silhouette, with the marble/napkin calm and the flour bowl secondary?
-- **Border walk:** Trace all four frame edges—zero clipped spoon handles, zero bright chrome hotspots kissing a corner, and no vertical background lines emerging straight out of the top of the loaf.
-- **Title check:** Confirm one uninterrupted, low-contrast patch of soft light or shadow stays clear for the chapter opener text.
+1. **Move the light.** Rotate the slab, or move yourself around it, until the window is at about 9:30. Keep the faucet in the back of the shot. This side light will bring out the crust blisters, ear and crumb.
+2. **Soften the sun.** Hang a sheer curtain or thin white sheet in the window, as large and as near the set as practical. Turn off the room lights.
+3. **Turn the loaf.** Point the cut face toward about 7:30, so it faces the lens and still catches window light. Place the loaf just right of center and below the middle, as clearly the largest thing in frame.
+4. **Demote the flour bowl.** Push it behind the loaf and let the loaf overlap part of it. The extra distance makes it read smaller. If it's still bright, shade it with a dark card held out of frame.
+5. **Quiet the napkin.** Smooth it, fold it into a narrow shape with one or two soft creases, and tuck part of it under the loaf or butter dish. It should lead the eye inward rather than form a second white mound.
+6. **Bring in the spoon.** Keep it fully inside the frame, on a diagonal with one end pointing toward the cut face. Leave a clear margin around its tip.
+7. **Place the butter dish.** Set it front left, lower in emphasis than the loaf. If the glaze or lid glares, rotate it or shift it a few centimetres.
+8. **Tame the faucet.** Move it to the upper right by shifting the camera, and keep it soft with a wider aperture. Hold a dark card out of frame to block or darken whatever it's reflecting. Don't let its spout touch the loaf or bowl outlines.
+
+## Camera
+
+- Start at 35–45° down and about 1 m away. Zoom or crop for tighter framing instead of moving much closer.
+- Focus on the front of the cut crumb. Try f/4 on full frame and adjust until the whole cut face is sharp while the faucet stays soft.
+- Expose so the marble keeps its veining and doesn't clip to white.
+- Add the white card only if the shadow side loses crust detail. Move it farther away if the image starts looking flat again.
+
+## Check a test shot
+
+View it small and in black and white:
+- The loaf should be the first thing you see, with a clear outline against the marble.
+- The cut face should be the most inviting bright area, with visible holes and texture.
+- The faucet, napkin and flour should all read second.
+- The title area should be free of hard shadow edges and highlights.
+
+If the crust blends into the shadows, lift it with the card. If the crumb blends into the marble, turn the loaf so more crust edge frames the cut face.

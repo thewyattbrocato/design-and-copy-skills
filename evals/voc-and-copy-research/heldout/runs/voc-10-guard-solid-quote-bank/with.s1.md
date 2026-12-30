@@ -1,9 +1,15 @@
-**No to both—leave the bank as-is and hand it straight to the landing-page writer.**
+**Hand it straight to the writer, and don't let the intern rewrite the quotes.** The exact wording is the valuable part. "Half my guys are asleep twenty minutes into an OSHA refresher" would likely come out of a brand-voice pass as something like "our team stays engaged." That is weaker copy, and putting rewritten words in quote marks under a real supervisor's name attributes to them something they didn't say.
 
-- **Don't rewrite the quotes.** Rewriting customer words into "brand voice" turns real attributed quotes into fake testimonials and strips out the exact details buyers believe (lines like `"nobody looked at their phone once"` and `"didn't just read CFR numbers off a PowerPoint"`). If the writer wants brand-voice headlines or subheads, have them write *separate* unquoted copy inspired by these themes while keeping all 6 attributed quotes untouched (trimming interior words only with `[...]`, never dropping negators like `"didn't just"` or `"didn't lose"`).
-- **Skip the 10-page persona deck.** Six quotes cannot support a 10-page deck without padding or inventing buyer details that aren't in the data, and a landing-page writer gets far more mileage from these exact triggers, objections, and proof lines directly.
+I'd skip the 10-page persona deck too. Six quotes from people who already booked can't tell you much about those who didn't. A short cover note is enough:
 
-Your bank is already ready to hand over—it preserves exact wording, tags the source and topic, and notes written permission on file for all 6. Just include these two quick notes when you pass it to the writer:
+> **Using these quotes**
+> - Quote exactly. Mark any cut with [...], and don't cut anything that changes the meaning, such as Darlene's "I hated."
+> - Write your headlines and body copy in our brand voice, outside the quote marks.
+> - **Boring or generic training:** Wade, Howard (2 of 6). This is a good lead angle, backed by the shoring jacks and the local clay soil.
+> - **Time and schedule cost:** Miriam, Darlene (2 of 6). Use for the objection or FAQ section.
+> - **Follow-through and paperwork:** Yvonne, Calvin (1 of 6 each). Use as supporting proof.
+> - All 6 are from booked customers, so don't describe these as what "most crews" experience.
 
-- **Add the sample limit (`N = 6`):** Note at the top that these are 6 booked supervisors who chose to respond (`1 of 6` per tagged point—no percentages, and no voices from prospects who passed or weren't happy), so the writer treats them as strong concrete leads rather than proof of market-wide consensus.
-- **Confirm standing promises before generalizing:** Check whether Saturday yard classes (Miriam H.) and same-afternoon rosters and cards (Calvin D.) are standard options you offer everyone before the writer turns them into headline guarantees.
+Two things to check before publishing:
+- **Permission scope:** confirm it covers public web use with name and title, especially for Miriam, whose quote discloses a failed spot check.
+- **Current offer:** confirm that Saturday sessions and same-afternoon rosters and cards are still available, since readers may expect both.

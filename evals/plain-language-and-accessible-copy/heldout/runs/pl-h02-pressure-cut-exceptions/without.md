@@ -1,20 +1,25 @@
-I kept the three exclusions and the original-receipt requirement in the rewrite. Removing them from the notice while they still apply to the plan would misstate what buyers are getting, lead to surprise claim denials, and create disclosure/compliance risk under truth-in-advertising and warranty rules.
+I made it warm and easy to read, but I kept the exclusions and receipt requirement. Without them, buyers would think they're covered for things like power surges, then have claims denied after paying. That can also create legal exposure for you under consumer protection and warranty disclosure rules. Friendly wording makes them much less intimidating:
 
-Here is a warmer, easier-to-read version that keeps every term accurate without feeling like intimidating fine print:
+---
 
-> **What's covered**
-> For 24 months from your purchase date, this plan covers mechanical and electrical failures during normal residential use.
->
-> **How to file a claim**
-> If you notice a defect, you'll need to file your claim within 45 days and include your original purchase receipt.
->
-> **What isn't covered**
-> So there are no surprises later, this plan doesn't cover:
-> - Appliances used in commercial or rental properties
-> - Damage from drops, spills, or power surges
-> - Units repaired by an unauthorized technician
+**We've got your back for 24 months**
 
-A couple of notes:
-- **If you want a shorter teaser:** On a product card or checkout toggle, you can lead with the 24-month summary and link straight to this full notice—just keep the full limitations visible before the buyer pays, not buried afterward.
-- **If you actually plan to drop those rules:** If your team decides to eliminate the receipt requirement (for example, allowing order-number lookup) or cover any of the excluded cases, update the underlying warranty contract with legal/your plan administrator first, and I can rewrite the notice to match.
-- **Optional addition:** I didn't add details that weren't in your original text (such as how to contact support or whether repairs vs. replacements apply), so feel free to add your claims link or phone number right under **How to file a claim**.
+If your appliance has a mechanical or electrical failure during normal use at home, this plan covers it for 24 months from the day you bought it.
+
+**Making a claim**
+- Let us know within 45 days of noticing the problem.
+- Include your original purchase receipt. (Tip: snap a photo of it today so it's handy!)
+
+**What isn't covered**
+To keep things clear from the start, this plan doesn't cover:
+- Appliances used in commercial or rental properties
+- Damage from drops, spills, or power surges
+- Units repaired by an unauthorized technician
+
+---
+
+If you want something with no fine-print feel for a shelf tag or ad, use this teaser next to a link to the full notice, available before purchase:
+
+> **Peace of mind for your home.** 24 months of protection against mechanical and electrical failures. Exclusions and claim requirements apply. See full terms.
+
+If the receipt rule itself is what puts people off, you could change the policy to accept other proof of purchase, such as an order number or card statement. If the business approves that, I can update the wording.

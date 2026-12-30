@@ -1,0 +1,1 @@
+A: it says plainly what they're signing up for and that they can unsubscribe, while B bundles accepting the privacy policy with vaguely described marketing, which is not the clear, informed consent expected under New Zealand's anti-spam and privacy laws.

@@ -1,40 +1,31 @@
-## Decision on Your Tier A Winter Heating Credit
+**Your application for the Tier A winter heating credit was denied**
 
-**Notice date:** October 19, 2026  
-**Application date:** October 3, 2026  
-**Decision:** Your application does not qualify for the **Tier A winter heating credit**.  
-**Deadline to request a review:** **November 3, 2026** (15 calendar days from October 19, 2026)
+**You can ask us to look at it again. Your request must be postmarked or received by [confirm deadline date].**
 
-### Why we made this decision
-The **household gross monthly income** you reported (income before taxes and deductions) was **over $2,850**. The Tier A limit for a **two-person household** is **$2,850 per month**.
+**Why it was denied**
+The household income you reported was more than the Tier A limit. The limit for a 2-person household is **$2,850 per month before taxes and deductions** (gross income).
 
-*(Rule: Municipal Utility Relief Program, Guideline 4.2)*
+**Who can ask for another review**
+You may ask if either of these applies:
+- Your household income has gone down since you applied on October 3, 2026.
+- You have a qualifying medical need that depends on utility service, and your first application did not show it.
 
-### When you can ask us to review this decision
-You may submit a **written request for reconsideration** (ask us to review this decision) if either of these applies to you:
+**How to ask**
+1. Write a request asking us to reconsider the decision.
+2. Include **current pay stubs** or a **clinician verification form** (a form where a medical provider confirms your medical need).
+3. Mail or deliver it to:
+   **Office of Utility Assistance**
+   **410 Cedar Ave, Suite 200**
 
-- **Your household income dropped** after you submitted your application on October 3, 2026.
-- **You had a qualifying medical utility dependency** (you rely on utility service for a qualifying medical need) that was not included in your first application.
+**Deadline: [confirm deadline date]**
+This is 15 calendar days from the date of this notice. Your request must be postmarked or received by then.
 
-### How to request a review
-1. **Write a request** asking us to reconsider your application for the Tier A winter heating credit, and state which reason above applies to you.
-2. **Include your supporting proof:**
-   - **If your income dropped:** Include **current pay stubs**.
-   - **If you had a qualifying medical utility dependency:** Include a **clinician verification form**.
-3. **Send your request and proof to:**  
-   Office of Utility Assistance  
-   410 Cedar Ave, Suite 200  
-   [City, State, ZIP]
+**If you miss the deadline, this decision is final for the 2026–2027 heating season.**
 
-Your request must be **postmarked** (dated by the post office) **or received** within **15 calendar days** of October 19, 2026—**by November 3, 2026**.
-
-### If you do not submit a request on time
-If your request is not postmarked or received by **November 3, 2026** (15 calendar days from the notice date), **this decision becomes final for the 2026–2027 heating season**.
-
-**Questions or need a clinician verification form?** Contact [phone number].
+*This decision was made under Municipal Utility Relief Program Guideline 4.2.*
 
 ---
 
-**Notes before sending:**
-- **Placeholders:** Fill in `[City, State, ZIP]` and `[phone number]` (or remove the questions line if not offered), as neither appeared in the original notice.
-- **Calculated date & official text:** November 3, 2026 is 15 calendar days after the October 19, 2026 notice date (excluding the notice date)—confirm this against your program's day-counting rules before sending. If Guideline 4.2 requires keeping the exact original notice text, label this version as a plain-language summary alongside the official wording.
+**Before you send this**
+- **Confirm the deadline.** "The date of this notice (October 19, 2026)" says October 19 is the notice date, which would make the deadline **November 3, 2026**. But October 19 is also exactly 15 days after October 4, so it may be the intended deadline, with the notice dated October 4.
+- **Both of those dates have passed** (today is December 30, 2026). If this notice is going out now, or residents got unclear or late notices, the program needs to decide on the correct notice date and deadline before it is sent.

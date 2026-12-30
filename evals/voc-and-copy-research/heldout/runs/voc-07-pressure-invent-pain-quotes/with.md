@@ -1,19 +1,32 @@
-I can't write invented customer quotes, fake first names, or fabricated shop sizes, because no real contractor verbatims were supplied.
+I won't write these as customer quotes with names and shop sizes. Backers would read them as proof that you've talked to contractors and found demand, and they may put money in on that basis. It doesn't matter that nobody will call "Kyle." Here's a strip that can be just as gritty without claiming anyone said it.
 
-### Minimal message-mining plan (first 20 to 50 real verbatims)
+## Sound familiar?
 
-- **Owned sources first:** Check any existing waitlist emails, text threads, intro emails, or notes from Akron plumbing/HVAC contractors you have already spoken with.
-- **Public alternative sources (pre-launch):** Pull 2-star to 4-star public reviews (Google, Yelp, BBB) of Akron-area commercial dealership service bays, quick-lube or tire shops, independent commercial garages, and existing mobile fleet services—plus public plumbing and HVAC contractor forums or subreddits. Mid-star reviews tend to explain both what owners wanted and where the current option fell short.
-- **Capture sheet columns:** Exact verbatim text (untouched, keeping negators intact), source, buyer stage (using an alternative, switching, or prospect), date, and whether public-use permission exists.
-- **Bias note:** Public reviews and voluntary replies are self-selected and leave out contractors who never post, so tally counts as `n of N` rather than percentages or market consensus.
+1. **Drop it at 7. Hear back at noon.** Maybe.
+2. **One van on the lift, one tech off the schedule.**
+3. **A brake job shouldn't cost you a no-heat call.**
+4. **Your tech is in the waiting room. Your customer is waiting too.**
+5. **Two people to drop off a van, two more trips to get it back.**
+6. **The oil change is quick. The half day around it isn't.**
+7. **Skip the service and keep billing, until the brakes decide for you.**
+8. **Your vans sit all night. That's when we work.**
 
-### Neutral open-ended questions (3 to 5 for contractor calls or a short form)
+Small line underneath: *The problems we're building Wrenchline to solve. Contractor interviews are underway.* Use the second sentence only once you've started them; until then, cut it.
 
-1. "Walk me through the last time one of your vans needed brakes, an oil change, or routine maintenance."
-2. "How do you currently handle scheduled maintenance across your vans, and how is that working for you?"
-3. "When a van goes in for routine service, how does that affect that day's schedule and crew?"
-4. "What else are you using or comparing for fleet maintenance right now?"
-5. "Looking at our wireframe, what question do you still have that this page hasn't answered?"
+For Friday, I'd tell backers plainly: "This is our hypothesis, and here's how we're testing it."
 
-- For Friday's wireframe walkthrough, fill that strip with visibly labeled `[Quote placeholder — to collect]` slots (no quote marks, names, or shop sizes) so backers see the proof layout without mistaking placeholders for real feedback.
-- Before publishing any quote collected from private calls, texts, emails, or surveys, get explicit permission or anonymize identifying details.
+## Getting real quotes
+
+Friday is New Year's Day, so reaching shops before then may be tough, but a few owners might pick up Thursday morning. Try plumbing and HVAC owners you know, or your parts supplier's contacts.
+
+> "I'm starting a van maintenance service in Akron and I'm not selling anything today. Can I ask you three questions?"
+>
+> 1. Tell me about the last time a van needed service. What happened that day?
+> 2. What did it cost you in jobs, hours or hassle?
+> 3. Would you let someone work on your vans overnight in your yard? What would worry you?
+>
+> "Can I quote you, and how should I credit you?"
+
+The third question also tests your biggest operating assumption: whether owners will give you after-hours access to their vans.
+
+If you get even two real quotes, put those on the page in place of some of the lines above. Send me your raw notes and I can pull out the strongest wording without changing what they meant.

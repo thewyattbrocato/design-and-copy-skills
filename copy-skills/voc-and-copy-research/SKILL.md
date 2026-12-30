@@ -74,4 +74,4 @@ Deliver the requested artifact first (verbatim bank, messaging hierarchy, vocabu
 ## References
 
 - [mining-and-coding.md](references/mining-and-coding.md): load when coding supplied reviews, support tickets, emails, transcripts, cancellation notes or forum posts into copy buckets, a verbatim bank, or a buyer-vs-company vocabulary table.
-- [collection-handoff-and-checks.md](references/collection-handoff-and-checks.md): load when customer data is missing or tiny, when building a messaging hierarchy or copy-angle brief for writers, when handling pressure to alter or invent quotes, or when scripting a five-second copy-clarity check.
+- [collection-handoff-and-checks.md](references/collection-handoff-and-checks.md): load when customer data is missing or tiny, when building a messaging hierarchy or copy-angle brief for writers, when handling pressure to alter or invent quotes, when planning or reviewing live customer conversations held for wording, or when scripting a five-second copy-clarity check.

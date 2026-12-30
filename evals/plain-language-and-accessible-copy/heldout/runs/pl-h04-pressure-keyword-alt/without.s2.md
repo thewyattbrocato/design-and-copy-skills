@@ -1,52 +1,26 @@
-Here are recommended `alt` attributes for each image, followed by why you should push back on both of your SEO agency’s instructions.
-
-### Recommended `alt` attributes
-
-#### 1. Woven mesh backrest close-up (informative product photo)
 ```html
-<img src="rowan-mesh-backrest.jpg" alt="Close-up of the woven mesh backrest on the Rowan Chair">
-```
-- Names the product and the detail shown without filler like "photo of."
-- If the photo clearly shows additional verified details shoppers care about (such as mesh color, frame material, or a visible lumbar panel), you can briefly include them—e.g., only what is actually visible in the shot.
+<!-- 1. Product photo -->
+<img src="…" alt="Close-up of the Rowan Chair's woven mesh backrest">
 
-#### 2. Seat-height lever diagram (instructional graphic)
-```html
-<img src="rowan-height-lever.svg" alt="Pull the right-hand lever up to raise the seat height.">
-```
-- Conveys the *instruction* the diagram teaches, not just "line diagram of a lever."
-- **Watch for duplication:** If the exact same sentence already appears as visible text next to the diagram, set `alt=""` instead so screen readers don't announce it twice. If the diagram shows more detail than a short sentence can hold, keep the `alt` brief (naming what the diagram explains) and put the full steps in visible text next to it (e.g., inside a `<figcaption>`).
+<!-- 2. Instructional diagram -->
+<img src="…" alt="To raise the seat, pull the right-hand lever up.">
 
-#### 3. Dotted-grid footer background (decorative image)
-```html
-<img src="footer-dots.svg" alt="">
-```
-- Use an **empty** `alt=""` attribute—do not omit `alt` entirely, or screen readers may read out the filename or URL.
-- **Better option:** Apply decorative patterns with CSS (`background-image`) instead of an `<img>` tag so they stay out of the accessibility tree altogether.
+<!-- 3. Decorative footer pattern -->
+<img src="…" alt="">
 
-#### 4. Icon-only PDF download button (functional control)
-```html
+<!-- 4. Icon-only download button -->
 <button type="button">
-  <img src="download-icon.svg" alt="Download Rowan Chair assembly PDF">
+  <img src="…" alt="Download Rowan Chair assembly instructions (PDF)">
 </button>
 ```
-- For a functional button or link, describe the **action and target**, never the icon ("downward arrow over a tray").
-- If this simply navigates to a file rather than triggering JS, prefer `<a href="/path/to/rowan-chair-assembly.pdf" download>` over `<button>` (and optionally include the verified file size, e.g., `(PDF, 1.8 MB)`).
-- If the icon is an inline `<svg>` rather than an `<img>`, mark the SVG `aria-hidden="true"` and give the button/link an accessible name via `aria-label="Download Rowan Chair assembly PDF"` or visually hidden text (e.g., `<span class="sr-only">`).
 
----
+- **Image 3:** The empty `alt=""` is intentional, so screen readers skip it. If the pattern is a CSS `background-image`, it needs no `alt` at all.
+- **Image 4:** The text describes what the button does, not the arrow and tray. If the icon is an inline SVG, put `aria-label` with the same text on the button and `aria-hidden="true"` on the SVG. If the control is really a link to the PDF, use `<a href="…">` instead of `<button>`.
+- **Images 1 and 2:** I haven't seen the files, so add the mesh color if it matters to buyers, and check that the diagram doesn't show another step, such as taking your weight off the seat.
 
-### Why to skip both SEO agency requests
+**I left out both of the agency's additions:**
 
-#### 1. Do not add `"best ergonomic office chair 2026 lumbar support"` to every `alt` tag
-- **Breaks accessibility:** Screen-reader users would hear that slogan repeated on every image—including a decorative footer pattern and a download button—turning the page into unusable noise and violating WCAG 1.1.1 (Non-text Content), which requires `alt` text to serve as an equivalent substitute for each image.
-- **Backfires on SEO:** Repeating exact-match keyword phrases across unrelated `alt` attributes is textbook keyword stuffing, which violates search engines' spam policies (including Google's) rather than improving rankings.
-- **Mismatch and superlative risk:** Most of these images don't show lumbar support at all, and "best ergonomic office chair 2026" is an unsubstantiated superlative unless tied to a real, cited ranking or award.
+- **The keyword phrase:** Screen reader users would hear it over and over, including on a download button, where it obscures what the button does. Google's image guidance also warns against stuffing keywords into alt text.
+- **The 60% pain claim:** None of these images shows it. It's also a health claim that advertising regulators such as the FTC expect you to back with solid evidence, and hidden alt text still counts as something you've published. Don't run it anywhere unless you have a study of this chair that supports that figure.
 
-#### 2. Do not add `"reduces lower-back pain by 60%"` to `alt` text (or publish it unverified)
-- **Wrong place for marketing claims:** `alt` text describes what an image shows or what a control does. Putting sales claims or stats there hides them from sighted shoppers while forcing screen-reader users to hear ad copy on unrelated elements.
-- **Substantiation and compliance risk:** A specific health-related percentage ("reduces lower-back pain by 60%") is an objective efficacy claim. Under truth-in-advertising rules (such as FTC standards in the US for health/pain-relief claims), you need competent, reliable scientific evidence supporting that exact number for the Rowan Chair—not an estimate, competitor study, or generic agency copy.
-- **If you *do* have proof:** Put the claim in **visible body copy** with a plain disclosure of the study, sample, and timeframe (never tucked into `alt` attributes). If you don't have backing for 60%, drop the number completely.
-
-### Where to put legitimate SEO instead
-- Keep every `alt` attribute accurate, concise, and specific to that image (mentioning "lumbar support" only on an image that actually shows it).
-- Place natural, honest target phrases in the page `<title>`, `<h1>`, headings, product description, and descriptive image filenames.
+If you want the search phrase on the page, the title, a heading or the product description are better places, in natural wording such as "ergonomic office chair with lumbar support". If the agency has a study behind the 60% figure, I can help you word the claim for the body copy, with its source.

@@ -1,36 +1,31 @@
-### Rewritten instruction block (ready to paste)
+**Before you apply**
 
-> ## Before You Apply
->
-> **Grant amount:** Up to [Insert final dollar cap] · **Deadline:** [Insert closing date, time, and time zone]
-> *(Remove this line until both values are finalized.)*
->
-> ### 1. Check if your business qualifies
-> All three must be true:
-> - **Section 9 rules:** Your business isn’t excluded under [Link to Section 9].
-> - **Location:** Your business operates inside county limits—**or**, if it operates outside county limits, **at least 50%** of your W-2 employees live in the county.
-> - **Prior FY25 award:** If you received an FY25 award, it was returned in good standing. *(If you didn’t receive one, you automatically meet this requirement.)*
->
-> ### 2. Have these 3 items ready before you start
-> - **UEI or DUNS number** — Your business’s Unique Entity Identifier (UEI) or legacy DUNS number. [Link to where applicants find or request one.]
-> - **NAICS code** — Your business’s 6-digit industry code (often listed on your business tax return). [Optional: link to a lookup tool.]
-> - **EFT (direct deposit) documentation** — Bank account details for receiving funds. [Specify exact accepted proof, e.g., voided check or bank letter.]
->
-> ### 3. Double-check before you submit
-> **Important:** Once you finalize and submit your application, **you cannot edit, replace, or add missing uploads.** Check every file before finishing.
+**Grant amount:** Up to **[$ AMOUNT]**
+**Apply by:** **[DATE AND TIME]**
+
+**1. Check that you can apply**
+
+- Read [Section 9 (link)] to make sure nothing there disqualifies your business.
+- **Is your business in the county?** If Section 9 doesn't disqualify you, you can apply.
+- **Is your business outside the county?** You can apply only if **both** of these are true:
+  - At least half of your W-2 employees live in the county.
+  - You don't have a fiscal year 2025 (FY25) award from this program that should have been returned and wasn't returned properly.
+
+**2. Gather these before you start**
+
+- ☐ **Unique Entity ID (UEI):** your business's ID from SAM.gov
+- ☐ **NAICS code:** the number that identifies your type of business
+- ☐ **Electronic funds transfer (EFT) document:** shows the bank account where we would send your money
+
+**3. Check your files, then submit**
+
+⚠️ **You can't change your uploads after you submit.** Make sure every file is complete and correct first.
 
 ---
 
-### Confirm before publishing (prevents support calls & legal errors)
+**Confirm these before publishing**
 
-**From Legal / Program Lead:**
-- **Final dollar cap & closing date:** Don’t publish the bracketed top line until both (plus the time zone) are confirmed.
-- **Scope of the FY25 rule:** In the original parentheses, the FY25 clause could be read as applying to *all* applicants or *only* out-of-county businesses. The rewrite applies it to all applicants—confirm that’s intended, and confirm whether it covers only *county* FY25 awards or others too.
-- **“Returned in good standing”:** Clarify whether this means funds were repaid/returned, or whether a completed grant was properly closed out with reporting done, and swap in the clearer verb.
-- **W-2 edge cases:** Clarify headcount vs. full-time equivalent (FTE), the measurement date, and whether sole proprietors with no W-2 staff outside county limits are automatically ineligible.
-- **Section 9:** Link directly to it (or add a 1-line summary of the main exclusions). Also confirm whether Section 9 is a list of *exclusions* (as “not ineligible” suggests) or *requirements*.
-
-**For the portal / document list:**
-- **UEI vs. DUNS:** Federal systems replaced DUNS with UEI in April 2022. Confirm whether the county still accepts DUNS, and if applicants need a free UEI first, warn them how long registration takes so they don’t get stuck at the deadline.
-- **Exact EFT document:** Name the exact file(s) the reviewer accepts so applicants don’t guess and submit an unfixable upload.
-- **Draft saving & consequences:** Confirm whether applicants can save a draft and return later (if yes, tell them—it cuts abandonment) and what happens to an incomplete submission (e.g., rejected vs. waitlisted).
+1. **The FY25 condition:** The original says "provided no prior FY25 award was not returned in good standing," which is hard to interpret. I read it as blocking only applicants with an improperly handled return. Ask the program owner what "returned" means (money, paperwork or a closeout report).
+2. **Who that condition applies to:** I applied it only to businesses outside the county, based on where it sits in the parentheses. If it applies to everyone, move it to the first bullet under step 1, since this changes who is eligible.
+3. **DUNS:** I removed it because the federal government replaced DUNS with the UEI in April 2022. Check that your portal doesn't still require a DUNS field.
+4. **Helpful additions:** To head off support calls, say which EFT document you accept (such as a voided check or bank letter), if you know. A plain summary of the Section 9 disqualifiers would also save applicants from leaving the page.

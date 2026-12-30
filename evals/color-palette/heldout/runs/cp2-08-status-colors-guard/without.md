@@ -1,22 +1,19 @@
-Mostly no. Keep the brand red out of the status colors.
+No, I wouldn't. Status colors need to mean something at a glance, and brand colors are chosen for identity. Your red makes this sharper: `#d93a35` is nearly the same as a typical error red, so anything "on-brand red" will read as **failed**.
 
-**The main problem is that your brand color already means "failed."** #d93a35 is a strong red, and in a deploy tool red reads as failure or danger. If primary buttons are that red, "Deploy" and "Approve" will look like error actions. If you also use it for failed status, the brand and the failure state become indistinguishable. Users scanning the dashboard shouldn't have to work out whether red means "click me" or "something broke."
+Use a conventional set instead, always with an icon and a text label:
 
-**Status colors are a convention, not a branding opportunity.** People read green, red, amber and blue as success, failure, caution and in-progress without thinking. Shifting them to fit a brand palette slows that reading down, and it's most costly when someone is looking for a broken deploy at 2am.
-
-**What I'd do:**
-
-| Status | Hue | Notes |
+| Status | Color | Icon |
 |---|---|---|
-| Succeeded | Green | Standard convention |
-| Failed | Red | A different red from the brand, more toward crimson or a cooler tone, so it doesn't match the buttons |
-| Running | Blue | Pair with a spinner or animation |
-| Waiting for approval | Amber/yellow | It needs a human, so it should read as "attention" without being an error |
+| Running | blue `#257de0` | spinner or half-filled circle |
+| Succeeded | green `#0aac23` | check |
+| Failed | red `#dc3c3d` | ✕ |
+| Waiting for approval | amber `#fbb315` | pause or person |
 
-**Other things to do:**
-- **Don't rely on color alone.** About 8% of men have some color-vision deficiency, and red vs. green is the common failure. Give each status a distinct icon (check, ✕, spinner, pause or clock) and a text label.
-- **Tone the statuses to sit with your brand.** You can still get the on-brand feel by matching their saturation and lightness to your palette, so they look like they belong together. Just don't change the hues.
-- **Consider a different primary button color.** If the brand red is limited to the logo and accents, it won't compete with status colors. If you want it on buttons, a status red that's clearly different from it matters even more.
-- **Check contrast.** Make sure each status color meets WCAG contrast (4.5:1 for text, 3:1 for icons and badges) on your dashboard background, in both light and dark themes if you support them.
+- **Icons and labels matter.** Red and green are hard to tell apart for many colorblind people.
+- **Keep label text in your normal text color** and let the icon or dot carry the status color. Amber in particular is very faint on white (about 1.8:1), so give its icon a dark glyph or outline.
+- **Separate failed from your buttons by shape.** The two reds will look alike, and you won't fix that by nudging the shade. Keep solid red fills for buttons, and show failure as an ✕ icon with "Failed", not as a solid red pill that looks clickable.
+- **Watch red buttons near deployments.** A red "Deploy" or "Approve" button can read as danger or as an error. On those screens, consider a neutral dark primary button.
 
-I can sketch a concrete palette with hex values that sits next to #d93a35 and passes contrast checks, if you'd like.
+Your brand can still show up in the header, logo, navigation highlights and primary actions elsewhere. It will stand out more if it isn't also doing status duty.
+
+These values are for a white background and come from a reference palette, with its blue borrowed for "running". I haven't run a colorblindness check on this exact set of four. If you have a dark mode or an off-white surface, I can check them against it and mock up the status rows next to your red button.

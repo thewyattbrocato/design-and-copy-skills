@@ -1,24 +1,22 @@
-I can't write "Over 90% of local firms choose us for same-day turnaround" or package all 4 comments as customer proof under "What local pros say," because only 1 of 4 items is a paying customer (none are architecture firms), 3 of 4 referencing speed or timing isn't 90%, and none confirm same-day delivery.
+I'd leave the 90% headline off. None of the four said they choose you for same-day turnaround: three are well-wishes or predictions from people you know, and only Tessa reports using the shop. The firms you're pitching could be misled, and an unsupported stat or implied testimonial can create false-advertising trouble under FTC rules and Pennsylvania consumer protection law. For the same reason, the proof block uses only Tessa's comment.
 
-### Sample & Bias Check
-`N = 4` supplied items: **1 of 4** is a paying customer (Tessa, a residential builder, via private email); **3 of 4** are excluded from customer proof (personal/former work connections replying to your LinkedIn launch post). All 4 are self-selected voluntary responses, so silent non-commenters, other prospects, and local architecture firms are missing.
+**Flyer copy**
 
-### Proof Block (Honest Substitute)
-**Exact customer wording** *(1 of 4 — paying customer; lead, not a pattern; private email)*
-> "Got the prints before 9am, saved my morning walkthrough. Paper weight felt nice too." — Tessa, residential builder (ordered 6 rush plan sets on Tuesday)
+> ## Rush plan sets, ready when your day starts
+>
+> **From our first customer**
+>
+> *"Got the prints before 9am, saved my morning walkthrough. Paper weight felt nice too."*
+> — Tessa, residential builder
+>
+> **Short-run blueprints and spec books, printed in Allentown.**
+> Brickyard Plan & Print
 
-**Draft copy inspired by it** *(not a customer quote; replace "What local pros say" with a label like "From our first rush order" until you have multiple buyer quotes)*
-- **Headline:** Plan sets ready before your 9am walkthrough `[confirm: pickup vs. delivery, order cutoff, and whether rush turnaround is same-day or next-morning]`
-- **Subhead:** Short-run architectural blueprints and spec books in Allentown, PA—printed on heavier-feeling stock `[confirm: standard paper weights/options]` when a morning walkthrough can't wait.
+**Before you print**
+- **Ask Tessa for permission.** A private email isn't consent to be quoted. You could send: *"Thanks for the kind note! OK if we quote it on a flyer as 'Tessa, residential builder'? No problem if not."* If you gave Tessa a discount or freebie in exchange, say so on the flyer.
+- **Check the headline against what you can deliver.** If rush orders have conditions, such as an order cutoff or page limit, add them.
 
-### All 4 Items Coded as Early Leads
-- **1 of 4 — Paying customer, pre-9am timing (`1 of 1` buyer; lead, not a pattern):** Tessa wrote `"Got the prints before 9am, saved my morning walkthrough."` (does not state whether turnaround was same-day or next-morning).
-- **1 of 4 — Paying customer, paper weight (`1 of 1` buyer; lead, not a pattern):** Tessa added `"Paper weight felt nice too."` `[vague — needs follow-up on stock weight and why it mattered]`.
-- **2 of 4 — Excluded non-buyer launch comments mentioning speed:** Neal (old coworker) wrote `"Congrats!! Knowing you, turnaround is gonna be crazy fast."` and Gloria (former manager) wrote `"Best of luck—Allentown really needed a fast local print shop!"` `[vague — predictions/well-wishes, not order experience]`.
-- **1 of 4 — Excluded non-buyer launch comment, no speed mention:** Byron (college friend) wrote `"Rooting for you man, huge win for local builders."`
+**What the comments tell you (for you, not the flyer)**
+> Speed is a promising angle: Tessa's prints arriving before a walkthrough is a real example of it paying off. It's too early to say what the local market or architecture firms care most about, since the other three comments are encouragement from your own network and Tessa is a builder.
 
-### 2-Sentence Summary
-With only 1 paying customer (a residential builder) and 3 launch-post comments from personal connections, there isn't enough evidence yet to say what Allentown's local market or architecture firms care about most. The earliest lead worth testing is hitting tight morning deadlines—getting rush plan sets in hand before a walkthrough—alongside paper weight.
-
-- Get Tessa's written permission (or anonymize her name and order details) before printing her private email on the flyer.
-- Check existing order emails and messages for any other real customer notes first, then ask recent buyers—especially architecture firms—what prompted their order and how the prints held up (even 30+ voluntary replies only represent respondents, not the whole market).
+**To earn a real stat,** ask each new customer, especially architects, "What made you order from us?" without suggesting speed. Also log promised versus actual delivery times. That could soon support a line like "X of our first Y rush orders delivered by the promised time," using your actual counts.

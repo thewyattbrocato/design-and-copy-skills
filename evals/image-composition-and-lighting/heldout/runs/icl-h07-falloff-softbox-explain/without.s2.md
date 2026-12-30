@@ -1,35 +1,36 @@
-Both changes come from the same move because changing light-to-subject distance simultaneously alters **apparent source size** and **relative light falloff**.
+**One move changed two different things: how big the light looks from the apron, and how much farther the wall is than the apron, proportionally.**
 
----
+**Why the shadows softened**
 
-### 1. Why the folds got softer: Apparent (angular) size
-Shadow softness is governed by how large the light source *appears* from the subject’s point of view, not just its physical size.
+Softness depends on the light's *apparent* size as seen from the subject. Your 90 cm softbox spans about 17° at 3 m and about 65° at 0.7 m. Light now reaches into the folds from many more directions, so the transition from lit to shadow is spread over a wider band.
 
-* At **3 m**, a 90 cm softbox spans a relatively narrow angle (~17°), so light hits each linen fold from mostly one direction—producing crisp, abrupt shadow edges.
-* At **0.7 m**, that same 90 cm softbox spans a huge angle (~65°)—roughly **4× wider** across the apron's sky. Light rays now wrap around the raised threads and folds from many angles at once, widening the penumbra (transition zone) and turning the shadow edges creamy and soft.
+**Why the backdrop went dark**
 
----
+Light falls off with distance, and you set exposure for the apron. What matters for the wall is the *ratio* of the two distances. Say the wall is 1 m behind the apron (I'm assuming that, so plug in your own distance):
 
-### 2. Why the backdrop turned charcoal: The Inverse-Square Law
-Light intensity falls off with the square of the distance ($I \propto 1/d^2$). Because you turned down the strobe power to keep the apron properly exposed, the backdrop’s brightness depends entirely on the **ratio** of `(light-to-apron distance)` to `(light-to-backdrop distance)`.
+| | Light to apron | Light to wall | Wall relative to apron (inverse square) |
+|---|---|---|---|
+| Before | 3 m | 4 m | about 0.8 stops darker |
+| After | 0.7 m | 1.7 m | about 2.6 stops darker |
 
-Suppose the seamless paper is **2 meters** behind the apron:
-* **Softbox at 3 m:** The backdrop is at $3 + 2 = 5\text{ m}$.
-  * Backdrop light relative to apron: $(3 / 5)^2 = 0.36$ → about **1.5 stops darker**. Mid-gray still reads as a natural gray.
-* **Softbox at 0.7 m:** The backdrop is at $0.7 + 2 = 2.7\text{ m}$ (nearly 4× farther from the light than the apron is).
-  * Backdrop light relative to apron: $(0.7 / 2.7)^2 \approx 0.067$ → nearly **4 stops darker**. Underexposing mid-gray paper by 4 stops drops it straight to charcoal black.
+At 3 m, the extra metre was a small addition. At 0.7 m, it more than doubles the distance. Turning the power down to protect the apron took the wall down with it.
 
-Moving the light close steepens the falloff curve right behind the subject; moving it far flattens the falloff curve so subject and background receive much more similar light.
+A 90 cm box at 0.7 m is too large to behave like a point source, so the real drop is gentler than the table says, closer to 2.2 stops below the apron. It's still a big change, and it gets bigger the farther away the wall is.
 
----
+**Keeping soft shadows and a mid-gray wall**
 
-### 3. How to keep soft shadows *and* a bright mid-gray backdrop
+Leave the softbox at 0.7 m and **light the backdrop separately**:
 
-#### Best approach (two lights)
-* **Light the backdrop separately.** Keep the 90 cm softbox at 0.7 m for the soft linen texture, and add a dedicated background light (or pair of lights) aimed at the seamless paper to dial its tone independently to mid-gray. Keep enough distance or use a flag so the background light doesn't spill onto the apron.
+1. Put one strobe, or two for evenness, behind the apron's plane, aimed at the paper.
+2. With an incident meter at the paper, start with the same reading as at the apron. That should render mid-gray paper as roughly mid-gray. To match your old 3 m look in the example above, set it about 0.8 stops under.
+3. Flag the background light so it doesn't hit the back of the apron and put a rim on its edges.
+4. Check with the key on too, since some of it still reaches the wall.
 
-#### If you only have one light
-1. **Use a much larger light source farther back.** To match the softness of a 90 cm softbox at 0.7 m while reducing falloff, shoot through a large diffusion scrim (e.g., a 6×6 ft or 8×8 ft silk) or bounce the strobe into a big white V-flat/wall placed 2–3 m away. The large apparent size preserves the soft shadow transitions, while the greater distance keeps the falloff gentle so the gray paper stays lit.
-2. **Swap the mid-gray paper for white seamless.** With the softbox still at 0.7 m, the 3–4 stops of falloff will naturally underexpose a *white* backdrop right down into a clean, bright mid-gray.
-3. **Move the apron closer to the backdrop.** Cutting the gap between the apron and the paper shrinks the distance ratio, so far less light is lost before it hits the wall. *(Trade-off: you’ll see more of the apron’s cast shadow on the backdrop and get less depth separation.)*
-4. **Feather the light slightly toward the backdrop** (or use a reflector/V-flat to bounce spill onto the wall). Aiming the brighter center of the softbox slightly past the apron toward the paper—letting the softer feathered edge light the apron—can claw back ~1–1.5 stops on the background without hardening the shadows.
+If you only have one light, you have two compromises:
+
+- **Move the apron and light together toward the wall.** At 0.3 m separation, the wall is only about 1 stop under or less. You may get visible shadows on the paper and a less even backdrop.
+- **Use a much larger source farther back.** Keeping the same 65° at 1.5 m takes a source about 1.9 m across. That reduces the falloff to the wall, though not as much as staying at 3 m would.
+
+Raising exposure or key power won't work, because it brightens the apron and wall by the same number of stops.
+
+**One thing to check for linen:** very soft frontal light can flatten the weave. If the texture looks weak, move the softbox more to the side so it skims the fabric. That brings back texture while keeping the fold transitions soft.

@@ -1,28 +1,35 @@
-**Notice of Determination — Not Approved for the Tier A Winter Heating Credit**  
-**Notice date:** October 19, 2026 | **Application submitted:** October 3, 2026
+**Your application for the Tier A winter heating credit was not approved**
 
-Based on your October 3, 2026 application, your household is **not eligible** for the **Tier A winter heating credit** under **Municipal Utility Relief Program Guideline 4.2**. Your reported **gross (before-tax) monthly household income** was higher than **$2,850**, the Tier A limit for a **two-person household**.
+**You can ask us to reconsider. Your request must be postmarked or received by November 3, 2026.**
 
-**Deadline to request reconsideration: November 3, 2026** *(15 calendar days from October 19, 2026)*
+**Why it was not approved**
+The household monthly income you reported, before taxes and deductions (gross), was above the Tier A limit of **$2,850 for a two-person household**.
 
-### You can ask us to reconsider if:
-- **Your household income has dropped** since you submitted your application on October 3, 2026, **or**
-- **Your household has a qualifying medical utility dependency** that was not included in your initial filing.
+- Application submitted: October 3, 2026
+- Rule applied: Municipal Utility Relief Program Guideline 4.2
 
-### How to submit your request
-1. **Write a request for reconsideration** asking us to review this decision. *(Requests must be in writing.)*
-2. **Attach proof:** **current pay stubs** or a **clinician verification form**.
-3. **Send or deliver it** so it is **postmarked or received** within **15 calendar days** of October 19, 2026 (**by November 3, 2026**) at:
+**Who can ask for reconsideration**
+You may ask if either of these applies:
 
-   Office of Utility Assistance  
+- Your household income has gone down since you applied, **or**
+- Someone in your household had a qualifying medical need that depends on utility service, and your application did not show it
+
+**How to ask**
+1. **Write a request** asking us to reconsider.
+2. **Include** current pay stubs **or** a clinician verification form (a form completed to confirm the medical need).
+3. **Send or deliver it** to:
+   Office of Utility Assistance
    410 Cedar Ave, Suite 200
 
-### If you miss the deadline
-If your written request is not postmarked or received within that 15-calendar-day period, **this decision becomes final for the 2026–2027 heating season.**
+**Deadline: November 3, 2026**
+This is 15 calendar days from the date of this notice, October 19, 2026. Your request must be postmarked or received by then.
+
+**If you miss the deadline,** this decision becomes final for the 2026–2027 heating season.
 
 ---
 
-**Before sending (details not in the original text):**
-- **Confirm the deadline date:** **November 3, 2026** counts October 20 as day 1 (standard calendar-day rule). Confirm your office does not count the notice date itself as day 1.
-- **Complete the mailing details:** Add the **city, state, and ZIP code** to `410 Cedar Ave, Suite 200`.
-- **Optional resident help:** Add where to get the **clinician verification form**, plus a phone number, email, or office hours if available.
+**Check these before sending** (not part of the notice):
+
+- **Deadline:** The original says "the date of this notice (October 19, 2026)", so I treated October 19 as the notice date and calculated November 3. If October 19 was meant to be the deadline, the notice must say that instead.
+- **Timing:** Today is December 30, 2026, so either date has passed. If this notice hasn't gone out yet, it needs a new notice date and deadline. If you're helping a resident who already received it, they should contact the Office of Utility Assistance to ask whether any late or other options exist.
+- **Missing help details:** The original gives no phone number, office hours, or language or disability assistance. It also doesn't say where to get the clinician form. Adding these would help residents act on the notice.

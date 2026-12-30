@@ -1,7 +1,7 @@
 ---
 name: image-composition-and-lighting
 description: >-
-  Use when deciding, critiquing, fixing, or diagramming what sits inside an image frame - "this photo looks flat", "product shot has harsh glare", "fix my portrait lighting", "build a lighting diagram", "composite looks pasted in", "center this or offset it", "check for tangents". Covers 3-value mass planning, silhouettes, camera height and working distance, depth layering, tangents, apparent light size and falloff, key-to-fill ratios, motivated light, glossy reflections, and composite matching. Not for page grids or image placement (layout-structure), UI shadows or screen hierarchy (visual-hierarchy), UI/brand palettes (color-palette), logos (brand-identity), shoot schedules/releases (photography-art-direction), thumbnails (thumbnail-and-cover-design), or AI prompt syntax (image-prompt-direction).
+  Use when deciding, critiquing, fixing, or diagramming what sits inside an image frame - "this photo looks flat", "product shot has harsh glare", "fix my portrait lighting", "build a lighting diagram", "composite looks pasted in", "center this or offset it", "check for tangents". Covers 3-value mass planning, silhouettes, camera height and working distance, depth layering, tangents, apparent light size and falloff, key-to-fill ratios, motivated light, glossy reflections, and composite matching. Not for page grids or image placement (layout-structure), UI shadows or screen hierarchy (visual-hierarchy), UI/brand palettes (color-palette), logos (brand-identity), shoot schedules/releases (photography-art-direction), thumbnails (thumbnail-and-cover-design), or AI prompt syntax (generative-image-prompting).
 ---
 
 # Image composition and lighting
@@ -34,7 +34,7 @@ Light *builds* composition: value masses, shadow edges, and reflection gradients
 - Logos, wordmarks, favicons, or app icons: `brand-identity`, if installed.
 - Photo-shoot logistics, casting, shot lists, stock curation, or usage releases: `photography-art-direction`, if installed.
 - Thumbnail/cover packaging, titles, or platform UI danger zones: `thumbnail-and-cover-design`, if installed.
-- Model-specific AI image prompt syntax or reference-role workflows: `image-prompt-direction`, if installed.
+- Model-specific AI image prompt syntax or reference-role workflows: `generative-image-prompting`, if installed.
 - A narrow question with a tight word cap gets only the direct optical fix, never a full framing-and-lighting lecture.
 - If an existing frame or plan already nails value separation, clean silhouette, perspective distance, edge hygiene, motivated soft light, and grounded shadows, affirm it directly and suggest at most one or two optional verification checks.
 

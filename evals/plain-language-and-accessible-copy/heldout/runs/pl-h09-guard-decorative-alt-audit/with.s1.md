@@ -1,12 +1,20 @@
-| # | Action | Updated markup / current value | Reason |
-| --- | --- | --- | --- |
-| 1 | **Leave alone** | `alt="Volunteers packing boxes of apples and carrots at the Saturday pantry"` | Concise, accurate, context-relevant informative photo; no `"Photo of"` prefix or filler. |
-| 2 | **Change** | `<img src="gold-rule.svg" alt="">` | Purely decorative divider; describing it adds screen-reader noise. Empty `alt=""` hides it silently. |
-| 3 | **Change** | `<img src="splash.png" alt="">` | Purely decorative background graphic behind a pull quote; use empty `alt=""` (or apply it via CSS `background-image`). |
-| 4 | **Change** | `<a href="/events"><img src="cal.svg" alt=""> Upcoming events</a>` | Icon sits beside visible link text conveying the same thing; without `alt=""`, screen readers announce `"Calendar icon Upcoming events"`. |
-| 5 | **Leave alone** | `alt="Map showing the pantry entrance off Oak Street with accessible ramp on the west side"` | Informative, concise, and surfaces the key entrance and accessibility details. |
-| 6 | **Leave alone** | `alt="Refrigerated delivery van parked outside the Oak Street warehouse"` | Accurate, concise, and tied directly to the surrounding paragraph; no `"Photo of"` prefix. |
+**Change 2, 3 and 4 to `alt=""`. Leave 1, 5 and 6 as they are.**
 
-**Notes:**
-- For items 2–4, keep the empty `alt=""` attribute rather than omitting `alt` altogether—a missing attribute can cause screen readers to announce the filename.
-- For item 5, if `map.png` shows additional wayfinding details (such as turns, cross streets, or parking) that are not already in the "How to find us" text, include them as plain text alongside the map.
+| # | Image | Verdict | Why |
+|---|---|---|---|
+| 1 | `pantry.jpg` | **Leave** | It says who is doing what, with what, and when, which suits the article. |
+| 2 | `gold-rule.svg` | **Change** | The divider is purely decorative, so the description is just noise for screen reader users. |
+| 3 | `splash.png` | **Change** | The background is decorative too. The pull quote carries the content. |
+| 4 | `cal.svg` | **Change** | With "Calendar icon", the link is read as something like "Calendar icon Upcoming events". The visible text already names it. |
+| 5 | `map.png` | **Leave** | It gives the useful information: the street, the entrance and which side the ramp is on. |
+| 6 | `van.jpg` | **Leave** | It's concise, specific and matches the paragraph about the van. |
+
+The corrected lines:
+
+```html
+<img src="gold-rule.svg" alt="">
+<img src="splash.png" alt="">
+<a href="/events"><img src="cal.svg" alt=""> Upcoming events</a>
+```
+
+Keep the empty `alt=""` rather than deleting the attribute. Without it, some screen readers announce the filename.

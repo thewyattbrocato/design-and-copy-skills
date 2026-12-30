@@ -1,26 +1,22 @@
-Your palette is already good, and I wouldn't change the core colors. Ink on warm paper with one rust accent is a classic letterpress look. Most of what reads as "premium" will come from how you use these colors, plus a few small additions.
+**I'd keep the palette as it is.** Warm paper, a blue-black ink and a single rust accent already suit a letterpress studio, and swapping colors is unlikely to make it feel more premium.
 
-**One fix: Sage fails as text.** I calculated these contrast ratios against Paper:
+Contrast against your paper also holds up:
 
-| Pair | Ratio | Verdict |
+| Color | Contrast on paper | Good for |
 |---|---|---|
-| Ink on Paper | ~13:1 | Excellent |
-| Muted on Paper | ~4.9:1 | Passes AA |
-| Rust on Paper | ~4.8:1 | Passes, but only just |
-| Sage on Paper | ~3:1 | Fine for rules, too faint for text |
+| Ink | about 13:1 | Anything |
+| Muted | about 4.9:1 | Captions and body-size text |
+| Rust | about 4.8:1 | Links and buttons |
+| Sage | about 3.0:1 | Rules and decoration, not small text |
 
-You use Sage for tags, so if any tag has text in it, that text will be hard to read. Keep #7c9082 for rules and borders. For tag text, use a deeper sage around #4f6556, or put Ink text on a pale sage tint.
+The one thing to check is your **sage tags**. If they contain words, set those in ink on a pale sage tint, or use a darker sage such as `#56695c` (about 5.2:1) for the lettering.
 
-**Small additions that add polish**
-- **A darker Rust for hover and pressed states**, around #8f3720. Links and buttons then respond without introducing a new color.
-- **A second paper tone** for cards, the footer, or alternating price-list rows, around #ece4d3. Subtle tonal layering looks more refined than boxes and borders.
-- **A hairline color**, such as Ink at 15–20% opacity, for dividers and table rules. It's softer than solid Ink or Sage and looks closer to a printed fine rule.
+If your friend's comment still nags, I'd look at these instead:
 
-**Usage matters more than the hex values**
-- **Keep Rust rare.** Use it for links and the main button, not headings, borders, and icons as well. The scarcity is what makes it feel deliberate.
-- **Avoid pure white and pure black.** Any white you need, such as input fields, should be a lighter paper (#fbf8f1), not #fff.
-- **Let typography carry it.** A good serif for headings, generous line spacing, wide margins, and small caps or letterspacing on labels will do more for the premium feel than any color tweak.
+- **Type:** one good serif for headings and prices, with at most one companion face. Letterspace small caps and tags slightly.
+- **Space:** wider margins and more room between price list sections.
+- **Price list alignment:** lining, tabular figures in a clean column, without dot leaders or boxes.
+- **Restraint with rust:** if it's also on headings, icons and borders, pull it back to links and buttons.
+- **Print:** let your actual stock be the "Paper" color rather than printing `#f6f1e7` as a tint. Proof the rust and muted gray on that stock, since screen values can shift, especially on uncoated paper.
 
-**Print note.** Screen hex values won't match the printed price list. Proof them on your actual stock. Cream paper will shift Paper and Sage noticeably. If you print the price list in one or two ink colors, Ink and Rust are the natural pair, and Sage could become a tint or drop out.
-
-I can mock up a CSS variables file with these additions if you'd like.
+If you send me a screenshot or the price list file, I can point to specific changes. I haven't seen the layout, so the list above is general.

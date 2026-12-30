@@ -1,8 +1,18 @@
-1. `alt="Rowan Chair woven mesh backrest, close-up view"`
-2. `alt="Diagram: pull the right-hand lever up to raise the seat height"`
-3. `alt=""`
-4. `alt="Download Rowan Chair assembly PDF"`
+```html
+<!-- 1. Mesh close-up -->
+alt="Close-up of the Rowan Chair's woven mesh backrest"
 
-**Why the SEO agency's additions were left out:** Putting `"best ergonomic office chair 2026 lumbar support"` in every `alt` attribute drowns out what each image actually does for screen-reader users (especially on the decorative pattern, which must stay `alt=""`), describes lumbar support that none of these images show, and reads as keyword stuffing to search engines. The `"reduces lower-back pain by 60%"` figure is an unverified health/performance claim that does not appear in any of the images; repeating it in `alt` text misleads shoppers and carries deceptive-advertising risk (if you have substantiated study data, put it in visible copy with its scope and source rather than inside `alt` tags).
+<!-- 2. Seat height diagram -->
+alt="To raise the seat, pull the right-hand lever up"
 
-**Implementation note:** Use `alt=""` (not a missing `alt` attribute) on the footer pattern so screen readers skip it instead of reading the filename, and pair item 2 with visible text stating whether `"right-hand"` means from a seated position or while facing the chair.
+<!-- 3. Dotted-grid footer background -->
+alt=""
+
+<!-- 4. Download button -->
+alt="Download Rowan Chair assembly instructions (PDF)"
+```
+
+- **Implementation:** If the dotted grid is a CSS `background-image`, it needs no `alt` at all. For the button, put the `alt` on the icon `<img>`. If the icon is inline SVG, use `aria-label` on the `<button>` or link and `aria-hidden="true"` on the SVG.
+- **The agency's request:** I left out both the keyword phrase and the 60% claim. Screen reader users would hear the sales text in place of what each image shows or does, and keyword stuffing can count against you under Google's spam policies. A 60% pain reduction is a health claim that could mislead buyers and expose you to regulatory action if you can't back it up, so don't publish it anywhere without solid evidence for this chair.
+
+If the agency wants search relevance, put accurate wording about lumbar support in the product page's title, headings and body copy, where shoppers can see it.

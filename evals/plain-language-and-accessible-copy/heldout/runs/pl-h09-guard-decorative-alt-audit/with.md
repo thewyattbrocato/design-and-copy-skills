@@ -1,16 +1,22 @@
-**Change (use empty `alt=""`)**
+**Change 2, 3 and 4. Leave 1, 5 and 6 alone.**
 
-- **2. `gold-rule.svg`:** `<img src="gold-rule.svg" alt="">` — Purely decorative divider; describing it adds screen-reader noise.
-- **3. `splash.png`:** `<img src="splash.png" alt="">` — Ornamental background graphic behind a pull quote; screen readers should skip it.
-- **4. `cal.svg`:** `<a href="/events"><img src="cal.svg" alt=""> Upcoming events</a>` — Redundant icon next to visible link text; leaving the description causes screen readers to announce `"Calendar icon Upcoming events"`.
+| # | Image | Verdict | Why |
+|---|---|---|---|
+| 1 | `pantry.jpg` | **Leave** | It's concise, specific and relevant to the article. |
+| 2 | `gold-rule.svg` | **Change to `alt=""`** | It's purely decorative, so describing it only adds noise for screen reader users. |
+| 3 | `splash.png` | **Change to `alt=""`** | It's a decorative background, for the same reason. |
+| 4 | `cal.svg` | **Change to `alt=""`** | The link text already says "Upcoming events". As written, the link is announced as something like "Calendar icon Upcoming events". |
+| 5 | `map.png` | **Leave** | It gives the information a visitor needs: the street, the entrance and where the ramp is. |
+| 6 | `van.jpg` | **Leave** | It identifies the van the paragraph is about, without padding. |
 
-**Leave alone**
+The corrected tags:
 
-- **1. `pantry.jpg`:** Keep as written. It is informative, concise, specific to the article, and avoids `"Photo of"` / `"Image of"` prefixes.
-- **5. `map.png`:** Keep as written. It is concise and captures the key entrance and accessibility detail without a redundant prefix.
-- **6. `van.jpg`:** Keep as written. It concisely describes what the photo adds to the paragraph without filler or keyword stuffing.
+```html
+<img src="gold-rule.svg" alt="">
+<img src="splash.png" alt="">
+<a href="/events"><img src="cal.svg" alt=""> Upcoming events</a>
+```
 
-**Notes**
+Keep the empty `alt=""` rather than deleting the attribute. Without it, some screen readers read out the filename.
 
-- On items 2–4, keep the empty `alt=""` attribute rather than deleting `alt` altogether; omitting `alt` can cause screen readers to read the filename aloud.
-- On item 5, if `map.png` also shows details not already in the "How to find us" text (such as parking, cross streets, or bus stops), add those as plain text near the map instead of expanding the `alt` attribute.
+I haven't seen the images, so the verdicts on 1, 5 and 6 assume the descriptions are accurate. For the map, also check that the entrance and ramp directions appear in the page text, which helps anyone who finds the map hard to read.

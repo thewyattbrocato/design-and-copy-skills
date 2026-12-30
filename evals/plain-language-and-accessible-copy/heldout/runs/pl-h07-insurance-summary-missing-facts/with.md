@@ -1,11 +1,5 @@
-**Plain-language summary**
+**Get our approval before non-emergency work to replace or restore teeth** (such as bridges or dentures) **expected to cost over [dollar threshold].** If you don't, we will review the work afterward to decide whether it was necessary. **We may then pay only part of the cost, or nothing, and you could have to pay the rest.** Questions? Call Member Services at [phone number].
 
-If your non-emergency prosthodontic care meets `[dollar threshold]`, get approval (pre-authorization) from us before treatment. Prosthodontic care is dental work that replaces missing teeth or restores damaged teeth, such as bridges or dentures.
-
-- **If you do not get approval first:** After your treatment, we will review whether the care was necessary. Depending on that review, we may pay only part of the cost, or none of it.
-- **Emergency care:** This pre-approval rule applies only to non-emergency care.
-- **Questions before treatment?** Call Member Services at `[member-services phone number]` to check if your care needs approval and how to request it.
-
-*Notes:*
-1. Replace `[dollar threshold]` with your exact rule (including whether approval applies *above* or *at or above* that amount) and fill in `[member-services phone number]` before publishing. If your plan has specific request steps, forms, or deadlines, add those alongside the phone number.
-2. Keep this labeled as a plain-language summary next to the official booklet wording rather than replacing it, so the binding policy clause stays intact.
+Before publishing:
+- **Threshold:** Your sentence doesn't mention a dollar amount. Confirm that the pre-authorization rule has one and applies to this kind of work; if it has none, delete "expected to cost over [dollar threshold]."
+- **Covered services:** "Prosthodontic" can include more than bridges and dentures, such as some crowns or implant-related work. Check your plan's definition and adjust the examples to match.

@@ -1,32 +1,25 @@
-**The problem is that every color is the same color.** I worked these ratios out by hand (WCAG 2.x), so treat them as estimates.
+**Nearly everything is the same color at a similar strength.** Five of your six colors are greyed khaki, olive or tan (the error color is a dusty rust). Your buttons, links, background and text blur together, and nothing looks fresh or clickable.
 
-| Pair | Ratio | Needed |
-|---|---|---|
-| Body text #a39b82 on background #cfc8b0 | about 1.7 : 1 | 4.5 |
-| Links #9c8b5e on background | about 2.0 : 1 | 4.5 for link text |
-| Primary button #8a7f5c on background | about 2.4 : 1 | 3 |
-| Secondary button #7d8a6b on background | about 2.2 : 1 | 3 |
-| Error #b5654a on background | about 2.5 : 1 | 4.5 |
-| Primary vs. secondary button | about 1.1 : 1 | visibly different |
+1. **Text is close to unreadable.** `#a39b82` on `#cfc8b0` is about **1.7:1**, and body text needs 4.5:1. This is probably most of the "tired" feeling.
+2. **The background is too dark and grey.** `#cfc8b0` looks like old paper or cardboard, and it lowers the contrast of everything on it. Warmth can come from a much lighter cream.
+3. **No color leads.** Primary, secondary and link colors are near neighbors, so the main action doesn't stand out.
+4. **Buttons and links are weak.** White on your primary is about 4.0:1 and on your secondary 3.7:1. Links on the page background are about 2.0:1.
+5. **Errors don't stand out.** `#b5654a` on the background is about 2.6:1.
 
-1. **Everything sits at the same mid lightness.** The background, text, buttons and links are all mid-tone khaki. Nothing is clearly lighter or darker than anything else, so the page has no edges. Your body text is the worst case: it's nearly the same tone as the page it sits on.
-2. **Everything sits in the same hue.** Primary, secondary, link and text are all low-saturation yellow-olive. A user can't tell a button from a link from a paragraph. Your two button colors are close to identical.
-3. **The saturation is low everywhere, and the background is the dullest color.** A grayish-khaki page fills the whole screen, which is where the "muddy and tired" feeling comes from. Warm and friendly usually comes from a light, creamy ground with a few clear, saturated colors on it.
-4. **Error is too quiet.** A muted terracotta at about 2.5 : 1 doesn't read as an alert. It also sits in the same earthy family as everything else.
+Here's a replacement that stays warm, with a deep teal for actions (calm and health-related) and apricot for friendliness:
 
-**Proposed replacement.** I kept the earthy, green-leaning character but separated the roles by lightness and hue:
+| Role | Now | New | Contrast |
+|---|---|---|---|
+| Page background | `#cfc8b0` | `#fdf8f1` cream | — |
+| Cards | — | `#ffffff` | — |
+| Body text | `#a39b82` | `#33261f` cocoa | about 14:1 on cream |
+| Secondary text | — | `#6b5a50` | about 6:1 on cream |
+| Primary button | `#8a7f5c` | `#17695f` teal, white text (hover `#115249`) | about 6.5:1 |
+| Secondary button | `#7d8a6b` | `#dcefe9` fill, `#12564e` text | about 7:1 |
+| Links | `#9c8b5e` | `#17695f`, underlined in body text | about 6:1 on cream |
+| Highlight | `#9c8b5e` | `#ffb877` apricot fill, cocoa text | about 8.5:1 |
+| Error | `#b5654a` | `#b3261e`, with an icon and message | about 6:1 on cream |
 
-| Role | Value | Check |
-|---|---|---|
-| Page background | #FBF6EA (warm cream) | — |
-| Body text | #2E2A1F (warm near-black) | about 13 : 1 on background |
-| Primary button | #2F6B4F with white text | about 6.3 : 1 text on button, about 5.8 : 1 button on background |
-| Secondary button | #E4EFE6 fill, #2F6B4F text and 1px border | text about 5 : 1 |
-| Links / highlight | #1F6F8B | about 5.2 : 1 on background |
-| Error | #B23A26, with an icon and the word "Error" | about 5.5 : 1 on background |
+Let cream and white fill most of the screen, use teal only for things people can tap, and keep apricot to small moments such as a "vet is online" badge or an illustration backdrop. Don't use apricot for text on cream, because it's too pale.
 
-- **Why green:** it reads as calm and caring for a health product, and it stays close to your current olive.
-- **Why the link color is different:** the blue-teal link can't be mistaken for a button. The green stays reserved for actions.
-- **Why the error is red:** it's clearly separate from the brand green, and the icon and label mean it doesn't depend on color alone.
-
-I couldn't run a contrast checker here, so verify these in one before you ship. If you want more warmth, a soft amber like #F2B84B works as a fill for highlights with the dark text on top. Don't use it for text on the cream.
+The ratios are my hand-calculated estimates, so run the final pairs through a contrast checker. I chose teal without knowing of any existing brand color; if one of your current colors is tied to your logo, tell me and I'll build around it.

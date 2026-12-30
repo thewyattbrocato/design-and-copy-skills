@@ -1,0 +1,1 @@
+A: it says plainly what people are signing up for, who it's from and that they can unsubscribe, whereas B is vague and bundles privacy policy acceptance into marketing consent, which shouldn't hang on one tickbox.

@@ -1,16 +1,9 @@
-**Length:** 66 words as written (~73 spoken words with a spoken URL) — about 30 seconds at a relaxed host-read pace (~145 wpm).
+**Hearthstone Roasters: 30-second host read**
 
----
+> This episode is brought to you by Hearthstone Roasters and their whole-bean coffee subscription. Hearthstone roasts to order every Tuesday, so your beans are roasted for you instead of sitting around waiting for a buyer. They ship in compostable bags, and you grind them fresh at home. Got a full shelf, or heading out of town? They'll text you a link, and you can pause or skip anytime. No need to dig for a password at seven in the morning. If you want your next cup to start with freshly roasted beans, look up Hearthstone Roasters and check out the whole-bean subscription.
 
-This episode is brought to you by Hearthstone Roasters.
+That's about 90 words, or roughly 30 seconds at a relaxed pace.
 
-Their whole-bean subscription keeps things simple. Your beans are roasted to order on Tuesdays and ship in compostable bags. And if you're traveling or still working through your last bag, you can pause or skip anytime right from a text link.
-
-If you'd like to check it out, go to `[URL]`. Again, that's Hearthstone Roasters at `[URL]`.
-
----
-
-**Notes:**
-- Replace `[URL]` with your actual page (or swap the CTA to *"check the link in the show notes"*).
-- No promo code, discount, subscriber count, shipping speed, certification, or cancellation terms were added.
-- If the host actually drinks Hearthstone Roasters, adding one genuine sentence about their own experience will make the read feel even more natural.
+- **Text link:** I read your note as Hearthstone texting subscribers the link. "No need to dig for a password" assumes the link works without a login, so cut that sentence if it doesn't.
+- **Call to action:** With no code or URL, it asks listeners to look up the company. If you have a web address, put it in the last line.
+- **Personal endorsement:** I left out "I love this coffee" lines. If the host has actually tried it, a sentence in their own words would fit well, though you'd need to trim elsewhere to stay at 30 seconds.

@@ -1,18 +1,15 @@
-Your core lighting and composition plan is already very strong—eye-level perspective, soft directional north-facing window light, gentle shadow-side fill, dark-on-light tonal separation, clean background edges, and lead room are all textbook editorial portrait fundamentals. You don't need to overhaul it.
+The plan is sound: soft side light, a dark apron against a pale wall, and a clean outline around her head. I'd fix or check these before printing. I'm working only from your description, so look for each one in the photo itself.
 
-Before you shoot or send this to print, there is **one real framing geometry constraint** and a couple of quick print-specific checks worth making:
+1. **The far cheek is probably not your shadow side.** If the window is at frame left and she's turned toward it, her far cheek faces the window. The near, broader cheek, on the frame-right side of her nose, gets less light. This is *short lighting*, which is usually flattering. Check that the near cheek and near eye socket still have detail. That's where the board's bounce matters, and if they look muddy, lift them slightly in editing or move the board closer for a reshoot.
 
-### 1. Check your working distance (85 mm at 2 m is very tight)
-At **2 meters with an 85 mm equivalent lens**, your field of view is only about **56 × 85 cm** (portrait) or **85 × 56 cm** (landscape).
-* In **landscape** (common for a lead profile photo), 56 cm of vertical height is a tight head-and-shoulders crop—you won't be able to fit her head, headroom, torso, and both hands resting on a waist-high cooling rack unless she's leaning down or the rack is raised.
-* Even in **portrait**, 85 cm tall by 56 cm wide leaves almost no margin for both hands, elbows, and extra breathing room in the direction she's looking—especially once you lose edges to **print trim/bleed** (and any headline/caption placement).
-* **Fix:** Step back to **~2.5–3 meters** (or switch to a **50 mm equivalent**) so you can comfortably include the cooling rack, hands, lead room, and bleed margin without cramped edges.
+2. **Check sharpness in both eyes and hands.** You don't mention aperture. At 85 mm and 2 m, f/2.8 gives only about 9 cm of depth of field on full frame, so hands resting forward on the rack can easily go soft. View at 100%. For a reshoot, I'd start at f/4 or f/5.6, with the wall still 3 m back.
 
-### 2. Confirm the print aspect ratio and bleed
-* Match your camera orientation to the actual layout slot of the lead photo before shooting, and frame slightly looser than you think you need so the printer's bleed or an editor's crop doesn't slice off her hands or eat into her lead room.
+3. **Check the crop at final print size.** At this distance a vertical full-frame shot covers only about 56 × 85 cm. Hands, head and extra looking room on the left may all be tight. Make sure your print layout's aspect ratio doesn't clip fingers, crowd the top of her head or remove the space she's looking into. Allow for bleed, and for a headline if there will be one.
 
-### 3. Quick exposure & bounce checks for print
-* **Chalk menu board:** Make sure it actually has a **matte white surface** (a dark chalkboard with white chalk won't bounce meaningful fill). Position it close enough to gently lift the shadow side without creating a bright specular reflection.
-* **Tonal range in print:** A pale cream wall, white flour, and a dark charcoal apron span a wide dynamic range. Expose to protect highlight detail on her lit cheek and the flour, and check that the charcoal apron holds texture rather than crushing to flat black—especially if the profile is printed on uncoated or matte stock.
+4. **Look for mixed color.** Warm overhead or oven-area lights can leave orange patches against the cool window light, especially on skin and the cream wall. Correct these, or switch those lights off if you reshoot.
 
-Everything else in the plan—window direction, 30° angle, 3 m background separation, clean edges, and natural hand placement—is ready to go.
+5. **Proof the dark and light areas.** A charcoal apron can print as a solid black shape, and flour or the window-side skin can lose texture. Order a test print on the actual paper stock.
+
+6. **Check the shelves.** You mention them falling into blur, so make sure no shelf line or bright jar runs into her head or shoulders, even softly.
+
+If the eyes are sharp and the near side of her face reads well, I wouldn't change the setup.

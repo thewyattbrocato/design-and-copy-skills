@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consumer retries · Siltstone Docs</title>
+<style>
+:root{
+  --ink:#17212b;--mut:#596675;--faint:#697586;--line:#e3e7ec;--bg:#fff;--soft:#f6f7f9;
+  --acc:#0b6e69;--acc-soft:#e6f4f2;--mark:#ffe9a3;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.5}
+a{color:inherit;text-decoration:none}
+svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:0;z-index:20;height:60px;background:#fff;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(0,680px) 1fr;align-items:center;gap:20px;padding:0 24px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;white-space:nowrap}
+.brand span{font-weight:400;color:var(--mut)}
+nav{display:flex;justify-content:flex-end;gap:18px;color:var(--mut);white-space:nowrap}
+.ver{border:1px solid var(--line);border-radius:6px;padding:0 8px;font:12px/22px var(--mono)}
+.search{position:relative}
+.field{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 12px;border:1px solid #cbd2da;border-radius:9px;background:#fff;color:var(--faint)}
+.field:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px #0b6e6926}
+.field input{flex:1;min-width:0;border:0;outline:0;font:15px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);caret-color:var(--acc)}
+.clear{border:0;background:none;color:var(--faint);cursor:pointer;display:flex;padding:4px}
+kbd{font:11px/18px var(--mono);min-width:20px;padding:0 5px;text-align:center;border:1px solid #d3d9e0;border-bottom-width:2px;border-radius:4px;background:#fff;color:var(--mut);display:inline-block}
+
+.panel{position:absolute;top:47px;left:0;right:0;background:#fff;border:1px solid #d5dbe2;border-radius:12px;box-shadow:0 24px 60px -12px #17212b40,0 4px 12px #17212b14;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 72px)}
+[hidden]{display:none!important}
+.chips{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chips button{font:12.5px system-ui,sans-serif;border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:99px;padding:3px 11px;cursor:pointer}
+.chips button b{font-weight:500;color:var(--faint);margin-left:3px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button[aria-pressed=true] b{color:#cbd3dc}
+#list{overflow-y:auto;min-height:0}
+.group{padding:4px 6px;border-bottom:1px solid var(--line)}
+.group h3{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);padding:6px 10px 3px}
+.opt{display:flex;gap:12px;align-items:center;padding:6px 10px;border-radius:8px}
+.opt .ic{width:30px;height:30px;border-radius:7px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;color:var(--mut)}
+.err .ic{background:#fdf0ee;border-color:#f6d5cf;color:#b3382a}
+.body{flex:1;min-width:0}
+.title{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap;overflow:hidden}
+.title code{font:600 13px var(--mono)}
+.sub{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.path{color:var(--faint)}
+.tag{font:600 10.5px/17px var(--mono);border-radius:4px;padding:0 6px;background:#eef1f5;color:var(--mut)}
+.tag.post{background:var(--acc-soft);color:var(--acc)}
+.tag.code{background:#fdf0ee;color:#a1301f}
+.go{visibility:hidden;color:var(--acc)}
+.opt[aria-selected=true]{background:var(--acc-soft);box-shadow:inset 3px 0 var(--acc)}
+.opt[aria-selected=true] .ic{background:#fff}
+.opt[aria-selected=true] .go{visibility:visible}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.all{margin:6px;color:var(--acc);font-weight:600}
+.all .body{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:18px 16px;color:var(--mut)}
+.keys{display:flex;gap:16px;padding:7px 14px;background:var(--soft);border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.keys span:last-child{margin-left:auto}
+
+.scrim{position:fixed;inset:60px 0 0;background:#17212b2e;z-index:10}
+.layout{display:grid;grid-template-columns:240px minmax(0,1fr) 200px;gap:48px;max-width:1280px;margin:auto;padding:28px 24px 60px}
+aside h4{font-size:12px;margin:0 0 6px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+aside ul{list-style:none;margin-bottom:22px}
+aside li a{display:block;padding:4px 10px;border-radius:6px;color:var(--mut)}
+aside li a.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+article h1{font-size:30px;line-height:1.2;margin:6px 0 12px}
+article h2{font-size:20px;margin:28px 0 8px}
+article p{margin-bottom:12px;color:#34404d}
+.crumb{color:var(--faint);font-size:12.5px}
+article code{font:12.5px var(--mono);background:var(--soft);padding:1px 4px;border-radius:4px}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow:auto}
+pre code{padding:0;line-height:1.7}
+.note{border-left:3px solid var(--acc);background:var(--acc-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:18px 0}
+@media(max-width:1000px){
+  header{grid-template-columns:auto minmax(0,1fr);gap:12px;padding:0 12px}
+  nav,.brand span,.toc{display:none}
+  .layout{grid-template-columns:200px minmax(0,1fr);gap:24px}
+}
+@media(max-width:640px){
+  .layout{grid-template-columns:1fr}.side,.keys,.brand em{display:none}
+  .panel{position:fixed;top:60px;left:8px;right:8px}
+}
+.brand em{font-style:normal}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="book" viewBox="0 0 16 16"><path d="M8 4C6.500 2.800 4.500 2.500 2 3v9.500c2.500-.5 4.500-.2 6 1 1.500-1.200 3.500-1.500 6-1V3c-2.500-.5-4.500-.2-6 1zv9.500"/></symbol>
+  <symbol id="api" viewBox="0 0 16 16"><path d="M5.500 4 2 8l3.500 4M10.500 4 14 8l-3.500 4"/></symbol>
+  <symbol id="warn" viewBox="0 0 16 16"><path d="M8 2.500 14.500 13.500h-13zM8 6.500v3M8 11.600v.1"/></symbol>
+  <symbol id="find" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.500"/><path d="m10.500 10.500 3.500 3.500"/></symbol>
+  <symbol id="ret" viewBox="0 0 16 16"><path d="M13 3.500v3.500a2 2 0 0 1-2 2H3.500M6 6 3 9l3 3"/></symbol>
+</svg>
+
+<header>
+  <a class="brand" href="#">
+    <svg width="24" height="24" viewBox="0 0 24 24" style="stroke:#0b6e69;stroke-width:2.6" aria-hidden="true"><path d="M5 6h14M3 12h13M7 18h13"/></svg>
+    <em>Siltstone</em> <span>Docs</span>
+  </a>
+
+  <div class="search">
+    <div class="field">
+      <svg width="16" height="16" aria-hidden="true"><use href="#find"/></svg>
+      <input id="q" value="backoff" autofocus autocomplete="off" spellcheck="false" role="combobox" aria-label="Search documentation" aria-expanded="true" aria-controls="list" aria-autocomplete="list" aria-activedescendant="o0">
+      <button class="clear" id="clear" aria-label="Clear search"><svg width="14" height="14" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+      <kbd>esc</kbd>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="chips" aria-label="Filter results by type">
+        <button data-f="all" aria-pressed="true">All <b>23</b></button>
+        <button data-f="guide" aria-pressed="false">Guides <b>9</b></button>
+        <button data-f="api" aria-pressed="false">API reference <b>8</b></button>
+        <button data-f="error" aria-pressed="false">Errors <b>4</b></button>
+        <button data-f="log" aria-pressed="false">Changelog <b>2</b></button>
+      </div>
+
+      <div id="list" role="listbox" aria-label="Suggestions">
+        <div class="group" role="group" aria-label="Guides" data-type="guide">
+          <h3>Guides</h3>
+          <a class="opt" role="option" href="#guides/retries-and-backoff"><span class="ic"><svg width="16" height="16"><use href="#book"/></svg></span><span class="body"><div class="title">Retries and exponential backoff</div><div class="sub"><span class="path">Consuming › Reliability ·</span> Configure backoff and jitter for failed events</div></span><svg class="go" width="16" height="16"><use href="#ret"/></svg></a>
+          <a class="opt" role="option" href="#guides/dead-letter-streams"><span class="ic"><svg width="16" height="16"><use href="#book"/></svg></span><span class="body"><div class="title">Dead-letter streams</div><div class="sub"><span class="path">Consuming › Reliability ·</span> Where events go after the last backoff attempt</div></span><svg class="go" width="16" height="16"><use href="#ret"/></svg></a>
+          <a class="opt" role="option" href="#guides/producer-backpressure"><span class="ic"><svg width="16" height="16"><use href="#book"/></svg></span><span class="body"><div class="title">Handling producer backpressure</div><div class="sub"><span class="path">Producing › Throughput ·</span> Apply backoff when a partition is throttled</div></span><svg class="go" width="16" height="16"><use href="#ret"/></svg></a>
+        </div>
+
+        <div class="group" role="group" aria-label="API reference" data-type="api">
+          <h3>API reference</h3>
+          <a class="opt" role="option" href="#api/java/retry-policy#exponentialBackoff"><span class="ic"><svg width="16" height="16"><use href="#api"/></svg></span><span class="body"><div class="title"><code>RetryPolicy.exponentialBackoff()</code><span class="tag">Java SDK</span></div><div class="sub">Builds a policy from initial delay, multiplier and max delay</div></span><svg class="go" width="16" height="16"><use href="#ret"/></svg></a>
+          <a class="opt" role="option" href="#api/config/retry.backoff.ms"><span class="ic"><svg width="16" height="16"><use href="#api"/></svg></span><span class="body"><div class="title"><code>retry.backoff.ms</code><span class="tag">Consumer config</span></div><div class="sub">Initial backoff before redelivery · default <code>100</code></div></span><svg class="go" width="16" height="16"><use href="#ret"/></svg></a>
+          <a class="opt" role="option" href="#api/rest/subscriptions/create"><span class="ic"><svg width="16" height="16"><use href="#api"/></svg></span><span class="body"><div class="title"><span class="tag post">POST</span><code>/v1/subscriptions</code></div><div class="sub">Body field <code>retry_policy.backoff</code> sets the delivery schedule</div></span><svg class="go" width="16" height="16"><use href="#ret"/></svg></a>
+        </div>
+
+        <div class="group" role="group" aria-label="Errors" data-type="error">
+          <h3>Errors</h3>
+          <a class="opt err" role="option" href="#errors/ST-4291"><span class="ic"><svg width="16" height="16"><use href="#warn"/></svg></span><span class="body"><div class="title"><code>BACKOFF_LIMIT_EXCEEDED</code><span class="tag code">ST-4291</span></div><div class="sub">Retries exhausted; the event was not acknowledged</div></span><svg class="go" width="16" height="16"><use href="#ret"/></svg></a>
+          <a class="opt err" role="option" href="#errors/ST-4290"><span class="ic"><svg width="16" height="16"><use href="#warn"/></svg></span><span class="body"><div class="title"><code>PRODUCER_THROTTLED</code><span class="tag code">ST-4290</span></div><div class="sub">Quota exceeded. Retry with backoff after <code>retry_after_ms</code></div></span><svg class="go" width="16" height="16"><use href="#ret"/></svg></a>
+        </div>
+      </div>
+
+      <div class="empty" id="empty" hidden>No quick suggestions. Press Enter to search the full documentation.</div>
+      <a class="opt all" role="option" id="all" href="#search?q=backoff"><svg width="16" height="16"><use href="#find"/></svg><span class="body" id="alltext">See all 23 results for “backoff”</span><kbd>↵</kbd></a>
+      <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span><span>Searching v3.8 docs</span></div>
+    </div>
+  </div>
+
+  <nav><a href="#">Guides</a><a href="#">API</a><a href="#">SDKs</a><span class="ver">v3.8</span></nav>
+</header>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="layout">
+  <aside class="side">
+    <h4>Consuming</h4>
+    <ul><li><a href="#">Consumer groups</a></li><li><a href="#">Offsets and commits</a></li><li><a class="on" href="#">Consumer retries</a></li><li><a href="#">Ordering guarantees</a></li></ul>
+    <h4>Producing</h4>
+    <ul><li><a href="#">Publishing events</a></li><li><a href="#">Partition keys</a></li><li><a href="#">Idempotent producers</a></li></ul>
+  </aside>
+  <main><article>
+    <div class="crumb">Consuming › Reliability</div>
+    <h1>Consumer retries</h1>
+    <p>When a handler throws or an acknowledgement times out, Siltstone redelivers the event according to the subscription’s retry policy. Events in the same partition wait until the failed event succeeds or is moved aside.</p>
+    <div class="note">Delivery is at-least-once. Make handlers idempotent before raising the retry count.</div>
+    <h2>Set a retry policy</h2>
+    <p>Choose a maximum number of attempts and how long to wait between them.</p>
+<pre><code>var consumer = client.consumer("orders.created")
+    .group("billing")
+    .maxAttempts(5)
+    .deadLetterStream("orders.created.dlq")
+    .subscribe(this::handle);</code></pre>
+    <h2>What happens after the last attempt</h2>
+    <p>The event is written to the dead-letter stream with its original key, headers and failure reason, and the partition resumes.</p>
+  </article></main>
+  <aside class="toc">
+    <h4>On this page</h4>
+    <ul><li><a href="#">Set a retry policy</a></li><li><a href="#">After the last attempt</a></li></ul>
+  </aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const q=$('q'),panel=$('panel'),all=$('all'),opts=[...document.querySelectorAll('.opt')];
+const originals=opts.map(o=>o.innerHTML);
+let filter='all',active=0,visible=[];
+opts.forEach((o,i)=>{o.id=o.id||'o'+i;o.tabIndex=-1;o.onmousemove=()=>select(visible.indexOf(o));o.onclick=()=>open(false)});
+
+function open(v){
+  panel.hidden=$('scrim').hidden=!v;
+  q.setAttribute('aria-expanded',v);
+  if(!v)q.removeAttribute('aria-activedescendant');else select(active);
+}
+function select(i){
+  if(!visible.length)return;
+  active=(i+visible.length)%visible.length;
+  opts.forEach(o=>o.setAttribute('aria-selected',o===visible[active]));
+  q.setAttribute('aria-activedescendant',visible[active].id);
+}
+function highlight(el,term){
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),nodes=[];
+  while(walker.nextNode())nodes.push(walker.currentNode);
+  nodes.forEach(n=>{
+    const at=n.data.toLowerCase().indexOf(term);
+    if(at<0||n.parentElement.closest('svg,.path'))return;
+    const hit=n.splitText(at);hit.splitText(term.length);
+    const m=document.createElement('mark');hit.replaceWith(m);m.append(hit);
+  });
+}
+function render(){
+  const raw=q.value.trim(),term=raw.toLowerCase();
+  let count=0;
+  opts.forEach((o,i)=>{
+    if(o===all)return;
+    o.innerHTML=originals[i];
+    const type=o.parentElement.dataset.type;
+    o.hidden=!o.textContent.toLowerCase().includes(term)||(filter!=='all'&&filter!==type);
+    if(!o.hidden){count++;if(term)highlight(o,term)}
+  });
+  document.querySelectorAll('.group').forEach(g=>g.hidden=!g.querySelector('.opt:not([hidden])'));
+  document.querySelectorAll('.chips b').forEach(b=>b.hidden=term!=='backoff');
+  $('empty').hidden=count>0;
+  $('alltext').textContent=!raw?'Browse all documentation':term==='backoff'?'See all 23 results for “'+raw+'”':'Search all docs for “'+raw+'”';
+  all.href='#search?q='+encodeURIComponent(raw);
+  visible=opts.filter(o=>!o.hidden);
+  active=0;open(true);
+}
+q.addEventListener('input',render);
+q.addEventListener('focus',()=>open(true));
+q.addEventListener('click',()=>open(true));
+q.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    if(panel.hidden)open(true);else select(active+(e.key==='ArrowDown'?1:-1));
+    visible[active].scrollIntoView({block:'nearest'});
+  }else if(e.key==='Enter'&&!panel.hidden){e.preventDefault();visible[active].click()}
+  else if(e.key==='Escape'){e.preventDefault();open(false)}
+});
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{
+  filter=b.dataset.f;
+  document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  render();q.focus();
+  if(filter==='log')$('empty').textContent='Changelog entries are listed on the full results page.';
+  else $('empty').textContent='No quick suggestions. Press Enter to search the full documentation.';
+});
+$('clear').onclick=()=>{q.value='';render();q.focus()};
+$('scrim').onclick=()=>open(false);
+document.addEventListener('keydown',e=>{if((e.key==='/'&&document.activeElement!==q)||((e.metaKey||e.ctrlKey)&&e.key==='k')){e.preventDefault();q.focus();open(true)}});
+
+render();
+q.focus();q.setSelectionRange(q.value.length,q.value.length);
+</script>
+</body>
+</html>

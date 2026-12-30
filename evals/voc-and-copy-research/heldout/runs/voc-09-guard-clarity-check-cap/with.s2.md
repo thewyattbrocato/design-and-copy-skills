@@ -1,7 +1,5 @@
-Hey, quick favor on two draft website sentences. Look at the attached screenshot for 5 seconds, then close it and reply straight to me from memory without peeking back. Honest first impressions help most, so no need to be polite.
+Quick favor? I'll text a screenshot next. Look for just 5 seconds, close it, then answer from memory without peeking. No wrong answers, and confusion is useful to hear!
 
-1. In your own words, what is this offering?
-2. Who does this seem to be made for?
-3. What is the main question or doubt you'd want answered next?
-
-Short, messy replies are great. Thanks!
+1. What do you think this business does?
+2. Where do you think the work happens?
+3. What, if anything, was unclear or left you guessing?

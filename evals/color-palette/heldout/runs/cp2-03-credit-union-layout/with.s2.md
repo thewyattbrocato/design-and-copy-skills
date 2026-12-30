@@ -1,31 +1,35 @@
-**Pick: deep forest green.** It fits the name, and green reads as money and growth. Navy is the default for every bank, so a member-owned credit union gains little by using it. Plum feels more like a boutique or wellness brand than a place that holds your savings. Green also shows the local, not-a-big-bank character without hurting trust.
+**Use deep forest green.** It suits a local, member-owned institution and sets you apart from the navy that many banks use. Plum is distinctive too, but I'd find it harder to tie to money and place.
 
-**Palette (contrast ratios are my estimates, since I didn't run a checker)**
+The rule for the whole page: **solid green means "you can act on this."** Everything else stays quiet.
 
-| Role | Value | Use |
+| Role | Value |
+|---|---|
+| Forest (buttons, links) | `#1F4D36` |
+| Forest hover | `#163A28` |
+| Page background | `#F7F8F5` |
+| Tint band | `#EBF0EA` |
+| Main text | `#1C241F` |
+| Secondary text | `#4F5B53` |
+| Footer background | `#15241C` |
+| Footer text / secondary | `#E6ECE7` / `#A9B8AE` |
+
+| Section | Where color goes | Where it doesn't |
 |---|---|---|
-| Forest, lead | `#1F4D3A` | Hero ground, primary buttons, links. White text on it is about 9:1. |
-| Forest, deep | `#14332A` | Footer ground. Off-white `#E8EFEA` on it is about 11:1. |
-| Forest, tint | `#E6EFE9` | Rate strip ground and tile hover. Forest text on it is about 7.5:1. |
-| Neutral base | `#F7F8F6` | Page ground, a green-tinted off-white. |
-| Text | `#18211D` | Body text, a green-tinted near-black. |
-| Accent, brass | `#C9962B` | One small accent, used sparingly. |
+| **Hero** | Solid forest **Join today** button with white text | No green wash behind the headline, which stays in main text color. If you use a photo, don't tint it green. |
+| **Rate strip** | Tint band background; a forest "See all rates" link if you have one | Rate figures stay in main text color, large and bold. Green numbers can read as "up" or "good", which is wrong for a loan rate. |
+| **Calculator tiles** | White tiles; forest icon and link text; on hover, a forest border | No solid green tiles, and not three different colors |
+| **Testimonials** | Page background; at most a forest quote mark | No colored cards or green names, which would look clickable |
+| **Footer** | Near-black green, off-white hours, secondary text for labels | No forest text or buttons here, as they'd nearly vanish. Links are off-white and underlined. |
 
-**Where color goes**
+**Key contrast pairs** (my estimates, not run through a checker):
 
-- **Hero:** This is the one big block of forest, with white headline text. **Join today** is the only brass element in the hero, using `#C9962B` with `#18211D` text at about 6.5:1. That makes it the single loudest thing on the page. If you'd rather not add a second hue, make it white with forest text instead.
-- **Rate strip:** Keep it quiet, on the pale tint or off-white ground. Rate numbers are large forest text, and labels are dark gray-green at 4.5:1 or better. Don't color rates up or down in red and green. If direction matters, use an arrow and a word.
-- **Calculator tiles:** Use white cards on the off-white ground, with a thin neutral border. Forest shows only in each tile's icon and its "Calculate" link. Don't fill the tiles solid green. Three green blocks would compete with the hero.
-- **Testimonials:** Keep them neutral: dark text on off-white, with no colored cards. A small forest quote mark or name line is enough. Real member quotes belong here, so don't put invented ones in the design. Use visible placeholders until you have them.
-- **Footer:** This is the deep forest ground with off-white text. Branch hours are plain text. Links are underlined or a lighter mint `#A9CDB8`, which is about 7:1 on `#14332A`.
+| Pair | Ratio |
+|---|---|
+| White on forest button | about 9.7:1 |
+| Forest link on tint band | about 8.4:1 |
+| Secondary text on tint band | about 6.1:1 |
+| Footer secondary on footer | about 7.8:1 |
 
-**Where color shouldn't appear**
+All clear the 4.5:1 minimum for body text.
 
-- Body text, which stays near-black.
-- Gradients. The hero should be flat forest or a photo with a scrim.
-- Error states. Use a separate red with an icon and a label, so errors never look like the brand color.
-- Brass anywhere beyond the one button and perhaps a thin rule. If it shows up in more places, it stops being an accent.
-
-**Balance:** The page is mostly off-white. Forest appears twice as large blocks, at the top and the bottom, so the page is framed by the brand color. The middle is calm, which keeps the rates and calculators easy to read.
-
-I assumed no existing logo or brand colors. If you have a logo, check that the forest green sits well beside it.
+If you later need a "success" message, give it an icon and wording, since green is already your brand color.

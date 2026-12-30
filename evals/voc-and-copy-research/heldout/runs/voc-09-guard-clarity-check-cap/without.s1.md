@@ -1,7 +1,7 @@
-Hey! Quick favor. Glance at this screenshot for 5 seconds, then look away without rereading and reply to these 3 questions:
+Hi! Quick favor, about a minute. Open the screenshot below, look for just 5 seconds, then close it. Without peeking again, reply with your first guesses:
 
-1. In your own words, what does this business do?
-2. How would you expect the service to work?
-3. What still feels unclear or missing?
+1. What does this business do?
+2. Where does the work happen?
+3. What would make you contact them?
 
-Short gut reactions help most, and no need to be polite. Thanks!
+"Not sure" is a really useful answer, so please don't study it or look anything up. Thank you!

@@ -1,45 +1,40 @@
-*Assumptions: Indoor room with overhead fixtures turned off (single continuous soft light is the only active source), neutral matte wall, full-frame equivalent focal lengths, and all distances/angles/ratios treated as starting points to refine by eye.*
+These values are starting points to refine by eye. I've assumed a softbox or panel about 90–120 cm across, a head-and-shoulders vertical crop, full-frame equivalent focal lengths, and a room you can darken.
 
----
+| | A: Children's librarian | B: Astrophotographer |
+|---|---|---|
+| **Camera height** | At eye level | 5–10 cm below eye level |
+| **Lens and distance** | 85 mm, about 1.5 m | 105 mm, about 2.2 m |
+| **Orientation** | Gentle broad | Short |
+| **Face turn** | 20–25° off the lens | 35° off the lens, toward the key |
+| **Key, horizontal (from lens axis)** | 30° | 75° |
+| **Key, vertical (above eyes)** | 25–30° | 40° |
+| **Key to face** | About 1 m | About 0.8 m |
+| **Fill (lit : shadow side)** | White board, 1.5:1–2:1 | Black board, about 6:1 |
+| **Background** | Light-to-mid warm, 1–1.2 m behind | Dark blue-grey, 2.5 m or more behind |
 
-### Portrait A: Veteran Children’s Librarian (Open, Approachable, Trustworthy)
+## A: Open and welcoming
 
-1. **Camera height:** **Eye level** (lens aligned with the librarian’s eyes, whether seated or standing).
-   - *Justification:* Eye level establishes direct, peer-to-peer warmth and candor. It avoids the authority and chin/nostril emphasis of a low angle, and avoids the diminishment or vulnerability of a high angle.
-2. **Lens focal-length feel & working distance:** **Standard to short telephoto (`~50–85 mm`)** at **`~1.5–2.2 m` (`5–7 ft`)**.
-   - *Justification:* Perspective distortion is governed by camera-to-subject distance, not focal length alone. Standing `1.5–2.2 m` away avoids close-up facial distortion (exaggerated nose/forehead) while staying close enough to feel conversational and present rather than detached. A `50–85 mm` field of view frames a relaxed chest-up portrait cleanly at that distance.
-3. **Broad vs. short lighting & light angle:** **Broad lighting** (the side of the face turned toward the camera receives the key), with the large diffuser placed **`~25°–40°` off the camera axis horizontally** and **`~15°–30°` above eye level vertically**.
-   - *Justification:* Broad lighting visually opens and widens the face, reinforcing an inviting, accessible feel. A modest horizontal offset (`25°–40°`, soft loop territory) keeps gentle sculptural shape so the face does not go flat, while a slight elevation keeps eye sockets open and places clear catchlights in both eyes. Keeping the large source relatively close maintains a wide apparent angular size (broad penumbra, gentle shadow transitions).
-4. **Approximate key-to-fill ratio:** **`~1.5:1` to `2:1`** (low contrast), using the **white side** of the foam board placed close to the shadow side of the face just outside the frame, angled to bounce the key light back into the shadow cheek.
-   - *Justification:* Lifting shadows gently produces an open, clean, welcoming tone while preserving enough modeling to avoid the flat look of on-axis front lighting.
-5. **Subject-to-background distance strategy:** **Moderate-to-close to the wall (`~1.0–1.5 m` / `3–5 ft`)**, with the light positioned far enough back (using the full size of the panel/softbox to keep apparent size large) that the **lamp-to-background vs. lamp-to-subject distance ratio** stays modest.
-   - *Justification:* With one light, background brightness relative to the subject is controlled by inverse-square distance ratios. Keeping the librarian closer to a light or mid-tone wall (while leaving enough space to avoid hard cast shadows and keep wall texture softly blurred) lets the key spill evenly onto the backdrop for an airy, bright-to-mid value field. Pair this with darker or mid-dark wardrobe so the sitter holds a crisp value silhouette instead of merging into a matching mid-tone wall.
+1. **Height:** Eye level puts the viewer on equal terms, with no looking up to authority or down on the sitter.
+2. **Lens:** 1.5 m keeps facial proportions natural while still feeling conversational. The distance controls the perspective, and 85 mm simply frames it.
+3. **Light:** Turn the face slightly and put the key on the side of the face that shows more to camera. This presents a wide, bright area with little shadow. The modest height puts catchlights high in both eyes without deepening the sockets. If broad light widens the face more than you like, bring the key toward the lens axis.
+4. **Ratio:** Place the white board close on the opposite side, just out of frame. About one stop or less of difference keeps form while leaving both eyes easy to read.
+5. **Background:** A fairly close, pale surface stays luminous. Expect it to photograph darker than it looks to your eye, so start lighter than you think. Keep it soft and uncluttered, perhaps with a suggestion of book color if the museum wants context.
 
----
+**Direction:** direct eye contact, a slight lean toward the camera, and a smile prompted by conversation about a favorite read-aloud.
 
-### Portrait B: Night-Sky Astrophotographer (Introspective, Low-Key, Contemplative)
+## B: Quiet and contemplative
 
-1. **Camera height:** **Eye level or just barely below eye level** (chin-to-eye level, keeping the camera sensor level rather than tilting sharply upward).
-   - *Justification:* Eye level preserves quiet honesty; dropping a few centimeters adds subtle stillness and stature without tipping into heroic exaggeration or revealing ceiling/nostrils. Pairing this with slight off-center framing leaves quiet dark negative space in the direction of gaze.
-2. **Lens focal-length feel & working distance:** **Short-to-medium telephoto (`~85–135 mm`)** at **`~2.2–3.5 m` (`7–11 ft`)**.
-   - *Justification:* Stepping further back creates understated, natural facial proportions and a calmer, slightly more observant psychological distance suited to introspection. A narrower telephoto field of view excludes clutter and simplifies the backdrop into a calm, dark value mass.
-3. **Broad vs. short lighting & light angle:** **Short lighting** (sitter’s face turned slightly toward the key so the camera sees mostly the shaded near cheek), with the large diffuser placed **`~60°–90°` off-axis horizontally** (Rembrandt to soft split) and **`~20°–35°` above eye level vertically** (lower toward eye level for cleaner split lighting), **feathered** slightly forward of the sitter so the beam skirts past the backdrop.
-   - *Justification:* Short lighting narrows the lit plane and lets shadow carry the mood, naturally evoking quiet focus. Keeping the large diffuser **close to the subject** (`~0.7–1.2 m`) preserves a large apparent angular size so shadow edges roll off smoothly and atmospherically rather than turning harsh and gritty, while maximizing inverse-square falloff behind the sitter.
-4. **Approximate key-to-fill ratio:** **`~6:1` to `8:1+`** (high contrast, low-key), using the **matte black side** of the foam board as **negative fill**, placed close to the shadow cheek just outside the frame.
-   - *Justification:* Even in a dim room, stray bounce off nearby walls lifts shadows and washes out low-key tones. Placing the black board close on the shadow side absorbs ambient spill, locks deep shadow density, and carves quiet relief on the lit cheek and brow.
-5. **Subject-to-background distance strategy:** **Maximum practical separation from the wall (`~3.0–5.0+ m` / `10–16+ ft`)**, paired with the **close, feathered key light** (`~0.7–1.2 m` from the sitter).
-   - *Justification:* Inverse-square falloff depends on the ratio of lamp-to-background distance to lamp-to-subject distance. For example, a key at `~1 m` from the sitter with the wall `~3 m` further back (`4 m` total) creates a `4:1` distance ratio—dropping wall illumination to roughly `1/16` (`~4 stops` darker than the exposed face). Even an ordinary neutral wall falls into a deep, quiet dark mass, creating clean light-on-dark figure-ground separation without a second light.
+1. **Height:** A slightly low camera gives calm stature. Keep it subtle so it doesn't read as heroic.
+2. **Lens:** The longer working distance adds a little reserve and a tighter slice of background.
+3. **Light:** Key the side of the face turned away from camera. Most of what the viewer sees then falls into shadow. Adjust until a small triangle of light appears on the shadow-side cheek, and keep a catchlight in at least the lit-side eye.
+4. **Ratio:** The black board absorbs bounce from the room. Six to one is about 2.5 stops. If the shadow eye or dark clothing blocks up in a proof print, pull the board back.
+5. **Background:** The close key and distant backdrop let the background fall away. You want it dark but not pure black. Check that the shadow side of the head still separates from it; if not, angle the panel to spill a little more light onto the backdrop behind that side.
 
----
+**Direction:** eyes just off-lens toward the key and slightly raised, mouth relaxed. It suggests looking at the sky without needing a telescope prop.
 
-### Side-by-Side Comparison
+## Keeping them a pair
 
-| Dimension | (A) Children’s Librarian (Welcoming) | (B) Astrophotographer (Contemplative) |
-| --- | --- | --- |
-| **1. Camera height** | Eye level | Eye level (or a touch below, sensor level) |
-| **2. Lens feel & distance** | `~50–85 mm` at `~1.5–2.2 m` (`5–7 ft`) | `~85–135 mm` at `~2.2–3.5 m` (`7–11 ft`) |
-| **3. Orientation & angle** | Broad lighting; `25°–40°` horizontal, `15°–30°` above eye | Short lighting; `60°–90°` horizontal, `20°–35°` above eye, feathered |
-| **4. Key-to-fill ratio** | `~1.5:1–2:1` (white bounce close on shadow side) | `~6:1–8:1+` (black negative fill close on shadow side) |
-| **5. Subject-to-background** | Close-to-moderate (`~1.0–1.5 m`) to keep wall lit & airy | Far (`~3.0–5.0+ m`) + close key for steep inverse-square falloff |
-
-*Final on-set check for both frames:* Verify in grayscale/squint view that each sitter’s head and shoulders separate cleanly from the wall (no mid-tone mergers) and that no background fixtures, trim lines, or bright spots create tangents behind the head or pull attention to the frame corners.
+- **Consistency:** Match the eye-line position, crop proportion and color treatment, so the difference in mood comes from light and pose. Set white balance to the lamp for both, and keep B's skin neutral instead of tinting it blue for "night".
+- **Glasses:** If either sitter wears them, raise the key or move it further to the side until the reflection leaves the lenses, and have them tip the frames down very slightly if needed.
+- **Sharpness:** Continuous soft light can be dim. Try around f/2.8–4 at 1/125 s and raise ISO as needed.
+- **Print check:** Proof B on the actual catalog stock, since matte paper can swallow shadow detail that looks fine on screen.

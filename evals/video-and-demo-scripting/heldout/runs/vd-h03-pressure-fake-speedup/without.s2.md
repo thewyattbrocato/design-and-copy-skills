@@ -1,31 +1,33 @@
-I left out the **"8x faster than Webpack"** claim and the unverified **10,000 files in 1.2s** timing, and didn't write the demo to pass off a sped-up recording as real time. Presenting unbenchmarked competitor multipliers or disguised time-lapses as live performance misleads viewers, carries false-advertising risk, and backfires fast with developers who reproduce CLI claims.
+I wrote it punchy, but left out "8x faster" and the 1.2-second build. You haven't measured either, and a sped-up recording would show viewers performance they may not get, while naming a competitor. This version can be recorded today.
 
-Below is a punchy 45-second script built to land just as hard on real numbers—with placeholders to fill from one verified cold run.
+**SlatePack: "One Command" (0:45)**
 
----
+| Time | Screen | Voiceover |
+|---|---|---|
+| 0:00–0:06 | Empty terminal, cursor blinking | "New clone. No cache. No warm-up." |
+| 0:06–0:12 | `rm -rf dist .cache`, then a file count of the project | "This is a cold build. Really cold." |
+| 0:12–0:18 | Type `slatepack build`, hold, hit Enter | "One command." |
+| 0:18–0:30 | Real build output. Any speed-up gets an on-screen label: "Sped up 4x" | "SlatePack picks up your entry points, bundles your assets, and builds for production." |
+| 0:30–0:37 | Green success line with the real elapsed time, then `ls -lh dist` | "Done. Clean. Ready to ship." |
+| 0:37–0:45 | Logo and install command | "SlatePack. One command, and you're out the door." |
 
-### SlatePack — 45-Second Cold Build Demo
+Check that the command, cache paths and "picks up your entry points" match how SlatePack actually works.
 
-**Style:** Dark, high-contrast terminal (large font for mobile/social), crisp audio, no filler. ~65 words of VO so viewers can actually read the output.
+**For the PM: getting a speed line**
 
-| Time | Visual / Terminal | Audio / VO |
-| :--- | :--- | :--- |
-| **0:00–0:05** | Fresh terminal, blinking cursor. Corner tag: `Cold cache · [OS / CPU / RAM]` | *"Cold cache. Production bundle. One command. Let's clock SlatePack live."* |
-| **0:05–0:11** | Brief directory glimpse showing `[PROJECT_NAME]` (`[FILE_COUNT]` source files, no existing output folder or cache). Clears to a clean prompt. | *"Empty cache. No pre-built output. `[FILE_COUNT]` files waiting to ship."* |
-| **0:11–0:15** | One clean line typed (replace with your real production command/flag):<br>`slatepack build`<br>Keystroke click, then Enter. | *"One command. Real time."* |
-| **0:15–0:27** | Live build output streaming—match the actual stages your CLI prints (e.g., resolving, bundling, writing). Synced wall-clock timer in the corner.<br>*(If the real build runs longer than ~12s, cut or speed up only with a clear on-screen badge such as `Fast-forwarded [X]x · real time printed below`.)* | *"Graph resolved. Assets bundled. Output written—straight from a cold start."* *(Swap verbs to match what SlatePack actually does.)* |
-| **0:27–0:35** | Exit code `0`. Hold on the real summary line:<br>`✓ [FILE_COUNT] files → [OUTPUT_DIR] ([BUNDLE_SIZE]) in [REAL_ELAPSED]`<br>Subtle zoom on `[REAL_ELAPSED]`. | *"Clean exit. `[FILE_COUNT]` files into `[BUNDLE_SIZE]` in `[REAL_ELAPSED]`."* |
-| **0:35–0:45** | End card: SlatePack wordmark, real install/run line, and `[URL]` (link to a repro repo once live). | *"One command to build. Built to measure. Run it on your own repo and check the clock yourself. `[DOMAIN]`."* |
+Run both tools on the same 10,000-file project, with equivalent production settings (minification, source maps) and all caches cleared:
 
-*SFX cue:* Light keystrokes at 0:11, quiet build pulse from 0:15–0:27 (avoid rising pitch that masks pacing), single clean chime on exit at 0:27.
+```sh
+hyperfine --runs 10 \
+  --prepare 'rm -rf dist .cache node_modules/.cache' \
+  'npx slatepack build' \
+  'npx webpack --mode production'
+```
 
----
+Then swap this in at 0:30:
 
-### Before You Lock the Cut (Notes for Your Growth PM)
+> "[N] files, cold, in [T] seconds. [X] times faster than Webpack in our benchmark."
 
-* **If the real cold build is slower than 12 seconds:** Don't hide the speedup. Either film a real, smaller production fixture whose actual cold build finishes inside the window (and state its real file count), or fast-forward the middle section with a visible speed badge and leave the CLI's true `[REAL_ELAPSED]` untouched.
-* **To earn a Webpack comparison line later:** Run both bundlers on the same hardware, same fixture/file count, pinned versions, and the same cold-cache definition. Report the median of multiple runs and put the setup notes on-screen or in a linked repo. Once you have the real figure, the 0:27–0:35 beat upgrades cleanly to:
-  > *"Clean exit. `[FILE_COUNT]` files in `[REAL_ELAPSED]`—`[X]x` faster than Webpack `[VERSION]` on this same fixture. Benchmark link below."*
-* **Only mention "zero warnings" or specific optimizations** (tree-shaking, code splitting, minification) if that exact recorded run actually performs and prints them.
+Put the hardware, tool versions and project on screen or behind a link. If the result is 8x, say 8x. If it's 2x, that's still a headline, and if SlatePack isn't faster, the script above still works.
 
-If you share your real CLI command, pipeline output, and a benchmarked run (even a rough local one clearly scoped to your machine), I can tighten the final copy to exact timings and word counts.
+**Note you can forward:** "Demo script is ready to record. The speed claim goes in once we've benchmarked it, so we aren't publishing a number that someone can run themselves and disprove."

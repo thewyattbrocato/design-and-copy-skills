@@ -1,1 +1,1 @@
-Use a very light, slightly cool off-white like #f7fafa for backgrounds and a deep teal-tinted charcoal like #1a2a2b for body text. Tinting both neutrals toward your teal's hue keeps the page cohesive, and the text color gives about 14:1 contrast on that background, well above WCAG AAA.
+Pair your teal with a warm off-white like #FAF9F7 for page backgrounds and a near-black charcoal like #1F2426 for body text. The faint warmth keeps the background from feeling clinical next to the teal, and the charcoal gives strong contrast while looking softer than pure black.

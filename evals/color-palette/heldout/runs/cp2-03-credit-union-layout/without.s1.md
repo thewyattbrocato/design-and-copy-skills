@@ -1,36 +1,16 @@
-**Pick the deep forest green.** It matches the name (Fernhollow), says "local and member-owned" instead of "national bank," and avoids the navy that nearly every bank uses. Plum is memorable but reads as lifestyle or wellness, and it works against you when you're asking people to trust you with a mortgage. Choose a green dark enough to carry white text at AA contrast, something around `#1F4D3A`. A bright or minty green would read as a fintech app or a cannabis brand.
+**Go with deep forest green**, around `#1F4D3A`. Navy is the default for banks, and a member-owned credit union benefits from not looking like one. Plum is distinctive but harder to pair and more likely to feel like a retail brand. Green reads as local, steady and money-related without shouting.
 
-Treat green as the color for actions and identity, not as decoration. Use it where you want a click or where you want to say "this is us." Everywhere else, use warm off-white, near-black text, and neutral grays.
+Pair it with a warm off-white (`#F8F6F1`), near-black text (`#1E2421`) and a pale green tint (`#EAF1EC`). The rule of thumb is that **solid green means "you can act here"**, with the footer as the one large exception.
 
-**Hero**
-- Use green for the Join today button (solid fill, white text), and nowhere else in the hero. It should be the only strongly colored thing above the fold.
-- Keep the background light or photographic, with real members or local imagery. A full-bleed green hero makes the button disappear into it.
-- If you want a second accent, use a warm one (a muted gold or clay) very sparingly, only for small highlights.
+| Section | Gets color | Stays neutral |
+|---|---|---|
+| **Hero** | Solid green **Join today** button with white text. This should be the strongest thing on the screen. | Off-white background, near-black headline. No green wash over the photo, if you have one. |
+| **Rates strip** | Pale green tint behind the strip to set it apart. | Rate figures in near-black, large and bold, with gray labels. Green numbers can suggest a rate "went up," which muddles loan rates. |
+| **Calculator tiles** | Green icon and green text link or arrow, plus a green border on hover and a visible focus ring. | White tiles with a thin gray border. Three solid green blocks would compete with Join today. |
+| **Testimonials** | At most a small green quotation mark. | Everything else: quotes, names, photos and background. Members' faces and words are the interest here. |
+| **Footer** | A darker green (`#12291F`) with off-white text. It bookends the page. | Branch hours in plain off-white. Links are underlined rather than colored bright green. |
 
-**Rates strip**
-- Keep the strip neutral: white or pale gray, with dark text.
-- The rate numbers should be large and near-black. Rates are the content, so don't color them all green.
-- Use green only for the small things that guide the eye: a thin top rule, the "See all rates" link, or one highlighted "best rate" marker.
-- Don't use green and red to signal good and bad rates. Green already means "brand" here, so it would read as an endorsement of every number.
+**Two things to watch**
 
-**Calculator tiles**
-- Give the tiles a neutral card background with a thin border.
-- Use green for each tile's icon and its "Calculate" link or button. Keep the tile titles dark.
-- Don't fill the tiles solid green. Three green blocks would outweigh the hero button and confuse what the primary action is.
-
-**Testimonials**
-- Use almost no color here. Dark text on off-white, with member photos or initials.
-- A single green quote mark or small accent rule is enough.
-- Don't put the quotes on a green or tinted band. Testimonials should feel human, not branded.
-
-**Dark footer**
-- Make the footer a very dark green-black, a shade or two below the brand green, rather than neutral charcoal. This is the one large area of brand color, and it ties the page together.
-- Use off-white text for the branch hours and a lighter tint of green for links and hover states.
-- Check the contrast on the small hours text especially.
-
-**Page-wide rules**
-- Green means "you can act here," so use it consistently for buttons and links. Don't use it for headings or backgrounds as well.
-- Reserve red and amber for real errors and warnings, such as form validation.
-- Keep green to roughly 10% of the visible page.
-
-Once you've settled on the green, I can write out a small palette with hex values and contrast ratios (brand, hover, footer, tint, text).
+- **Accent color:** if you want a second color, use a muted gold (`#C99A3B`) sparingly, such as the quotation marks or a thin rule in the footer. Don't use it for text on light backgrounds, where the contrast is too low.
+- **Status colors:** your brand green shouldn't double as the "success" signal in forms or calculator results. Pair success messages with an icon and words so they don't read as decoration.

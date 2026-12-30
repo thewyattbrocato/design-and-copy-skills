@@ -1,26 +1,23 @@
-It's partly a cop-out. Print can't perfectly match a bright screen orange, but "dull and brownish" usually means something fixable.
+The printer is partly right, but "that's just how print works" shouldn't end the conversation. A screen makes its own light, while ink only reflects it, and standard four-color printing (CMYK) can't fully reproduce an orange as vivid as #ff6a1a. Some dulling is expected. **Brownish usually means something is fixable.**
 
-**What's true**
-- Your screen makes color with emitted light, and #ff6a1a is very saturated. Standard CMYK ink on paper can't reproduce all of it, so some dulling is unavoidable.
-- Paper reflects light instead of emitting it. Uncoated stock soaks up ink and mutes color even more.
+**Likely causes**
+- **Cyan or black in the orange.** Automatic conversion from screen color can add them, and even a little muddies orange.
+- **Uncoated or cream paper.** It absorbs ink and flattens color, which matters if your menu has a soft, matte, natural feel.
+- **An unrepresentative proof.** A proof run on a different printer or paper may not match the final job.
 
-**Why yours is probably worse than it should be**
-- A good CMYK orange of this kind is roughly magenta ~65–70% and yellow 100%, with no cyan and no black. It should look vivid, not brown.
-- Brown means the mix has contamination, most likely cyan or black in the orange. That usually comes from an automatic RGB-to-CMYK conversion with the wrong color profile, or from the file being converted twice.
-- The paper stock may also be a mismatch with how the proof was set up.
+**What to do, depending on budget**
+1. **Fix the CMYK mix (cheapest).** Ask for **C0 M65 Y95 K0** as a starting point. It should look cleaner, though still not as bright as your website.
+2. **Use a spot color (best match).** This is a premixed ink rather than a blend of four. **Pantone 1505 C** is very close to your orange on coated paper. On uncoated paper it prints softer (1505 U), so check a swatch. It usually costs extra, and digital presses generally can only simulate it.
+3. **Change the paper.** A coated stock, including a matte or satin coat, will usually hold the color better than uncoated.
 
-**What to do**
-1. **Ask for the CMYK values in the file.** Open the menu file and check what the orange is actually built from. If there's cyan or black in it, that's the problem.
-2. **Set the orange by hand in CMYK.** Start near C0 M68 Y100 K0 and tune it on a proof.
-3. **Consider a spot color.** Pantone 1585 C is very close to your orange. A spot ink is mixed to match instead of built from CMYK, so it's much more vivid and consistent. It costs more because it's an extra plate and ink, but for a brand color it's often worth it.
-4. **Ask which paper and profile the proof used.** Coated stock gives brighter results than uncoated. The file should be converted with the profile that matches the press and paper, such as FOGRA39 or GRACoL, depending on your region.
-5. **Get another proof on the real stock before the full run.** Approve it in daylight, not on a screen.
+**What to send your printer**
 
-**Questions to put to the printer**
-- What CMYK values did you print this orange with?
-- Can you proof it as a Pantone 1585 C spot color?
-- Which ICC profile and paper stock were used?
+> The orange on the proof looks brownish. Can you tell me:
+> 1. What CMYK values is it printing as? Is there any cyan or black in it?
+> 2. What paper and press was the proof made on, and do they match the final run?
+> 3. Can you print test swatches on the final stock, with C0 M65 Y95 K0 and a few nearby mixes?
+> 4. What would it cost to run Pantone 1505 as a spot color?
 
-If the printer can't answer those, consider getting a quote from another one. A good printer will work with you on this.
+Choose from physical swatches on the actual paper, viewed in lighting like your bakery's, not from a screen. Don't approve the full run until you've seen one you like.
 
-If you can tell me what software made the menu (Canva, InDesign, Word, etc.), I can give you specific steps for setting the color.
+You don't need to change your website. The goal is for the two to feel like the same brand, and a good print orange can do that without being identical.

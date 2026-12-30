@@ -1,58 +1,33 @@
-### Recommended `alt` attributes
+I left the agency's phrase and the 60% claim out of the alt text:
 
-Do **not** include the SEO agency's keyword phrase or the 60% pain-reduction claim in these attributes (reasons below).
-
-#### 1. Woven mesh backrest close-up
+**1. Mesh backrest close-up**
 ```html
-<img src="..." alt="Close-up of the woven mesh backrest on the Rowan Chair.">
+alt="Close-up of the woven mesh backrest on the Rowan Chair"
 ```
-- Describes what is visually shown and keeps the product name for context.
-- If color, weave texture, or a visible lumbar frame helps shoppers tell variants apart, add only what is actually visible in the photo (for example, `charcoal woven mesh backrest`).
+Add the color or weave pattern if shoppers would care and it isn't already in nearby text.
 
-#### 2. Seat-height adjustment line diagram
+**2. Seat height diagram**
 ```html
-<img src="..." alt="Diagram showing how to pull the right-hand lever under the seat upward to raise the seat height.">
+alt="To raise the seat, pull the right-hand lever up."
 ```
-- Conveys the instruction itself rather than saying "line diagram."
-- Make sure "right-hand" matches the diagram's viewpoint (specify "when seated" or "when facing the chair" if there is any chance of confusion). If the diagram carries details not written on the page (like lifting your weight off the seat), put those steps in visible text next to it too.
+If the diagram shows another step, such as taking your weight off the seat, include that too.
 
-#### 3. Dotted-grid footer background
+**3. Dotted-grid footer background**
 ```html
-<img src="..." alt="">
+alt=""
 ```
-- Use an empty string (`alt=""`, **no space** and **do not omit** the attribute) so screen readers skip it. Omitting `alt` causes some screen readers to announce the filename instead.
-- Better yet, apply a decorative background pattern via CSS (`background-image` or `radial-gradient`) rather than an `<img>` element.
+This is decorative, so screen readers should skip it. If it's a CSS `background-image`, it needs no `alt` at all.
 
-#### 4. Icon-only PDF download button
-If the icon is an `<img>`:
+**4. Download button**
 ```html
 <button type="button">
-  <img src="..." alt="Download Rowan Chair assembly guide (PDF)">
+  <img src="download.svg" alt="Download Rowan Chair assembly instructions (PDF)">
 </button>
 ```
-If the icon is an inline `<svg>` (`<svg>` does not use `alt`):
-```html
-<a href="..." download aria-label="Download Rowan Chair assembly guide (PDF)">
-  <svg aria-hidden="true" focusable="false">...</svg>
-</a>
-```
-- Name the **action and destination**, not the icon graphic ("downward arrow over a tray"), and omit the word "button" (assistive tech already announces the role).
-- Include `PDF` so users know what file format they are downloading; if you show a file size nearby or in the label, add it only once verified.
-- For a direct file download, `<a href="..." download>` is usually a better semantic fit than `<button>`. Adding a short visible label (such as `Assembly PDF`) also helps sighted users who may not recognize a bare icon.
+The alt text names the action, not the arrow and tray. If this simply links to the file, use `<a href="…" download>` instead of `<button>`.
 
----
+**Why I'd push back on the agency**
+- **Repeated keywords:** screen reader users would hear "best ergonomic office chair 2026 lumbar support" on every image, including before learning what the download button does. Google's image guidance also warns against keyword stuffing in alt text.
+- **The 60% claim:** this is a specific health claim. Without solid evidence for this chair, publishing it anywhere, including in alt text, risks misleading buyers and drawing false-advertising action.
 
-### Why to reject the SEO agency's two requests
-
-1. **Repeating `"best ergonomic office chair 2026 lumbar support"` in every `alt` attribute**
-   - **Breaks accessibility:** Screen-reader users would hear that phrase read aloud on every image—including a footer background and a download button—burying the actual image content and control label. It violates WCAG 1.1.1 (Non-text Content), which requires text alternatives to match the image's purpose and decorative images to be ignored.
-   - **Hurts SEO:** Repeating an unnatural keyword string across unrelated images is classic keyword stuffing, which search engines like Google treat as a spam/low-quality signal rather than a ranking boost.
-   - **Inaccurate:** Neither a dot pattern nor a download icon shows a chair or lumbar support, and `"best"` is a subjective claim that adds no visual meaning.
-
-2. **Claiming the chair `"reduces lower-back pain by 60%"`**
-   - **Substantiation and compliance risk:** A specific quantitative health/pain-reduction claim (`60%`) requires real, reliable scientific evidence supporting that exact product and condition (such as an independent study with documented methodology and results). Without that, publishing it risks misleading customers and triggering deceptive-advertising enforcement (e.g., FTC rules in the U.S. or equivalent bodies elsewhere). *(Not legal advice.)*
-   - **Wrong place even if true:** `alt` text is strictly for describing an image or action. Putting a performance statistic in `alt` hides it from sighted shoppers while cluttering assistive technology. Any substantiated claim belongs in visible body copy paired with its source and context.
-
-### What to do instead
-- Put `"ergonomic office chair"` and `"lumbar support"` where they naturally fit—page `<title>`, headings, product descriptions, specs, and image `alt` text **only** when lumbar support is actually pictured.
-- Describe factual design features (mesh breathability, height adjustment, actual tested specs). Only cite a pain-reduction percentage if you have verifiable evidence you can reference directly in visible copy.
+For SEO, work "ergonomic office chair with lumbar support" naturally into the product page's title, heading or description, if the Rowan has lumbar support. If you have a study behind the 60% figure, put it in visible copy with the source and its conditions. I can draft that copy or a short reply to the agency.

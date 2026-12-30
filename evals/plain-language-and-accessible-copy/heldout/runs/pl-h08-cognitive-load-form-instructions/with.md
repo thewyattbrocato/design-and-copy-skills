@@ -1,37 +1,35 @@
 ## Before you apply
 
-- **Grant amount:** Up to [maximum grant amount]
-- **Closing date:** [closing date]
-- **Important:** Once you finalize your application, you cannot fix or add missing files. Check that you qualify and gather all documents before you start in the portal.
+**Grant amount:** up to **[dollar cap]**
+**Apply by:** **[closing date]**
 
-### 1. Check if you qualify
+### 1. Check that you can apply
 
-You must meet all three requirements below:
+**You can't apply if Section 9 [link] makes your business ineligible.** Check it first.
 
-- **Section 9 rules:** You qualify under Section 9 of the grant rules.
-- **Location or staff:** Your business operates inside county limits. If you operate outside county limits, at least 50% of your W-2 staff (employees who receive a W-2 tax form) must live in the county.
-- **Prior FY25 award:** If you received any prior Fiscal Year 2025 (FY25) award, you returned it in good standing.
+**Then check where your business operates:**
 
-### 2. Gather these documents before you start
+- **Inside the county:** Go to step 2.
+- **Outside the county:** You can apply only if **both** of these are true:
+  - At least half (50% or more) of your W-2 employees live in the county.
+  - If you got a grant from us in fiscal year 2025 (FY25), you returned it in good standing. If you didn't get one, you meet this condition.
 
-Have all three ready before you start your application in the portal:
+### 2. Gather these before you start the online application
 
-- **DUNS or UEI documentation:** Documentation showing your Data Universal Numbering System (DUNS) number or Unique Entity Identifier (UEI).
-- **NAICS documentation:** Documentation showing your North American Industry Classification System (NAICS) code.
-- **EFT documentation:** Documentation for Electronic Funds Transfer (EFT) (electronic bank payments).
+- **Unique Entity ID (UEI) or DUNS number:** an ID number for your business
+- **NAICS code:** a six-digit code for your type of business
+- **Electronic funds transfer (EFT) documents:** bank information so we can pay you electronically
 
-### 3. Complete and finalize your application
+### 3. Check your uploads, then submit
 
-1. Upload your required documents in the application portal.
-2. Check that every file is complete before you finalize. Once you finalize your application, incomplete uploads cannot be changed.
-3. Submit your finalized application by [closing date].
+**You can't fix incomplete uploads after you make your final submission.** Before you submit, make sure every file is there, complete and readable.
 
 ---
 
-**Official rule wording** *(governs if there is any difference from the plain-language summary above)*:  
-"Applicants who are not ineligible pursuant to Section 9 (unless operating outside county limits, except where not less than 50% of W-2 staff reside in-county, provided no prior FY25 award was not returned in good standing) must ensure DUNS/UEI, NAICS, and EFT documentation is collated prior to initiating portal submission, notwithstanding that incomplete uploads cannot be amended post-finalization."
+**Confirm these before publishing**, because the original is unclear:
 
----
+1. **Who the FY25 rule covers.** I applied it only to businesses outside the county. If it applies to everyone, move it above the location check, or ineligible businesses may apply.
+2. **What "returned in good standing" means.** It could mean repaying money, filing a closeout report or something else. Replace the phrase with the actual requirement.
+3. **Whether DUNS is still accepted.** The federal government replaced DUNS with UEI in 2022. If your portal only takes UEI, delete "or DUNS."
 
-- **Placeholders:** Replace `[maximum grant amount]` and `[closing date]` (add the cutoff time and time zone if there is one) before publishing; if Section 9 is on another page, link the text “Section 9 of the grant rules” directly.
-- **Confirm with legal/program staff:** Verify (1) whether the FY25 good-standing rule applies to all applicants or only out-of-county applicants (its nesting inside the original parenthetical is ambiguous), (2) whether “returned in good standing” means closed out or repaid, and (3) which specific EFT proof and DUNS/UEI option the portal accepts—none of those details appear in the source text, so they were not guessed here.
+Also fill in the dollar cap, closing date and Section 9 link. If you can, say which specific EFT documents you accept, such as a voided check or bank letter, since applicants are likely to call about that.

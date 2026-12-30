@@ -1,12 +1,9 @@
-**Plain-language summary: Pre-authorization for non-emergency dental work**
+**Get approval before non-emergency tooth replacement or restoration work**
 
-If you plan to get non-emergency prosthodontic care (dental work that restores or replaces teeth, such as crowns, bridges, or dentures), get pre-authorization (advance approval from us) first.
-
-- **If you do not get approval first:** We will review your claim after treatment to decide whether the care was necessary.
-- **How this affects payment:** Depending on that review, we may pay only part of the cost or pay nothing at all.
-- **Not sure if your care needs approval?** Call Member Services at `[member-services phone number]` to check `[dollar threshold]` before your visit.
+If you need prosthodontic work, such as bridges or dentures, and it isn't an emergency, ask us to approve it **before** treatment. This is called "pre-authorization." If you don't get it first, we will review whether the treatment was necessary after it's done. **We may then pay only part of the cost or nothing at all, and you could have to pay the rest.** Questions? Call Member Services at [phone number].
 
 ---
 
-- **Place beside the official clause:** Keep this clearly labeled as a plain-language summary alongside the original booklet wording, which still governs.
-- **Fill in before publishing:** Replace `[member-services phone number]` and `[dollar threshold]` (stating the exact cutoff and whether it applies per procedure, visit, or treatment plan), and confirm that "crowns, bridges, or dentures" matches how your plan defines prosthodontic care.
+**Before you publish:**
+- **Dollar threshold:** Your sentence doesn't mention one, so I left it out. If pre-authorization applies only above a certain cost, add this after the first sentence: "This applies to treatment costing more than [dollar amount]."
+- **Check two additions:** Confirm that bridges and dentures fall under this rule in your plan, and that members are responsible for any amount you don't pay.

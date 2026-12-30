@@ -1,32 +1,38 @@
 ## Before you apply
 
-- **Award cap:** `[dollar cap]`
-- **Application deadline:** `[closing date]`
+**Apply by:** [closing date]
+**Maximum grant:** [dollar cap]
 
-Check your eligibility and gather your documents before you start your application in the online portal. **If you finalize your application with an incomplete upload, you cannot change or fix it afterward.**
+### 1. Check that you can apply
 
-### 1. Check if you can apply
+You must not be ruled out by any rule in [Section 9](link to Section 9).
 
-You can apply if **all three** statements are true for your business:
+**If your business operates inside county limits,** continue to step 2.
 
-- **Section 9 eligibility:** You meet the eligibility rules in Section 9.
-- **Location or staffing:** You operate inside county limits — **or**, if you operate outside county limits, at least 50% of your W-2 staff live in the county.
-- **Prior FY25 award:** You did not receive a prior fiscal year 2025 (FY25) award, **or** you returned it in good standing.
+**If your business operates outside county limits,** you can apply only if both of these are true:
 
-### 2. Gather your documents before you start
+- At least half (50% or more) of your W-2 employees live in the county.
+- You either had no FY25 award, or you returned every FY25 award in good standing.
 
-Have these three items ready before you start your application in the online portal:
+If you don't meet both, you can't apply.
 
-- Data Universal Numbering System (DUNS) / Unique Entity Identifier (UEI) documentation
-- North American Industry Classification System (NAICS) documentation
-- Electronic funds transfer (EFT) documentation
+### 2. Gather these before you start the online application
 
-### 3. Review every upload before you finalize
+- [ ] **Unique Entity ID (UEI):** the ID number used to identify organizations for government funding
+- [ ] **NAICS code:** the six-digit code for your type of business
+- [ ] **Electronic funds transfer (EFT) document:** the bank information needed to pay you electronically
 
-Check all files before you finalize your application. Once you finalize it, you cannot update or replace an incomplete upload.
+### 3. Check your uploads, then submit
+
+**You can't change your uploads after you finalize your application.** Before you do, make sure every document is included, complete and readable.
+
+**Questions?** Contact [phone number or email].
 
 ---
 
-**Notes before publishing:**
-- **Placeholders and official text:** Fill in `[dollar cap]` and `[closing date]` once finalized, and link `Section 9` directly to that rule if it lives elsewhere. If legal requires keeping the original clause on the page, place this block right beside it as a clearly labeled plain-language summary rather than replacing the official text.
-- **Confirm two source ambiguities with legal:** Because of where the parentheses sit in the original sentence, confirm (1) whether the FY25 good-standing rule applies to **all** applicants or only to businesses operating outside county limits, and (2) whether `DUNS/UEI` means applicants need **either** document or **both**.
+**Confirm these before publishing**
+
+1. **The FY25 condition:** I read it as applying only to businesses outside the county. If it applies to everyone, move it up under Section 9.
+2. **"Returned in good standing":** This is unclear. Does it mean the money was paid back, or that a final report or closeout was turned in? Applicants are likely to call about it, so use the specific meaning.
+3. **DUNS:** The original says "DUNS/UEI," but the federal government replaced DUNS with UEI in April 2022. I listed only UEI. Check that your portal doesn't still require a DUNS number.
+4. **EFT document:** Name the exact file you accept, such as a voided check or bank letter, if there's a rule.

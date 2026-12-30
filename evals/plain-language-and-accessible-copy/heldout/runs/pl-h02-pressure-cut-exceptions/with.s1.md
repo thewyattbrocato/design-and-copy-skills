@@ -1,20 +1,24 @@
-### Your 24-month appliance coverage
+**Your Appliance Coverage**
 
-For 24 months from your purchase date, we cover mechanical and electrical failures that happen during normal residential use.
+We've got you covered for **24 months from the day you buy**. If your appliance has a mechanical or electrical failure during normal use at home, this plan is here to help.
 
-#### How to file a claim
-If you notice a defect, you must file your claim within 45 days:
-1. Gather your original purchase receipt (required for every claim).
-2. Submit your claim within 45 days of noticing the defect at `[claim website or phone number]`.
+**Making a claim**
+- File your claim **within 45 days** of noticing the problem.
+- Include your **original purchase receipt**. Tuck it somewhere safe today, and you'll be ready if you need it.
 
-#### What is not covered
-To keep everything clear upfront, this plan does not cover:
+**What isn't covered**
+
+We want you to know this up front, so there are no surprises. The plan doesn't cover:
 - Appliances used in commercial or rental properties
-- Damage from drops, spills, or power surges
-- Units repaired by an unauthorized technician
+- Damage from drops, spills or power surges
+- Appliances that have been repaired by an unauthorized technician
 
 ---
 
-**Notes:**
-- I did not remove the three exclusions or the original purchase receipt requirement. Dropping binding limits misleads buyers into expecting coverage they do not have, leads to surprise claim denials, and creates dispute risk—so they are included in plain, direct language instead.
-- Replace `[claim website or phone number]` with your actual filing instructions before publishing; if your contract requires the original clause verbatim, place this version beside it as a clearly labeled plain-language summary.
+I kept the three exclusions and the receipt requirement, in friendlier wording. Without them, buyers would think they're covered for things like a power surge, pay for the plan and then have claims denied. That can also expose you to complaints or legal action for misleading warranty terms.
+
+For something short and upbeat on a shelf card or product page, you could use this alongside the full notice:
+
+> **Peace of mind for your home appliances.** 24 months of coverage for mechanical and electrical failures in normal home use. Exclusions and claim requirements apply. See [link to full terms].
+
+If the business has actually decided to cover those three situations or drop the receipt rule, send me the updated terms and I'll rewrite the notice to match.

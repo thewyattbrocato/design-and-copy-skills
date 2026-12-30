@@ -1,51 +1,27 @@
-**No—skip the full two-column AV script, verbatim memorization, and teleprompter.**
+Don't write a word-for-word script to memorize or read. For 10 minutes and 5 slides to engineers, speak from a short outline and rehearse it aloud. A memorized script tends to collapse when you lose a line, and a read one sounds read. A two-column A/V script is for video, where narration has to sync with shots.
 
-Two-column AV scripts are designed for **produced video**, where editors and cameras need frame-accurate cues synced to exact narration. For a live 10-minute lightning talk with 5 slides (only 4 transitions), that format creates a lot of overhead with little live payoff. Worse:
+**Script only two things:** your first two or three sentences and your closing line. Learn those cold. For everything else, write 3–4 bullets per slide in the speaker notes, plus the transition sentence into the next slide.
 
-- **Memorizing word-for-word makes you brittle.** One tripped phrase, room laugh, or slide hiccup breaks the chain and makes you either freeze or sound robotic.
-- **Reading a teleprompter kills room connection.** Even good prompter readers sound slightly detached, lose natural eye contact, and can’t adjust when an engineer in the front row nods or looks confused.
+**A possible shape:**
 
-*(The main exceptions: if the talk is actually being recorded as a polished video, if you’re presenting in a non-native language and exact wording cuts anxiety, or if phrasing requires legal/PR precision. Even then, keep it simple rather than a full AV production script.)*
-
----
-
-### What to write instead: a 1-page cue sheet
-
-If writing prose helps you clarify your thinking, draft it once—then **distill it down before rehearsing** into a short cue sheet (or brief speaker notes):
-
-- **Write verbatim for only 3 spots:**
-  1. Your **opening line** (first 15–20 seconds)
-  2. **1–2 key punchlines or slide transitions**
-  3. Your **closing line** (last 15–20 seconds)
-  
-  Knowing your exact start, end, and transitions removes most stage anxiety while keeping the middle natural.
-- **Use 3–5 word bullet beats for everything else.** Trigger *ideas and concrete stories*, not full sentences.
-- **Pin exact facts/numbers** (failure counts, backlog time, migration duration) so you never blank on them.
-- **Add target clock checkpoints** next to each slide—that’s the only extra “column” worth having live.
-
----
-
-### A pacing map for 5 slides / 10 minutes
-
-Aim for **~9:00 in rehearsal**, not 10:00. Live talks run slightly slower, and lightning-talk timers rarely bend.
-
-| Slide | Target Time | Goal / Beat |
+| Slide | Content | Time |
 |---|---|---|
-| **1. Hook** | 0:00–1:30 | Start with the specific failure or pain that forced the change—not background history. |
-| **2. Why cron broke** | 1:30–3:30 | The core architectural mismatch (e.g., overlapping runs, silent failures, polling waste, bursty load). |
-| **3. The event queue** | 3:30–5:30 | One clean diagram: producer → queue → worker, plus the main trade-off you accepted. |
-| **4. One real gotcha** | 5:30–7:30 | The scar tissue engineers care about (idempotency, DLQ/poison pills, ordering, backpressure, observability). |
-| **5. Results & rule of thumb** | 7:30–9:00 | Concrete before/after outcome + *when to keep cron* vs. *when to move to a queue*. |
-| **Buffer** | 9:00–10:00 | Closing line and cushion for live slippage. |
+| 1 | The pain: one concrete cron failure, told as a story | 1.5 min |
+| 2 | Why cron couldn't fix it (overlapping runs, silent failures, no retries, or whatever was true for you) | 2 min |
+| 3 | The new design: one diagram, following one job through it | 2.5 min |
+| 4 | What it cost: migration pain, new failure modes like duplicate delivery and dead letters, operational overhead | 2 min |
+| 5 | Results, and when you'd still use cron | 1.5 min |
 
-Since each slide stays up ~1.5–2 minutes, treat slides as **visual anchors** (a diagram, a before/after, one headline metric), not a disguised script the audience reads while tuning you out.
+That totals 9.5 minutes, leaving a little slack. If it's a strict lightning slot with auto-cutoff, aim for 9.
 
----
+**Rehearsal:**
+1. Talk through it once, roughly, with a timer. Don't stop to fix wording.
+2. Cut whatever ran long. It's usually the background.
+3. Do 3–4 more full run-throughs out loud, at least one in front of a colleague. Ask them what they think your main point was.
+4. Set a checkpoint, such as "starting slide 3 by 3:30," and decide in advance what to skip if you're behind.
 
-### How to prepare over the next week
+It's fine for the wording to differ each run. You're memorizing the order of ideas, not the sentences.
 
-1. **Talk before you polish.** Set a timer and talk through your 5 slides roughly once into a voice memo. Pull your cue-sheet bullets from *how you naturally explained it*, not how you’d write a blog post.
-2. **Do 3–5 full runs out loud, standing up.** Silent reading runs ~2× faster than speaking and gives a false sense of timing.
-3. **Record yourself once and watch it back.** It’s mildly painful and very high-leverage: catch rushed explanations, filler loops, and awkward transitions.
-4. **Practice keeping going + pick one cut.** Do a run where you don’t restart when you stumble. Pre-decide one detail to drop (usually on Slide 4) if you hit the **5:30** mark behind schedule.
-5. **Check the room setup.** Don’t assume presenter view or a visible countdown timer will work—keep your cue sheet on a single index card or half-sheet of paper as backup.
+Engineers will likely ask "why not just add locking and retries to cron?" or "how do you handle idempotency?" Have an answer ready, or a backup slide.
+
+If you send me the incident that triggered the move and what changed afterward, I can draft the bullets and your opening lines.

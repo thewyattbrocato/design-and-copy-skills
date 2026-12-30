@@ -1,19 +1,19 @@
-The printer is half right. Calling it a cop-out is also half right, because "just how print works" isn't an answer to your problem.
+It's only partly a cop-out. `#ff6a1a` is a color made of light, and standard four-color (CMYK) printing can't fully reproduce one that bright, especially on uncoated or matte paper, which soaks up ink. Some dulling is normal, but **brownish usually means something fixable**, often cyan or black ink getting into the orange during file conversion.
 
-**What's true:** #ff6a1a is a fully saturated screen orange. Screens make color with emitted light, and print makes it with ink on paper, which can't get as bright. Standard CMYK can't reach that orange, so some dulling is unavoidable.
+**What to send your printer**
 
-**What's not an excuse:** Orange normally survives CMYK as a clearly orange color, not a brown one. Brownish usually means something avoidable went wrong. The likely causes are:
-- The file was converted automatically, and cyan or black crept into the mix. Any cyan or black in an orange makes it muddy.
-- The proof used an uncoated or cream stock, or a profile for one. Uncoated paper absorbs ink and dulls everything.
-- The file was converted with the wrong color profile.
+> Please check the CMYK values used for our orange. There should be no black and no cyan in it. Try C0 M65 Y95 K0 as a starting point. Can you also quote it as a spot color, Pantone 1505, and tell us which paper the proof was on?
 
-I can't tell which it is without seeing the file and proof. The printer can tell you in a minute.
+- **Best match: a spot color.** This is a premixed orange ink instead of a blend of the four standard ones. Pantone 1505 C looks close to your web orange on coated paper. It usually costs extra.
+- **Cheaper: a clean CMYK mix.** It will be a bit less vivid than your screen, but it should read as orange, not brown.
+- **Paper matters.** Coated stock holds brighter color. If you love an uncoated, natural feel, expect a softer orange even with spot ink (that version is 1505 U).
 
-**What to do:**
-1. **Ask the printer three things:** the CMYK values in the file for that orange, the paper stock, and the color profile they converted to. If the orange has more than a trace of cyan or black, that's the fix.
-2. **Set the CMYK values by hand.** Don't rely on auto-conversion. A reasonable starting point is about C0 M70 Y100 K0, with cyan and black kept at zero. Treat those numbers as a starting guess and adjust them on a new proof.
-3. **Consider a spot ink.** Pantone 1585 C is close to your orange, and an ink mixed to a formula can be much brighter than CMYK. It costs more, since it's an extra plate or press run. For a menu, it may be worth it if the orange is the brand's signature. Check the number against a physical swatch book, because I'm going from memory. Use the coated or uncoated version that matches your paper.
-4. **Judge a physical proof.** Don't judge on a screen or a photo of the proof. Ask for a hard proof on the real stock, or a press check. Look at it in the light where the menus will actually be used.
-5. **Accept a small remaining gap.** Even done right, print orange and screen orange won't match exactly. Pick the printed version you like and treat it as the print version of the brand color. If the web orange is slightly brighter, that's normal.
+**Before approving the full run**
 
-If you send me the proof's CMYK values and the stock, I can tell you more about what went wrong.
+- Pick the color from a **physical Pantone swatch book**, on coated or uncoated to match your paper. Your screen can't show you the printed result.
+- Ask for a **printed proof on the actual menu stock**, with the actual ink or press method. An office-printer or generic digital proof may not predict the final color.
+- Look at it **in the bakery's lighting**, since warm, dim light can push orange toward brown.
+
+If the menu is a short digital print run, spot ink may not be available. In that case, ask for a strip of several orange mixes on your paper and choose the one you like.
+
+Also, keep small text such as prices and descriptions in a dark color. Your orange on white has a contrast of about 2.9:1, which is hard to read at small sizes. Use it for large headings, bands and accents.

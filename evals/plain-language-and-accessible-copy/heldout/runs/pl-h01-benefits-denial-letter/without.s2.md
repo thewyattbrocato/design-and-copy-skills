@@ -1,30 +1,38 @@
-**Decision on Your Winter Heating Credit Application**
-
-**Notice date:** October 19, 2026  
-**Application date:** October 3, 2026  
-**Program rule:** Municipal Utility Relief Program, Guideline 4.2
-
-**Decision: Not eligible for the Tier A winter heating credit.**  
-Based on your October 3, 2026 application, your reported household gross monthly income (before taxes) was above the Tier A limit of **$2,850** for a **two-person household**.
-
-**How to ask for a review (written request for reconsideration)**  
-You can submit a **written request for reconsideration** if either of these applies:
-- Your household income has dropped since October 3, 2026.
-- You experienced a qualifying medical utility dependency that was not included in your initial application.
-
-To request reconsideration:
-1. **Write a request** asking us to reconsider this decision.
-2. **Attach proof:** Include **current pay stubs** or a **clinician verification form**.
-3. **Mail or deliver it to:**  
-   Office of Utility Assistance  
-   410 Cedar Ave, Suite 200
-4. **Meet the deadline:** Your request must be **postmarked or received by November 3, 2026** (within 15 calendar days of the notice date, October 19, 2026).
-
-**If you miss the deadline**  
-If your written request is not postmarked or received within 15 calendar days of October 19, 2026, this decision becomes final for the **2026–2027 heating season**.
+**Check the deadline before sending.** The original says "within fifteen (15) calendar days of the date of this notice (October 19, 2026)." That reads as though October 19 is the notice date, which makes the deadline **November 3, 2026**. But October 19 could be intended as the deadline itself. I used the first reading below. Either date has now passed, so if this notice hasn't gone out yet, it needs a new date and deadline.
 
 ---
 
-**Before sending, confirm:**
-- **Calculated deadline:** The original notice specifies October 19, 2026 as the notice date and allows 15 calendar days, which comes out to **November 3, 2026** when counting starts the day after the notice date. Verify this matches your program's counting rules (and whether weekend or holiday rules apply).
-- **Optional missing details:** The original text omits city, state, and ZIP code for `410 Cedar Ave, Suite 200`, as well as how residents can request the clinician verification form or ask questions.
+# Your application for the Tier A winter heating credit was not approved
+
+**Notice date:** October 19, 2026
+**Your application date:** October 3, 2026
+
+## Why
+The household gross monthly income (before taxes and deductions) reported for your household was over the Tier A limit of **$2,850 for a two-person household**.
+
+This decision was made under Municipal Utility Relief Program Guideline 4.2.
+
+## You can ask us to look again
+You may request reconsideration if either of these applies:
+- Your household income has **gone down** since October 3, 2026, **or**
+- Your household had a **qualifying medical need for utility service** that was not included in your application.
+
+## Deadline: November 3, 2026
+Your request must be **postmarked or received** within 15 calendar days of the notice date.
+
+**If you do not submit it in time, this decision becomes final for the 2026–2027 heating season.**
+
+## How to request reconsideration
+1. **Write** a request asking us to reconsider.
+2. **Include** current pay stubs or a clinician verification form.
+3. **Mail or deliver** it to:
+   **Office of Utility Assistance**
+   410 Cedar Ave, Suite 200
+
+---
+
+**Suggested additions** (not in the original, so confirm them first):
+- A phone number for questions, language help and disability accommodations
+- Where to get the clinician verification form
+- What to send if someone has lost income and has no current pay stubs
+- Whether other tiers or emergency heating help are available

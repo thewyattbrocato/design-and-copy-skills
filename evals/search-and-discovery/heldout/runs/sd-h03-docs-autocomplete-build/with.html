@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retries and delivery · Siltstone Docs</title>
+<style>
+:root{--ink:#172026;--mut:#56646e;--line:#e1e6ea;--soft:#f5f7f8;--acc:#0b6b63;--tint:#e6f3f1;--mark:#ffe9a3;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+svg{flex:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{height:64px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr minmax(0,680px) 1fr;align-items:center;gap:20px;padding:0 24px;position:relative;z-index:10;background:#fff}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:17px;white-space:nowrap}
+.logo small{font-weight:500;color:var(--mut);font-size:14px}
+nav{display:flex;gap:20px;justify-content:flex-end;font-size:14px;color:var(--mut);white-space:nowrap}
+.search{position:relative}
+.box{display:flex;align-items:center;gap:8px;height:42px;padding:0 4px 0 12px;border:1.5px solid var(--acc);border-radius:10px;box-shadow:0 0 0 3px var(--tint);background:#fff}
+.box input{flex:1;min-width:0;border:0;outline:0;font-size:15px;background:none}
+.box input::-webkit-search-cancel-button{display:none}
+.clear{border:0;background:none;cursor:pointer;color:var(--mut);padding:4px 6px;font-size:13px}
+.go{border:0;background:var(--acc);color:#fff;border-radius:7px;height:32px;padding:0 14px;font-size:13px;font-weight:600;cursor:pointer}
+.panel{position:absolute;top:50px;left:0;right:0;background:#fff;border:1px solid #cfd7dc;border-radius:12px;box-shadow:0 20px 50px rgba(15,30,40,.2),0 3px 10px rgba(15,30,40,.08);overflow:auto;max-height:calc(100vh - 72px)}
+[hidden]{display:none!important}
+.scope{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.chip{border:1px solid #b9dcd7;background:var(--tint);color:var(--acc);border-radius:20px;padding:1px 10px;font-weight:600;cursor:pointer;margin-left:4px}
+.link{border:0;background:none;color:var(--acc);cursor:pointer;font-size:12.5px;font-weight:600}
+.group{padding:4px 8px}
+.group+.group{border-top:1px solid var(--line)}
+h3{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:6px 8px 2px}
+.opt{display:flex;align-items:center;gap:12px;padding:6px 8px;border-radius:8px;line-height:1.4}
+.ico{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;border:1px solid var(--line);background:var(--soft);color:var(--mut)}
+.txt{flex:1;min-width:0}
+.title{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title.code,.title .code{font-family:var(--mono);font-size:13px}
+.desc{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:11.5px;color:var(--mut);white-space:nowrap}
+.tag{font:600 11px var(--mono);border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:#fff}
+.enter{visibility:hidden;font-size:12px;color:var(--acc);width:14px}
+.opt[aria-selected=true]{background:var(--tint)}
+.opt[aria-selected=true] .enter{visibility:visible}
+.opt[aria-selected=true] .ico{border-color:#b9dcd7;background:#fff;color:var(--acc)}
+mark{background:var(--mark);color:inherit;border-radius:2px}
+.all{display:flex;justify-content:space-between;align-items:center;margin:0;padding:11px 16px;border-top:1px solid var(--line);border-radius:0;font-weight:600;font-size:14px;color:var(--acc);background:var(--soft)}
+.keys{display:flex;gap:16px;padding:6px 16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--mut)}
+kbd{font:11px var(--mono);border:1px solid #cfd7dc;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+.none{padding:18px 16px;font-size:13.5px;color:var(--mut)}
+.page{display:grid;grid-template-columns:240px minmax(0,1fr) 210px;max-width:1280px;margin:auto}
+aside{padding:26px 24px;font-size:13.5px;color:var(--mut)}
+aside.side{border-right:1px solid var(--line);min-height:calc(100vh - 64px)}
+aside b{display:block;color:var(--ink);margin:0 0 6px;font-size:12.5px}
+aside a{display:block;padding:3px 0}
+aside ul{list-style:none;margin-bottom:20px}
+aside .on{color:var(--acc);font-weight:600}
+main{padding:30px 48px;max-width:780px}
+.crumb{font-size:13px;color:var(--mut)}
+h1{font-size:32px;line-height:1.25;margin:6px 0 12px;letter-spacing:-.02em}
+h2{font-size:20px;margin:28px 0 8px}
+pre{font:13px/1.7 var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0;overflow:auto}
+.note{border-left:3px solid var(--acc);background:var(--tint);padding:10px 16px;border-radius:0 8px 8px 0;margin-top:16px}
+@media(max-width:1100px){.page{grid-template-columns:220px minmax(0,1fr)}.toc,nav{display:none}header{grid-template-columns:auto minmax(0,1fr)}}
+@media(max-width:700px){header{padding:0 12px;gap:10px}.logo span,.side,.keys,.meta{display:none}.page{display:block}main{padding:24px 18px}.search{position:static}.panel{top:64px;left:8px;right:8px}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-guide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></symbol>
+  <symbol id="i-api" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-err" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.5"/></symbol>
+</svg>
+
+<header>
+  <a class="logo" href="#">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="4" width="22" height="5" rx="2.5" fill="#0b6b63"/><rect x="5" y="11" width="19" height="5" rx="2.5" fill="#3d968c"/><rect x="2" y="18" width="16" height="5" rx="2.5" fill="#94c9c1"/></svg>
+    <span>Siltstone <small>Docs</small></span>
+  </a>
+
+  <form class="search" id="form" role="search" action="#search">
+    <div class="box">
+      <svg width="17" height="17" style="color:var(--mut)" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="q" type="search" value="backoff" autocomplete="off" spellcheck="false" aria-label="Search Siltstone documentation" placeholder="Search guides, API reference, errors" role="combobox" aria-expanded="true" aria-controls="list" aria-autocomplete="list" aria-activedescendant="o1">
+      <button type="button" class="clear" id="clear" aria-label="Clear search">✕</button>
+      <button class="go" type="submit">Search</button>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="scope">
+        <span>Searching <button type="button" class="chip" id="chip" aria-label="Remove version filter v3.x">v3.x ✕</button></span>
+        <button type="button" class="link" id="every">Search all versions</button>
+      </div>
+
+      <div id="list" role="listbox" aria-label="Suggestions">
+        <div class="group" role="group" aria-label="Guides">
+          <h3>Guides</h3>
+          <a class="opt" id="o1" role="option" aria-selected="true" href="#guides/retries-backoff">
+            <span class="ico"><svg width="17" height="17"><use href="#i-guide"/></svg></span>
+            <span class="txt"><span class="title hl">Retries and exponential backoff</span><span class="desc hl">Consumers › Error handling · Set delay, multiplier and jitter</span></span>
+            <span class="meta">8 min read</span><span class="enter">↵</span>
+          </a>
+          <a class="opt" id="o2" role="option" aria-selected="false" href="#guides/producer-backpressure">
+            <span class="ico"><svg width="17" height="17"><use href="#i-guide"/></svg></span>
+            <span class="txt"><span class="title hl">Handling broker throttling in producers</span><span class="desc hl">Producers › Reliability · Back off when a partition is over quota</span></span>
+            <span class="meta">5 min read</span><span class="enter">↵</span>
+          </a>
+        </div>
+
+        <div class="group" role="group" aria-label="API reference">
+          <h3>API reference</h3>
+          <a class="opt" id="o3" role="option" aria-selected="false" href="#api/BackoffPolicy">
+            <span class="ico"><svg width="17" height="17"><use href="#i-api"/></svg></span>
+            <span class="txt"><span class="title code hl">BackoffPolicy</span><span class="desc hl">Class · Exponential, fixed or custom backoff for redelivery</span></span>
+            <span class="tag">Java SDK</span><span class="enter">↵</span>
+          </a>
+          <a class="opt" id="o4" role="option" aria-selected="false" href="#api/retry.backoff.ms">
+            <span class="ico"><svg width="17" height="17"><use href="#i-api"/></svg></span>
+            <span class="txt"><span class="title code hl">retry.backoff.ms</span><span class="desc hl">Producer config · Initial wait before a retry · Default 100</span></span>
+            <span class="tag">Config</span><span class="enter">↵</span>
+          </a>
+          <a class="opt" id="o5" role="option" aria-selected="false" href="#api/subscriptions/retry-policy">
+            <span class="ico"><svg width="17" height="17"><use href="#i-api"/></svg></span>
+            <span class="txt"><span class="title code hl">PATCH /v3/subscriptions/{id}/retry-policy</span><span class="desc hl">Update min_backoff and max_backoff on a subscription</span></span>
+            <span class="tag">REST</span><span class="enter">↵</span>
+          </a>
+        </div>
+
+        <div class="group" role="group" aria-label="Errors">
+          <h3>Errors</h3>
+          <a class="opt" id="o6" role="option" aria-selected="false" href="#errors/SS-4290">
+            <span class="ico"><svg width="17" height="17"><use href="#i-err"/></svg></span>
+            <span class="txt"><span class="title hl"><span class="code">SS-4290</span> ThrottledError</span><span class="desc hl">Publish rate exceeded. Retry with backoff after retry_after_ms</span></span>
+            <span class="tag">HTTP 429</span><span class="enter">↵</span>
+          </a>
+          <a class="opt" id="o7" role="option" aria-selected="false" href="#errors/SS-5031">
+            <span class="ico"><svg width="17" height="17"><use href="#i-err"/></svg></span>
+            <span class="txt"><span class="title hl"><span class="code">SS-5031</span> LeaderUnavailable</span><span class="desc hl">Partition is electing a leader. Safe to retry with backoff</span></span>
+            <span class="tag">HTTP 503</span><span class="enter">↵</span>
+          </a>
+        </div>
+
+        <div class="none" id="none" role="presentation" hidden>No quick matches. Press Enter to search the full text, or try “retry” or “throttling”.</div>
+
+        <a class="opt all" id="all" role="option" aria-selected="false" href="#search?q=backoff&amp;version=3">
+          <span id="alltext">See all 24 results for “backoff”</span><span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="keys" aria-hidden="true"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+    </div>
+  </form>
+
+  <nav aria-label="Primary"><a href="#">Guides</a><a href="#">API</a><a href="#">SDKs</a><a href="#">Status</a></nav>
+</header>
+
+<div class="page">
+  <aside class="side">
+    <b>Consume events</b>
+    <ul><li><a href="#">Consumer groups</a></li><li><a href="#">Offsets and commits</a></li><li><a href="#" class="on">Retries and delivery</a></li><li><a href="#">Dead-letter streams</a></li></ul>
+    <b>Operate</b>
+    <ul><li><a href="#">Quotas and limits</a></li><li><a href="#">Monitoring lag</a></li><li><a href="#">Schema registry</a></li></ul>
+  </aside>
+  <main>
+    <div class="crumb">Guides › Consume events</div>
+    <h1>Retries and delivery</h1>
+    <p>Siltstone delivers each event at least once. When a handler fails or does not acknowledge in time, the event is redelivered according to the subscription's retry policy.</p>
+    <h2>Acknowledge after processing</h2>
+    <p>Commit only once your side effects are durable. Acknowledging early risks losing events if the process exits mid-handler.</p>
+<pre>consumer.subscribe("orders.created", event -&gt; {
+    fulfill(event);
+    event.ack();
+});</pre>
+    <h2>Make handlers idempotent</h2>
+    <p>Redelivery means the same event can arrive twice. Use the event ID as a deduplication key before writing to downstream systems.</p>
+    <div class="note">After the maximum number of attempts, events move to the dead-letter stream, where you can inspect and replay them.</div>
+  </main>
+  <aside class="toc"><b>On this page</b><a href="#">Acknowledge after processing</a><a href="#">Make handlers idempotent</a><a href="#">Dead-lettering</a></aside>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const q=$('q'),panel=$('panel'),all=$('all'),rows=[...document.querySelectorAll('.opt:not(.all)')];
+const norm=s=>s.toLowerCase().replace(/[-_.\s]/g,'');
+const texts=[];
+document.querySelectorAll('.hl').forEach(el=>{
+  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{const s=document.createElement('span');n.replaceWith(s);s.textContent=n.data;texts.push([s,n.data]);});
+});
+let active=null,versioned=true;
+function highlight(term){
+  const chars=[...term.replace(/[-_.\s]/g,'')].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const re=chars.length?new RegExp('('+chars.join('[-_. ]?')+')','gi'):null;
+  texts.forEach(([el,t])=>{
+    el.replaceChildren(...(re?t.split(re):[t]).map((part,i)=>{
+      if(i%2===0)return document.createTextNode(part);
+      const m=document.createElement('mark');m.textContent=part;return m;
+    }));
+  });
+}
+const visible=()=>[...rows,all].filter(r=>!r.hidden);
+function select(r){
+  [...rows,all].forEach(o=>o.setAttribute('aria-selected',o===r));
+  active=r;
+  if(r){q.setAttribute('aria-activedescendant',r.id);r.scrollIntoView({block:'nearest'});}
+  else q.removeAttribute('aria-activedescendant');
+}
+function open(state){
+  panel.hidden=!state;q.setAttribute('aria-expanded',state);
+  if(!state)q.removeAttribute('aria-activedescendant');
+}
+function update(){
+  const term=q.value.trim(),n=norm(term);
+  rows.forEach(r=>r.hidden=!norm(r.querySelector('.txt').textContent).includes(n));
+  document.querySelectorAll('.group').forEach(g=>g.hidden=!g.querySelector('.opt:not([hidden])'));
+  const found=rows.some(r=>!r.hidden);
+  $('none').hidden=found;
+  $('alltext').textContent=(term.toLowerCase()==='backoff'&&versioned?'See all 24 results':'Search all docs')+' for “'+term+'”';
+  all.href='#search?q='+encodeURIComponent(term)+(versioned?'&version=3':'');
+  highlight(term);
+  open(!!term);
+  select(visible()[0]);
+}
+q.addEventListener('input',update);
+q.addEventListener('focus',()=>{if(q.value.trim())open(true)});
+q.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();
+    if(!q.value.trim())return;
+    open(true);
+    const v=visible(),step=e.key==='ArrowDown'?1:-1;
+    select(v[(v.indexOf(active)+step+v.length)%v.length]);
+  }else if(e.key==='Escape'){e.preventDefault();open(false);}
+});
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(!q.value.trim())return q.focus();
+  const viaKeyboard=!e.submitter||e.submitter.type!=='submit'||document.activeElement===q;
+  location.hash=(!panel.hidden&&viaKeyboard&&active?active:all).getAttribute('href');
+  open(false);
+});
+q.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();if(q.value.trim()){location.hash=(!panel.hidden&&active?active:all).getAttribute('href');open(false);}}
+});
+[...rows,all].forEach(r=>{r.addEventListener('mousemove',()=>select(r));r.addEventListener('click',()=>open(false));});
+$('clear').onclick=()=>{q.value='';update();q.focus();};
+function allVersions(){
+  versioned=false;
+  $('chip').parentElement.textContent='Searching all versions';
+  $('every').hidden=true;
+  q.focus();update();
+}
+$('chip').onclick=$('every').onclick=e=>{e.stopPropagation();allVersions();};
+document.addEventListener('click',e=>{if(!$('form').contains(e.target))open(false);});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q){e.preventDefault();q.focus();}});
+highlight('backoff');
+active=$('o1');
+q.focus({preventScroll:true});
+q.setSelectionRange(7,7);
+</script>
+</body>
+</html>

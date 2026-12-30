@@ -1,22 +1,25 @@
-I can't invent customer quotes or fake shop attributions for the wireframe since no real contractor verbatims exist yet; below is a fast message-mining plan and neutral prompts to gather real words instead.
+I won't write quotes with names and shop sizes attached. Backers would read them as evidence that contractors have told you this, and might put money in on that basis. Fake testimonials can also create FTC and securities trouble. Here's a strip with the same grit that doesn't claim anyone said it.
 
-## Minimal message-mining plan (first 20 to 50 real verbatims)
+**Sound familiar?**
 
-- **Public alternative reviews (fastest before Friday):** Pull 2-star to 4-star public reviews (Google Reviews, Yelp, BBB, Facebook) of Akron-area dealerships, commercial service bays, quick-lube shops, and mobile fleet mechanics—mid-star reviews typically explain both what owners needed and where the current option fell short.
-- **Public trade threads (label as non-local):** Pull unprompted posts from plumbing and HVAC contractor forums or groups mentioning van service, turnaround time, or mobile maintenance, keeping them tagged separately from Akron sources.
-- **Owned pre-launch notes:** Log verbatim lines from calls, texts, emails, or DMs with local 3–15 van plumbing and HVAC contractors—keep any early-backer comments in a separate tab so investor opinions do not mix with buyer words.
-- **Capture sheet columns:** Raw verbatim text (untouched, with negators and punctuation intact), source/URL, trade and van count (only when actually stated by the speaker), stage (`current setup` / `past user` / `active comparison`), date, and public-use permission (`yes` / `no` / `needs ask`).
-- **Source bias:** Public reviews and voluntary replies are self-selected and omit contractors who never post; 20 to 50 items reduce small-count noise inside that slice without representing all Akron fleets.
+1. "Dropped the van at 7. Got it back after lunch. For brakes."
+2. "One van on a lift means one tech riding shotgun or sitting at home."
+3. "The no-heat call came in while your van was waiting on an oil change."
+4. "'We'll call you when it's ready' isn't a schedule."
+5. "Two people and two vehicles, just to drop one off."
+6. "You skip the PM because you can't spare the van. Then it picks its own day off."
+7. "The service bay keeps banker's hours. So do your billable calls, and they overlap."
+8. "Your vans sit all night. Why are they getting fixed during the day?"
 
-## Neutral copy-research questions (local contractor calls, texts, or emails)
+Under the strip: *Wrenchline services your vans overnight or in your yard, so they're ready when your techs are.*
 
-1. "Walk me through the last time one of your vans needed brakes, an oil change, or routine maintenance—from noticing it to getting it back on the road."
-2. "How are you handling routine maintenance across your vans right now, and how is that working for your shop?"
-3. "What happens to your crew or schedule when a van is in the shop for scheduled service?"
-4. "What other shops or maintenance options have you used before, and what stood out about each one?"
-5. "When you look at a service offering overnight or in-yard brake, oil, and preventive maintenance, what question is still unanswered for you?"
+If your backers expect a customer-voice section, use this on the wireframe: **"What we're testing: we believe 3–15 van shops lose billable hours to dealership service visits. Contractor interviews start next week."** That shows them a clear hypothesis and a plan to check it.
 
-*(These stay neutral—they test whether dealership downtime and missed calls come up on their own, without leading owners toward them or asking hypothetical willingness-to-pay questions.)*
+**You could also get real quotes before Friday.** It's a holiday week, so expect a low hit rate, but try plumbing and HVAC owners you know, or call a few Akron shops today or tomorrow and ask:
 
-- Keep Friday's "What fleet owners tell us" strip labeled as `[To collect: verbatim quotes from Akron 3–15 van plumbing/HVAC owners]` until a human pulls public reviews or runs those outreach calls.
-- Get explicit permission or confirm anonymization before publishing any quote from private calls, texts, emails, or interviews.
+- "Tell me about the last time a van went in for service. What happened that day?"
+- "What did it cost you, in calls, hours or money?"
+- "How do you handle maintenance now, and what's annoying about it?"
+- "Can I quote you, and how should I credit you?"
+
+Write down their exact words, and only publish what they OK. Even two real quotes will hold up better than eight invented ones if a backer asks, "Who's Kyle?"

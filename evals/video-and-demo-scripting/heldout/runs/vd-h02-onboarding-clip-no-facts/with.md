@@ -1,14 +1,19 @@
-**Target runtime:** 60 seconds (0:00–1:00) · **Spoken word count:** 116 words (~116 WPM overall; ~136 WPM while speaking, leaving ~9 seconds for screen transitions and holds)
+# Dockyard welcome video
 
-| Time | Visual / On-Screen | Audio / Voiceover |
+**Runtime:** 60 seconds | **Voiceover:** 106 words | **Tone:** calm and direct
+
+| Time | Visual / on-screen | Voiceover |
 |---|---|---|
-| **0:00–0:09** | Open directly on the Dockyard dashboard with realistic sample data (subtle corner badge: `Sample data`). No intro bumper or logo animation. Slow push-in across active services, recent pull request previews, and release controls. **Callout:** `Dockyard` | When a deploy breaks or you need to check what's live, Dockyard puts your services, previews, and rollbacks in one place. |
-| **0:09–0:21** | Cursor opens `[active services nav label]`. Zoom in so text stays readable on a small screen, showing a handful of `[sample service names]` currently running. Hold ~2 seconds after the view settles. **Callout:** `Active services` | Start with your active services. This view shows what's currently running, so you get a clear picture before you deploy or start debugging. |
-| **0:21–0:33** | Cursor opens `[PR previews nav label]` and selects one recent preview (`[sample PR title]`). Do not linger on raw URLs or dense logs. Hold ~2 seconds once the preview loads. **Callout:** `PR previews` | Next, check recent pull request previews. While a change is still in review, you can inspect the preview right here and catch issues early. |
-| **0:33–0:50** | Navigate via `[rollback location or service menu label]` to a sample bad release. Cursor triggers `[rollback control label]` and completes `[confirmation step, if used]`. If any wait is trimmed or sped up, keep a visible overlay during the cut: `Rollback time accelerated — real duration: [measured rollback latency]`. End on the restored earlier release and hold ~3 seconds. **Callout:** `Rollback` | If a bad release slips through, you don't have to scramble. Roll it back inside Dockyard. Once it finishes, the service returns to the earlier release while you investigate. |
-| **0:50–1:00** | Return to the Dockyard overview showing active services restored. Add a clean end-card strip outside the bottom caption zone: `[add next-step link or doc label, if any]`. Hold ~2 seconds after narration ends. | Bookmark Dockyard and check your active services. When the next deploy goes out, you'll know right where to look. |
+| 0:00–0:10 | Open on the Dockyard main screen. Title: **Welcome to Dockyard** | "A release just went bad. Where do you look, and what can you do? Start with Dockyard, our internal deploy dashboard." |
+| 0:10–0:22 | Show the active services view `[exact menu label]`. Highlight one sample service. Callout: **Active services** | "First, see what's running. This view shows your active services, so start by finding the one you care about." |
+| 0:22–0:33 | Show recent previews `[exact menu label]`. Highlight one sample pull-request preview. Callout: **PR previews** | "Next, look at recent pull-request previews. Use them to check a proposed change while it's still a pull request." |
+| 0:33–0:51 | Show the rollback control `[exact button label]` and any confirmation step `[confirm actual flow]`. Zoom in on the service and release names. Then show where status appears `[status label/location]`. Callout: **Rollback (engineers)** | "And if a release goes wrong, engineers can roll it back from Dockyard. Before you do, check that you've picked the right service and release. Then confirm the rollback actually finished." |
+| 0:51–1:00 | Return to the active services view. End card: **Find your team's service** + `[Dockyard link]` | "That's Dockyard: active services, recent previews, and rollback. Your first step? Find your team's service." |
 
-**Follow-up notes**
+**Notes for the editor**
+- Use sample or sanitized data, with no real secrets or customer information on screen.
+- Add synchronized captions, and provide the voiceover with short visual descriptions as a transcript.
+- Don't stage a rollback against production for the recording. Use a test environment or stop before confirming.
+- If you cut or speed up the rollback wait, label it on screen (for example, **"Edited for time"**).
 
-1. **Placeholders to confirm before recording:** Supply the bracketed UI labels (`[active services nav label]`, `[PR previews nav label]`, `[rollback location or service menu label]`, `[rollback control label]`, `[confirmation step, if used]`), sample names/PR title, optional end-card link/doc, and `[measured rollback latency]` (only needed on screen if the edit trims a real wait—leave unverified timings out of the voiceover). Usage or customer counts are omitted because none were supplied; add one only if verified and relevant to internal onboarding.
-2. **Editor & accessibility handoff:** Pre-open Dockyard before recording and crop or zoom UI text for laptop/split-screen playback; keep any music ducked low beneath voiceover. Ship closed captions covering all spoken lines, speaker label (if multiple voices are used), and any meaningful alert or completion sound cues—keep captions clear of bottom UI controls—and publish a brief descriptive transcript pairing the spoken text with bracketed visual actions (flagging any unvoiced error state or status message for audio description if one appears in the final capture).
+**Before recording:** fill in the bracketed items, and check with someone who knows Dockyard that the previews line and the rollback checks match how it really works. Rollback speed and customer numbers aren't needed, since the script makes no claims about either.

@@ -1,0 +1,1 @@
+A: it says plainly what people are signing up for and that they can leave, while B bundles accepting the privacy policy with marketing and never clearly says they'll get emails, which is a poor basis for consent under NZ's anti-spam law (the Unsolicited Electronic Messages Act).

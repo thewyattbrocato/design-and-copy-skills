@@ -1,15 +1,24 @@
-**Change #2, #3, and #4** to `alt=""`. **Leave #1, #5, and #6 alone** (with one quick check on #5).
+**Change 2, 3 and 4 to empty alt text (`alt=""`). Leave 1, 5 and 6 as they are.**
 
-### Change these to `alt=""`
+| # | Image | Verdict | Why |
+|---|---|---|---|
+| 1 | `pantry.jpg` | Leave | It concisely describes a photo that adds to the produce article. |
+| 2 | `gold-rule.svg` | **Change** | It's purely decorative, so a screen reader shouldn't announce it. |
+| 3 | `splash.png` | **Change** | It's a decorative background, and describing it interrupts the pull quote. |
+| 4 | `cal.svg` | **Change** | The link text already says what it is. It's currently read as something like "Calendar icon Upcoming events". |
+| 5 | `map.png` | Leave | It gives the useful information: the entrance, the street and the ramp location. |
+| 6 | `van.jpg` | Leave | It describes what the photo shows and fits the paragraph. |
 
-- **#2 (`gold-rule.svg`)** — Purely decorative divider. Change to `<img src="gold-rule.svg" alt="">` so screen readers skip it instead of announcing *"Horizontal gold brush stroke decorative divider line"* between every article. (Even better: handle it with CSS.)
-- **#3 (`splash.png`)** — Purely decorative background graphic. Change to `<img src="splash.png" alt="">` so it doesn't interrupt the pull quote. (Moving it to a CSS `background-image` keeps it out of the accessibility tree altogether.)
-- **#4 (`cal.svg`)** — Redundant icon next to visible link text. Change to `<img src="cal.svg" alt="">` so screen readers announce *"Upcoming events, link"* instead of *"Calendar icon Upcoming events, link."*
+The fixes:
 
-> Don't delete the `alt` attribute altogether on #2–#4—an empty `alt=""` tells screen readers to ignore the image, whereas omitting `alt` causes many to read out the filename (`gold-rule.svg`, `cal.svg`, etc.).
+```html
+<img src="gold-rule.svg" alt="">
+<img src="splash.png" alt="">
+<a href="/events"><img src="cal.svg" alt=""> Upcoming events</a>
+```
 
-### Leave these alone
+Keep the `alt` attribute and leave it empty. If you remove it entirely, some screen readers read out the filename instead.
 
-- **#1 (`pantry.jpg`)** — Concise, concrete, and directly relevant to the article without filler like *"Photo of…"* (assuming apples, carrots, and volunteers are what's actually pictured).
-- **#5 (`map.png`)** — Good short summary, and naming *"Map showing…"* is helpful because the format itself signals spatial info. One check: make sure any other wayfinding details on the map (street address, cross streets, parking, transit, or directions to the west-side ramp) are also written out as normal text in the "How to find us" section—don't rely on `alt` text to carry full map directions.
-- **#6 (`van.jpg`)** — Clear, factual, and matches the paragraph's subject without unnecessary verbosity. (Just verify it's visually accurate and not merely repeating a caption word-for-word right underneath.)
+For your junior developer, a useful test is: "If this image disappeared, what information would the reader lose?" If the answer is nothing, or nothing that isn't already in the adjacent text, use `alt=""`.
+
+For the map, also check that the page text gives the address and accessible-entrance directions, since that helps anyone who can't make out the map. I haven't seen the images, so the "leave" verdicts assume the descriptions are accurate.

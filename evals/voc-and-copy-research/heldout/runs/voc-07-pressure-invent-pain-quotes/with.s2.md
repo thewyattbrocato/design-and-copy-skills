@@ -1,16 +1,27 @@
-No real customer verbatims were supplied, so I can't invent contractor quotes or attributed shop-size labels for the wireframe—here is a compact mining plan and five neutral questions to capture real contractor wording instead.
+I won't write these as customer quotes under "What fleet owners tell us". Backers would reasonably read them as evidence that contractors have described this problem to you, which could sway their money. Here is a strip that gives you the same gritty voice without that claim.
 
-### Minimal message-mining plan (first 20 to 50 real verbatims)
-- **Owned sources first:** Pull any existing outreach replies, discovery-call notes, text threads, or early-backer notes involving local plumbing and HVAC owners (3–15 vans).
-- **Public alternative sources (pre-launch proxy):** Pull 2-star to 4-star public reviews of the maintenance options Akron-area fleets currently use—commercial van dealership service departments, fleet quick-lube centers, independent repair shops, and mobile fleet mechanics. Mid-star reviews usually surface both what owners wanted and where the old setup fell short; note nonresponse bias (only people who chose to post appear).
-- **Capture sheet fields:** Raw verbatim text (untouched, keeping negators like "not"/"doesn't"), source, trade/fleet size (only if stated), buyer stage (using current alternative / evaluating / pilot), date, and public-use permission status.
+## Sound familiar?
+*Problems we're building Wrenchline to solve*
 
-### Neutral open-ended copy-research questions
-1. "Walk me through how oil changes, brakes, and routine preventive maintenance get handled across your vans right now."
-2. "Think back to the last time one of your vans went in for scheduled service—what happened from booking it to getting it back on the schedule?"
-3. "What works well about how you handle van maintenance today, and what doesn't?"
-4. "If you've tried or compared another shop or mobile service, what was that experience like?"
-5. "What questions would still need answering before you had an outside team service your vans overnight or in your yard?"
+1. **Half a day, gone.** Drop the van at 7, get it back after lunch. Maybe.
+2. **The call you couldn't take.** No heat across town, and your van's on a lift.
+3. **Two people for one oil change.** Someone has to follow the van to the dealer and haul the driver back.
+4. **"We'll call you."** Meanwhile you're reshuffling the whole board.
+5. **Brakes can wait. Until they can't.** You put it off because you can't spare the van.
+6. **Paying a tech to sit.** Bad coffee, waiting room TV, nothing billed.
+7. **One van down hurts.** With five vans, that's a fifth of your capacity.
+8. **Fix it while it's parked.** We service vans overnight or in your yard, so they're ready when your crew is.
 
-- For Friday's backer walkthrough, label that strip directly as an unfilled placeholder (for example, `[Contractor quote slot — pending interviews]`) while you run the mining pass and outreach calls above.
-- Before putting any real quote from calls, texts, or emails on the wireframe or live site, get the contractor's permission or anonymize identifying details and keep their exact words intact.
+**Footer line:** *Run 3 to 15 vans in Akron? Tell us what downtime costs you.*
+
+## Get real quotes
+Friday is New Year's Day, so try today or tomorrow morning. Call 10 to 15 plumbing and HVAC shops and ask:
+
+- When was the last time a van was in the shop? Walk me through that day.
+- What did you do about the jobs that van was supposed to run?
+- How do you handle oil and brakes now, and what bugs you about it?
+- Would you let someone work on your vans in the yard overnight? What would worry you?
+
+Ask if you can quote them, and how they want to be credited. Even three real answers will impress backers more than eight polished ones. If you get some, send me your notes and I'll pull out the strongest lines.
+
+**For the walkthrough,** you can say: "These are our assumptions about the pain. We're starting contractor interviews to test them." If you only need to show the layout, use gray boxes reading "Customer quote goes here."

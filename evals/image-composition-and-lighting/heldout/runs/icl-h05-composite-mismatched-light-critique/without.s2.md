@@ -1,33 +1,20 @@
-Clean edges only solve *silhouette*—the brain judges whether an object belongs in a scene primarily by **light, atmosphere, and optics**. Right now, almost every physical cue on the backpack contradicts the forest plate:
+The edges are clean, but the light, colour and focus on the backpack describe a different scene from the one behind it. Viewers read that mismatch before they ever inspect the mask. In rough order of impact:
 
-### 1. Light Direction and Quality (The Biggest Giveaway)
-* **The mismatch:** The backpack is lit by a **hard key light from the upper left**, creating crisp, dark shadows under the straps. The forest has **soft, diffused skylight from above and slightly right**.
-* **Why it breaks:** Even if everything else matches, a hard-lit object in an overcast scene immediately reads as a sticker.
-* **How to fix:** Flip the backpack horizontally (if logos/asymmetries allow) so the light direction roughly aligns, then use dodge-and-burn or frequency separation to soften the sharp shadow edges under the straps. *(Note: hard shadows are the hardest thing to fake away in post—if a reshoot is possible, shoot with a large overhead/right-side softbox or outdoors in open shade.)*
+1. **Light direction and hardness.** This is the biggest tell. The pack has a hard key from the upper left and a crisp shadow under the straps. The forest has soft overcast skylight from above and slightly right. Overcast light wraps around objects and makes gradual, low-contrast shading.
+   - **Fix:** Reshooting with a large soft source from the upper right is best. Otherwise, use curves to pull down the left-side highlights, dodge the top and right planes, and paint out or soften the hard strap shadows. Flipping the pack can help with direction, but check logos and asymmetrical details first.
 
-### 2. Black Levels and Contrast
-* **The mismatch:** The studio shot has **punchy, deep blacks** and high micro-contrast. The overcast forest has **softened contrast and lifted, atmospheric blacks**.
-* **Why it breaks:** An object in a scene should never have deeper blacks than the darkest shadows at the same distance in the background. Crushed blacks pull the backpack visually "in front of" the photo.
-* **How to fix:** Use a Curves or Levels adjustment (clipped to the backpack) to **lift the black point** until its darkest shadows match the shadow density of the foreground/midground forest, and dial back local contrast/clarity slightly.
+2. **No contact with the ground.** Unless the studio shot included it and you rebuilt it, nothing shows the pack's weight on the trail.
+   - **Fix:** Add a tight, dark occlusion shadow where it touches, plus a wider, very faint soft shadow falling slightly left. Tint both from the ground colour rather than using pure black. Let a few leaves or pebbles overlap the base.
 
-### 3. Color Temperature and Environmental Bounce
-* **The mismatch:** The backpack is balanced to **neutral 5600K daylight**, whereas the forest is bathed in **cool-blue overhead skylight**, **warm amber sunset haze** in the distance, and **damp-earth tones** below.
-* **Why it breaks:** Real fabric absorbs and reflects the colors around it. Neutral studio olive looks clinical and disconnected.
-* **How to fix:**
-  * Tint upward-facing planes (top flap, upper straps) slightly **cool blue** to match the overcast sky.
-  * Add a subtle **warm amber rim / light wrap** along edges facing the sunset haze.
-  * Add muted **warm-brown/green ambient bounce** on the lower/underside surfaces from the damp trail.
+3. **Black level and contrast.** The pack's deep blacks are punchier than anything the hazy forest can produce at a similar distance.
+   - **Fix:** Lift the black point with Curves until the pack's darkest areas match the darkest objects *at the same depth* in the background. Don't match them to the hazy distance.
 
-### 4. Sharpness, Depth of Field, and Grain
-* **The mismatch:** The product shot is **razor-sharp across every seam** (typical of a stopped-down studio lens), while the forest has **softer optical falloff** and natural sensor noise.
-* **Why it breaks:** Mismatched acutance and missing grain make the cutout feel hyper-real and pasted on top of the lens.
-* **How to fix:** Apply a very subtle blur (often 0.3–1 px) to match the sharpness of objects at the same focal plane in the background, feather/defringe the mask edge slightly, and **match the background's noise/grain** over the backpack.
+4. **Colour temperature and spill.** Neutral 5600K reads as foreign here. The scene has cool blue light from above, amber haze in the distance and earthy bounce from below.
+   - **Fix:** Cool the top planes slightly and add a muted brown-green bounce to the underside. Keep any amber rim very subtle, and only where the haze is actually behind the pack. Bring saturation down a touch, while protecting the true product olive if this is commercial work.
 
-### 5. Grounding (Contact Shadows & Light Wrap)
-* **The mismatch:** Without interaction with the environment, a cleanly masked object looks like it's floating.
-* **Why it breaks:** Overcast light doesn't cast a sharp directional drop shadow, but it *does* create ambient occlusion wherever an object meets a surface.
-* **How to fix:** Build a two-part shadow beneath the backpack—a tight, dark **contact shadow** right where it touches the ground/surface, plus a wide, very soft **diffused ambient shadow**—and add a faint **light wrap** so the brighter background haze bleeds 1–2 pixels over the silhouette edge.
+5. **Sharpness and grain.** Every seam is razor sharp, probably more so than the trail at the same spot.
+   - **Fix:** Match the focus of the ground where the pack sits, often with a 0.3–1 px blur, then add matching grain over it. Put a light wrap of 1–3 px on the upper edges so the background light bleeds around them.
 
----
+Also check **perspective**. If the studio camera height and focal length don't match the trail photo, the pack will look tilted or oddly scaled however well you grade it.
 
-**Quick diagnostic trick:** Put a temporary **Black & White + Curves** check layer on top of the composite to check luminance/black-point matching in isolation, and a **Hue/Saturation (boosted saturation)** check layer to immediately spot color-temperature mismatches between the backpack and the forest.
+**Order of work:** perspective and scale, then lighting, contact shadow, black level, colour, and finally focus and grain. For a quick check, view the composite in greyscale to judge light and contrast without colour distracting you.

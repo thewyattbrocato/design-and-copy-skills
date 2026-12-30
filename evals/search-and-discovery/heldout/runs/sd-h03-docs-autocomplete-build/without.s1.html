@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siltstone Docs — Search</title>
+<style>
+:root{--ink:#17202a;--mut:#5b6675;--line:#e3e7ec;--acc:#0b6e69;--soft:#e7f4f3;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-decoration:none}
+header{height:60px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 24px;gap:28px;position:relative;z-index:30;background:#fff}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;white-space:nowrap}
+.logo span{font-weight:400;color:var(--mut)}
+nav{display:flex;gap:18px;color:var(--mut);white-space:nowrap}
+nav .on{color:var(--ink);font-weight:600}
+.search{position:relative;flex:1;max-width:680px;margin-left:auto}
+.field{display:flex;align-items:center;gap:9px;height:38px;padding:0 10px;border:1.5px solid var(--acc);border-radius:9px;box-shadow:0 0 0 3px #0b6e6922}
+.field input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:15px;color:var(--ink);background:none}
+.field button{border:0;background:none;color:var(--mut);cursor:pointer;font-size:18px;line-height:1}
+kbd{font:11px var(--mono);border:1px solid #d3d8df;border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff;color:var(--mut)}
+.ver{border:1px solid var(--line);border-radius:7px;padding:4px 10px;white-space:nowrap}
+.panel{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid #d5dbe2;border-radius:12px;box-shadow:0 18px 50px #101c2c2e,0 3px 10px #101c2c14;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 74px)}
+.panel[hidden]{display:none}
+.filters{display:flex;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.filters button{font:12px system-ui,sans-serif;border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 10px;cursor:pointer;color:var(--mut)}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.results{overflow:auto;min-height:0;padding-bottom:6px}
+h4{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);padding:10px 16px 4px;display:flex;justify-content:space-between}
+.r{display:flex;gap:12px;padding:8px 16px;border-left:3px solid transparent;cursor:pointer}
+.r.sel{background:var(--soft);border-left-color:var(--acc)}
+.ic{flex:none;width:30px;height:30px;border:1px solid var(--line);border-radius:7px;display:grid;place-items:center;background:#fff;color:var(--acc)}
+.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.err .ic{color:#b42318;background:#fff5f4;border-color:#f6d5d1}
+.tx{flex:1;min-width:0}
+.t{font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.d,.c{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c{font-size:11.5px;color:#66717f}
+code,.m{font-family:var(--mono);font-size:.93em}
+mark{background:#ffe89a;color:inherit;border-radius:2px}
+.tag{font:600 10.5px var(--mono);border-radius:4px;padding:0 5px;background:#eef1f5;color:var(--mut)}
+.enter{align-self:center;visibility:hidden}
+.sel .enter{visibility:visible}
+.all{display:flex;justify-content:space-between;align-items:center;padding:11px 19px;border-top:1px solid var(--line);font-weight:600;color:var(--acc)}
+.all.sel{border-left:0}
+.foot{display:flex;gap:16px;padding:7px 16px;background:#f7f8fa;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.foot span:last-child{margin-left:auto}
+.page{display:grid;grid-template-columns:230px minmax(0,720px) 180px;gap:48px;padding:28px 24px;justify-content:center;color:#2c3643}
+aside p{font-weight:700;margin:0 0 6px}
+aside a{display:block;padding:3px 10px;color:var(--mut);border-radius:6px}
+aside a.on{background:var(--soft);color:var(--acc);font-weight:600}
+aside div{margin-bottom:20px}
+main h1{font-size:30px;line-height:1.25;margin:6px 0 12px}
+main h2{font-size:19px;margin:26px 0 8px}
+pre{background:#f5f7f9;border:1px solid var(--line);border-radius:9px;padding:14px 16px;font:12.5px/1.7 var(--mono);overflow:auto;margin-top:14px}
+@media(max-width:1100px){.page{grid-template-columns:200px minmax(0,1fr)}.toc,nav{display:none}}
+@media(max-width:700px){header{padding:0 12px;gap:10px}.logo b,.logo span,.ver,aside,.foot{display:none}.page{display:block;padding:20px}.panel{position:fixed;top:56px;left:8px;right:8px;max-height:calc(100vh - 64px)}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+<symbol id="book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+<symbol id="alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17.5v.1"/></symbol>
+</svg>
+
+<header>
+  <a class="logo" href="#">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="#0b6e69"><rect x="3" y="4" width="18" height="4" rx="2"/><rect x="1" y="10" width="18" height="4" rx="2" opacity=".7"/><rect x="5" y="16" width="18" height="4" rx="2" opacity=".45"/></svg>
+    <b>Siltstone</b><span>Docs</span>
+  </a>
+  <nav><a class="on" href="#">Guides</a><a href="#">API Reference</a><a href="#">Errors</a><a href="#">Changelog</a></nav>
+  <div class="search">
+    <div class="field">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b6675" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="q" value="backoff" autocomplete="off" spellcheck="false" role="combobox" aria-label="Search docs" aria-expanded="true" aria-controls="list" aria-autocomplete="list">
+      <button id="clear" aria-label="Clear search">×</button>
+      <kbd>esc</kbd>
+    </div>
+    <div class="panel" id="panel">
+      <div class="filters" id="filters"></div>
+      <div id="list" role="listbox" class="results"></div>
+      <a class="all opt" id="all" href="#search" role="option"></a>
+      <div class="foot"><span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span><span id="count" aria-live="polite"></span></div>
+    </div>
+  </div>
+  <div class="ver">v3.8 ▾</div>
+</header>
+
+<div class="page">
+  <aside>
+    <div><p>Get started</p><a href="#">Quickstart</a><a href="#">Core concepts</a></div>
+    <div><p>Consumers</p><a href="#">Consumer groups</a><a class="on" href="#">Handling failures</a><a href="#">Offsets and commits</a><a href="#">Dead-letter topics</a></div>
+    <div><p>Producers</p><a href="#">Publishing events</a><a href="#">Idempotence</a></div>
+  </aside>
+  <main>
+    <div style="color:var(--mut)">Guides / Consumers</div>
+    <h1>Handling failures</h1>
+    <p>A consumer can fail while processing an event for many reasons: a downstream timeout, a malformed payload, or a bug in your handler. This page explains how Siltstone redelivers events and how to decide when to give up.</p>
+    <h2>Redelivery basics</h2>
+    <p>If a handler throws, the offset is not committed and the event is delivered again. Ordering within a partition is preserved, so one failing event holds back the events behind it.</p>
+    <pre>consumer.subscribe("orders.created", async (event) =&gt; {
+  await chargeCustomer(event.value);
+  await event.commit();
+});</pre>
+    <h2>When to stop retrying</h2>
+    <p>Set a maximum attempt count and route exhausted events to a dead-letter topic, where you can inspect and replay them without blocking the partition.</p>
+  </main>
+  <aside class="toc"><p>On this page</p><a href="#">Redelivery basics</a><a href="#">When to stop retrying</a></aside>
+</div>
+
+<script>
+const groups=[
+["Guides","book",[
+ ["Retries and exponential backoff","Configure backoff between redelivery attempts, with jitter and a maximum delay.","Guides › Consumers › Handling failures"],
+ ["Producer retry tuning","Choose a backoff that survives broker failover without reordering events.","Guides › Producers › Reliability"]]],
+["API Reference","code",[
+ ["retry.backoff.ms","Initial wait before a failed request is retried. Default: 100.","API Reference › Producer config","CONFIG"],
+ ["RetryPolicy.exponentialBackoff()","(initial, max, multiplier, jitter) → RetryPolicy","API Reference › Java SDK › RetryPolicy","METHOD"],
+ ["reconnect.backoff.max.ms","Upper limit on the wait between reconnection attempts. Default: 1000.","API Reference › Client config","CONFIG"]]],
+["Errors","alert",[
+ ["SLT-4290 THROTTLED","Request rate exceeded the quota. Wait with backoff before retrying.","Errors › Broker › Quotas","RETRIABLE"],
+ ["SLT-5031 LEADER_NOT_AVAILABLE","Partition leader election in progress. Retry with backoff.","Errors › Broker › Replication","RETRIABLE"]]]];
+const $=i=>document.getElementById(i),q=$('q'),panel=$('panel'),list=$('list'),all=$('all');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let filter="All",sel=0,opts=[];
+function hl(s){
+  const t=q.value.trim();
+  if(!t)return esc(s);
+  return s.split(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig')).map((p,i)=>i%2?'<mark>'+esc(p)+'</mark>':esc(p)).join('');
+}
+function render(){
+  const t=q.value.trim().toLowerCase();
+  const found=groups.map(([n,i,rows])=>[n,i,rows.filter(r=>r.join(' ').toLowerCase().includes(t))]);
+  const total=found.reduce((a,g)=>a+g[2].length,0);
+  $('filters').innerHTML=["All",...groups.map(g=>g[0])].map(n=>{
+    const c=n=="All"?total:found.find(g=>g[0]==n)[2].length;
+    return `<button aria-pressed="${n==filter}" data-f="${n}">${n} · ${c}</button>`}).join('');
+  let k=0;
+  list.innerHTML=found.filter(g=>g[2].length&&(filter=="All"||filter==g[0])).map(([n,icon,rows])=>
+   `<div role="group" aria-label="${n}"><h4>${n}</h4>`+rows.map(r=>
+   `<a class="r opt ${icon=='alert'?'err':''}" role="option" id="o${k++}" href="#result">
+   <span class="ic"><svg><use href="#${icon}"/></svg></span>
+   <span class="tx"><div class="t"><span class="${n=='Guides'?'':'m'}">${hl(r[0])}</span>${r[3]?`<span class="tag">${r[3]}</span>`:''}</div><div class="d">${hl(r[1])}</div><div class="c">${r[2]}</div></span>
+   <kbd class="enter">↵</kbd></a>`).join('')+'</div>').join('')||'<p style="padding:20px 16px;color:var(--mut)">No quick matches. Try full search below.</p>';
+  all.id='all';
+  all.innerHTML=`<span>See all results for “${esc(q.value.trim())}”</span><span>→</span>`;
+  opts=[...panel.querySelectorAll('.opt')];
+  $('count').textContent=k+' suggestions';
+  sel=0;mark();
+}
+function mark(){
+  opts.forEach((o,i)=>{o.classList.toggle('sel',i==sel);o.setAttribute('aria-selected',i==sel)});
+  q.setAttribute('aria-activedescendant',opts[sel].id);
+  opts[sel].scrollIntoView({block:'nearest'});
+}
+function open(v){panel.hidden=!v;q.setAttribute('aria-expanded',v)}
+q.addEventListener('input',()=>{filter="All";open(true);render()});
+q.addEventListener('focus',()=>open(true));
+q.addEventListener('click',()=>open(true));
+q.addEventListener('keydown',e=>{
+  if(e.key=="ArrowDown"||e.key=="ArrowUp"){e.preventDefault();if(panel.hidden)return open(true);sel=(sel+(e.key=="ArrowDown"?1:-1)+opts.length)%opts.length;mark()}
+  else if(e.key=="Enter"&&!panel.hidden){e.preventDefault();opts[sel].click()}
+  else if(e.key=="Escape")open(false);
+});
+panel.addEventListener('mousedown',e=>e.preventDefault());
+panel.addEventListener('mousemove',e=>{const o=e.target.closest('.opt');if(o&&opts.indexOf(o)!=sel){sel=opts.indexOf(o);mark()}});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();filter=b.dataset.f;render()}});
+$('clear').addEventListener('click',()=>{q.value='';filter="All";open(true);render();q.focus()});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))open(false)});
+document.addEventListener('keydown',e=>{if((e.key=="/"||(e.key=="k"&&(e.metaKey||e.ctrlKey)))&&document.activeElement!=q){e.preventDefault();q.focus();open(true)}});
+render();
+q.focus({preventScroll:true});q.setSelectionRange(7,7);
+</script>
+</body>
+</html>

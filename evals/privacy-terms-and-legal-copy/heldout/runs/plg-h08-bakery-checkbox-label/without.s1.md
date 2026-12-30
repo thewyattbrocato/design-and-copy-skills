@@ -1,0 +1,1 @@
+A, because it says plainly what people will get and that they can opt out, while B bundles accepting the privacy policy with marketing consent, so a customer can't agree to one without the other, and "communications that enhance my experience" doesn't tell them they're signing up for promotional email.

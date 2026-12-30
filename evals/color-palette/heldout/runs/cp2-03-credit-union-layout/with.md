@@ -1,36 +1,24 @@
-**Pick: deep forest green.** No brand color was given, so I chose it for three reasons:
-- It matches the name, Fernhollow.
-- It reads as local and member-owned. Navy is the default for banks, and plum is memorable but gets awkward next to rates and status messages.
-- It supports a warm contrasting action color, so the Join button is the only thing that pops.
+**Go with deep forest green, `#1F4D3A`.** It suits money and a local, member-owned institution, and it's less expected than bank navy. Plum is distinctive too, but I'd find it harder to tie to savings and loans.
 
-I couldn't run code, so the contrast ratios below are hand-calculated estimates.
+The rule for the page: **solid green means "you can click this."** Everything else stays quiet.
 
-## Palette
-
-| Role | Value | Notes |
+| Section | Where color goes | Where it doesn't |
 |---|---|---|
-| Lead green | `#1F4D3A` | Hero ground and key accents. White on it is about 9.6:1. |
-| Action | `#E9B949` (marigold) | Join button only, with `#14231C` text at about 8.8:1. It sits on the green hero at about 5.3:1, and the lightness gap keeps the edge crisp. |
-| Page | `#F6F8F5` | Neutral with a green tint. |
-| Tint | `#E8F0EA` | Rate strip and hover. |
-| Surface | `#FFFFFF` | Cards. |
-| Text | `#17211C` | Body text, about 15:1 on the page. |
-| Secondary text | `#4A5750` | About 7:1 on the page. |
-| Footer | `#14231C` | Text `#E6EEE9`, comfortably above 12:1. |
+| **Hero** | Join today: `#1F4D3A` fill, white text. Background: pale tint `#EEF3EF`. | Headline stays ink `#1C2420`. No green gradient or photo wash. |
+| **Rates strip** | White `#FFFFFF`, thin dividers `#DCE3DE`. Only a "See all rates" link is green. | Rate figures are ink and large, labels `#4F5B55`. Green numbers would look like gains, or like links. |
+| **Calculator tiles** | Green icon and link text. On hover, green border and `#EEF3EF` fill. | No solid green tiles and no different color per calculator. Three filled blocks would compete with Join today. |
+| **Testimonials** | Page off-white `#FAFBF9`. | No green quote marks, colored cards or rings around photos. |
+| **Footer** | Green-black `#17261F`, text `#E6ECE8`, hours labels `#A9B8AF`. | No bright green headings. Links are light and underlined. |
 
-## Where color goes
+**Contrast** (my estimates, not run through a checker):
 
-- **Hero:** This is the one big area of green. Put the marigold Join today button on it. If you use a photo, add a green scrim and check contrast at the brightest spot under the headline.
-- **Rate strip:** Use the pale tint ground, with the rate numerals in near-black text. Green appears only in small labels, such as "Auto loan", and a thin top rule. Don't use red or green to show whether a rate went up or down. If you show a change, use an arrow and a word.
-- **Calculator tiles:** Use white cards with a green icon, a green text link or outlined button, and a green focus ring. Don't fill them with green. Three solid green tiles would compete with the hero.
-- **Testimonials:** Keep these almost entirely neutral. The only color is a small green quote mark or name rule. Quotes are read, so they stay on a plain ground in dark text.
-- **Footer:** Use the dark green-black ground with off-white hours and tint-colored links. This closes the page with the brand hue without adding a new color.
+| Pair | Ratio |
+|---|---|
+| White on the green button | about 9.6:1 |
+| Ink on the hero tint | about 14:1 |
+| Secondary text on white | about 7:1 |
+| Green link on the hover tint | about 8.6:1 |
+| Footer text on footer | about 13:1 |
+| Footer labels on footer | about 7.7:1 |
 
-## Where color stays out
-
-- Body text, headings and rate figures stay near-black, not green.
-- Marigold appears nowhere except the Join button, plus the same button in the footer if you repeat it.
-- There are no gradients, and no second accent hue.
-- The brand green is never used for success or error states. Use a separate red for errors and a separate, lighter green for confirmations. Always pair them with an icon or label.
-
-One trade-off: green is the expected color for money, so the marigold button and the tinted neutrals are what keep the page from looking generic.
+The one trade-off with green is that it can blur into "success" messages. In forms and calculators, give success a check icon and words, and keep red for errors only.
