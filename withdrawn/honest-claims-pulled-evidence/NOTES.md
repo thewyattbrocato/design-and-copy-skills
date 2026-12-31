@@ -6,6 +6,7 @@ All runs below: generator `claude-sonnet-5-6` (`--model sonnet`), judge `claude:
 
 | Version | Blind suite | Committed suite |
 |---|---|---|
+| Published text before its last small revision | not run | 1 / 2 / 6, -0.056, fail |
 | Last published text | 3 / 4 / 3, -0.011, fail (suite from an earlier comparison) | not run on this text |
 | Revision 1 | 1 / 3 / 5, +0.049, fail (new suite) | 2 / 4 / 3, -0.075, fail |
 | Revision 2 | 3 / 2 / 3, +0.057, narrow pass (second new suite) | 2 / 4 / 3, +0.018, fail |
