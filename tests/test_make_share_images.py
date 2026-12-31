@@ -319,7 +319,7 @@ class ShareImagesTest(unittest.TestCase):
 
 
 class RepoPulledTest(unittest.TestCase):
-    def test_repo_pulled_counts_all_six_failed_unshipped_skills(self):
+    def test_repo_pulled_counts_all_seven_failed_skills_not_in_the_library(self):
         from pathlib import Path
         repo = Path(__file__).resolve().parent.parent
         live = mod.live_skills(repo)
@@ -328,6 +328,7 @@ class RepoPulledTest(unittest.TestCase):
             "accessible-components",
             "dashboard-design",
             "email-design",
+            "honest-claims",
             "image-series-consistency",
             "product-onboarding-and-activation",
             "video-captions",

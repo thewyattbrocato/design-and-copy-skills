@@ -29,6 +29,27 @@ NON_SKILL_BACKTICK_PREFIXES = ("aria-",)
 # Remove each entry as soon as the slug is updated and its held-out suite is rerun under the same judge.
 DEFERRED_NEIGHBOR_SLUGS = {
     ("image-composition-and-lighting", "image-prompt-direction"),
+    # honest-claims was removed on 2026-12-30 (withdrawn/honest-claims-pulled-evidence/). These skills still name it;
+    # editing them would invalidate held-out results that cannot all be rerun under their original judge.
+    ("ad-copy", "honest-claims"),
+    ("agent-interface-design", "honest-claims"),
+    ("ai-interaction-design", "honest-claims"),
+    ("app-store-and-marketplace-copy", "honest-claims"),
+    ("editing-and-cutting", "honest-claims"),
+    ("editorial-infographics", "honest-claims"),
+    ("email-and-sequences", "honest-claims"),
+    ("fair-persuasion", "honest-claims"),
+    ("image-error-review", "honest-claims"),
+    ("image-post-production-and-delivery", "honest-claims"),
+    ("offers-and-value-propositions", "honest-claims"),
+    ("privacy-terms-and-legal-copy", "honest-claims"),
+    ("product-naming-and-nomenclature", "honest-claims"),
+    ("sales-conversations", "honest-claims"),
+    ("short-form-video-adaptation", "honest-claims"),
+    ("sms-and-short-messaging-copy", "honest-claims"),
+    ("video-and-demo-scripting", "honest-claims"),
+    ("video-editing-and-pacing", "honest-claims"),
+    ("video-shot-prompting", "honest-claims"),
 }
 
 
