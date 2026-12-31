@@ -19,7 +19,7 @@ Content strategy settles four calls for a body of content: what to publish, what
 
 - How a page reads: landing-page-copy, headlines-and-leads, editing-and-cutting. Judging existing pages: website-copy-audit. A page-level verdict goes there; this skill picks what to look at and acts on what is found.
 - The positioning itself: positioning-and-messaging. Take its output as the main message; with none, state a one-line working message as an assumption. Interface strings: ux-microcopy; here, only collect requirements and name an owner.
-- Whether a claim is true: honest-claims. User research: ask for their evidence; invent none.
+- Whether a claim is true: outside this skill. User research: ask for their evidence; invent none.
 - Explicit instructions, an existing house style and legal or contract duties win; required content stays even if nobody reads it.
 
 ## Missing facts

@@ -27,7 +27,7 @@ A price is a claim about what the buyer gets compared with their best alternativ
 ## When not to use
 
 - Words on the page (tier blurbs, guarantees, renewal and price-change notices): offers-and-value-propositions. Who it is for and the category: positioning-and-messaging. A whole pricing page: landing-page-copy. Table layout: data-tables. Interview craft: user-research-basics. All if installed; this skill supplies the decision and hands the words on.
-- Whether a device is a pressure or a rigged choice: fair-persuasion. Whether a number or comparison is true: honest-claims. Taxes, legal terms, forecasts and accounting: say they need a specialist.
+- Whether a device is a pressure or a rigged choice: fair-persuasion. Whether a number or comparison is true: outside this skill. Taxes, legal terms, forecasts and accounting: say they need a specialist.
 - A request for only the copy, with the structure supplied, needs no decisions from here.
 - An explicit instruction, an existing price list, a contract, a design system or platform conventions (app-store tiers, payment-provider limits) win over every default below.
 
