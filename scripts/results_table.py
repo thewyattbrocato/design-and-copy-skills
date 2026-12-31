@@ -40,7 +40,7 @@ BLOCKS = ("headline", "tryit", "skills", "copy", "heldout", "marginal", "dev", "
 NONE_YET = "none yet"
 # One example request per skill for the README "Try it" list: (skill, index into should_load of its activation.json).
 TRY_IT = (("visual-hierarchy", 0), ("chart-design", 1), ("form-design", 0), ("email-and-sequences", 1),
-          ("honest-claims", 2))
+          ("fair-persuasion", 3))
 PENDING = "pending clean rerun"
 PRE_UPGRADE_FILE = Path("evals") / "pre-upgrade-heldout.json"
 

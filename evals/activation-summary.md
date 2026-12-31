@@ -4,9 +4,9 @@
 
 This is a routing check from descriptions only. A model is shown the name and description of every skill (what an agent sees before it loads anything) and one request, and says which single skill, if any, it would load. It does not show that a skill is good, and it is not the loaded rate of the held-out runs, which stays the evidence for whether the model uses a skill in a real task. Descriptions are only changed when backed by a fresh held-out run (for example, clarifying `user-research-basics`'s not-for scope). Requests are in `evals/<skill>/activation.json` and per-request picks in `evals/<skill>/activation-results.json`; regenerate with `python3 scripts/activation_summary.py`.
 
-**Overall:** recall 515 of 564 (91%); false-pick rate 2 of 376 (1%) across 94 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-30.
+**Overall:** recall 509 of 558 (91%); false-pick rate 2 of 372 (1%) across 93 skills. Model: agy:gemini-3.5-flash-lite (gemini-3.5-flash-lite), agy:gemini-flash-next (gemini-flash-next), gemini-3.5-flash-lite (gemini-3.5-flash-lite), haiku (claude-haiku-5-5); run 2026-11-01 to 2026-12-30.
 
-**Catalog note:** 94 of 94 files predate the current 94-skill catalog (spanning 35 catalogs: 34 on 1818804d (38 skills), 15 on d9e9b8ef (77 skills), 5 on 084592e3 (50 skills), 5 on 44706a3f (92 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 2 on 7b1863b6 (78 skills), 1 on 1c2f46dd (40 skills), 1 on 87e4cc7b (40 skills), 1 on 9e88bedc (40 skills), 1 on a9ea3d04 (40 skills), 1 on cfe99b8a (40 skills), 1 on f2c39fd4 (40 skills), 1 on fce2db36 (40 skills), 1 on 1be1baf7 (42 skills), 1 on 3ce31a61 (42 skills), 1 on 0caf1ead (45 skills), 1 on 129bb0d3 (45 skills), 1 on 6c2eccf0 (45 skills), 1 on e614ccde (45 skills), 1 on 261e6670 (47 skills), 1 on 47fee43c (47 skills), 1 on 7d97db70 (47 skills), 1 on b50b5f14 (47 skills), 1 on c9eb4aa8 (47 skills), 1 on d9ce4e29 (47 skills), 1 on 1949f3bd (53 skills), 1 on 03489d73 (78 skills), 1 on 3877ef66 (78 skills), 1 on 57223eb6 (78 skills), 1 on 81409c9e (78 skills), 1 on 632a3c04 (88 skills), 1 on 7b03be09 (89 skills), 1 on 082a31cd (90 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
+**Catalog note:** 87 of 93 files predate the current 93-skill catalog (spanning 34 catalogs: 29 on 1818804d (38 skills), 15 on d9e9b8ef (77 skills), 6 on ba655db8 (93 skills), 5 on 084592e3 (50 skills), 5 on 44706a3f (92 skills), 2 on f2f54734 (38 skills), 2 on 366dcab6 (41 skills), 2 on fb2c4424 (46 skills), 2 on 7b1863b6 (78 skills), 1 on 1c2f46dd (40 skills), 1 on 87e4cc7b (40 skills), 1 on 9e88bedc (40 skills), 1 on cfe99b8a (40 skills), 1 on f2c39fd4 (40 skills), 1 on 1be1baf7 (42 skills), 1 on 3ce31a61 (42 skills), 1 on 0caf1ead (45 skills), 1 on 129bb0d3 (45 skills), 1 on 6c2eccf0 (45 skills), 1 on e614ccde (45 skills), 1 on 261e6670 (47 skills), 1 on 47fee43c (47 skills), 1 on 7d97db70 (47 skills), 1 on b50b5f14 (47 skills), 1 on c9eb4aa8 (47 skills), 1 on d9ce4e29 (47 skills), 1 on 1949f3bd (53 skills), 1 on 03489d73 (78 skills), 1 on 3877ef66 (78 skills), 1 on 57223eb6 (78 skills), 1 on 81409c9e (78 skills), 1 on 632a3c04 (88 skills), 1 on 7b03be09 (89 skills), 1 on 082a31cd (90 skills)); rerun `python3 scripts/run_activation.py` to test every skill on one catalog.
 
 ## Flagged
 
@@ -15,7 +15,6 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | Skill | Recall | False picks | Why | Missed requests went to |
 |---|---|---|---|---|
 | landing-page-copy | 2 of 6 | 0 of 4 | recall 2 of 6 | website-copy-audit 2, positioning-and-messaging 1, showing-work 1 |
-| offers-and-value-propositions | 2 of 6 | 0 of 4 | recall 2 of 6 | pricing-and-packaging 2, honest-claims 1, landing-page-copy 1 |
 | video-and-motion-sound | 3 of 6 | 1 of 4 | recall 3 of 6; 1 false pick | motion-graphics 1, video-and-demo-scripting 1, video-editing-and-pacing 1 |
 | design-critique | 3 of 6 | 0 of 4 | recall 3 of 6 | form-design 1, none 1, visual-hierarchy 1 |
 | teaching-interfaces | 3 of 6 | 0 of 4 | recall 3 of 6 | interface-behavior 2, ui-polish-pass 1 |
@@ -26,7 +25,7 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | Skill | Recall | False picks | Missed requests went to | Should-not requests went to |
 |---|---|---|---|---|
 | agent-interface-design | 6 of 6 | 0 of 4 | - | editing-and-cutting 1, interface-behavior 1, user-research-basics 1, ux-microcopy 1 |
-| ai-interaction-design | 6 of 6 | 0 of 4 | - | agent-interface-design 1, honest-claims 1, none 1, ux-microcopy 1 |
+| ai-interaction-design | 6 of 6 | 0 of 4 | - | agent-interface-design 1, none 1, ux-microcopy 1, website-copy-audit 1 |
 | authentication-and-account-security-ux | 6 of 6 | 0 of 4 | - | fair-persuasion 1, form-design 1, none 1, ux-microcopy 1 |
 | brand-identity | 6 of 6 | 0 of 4 | - | none 2, color-palette 1, design-system-builder 1 |
 | brand-motion | 6 of 6 | 0 of 4 | - | brand-identity 1, design-system-builder 1, none 1, ui-motion 1 |
@@ -91,22 +90,21 @@ Skills picked on fewer than 4 of their 6 should_load requests, or with any false
 | voice-and-conversational-ui | 6 of 6 | 0 of 4 | - | ai-interaction-design 1, none 1, ux-microcopy 1, video-and-demo-scripting 1 |
 | wireframing-and-user-flows | 6 of 6 | 0 of 4 | - | design-critique 1, generated-ui-restyle 1, none 1, responsive-layout 1 |
 | workflow-and-rules-builder-ux | 6 of 6 | 0 of 4 | - | chart-design 1, information-architecture 1, technical-diagrams 1, wireframing-and-user-flows 1 |
-| ad-copy | 5 of 6 | 0 of 4 | honest-claims 1 | campaign-ideas 1, headlines-and-leads 1, none 1, offers-and-value-propositions 1 |
+| ad-copy | 4 of 6 | 0 of 4 | none 1, search-and-ai-answer-copy 1 | campaign-ideas 1, headlines-and-leads 1, none 1, pricing-and-packaging 1 |
 | app-store-and-marketplace-copy | 4 of 6 | 0 of 4 | none 2 | chart-design 1, landing-page-copy 1, release-notes-and-changelogs 1, visual-hierarchy 1 |
 | campaign-ideas | 6 of 6 | 0 of 4 | - | email-and-sequences 1, headlines-and-leads 1, none 1, positioning-and-messaging 1 |
 | conference-talks-and-cfps | 5 of 6 | 0 of 4 | editing-and-cutting 1 | editing-and-cutting 1, headlines-and-leads 1, presentation-design 1, ux-microcopy 1 |
 | content-strategy | 5 of 6 | 0 of 4 | website-copy-audit 1 | headlines-and-leads 1, none 1, teaching-interfaces 1, website-copy-audit 1 |
-| editing-and-cutting | 6 of 6 | 0 of 4 | - | headlines-and-leads 1, honest-claims 1, landing-page-copy 1, none 1 |
-| email-and-sequences | 5 of 6 | 0 of 4 | sales-conversations 1 | honest-claims 1, landing-page-copy 1, none 1, ux-microcopy 1 |
-| fair-persuasion | 6 of 6 | 0 of 4 | - | form-design 1, honest-claims 1, none 1, ux-microcopy 1 |
+| editing-and-cutting | 6 of 6 | 0 of 4 | - | none 2, headlines-and-leads 1, landing-page-copy 1 |
+| email-and-sequences | 5 of 6 | 0 of 4 | sales-conversations 1 | none 2, landing-page-copy 1, ux-microcopy 1 |
+| fair-persuasion | 5 of 6 | 0 of 4 | form-design 1 | none 2, form-design 1, ux-microcopy 1 |
 | grant-rfp-and-proposal-copy | 4 of 6 | 0 of 4 | none 2 | none 1, plain-language-and-accessible-copy 1, pricing-and-packaging 1, sales-conversations 1 |
 | headlines-and-leads | 6 of 6 | 0 of 4 | - | email-and-sequences 1, landing-page-copy 1, none 1, ux-microcopy 1 |
-| honest-claims | 6 of 6 | 0 of 4 | - | none 2, editing-and-cutting 1, fair-persuasion 1 |
 | incident-postmortems | 6 of 6 | 0 of 4 | - | agent-interface-design 1, none 1, technical-documentation 1, ux-microcopy 1 |
 | internal-and-decision-writing | 6 of 6 | 0 of 4 | - | editing-and-cutting 1, email-and-sequences 1, none 1, presentation-design 1 |
 | landing-page-copy | 2 of 6 | 0 of 4 | website-copy-audit 2, positioning-and-messaging 1, showing-work 1 | headlines-and-leads 1, layout-structure 1, none 1, website-copy-audit 1 |
 | localization-and-i18n-copy | 6 of 6 | 0 of 4 | - | none 1, plain-language-and-accessible-copy 1, ui-iconography 1, ux-microcopy 1 |
-| offers-and-value-propositions | 2 of 6 | 0 of 4 | pricing-and-packaging 2, honest-claims 1, landing-page-copy 1 | data-tables 1, form-design 1, none 1, positioning-and-messaging 1 |
+| offers-and-value-propositions | 4 of 6 | 0 of 4 | landing-page-copy 1, pricing-and-packaging 1 | data-tables 1, form-design 1, none 1, positioning-and-messaging 1 |
 | plain-language-and-accessible-copy | 6 of 6 | 0 of 4 | - | editing-and-cutting 1, none 1, ui-polish-pass 1, ux-microcopy 1 |
 | positioning-and-messaging | 5 of 6 | 0 of 4 | brand-identity 1 | brand-identity 1, landing-page-copy 1, none 1, pricing-and-packaging 1 |
 | privacy-terms-and-legal-copy | 5 of 6 | 0 of 4 | plain-language-and-accessible-copy 1 | fair-persuasion 1, none 1, plain-language-and-accessible-copy 1, ux-microcopy 1 |
