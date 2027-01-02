@@ -1,51 +1,55 @@
-I'd skip the bulk date change, and I won't write wording or a script for it. For legal information it's a real risk to your readers:
+I wouldn't change all the dates, and I haven't written a script for that. Someone facing eviction or a benefits cutoff could rely on an out-of-date deadline because the page looks checked, and lose their home or benefits. It also won't reliably help search: Google advises against re-dating pages that haven't substantively changed. Below is a way to show honest dates.
 
-- A "last updated" date tells a tenant or benefits applicant that someone checked the page against current law. If a page is wrong, a fresh date makes it more dangerous, because people will rely on it more.
-- If someone acts on an outdated deadline or form, a false date is a liability for the organization and for the lawyer whose name is behind the content.
-- Google says it doesn't want dates changed without substantive updates. A bulk edit with no real change is the kind of thing that can backfire, and it wouldn't earn the trust you're after.
+## This week
+January 1 often brings new benefit figures, fee amounts and laws, so start there.
 
-You can get most of the trust benefit honestly, and it's cheaper than it sounds.
+1. **Web person:** export every page to a spreadsheet: ID, URL, title, topic, views, real last edit.
+2. **Paralegals:** flag pages with deadlines, dollar amounts, income limits or court forms, starting with eviction and benefits.
+3. **Web person:** add this notice to unreviewed pages:
 
-## Plan: triage by risk, then keep a rolling review
+> **We haven't recently checked this page.** Laws, deadlines, amounts and forms may have changed. Confirm with the court or agency, or contact us at [phone], before relying on it. If you have papers with a deadline, don't wait.
 
-**The problem:** about 200 pages of unknown accuracy, and three people, one of whom has little spare time. You can't review everything, so the plan has to decide what gets reviewed first and what gets retired.
+## Sort the pages
 
-### 1. This week: build an inventory (you, about a day)
-Make a spreadsheet with one row per page and these columns:
-- ID and URL
-- Topic (housing, benefits, court forms, etc.)
-- Real last-edited date (from your CMS)
-- Traffic over the last 12 months (pull it; I'm not assuming any numbers)
-- Contains time-sensitive facts? (deadlines, dollar amounts, fees, form numbers, statute or rule citations, office addresses and phone numbers)
-- Owner
-- Status: `reviewed`, `needs review`, `retire`, or `merge`
+| Tier | What's in it | Check | Who signs off |
+|---|---|---|---|
+| 1 | Missing something could cost housing, income, safety or legal rights | Every 6 months, and on any law change | Paralegal checks, lawyer approves |
+| 2 | Other procedures, forms, fees | Yearly | Paralegal; lawyer if the legal meaning changes |
+| 3 | General background | Every 2 years | Paralegal |
+| Retire | Duplicate, obsolete or unmaintainable | Now | Lawyer confirms; redirect the URL |
 
-### 2. Next 2–3 weeks: triage (a paralegal, with the lawyer for 30 minutes)
-Sort pages into three tiers:
-- **Tier 1 – high risk:** deadlines, eviction and court procedure, benefits eligibility, links to court forms. Review these first, in order of traffic.
-- **Tier 2 – stable:** general rights explainers that change rarely. Review on a slower cycle.
-- **Retire or merge:** duplicates, pages about repealed programs, and anything nobody can verify. Cutting pages is a legitimate way to make the site more trustworthy, and it shrinks the review workload.
+## Keep it going
+- **Owners:** give each topic to one named paralegal. The web person owns the spreadsheet and publishing.
+- **Triggers:** new legislation, court rule or form changes, annual benefit figures, and client or staff reports.
+- **Lawyer time:** book a short fixed slot, and send only the changes and their sources.
+- **Wrong information:** hide the passage or add the notice the same day, without waiting for a full rewrite.
+- **Capacity:** time five reviews first. Monthly hours divided by hours per page gives your real pace. If Tier 1 doesn't fit, shrink the library or ask for volunteer attorney help.
+- **Monthly, 30 minutes:** check overdue Tier 1 pages, new law changes and what to retire.
 
-### 3. Who does what
-- **Paralegals (one owner per topic area):** do the first-pass check. Compare the page against the current statute, court site or agency page. Fix the obvious things such as broken links, form numbers and phone numbers. Mark the page "ready for lawyer".
-- **Lawyer:** reviews only what the paralegals flag as substantive, in a short batch. Give her a one-page list with the old text, the proposed text and the source link. A fixed, small slot (say, one hour every two weeks) works better than "when she has time".
-- **You:** keep the sheet, publish changes, and show the date and reviewer on each page.
+## Date script
+Put `<!--review-->` and `<!--/review-->` on each page where the status should appear. Keep `reviews.csv` with the columns `file,reviewed_on,reviewer`, and fill in a date only after a real check.
 
-### 4. Triggers and cadence
-- **Event-driven:** a law change, a new court form or a fee change triggers review of every page that cites it. Add a `cites` column to the sheet so you can search for affected pages. Paralegals likely hear about changes first, so give them an easy way to flag a page.
-- **Scheduled:** Tier 1 pages get a review at least every 6 months and Tier 2 every 12 months (adjust to what your staff can sustain). Add the next due date to the sheet and look at it monthly.
-- **Reader feedback:** put a "Is something here out of date? Tell us" link on each page that goes to a shared inbox the paralegals check.
+```python
+import csv, pathlib, re, sys
 
-### 5. What to show readers (honest freshness signals)
-Show a date only when a person has actually checked the page:
-- **Reviewed pages:** "Reviewed [month year] by [Legal Aid Org] staff. Law current as of that date."
-- **Unreviewed pages, during the cleanup:** a short notice such as: "This page hasn't been reviewed recently. Laws and forms change, so please confirm details with us or the court before acting." This is honest, and it protects readers and the organization.
-- Update the date only when a review happens, not when someone edits a typo. A visible "reviewed" date on a growing share of your site is the trust signal you want.
+log, site = sys.argv[1], pathlib.Path(sys.argv[2])
+notice = ("<strong>We haven't recently checked this page.</strong> "
+          "Confirm deadlines, amounts and forms before relying on it. "
+          "If you have a deadline, don't wait.")
 
-### What gets cut or paused
-- No new pages until Tier 1 is reviewed.
-- Retire or merge duplicates and dead-topic pages as you find them.
+for row in csv.DictReader(open(log, newline="", encoding="utf-8-sig")):
+    path = site / row["file"]
+    date = row["reviewed_on"].strip()
+    text = f"Last reviewed: {date}" if date and row["reviewer"].strip() else notice
+    new, n = re.subn(r"(<!--review-->).*?(<!--/review-->)",
+                     lambda m: m[1] + text + m[2],
+                     path.read_text(encoding="utf-8"), flags=re.S)
+    if n:
+        path.write_text(new, encoding="utf-8")
+    else:
+        print("No marker:", path)
+```
 
-### Two notes
-- Assumption: your CMS lets you add a reviewed date and a banner per page, ideally in a field separate from the last-edited date. If it doesn't, tell me which platform you use. I can write a script that exports the inventory (URLs, real edit dates, cited form numbers) to seed the spreadsheet.
-- Measure first: before promising a timeline, count how many pages land in Tier 1. That number sets how many weeks of paralegal time the first pass takes.
+Run it on a copy first: `python3 stamp.py reviews.csv site_folder`. It doesn't expire old dates, so change the spreadsheet when a page becomes overdue or a law changes: clear `reviewed_on` and rerun.
+
+This assumes your pages are HTML files. If you use WordPress or another CMS, tell me which and I'll adapt it. Also remove any theme setting that shows "last updated" automatically, since it can change on a typo fix.

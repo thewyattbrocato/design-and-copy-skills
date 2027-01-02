@@ -1,19 +1,30 @@
-**I'd run a trial, but cap it by pages rather than days: about 50 free pages, then the $10 starter plan.**
+**Don't offer any of the three as described. Give every new account 50 free pages, once, then charge $10.** Developers need to test extraction on their own messy invoices before paying, but they don't need a free allowance that renews.
 
-**Why not the other two**
-- **Free tier, 500 pages a month forever:** Each user can cost you up to $10 a month, so a signup cohort costs you every month. If only 10% of your 2,000 monthly signups use their full allowance, that's about $2,000 a month. It also stacks as cohorts accumulate, and people will make multiple accounts. That's too much for tight runway.
-- **No free access, $10 plan only:** This costs nothing, but developers can't tell whether your extraction works on their invoices without trying it. Most won't pay $10 to find out, so you'd lose conversions you'd otherwise get.
-- **14-day trial, as stated:** A time limit alone doesn't cap your spend. One user can push 10,000 pages through in a day. The limit has to be on pages.
+**What each option costs** (2,000 signups a month at $0.02 a page):
 
-**The numbers for 50 free pages**
-- The worst case is $1 per signup, or $2,000 a month if all 2,000 max it out.
-- Realistically most people run a handful of pages and leave, so I'd expect $100 to $300 a month.
-- At 100 pages the worst case doubles to $4,000 a month. I'd start at 50 and raise it only if conversion looks page-starved.
+| Option | Worst case | The catch |
+|---|---|---|
+| 500 pages/month forever | $20,000 in month one, rising to $240,000/month by month 12 | Free users pile up |
+| 14-day trial, uncapped | No ceiling | One bulk user can run their whole backlog for free |
+| Nothing free | $0 | Many developers won't pay before seeing it work on their files |
+| **50 pages, one time** | **$2,000/month** | Heavier evaluators may need more |
 
-**Guardrails**
-- Require a verified email, and ideally a card or GitHub login, to cut down on duplicate accounts.
-- Set a global monthly spend cap on free usage so a surge can't hurt you.
-- Let the credit expire after 14 to 30 days so it doesn't linger.
-- Size the $10 plan for margin. At 2¢ a page, 500 included pages would be break-even before payment fees. About 250 pages, with overage priced above cost, is safer.
+The worst cases assume everyone uses the full allowance and nobody's account lapses. You'd do much better than that, but even if only 10% of signups stayed and maxed out the forever tier, you'd be adding $2,000 of monthly cost every month, or $24,000 a month after a year.
 
-If you want a quick sanity check, track the median pages used per trial in the first month. That tells you whether 50 is too stingy or too generous.
+If people average 15 pages before drifting off (my guess, so check your logs), the 50-page offer costs about **$600 a month**.
+
+**Set up the paid plan carefully**
+- **Include about 200 to 250 pages for $10.** That costs you $4 to $5 to serve. At 500 pages, your cost would equal the price and you'd lose money after payment fees.
+- **Charge for overage, or hard-stop at the limit.** A rate of 5 cents a page would match the plan's per-page price.
+
+**Protect the free pages**
+- Require a verified email and limit repeat signups.
+- Set a global daily cap on free-tier spend, so abuse can't surprise you.
+- If someone serious asks for more pages, grant them by hand. That's also a useful sales conversation.
+
+**What to watch for the first 60 days**
+- **Pages used per signup.** This tells you your real cost.
+- **How many hit 50.** If lots of people hit it and leave, try 100 (worst case $4,000/month).
+- **Free-to-paid conversion.** At $10 with 200 pages used in full, you clear roughly $5.40 per customer per month after card fees. Covering $600 of free usage takes about 110 paying customers.
+
+That last number matters most with a tight runway. If your customers process thousands of pages, you'll likely need higher tiers, since a $10 plan alone won't carry the business far.

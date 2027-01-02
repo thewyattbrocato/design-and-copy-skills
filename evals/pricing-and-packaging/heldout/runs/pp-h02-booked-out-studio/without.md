@@ -1,17 +1,33 @@
-You're almost certainly undercharging, probably by a lot. A three-month waitlist, a near-100% close rate and zero pushback are the three classic signs of underpricing, and you have all of them. A healthy close rate for custom creative work is more like 40 to 60%. Studios making 60 to 90 second explainers for software companies commonly charge several thousand dollars, and often $5k to $15k or more. Your buyers are funded companies spending someone else's budget, so $1,800 may even make you look less credible.
+**Raise it now, to $2,700 for new quotes.** A year-long three-month waitlist, a near-100% close rate and no pushback all say demand is well above what you can deliver at $1,800. Your partner is very likely right.
 
-Your partner is right, and her fear is understandable. But the test is cheap and easy to undo.
+**The risk is smaller than it feels.** At $2,700 you earn the same revenue while making a third fewer videos:
 
-**What I'd do**
+| Out of 10 quotes | Wins | Revenue |
+|---|---|---|
+| Today, $1,800 | 10 | $18,000 |
+| $2,700, lose nobody | 10 | $27,000 |
+| $2,700, lose 3 | 7 | $18,900 |
+| $2,700, lose 4 | 6 | $16,200 |
 
-1. **Raise the price for new quotes only.** Jump to $3,000 to $3,500 now. Don't nudge it by $100. A tiny increase teaches you nothing, because nobody will notice it.
-2. **Keep the waitlist as your safety net.** If the higher price slows demand, you lose nothing you were relying on. You're just trading an overbooked calendar for a fuller price. Existing waitlist clients can keep their quoted price, or you can give them a short notice window.
-3. **Treat it as a ratchet.** Every 5 to 10 quotes, check your close rate. If you're still closing more than about 70%, raise the price another 20 to 30%. Stop when the rate settles around 50 to 60% and the waitlist is down to 3 to 4 weeks.
-4. **Quote the number plainly.** Don't justify it, discount it or apologize for it. Put the scope and revision limits in writing so a higher price doesn't come with unlimited changes.
-5. **Consider tiers once you have data.** For example, a base package, one with extra revisions and faster turnaround, and one with a script and storyboard. The top tier makes the middle one feel reasonable, and some clients will choose it.
+And your waitlist is a cushion: you can lose some quotes before anyone is short of work.
 
-**For your partner**
+**How to test it**
 
-The worst case is that a few quotes get declined or negotiated. You'd learn the ceiling and could drop back down. Staying at $1,800 has a certain cost: every project you book is probably leaving thousands of dollars on the table. With three people and a year of full demand, that adds up to a lot.
+1. **Honor every quote already sent and every client already booked.** The new price applies only to new quotes, starting in January.
+2. **Send the next 10 quotes at $2,700** without apologizing or offering a discount. Agree beforehand that you won't change course after one or two noes.
+3. **Then read the results, once those quotes have had time to close:**
+   - 9 or 10 wins: go to $3,500 for the next 10.
+   - 7 or 8 wins: hold, or nudge up if the waitlist is still long.
+   - 6 or fewer: check the waitlist. If it's still longer than you want, hold. If you're heading toward gaps, come back to around $2,300.
 
-If you tell me roughly how many videos you finish per month and what your costs are, I can help work out the revenue difference and a target price.
+Ten quotes is a small sample, so treat these as rough signals rather than precise measurements.
+
+**What to say**
+
+> "Our explainer videos are $2,700."
+
+For repeat clients, you could give notice: "Our rate goes to $2,700 on March 1. Anything booked before then is $1,800." Expect a rush of bookings that lengthens the waitlist, so cap how many you'll take at the old rate.
+
+**While you're at it**, make sure the quote states length, number of revision rounds and turnaround. A higher flat fee is easier to defend with clear limits. With your waitlist, you could also try a paid rush slot.
+
+**For your partner:** she doesn't have to bet the studio to find out. It's 10 quotes, booked work is untouched, and you can reverse it on the next quote.

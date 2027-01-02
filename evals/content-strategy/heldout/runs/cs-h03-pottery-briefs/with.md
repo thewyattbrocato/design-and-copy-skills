@@ -1,88 +1,68 @@
-# Moss Hollow Ceramics Supply: content briefs
-
-**Assumptions:** Ines's word is final on anything about firing temperatures or safety. Tobias's word is final on wording and uploading. Fill in anything in `[brackets]` before you hand a brief over.
+# Moss Hollow content briefs
 
 ## Who owns what
 
-| Item | Writes and uploads | Confirms facts | Has the right to say no |
-|---|---|---|---|
-| Product page copy | Tobias | Ines (temperatures, safety, what the product is for) | Ines |
-| Glaze how-to article | Tobias | Ines (her kiln test results) | Ines |
-| Product photos | Freelance photographer | Ines (checks that the right items were shot) | Ines |
-| Page staleness checks | Tobias watches | Ines decides | Ines |
+| Item | Owner | Ines's part |
+|---|---|---|
+| Product pages | Tobias writes, uploads, keeps current | Gives notes; approves firing and safety statements |
+| Glaze how-to articles | Tobias writes, uploads, keeps current | Tests the glaze; approves firing and safety statements |
+| Stock, prices, discontinued items | Ines | Tells Tobias what changed |
+| Photos | Tobias lists what needs shooting; freelancer shoots | Says which new products matter most |
 
----
+**Firing and safety rule:** nothing about temperatures, cones, atmosphere, food safety, toxicity or handling goes live until Ines has approved that exact wording. If she hasn't replied, it waits.
 
 ## Brief 1: Product page
 
-**Job:** Someone considering a clay, glaze, tool or kiln accessory can tell whether it fits their work and add it to the basket. We want the sale without a returned item or a question we could have answered on the page.
+**Job:** help a potter decide whether this product suits their work, then buy it.
 
-**Reader:** A potterer, from hobbyist to small studio. They know their own kiln and clay body, but not necessarily this product.
+**Reader:** someone who may be fairly new to ceramics and needs to know if it works with their kiln and clay. Explain jargon briefly.
 
-**Order on the page:**
-1. What it is and what it's for, in one plain line.
-2. Key specs: size, weight, cone range, clay body or kiln compatibility, as they apply.
-3. Price and stock.
-4. Longer detail on request: how to use it, how to store it, and anything unusual.
+**Put first:** what it is, what it's for, firing range (where relevant), size and price.
+**Then:** how it behaves (texture, colour, compatibility), how to use it, safety and handling.
 
-**Facts that must appear**
-
-| Fact | Source | Confirmed by |
-|---|---|---|
-| Name, size, weight, pack size | Supplier spec sheet | Tobias |
-| Firing range or cone | Spec sheet, plus Ines's notes | **Ines, always** |
-| Safety notes (dust, food-safe claims, handling) | Spec sheet or safety data sheet | **Ines, always** |
-| Price | Ines's stock list | Ines |
-| Our own advice ("works well with…") | Ines's notes | Ines |
+**Sources:** supplier spec sheet (and safety data sheet, if there is one), plus Ines's notes. If they disagree or something is missing, ask Ines. Don't guess or borrow from a similar product.
 
 **Rules**
-- Tobias uses the supplier's figures as given. If the spec sheet and Ines's notes disagree, he stops and asks. He doesn't pick one.
-- Don't write "food-safe" or "non-toxic" unless Ines has confirmed it for that product.
-- Don't write testimonials, star ratings or "customers love…" lines. We have no reviews on the site yet.
-- Don't promise results Ines hasn't seen. Say what the supplier states and mark it as theirs.
+- Write in our own words; don't paste supplier marketing copy.
+- Never write "food safe", "non-toxic" or "lead free" on your own judgement.
+- Link to the glaze how-to article if one exists.
+- Use photos of the actual product. If none exists yet, tell Ines; she decides whether to publish without.
 
-**Photos:** Use the photographer's shots when we have them. If a product has none, publish with a placeholder note to Ines, and don't use supplier images without Ines's okay. `[Photographer's usage terms: Ines to confirm]`
+**Before publishing**
+- [ ] Name, size, price and stock match what we sell
+- [ ] Ines approved firing and safety wording
+- [ ] Links work
 
-**Handoff:** Tobias drafts. Ines checks the temperature and safety lines within `[agreed turnaround, e.g. her next shop day]`. Then Tobias uploads.
-
-**Goes stale when:** the supplier changes the formulation or spec sheet, the price changes, or the item is discontinued or replaced. Tobias checks pages when a new delivery or price list arrives. Ines tells him about any change in stock.
-
----
+**Update when:** the price, pack size or supplier spec changes, the product is reformulated or discontinued, or a customer question shows something is unclear.
 
 ## Brief 2: Glaze how-to article
 
-**Job:** Help a reader get a good result with a specific glaze, and show them the glaze in our shop. The article should lead naturally to the product page.
+**Job:** help a potter get a predictable result with a glaze we sell.
 
-**Reader:** Someone who has bought or is considering the glaze. They can fire a kiln but may not have used this glaze.
+**Reader:** someone who has the glaze, or is considering it, and has access to a kiln.
 
-**Start condition:** Tobias doesn't start until Ines has tested the glaze in the shop kiln and handed over her notes. No test, no article.
+**Start only after** Ines has tested the glaze in the shop kiln.
 
-**What Ines hands over**
-- Clay body used, firing schedule and cone, and the kiln type
-- Number of coats, application method and thickness
-- What went wrong or surprised her (running, crawling, colour shift)
-- Photos or fired test tiles `[who photographs them: Ines on her phone, or the photographer]`
+**Get from Ines:** clay body used, application method and number of coats, cone and firing schedule, atmosphere, result, anything that went wrong, and test date.
 
-**Order in the article**
-1. What the glaze does, with a fired result shown.
-2. What you need: glaze, clay body, cone range.
-3. Step by step: prep, application, firing.
-4. Common problems and fixes, from Ines's tests only.
-5. Link to the product page.
+**Put first:** what result to expect and what you need.
+**Then:** steps from preparation to unloading, then problems and fixes.
 
 **Rules**
-- Every firing temperature, schedule and safety line is Ines's wording or checked by her before publishing.
-- Say "in our kiln" for what we tested. Kilns vary, so don't promise the same result elsewhere.
-- Don't describe results we didn't test. If we only tried one clay body, say so.
-- Keep a short safety line where relevant (ventilation, dust masks, food contact). Ines writes or approves it.
+- Report what was tested. Label anything from the supplier as "supplier guidance".
+- Say that results can differ between kilns and clays, and suggest a test tile.
+- A successful test firing does not show a glaze is food safe.
+- Don't add fixes or variations Ines hasn't tried or approved.
+- Use photos of the test pieces where we have them; phone photos are fine if clear.
+- Link to the glaze's product page, and add a link from that page back.
 
-**Handoff:** Ines tests, then gives Tobias her notes. Tobias drafts, Ines checks the firing and safety content, and Tobias uploads and links the product page.
+**Before publishing**
+- [ ] Details match Ines's test notes
+- [ ] Ines approved firing and safety wording
+- [ ] Test date shown
 
-**Goes stale when:** the supplier reformulates the glaze, we stop stocking it, or Ines retests with a different result. Tobias re-reads the article whenever its product page changes.
+**Update when:** the glaze or supplier spec changes, Ines gets a different result, we change the kiln or its schedule, or readers keep asking the same question. If the glaze is discontinued, say so at the top and remove buying links.
 
 ---
 
-## Two things to note
-
-- **Measurement:** With no analytics, you can't tell yet which pages get read. Setting up analytics is worth doing before you decide what to write next. Until then, ask yourself and Tobias which questions customers ask most in the shop, and write those first.
-- **Out of scope:** The four class pages aren't covered here.
+I assumed Ines approves firing and safety wording in articles as well as on product pages, and that phone photos of test pieces are acceptable.

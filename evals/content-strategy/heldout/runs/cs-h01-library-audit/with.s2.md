@@ -1,69 +1,54 @@
-The audit isn't reading every page. You build one spreadsheet of every page, sort pages by type and risk, read closely only where being wrong hurts patrons, and make a keep, fix, merge or retire call per group. Your director's real question is what stays, what goes, and who answers for each piece.
+# Six-week content audit
 
-## Weeks 1-2: Inventory
+You don't need to read every page. List them all, decide in groups wherever you can, and read closely only where a mistake would hurt someone. I've assumed you can export from your content management system and see basic analytics.
 
-Export every URL from your CMS or sitemap into one sheet. Add whatever your analytics and search tools can give you for the last 12 months. Columns:
+**The goal:** every page or group gets a decision (**keep, fix, merge or retire**) and someone who answers for it.
 
-- Stable ID
-- URL
-- Title
-- Type (event, branch, blog, service, other)
-- Branch
-- Last edited
-- Original author
-- Page views
-- Whether it's linked from the main navigation
-- Owner (blank for now)
-- Decision (blank for now)
+## Week 1: Build the list
+- Ask your director: "Who can approve removing pages, and is there anything we must keep?" Check records retention rules too.
+- Export every page to a spreadsheet: ID, URL, title, type, branch, last edited, visits over the past 12 months. If there's no export, ask your vendor or IT, or use a site crawler.
+- Add blank columns: decision, owner, notes.
 
-The IDs let you refer to pages in the report. If the CMS can't export, a crawler gives you URL and title, and the helper can fill in the rest.
+## Week 2: Sort and set rules
+Sort by type: events, branch pages, blog, services, policies, other. Then agree rules with your director, for example:
 
-Then sort by type. You'll likely find that a few types account for most of the pages, which is where the work goes.
+| Group | Default rule | Read closely? |
+|---|---|---|
+| Past events | Retire together | Only recurring programs or heavily visited pages |
+| Blog | One decision for the whole blog: restart with a named writer, or archive | Only well-visited posts |
+| Branch pages | One standard page per branch | All of them |
+| Policies, cards, fees, accessibility, board material | Keep until checked | All of them |
+| Everything else | Decide by visits and accuracy | Well-visited or doubtful pages |
 
-## Weeks 2-4: Review, by risk
+Low traffic alone isn't a reason to delete. A page may matter a lot to a few people or just be hard to find.
 
-Spend your reading time by how much a wrong page hurts a patron:
+## Weeks 3–4: Check what's left
+Your helper checks facts: hours, addresses, phone numbers, broken links, outdated dates. You make the judgment calls.
 
-1. **Branch pages (all 11, read fully).** Check hours, address, phone, and services against what each branch confirms today. This is where errors cost the most. Ask each branch manager, or whoever runs the desk, to confirm in writing.
-2. **Service and policy pages.** Check for contradictions, such as fines, cards, and room booking worded differently on different branches' pages. Anything legally required stays, even if nobody visits it.
-3. **Event pages.** Don't read these one by one. Filter by date. Past one-off events can be retired or archived by rule. Recurring programs (storytime, tech help) should be one maintained page per program, not one new page per occurrence.
-4. **Blog.** Make one decision: revive or freeze. Reviving needs a named writer, an editor, and a cadence someone can keep. If you can't name those, freeze it, keep the few posts that are still useful, and archive the rest with a dated note.
+For each page, ask: Is it true? Does someone need it? Does another page say the same thing?
 
-Use the same four outcomes everywhere:
+Time the first 20 pages. That tells you how many you can cover. If it's too many, do high-visit and high-risk pages first and list the rest as unreviewed.
 
-- **Keep.**
-- **Fix.** Say what's wrong.
-- **Merge.** Combine duplicates and redirect.
-- **Retire.** Remove or archive, with a redirect if it has links or search traffic.
+## Week 5: Assign owners
+Propose one named person per group and per branch, and confirm they accept. Agree on what triggers an update:
+- **Hours or services change:** the branch owner updates that day.
+- **Event ends:** it comes down automatically, if your system allows.
+- **Policy changes:** the policy owner updates the page.
+- **Everything else:** a yearly check.
 
-Low traffic alone isn't a reason to delete. A page may be good but impossible to find. Judge those by what they say and whether anyone needs them. The helper can handle the mechanical work: dead links, past dates, duplicate titles, and filling in the sheet. You make the keep or retire calls.
+Fix urgent errors, such as wrong hours, as soon as you find them.
 
-## Week 5: Owners and rules
+## Week 6: Hand it over
+Give your director:
+1. **A two-page summary:** what you found, with counts from your spreadsheet, what you recommend and what you didn't review.
+2. **Decisions needed:** for example, the blog's future, bulk retirement of past events and who owns branch pages.
+3. **An owner table** with update triggers.
+4. **An action list:** fixes in priority order, with who and roughly how long.
+5. **The spreadsheet**, as supporting evidence.
 
-Give every surviving page or group of pages one named owner with the right to say "that's wrong, take it down." Use real people, such as the branch manager for each branch page and whoever runs programming for events. If a group has nobody, write "needed: owner" and send that to your director. A page nobody will own is a candidate to retire.
+## Before removing anything
+Save a copy, and redirect retired URLs to the closest useful page. "Retire" can mean unpublish first and delete later.
 
-Add a short freshness rule per type:
+**Check early:** as a public library, you may be subject to the ADA Title II web accessibility rule. My understanding is that deadlines fall in April 2027 or April 2028, depending on population served. Confirm this with your legal counsel, because it could change what you fix first, and archived pages are exempt only under specific conditions.
 
-- **Branch pages:** the owner re-confirms hours and contact info on a schedule, plus whenever anything changes.
-- **Events:** an expiry date is set when the page is created.
-- **Policies:** reviewed when the policy changes.
-- **Blog:** reviewed on whatever cadence you decide in the revive-or-freeze call.
-
-Do the safe retirements now: expired events, obvious duplicates, anything with an unambiguous decision.
-
-## Week 6: What you hand your director
-
-Aim for two pages plus the spreadsheet as an appendix:
-
-1. **The headline.** What you found, in counts from your own sheet, and what you recommend.
-2. **What changed.** Pages kept, fixed, merged, and retired, by type.
-3. **What needs a decision.** The blog (revive or freeze), pages with no owner, and any contradictory policies that need someone with authority to settle.
-4. **Owner table.** Content group, owner, review trigger.
-5. **Ongoing upkeep.** The freshness rules, plus roughly how much time a monthly check takes, once you've measured it.
-6. **What you're not doing.** For example, rewriting every page, or launching new content before the owners are in place.
-
-Leave out a stale-percentage or traffic figure unless your sheet actually produces it.
-
-Two notes:
-- If branch managers don't respond in week 3, tell your director then. Don't wait for the final report.
-- I've assumed you can export from your CMS. If you can't, tell me what you use and I'll adjust the inventory step.
+**This week:** get the export and book 30 minutes with your director. If you paste me the column headings and a sample of rows without private details, I can help draft the sorting rules.

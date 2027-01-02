@@ -1,26 +1,30 @@
-I can't tell you the prices are right without your per-page crawl cost, but I'd fix several things before Monday.
+**No, I wouldn't publish these as they are.** Agency could easily lose money, Starter adds very little over Free, and the "limited time" claim should come off.
 
-**1. Agency is probably underwater.**
-- If cost scales with pages checked, frequency matters as much as page count. 100,000 pages checked hourly is about 72M page-checks a month, if each check recrawls every page.
-- Team's 5,000 pages daily is about 150K page-checks a month.
-- Agency is therefore roughly 480x Team's crawl load for 13x the price.
-- Either "hourly" applies only to a subset of pages, or you need to cap it. Options are hourly for key pages only, or daily or 6-hourly for the full set. Otherwise one heavy Agency customer could cost you more than $249.
+This assumes page limits are totals per account and every page is rechecked on schedule:
 
-**2. Starter doesn't work for your main audience.**
-- Most signups are freelancers with 2 to 5 client sites, and Starter allows 1 site.
-- It's also nearly the same as Free: same sites and pages, only weekly instead of monthly checks, plus a user seat.
-- Those freelancers skip Starter and go straight to Team. Team's price is fine for them, but you've built a tier nobody in your core segment can use.
-- Consider making Starter 3 sites and about 500 pages, or dropping it.
+| Plan | Page checks/month | Monthly price per 1,000 checks | Effective monthly price on annual |
+|---|---|---|---|
+| Free | 100 | $0 | $0 |
+| Starter $9 | ~430 | $20.80 | $4.05 |
+| Team $19 | ~152,000 | $0.125 | $8.55 |
+| Agency $249 | ~73,000,000 | $0.0034 | $112.05 |
 
-**3. Team is very cheap for what it includes.**
-- It has 50x Starter's pages and daily checks (7x the frequency) for 2.1x the price.
-- That's your most likely plan, and it's priced like a loss leader. I'd test $29 to $39, since freelancers can pass the cost to clients.
+1. **Agency:** it costs 13 times as much as Team but allows 480 times the crawling. On annual billing, a customer using the full allowance covers your costs only if 1,000 checks cost you under $0.0015. At $0.01, an example figure, they'd cost about $730 a month and pay $112.
+2. **Starter:** it has the same site and page limits as Free, so $9 only buys weekly instead of monthly checks. Your typical freelancer, with 2 to 5 sites, can't use it and goes to Team, at $8.55 a month on annual.
+3. **"For a limited time":** after two years this isn't true, and false urgency can breach consumer protection law in places including the US, UK and EU. Remove the phrase. If 55% is the normal annual price, say "Save 55% with annual billing".
+4. **The 55% itself:** it's steep. I'd use two months free (about 17%).
 
-**4. The 55% annual discount is too deep, and the "limited time" label is a problem.**
-- Annual Team works out to about $8.55/mo, which is cheaper than monthly Starter. Annual Starter is about $4/mo.
-- Typical annual discounts are 15 to 20% ("2 months free"). 55% gives away a lot of margin on plans that may already be thin.
-- A "limited time" offer that has run for two years is a false urgency claim. It can draw FTC or state-level scrutiny in the US, and it can breach consumer-protection rules in the UK and EU. Either make it a permanent, plainly stated discount or run a real promotion with an end date.
+Here's a starting point I'd suggest:
 
-**Smaller point:** the gap from $19 to $249 is steep. An in-between tier, say 15 sites and 25K pages daily for about $79, would catch growing freelancers and small agencies.
+| Plan | Price | Sites | Pages | Checks | Max checks/month |
+|---|---|---|---|---|---|
+| Free | $0 | 1 | 100 | monthly | 100 |
+| Starter | $12 | 3 | 500 | weekly | ~2,200 |
+| Team | $29 | 10 | 2,500 | daily | ~76,000 |
+| Agency | $249 | 50 | 25,000 | daily | ~760,000 |
 
-If you send me your cost per 1,000 page-checks, I can work out the margin at each tier and suggest specific numbers.
+Starter now fits many freelancers, and Team covers those with more sites or who want daily checks. Hourly checking could be an add-on for a small number of critical pages.
+
+These prices are judgment calls: I haven't checked competitors or what your customers will pay. **Before Monday, get your actual cost per 1,000 pages checked**, including retries and checking outbound links. With that I can work out the margin on each plan.
+
+If existing customers are on the current limits, decide whether they keep them before the new page goes live.

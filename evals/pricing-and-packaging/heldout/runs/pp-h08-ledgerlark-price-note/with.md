@@ -1,29 +1,30 @@
-**Subject:** Ledgerlark prices are changing on 1 March
+**Subject: Ledgerlark's price is changing on 1 March**
 
 Hi,
 
-We're writing to let you know that Ledgerlark's price is going up on 1 March.
+From 1 March, the price of Ledgerlark is going up:
 
-**What's changing**
-- Monthly: $12 a month becomes $15 a month
-- Annual: $120 a year becomes $150 a year
+- **Monthly:** from $12 to $15 a month
+- **Annual:** from $120 to $150 a year
 
-**When it applies to you**
-- **Monthly customers:** you'll pay the new price from your first bill after 1 March.
-- **Annual customers:** you keep your current price until your renewal date. The new price applies from that renewal.
+The reason is that our costs have gone up. This is our first price change since we launched 4 years ago.
 
-**Why**
-Our costs have gone up, and we need to adjust the price to keep running Ledgerlark well. The price hasn't changed in the four years since we launched. In the last year we've added bank feeds for three more countries and mileage tracking, and we'll keep improving it for self-employed people.
+**What this means for you**
 
-If you'd rather not continue at the new price, you can cancel any time from your settings.
+- **If you pay monthly,** you'll pay $15 from your first bill after 1 March.
+- **If you pay annually,** you keep your current price until your renewal date. Renewals from 1 March will be $150.
 
-Thank you for using Ledgerlark. If you have any questions, just reply to this email.
+In the last year, we've added bank feeds for 3 more countries, as well as mileage tracking.
+
+If you decide Ledgerlark is no longer right for you, you can cancel at any time from Settings.
+
+Thank you for being a customer.
 
 The Ledgerlark team
 
 ---
 
-Notes:
-- The fact sheet doesn't say what drove the cost increase, so the email says costs have gone up without naming any. If you can add one specific, such as hosting or bank data fees, it will land better.
-- I left out the customer count and any mention of discounts, since you have none to offer.
-- I didn't put a send date in the email. Since it goes out 6 weeks before 1 March, you could add "in six weeks" if you want.
+**Before you send**
+
+- **Check the cost reason.** Your fact sheet doesn't mention costs, so I've relied on your note. Keep the line if costs really did rise. If they didn't, or weren't a real part of the decision, cut that sentence; "This is our first price change since we launched 4 years ago" works well on its own.
+- **Send date:** six weeks before 1 March 2027 is Monday 18 January.

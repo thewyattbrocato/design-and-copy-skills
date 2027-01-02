@@ -1,68 +1,60 @@
-# Content audit plan (six weeks, part-time, one helper)
+**You don't need to read every page.** List them all, sort them in groups, and read closely only where it matters.
 
-You don't need to read every page. You inventory everything with data, then read closely only a sample and the pages that matter.
+## Week 1: Set the question and list everything
+- Ask your director: "What should this audit let us decide?" Also confirm that you're delivering recommendations, not finishing the cleanup.
+- Export a page list from your content management system (CMS), or crawl the site with a tool like Screaming Frog (the free version stops at 500 URLs).
+- Put it in one spreadsheet: URL, title, type, branch, last updated.
+- Add 12 months of page views from your analytics, so seasonal pages like summer reading get a fair look.
 
-## Week 1: Define the goal and pull the inventory
+## Week 2: Sort in bulk
+Tag each page by type (event, branch, blog, service, policy, other), using URL patterns and filters. Then apply default rules:
 
-- **Ask your director one question:** what decision will this audit support? Likely answers are cleaning up, redesigning, migrating platforms, or meeting accessibility requirements. The answer sets how deep you go.
-- **Get a full page list.** Export it from your CMS, or crawl the site with Screaming Frog (free up to 500 URLs) or a similar tool. Put it in a spreadsheet with one row per URL.
-- **Add data columns:** page title, content type (event, branch, blog, other), last-modified date, author or owner if available, and 12 months of page views from your analytics. Add inbound links if your crawler reports them.
+| Group | Default |
+|---|---|
+| Past one-off events | Archive |
+| Blog posts | Archive as a set, keeping any that still get real traffic |
+| No views and not updated in 2+ years | Archive candidate |
+| Duplicate topics | Merge |
+| Legal, policy, board, records pages | Keep until the owner says otherwise |
 
-## Week 2: Sort automatically before reading anything
+Spot-check about 20 pages per rule. If a rule gets several wrong, tighten it.
 
-Use filters and formulas to bucket pages:
+## Weeks 3–4: Read what matters
+Review by hand:
+- The 50 or so most-visited pages
+- All branch pages (compare the 11 side by side)
+- Core tasks: library cards, hours, holds and renewals, room booking, contact
+- Anything the rules couldn't settle
 
-- **Events with past dates.** These are almost certainly archive or delete candidates.
-- **Blog posts** by year, and by traffic.
-- **Branch pages**, grouped by branch. Expect duplicates and conflicting hours, addresses, and phone numbers.
-- **Zero or near-zero traffic** over 12 months.
-- **Not modified in 2+ years.**
-- **Possible duplicates**, such as identical or near-identical titles.
+Score each on four yes/no questions: **Accurate? Needed? Easy to understand? Has an owner?** Then mark it **Keep, Fix, Merge, or Archive**.
 
-By the end of this week, you'll probably find that most of the hundreds of pages fall into a few obvious groups. These are the pages you can decide about in bulk.
+Your helper can check hours, phone numbers, broken links, and dates. You make the merge and archive calls. Do 20 pages together first so you judge them the same way.
 
-## Weeks 3–4: Review, with your helper
+Ask each branch manager one question: "What on your page is wrong or missing?" Give them a one-week deadline.
 
-Define your decisions and your criteria before anyone starts reviewing. Four options are enough:
+**Fix urgent errors, such as wrong hours, immediately.**
 
-- **Keep** as is.
-- **Update** (name what needs fixing).
-- **Merge or redirect** into another page.
-- **Remove or archive.**
+## Week 5: Find the patterns
+Look for causes, such as no expiry date for events, no page owner, or every branch using a different layout. These matter more than any single page, because without fixing them the clutter returns.
 
-Then split the work:
+Also note accessibility problems (missing image descriptions, scanned PDFs, poor headings). If you're a US public library, ADA Title II requires WCAG 2.1 AA, with a deadline in 2027 or 2028 depending on the population or type of government entity. Confirm yours with your legal counsel. Archiving alone doesn't necessarily exempt a page.
 
-- **Bulk-decide the obvious groups.** Examples are expired events, dead blog posts with no traffic, and duplicate pages. Spot-check about 10% of each group to make sure the rule holds.
-- **Read individually** the pages that matter most: the top ~50 by traffic, all branch pages (there are only 11, but they're high stakes), and anything tied to services, policies, cards, or accessibility.
-- **Have your helper do first-pass review** with a one-page rubric. Is it accurate? Is it current? Is it duplicated elsewhere? Does anyone use it? Check the first 20 of their rows together to calibrate, then spot-check as they go.
-- **Add notes** only where the decision isn't obvious. Don't write commentary on every row.
+## Week 6: Hand it over
+Give your director two things.
 
-Check the branch pages for a central source of truth. Hours, addresses, and phone numbers should live in one place, not be hand-typed on many pages.
+**1. A memo of about two pages**
+- What you found, in numbers: total pages and how many to keep, fix, merge, or archive
+- The three to five biggest problems, with an example of each
+- What to do first, next, and later, with rough staff time
+- Decisions you need from the director, such as ending the blog or requiring a standard branch page
+- Rules going forward: who owns each page, when events expire, how often pages are reviewed
+- What you didn't check
 
-## Week 5: Validate and prioritize
+**2. The spreadsheet**, with a recommendation and owner for each page, and whether it was reviewed by hand or sorted by rule.
 
-- **Ask branch managers** to confirm their own branch page and any pages you're unsure about. Send a short list, not the full spreadsheet.
-- **Check the blog** for anything with legitimate value, such as evergreen reading lists. Decide whether the blog gets a revival plan or an archive.
-- **Prioritize the work** by impact and effort. Fixing wrong branch hours is high impact and low effort, so it goes first. Mass-deleting expired events is cheap and goes early.
-- **Flag the policy gaps** the audit exposed. Who owns each content type? Who removes events after they happen? Without answers, the site will get messy again.
+## Cautions
+- Don't delete during the audit. When you do archive, keep a copy and redirect old URLs to the closest useful page.
+- Low traffic doesn't mean unimportant. A meeting-room policy or a non-English page may matter a lot to a few people.
+- If time runs short, cut the depth of review on low-traffic pages, not the core tasks or the memo.
 
-## Week 6: Write up and present
-
-**What to hand your director:**
-
-1. **One-page summary** with headline numbers: total pages, how many fall into each keep/update/merge/remove bucket, and the top 3–4 findings. For example: "X% of event pages are past-dated" or "branch hours conflict on N pages."
-2. **Recommendations**, ranked by priority, each with a rough effort estimate (hours or staff-weeks).
-3. **A proposed governance fix:** content owners by type, an expiry rule for events, a review cadence (such as annual), and a decision on the blog.
-4. **The spreadsheet** as an appendix, with one row per URL and the decision for each. Your director probably won't read it, but you'll use it to do the work.
-5. **What you didn't cover**, and how you sampled. This keeps the findings credible.
-
-Include a short "next 90 days" plan so the audit leads to action instead of a shelf document.
-
-## Tips
-
-- **Don't let it become a rewrite project.** The audit decides what to do. The fixing is a separate phase.
-- **Keep the scope in check.** If the crawl turns up PDFs, images, and other files, put them on a second tab and treat them as a later pass.
-- **Protect against deletion mistakes.** Before removing anything, set up redirects for pages that get search traffic or inbound links. Keep a backup export.
-- **If you fall behind,** shrink the individual-read list. Don't skip validation with branch managers.
-
-I can also draft the spreadsheet column layout, the reviewer rubric, or the director summary template if you'd like.
+If you tell me which CMS and analytics tool you use, I can give you the exact export steps.

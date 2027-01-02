@@ -1,49 +1,38 @@
-**Direction:** Everyone can still draft, but only two people can publish. Anything a pet owner might act on (hours, phone, appointments, medical advice) gets a second pair of eyes. The holiday-hours failure is fixed with a date-driven check, not with more approvals.
+**Today:** check New Year's Eve and New Year's Day hours for all four clinics, on the website and wherever else they're listed (Google, social, phone message).
 
-## Who does what
+## How website content works here
 
-| Content | Owner (decides) | Facts come from | Checks | Publishes |
-|---|---|---|---|---|
-| Clinic pages (hours, address, phone, staff) | Practice manager | One named person per clinic: `[clinic contact ×4]` | That clinic contact confirms the change in writing (email or message is fine) | Practice manager |
-| Holiday and special hours | Practice manager | Same clinic contacts | Same | Practice manager |
-| Appointment info (how to book, what to bring, fees if listed) | Practice manager | Clinic contacts | Vet reviewer if it touches anything clinical, otherwise the clinic contact | Practice manager |
-| Pet care blog | Vet reviewer | Whoever writes it | Vet reviewer reads every post before it goes live | Practice manager |
+The aim is that hours and appointment info are right, and medical advice is checked by a vet.
 
-If both of you are away, nothing new goes live, except the emergency path below. Silence never counts as approval for medical content.
+**Who does what**
+- **You:** publish, own appointment info and the clinic pages, and have the final say.
+- **The vet:** approves anything that gives health or treatment advice. She doesn't need to see hours or wording changes.
+- **One named person at each clinic** (perhaps the front desk lead): tells you about changes and confirms that clinic's details. They don't edit the site.
 
-## Rules
+**Editing rights:** only you, plus one trained backup for when you're away. Remove everyone else's edit access. If the backup needs to make an urgent fix, they make it and tell you the same day.
 
-1. **Permissions.** Publishing rights go to the practice manager and the vet reviewer only. Everyone else with a login can draft or suggest but can't publish. This is the main fix. The exact setting depends on your website platform (see note 1).
-2. **Policy (mandatory):**
-   - Hours, phone numbers, addresses, and anything about emergencies or out-of-hours care are confirmed by the clinic contact before publishing.
-   - Medical advice is read by the vet before publishing.
-3. **Guideline (can bend):** tone, post length, and photos. The practice manager decides.
-4. **Holiday hours are date-driven.**
-   - Four weeks before each holiday, the practice manager asks each clinic contact to confirm their hours.
-   - Hours go on one shared list, with a "revert on" date for each.
-   - The practice manager publishes them and puts a reminder in their calendar to switch back.
-   - Once the new hours are live, the vet reviewer or a clinic contact checks the public page against the list. A week passed last time because nobody did this check.
-5. **Emergency path.**
-   - If anyone spots wrong hours, closures or phone numbers, they message the practice manager.
-   - The practice manager fixes it right away, with no other approval first.
-   - The vet reviewer or the clinic contact checks the fix within a day.
+| What changes | How it gets in | Who checks before publishing | When to recheck |
+|---|---|---|---|
+| Hours, closures, phone, address | Clinic person sends it to you | Clinic person confirms the live page | Monthly, and before every holiday |
+| Appointment info (booking, cancellations, fees) | Anyone tells you | You | When a policy or price changes, and every 6 months |
+| Blog or pet care advice | Draft sent to you | Vet approves | Yearly, or when the advice changes |
+| Urgent closure (weather, illness) | Phone or text you or the backup | Publish at once, check the page afterwards | Remove when it's over |
 
-## Keeping it right
+**Holiday routine**
+1. In January, list the year's holidays with each clinic's hours in one shared sheet.
+2. Two weeks before each holiday, each clinic person confirms or corrects their line.
+3. You update the site and other listings from that sheet.
+4. The clinic person looks at the live page and replies "correct". No reply means you chase it; silence isn't a yes.
 
-- **Review log:** one shared sheet with a line per page: last checked, by whom, next check, and what would bring the check forward.
-- **Triggers:** a holiday, a change of staff, a new phone number, a change to how appointments work, or a client telling you something on the site is wrong.
-- **Monthly look:** the practice manager spends about 20 minutes on the log. Each clinic page is checked against reality at least once, by someone at that clinic, not by the practice manager.
-- **Blog:** publish only as often as the vet reviewer has time to check, at a rate you pick: `[posts per month]`. If the vet's time runs out, pause the blog and keep the clinic pages current. Don't let unreviewed posts through.
+**Blog:** publish only when someone has time to write and the vet has time to check. No fixed schedule. Hide any post giving advice the vet wouldn't stand behind today.
 
-## Do this week
+**Tracking:** one sheet with a row per page or post: page, owner, last checked, next check. Look at it on the first Monday of each month.
 
-1. Pick the four clinic contacts and tell them they now confirm changes to their clinic's page.
-2. Remove publish rights from everyone except you and the vet.
-3. Start the shared holiday-hours list for the next holiday. The four-week window may already be open.
-4. Make the review log, with a first pass over all four clinic pages and the appointment info.
+## To get started
+1. Name the four clinic people and your backup.
+2. Restrict the logins.
+3. Fill in the sheet and the 2027 holiday hours.
+4. Ask the vet to skim the existing advice posts, starting with anything about medication, poisons or emergencies.
 
-**Note 1:** I assumed your website platform can separate "can draft" from "can publish". Most can. Tell me which platform you use and I'll give exact steps.
-
-**Note 2:** I assumed the vet reviewer has time to read every blog post. If that's not true, tell me how much time they have and I'll set the blog rate to match.
-
-I can also save this as a one-page document for the team.
+---
+I've assumed your website lets you limit who can edit. If you tell me which system it runs on, I can check how to set that up, including whether clinic staff can submit drafts without publishing.

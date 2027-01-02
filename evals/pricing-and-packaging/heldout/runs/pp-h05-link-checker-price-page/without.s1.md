@@ -1,33 +1,31 @@
-Short answer: no, I wouldn't ship these as they are. The biggest issues are below, most important first.
+**I wouldn't publish these as they are.** The tiers don't scale with your costs, Starter doesn't fit your typical customer, and the "limited time" line should come off.
 
-**1. Agency's hourly checks may lose money.**
-Your cost scales with pages checked, so frequency matters as much as page count.
-- Team at 5,000 pages daily is about 150k page-crawls a month for $19.
-- Agency at 100,000 pages hourly is up to 72M page-crawls a month for $249.
-- That's about 480x the crawl volume for 13x the price. Per crawl, Agency is roughly 36x cheaper than Team.
+**1. Price doesn't track crawl cost.** This assumes page limits are per account and every page is crawled at each check:
 
-Few customers would use the full allowance, but the ones who do would be your most expensive. Either cap hourly checks to a subset of pages, make hourly an add-on, or add a fair-use limit. Run the numbers on your real cost per crawl before Monday.
+| Plan | Pages checked per month | Monthly billing, per 1,000 pages | Annual billing (effective monthly) |
+|---|---|---|---|
+| Free | 100 | $0 | $0 |
+| Starter | ~430 | $20.79 | $4.05 |
+| Team | ~152,000 | $0.12 | $8.55 |
+| Agency | ~73,000,000 | $0.0034 | $112.05 |
 
-**2. Your core customer fits only one plan.**
-Freelancers with 2 to 5 sites can't use Starter (1 site), so they all land on Team. That's fine, but Team at $19 is probably underpriced for what it gives them: 5 sites, daily checks and 10 users they won't use. Since this is your main segment, I'd test $29 to $39. Freelancers bill clients for this kind of monitoring, so they're not very price-sensitive.
+Agency costs 13 times as much as Team but allows 480 times the crawling. On annual billing, a customer using the full limit loses you money if crawling costs more than about **$0.0015 per 1,000 pages**. At $0.01, for example, that customer would cost you $730 a month and pay $112. Check your real figure before Monday. If the limits are per site, it's far worse.
 
-**3. Free and Starter look too similar.**
-Both have 1 site and 100 pages. Starter only adds weekly checks and a user seat. That's thin for $9. Consider adding something clearly valuable, like email alerts, exports or history, or 3 sites.
+**2. Starter has little reason to exist.** It's Free with weekly checks. A freelancer with 2 to 5 sites can't use it and has to buy Team, with 10 user seats they probably don't need.
 
-**4. There's a gap between Team and Agency.**
-Going from $19 to $249 is a 13x jump. A freelancer who grows to 6 sites faces a big price jump. A $79 to $99 tier with about 15 to 20 sites would catch them.
+**3. "For a limited time" isn't true after two years.** It can mislead buyers and expose you to false-advertising complaints. Use "Save 55% with annual billing", or set a real end date and honor it.
 
-**5. The annual discount is risky.**
-- 55% off is far above the usual 15 to 20% (about 2 months free). Annual Team works out to about $8.55 a month, which is less than monthly Starter. That undercuts your own ladder.
-- "Limited time" on a discount that has run for two years is false urgency. Regulators in the US, UK and EU have acted on this kind of claim. Drop the wording and make it the standard annual price, or set a real end date.
-- If you keep a deep discount, check that the annual price still covers your crawl costs for the full year, since you can't adjust it mid-term.
+**What I'd publish instead**
 
-**Suggested shape (to test, not final):**
-- Free: 1 site, 100 pages, monthly
-- Starter $9: 1 site, 500 pages, weekly
-- Team $29 to $39: 5 sites, 5,000 pages, daily
-- Business $89 or so: 20 sites, 25,000 pages, daily
-- Agency $249: 50 sites, 100,000 pages, with hourly limited to priority pages
-- Annual: about 20% off (2 months free), with no "limited time" wording
+| Plan | Price per month | Sites | Pages | Checks | Users |
+|---|---|---|---|---|---|
+| Free | $0 | 1 | 100 | monthly | 1 |
+| Starter | $15 | 5 | 1,000 | weekly | 1 |
+| Team | $39 | 15 | 5,000 | daily | 10 |
+| Agency | $249 | 50 | 50,000 | daily | unlimited |
 
-If you can share your cost per 1,000 page-crawls and your target margin, I can check each tier properly.
+This gives freelancers a plan that fits, and cuts Agency's maximum crawl from 73 million to about 1.5 million pages a month. Hourly checks could be a paid add-on for a few key pages. I'd also reduce the annual discount to about 20%.
+
+These prices are a starting point, not tested against your costs or competitors. Some freelancers now on Team at $19 might drop to Starter at $15, and if you have existing customers, I'd keep them on their current terms.
+
+**If Monday (January 4) is too tight for a redesign,** make two changes: remove "limited time", and change Agency to daily checks. That takes its maximum from 73 million to about 3 million pages.

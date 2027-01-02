@@ -1,51 +1,46 @@
-# Recommended plans
+I'd launch with a free tier and three paid plans, with Pro in three storage sizes.
 
-Storage costs $12 per TB per month. The prices below keep worst-case margin (every user fills their quota) at about 35% or better, before payment and app-store fees. Real usage is usually 50–70% of quota, so actual margins will be higher.
+| Plan | Monthly | Annual | Storage | Who it's for |
+|---|---|---|---|---|
+| **Free** | $0 | n/a | 5 GB | Trying it out |
+| **Plus** | $2.99 | $29.99 | 100 GB | Casual shooters |
+| **Family** | $7.99 | $79.99 | 400 GB shared, up to 6 people | Families |
+| **Pro 1 TB** | $19.99 | $219 | 1 TB, 1 user | Photographers |
+| **Pro 2 TB** | $34.99 | $374 | 2 TB, 1 user | |
+| **Pro 5 TB** | $84.99 | $899 | 5 TB, 1 user | |
 
-| | **Free** | **Plus** | **Family** | **Pro 2 TB** | **Pro 5 TB** |
-|---|---|---|---|---|---|
-| **Price/mo** | $0 | $2.99 | $11.99 | $39 | $89 |
-| **Price/yr** (2 months free) | n/a | $29 | $119 | $390 | $890 |
-| **Storage** | 5 GB | 100 GB | 500 GB pooled | 2 TB | 5 TB |
-| **People** | 1 | 1 | Up to 6 | 1 (plus client viewers) | 1 (plus client viewers) |
-| **Worst-case storage cost** | $0.06 | $1.20 | $6.00 | $24 | $60 |
-| **AI searches/mo** | 0 (or 10) | 50 | 300 pooled | 1,000 | 1,000 |
-| **Worst-case search cost** | $0 | $0.15 | $0.90 | $3.00 | $3.00 |
+## What goes in each
 
-## What goes in each plan
+| Feature | Free | Plus | Family | Pro |
+|---|---|---|---|---|
+| Auto backup, original-quality downloads, 30-day trash | ✓ | ✓ | ✓ | ✓ |
+| Face grouping, shared albums, RAW support | ✓ | ✓ | ✓ | ✓ |
+| AI search | 30/month | ✓ | ✓ | ✓ |
+| Client galleries with watermarks | | | | ✓ |
+| Lightroom plugin | | | | ✓ |
 
-**Free** is the on-ramp for casual shooters.
-- Auto backup, 30-day trash, original-quality downloads.
-- Limit it to 5 GB, because it's cheap to carry and converts well.
+- **Safety features are never paywalled.** Charging to recover or download your own photos damages trust in a backup app.
+- **Galleries and the plugin justify Pro.** They're work tools that casual users and families won't miss.
+- **Paid AI search is "unlimited" with a fair-use clause.** 100 searches costs you $0.30, so a visible meter isn't worth the friction.
+- **Free is 5 GB on purpose.** At 15–20 GB, most casual users would never need to pay.
 
-**Plus** is for the casual phone shooter, who is mostly under 20 GB.
-- Everything in Free, plus face grouping, 50 AI searches a month, and basic shared albums.
-- 100 GB is generous for this group. It makes the plan feel like it "just works" and keeps your cost low at about $1.20 worst case.
+## Margins if someone fills their plan
+These count storage only (1 TB = 1,000 GB), before search and payment fees.
 
-**Family** is for 3–6 people sharing one library.
-- Everything in Plus, plus shared albums with member roles and one pooled 500 GB.
-- It also includes 300 pooled AI searches and RAW support, since some family members will shoot RAW.
-- 500 GB gives headroom over the 300 GB top end of your range. Worst case is about $6.90, a 42% margin.
+| Plan | Storage cost/month | Margin, monthly billing | Margin, annual billing |
+|---|---|---|---|
+| Plus | $1.20 | 60% | 52% |
+| Family | $4.80 | 40% | 28% |
+| Pro 1 TB | $12 | 40% | 34% |
+| Pro 2 TB | $24 | 31% | 23% |
+| Pro 5 TB | $60 | 29% | 20% |
 
-**Pro 2 TB / Pro 5 TB** are for working photographers.
-- Everything in Family, plus client galleries with watermarks, the Lightroom plugin, and 1,000 AI searches a month for fast search.
-- Photographers with 1 TB still land on the 2 TB plan. Their unused headroom is where your margin comes from.
-- Worst-case margin is 31% for the 2 TB plan and 29% for the 5 TB plan, including searches. If you want more cushion, price the 5 TB plan at $99.
+Most people won't fill their plan, so real margins should be better. Photographers are the likeliest to, which is why Pro's annual discount is smaller. App store fees of 15–30% would hurt, especially on Family and Pro, so check what the stores' rules allow for selling on the web.
 
-## Decisions behind this
+## Check before launch
+1. **Does $0.012/GB include redundant copies?** If you pay that per copy and keep two, a full Family plan costs $9.60 against a $7.99 price, and these prices need redoing.
+2. **What do downloads and processing cost?** Client galleries could generate a lot of bandwidth, and face grouping and thumbnails aren't free. I haven't included any of these.
+3. **Do the prices hold up against competitors?** I haven't researched current pricing. Compare Plus and Family with Google and Apple, and Pro with gallery services for photographers.
+4. **What happens when someone stops paying?** I'd pause uploads, keep downloads working, and give several months' notice before deleting anything. Budget for that storage.
 
-- **Gate on what's valuable, not on what's costly.** Client galleries, the Lightroom plugin, and heavy search are what photographers pay for, so they go in Pro. Storage is your main cost, so quota is the main lever between tiers.
-- **Never gate original-quality downloads or trash.** For a backup product, holding people's own files hostage destroys trust. Every tier, including Free, gets them.
-- **Cap AI search rather than offering unlimited.** At $0.003 a search, a power user running 5,000 searches costs $15. Add a search pack (for example, 1,000 extra searches for $3) instead of raising the plan price.
-- **Sell extra storage in add-ons.** Offer 1 TB for about $17 a month on Pro. That covers your $12 cost with a margin, and heavy shooters don't push you into a plan you can't price.
-- **Offer annual billing.** Two months free improves cash flow and retention. It still leaves positive margins.
-
-## Things to check before launch
-
-1. **App-store fees.** If people subscribe through iOS or Android, take 15–30% off the margins above. Plus is the most exposed, and you may want $3.99 there. Web checkout avoids the fee.
-2. **Real usage data from the beta.** Check how full each segment's quota actually gets. If Family members average 150 GB, you could add features or cut price and still keep margin.
-3. **Egress and processing costs.** You gave me storage and search only. Bandwidth for client galleries and downloads, RAW previews, and face grouping all have costs. Pro client galleries in particular can generate a lot of traffic.
-4. **Free-tier abuse.** Require email verification and rate-limit uploads. Free costs almost nothing per user, but bulk account creation can still add up.
-5. **Price testing.** Beta photographers will tell you whether $39 for 2 TB feels right. Compare it with what they pay now before locking it in.
-
-If you'd like, I can build a spreadsheet model with your beta segment mix, usage assumptions, and fee scenarios so you can adjust the prices.
+In the beta, measure actual storage used and searches per person, and ask photographers whether they'd pay $19.99. That's the price I'd be least sure of until they've reacted to it.

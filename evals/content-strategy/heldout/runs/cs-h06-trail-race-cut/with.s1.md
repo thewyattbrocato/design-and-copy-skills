@@ -1,48 +1,35 @@
-**The decision:** nothing on the site is ranked, so every page competes for the same attention. With five hours a week, the fix is to rank the pages, fold the minor ones into the major ones, and shrink the blog.
+**Runners come first on the website, and landowners and permits come first on accuracy.** Runners probably visit most and have the most to do there. Landowners and permit officers may rarely visit, but one wrong statement about access, parking or course use could put a race at risk. So give runners the prominence, and keep the land page small and correct.
 
-## Audiences, in order
-
-1. **Runners.** Their entries are the reason the site exists, so you're right about this. The home page and navigation should serve them first.
-2. **Landowners and permit people.** They rarely visit, but they can end a race by saying no. The land page is a low-traffic, high-stakes page. Keep it accurate and easy to find, but don't make it prominent.
-3. **Volunteers.** They need to find one signup, with dates and roles.
-4. **Sponsors.** Current sponsors want to be visible. Prospective sponsors need one page and a contact.
+The real problem is deciding what gets to take up your five hours.
 
 ## What to have
 
-| Content | Verdict | Notes | Owner |
+"A" and "B" are your two staff; swap in names.
+
+| Content | Call | Owner | Update when |
 |---|---|---|---|
-| Home | Keep, rebuild | Next race first, with date, a register button and the mailing list signup. Nothing else gets equal weight. | Whoever runs registration today |
-| Race pages (3) | Keep, one template | Date, location, distance, price, register, course, cutoffs, parking and logistics, refund/transfer policy, results. Archive past years instead of leaving stale pages up. | Same person |
-| Mailing list signup | Keep, put on every page | It's the one channel you own. Use it for race updates and the best training content. | Whoever sends the emails |
-| Volunteer signup | Keep as one page | Roles and dates per race. Link it from each race page. | Whoever coordinates volunteers |
-| Sponsor pages | Fold into one page | A thank-you with logos, what sponsoring gets a company, and a contact. Put current sponsor logos on race pages and the footer. | Whoever handles sponsor relations |
-| Land and permits | Keep, retitle | Something like "Land, trail access and conduct." Thank the landowners, state the rules for runners, and give a contact. Check whether any permit requires public notice. | A named staff member, since this is the relationship at risk |
-| FAQ | Create or fold in | Fold repeat questions into race pages and delete duplicates. | Race page owner |
-| Blog | Cut hard | See below. | A named staff member |
+| **Race pages** (one per race: date, registration, course, cutoffs, parking, rules, results) | Keep, top priority. Same layout for all three. | A | Anything about that race changes; full check before registration opens |
+| **Volunteer signup** | Keep, one page covering all races: roles, shifts, what to expect | B | Before each race's signup opens; after the race |
+| **Land and permits** | Keep, short: where you run, under whose permission, trail etiquette, closures, contact | B | A permit, landowner agreement or closure changes; yearly check |
+| **Sponsors** | Fold into one page: current sponsors, how to sponsor, contact. Logos also go on race pages. | A | A sponsorship starts or ends |
+| **Training blog** | Stop regular posting. Keep a few useful posts, link them from race pages, unlist the rest after checking them. | A | A linked post is rechecked with its race page |
+| **Mailing list** | Keep, send only with news: registration, volunteer calls, course changes, results | B | Each send links to the page holding the details |
 
-## The blog
+**Homepage:** the next race and its registration button, the other two races, then "Volunteer" and mailing signup. Sponsors, land and permits, and training posts go in the menu or footer.
 
-The blog is probably your biggest time sink for the least benefit.
+**Drop:** separate pages for past years (keep results, linked from each race page), duplicate logistics in blog posts, and any blog schedule.
 
-- **Stop publishing new posts** for now.
-- **Keep** a short list of evergreen posts that help someone prepare for one of your races. Move them into a "Prepare" section on the matching race page.
-- **Archive the rest.** Don't delete by traffic alone. A post with low traffic may just be hard to find, and a post that brings in search visitors may be worth keeping.
-- **Take it out of the main navigation** and put it in the footer.
+## What to do first
 
-## Navigation
+1. **Week of Jan 4:** check the next race's page and the land page against your current permits and agreements. Fix anything wrong. (A and B)
+2. **Following week:** change the homepage and menu as above. (A)
+3. **Next:** bring the other two race pages into the same layout. (A)
+4. **After that:** list the blog posts with their visit counts. Mark each one keep, update or unlist. Low traffic alone isn't a reason to remove one, and anything giving health or safety advice needs to be right or come down. (A, with a volunteer who runs)
 
-Races, Volunteer, Sponsors, About (with the land page under it), and the Newsletter signup. Five items, with Races first.
+If a race or registration opening is close, its page and volunteer signup jump the queue.
 
-## What to do first (about 5 hours a week)
+## Your five hours
 
-1. **Week 1:**
-   - Spend 1.5 hours listing every page with its audience, last-updated date, owner and verdict.
-   - Spend 2 hours making the next race page complete and correct.
-   - Spend 1.5 hours reordering the home page and navigation.
-2. **Week 2:** Triage the blog. Pick the evergreen keepers and move or archive the rest.
-3. **Week 3:** Merge the sponsor pages and tidy the volunteer page.
-4. **After that:** Plan on roughly 1 to 2 hours a week of upkeep, more in the month before each race. Update the race page within a set time after each race, and roll the dates forward each year.
+As a starting split: 2 on race pages, 1 on the mailing list, 1 on volunteer signup and sponsors, and 1 on cleanup and checks. Land and permit fixes override all of these. Shift hours between lines around race dates.
 
-Two notes:
-- I assumed one of the three races is coming up soon. If none is, do the inventory and the blog triage first.
-- I haven't seen the site or any analytics. Before archiving blog posts, check where your entries actually come from, using your registration platform or analytics. That tells you whether any blog post earns its place.
+I haven't seen your site or traffic, so these calls rest on your description. Before cutting blog posts, check whether they bring people to your race pages; if some clearly do, keep those and link them to registration.

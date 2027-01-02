@@ -1,30 +1,29 @@
-**Subject:** Ledgerlark pricing is changing on 1 March
+**Subject:** Ledgerlark's price is changing on 1 March
 
-Hi [First name],
+Hi there,
 
-From 1 March, Ledgerlark's price is going up:
+On 1 March, the price of Ledgerlark is going up:
 
-- **Monthly:** $12 to **$15** a month
-- **Annual:** $120 to **$150** a year
+- **Monthly:** from $12 to $15 a month
+- **Annual:** from $120 to $150 a year
 
-**When this affects you**
-- **Monthly customers:** you'll pay the new price from your first bill after 1 March.
-- **Annual customers:** your current price stays the same until your renewal date. The new price applies from then.
+**When it affects you**
 
-**Why we're changing it**
-Our costs have gone up, and we need to adjust the price to keep running Ledgerlark. We haven't changed it in the 4 years since launch. In the last year we've also added bank feeds for 3 more countries and mileage tracking, and we'll keep working on making Ledgerlark better for self-employed people.
+- **If you pay monthly,** you'll pay $15 from your first bill after 1 March.
+- **If you pay annually,** you keep your current price until your renewal date. Renewals from 1 March are at $150.
 
-If you'd rather not continue at the new price, you can cancel any time from settings.
+**Why the price is changing**
 
-Thank you for using Ledgerlark. If you have any questions, just reply to this email.
+Our costs have gone up, and we're raising the price to cover them. This is our first price change since we launched 4 years ago.
 
-[Name]
-Ledgerlark
+In the last year, we've also added bank feeds for 3 more countries and mileage tracking.
+
+If you decide Ledgerlark is no longer right for you, you can cancel at any time from your settings.
+
+Thank you for trusting us with your bookkeeping.
+
+The Ledgerlark team
 
 ---
 
-**Notes on what I did:**
-- The fact sheet doesn't say why costs rose, so the email says only that they did. I didn't name causes or figures. If you want more detail, give me the specifics and I'll add them.
-- I left out any discount or offer, since you don't have one.
-- I left out the customer count, because it doesn't help the message.
-- Fill in the sender name and check that replies to the email go somewhere monitored.
+**Before you send:** "Our costs have gone up" comes from your request, not the fact sheet, so check that it's true and that you can answer a customer who asks which costs. If rising costs aren't really the reason, replace that paragraph's first sentence with "We've kept the same price since we launched 4 years ago, and it's now going up," and cut the sentence that follows it.

@@ -1,23 +1,21 @@
-**Raise the price on new quotes. Your partner is right, and the test costs you very little.**
+**Raise it. Quote $2,400 on every new enquiry starting next week.** A year-long waitlist, near-universal yeses and no pushback all say demand at $1,800 is well beyond what three people can make. They don't say how far beyond, so you find out with real quotes.
 
-A three-month waitlist, almost every quote closing, and no pushback all point the same way. You have more demand than capacity, and the price isn't filtering anyone out. A near-100% close rate also tells you nothing about the right price, because you've never seen where buyers hesitate.
+| New price | Share of today's jobs you need for the same revenue |
+|---|---|
+| $2,400 | 75% |
+| $3,000 | 60% |
+| $3,600 | 50% |
 
-**Why the downside is small**
-- The waitlist covers you. At a higher price you can lose buyers and still keep the calendar full.
-- At $2,500, you'd need to close only 72% of what you close now to match revenue ($1,800 ÷ $2,500). At $3,000 it's 60%.
-- Capacity is fixed at three people, so the number to watch is revenue per slot, not close rate.
+So at $2,400 you could lose one in four of the jobs you'd have won and bring in the same money for less work. With three months already booked, a slow few weeks shouldn't leave you idle.
 
-**How to do it**
-1. **Protect people already in line.** Anyone already quoted or booked keeps $1,800. Everyone quoted after a date you pick pays the new price.
-2. **Step 1:** quote $2,500 for the next 8 to 10 quotes. That's about +39%, and you'd know within a few weeks.
-3. **Read the result.**
-   - If nearly all still close, you were well under the market. Go to roughly $3,000–3,500 for the next batch.
-   - If a few push back, ask why. Those answers are the first real price information you've had.
-   - Keep stepping up until close rate falls to roughly 60–75% and the waitlist is still there. Revenue and profit usually peak around there, not at 100%.
-4. **Stop and reverse** if the waitlist drains below about a month, or if close rate drops below the break-even figures above.
+**How to run it, so your partner can say yes:**
+- **Protect what's promised.** Anyone already booked or holding a live quote stays at $1,800. For repeat clients, hold $1,800 for work booked in the next three months, and tell them the new price now.
+- **Test on the next 10 quotes.** Say "$2,400" without apologizing or offering a discount. Note each yes, no and hesitation, and why.
+- **Decide in advance what happens next.** With 8 or more yeses, quote $3,000 to the next 10. With 6 or 7, stay at $2,400. With 5 or fewer, look at why they declined, and go back toward $2,100 if it was price and the waitlist is shrinking fast.
+- **Keep going while it holds.** You're aiming for a waitlist of about 4 to 6 weeks with a price that fills it, not for every prospect to say yes.
 
-**For your partner:** you aren't finding out whether you're good enough. You're finding out how much slack there is, and the waitlist means a wrong guess costs you a few quotes, not the business.
+To your partner: this doesn't bet the studio. It's 10 quotes, you can change the number on the 11th, and nobody already on your books pays more for work they've been promised.
 
-**Assumed:** the $1,800 covers a comparable scope each time (similar length, revisions and complexity). Your three-month waitlist reflects real capacity limits rather than slow scheduling. I haven't assumed any competitor prices. Check what comparable studios list publicly, and ask a couple of recent clients what they'd budgeted before they got your quote.
+**Assumed:** you're at full capacity, you currently win about 9 in 10 quotes, and a 90-second video doesn't take dramatically more work than a 60-second one. If it does, price the two lengths separately.
 
-**Would change if:** a few clients account for most of your repeat or referral work and would be upset by an increase (give them a stated grace period instead). Or your waitlist comes from one bottleneck, like a single animator, that more money wouldn't fix.
+**Would change if:** most of your work comes from a few repeat clients or one referral source. A "no" there costs much more than one job, so I'd raise for new clients first and talk to the big accounts individually.

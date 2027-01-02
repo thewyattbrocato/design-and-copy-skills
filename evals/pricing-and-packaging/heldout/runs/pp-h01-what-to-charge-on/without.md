@@ -1,25 +1,29 @@
-I'd charge per teacher in three tiers, based on active student count.
+**Charge per teacher, in three sizes based on active students:**
 
-**Why not the other two**
-- **Per lesson booked:** Bills swing month to month, and teachers feel it as a tax on their income. Summer and holidays make it worse. It's also the hardest to forecast for you.
-- **Pure per student:** It's fair in theory, but a bill that changes every time someone enrolls or quits is annoying. It also gives teachers a reason to avoid adding students to the app.
-- **Tiers:** Bills stay predictable, small teachers pay less, and big studios pay more. Your three groups (under 12, 12 to 30, over 30) already suggest the tiers.
+| Plan | Active students | Price per month |
+|---|---|---|
+| Small | Under 12 | $9 |
+| Studio | 12 to 30 | $15 |
+| Large | More than 30 | $29 |
 
-**Starting prices**
+**Why students, in sizes:** student count tracks how much your app is worth to a teacher, and they can predict the bill. Strict per-student pricing makes every new student a small charge and tempts people to prune their rosters. Per-lesson pricing is worse, because it charges them for using the scheduler and swings with holidays and summer.
 
-| Tier | Active students | Price | Teachers (of ~900) | Monthly revenue |
-|---|---|---|---|---|
-| Starter | up to 12 | $6 | ~360 | $2,160 |
-| Studio | 13 to 30 | $12 | ~405 | $4,860 |
-| Pro | 31+ | $22 | ~135 | $2,970 |
+Your costs being flat per teacher is fine. You're pricing on value, and the extra email from big studios is one more reason the top tier can carry $29.
 
-That comes to about $9,990 a month, against $8,100 now. It's roughly 23% more if nobody leaves. The Starter cut costs you about $1,080, and the Studio and Pro increases more than cover it. This ignores churn, so treat it as a ceiling.
+**What it could be worth**, using your split (about 360, 405 and 135 teachers):
 
-**Details that matter**
-- **Count "active" students**, meaning those with a lesson in the last 60 days or so. Otherwise teachers will feel punished for keeping old students on the roster.
-- **Use a soft limit.** If someone hits 13 students, give them a grace period and a nudge to upgrade instead of a hard wall.
-- **Give the top tier a reason to cost more than size alone.** Your big studios email you the most, so put priority support there. Multi-teacher features or bulk messaging would also fit.
-- **Grandfather existing Studio and Pro teachers** at $9 for a few months, with a clear heads-up. The Starter cut can start right away, and it will win goodwill.
-- **Check the real distribution before you lock in the cutoffs.** If many teachers sit at 11 to 13 or 29 to 31, the lines will cause friction. Move them to a gap in your data.
+| | Monthly revenue |
+|---|---|
+| Today, $9 flat | $8,100 |
+| New prices, nobody leaves | about $13,200 |
+| New prices, 10% of Studio and 20% of Large leave | about $11,800 |
 
-I'm working from your 40/45/15 split and nothing else, so the revenue numbers are only as good as that. The prices are a starting point to test, not a final answer. If you can pull a student-count histogram, I can help tune the tier edges and prices.
+The leave rates are made up to show the cushion. You'd only drop below today's revenue from a tier if more than 40% of Studio teachers, or about 69% of Large ones, walked.
+
+**Details that matter:**
+- **Define "active"** as something like "had a lesson scheduled in the last 30 days," so former students don't count. Teachers who go quiet in summer will drop a tier and you'll lose some revenue, but that's probably better than having them cancel.
+- **Don't gate features by tier** at first. One product in three sizes is easy to explain.
+- **Protect current teachers.** Keep them at $9 for 6 to 12 months, and tell them early what their price will become.
+- **Try it on new signups first**, so you can see whether larger studios balk at $29 before touching existing accounts.
+
+Before launch, check how many teachers sit at 12 to 14 students. If there's a big cluster, move the first cutoff to 15 so people aren't bumped up for adding one student.

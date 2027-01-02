@@ -1,37 +1,33 @@
-**These prices aren't ready to ship.** The annual discount and the Team-to-Agency jump are the biggest problems.
+**No, I wouldn't publish these on Monday.** The page limits and check frequencies make the plans work against each other.
 
-**1. Annual billing: 55% off "for a limited time" (fix before Monday)**
-- After two years it isn't limited, so the label is false. Either make it the real annual price or end it on a date you actually keep.
-- 55% off means 12 months for the price of 5.4. Team becomes about $8.55/mo and Starter about $4.05/mo.
-- That only pays off if monthly customers would have stayed under about 5.4 months. Check your real retention first.
-- Annual also doesn't lower your crawl cost, because you still crawl all 12 months.
-- Suggested replacement: about 15–20% off, or "2 months free" (about 17%), shown as a permanent annual price. Check it against your actual monthly churn.
+**What's wrong**
 
-**2. Your main buyers fit only Team.** Freelancers with 2–5 client sites can't use Starter, which allows 1 site. That makes Team the real product for them, and it's priced at $19.
-- If a freelancer bills clients even $25/mo each for link monitoring, 3.5 sites is about $87/mo of value. $19 captures roughly a fifth of that. (Both figures are assumed.)
-- I'd test $29–39 for Team, with a few sign-ups at each price. Check this before moving anything else.
+I've assumed page limits are totals per account and every page is rechecked each cycle (30 daily or 730 hourly checks a month).
 
-**3. Cost per tier doesn't track price.** You said cost grows with pages checked, so the real driver is pages × checks per month:
-
-| Plan | Page-checks/mo (max) | Price | Price per 1,000 checks |
+| Plan | Page checks/month | Revenue per 1,000 checks, monthly billing | Same, at 55% off |
 |---|---|---|---|
-| Free | ~430 | $0 | n/a |
-| Starter | ~430 | $9 | ~$21 |
-| Team | ~150,000 | $19 | ~$0.13 |
-| Agency | ~72,000,000 | $249 | ~$0.003 |
+| Starter $9 | about 430 | $20.80 | $9.35 |
+| Team $19 | 150,000 | $0.13 | $0.057 |
+| Agency $249 | 73,000,000 | $0.0034 | $0.0015 |
 
-- Agency allows about 480× Team's crawl volume for 13× the price. If those customers use their full limits, Agency loses money.
-- Either cap hourly checks to a subset of pages, or reprice Agency by volume. Put your cost per 1,000 checks into this table first.
-- The same logic applies to Team's daily 5,000-page checks at $19.
+- **Agency could lose a lot of money.** It costs 13 times as much as Team but allows about 490 times the crawling. At an assumed cost of $0.01 per 1,000 checks, a fully used account costs $730 a month against $249 in revenue, or $112 on annual billing.
+- **Starter adds almost nothing to Free.** It has the same site and page limits, and $9 mainly buys weekly checks.
+- **Starter doesn't fit your main buyer.** Freelancers with 2 to 5 sites have to take Team. On annual billing Team is $8.55 a month, less than Starter paid monthly.
+- **"For a limited time" isn't true after two years.** It risks breaching consumer protection rules and costing you buyers' trust. Remove it.
 
-**4. Free and Starter are nearly the same product.** Both get 1 site and 100 pages. Starter adds only weekly checks and a user seat (Free's seat count isn't listed).
-- Give Starter something real, such as 500 pages. Otherwise people will stay on Free.
-- Free costs you crawls too. Write down the cost per free user and keep the limit (100 pages monthly is reasonable).
+**What I'd publish instead**
 
-**5. There's a gap between Team and Agency.** A freelancer with 6–10 sites jumps from $19 to $249. A middle tier (around 15–20 sites) would catch them and make Agency a real step for agencies.
+| Plan | For | Monthly | Annual (20% off) | Limits |
+|---|---|---|---|---|
+| Free | Trying it on one small site | $0 | n/a | 1 site, 100 pages, monthly checks |
+| Freelancer | 2–5 client sites | $19 (test $15–25) | $182 | 5 sites, 5,000 pages, weekly, 1 user |
+| Studio | Small teams | $59 | $566 | 15 sites, 15,000 pages, daily, 10 users |
+| Agency | Larger agencies | $249 | $2,390 | 50 sites, 100,000 pages, daily, unlimited users |
 
-Starter itself is fine for single-site owners. It's just not aimed at your main signups.
+At list price this earns about $0.88, $0.13 and $0.08 per 1,000 checks on the three paid plans. Agency's maximum load falls from 73 million checks to 3 million.
 
-**Assumed:** the $25/client billing figure, that customers use their full limits, and that cost scales linearly with page-checks. I don't know your cost per crawl, churn, or how many customers are on each plan.
+The annual price does go up: Team's $102.60 a year becomes $182 on Freelancer, which also drops from daily to weekly checks. **If you have existing subscribers, keep them on their current price and limits** for a stated period, such as 12 months.
 
-**Would change if:** your real cost per 1,000 checks makes Team or Agency profitable at current prices (then the cost-side fixes shrink). Also if the Team price test shows freelancers won't pay more than $19.
+**Assumed:** weekly checks are enough for freelancers, buyers exist between 5 and 50 sites, and free users cost very little. I have no evidence of what your buyers will pay, so these prices are starting points.
+
+**Would change if:** your real cost per 1,000 page checks is high. At the $0.01 I used above, Agency costs $30 a month to serve at full use and is fine. Above roughly $0.06, its annual price no longer covers a fully used account. Check that number before Monday, January 4.

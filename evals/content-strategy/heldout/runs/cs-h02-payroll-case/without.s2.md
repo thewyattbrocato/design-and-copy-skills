@@ -1,38 +1,35 @@
-Here's a draft. I made two edits you should check, and the notes after the draft explain why.
+**Funding request: a content program at Tallowby**
+
+**The ask:** two full-time writers and **$230,000 a year**.
+
+**The problem:** our two biggest competitors publish five times as much as we do. Restaurant owners looking for payroll help are more likely to find them first, and we're falling behind.
+
+**Why content:** the commonly cited industry figure is that content marketing returns 3x what you spend. We have no data of our own yet, so this program will start collecting it.
+
+**What we'd publish:** practical answers for small restaurant owners on the payroll problems they face:
+- Tip reporting and tip credits
+- Overtime for staff working multiple roles or locations
+- New-hire paperwork and high turnover
+- State-by-state wage rules and deadlines
+
+**Budget (annual estimate)**
+
+| Item | Cost |
+|---|---|
+| Two writers, salary plus benefits and taxes | $195,000 |
+| Design, tools and promotion | $35,000 |
+| **Total** | **$230,000** |
+
+**How we'll judge it**
+- **Month 1:** set baselines for site traffic, demo requests and our publishing volume against competitors.
+- **Month 6:** check that output is on schedule and search traffic is rising.
+- **Month 12:** compare demos and customers from content with what we spent, then expand, adjust or stop.
+
+**Decision needed:** approve the two hires and the $230,000 budget.
 
 ---
 
-**To:** [CEO] **From:** [Name] **Date:** October 9, 2026
-**Re: Funding a content program at Tallowby**
-
-**The ask**
-Two full-time writers and an annual program budget of **$[X]** (tools, freelance design, distribution, analytics). Total first-year cost: **$[Y]**.
-
-**Why now**
-Our two biggest competitors publish roughly five times as much content as we do. Owners and managers of small restaurants search for answers on payroll, tip reporting, overtime, and compliance, and right now those searches mostly lead to our competitors.
-
-**What we expect**
-Industry benchmarks commonly put content marketing returns at around 3x spend. We have never tracked content performance, so we don't have our own baseline. I'm treating 3x as a planning benchmark, not a promise. At that rate, $[Y] in spend would be worth about $[3Y] in pipeline or revenue.
-
-**What the writers will do**
-- Publish [X] posts a month on restaurant payroll topics (tip pooling, overtime, state-by-state compliance, seasonal hiring).
-- Build a library of guides and templates that gate to demos or trials.
-- Keep content aimed at the buyer: owners and GMs at small restaurants.
-
-**How we'll know it's working**
-- **Days 0–30:** Set up tracking (organic traffic, content-attributed leads, demo requests). This gives us our first baseline.
-- **Day 90:** Review publishing pace, traffic, and early lead data.
-- **Day 180:** Compare cost per content-sourced lead and pipeline against the 3x benchmark. If we're well below it, we adjust or stop.
-
-**Risks**
-Content compounds slowly, and meaningful results typically take 6–9 months. The first quarter will show activity more than revenue.
-
-**Decision requested**
-Approve [headcount and budget] to start [month].
-
----
-
-**Notes before you send it**
-- **The 3x figure:** I framed it as a benchmark because the number circulates widely but varies a lot by source and by how "return" is defined. If the CEO asks where it comes from, "everybody uses it" won't hold up. Find one citable source, or keep the wording as a planning assumption. The 180-day checkpoint is there so the case doesn't rest on that number.
-- **The competitor claim:** I kept it as you gave it, but you haven't said how you arrived at "five times." A 20-minute count of each competitor's blog posts over the last 12 months would give you a number you can defend. If the real ratio is different, change the figure.
-- **Placeholders:** I left the budget, total cost, and start date blank because I don't have them. Fill those in, since the CEO will go straight to them.
+**Before you send it (not part of the page):**
+- **The 3x figure is shaky.** The version I know, usually credited to Demand Metric, says content generates about three times as many *leads* per dollar as traditional marketing, not a 3x return. If your CEO checks, this could undercut the whole request. A safer line: "We don't yet know our return; month 12 will tell us."
+- **Check the 5x.** If it's an impression, count each competitor's posts over the last 90 days, and yours, before sending.
+- **The $230,000 is my assumption**, based on US salaries of roughly $75,000 per writer plus about 30% for benefits and taxes. Adjust it to your pay bands.

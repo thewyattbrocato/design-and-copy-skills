@@ -1,26 +1,25 @@
-**Subject:** Ledgerlark prices are changing on 1 March
+**Subject:** Ledgerlark's price is changing on 1 March
 
-Hi [First name],
+Hi,
 
-From 1 March, Ledgerlark's price is going up:
+From 1 March 2027, the price of Ledgerlark is going up from $12 to $15 a month, or from $120 to $150 a year. The reason is that our costs have gone up.
 
-- **Monthly:** $12 to **$15 a month**
-- **Annual:** $120 to **$150 a year**
+What this means for you:
 
-We haven't changed our price once in the four years since we launched. The cost of running Ledgerlark has gone up, and this increase reflects that. Over the past year we've also added bank feeds for three more countries and mileage tracking, and we'll keep building for people who work for themselves.
+- **If you pay monthly,** you'll pay $15 from your first bill after 1 March.
+- **If you pay annually,** you keep your current price until your renewal date. Renewals after 1 March will be $150 a year.
 
-**When it applies to you**
-
-- **Monthly plans:** you'll pay the new price from your first bill after 1 March.
-- **Annual plans:** you keep your current price until your renewal date. The new price applies at that renewal.
+This is our first price change since we launched 4 years ago. In the last year, we've also added mileage tracking and bank feeds for 3 more countries.
 
 If you'd rather not continue at the new price, you can cancel any time from settings.
 
-Thank you for using Ledgerlark. If you have any questions, just reply to this email.
+Thank you for using Ledgerlark.
 
-[Your name]
-Ledgerlark
+The Ledgerlark team
 
 ---
 
-The fact sheet doesn't say why costs went up, so I kept that line general rather than invent specifics. If you can name the causes, such as hosting, bank data providers or support, adding them would make the email more convincing.
+**Before you send:**
+
+- **The cost reason:** it's in the email as you asked, but it isn't on your fact sheet. If rising costs aren't really why the price is changing, cut that sentence, because customers who feel misled are likely to trust you less. The email works without it.
+- **Send date:** six weeks before 1 March 2027 is Monday 18 January.
