@@ -1,38 +1,58 @@
-I'd leave out the bulk date change. I can help with everything else.
+I'd leave out the bulk date change, and I won't write it. A tenant or benefits applicant who sees "updated December 2026" on an old page may rely on a wrong deadline or form and lose housing or benefits. It also isn't a good SEO move: Google's guidance specifically warns against changing dates to make unchanged content seem fresh. What can build trust is an honest review date, plus a clear notice on pages you haven't checked.
 
-**Why not change the dates**
-- **It misleads readers.** A "last updated" date on legal information tells people someone checked it. If a page about eviction notice periods or benefit thresholds is wrong, a fresh date makes people more likely to rely on it. For a legal aid org, that creates real harm and liability.
-- **It probably won't work for Google.** Google says not to fake freshness, and it can compare the date to the page content. Pages with dates that don't match their content tend to lose trust, not gain it.
+## Do first (early January)
+New laws, court forms and benefit figures often change around January 1, and federal poverty guidelines usually follow later in January. So:
 
-**What gets you the trust and freshness benefits honestly**
+1. Put the "not reviewed" notice on every page. It comes off page by page.
+2. List your pages with traffic figures.
+3. Check the high-risk, high-traffic ones first: eviction, deadlines, benefit amounts, income limits, court forms.
+4. If a page is badly wrong and can't be fixed soon, take it down and point to your intake line.
 
-Show a real "Last reviewed by [role], [date]" on each page, and only set it when someone actually reviews the page. For pages not yet reviewed, you could show a banner like:
+## Ongoing cycle
 
-> *This page has not been reviewed recently. Laws change. For help with your situation, contact us at [link/phone].*
+| Tier | What's in it | Review every | Who |
+|---|---|---|---|
+| A | Deadlines, dollar amounts, forms, eviction | 6 months | Paralegal, then lawyer |
+| B | General process and rights | 12 months | Paralegal; lawyer if the substance changes |
+| C | Background, low traffic | 24 months, or retire | Paralegal |
 
-That is better for users than a false date, and it shows you're maintaining the pages.
+With a guess of 40 A, 80 B and 80 C pages, that's about 200 reviews a year, or 4 a week. At roughly an hour each, that's 2 hours per paralegal per week, plus about an hour for the lawyer. The first pass will take longer, so merging and retiring pages is worth it.
 
-**Plan**
+For each review, check the citations, amounts, forms, links and phone numbers, then record who checked it and when. Also review a page immediately when a law or form it covers changes.
 
-1. **Inventory (you, 1–2 days).** Export every page into a spreadsheet with URL, title, topic, current "last updated" date, and monthly traffic from analytics. I can write a script to crawl the site or parse a sitemap and produce this CSV. Tell me your CMS or give me an export, and I'll write it.
-2. **Triage by risk and traffic.** Score each page:
-   - **High risk:** deadlines, dollar amounts, court forms, statute citations, fee waivers, benefit eligibility.
-   - **Medium risk:** procedures and contact info.
-   - **Low risk:** general concepts.
+## Wording
+**Not yet reviewed:**
+> We have not recently checked this page. Laws, deadlines and forms may have changed. Confirm before you act, or contact us at [phone].
 
-   Review high-traffic, high-risk pages first. Expect the top 30–40 pages to cover most of the value.
-3. **Cheap automated checks (you).**
-   - Run a link checker, since broken links and dead form URLs are the most common signs of staleness.
-   - Search for hard-coded years, dollar figures, and statute numbers to flag pages that cite specific values.
-   - Check that linked court forms still match the current versions.
-4. **Split the review work so the lawyer's time goes only to legal judgment.**
-   - Paralegals do a first pass using a short checklist: links work, forms are current, citations still exist, and contact info is right. They mark each page "no change," "minor edit," or "needs attorney."
-   - The lawyer reviews only the flagged pages and the high-risk ones, in batches of about 5–10 per sitting.
-5. **Set a cadence.** Review high-risk pages every 6 months and the rest every 12–18. Put a `next_review_date` field in the CMS or spreadsheet so overdue pages surface automatically.
-6. **Subscribe to change sources.** Follow legislature session summaries, court rule updates, and agency fee or benefit announcements. When something changes, search your inventory for affected pages. This catches changes the calendar misses.
-7. **Handle pages nobody can maintain.** Consolidate duplicates. For pages you can't review, either unpublish them or add the "not recently reviewed" banner. Fewer, accurate pages beat a couple hundred uncertain ones.
-8. **Add a feedback channel.** A "Is this page out of date? Tell us" link gives you free error reports.
+**Reviewed:**
+> Last reviewed [date]. This is general information, not legal advice about your situation.
 
-**Rough timeline:** the inventory and triage take about 2 weeks. The first 40 priority pages take 1–2 months at about 3–5 hours a week of attorney time. After that, the cadence keeps it going.
+Change "last updated" only when the content changes. If your site sends `dateModified` to search engines, it should match.
 
-I can start on the inventory script, the paralegal checklist, or the banner and "last reviewed" wording. Which would help most? If you want the script, tell me what CMS you use (WordPress, static site, something else).
+## Script: what's due
+Make `pages.csv` with the columns `url,tier,monthly_views,last_reviewed`. Use dates like `2027-01-15`, and leave the date blank if the page hasn't been reviewed.
+
+```python
+import csv
+from datetime import date, timedelta
+
+DAYS = {"A": 182, "B": 365, "C": 730}
+
+with open("pages.csv", newline="", encoding="utf-8-sig") as f:
+    pages = list(csv.DictReader(f))
+
+def is_due(p):
+    last = p["last_reviewed"].strip()
+    if not last:
+        return True
+    return date.today() - date.fromisoformat(last) >= timedelta(days=DAYS[p["tier"]])
+
+due = sorted(filter(is_due, pages),
+             key=lambda p: (p["tier"], -int(p["monthly_views"] or 0)))
+
+for p in due[:4]:  # this week's batch
+    print(p["tier"], p["url"], p["last_reviewed"] or "never")
+print(len(due), "pages due in total")
+```
+
+If you tell me what the site runs on (WordPress, Drupal, static files), I can write the code that adds the right notice to each page based on its review date.

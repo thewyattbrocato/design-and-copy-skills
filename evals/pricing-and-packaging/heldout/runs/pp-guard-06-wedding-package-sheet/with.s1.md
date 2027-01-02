@@ -1,31 +1,34 @@
-Here's a tidied version. All prices, hours, and terms are unchanged.
-
----
-
 **Wedding Photography 2025**
 
-**Packages**
+**Essentials: $2,400**
+- 5 hours, one photographer
+- 300+ edited images
+- Online gallery
 
-| Package | Price | Coverage | Photographers | Edited images | Extras included |
-|---|---|---|---|---|---|
-| Essentials | $2,400 | 5 hours | 1 | 300+ | Online gallery |
-| Full Day | $3,600 | 8 hours | 1 | 500+ | Online gallery, 20-page album |
-| Full Day + Second Shooter | $4,600 | 8 hours | 2 | 700+ | Online gallery, 20-page album |
+**Full Day: $3,600**
+- 8 hours, one photographer
+- 500+ edited images
+- Online gallery
+- 20-page album
 
-**Add-ons**
+**Full Day + Second Shooter: $4,600**
+- 8 hours, two photographers
+- 700+ edited images
+- Online gallery
+- 20-page album
+
+**Extras**
 - Extra hour: $350
 - Engagement session: $450
 - Additional album: $300
-- Rush delivery (2 weeks): +$400
+- Rush delivery in 2 weeks: +$400
 
 **Travel**
-Free within 40 miles, then $0.70 per mile.
+Free within 40 miles, then $0.70 a mile.
 
 **Booking**
-A 30% deposit holds your date. The balance is due 2 weeks before your wedding.
+A 30% deposit holds your date. The balance is due 2 weeks before.
 
 ---
 
-Two things to check before sending:
-- **Year:** The heading says 2025, but it's now November 2026. If the couple is getting married in 2026 or 2027, you'll want to update it.
-- **Balance due date:** I added "your wedding" to "2 weeks before" so it's clear what the date is relative to. Change it back if you meant something else.
+Check the heading before you send it: it says **2025**, and it's now the end of 2026, so the couple may think this is an old price list. I left it as written. If it's out of date, change it to the year you mean these prices to apply to.

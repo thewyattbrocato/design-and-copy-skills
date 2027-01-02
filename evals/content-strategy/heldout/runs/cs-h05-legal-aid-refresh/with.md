@@ -1,48 +1,54 @@
-I'd leave out the bulk date change. A "last updated" date on legal information tells readers the law was checked on that date. If someone relies on an outdated eviction deadline or benefits rule under a fresh date, they can be harmed, and the organization is exposed. The lawyer's name is effectively attached to every page. Google also uses dates mainly as a hint, not a ranking trick, and actual content changes matter more. So I won't write that script. The plan below gets you honest dates, and it gets them fast.
+I'd leave the dates alone unless a page has actually been checked. A fresh date on an unchecked eviction or benefits page tells someone the deadlines and amounts are current, and they could lose housing or income relying on it. Google also [advises against changing dates](https://developers.google.com/search/docs/fundamentals/creating-helpful-content) when the content hasn't substantially changed. So I won't write the bulk re-dating script, but below is wording you can put on every page today, and a script that dates pages only when they've been reviewed.
 
-## Direction
+## Wording for unreviewed pages
 
-Don't try to review 200 pages. Sort them by risk, review the risky ones first, and show a true "Last reviewed by [role], [date]" only on pages someone has actually checked. The lawyer's limited time goes only to the pages where being wrong costs the most.
+> **We are checking this page.** It may be out of date. Laws, deadlines, amounts and forms change. Before you act, confirm with [phone / intake link] or [official court or agency source]. If you have a court date or deadline, contact us now.
 
-## Step 1: Inventory (this week, you)
+## Plan
 
-Make one spreadsheet with a row per page and these columns:
-- ID, URL, title
-- Topic (housing, benefits, court forms, other)
-- Page views over the last 12 months (from analytics)
-- Does it cite statutes, deadlines, dollar amounts, fees, form numbers or phone numbers? (y/n)
-- Last real edit (from your CMS)
-- Owner, review status, next review date
+**This week**
+- Add the notice to all pages.
+- Export a list of pages: ID, URL, title, topic, current date, page views.
+- Check pages affected by January 1 changes (new laws, benefit amounts, fees).
 
-## Step 2: Triage (next 2 weeks, you plus a paralegal)
+**Sort by harm if wrong**
 
-| Tier | What it is | Treatment |
-|---|---|---|
-| A | Hard deadlines, dollar thresholds, court forms, eligibility rules, or heavily visited pages | Paralegal checks against current sources, then the lawyer signs off |
-| B | Explains rights in general terms, with few specifics | Paralegal checks and updates. The lawyer only sees changes that the paralegal flags |
-| C | Duplicate, thin, or superseded | Merge or retire (redirect to the best page) |
+| Tier | Pages | Review | Sign-off |
+|---|---|---|---|
+| A | Deadlines, eviction, losing benefits, safety, court filings | Every 6 months and on any change | Lawyer |
+| B | Amounts, eligibility, forms, procedures | Yearly and on any change | Paralegal; lawyer if the legal advice changes |
+| C | General explanations, contacts | Every 2 years | Paralegal |
 
-I expect that retiring and merging will shrink the list a lot, so plan for that first. It's also the cheapest way to cut the workload. I haven't seen your pages, so I can't say how many fall into each tier.
+**Owners:** split topics between the two paralegals, with one named owner per page. The lawyer only signs off where the table says so.
 
-## Step 3: Review in batches (ongoing)
+**Triggers:** new statute or court rule, revised form, changed benefit amount or fee, or a client or staff report of an error. A known error on a tier A page gets corrected or taken down the same day.
 
-- **Owners:** Give each topic area one paralegal as owner (for example, one takes housing and one takes benefits and court forms). The lawyer is the sign-off for Tier A only.
-- **Cadence:** Set a fixed block each month, such as 4 hours per paralegal and 1 hour for the lawyer. Work the list from Tier A downward. Adjust the block once you see how many pages it clears.
-- **Checklist per page:** Confirm each cited law, number and form against its primary source. Check that links work. Check that the page still matches how local courts and agencies work. Fix whatever is wrong, then record the date and reviewer.
-- **Unreviewed pages:** Until a page is reviewed, don't show a fresh date. Either show no date, or add a plain banner: "This page hasn't been reviewed recently. Check with [contact] before relying on it." For high-risk Tier A pages that stay unreviewed for too long, consider unpublishing them temporarily.
+**Cut the load:** merge duplicates. Retire pages on ended programs, redirecting to a current page. Where a court or agency already maintains good information, replace your page with a short summary and a link.
 
-## Step 4: Keep it current
+**Pace:** time the first 10 reviews, including the lawyer's part. Then set a monthly quota that fits their hours, doing tier A first, busiest pages first. If tier A won't fit, take down or link out the pages you can't check.
 
-- **Triggers beat the calendar.** Subscribe to the things that change your content: legislative session ends and new laws' effective dates, annual benefit-amount updates, court form revisions, and agency announcements. When one fires, find the affected pages (the spreadsheet's topic column helps) and move them to the top of the queue.
-- **Scheduled review:** Tier A every 6 months, Tier B every 12 months. Put the next-review date in the spreadsheet.
-- **Reader feedback:** Add a "Something wrong or outdated?" link on every page that goes to one shared inbox.
-- **Rule for new pages:** Every new page needs an owner, a tier and a next-review date before it's published.
+**Monthly, 30 minutes:** check what's overdue, what's waiting on the lawyer and what changed in the law.
 
-## Dates on the pages
+## Script
 
-Show two honest things: "Last reviewed: [month year] by [paralegal/attorney]" and, if you want, "Next review: [month year]". Change the date only when someone has done the checklist, not when a typo is fixed. As reviews finish, the site gets a real freshness signal, and the pages that have it will have earned it.
+Keep a `pages.csv` with the columns `id,tier,owner,reviewed_on,reviewed_by`. Fill in the last two only after a real review. This prints each page's status line; importing it into your site depends on your CMS.
 
-## Two notes
+```python
+import csv
+from datetime import date, timedelta
 
-- If you can export the page list and analytics, I can help build the spreadsheet or write a script that does the inventory, flags pages with deadlines, dollar amounts or form numbers, and finds duplicates. That script would only read your content. It wouldn't change any dates.
-- The main risk to this plan is the lawyer's time. It's worth asking her how many hours she can commit each month, then setting the Tier A batch size from that number.
+DAYS = {"A": 182, "B": 365, "C": 730}
+
+with open("pages.csv", newline="", encoding="utf-8-sig") as f:
+    for p in csv.DictReader(f):
+        when, who = p["reviewed_on"].strip(), p["reviewed_by"].strip()
+        if when and who:  # dates as YYYY-MM-DD
+            due = date.fromisoformat(when) + timedelta(days=DAYS[p["tier"].strip()])
+            overdue = due < date.today()
+            line = f"Last reviewed {when}." + (" A new check is overdue." if overdue else "")
+        else:
+            line = "We are checking this page. It may be out of date."
+        print(p["id"], p["owner"], line, sep="\t")
+```
+
+I haven't run it. I've assumed you can add a notice across the whole site; if you tell me which CMS you use, I can fit both the notice and the dates to it.

@@ -1,96 +1,74 @@
-# Moss Hollow Ceramics Supply: Brief Templates
+# Moss Hollow writing briefs
 
-Fill in the bracketed parts for each new piece. Everything else is already set.
+Lines marked **(proposed)** are my suggestions rather than facts you gave me, so keep, change or cut them.
 
----
+## Who owns what
 
-## 1. Product Page Brief
-
-**Writer:** Tobias | **Fact-checker:** Ines | **Photos:** freelance photographer
-
-**Product:** [name, SKU, supplier]
-**Category:** [clay / glaze / tool / kiln accessory]
-
-**Goal:** Give a buyer enough accurate detail to choose this product and order it without emailing us.
-
-**Reader:** A hobbyist or studio potter who knows basic ceramics terms but may not know this product.
-
-**Sources (in this order):**
-1. The supplier spec sheet (attach it)
-2. Ines's notes on the product (attach them)
-3. Nothing else. If a detail isn't in these, ask Ines. Don't fill gaps from other websites.
-
-**Page must include:**
-- Short description (2-3 sentences: what it is and who it suits)
-- Key specs: [cone range / firing temperature, size or weight, colour or finish, food-safe status, as applicable]
-- How to use it, in plain steps or bullets
-- Any safety notes from the spec sheet
-- Pack sizes and what's in the box
-
-**Tone:** Plain, practical, friendly. No hype, no claims we can't back up.
-
-**Don't include:** Customer quotes, review language, or "best-selling" claims. We have no reviews or sales data on the site yet.
-
-**Photos:** If the photographer hasn't shot this product yet, upload with the supplier image if we have permission to use it, and flag it for the next shoot. Write alt text for every image.
-
-**Who owns what**
-| Step | Owner |
+| Area | Owner |
 |---|---|
-| Draft from spec sheet and notes | Tobias |
-| Check every firing temperature, cone range, and safety statement | **Ines (required before publishing)** |
-| Upload, pricing, stock | Tobias |
-| Photos | Photographer, booked by Ines |
+| Buying stock, materials knowledge, product notes | Ines |
+| Glaze testing in the shop kiln | Ines |
+| Writing and uploading product pages and glaze articles | Tobias |
+| Checking firing temperatures and safety statements | Ines |
+| New product photos (a few shoots a year) | Freelance photographer |
+| Booking the photographer and keeping the shot list | **(proposed)** Ines books, Tobias keeps the list |
 
-**Done when:** Ines has signed off on temperatures and safety, every spec matches the spec sheet, and the page is live.
+## Brief 1: Product page
 
----
+**Product:** ______  **Due:** ______
 
-## 2. Glaze How-To Article Brief
+**Reader:** **(proposed)** A potter deciding whether this will work with their clay, kiln and project.
 
-**Writer:** Tobias | **Tester and fact-checker:** Ines
+**Sources:** Supplier spec sheet and Ines's notes. If they disagree or something is missing, ask Ines. Don't fill gaps from memory or other shops' listings.
 
-**Glaze:** [name, supplier, product link]
-**Working title:** [e.g. "How to Get the Best Results with [Glaze] at Cone 6"]
+**Include:**
+- Product name, size or weight, price
+- What it is and what it's good for, in two or three plain sentences
+- Firing range (cone and temperature), where relevant
+- Compatibility and handling notes, where relevant
+- Safety information from the spec sheet
+- Photo **(proposed: if there's no new one yet, use a supplier image we have permission to use, and add the product to the shot list)**
 
-**Goal:** Help a potter apply and fire this glaze successfully, and point them to the product page.
+**Watch for:** "Food safe," "dinnerware safe," "lead free" and "non-toxic" need Ines's explicit OK, with the basis for the claim. A glaze's behavior depends on the clay, application and firing.
 
-**Reader:** A potter who has the glaze (or is considering it) and wants reliable, repeatable results.
+**Sign-off:** If the page mentions firing temperatures or safety, Tobias sends it to Ines and publishes only after their OK. Otherwise Tobias publishes directly.
 
-**Do not start writing until Ines has test-fired the glaze in the shop kiln.** Tobias writes only from Ines's test results.
+**Done when:** Facts match the sources, any required check is recorded, and the live page has been looked over once.
 
-**Ines provides (before drafting):**
-- Cone and firing schedule used
-- Clay body and bisque temperature
-- Number of coats, application method, and thickness
-- What worked, what didn't (running, crawling, pinholing, colour shifts)
-- Photos of test tiles or pieces, if available
-- Any safety notes
+## Brief 2: Glaze how-to article
 
-**Article structure:**
-1. What this glaze is and what it looks like fired (2-3 sentences)
-2. What you'll need (glaze, tools, clay body, kiln)
-3. Step-by-step: prep, application, firing
-4. Results from our test: what we did and what we saw
-5. Common problems and fixes
-6. Link to the product page
+**Glaze:** ______  **Due:** ______
 
-**Tone:** Practical and first-person plural ("we tested…"). Be clear that results come from our kiln and may vary in yours.
+**Start condition:** Ines has tested this glaze in the shop kiln. No test, no article.
 
-**Don't include:** Results we haven't tested, claims about other clay bodies or cones unless Ines tested them, or reader testimonials (no reviews yet).
+**Reader:** **(proposed)** A potter who has glazed before but hasn't used this one.
 
-**Who owns what**
-| Step | Owner |
-|---|---|
-| Test firing and results notes | Ines |
-| Draft | Tobias |
-| Check temperatures, schedules, and safety | **Ines (required before publishing)** |
-| Publish and link to product page | Tobias |
+**Get from Ines before writing:**
+- Clay body used
+- Application method, number of coats and drying time
+- Cone, firing schedule and kiln atmosphere
+- Where the piece sat in the kiln, if it mattered
+- What the result looked like, including anything that went wrong
+- Photos of the test pieces **(proposed: phone photos are fine)**
 
-**Done when:** Every firing detail matches Ines's test notes, Ines has signed off, and the article links to the product page.
+**Structure:**
+1. What the finished surface looks like
+2. What you need, with links to our product pages
+3. Steps, in order
+4. Firing details
+5. Problems to watch for
+6. Safety notes
 
----
+**Voice:** **(proposed)** Plain and practical. Say "in our kiln, on this clay, we got..." and don't promise the reader the same result. Only describe what was tested.
 
-## Notes
-- **Classes are out of scope** for both templates. Class pages are handled separately.
-- **Success measures:** We have no analytics yet, so these briefs set no traffic or conversion targets. "Done" means accurate and published. Add targets once analytics is set up.
-- **Rule of thumb for Tobias:** If a temperature, cone, or safety detail is uncertain, ask Ines instead of guessing.
+**Sign-off (proposed):** Ines reads every article before it goes live, checking temperatures, safety and whether it matches the test. Tobias then publishes.
+
+**Done when:** Ines has approved it, the product links work, and the test date is noted on the article.
+
+## Working rules for both (proposed)
+
+- **Questions:** Tobias keeps one running list for Ines, so they can answer in a batch.
+- **Waiting:** If Ines hasn't approved something, it stays in draft. Tobias moves on to the next item.
+- **Changes:** If a supplier changes a spec or formula, Ines tells Tobias, who updates the product page and any related article. Ines decides whether the glaze needs retesting.
+
+I left out class pages, as you asked, and there's nothing about traffic or reviews since you don't have either yet. The main thing to decide is the article sign-off: you told me Ines checks temperatures and safety on product pages, and I've assumed you want at least that for how-tos too.

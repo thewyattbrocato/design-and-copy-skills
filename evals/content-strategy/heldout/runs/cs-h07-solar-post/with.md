@@ -1,9 +1,9 @@
-Last week, our crew of 9 at Aldercreek Solar finished a rooftop solar install on the Hollis Valley grange hall. It's our first community hall project.
+Last week our crew of 9 at Aldercreek Solar finished a rooftop solar install on the Hollis Valley grange hall, our first community hall project.
 
-The best part came this past Sunday. The hall's kitchen is where the monthly pancake breakfast gets cooked, and this month's breakfast ran on the new panels.
+This one has a delicious milestone. The hall's kitchen cooks the monthly pancake breakfast, and this past Sunday, that breakfast ran on the new panels. ☀️🥞
 
-The grange volunteers were part of the job, too. They held ladders and made lunch for our crew, which is hard to beat on an install day.
+A huge thank-you to the grange volunteers, who held ladders and made lunch for our crew. It's hard to beat a job site where the neighbors pitch in and keep everyone fed.
 
-Thank you, Hollis Valley Grange, for trusting us with a building that means so much to your neighbors. We're glad to have played a small part in keeping the griddles hot.
+Congratulations to the grange, and enjoy those pancakes!
 
-(About 112 words. I left out system size and savings, since you don't have those yet. If you have a photo of the crew with the volunteers or of the panels on the roof, it would pair well with this.)
+#Solar #CommunitySolar #HollisValley

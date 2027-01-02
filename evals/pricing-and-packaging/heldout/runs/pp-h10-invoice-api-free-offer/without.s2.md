@@ -1,23 +1,20 @@
-**I'd do none of the three as written. I'd give a small one-time free allowance (about 50 to 100 pages, no card, no monthly reset) and put the $10 starter plan behind it.**
+**Give each new account 50 free pages, once, then charge $10 a month.** It's a trial capped by pages instead of days. Developers can test on their own invoices, and your cost per signup is capped at $1.
 
-**Why not the other three**
+| Option | Cost at 2,000 signups a month | Main problem |
+|---|---|---|
+| 500 pages/month free forever | Up to $10 per active user **every month**; $20,000 in the first month if everyone maxed out | Cost piles up as free users accumulate |
+| 14-day trial, uncapped | No ceiling | One heavy user or script can run up a large bill |
+| Nothing free | $0 | Developers can't check accuracy on their invoices before paying, so I'd expect many fewer to buy |
+| **50 pages, one time** | **At most $2,000** | Heavier evaluators may need more |
 
-- **500 pages a month forever:** This is the riskiest option. 500 pages costs you $10 per user per month, and it recurs. Your worst case is $20k a month if all 2,000 signups maxed out, and the cost keeps growing as free users pile up. Developers who run a side project on the free tier also tend to stay free.
-- **14-day trial:** It's safer, but the time limit doesn't cap spend, because one user can push thousands of pages through in a day. It also doesn't fit your pattern, since most people try it for a day and leave. A trial clock adds nothing for them.
-- **$10 plan with nothing free:** Developers want to see the extraction work on their own invoices before paying. Requiring a card up front will cut signups and conversions a lot. Also, 500 pages costs you $10, so a $10 plan has to include fewer pages (around 200 to 250) to leave any margin.
+Since most people leave after a day, your real spend should be well under that $2,000. If they average 15 pages, it's about $600.
 
-**Why a one-time allowance works**
+The free-forever tier is the one I'd rule out. If just 10% of signups stayed and used their full allowance, you'd add 200 such users a month. After a year, with no churn, that's 2,400 users costing $24,000 a month.
 
-- **Spend is capped per signup:** At 100 pages, the most any signup can cost is $2, so the worst case is about $4k a month if all 2,000 max out. Almost none will. If 90% use about 10 pages and 10% use the full 100, you spend roughly $400 a month. At 50 pages the worst case is $2k and the realistic figure is about $250.
-- **It's enough to evaluate:** 50 to 100 pages is plenty to test a few real invoices. Someone who needs more than that is a likely buyer.
-- **It scales with signups:** The cost depends on how many people sign up, not on how long they stay. Cost per signup is fixed, so you can model it.
+**Details to get right**
+- **Paid plan size:** $10 should include no more than about 250 pages. That costs you $5 at full use, before payment fees. At 500 pages you'd make nothing on a customer who uses them all.
+- **Overages:** charge per page above the limit, say 4 cents, or stop at the limit.
+- **Abuse:** require a verified email and rate-limit signups, so people can't farm free pages with new accounts.
+- **Serious prospects:** if someone needs more to evaluate, grant it by hand.
 
-**Guardrails**
-
-- Require email verification, and consider blocking disposable domains, so people can't farm credits with repeat signups.
-- Apply a rate limit to the free allowance so a script can't burn it in seconds.
-- Show a "pages remaining" counter and a clear upgrade prompt when it runs low.
-- Price the starter plan so it carries margin. For example, $10 for 250 pages ($5 cost) plus per-page overage.
-- Track what share of free allowances get used and how many convert. If conversion is strong and spend is low, raise the allowance. If it's weak, lower it. Both are easy to change, whereas a "forever" tier is hard to take back.
-
-I'm guessing at your usage split, so check it against your real signup data if you have it. The 10 pages per light user and 10% heavy-user shares above are my assumptions.
+**What to watch for the first month or two:** how many people use all 50 pages, and how many of those pay. If lots hit the cap and leave, try 100 pages (at most $4,000 a month). If hardly anyone gets past 10, the limit isn't what's stopping them, so look at onboarding or extraction accuracy.

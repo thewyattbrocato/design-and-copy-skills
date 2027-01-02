@@ -1,3 +1,3 @@
-Starting Mon 3 Nov, every page on the help site has one named owner and a "check again by" date. Owners: Page Owners sheet (pinned here). If you own pages, check your list by Fri 14 Nov and shout if something's wrong. No new approval step, just clarity on who owns what.
+From Mon 3 Nov, every help site page has one named owner and a "check again by" date. Owners are in the Page Owners sheet (pinned). Own pages? Check your list by Fri 14 Nov and shout if anything's wrong. No new approval step, just so nobody wonders whose page it is.
 
-By my count it's about 270 characters, so it should fit under the 280 limit. Paste it into the channel to confirm before you send.
+Check the dates before posting: today is 30 December 2026, so these look past. Monday 3 November and Friday 14 November match 2025, not 2026 or 2027.

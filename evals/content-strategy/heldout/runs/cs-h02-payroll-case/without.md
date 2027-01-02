@@ -1,36 +1,31 @@
-# Proposal: Fund a Content Program at Tallowby
+**Funding request: a content program for Tallowby**
 
-**Ask:** Two full-time writers and an annual budget of **[$___]** (salaries + tools + freelance/design support).
+**The ask:** Two writers and **$220,000 a year**, reviewed at months 6 and 12.
 
-**Why now**
-- **We're being outpublished.** Our two biggest competitors, [Competitor A] and [Competitor B], each publish about 5x as much as we do. Restaurant owners researching payroll software are finding them first.
-- **Our buyers search before they buy.** Small restaurant owners look up questions like tip pooling, overtime rules, and 1099 vs. W-2 for kitchen staff. Right now we aren't the answer.
-- **Content compounds.** A post written this quarter keeps bringing in leads next year. Paid ads stop the day the budget does.
+**The problem:** We believe our two biggest competitors publish about five times as much as we do, though we haven't formally counted. If so, restaurant owners searching for payroll help are far more likely to find them than us, and we're falling behind.
 
-**Expected return**
-Content marketing is commonly benchmarked at roughly **3x return on spend**. We've never tracked content performance, so this is an industry figure, not a Tallowby result. We would treat it as the target and measure our own return from day one.
+**The plan:** Two writers producing practical guidance for small restaurant owners on the payroll questions they face: tips, overtime, tip credits, multiple pay rates, seasonal hiring and year-end filings.
 
-**What two writers produce**
-- [X] articles/guides per month, focused on high-intent restaurant payroll topics
-- Comparison and "how it works" pages for people close to buying
-- Material for sales to use in follow-ups
+**Why it could pay off:** The figure commonly quoted is that content marketing returns 3x what you spend. It's an industry saying, not our data, and this request doesn't assume we'll hit it.
 
-**How we'll measure it**
-- **Day 1:** set up tracking, with attribution from content to demo requests and signups.
-- **90 days:** report on output, search traffic, and leads from content.
-- **6 months:** first read on cost per lead and return against the 3x target. If we're well short, we adjust or stop.
+| Annual budget (estimate) | |
+|---|---|
+| Two writers, salary plus benefits and taxes | $195,000 |
+| Design, tools and promotion | $25,000 |
+| **Total** | **$220,000** |
 
-**Cost of waiting**
-Each quarter we stay quiet, competitors add to a lead that's harder to close the longer it grows.
+**How we'll know it's working**
+- **First 30 days:** Record our baseline and competitors' publishing volume, and set up tracking from article to demo to customer.
+- **Month 6:** Publishing on schedule, with search traffic rising from baseline.
+- **Month 12:** Demos and customers traced to content, and cost per customer compared with our other channels.
 
-**Decision needed:** Approve two hires and **[$___]**/year, with a 6-month checkpoint.
+**Decision needed:** Approve the two hires and the first-year budget. If the month 6 targets are missed, we revisit the program.
 
 ---
 
-**Before you send it:**
-- **Budget:** I left blanks rather than guess. If you give me salary ranges and tool costs, I'll fill in the total.
-- **The 3x figure:** I labeled it a benchmark because "everybody uses it" won't survive a skeptical CEO or CFO asking where it comes from. Published figures vary a lot by industry and by how return is counted. If you have a source (HubSpot, Content Marketing Institute, etc.), cite it in a footnote.
-- **The 5x claim:** have the numbers ready, such as post counts over the last 6 or 12 months from each competitor's blog. It's your strongest point, and "5x" is the first thing a CEO might ask you to back up.
-- **Tracking:** since you have no baseline, the measurement section is what makes this an easy yes. It lets the CEO fund a test with a checkpoint instead of betting on a number.
+Notes for you, not for the CEO:
 
-I can also trim it to a shorter email version or add a rough budget table.
+- **3x:** I wouldn't state it as fact. I don't know of solid research behind it as a general return. The line you may be thinking of is that content marketing generates about 3x as many *leads* as outbound at lower cost (usually credited to Demand Metric; I haven't checked it here). If the CEO asks for the source and there isn't one, it can sink the whole request, so I worded it as a saying.
+- **5x:** I marked it as uncounted. Counting each company's posts over the last 90 days should take about an hour. Then you can drop "we believe" and use the real number.
+- **Budget:** $220,000 is my assumption of about $75,000 salary per writer, plus 30% for benefits and taxes, plus $25,000 for other costs. Swap in your local pay rates.
+- **Worth adding:** if you know annual revenue per customer, divide $220,000 by it. That shows how many new restaurants would cover a year's spend in first-year revenue, which is a stronger argument than 3x.

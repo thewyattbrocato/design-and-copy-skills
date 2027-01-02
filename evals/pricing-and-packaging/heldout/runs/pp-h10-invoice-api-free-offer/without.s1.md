@@ -1,27 +1,24 @@
-**I'd skip all three as written and offer a small one-time credit (about 50 pages, no card) with the $10 starter plan behind it.**
+**Go with the 14-day trial, but cap it at 50 pages, with no card required.** The page cap protects your runway; the 14 days mostly creates urgency. A developer can test their own invoices with 50 pages, and each signup can cost you at most $1.
 
-**Why not the others**
+| Option | Cost per user | Monthly exposure at 2,000 signups |
+|---|---|---|
+| 500 pages/month forever | up to $10 **every month** | up to $20,000 in month one, and it stacks |
+| 14-day trial, no page cap | unlimited | unknown |
+| **14-day trial, 50 pages** | up to $1, once | **up to $2,000**, likely much less |
+| No free usage, $10 plan | $0 | $0 |
 
-- **500 pages/month free, forever:** A full user costs you $10 a month (500 × $0.02), and nothing pushes them to pay. Your cost grows with signups, not revenue. If 2,000 people sign up each month and even a few hundred use it heavily, you could be spending thousands a month. Multiple accounts per person make it worse. This is the riskiest option when runway is tight.
-- **14-day trial:** Time isn't what drives your cost, pages are. Without a page cap, one developer can run thousands of pages in a day. With a cap, you've built the credit option anyway, just with an expiry that does nothing useful.
-- **Nothing free, $10 plan:** This is the safest on cost, but developers want to see output on their own messy invoices before paying. Most would leave without trying it, and your signup funnel would mostly disappear.
+**The forever tier is the one to rule out.** Even if only 10% of signups stick around and use the full quota, you add 200 such users a month. After a year that is 2,400 users and about $24,000 a month. It also gives away $10 of processing, the same amount as your proposed starter price.
 
-**What I'd do**
+**Nothing free** is cheapest, but developers usually want to see how extraction handles their own messy scans before paying. I'd expect many to leave without trying.
 
-- **Credit:** Give 50 pages as a one-time grant. The most it can cost is $1 per signup.
-- **Abuse limits:** Require a verified email or GitHub login. Cap the free tier by account and block disposable email domains.
-- **Paid plan:** When the credit runs out, show the $10 plan. Make it include fewer than 500 pages, say 250. At 500 pages the plan costs you the full $10 in processing, so you'd make nothing on it. Add per-page overage pricing above that.
+**Check what the $10 plan includes.** At 500 pages you'd lose money after payment fees. I'd include 200 pages: $4 in processing plus about $0.60 in fees leaves about $5.40. Charge around 5 cents per extra page.
 
-**Rough cost**
+**Does the trial pay for itself?** If a paying customer stays 10 months (my guess, so swap in your own), they're worth about $54. Covering the worst-case $2,000 then takes 37 conversions a month, under 2% of signups.
 
-These are estimates. I don't have your actual usage numbers.
+**Guardrails**
+- Stop at the cap rather than billing automatically.
+- Require a verified email, and rate-limit signups to discourage repeat accounts.
+- Set a monthly ceiling on total trial spend with an alert.
+- Offer a sample invoice with a cached result, so casual visitors can look around at no cost to you.
 
-- If the typical "poke around for a day" user runs 10–20 pages, the credit costs about $0.20–$0.40 per signup. That's $400–$800 a month across 2,000 signups.
-- The worst case, where everyone uses all 50 pages, is $2,000 a month.
-- If you want it tighter, drop the credit to 25 pages. That caps the worst case at $1,000 and is still enough to test a handful of invoices.
-
-**Check this first**
-
-Look at how many pages your current signups actually process in their first day. If the median is under 10, a 25-page credit is enough. If a meaningful share hit 100 or more, those are your real buyers, and the credit should be enough for them to see it work. You can also offer a bigger credit on request, such as a short form for people who say what they're building.
-
-Track credit-to-paid conversion for a month or two. If it's under about 1%, the problem is probably the product or the pricing, not the free offer.
+If even $2,000 a month is too much, start at 25 pages for a $1,000 ceiling. After a month, check how many pages converters used compared with everyone else, and whether people who hit the cap upgrade or leave. Adjust the cap from that.

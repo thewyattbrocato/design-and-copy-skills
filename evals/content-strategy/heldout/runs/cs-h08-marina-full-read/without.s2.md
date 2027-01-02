@@ -1,74 +1,51 @@
-# Full-read audit plan: 280 pages, 120 hours
+**The time works.** You have 120 hours for 280 pages. At about 12 minutes per slip or service page and 8 per other page, reading and scoring takes about 45 hours. The rest covers setup, owner checks, fixes and a report.
 
-## Time budget
-- **Week 1 (10h): Setup and calibration.**
-- **Weeks 2–10 (90h): Reading.** That averages about 19 minutes per page.
-- **Week 11 (10h): Owner confirmations and a consistency re-check.**
-- **Week 12 (10h): Synthesis and report.**
+## Schedule (starting Monday, January 4)
 
-Within the reading weeks, spend the time unevenly:
-- **Weeks 2–6, slip and service pages (about 120 pages, 50h, about 25 min each).** These need the most care because the facts (rates, availability, rules) can be wrong.
-- **Weeks 7–10, news, area, bios and events (about 160 pages, 40h, about 15 min each).** Many of these will be quick calls.
+| Weeks | Work | Pages |
+|---|---|---|
+| 1 | Set up the sheet, load every URL, collect current facts, score 15 mixed pages to test the rubric | 15 |
+| 2–5 | Slip and service pages, about 30 a week | ~120 |
+| 6–9 | Events first, then local area, staff bios and news, about 40 a week | ~160 |
+| 10 | Re-score 20 early pages to check you've stayed consistent; chase owner answers | |
+| 11–12 | Fix the worst problems, write a summary for your boss | |
 
-Reading by type keeps your scoring consistent. It also lets you batch questions for each owner.
+The week 1 test pages count toward the totals. Slip pages go first so rate errors surface before spring.
 
-## Week 1: Setup
-1. **Build the spreadsheet from the sitemap or a crawl export.** Pre-fill everything you can get without reading, so reading time goes to judgment. That means URL, title, page type, owner, last-modified date, word count, and HTTP status.
-2. **Add analytics columns if you have access.** Use 12 months of views and entrances. You're reading every page anyway, but traffic helps you prioritize the fixes afterward.
-3. **Write the rubric (below) and agree on it with your boss.** Do this before you score anything.
-4. **Calibrate.** Score 10 mixed pages, then wait a day and re-score them. Where your scores moved, tighten the rubric wording.
-5. **Tell the harbormaster and the events coordinator what's coming.** Agree how they'll receive questions (one batched sheet per week is easiest) and how fast they can answer.
+**In week 1, ask the harbormaster** for a one-page sheet of current rates, slip sizes, fees, hours and contacts, and **ask the events coordinator** for this year's calendar. Check pages against those instead of asking about each one.
 
 ## What to write down for each page
-**Pre-filled:**
-- Page ID, URL, title
-- Page type (slip/service, news, area, bio, event, other)
-- Owner (you, harbormaster, events coordinator)
-- Last-modified date
-- Monthly views, if available
 
-**While reading:**
-- **Purpose and audience.** One line on who this page is for and what they should be able to do. If you can't say, that's a finding.
-- **Scores** (see rubric).
-- **Issues found.** Use a fixed tag list so you can count them later: `outdated`, `wrong-fact`, `unverified-fact`, `broken-link`, `duplicate`, `thin`, `unclear`, `off-brand-tone`, `orphan`, `missing-CTA`, `formatting`, `accessibility`.
-- **Evidence.** One short note or quote, such as "rates table says 2023" or "links to the 2022 form". Don't write more than a sentence or two.
-- **Recommended action.** Pick one of Keep, Edit, Rewrite, Merge into [ID], Redirect, or Remove.
-- **Priority.** High, Medium, or Low, based on risk and traffic.
-- **Needs owner check.** Yes or no, plus the specific question.
-- **Reviewed date and minutes spent.** The minutes tell you whether you're on pace.
+**Identify it**
+- URL
+- Page title
+- Type: slip/service, news, local, bio, event
+- Owner: you, harbormaster, events coordinator
+- Date read
+- Last updated (if shown)
 
-## Scoring rubric
-Use a 1–4 scale with no midpoint, so you have to commit. Score each criterion separately and don't average them into one number. Keep the average only as a sort aid.
+**Score it** (0 = fails, 1 = needs work, 2 = fine)
+- **Accurate:** facts, prices, dates and names are right and current
+- **Clear:** a first-time visitor understands it on one read
+- **Complete:** it answers the obvious questions
+- **Works:** links, images, forms and phone layout all function
+- **Next step:** the reader knows what to do (call, book, reserve). If none is needed, score 2.
 
-| Criterion | 4 | 1 |
-|---|---|---|
-| **Accuracy** | Everything checks out | Contains wrong facts |
-| **Currency** | Current, with nothing dated | Stale or refers to past events as upcoming |
-| **Usefulness** | Clearly serves a real audience need | No clear audience or purpose |
-| **Clarity and quality** | Easy to read and complete | Confusing, thin, or sloppy |
-| **Findability and links** | Linked from sensible places, links work | Orphaned or full of dead links |
+**Decide**
+- **Action:** Keep, Fix, Rewrite, Merge or Remove
+- **Priority:** Urgent (wrong price, date, contact or safety information, or a broken booking path), Soon, or Later
+- **Problem:** one sentence, quoting the wrong text
+- **Merge/redirect target:** if applicable
+- **Owner question**
+- **Status:** Read, Waiting on owner, Ready to fix, Done
 
-Give "Accuracy" a score of 2 if you can't verify a fact yourself. Also flag it "needs owner check" rather than guessing.
+Don't rely on the total score to set priority. A page can score 8 out of 10 and still show last year's slip rate, which makes it urgent.
 
-## Working rules
-- **Cap sessions at about 2 hours.** Scoring quality drops with fatigue, and you'll feel it around page 15.
-- **Time-box each page.** If a page is taking more than twice its allotment, score what you have, flag it, and move on.
-- **Don't fix while you audit.** Record the problem and keep reading.
-- **Keep a separate "Owner questions" tab.** Log the page ID, the question, who it's for, and the answer. Send it weekly, so you aren't waiting on answers in week 11.
-- **Log duplicates as you see them.** On the later page, note "duplicate of [ID]". Cross-page patterns are easy to miss across 12 weeks.
+## Weekly routine
+- Send each owner one filtered list of their questions every Friday, with a reply date.
+- Send urgent items the day you find them.
+- Note anything you find that isn't in the sitemap and add a row for it.
 
-## Week 11: Quality check
-- Close out the owner questions and update the affected scores.
-- Re-score 15–20 pages you read in the first weeks, and compare. If your scores drifted, re-read the affected category.
-- Make sure no rows have blanks in the required fields.
+For old event and news pages, "Keep as archive" is a reasonable note under Keep. Those don't need to be current, but they shouldn't look like upcoming events. Before removing anything, check whether it gets traffic or inbound links, and redirect it if it does.
 
-## Week 12: Output
-- **Summary:** score distribution by page type and by criterion, plus the top issue tags with counts.
-- **Action list:** pages grouped by action (Remove, Merge, Rewrite, Edit), sorted by priority.
-- **Owner handoff lists:** one for the harbormaster's slip and rate pages, one for the events coordinator's pages, each with specific fixes.
-- **Appendix:** the full spreadsheet and the rubric.
-
-## Pacing check
-You need about 23 pages per week in slip weeks, and about 40 per week in the later weeks. Check the minutes column at the end of each week. If you fall behind, tell your boss early, and shorten the notes on the low-traffic old event pages rather than cutting the number of pages.
-
-If you'd like, I can draft the spreadsheet columns, with dropdowns and formulas, as a CSV you can import.
+If it helps, I can make this into a CSV with these columns and dropdown values listed, ready to import.

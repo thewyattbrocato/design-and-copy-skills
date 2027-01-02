@@ -1,26 +1,24 @@
-**Recommendation: your partner is right. Raise the price, and test it rather than guess.**
+**Raise new quotes to $2,400 now, and plan to test $3,000 next.** Your partner is very likely right. A year-long waitlist, near-total closing and no pushback all say demand at $1,800 is well above what you can deliver. They don't say how far above, so find out in steps.
 
-A three-month waitlist for a year, near-total close rate and zero pushback all show demand well above your capacity at $1,800. A price that clears the market would produce some "no"s and a short queue. Neither is happening.
+| New price | Increase | Work you could lose and still match today's revenue |
+|---|---|---|
+| $2,400 | 33% | 25% |
+| $3,000 | 40% over $2,400 | 40% compared with today |
+| $3,600 | 20% over $3,000 | 50% compared with today |
 
-**Step 1: Raise new quotes to $2,500 now.** Treat this as a test, not a final answer. Quotes already sent and projects already booked stay at $1,800. Give it about 8–10 quotes.
+At $2,400, three videos bring in what four do now. And with a three-month backlog, some lost quotes would shorten your queue before they left anyone idle.
 
-**Step 2: Read the results.**
-- Close rate stays above ~70%: you were well under the market. Test $3,200–3,500 next.
-- Close rate falls to about 40–60%: this is probably close to the peak. Your queue shortens, but revenue per slot rises.
-- Close rate below ~30%: step back to about $2,100–2,200.
+**How to run it**
+1. **Keep promises.** Anything already booked or quoted stays at $1,800.
+2. **Protect repeat clients.** Give them $1,800 for projects booked in the next six months, and tell them the new price now.
+3. **Quote $2,400 to the next 10 new prospects.** Don't apologize for it or discount it.
+4. **Decide using this rule**, which is a judgment call rather than a precise statistic:
+   - **8 or more say yes:** go to $3,000 for the next 10.
+   - **6 or 7 say yes:** stay at $2,400.
+   - **5 or fewer say yes:** check why. If your waitlist is also heading under about a month, step back down.
 
-**The arithmetic (capacity is the constraint):** You can only deliver a fixed number of videos a quarter, so lost deals cost little. If you deliver N videos and the close rate falls from ~95% to 60%, you still fill your slots as long as the waitlist holds.
-- At $2,500, you break even on revenue even if you lose about 28% of the volume you'd have taken, and you can lose much more than that before capacity goes unfilled.
-- With a three-month backlog, you'd have to lose most of your demand before a slot sat empty.
+**For your partner:** you don't have to bet the studio to find out. The first test is 10 quotes, you can reverse it for the next prospect, and you have about three months of booked work behind you. Agree on the rule above before the first quote goes out, so one "no" doesn't end the experiment.
 
-The risk is much smaller than it feels. The worst case is a few weeks of shorter queue, which you can correct by moving the price back down.
+**Assumed:** your costs per video don't rise with price, your waitlist is real committed work, and you want more profit or breathing room rather than more clients.
 
-**Why the buyer can afford it:** Your buyers are software companies. Their alternatives are a mid-size studio or agency, or a freelancer plus review cycles. A 60–90 second explainer at agency rates typically costs several times $1,800 (assumed, so check it). Your price is probably being compared with their internal cost and time, not with other studios. Ask two or three recent clients what they'd otherwise have paid. That's the cheapest evidence you can get, and it may settle the argument with your partner.
-
-**Fear of finding out:** The test is small and reversible, and each quote is a single data point. Not testing has a real cost: with three people and a fixed capacity, every project at $1,800 may be leaving $700+ on the table. Over a year, that's likely tens of thousands of dollars.
-
-**Packaging, only if the test shows the pushback is real:** Don't add tiers yet. If some buyers balk, the natural split is by scope, such as a base video at $2,500 and a version with extra revisions, a cutdown for social or localized versions at a higher price. That serves buyers who value more, and doesn't just lower the price for those who don't.
-
-**Assumed:** Capacity is your real limit (not sales effort), your costs are mostly your own time, repeat or referral clients make up much of your demand, and agency prices for similar work are well above $1,800.
-
-**Would change if:** Most of your business comes from one or two repeat clients who'd leave over any increase (then raise for new clients only), or your waitlist is long because of slow delivery and not high demand (then fix throughput first), or early quotes at $2,500 meet real resistance (then use the table above).
+**Would change if:** most of your revenue comes from a few repeat clients (move them more gently), or your waitlist is soft, with no deposits and people dropping off (firm that up first).

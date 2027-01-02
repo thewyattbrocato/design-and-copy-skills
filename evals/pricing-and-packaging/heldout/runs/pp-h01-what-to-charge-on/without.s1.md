@@ -1,27 +1,22 @@
-I'd charge per teacher in three tiers, based on active student count.
+**I'd charge per teacher, in three sizes based on active students:**
 
-| Tier | Active students | Price |
-|---|---|---|
-| Starter | up to 12 | $7/mo |
-| Studio | 13-30 | $12/mo |
-| Pro | 31+ (unlimited) | $24/mo |
+| Active students | Monthly | Teachers (approx.) | Monthly revenue |
+|---|---|---|---|
+| Under 12 | $7 | 360 | $2,520 |
+| 12–30 | $12 | 405 | $4,860 |
+| Over 30 | $19 | 135 | $2,565 |
+| **Total** | | **900** | **$9,945** (now $8,100) |
 
-If nobody churned, that comes to about $10.6k/month against $8.1k now (360×$7 + 405×$12 + 135×$24), roughly 30% more. Treat the prices as starting points to test, since I'm guessing at willingness to pay.
+That's about 23% more if everyone stays. Some won't, but you have room: compared with today's $9, the middle group still comes out ahead unless more than 25% of them leave, and the large group unless more than 53% leave. The small group costs you $720 a month, which only pays off if it keeps or attracts more of them.
 
-**Why not per lesson:** It's the worst of the three. Your costs don't scale with lessons, and the bill would swing with holidays, sick weeks and summer. Teachers would also feel taxed for doing their job. Per-lesson pricing makes sense for a marketplace that takes a cut of payments, and you aren't one.
-
-**Why not pure per-student:** It tracks value fairly well, but the bill changes every time a student joins or quits. Teachers hate that, and you'd spend support time on billing questions. Tiers give you most of the fairness with a predictable bill.
-
-**Why tiers fit your situation:**
-- Your tier boundaries match your segments, and the big studios are the ones who email you most. A higher price for that group also pays for the extra support.
-- A teacher with 55 students probably earns a few thousand dollars a month from teaching. $24 is about 1% of that, so there may be room to go higher, maybe $29.
-- Small teachers get a price cut, which fixes the unfairness that's bothering you.
+**Why sizes rather than the other two:**
+- **Per lesson booked:** the bill drops and spikes with holidays and summer, and teachers pay more for using your app more. Some will book lessons elsewhere to save money.
+- **Per student:** it tracks size most closely, but the bill changes whenever a student starts or quits, and you'd get questions about who counts.
+- **Sizes:** teachers can predict the bill. Your costs don't vary much by teacher, so you don't need precise metering. The top tier also pays something toward the extra email.
 
 **Details that matter:**
-- **Define "active":** For example, a student with a lesson booked in the last 60 days. Otherwise teachers will archive students to stay under a threshold, or you'll end up arguing about stale rosters.
-- **Use soft limits:** If someone goes over their tier, show an upgrade prompt rather than locking them out mid-term.
-- **The middle tier is the risk:** It's 45% of your customers, and they'd see a 33% increase. Consider $10 instead of $12 if you want less churn risk. The difference is only about $800/month at your current numbers.
-- **Don't raise prices on existing customers all at once:** Put new signups on the new plans first. Keep current teachers at $9 for 6-12 months, or move only the ones who would pay less. Then watch conversion and churn before you migrate the rest.
-- **Annual billing:** Offer roughly two months free. It helps cash flow and reduces churn.
+- **Define "active"** as having had at least one lesson in the past 60 days, so former students don't count.
+- **Don't flip tiers instantly.** Move someone up only after two straight months over the line, and tell them beforehand.
+- **Protect current teachers.** Keep anyone whose price would rise at $9 for six months, and give small studios the $7 right away.
 
-If you can pull the actual distribution of students per teacher, I'd check how many teachers sit at 10-14 and 28-34. Many teachers clustered just below a threshold means it should move.
+**The main alternative is $9 / $14 / $22**, which brings in about $11,900 if nobody leaves. I'd choose it if small studios rarely cancel over price and your larger ones depend heavily on the app. If you have cancellation reasons or old emails about price, check them before deciding.

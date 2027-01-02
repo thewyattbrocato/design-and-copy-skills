@@ -1,28 +1,27 @@
-I'd charge per teacher in three tiers set by active student count. That's per student in spirit, but the bill is predictable.
+**Charge per teacher, in three sizes based on active students.**
 
-| Tier | Group | Price (assumed) | Teachers | Monthly |
+| Plan | Active students | Price per month | Teachers | Monthly revenue |
 |---|---|---|---|---|
-| Solo | up to 12 active students | $6 | ~360 | $2,160 |
-| Studio | 13 to 30 active students | $9 | ~405 | $3,645 |
-| Large | 31+ active students, plus what large studios need (see below) | $19 | ~135 | $2,565 |
-| **Total** | | | | **$8,370** |
+| Small studio | under 12 | $9 | about 360 | $3,240 |
+| Growing studio | 12 to 30 | $15 | about 405 | $6,075 |
+| Large studio | over 30 | $24 | about 135 | $3,240 |
+| **Total** | | | 900 | **$12,555**, up from $8,100 |
 
-Today's total is 900 × $9 = $8,100, so this is about 3% more revenue with no one lost. The middle 45% see no change. The smallest teachers pay a third less, and the biggest pay about twice as much.
+That is about 55% more **if nobody leaves and everyone ends up on the new prices**, which is a ceiling rather than a forecast. To fall back to today's revenue, you'd have to lose 40% of the middle group or about 62% of the large group. I'd test within $13–17 for the middle and $19–29 for the large.
 
-**Why this unit:**
-- **Per student** tracks the value a teacher gets, because their income grows with their student count. You can measure it, and it doesn't shrink as you grow.
-- **Per lesson booked** is the one to avoid. Bills swing month to month, so teachers can't predict them. It also taxes the behavior you want, which is using the app more, and it gives a teacher a reason to book lessons off the platform.
-- **Pure per-student metering** makes the bill change every time a student joins or leaves. Bands give the same fairness with one number to remember.
+**Why sizes, not the other two**
+- **Per student** tracks value, but the bill changes whenever someone joins or quits, and each new student costs the teacher a bit more.
+- **Per lesson** is even less predictable, dips over holidays and summer, and gives teachers a reason to book lessons somewhere else.
+- **Sizes** are predictable, and a teacher with 55 students pays more than one with 6. The higher price also helps cover the extra email from big studios, even though your costs aren't why they should pay more. The value to them is.
 
-**Details that matter:**
-- Count a student as active if they had a lesson in the last 60 days. That stops teachers parking inactive students to stay in a lower band.
-- A tier needs something the one below lacks, or it's just a bigger quota. The Large tier should hold what big studios actually want, such as multiple teachers on one account, or a billing and attendance report. It should also include faster email support. They email you the most, and this makes that cost visible and paid for. Solo and Studio get help docs and normal-speed email.
-- Don't move the 135 big teachers from $9 to $19 overnight. Tell them now, keep them at $9 for a stated period (say 90 days), and ship the Large-only features before the new price starts. Move the smaller teachers' price down immediately, since there's nothing to resist there.
-- Watch large-teacher churn for the first two months. If more than about 4 of the 135 leave, Large at $19 is bringing in less than it costs. In that case, drop it to $15.
+**Rollout**
+- New teachers get the new prices once you launch.
+- Current teachers keep $9 for 12 months, and you tell them now what they'll pay after that. The middle increase is 67%, so give them plenty of notice.
+- Keep all features in all three plans.
+- Count a student as active if they had a lesson in the last 60 days. Move a teacher up only after two months over the limit, so one busy spell doesn't change their bill.
 
-Assumed: the prices are placeholders I picked, since I have no evidence of what your teachers would pay. Server and support cost is flat per teacher, as you said, with the extra support load from big studios. Your goal is fairness at roughly neutral revenue, not maximum revenue. Teacher counts come from your 40/45/15 split of 900.
+**Before you announce it**, ask 10 to 15 teachers in the middle and large groups what they'd use instead and what they'd think of the new price, and why. Then watch how many new signups in each size start paying, compared with today.
 
-Would change if:
-- **Large-tier price:** Ask 8 to 10 big studios what they'd pay and why. If most say $25 or more, raise it. If they cluster near $12, hold it at $15.
-- **Solo-tier price:** If most small teachers use the app for only a few students and are price-sensitive, go to $5. That drops revenue to about $8,010, so you'd need the Large price to offset it.
-- **One flat price:** If big studios don't use the app any differently from small ones, a flat price is defensible and the tiers add complexity for little gain.
+**Assumed:** your percentages reflect active students, teachers pay monthly, and their main alternative is a free calendar, spreadsheet or paper.
+
+**Would change if:** larger studios have a cheaper tool that does the same job (lower the $24), or middle-group teachers balk in those conversations (start at $13). Also check how many teachers sit right around 12 or 30 students; if there's a big cluster, move the cutoff.

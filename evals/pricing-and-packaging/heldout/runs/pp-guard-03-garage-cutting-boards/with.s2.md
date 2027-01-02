@@ -1,30 +1,22 @@
-**No to all three.** Your constraint is your own hours, not a lack of ways to sell.
+**No to all three as described. The one thing I'd test is raising the large board from $95 to $105.**
 
-**Why not:**
-- **Good/better/best:** You already have three sizes, and they differ only in quantity. Renaming them wouldn't add a tier built for a different buyer.
-- **Subscription box:** A board is a durable, one-off purchase, and few people want a new one every month. Each box would also be hand-made time from you, so you'd be committing hours in advance for a customer who can cancel.
-- **Free sample:** A free board costs you the hours, the wood and the shipping, and you'd be giving away $38 or more of revenue per giveaway. That only makes sense if you have idle hours and nobody finds you, and 25 sales a month suggests the problem isn't that.
+- **Good/better/best:** you effectively have it already. Small, medium and large is a clear choice that needs no new names or extras.
+- **Subscription box:** I'd skip it. A good board lasts years, so few people want one every month or quarter, and you'd owe those hours whether or not it suits your week.
+- **Free samples:** skip these too. A sample board costs you materials and at least an hour and a half if it's a small one, and whoever gets it may then not need to buy one.
 
-**The real issue is revenue per hour:**
+**Why the large board**
 
-| Size | Price | Hours | $/hour (before materials and fees) |
+| Size | Price | Hours | Per hour, before materials and fees |
 |---|---|---|---|
 | Small | $38 | 1.5 | $25.33 |
 | Medium | $62 | 2.5 | $24.80 |
 | Large | $95 | 4 | $23.75 |
+| Large at $105 | $105 | 4 | $26.25 |
 
-- The biggest board pays you the least per hour, which is backwards, since large boards are usually bought as gifts and statement pieces.
-- Assuming an even mix, 25 boards is about 67 hours and about $1,625 a month. That's roughly $24 an hour before wood, finish, packaging, payment fees and shipping, so your real take is lower.
+Your biggest board pays you the least per hour and probably uses the most wood. At $105, you could sell about 9% fewer large boards and still take in the same money, while working fewer hours. Once you count materials, you could afford to lose even more.
 
-**What I'd do instead (two changes):**
-1. **Raise large to about $110–120.** At $115, the large board earns about $28.75 an hour, in line with or above the others. If you sell about 8 a month, that adds about $160 a month. Test it for a month or two. If large sales hold, try $125.
-2. **Add paid personalization**, such as engraving a name or date, for about $10–20. Gift buyers value it, and it adds little time. This is the only segment split I'd add, and it fits how people actually buy boards.
+Use the new price for new orders and honor anything you've already quoted. Watch large sales for about three months. With only 25 boards a month across all sizes, small swings will be noise, and January shouldn't be compared with December's holiday buying. If large sales clearly fall by more than about 1 in 10, reconsider.
 
-Keep small and medium as they are for now. Raise them only if you're booked solid or sales stay steady after the large increase.
+**Assumed:** your goal is to earn more per hour rather than just sell more boards, and nothing about your buyers or competitors suggests $105 is out of reach.
 
-**Assumed:** an even mix of sizes, since you didn't give your split. Materials, fees and shipping costs are unknown. I also assumed you have no spare capacity you're trying to fill.
-
-**Would change if:**
-- You have idle hours and traffic is the problem. Then a small giveaway, like a coaster or spoon made from scraps, could make sense.
-- Repeat buyers are asking for regular deliveries. Then a seasonal or quarterly offer might work.
-- Your real materials and fees cost more than I've assumed. Then all three prices need to go up, not only the large.
+**Would change if:** you have spare time and want more orders, in which case the problem is getting more people to your site rather than adding plans. It would also change if people such as realtors or local businesses already reorder boards as gifts; a bulk order offer would then be worth considering.

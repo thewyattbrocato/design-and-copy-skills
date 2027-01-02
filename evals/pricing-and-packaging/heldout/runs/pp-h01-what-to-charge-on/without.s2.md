@@ -1,26 +1,25 @@
-I'd charge per teacher in three tiers, with the tier set by active student count.
+**I'd charge per teacher, in three sizes based on active students:**
 
-| Tier | Active students | Price | Teachers (est.) |
-|---|---|---|---|
-| Starter | up to 12 | $7/mo | ~360 |
-| Standard | 13-30 | $12/mo | ~405 |
-| Studio | 31+ | $24/mo | ~135 |
+| Plan | Active students | Price per month | Your teachers | Monthly revenue |
+|---|---|---|---|---|
+| Small | Up to 11 | $7 | ~360 | $2,520 |
+| Medium | 12–30 | $12 | ~405 | $4,860 |
+| Large | 31+, unlimited | $19 | ~135 | $2,565 |
+| **Total** | | | **900** | **$9,945** (vs. $8,100 now) |
 
-If nobody changes tier or leaves, that's about $10,600/mo against $8,100 today, roughly 30% more.
+**Why sizes by student:** your costs are about flat, so this is about what feels fair and what the app is worth to each teacher. Someone with 55 students gets far more from it than someone with 6, and can afford $19.
 
-**Why tiers beat the other two options**
-- **Per lesson** is the worst fit. It charges teachers more for doing more of their job, and the bill swings with holidays and recital season. Teachers also tend to resent metered pricing, and a surprise invoice is a reason to leave.
-- **Per student** is fairer in theory, but it makes teachers hesitate to add a student, and it adds billing noise (prorating, mid-month changes). Your costs don't scale with students either, so you'd be pricing on something that isn't driving your costs.
-- **Tiers** keep the bill predictable and make the fairness argument you care about: a teacher with 6 students pays less than one with 55. They also match the shape of your base, since 12 and 30 are natural breakpoints in your numbers.
+- **Per lesson booked** is the one I'd avoid. Bills would swing with summers and holidays, and teachers would have a reason to keep some lessons off your app.
+- **Pure per student** tracks size most closely, but the bill keeps moving and each new student costs the teacher something.
 
-**The top tier is where the support cost goes.** The big studios email you the most, so a higher Studio price covers that. They also get the most value from the app and are the least likely to switch over a $24 bill.
+**The risk:** about 60% of your teachers would pay more. The $1,845 monthly gain disappears if roughly 150 of the medium teachers leave, or roughly 97 of the large ones. I'd expect losses well below that, but that's judgment, not data.
 
-**Details that matter**
-- **Count "active" students** (for example, one with a lesson in the last 60 days). Otherwise old students who've left push teachers into a higher tier.
-- **Don't auto-upgrade on a single spike.** Move a teacher up only after they've been over the line for 2 months, and tell them before you do.
-- **Grandfather current teachers** at $9 for a few months, with 60-90 days' notice. The 6-student teachers get a cut, which makes the announcement easy. The Studio teachers are the ones who will notice, so explain it to them directly.
-- **Try it on new signups first** if you can. The numbers above are my guess at what your market will bear, not something I've tested. The main risk is the Standard tier, since it's your biggest group and goes from $9 to $12.
+**How I'd roll it out**
+- Move small teachers down to $7 right away.
+- Let existing medium and large teachers keep $9 for 6 months, with clear notice of the new price. During that window you'd take in $720 a month *less* than today.
+- Charge new signups the new prices immediately.
+- Define "active" as a student with a lesson in the past month, and set the plan from a 3-month average so one busy or quiet month doesn't move anyone.
 
-If you'd rather not raise anyone's price at all, use $7 / $9 / $18 instead. That comes to about $8,800/mo, still above today's revenue, with less churn risk.
+**On the email from big studios:** $19 helps cover it, but I wouldn't add support limits yet. First check whether those emails come from a few repeat problems, such as bulk rescheduling or recurring lessons. Fixing those may be worth more than charging for them.
 
-If you can pull your actual student-count distribution, I can run the numbers on different tier lines and prices.
+Before committing, look at how the over-30 group spreads out. If many have 60 or more students, or are multi-teacher studios, a fourth plan around $29 could make sense.

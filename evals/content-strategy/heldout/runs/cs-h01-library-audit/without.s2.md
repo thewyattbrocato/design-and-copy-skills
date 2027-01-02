@@ -1,66 +1,53 @@
-# Auditing a large library website in six weeks
+The trick is that you audit **groups** of pages, and only read closely where it matters.
 
-You don't need to read every page. Audit with data first, then read only the pages where a human decision is needed.
+**Before you start (day 1)**
 
-## Week 1: Set scope and build the inventory
+Ask your director: "What's prompting this, and what decision do you want to make at the end?" A redesign, complaints, accessibility and staff workload each change the emphasis. Also ask whether any records retention rules apply to old web pages.
 
-**Agree on goals with your director before touching anything.** Ask what prompted the request: outdated info, too much to maintain, poor search results, or an upcoming redesign. Your criteria depend on the answer. Get it in writing, even a two-line email.
+**Week 1: Build the inventory (don't read anything yet)**
 
-**Build an inventory spreadsheet**, one row per page. Pull the URL list from a crawler (Screaming Frog's free tier handles 500 URLs; otherwise use your CMS's export or the sitemap). Then add:
+Get every URL into one spreadsheet. Use your CMS's export, or a crawler such as Screaming Frog (the free version stops at 500 URLs, so you may need a paid license). Add:
 
-- Page title, content type (event, branch, blog, service, etc.), and owner or author if the CMS records it
-- Last-modified date
-- Pageviews for the past 12 months (Google Analytics or whatever you have)
-- Inbound links from other pages, and search impressions if you have Search Console
+- Title, section or branch, last-updated date
+- Page views for the past 12 months (from your analytics)
+- Search clicks (from Google Search Console, if it's set up)
 
-Most of this is automated. Your helper can do the cleanup.
+**Week 2: Sort in bulk**
 
-## Week 2: Triage by rule, not by reading
+Label each page by type: event, branch, blog, service or how-to, policy, other. Then apply rules to whole groups:
 
-Sort the sheet and apply bulk rules to clear out the obvious cases:
+- **Past events:** archive or delete, except those with lasting value or retention requirements
+- **Blog:** retire it as a unit, keeping the few posts that still get traffic, unless someone will own it
+- **No views in a year:** presumed removal, but check for legal notices, board minutes and policies
+- **Duplicates:** mark to merge
 
-- **Past events** (a date in the past, nothing of lasting value): archive or delete in bulk.
-- **Blog posts** older than a cutoff you choose (say 3 years) with low traffic: candidates for archiving.
-- **Zero or near-zero traffic and no inbound links**: candidates for removal.
-- **Duplicates**: sort by title to find near-identical pages, which are common in branch content.
+**Weeks 3–4: Review what's left**
 
-Hundreds of rows will resolve here. Mark each with a provisional decision: **Keep, Update, Merge, Archive, or Delete**.
+Read closely the 50 or so most-visited pages, all branch pages, and anything about hours, cards, fines, accessibility or policy. Spot-check 10–15 pages from each remaining group.
 
-## Weeks 3-4: Review what's left
+Give each page one verdict: **Keep, Fix, Merge or Remove**. Score with yes/no questions: Is it accurate? Does anyone use it? Does it have an owner? Can people understand and use it?
 
-The remaining pages need a human look. Split them:
+Your helper can check hours, phone numbers and broken links, and compare all 11 branch pages against one checklist. You take the judgment calls. Do the first 20 pages together so you score alike.
 
-- **Branch pages (11 branches)**: check each against a short checklist: hours, address, phone, staff contacts, services, accessibility info. This is the highest-stakes content, so you or a branch manager should verify it, not just your helper.
-- **Core service pages** (cards, borrowing, databases, room bookings): check accuracy, broken links, and whether the policies match current ones.
-- **High-traffic pages**: spot-check these first, since errors here affect the most people.
+**Week 5: Check with people**
 
-Use a simple scoring rubric (accurate? useful? findable? duplicated?) so your helper's judgments match yours. Do the first 20 pages together to calibrate.
+Send each branch manager their pages with your proposed verdicts and a one-week deadline. Ask front-desk staff what patrons can't find.
 
-Also run a broken-link check and an accessibility scan (WAVE or similar) on the pages you're keeping.
+**Week 6: Write it up**
 
-## Week 5: Validate and decide ownership
+Hand your director:
 
-- Send the Delete/Archive list for **branch managers and department heads to veto**, with a deadline. Silence means approval. This protects you when someone says "wait, we needed that."
-- Assign an **owner for every page you're keeping**. Pages without owners are how you got here.
-- Set up redirects for anything removed that has inbound links or search traffic. Don't delete anything without a backup or archive copy.
+1. **A two-page summary:** what's on the site, the main problems with a few examples, what you recommend, and what you need decided
+2. **An action plan:** urgent fixes (wrong information), then bulk removals, then merges and rewrites, with rough effort and a name for each
+3. **Simple upkeep rules:** every page has an owner, events expire automatically, branch pages use one template, and someone reviews key pages twice a year
+4. **The spreadsheet**, as backup
 
-## Week 6: Report, then act
+Get approval before removing anything. Unpublish rather than permanently delete, and redirect removed URLs that still get visits or links.
 
-**What to give your director (aim for 2-3 pages plus the spreadsheet):**
+**Don't skip accessibility**
 
-1. **Summary:** Total pages reviewed, and counts by decision (e.g., "640 pages: 310 archive/delete, 90 merge, 140 update, 100 keep").
-2. **Key findings:** The 3-5 most important things: for example, outdated hours on four branch pages, or 200 expired event pages making up a third of the site.
-3. **Method:** One paragraph on how you did it, so the numbers are credible.
-4. **Recommendations:** Governance, not just cleanup: who may publish pages, a template for events and branches, an annual review date, and a rule for expiring event pages automatically.
-5. **Proposed next steps and effort:** What you can finish in the next quarter, what needs more help or budget, and what you'd skip.
-6. **Appendix:** The full spreadsheet.
+If you're a US public library, ADA Title II rules require web content to meet WCAG 2.1 AA. As I understand the current deadlines, it's April 2027 for governments serving 50,000 or more people and April 2028 for smaller ones and special districts. Please confirm which applies with your legal counsel, since the first is only months away. Run a free checker such as WAVE on one page of each type, include PDFs in your inventory, and report what you find. This audit isn't a full accessibility review, and your summary should say so.
 
-Then start executing the quick wins (bulk archive, redirects, branch corrections) so the director sees results, not just a report.
+**If time runs short**, cut the spot-checks, not the high-traffic pages or branch information. It's fine to report "these 200 pages were assessed as a group."
 
-## Pitfalls to avoid
-
-- **Don't start deleting during the audit.** Decide first, act after approval.
-- **Don't treat low traffic as proof a page is useless.** Some pages (emergency closures, niche policies) matter even if rarely viewed.
-- **Cap the scope.** If you run behind, finish the high-traffic and branch pages, and report the rest as "triaged by rule, not reviewed."
-
-If you tell me what CMS you're on and what analytics you have, I can help with the specific export steps and set up the spreadsheet columns.
+If you tell me which CMS you use, I can tell you the easiest way to get that page list.

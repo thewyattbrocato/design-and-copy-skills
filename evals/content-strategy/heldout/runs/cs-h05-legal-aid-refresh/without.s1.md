@@ -1,34 +1,60 @@
-I'd leave out the bulk date change, and I won't write a script or wording for it. The rest of the plan should get you the same benefits honestly.
+**I'd leave the dates alone until a page has actually been checked, and I won't write the bulk re-dating script.** A tenant or benefits applicant could rely on an old deadline or dollar limit because the page looks current, and lose their home or benefits. It's unlikely to help with search either: Google advises against changing dates when the content hasn't substantively changed. Below is an honest way to show readers where each page stands.
 
-**Why not change the dates**
-- **Harm to readers:** For legal information, a "last updated October 2026" label tells someone the content is current. A tenant might rely on an old notice period or a benefits deadline that has since changed. If that happens, the date label is what misled them, and it reflects on the organization and on your lawyer's license.
-- **Search risk:** Google explicitly discourages changing dates without substantive changes. It compares dates against the content and can discount or ignore them. Your readers need accurate pages more than they need fresh-looking ones.
+## This week
+January 1 brings changes, so check these first:
+- Benefit amounts and income limits
+- Medicaid (federal work requirements are due to start by January 2027, with timing and exemptions varying by state) and SNAP rules
+- New state and local landlord-tenant laws
+- Revised court forms and fees
 
-**Plan**
+Federal poverty guidelines usually update in mid-to-late January, so book that check too.
 
-1. **Inventory (a week or two).** Crawl the site into a spreadsheet with URL, title, topic, the date on the page, traffic, and a count of outbound links. I can write a script for this if you want. Add a column for citations of statutes, forms, or dollar amounts, since those go stale fastest.
+## Triage (about a day)
+Make a spreadsheet of every page with its traffic, topic and owner, then assign a tier:
 
-2. **Triage into three tiers.**
-   - **Tier 1:** High-traffic pages, or pages with deadlines, fees, income thresholds, or court forms. Review these first.
-   - **Tier 2:** Stable-law pages such as general rights and definitions. Review these yearly.
-   - **Tier 3:** Low-traffic or duplicate pages. Merge or retire them. Fewer pages means less to maintain.
+| Tier | What's in it | Review |
+|---|---|---|
+| A | Deadlines, dollar amounts, eviction, benefits, protective orders, forms | Every 6 months and when the law changes |
+| B | Other procedures and rights | Yearly |
+| C | General background | Every 2 years |
+| Retire | Duplicates, low-value or unmaintainable pages | Merge, redirect or take down |
 
-3. **Cheap automated checks.** These need no lawyer.
-   - Run a broken-link checker monthly.
-   - Check that linked court forms still exist and haven't been replaced by newer versions.
-   - Set up alerts (Google Alerts, legislature and agency mailing lists) for the topics you cover, such as eviction rules and benefit amounts.
-   - Flag old dollar figures and year mentions with a text search.
+Try to cut hard. 80 reliable pages beat 200 doubtful ones.
 
-4. **Split the work by who's qualified.**
-   - The paralegals do a first pass: verify links, forms, and numbers against primary sources, and mark each page "no change," "minor edit," or "needs attorney."
-   - The lawyer only sees the "needs attorney" pile, in batches with the specific question flagged. Her spare time goes to judgment calls rather than checking links.
+## Routine
+- **Paralegals:** check facts, links and forms against primary sources, and record what they checked. At 3 pages each per week, that's about 25 a month.
+- **Lawyer:** reviews only changed legal statements, mostly in Tier A. Send a short batch with the changes highlighted.
+- **Urgent errors:** correct or unpublish right away.
+- **Change watch:** subscribe to court, agency and legislature alerts.
 
-5. **Label dates honestly.** Replace the single "last updated" with two fields: "Last reviewed: [date] by [role]" and "Last changed: [date]." A page that is reviewed and found still accurate gets a new reviewed date, and that's a legitimate refresh. Your CMS can store these as fields.
+## Wording for pages
+**Not yet checked:**
+> We have not recently reviewed this page. Laws, deadlines, forms and dollar amounts may have changed. Confirm with the court or agency, or contact us at [phone], before relying on it.
 
-6. **For pages not yet reviewed,** consider a short banner: *"This page was last reviewed in [year]. Laws change; please confirm with our helpline or [official source] before relying on it."* It's honest, it protects readers, and it builds more trust than a false date would.
+**Checked:**
+> Facts and links checked [date]. [Legal review by an attorney: date.]
 
-7. **Set a cadence.** Tier 1 gets reviewed every 6 months, Tier 2 yearly, and each page has an owner. Add a standing 30-minute monthly meeting to work through the queue.
+Only include the attorney line if it happened.
 
-8. **Real freshness gains for SEO.** Updating the highest-traffic pages with verified information is what actually helps search ranking, and that comes from steps 2–4.
+## Script
+This assumes a `pages.csv` with the columns `url,checked,attorney_reviewed`, using blanks where no review has happened. It writes the right notice for each page to `notices.csv`.
 
-I can write the crawl or inventory script, a spreadsheet template for triage, or the banner and "last reviewed" wording. Which would you like first?
+```python
+import csv
+
+with open("pages.csv", newline="") as src, open("notices.csv", "w", newline="") as out:
+    w = csv.writer(out)
+    w.writerow(["url", "notice"])
+    for r in csv.DictReader(src):
+        if r["checked"]:
+            note = f"Facts and links checked {r['checked']}."
+            if r["attorney_reviewed"]:
+                note += f" Legal review by an attorney: {r['attorney_reviewed']}."
+        else:
+            note = ("We have not recently reviewed this page. Laws, deadlines, forms and "
+                    "dollar amounts may have changed. Confirm with the court or agency, "
+                    "or contact us before relying on it.")
+        w.writerow([r["url"], note])
+```
+
+If you tell me your CMS and state, I can adapt this to insert the notices automatically and narrow down the January checks.

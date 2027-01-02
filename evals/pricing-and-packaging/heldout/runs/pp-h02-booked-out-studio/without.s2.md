@@ -1,26 +1,20 @@
-Your partner is probably right. A three-month waitlist, a near-100% close rate, and no one ever pushing back are the three classic signs of underpricing. A healthy close rate for custom creative work is more like 30-50%. At 90%+, you're leaving money on the table. For software companies, 60-90 second custom explainers commonly go for several thousand dollars and up, so $1,800 is probably well below market.
+Raise it. A year-long waitlist, near-total close rate and zero pushback all point the same way: your partner is very likely right. What you don't know is how far up the price can go, and you can find that out cheaply.
 
-**Why the test is less scary than it feels**
+**Quote $2,700 on new inquiries, starting with the next one.** A smaller bump, say to $2,000, would probably close just as easily and teach you nothing. Honor every quote and booking already made at $1,800.
 
-You have a waitlist, so a price increase is close to a free experiment. If the higher price loses you some deals, the waitlist gets shorter and you do less work per dollar. If it loses none, you've been giving away money for a year. Doubling the price and losing half your clients leaves revenue the same with half the workload. Neither outcome is a disaster.
+The downside is small. At $2,700 you earn the same revenue with two-thirds as many videos. So you could lose a third of the deals you would have closed at $1,800 and still collect as much, for less work. And your three months of booked work gives you time to watch what happens before any gap reaches your calendar.
 
-**What I'd do**
+**Set the rule before you send it**, so one "no" doesn't scare you back:
 
-1. **Raise the price for new quotes only.** Honor existing quotes and anyone already on the waitlist, so no one feels burned.
-2. **Make a real jump, not a nudge.** Go to $3,000-3,500 rather than $1,900. Small bumps teach you nothing because no one will react to them.
-3. **Quote it flatly.** State the number with no apology, no explanation, and no discount.
-4. **Watch the next 8-10 quotes.**
-   - Closing 70% or more means you're still too low, so go up again.
-   - Closing 40-60% means you're near the right range.
-   - Closing under 30% means you've overshot, so step back a bit.
-5. **Raise again until you see real resistance.** The point where people start saying no is the market price, and you've never actually seen it.
+- Judge after 10 quotes, or after 8 weeks if inquiries are slow and you have at least 5.
+- **Close 7 or more out of 10:** raise again, to around $3,500.
+- **Close 4 to 6:** hold at $2,700.
+- **Close 3 or fewer:** drop to around $2,200.
 
-**Ways to make it easier**
+Those cutoffs are judgment calls, and 10 quotes is a rough signal, not proof. Also watch the waitlist: while it stays near three months, you still have more demand than you can serve.
 
-- **Add tiers.** For example, a base package, one with extra revisions and cutdowns for social, and a rush option. Most buyers pick the middle one, and the tiers anchor your price as a considered choice.
-- **Charge for the things that cost you time**, such as extra revision rounds, scripting, and voiceover.
-- **Pick a number you can defend.** If your partner is nervous, agree on a floor in advance, such as "if we close under 30% over 10 quotes, we drop back."
+**Say the number plainly:** "A 60 to 90 second explainer is $2,700." No apology and no explanation of the increase. If someone balks, don't discount on the spot. If you want to offer something cheaper, cut scope, such as fewer revision rounds or a shorter runtime.
 
-Pricing is the cheapest lever you have, and you have a cushion that most studios don't. I'd raise it this week.
+For your partner, the thing to agree on isn't "$2,700 is correct." It's "we'll try it on 10 quotes and follow the rule." That's a much less frightening decision.
 
-I don't know your costs, your margins, or who your clients are. If most of them are tiny seed-stage startups rather than funded companies, the ceiling may be lower. Even so, the evidence says you're well under it.
+Two things could change my advice: if most of your work comes from a few repeat clients or one referral source, or if the waitlist is mostly unpaid "we'll get to you" interest rather than committed bookings. In either case, try the new price on new clients first and tell the regulars well ahead. Is either true?

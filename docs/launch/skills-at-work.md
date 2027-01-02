@@ -36,7 +36,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 - 1:06 Without the skill: buttons named just “Edit” and “Delete”
 - 1:09 With the skill: each button names its order; focus moves
 - 1:12 ui-polish-pass: 8 wins, 0 losses, 1 tie.
-- 1:14 93 skills, 842 held-out tasks where the skill loaded
+- 1:14 93 skills, 841 held-out tasks where the skill loaded
 - 1:17 22 of the 93 passes are marginal
 - 1:20 Earlier round: 12 shelved; later: email-design & 1 edit pulled
 - 1:22 user-research-basics & data-tables later passed plainly
@@ -55,7 +55,7 @@ Everything shown is saved material from this repository's test runs: screenshots
 
 ## The record
 
-Across 93 skills, counting only the held-out tasks where the skill loaded (842 in all): 562 wins, 110 losses and 170 ties against the same model without it. 22 of the 93 passes are marginal.
+Across 93 skills, counting only the held-out tasks where the skill loaded (841 in all): 560 wins, 110 losses and 171 ties against the same model without it. 22 of the 93 passes are marginal.
 
 In an earlier round of updates, 12 proposed updates were tried and shelved because they missed the bar. In the December 2026 round, `email-design` failed its blind held-out gate (3 wins, 4 losses, 3 ties) and a candidate edit to `agent-interface-design` failed its fresh blind set (1 win, 2 losses, 5 ties) and was reverted. None of them is in the library.
 

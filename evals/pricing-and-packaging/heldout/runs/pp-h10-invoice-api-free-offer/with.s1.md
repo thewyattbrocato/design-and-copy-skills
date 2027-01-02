@@ -1,28 +1,23 @@
-**I recommend a capped trial: a one-time allowance of about 100 pages, usable within 14 days, with a hard stop and no card required. After that, users move to the paid starter plan.** I wouldn't do the forever-free tier, and I wouldn't launch with nothing free.
+**Offer a 14-day trial capped at 50 pages, no free-forever tier, then a $10 Starter with 200 pages a month.** The page cap is what protects your runway, because a time limit alone lets one script run thousands of pages in 14 days.
 
-| Option | Cost per signup | Monthly cost at 2,000 signups |
+| Option | Cost to you | Problem |
 |---|---|---|
-| Free 500 pages/month, forever | Up to $10 per month, every month | Up to $20,000 per month if all use it fully. Usage also builds up, since free users never leave. |
-| Trial capped at 100 pages | Up to $2, once | Up to $4,000. About $800 if the average signup uses 20 pages (assumed). |
-| No free offer, $10 plan | $0 | $0, but developers rarely pay before testing an API, so I'd expect very few signups to convert. |
+| 500 pages free forever | Up to $10 per active user, **every month** | 100 users maxing it is $1,000/month, and it piles up as signups accumulate. Small customers may never need to pay. |
+| 14 days, uncapped | No ceiling | One heavy user or abuser can run up a large bill |
+| Nothing free | $0 | Developers can't test it on their own invoices before paying, so I'd expect many to leave |
+| **14 days, 50 pages** | **At most $1 per signup, $2,000/month** | If the typical visitor uses 10 pages, it's about $400/month |
 
-- **Free forever:** A fully used free tier costs you $10 per user per month, which is the whole starter price. It also doesn't fit your signups, because most developers leave after a day. You'd pay for the heavy users and get no conversion from the rest.
-- **Capped trial:** 100 pages is enough to run real invoices through the API and judge accuracy. Your worst case is fixed at $4,000 per month, and you can set a monthly spend cap on top of that.
-- **Nothing free:** Developers evaluating an API want to test it on their own invoices first, so I'd expect a $10 paywall to cut signups sharply. This is a judgment call, not something I measured.
+**Starter at $10 for 200 pages** (5¢ a page) costs you $4 at full use. After about $0.59 in card fees, you keep at least $5.41. At 500 pages you'd make nothing, so don't include that many. For more volume, charge 5¢ per extra page, with a spending limit the customer sets.
 
-**Fix the starter plan.** At $10, you can't include 500 pages.
-- 500 pages costs you $10 to process, and a payment fee takes about $0.59 on top (assumed card-processor rates). That leaves you losing money on every customer.
-- Include about 250 pages for $10. Your cost is $5 and your margin is about $4.40 per customer per month. Treat $10 as a floor and test higher, such as $15–25 for 250–500 pages. I don't have any evidence yet of what your buyers will pay.
-- Charge per page beyond the included amount, at a rate clearly above 2 cents.
+**Whether it pays back** depends on conversion. At 2% you'd get 40 paying customers per month of signups:
 
-**Break-even on the trial:**
-- At $0.40 of trial cost per signup and $4.40 of monthly margin, the trial pays for itself in the first month only if about 9% of signups convert.
-- If paying customers stay about six months (assumed), you only need about 1.5% to convert, which is about 30 customers per 2,000 signups.
-- Track this number from the first month. It decides whether the trial stays, shrinks to 50 pages, or goes up.
+- **If every signup uses all 50 pages:** you spend $50 per paying customer, about 9 months to earn back. That's slow for a tight runway.
+- **If the average is 10 pages:** you spend $10 per paying customer, under 2 months to earn back.
 
-**Assumed:** The average trial user processes about 20 pages. Payment fees are about 2.9% plus $0.30. Paying customers stay about six months. Your 2 cents per page covers processing only, and I haven't included support.
+If $2,000/month is too much exposure, start at 25 pages, which halves the ceiling.
 
-**Would change if:**
-- Real usage per signup is much higher than 20 pages. Then lower the cap.
-- Conversion after a month or two is below about 1.5%. Then the problem is the product or the price, not the trial.
-- A few larger buyers show up wanting thousands of pages a month. Then add a higher tier for them, and keep the starter plan as is.
+I wouldn't treat $10 as settled. If this replaces manual data entry, it may be worth much more, so ask a few active users what they do today and what it costs them. Testing $19 for 300 pages would be a reasonable next step.
+
+**Assumed:** 2¢ is your full variable cost per page, card fees are about 2.9% + 30¢, the 2% conversion and 10-page average are placeholders, and support costs are negligible.
+
+**Would change if:** your logs show serious users need more than 50 pages or 14 days to integrate (raise that limit), or conversion is well under 2% (shrink the free pages, or require a card to start the trial).

@@ -1,28 +1,33 @@
-**Subject:** Ledgerlark prices are changing on 1 March
+**Subject:** Ledgerlark's price is changing from 1 March
 
-Hi [First name],
+Hi,
 
-From 1 March, Ledgerlark's price is going up:
+From 1 March, the price of Ledgerlark is going up:
 
-- **Monthly:** $12 to **$15 a month**
-- **Annual:** $120 to **$150 a year**
+| Plan | Current price | New price |
+|---|---|---|
+| Monthly | $12 a month | $15 a month |
+| Annual | $120 a year | $150 a year |
 
 **What this means for you**
-- **Monthly plans:** you'll pay $15 from your first bill after 1 March.
-- **Annual plans:** nothing changes until your renewal date. You keep your current price until then, and the new annual price applies when you renew.
 
-**Why**
-Our costs have gone up, and we need to adjust the price to keep running Ledgerlark well. The price hasn't changed in the four years since we launched. In the last year we've added bank feeds for three more countries and mileage tracking, and we'll keep improving Ledgerlark for people who work for themselves.
+- **If you pay monthly,** you'll pay $15 from your first bill after 1 March.
+- **If you pay annually,** you keep your current price until your renewal date. Renewals from 1 March are at $150.
 
-If the new price doesn't suit you, you can cancel any time from settings.
+**Why the price is going up**
 
-Thank you for using Ledgerlark. If you have questions, just reply to this email.
+Our costs have gone up, and we're raising the price to cover them. This is our first price change since we launched 4 years ago.
 
-[Name]
-Ledgerlark
+In the past year, we've also added mileage tracking and bank feeds for 3 more countries.
+
+If you decide Ledgerlark is no longer right for you, you can cancel at any time from your settings.
+
+Thank you for trusting us with your bookkeeping.
+
+The Ledgerlark team
 
 ---
 
-- **Cost claim:** The fact sheet doesn't say that costs went up, so that line rests on your word. I kept it general and didn't name any figures or causes. If you can say which costs rose (for example hosting, bank-data fees or support), one specific clause would make it more convincing.
-- **Left out:** I didn't mention the 2,300 customer count, since it adds nothing for the reader. I also didn't mention a discount, because you don't have one.
-- **To fill in:** The name and sign-off are placeholders.
+**Check before sending:** your fact sheet doesn't mention higher costs, so I've relied on your request for that line. If costs really have risen, keep it. If they haven't, or not enough to explain the increase, don't send it, because it would give about 2,300 paying customers a false reason. This could replace the first sentence under "Why the price is going up":
+
+> We're raising the price of Ledgerlark for the first time, and we want to give you notice before it happens.

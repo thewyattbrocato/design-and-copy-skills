@@ -1,81 +1,81 @@
-# Moss Hollow Ceramics Supply: content briefs
+# Moss Hollow briefs
 
-## Brief 1: Product page (clay, glaze, tool, kiln accessory)
-
-**Job:** A buyer can tell whether this product suits their work and can add it to the cart without emailing us. We want fewer pre-sale questions and fewer wrong-product orders.
-
-**Reader:** A hobbyist or studio potter who knows ceramics basics but not this product. Assume they know their own kiln and clay body, and don't explain what bisque firing is.
-
-**Order:** The first screen shows what it is, the size or weight, the price and the photo. Next come use details such as firing range, compatibility and how to apply it. Safety and handling notes come last. Link to the spec sheet or safety data sheet if the supplier provides one.
-
-**Facts that must appear**
-
-| Fact | Source | Confirmed by |
-|---|---|---|
-| Name, size or weight, price | Supplier sheet, our price list | Tobias |
-| Firing temperature or cone range | Supplier sheet | **Ines** |
-| Safety or handling notes (dust, food-safe claims, ventilation) | Supplier sheet, Ines's notes | **Ines** |
-| What it works with (clay bodies, kilns, other glazes) | Ines's notes | Ines |
-| Stock and shipping | Shop system | Tobias |
-
-Tobias never writes a firing temperature or safety claim from memory. If the supplier sheet and Ines's notes disagree, leave the line out, mark it `[CHECK: Ines]` and carry on.
-
-**Source material:** Supplier spec sheet plus Ines's notes. Ines gives Tobias notes when she buys stock. If a product has no notes, Tobias writes only what the spec sheet states and flags the gaps for Ines.
-
-**Photos:** The freelance photographer shoots new products a few times a year. Until then, use the supplier image or a plain phone photo, and mark the page `[needs photo]` on the tracking list. Ines books the photographer and sends the list of products waiting. Tobias uploads the finished images.
-
-**Terms and links:** Use the supplier's product name and add our own category label. Link to related products Ines names, and to the relevant glaze how-to article if one exists.
-
-**Owner and reviewers**
-- **Tobias** writes, uploads and decides wording and layout.
-- **Ines** approves anything about temperatures or safety, and decides what we stock. She replies within `[Ines to set: e.g. 2 working days]`. Pages with no temperature or safety content don't need her review.
-
-**Staleness:** Re-check the page when the supplier changes the formula, packaging or spec sheet, when price or stock changes, or when a customer asks the same question twice. Whoever takes the question or the supplier notice tells the other. Ines re-checks temperature and safety lines whenever she reorders from the supplier.
-
-## Brief 2: Glaze how-to article
-
-**Job:** A potter can reproduce a result we have actually achieved, and sees which glaze to buy from us to get it.
-
-**Reader:** A potter who has glazed before and wants to use this glaze well: how to apply it, how it fires, what can go wrong.
-
-**Order:** Start with the finished result and the fired-test photo. Then the glaze, clay body and cone used. Then application steps, then the firing schedule, then what to watch for. Product links go at the end of the article, not in the middle of the steps.
-
-**Facts that must appear**
-
-| Fact | Source | Confirmed by |
-|---|---|---|
-| Glaze, clay body, number of coats | Ines's test notes | **Ines** |
-| Cone, firing schedule, kiln type | Ines's test log (shop kiln) | **Ines** |
-| Result and any problems seen (running, pinholing, crawling) | Ines's test tiles | **Ines** |
-| Safety (ventilation, food-safe claims) | Ines, supplier sheet | **Ines** |
-
-**What the article may claim:** Only results from the shop kiln, in the words "tested in our shop kiln at `[cone]`". Don't promise the same result in other kilns. Don't write about untested combinations.
-
-**Sequence**
-1. Ines tests the glaze and hands Tobias her notes plus the test tiles.
-2. Tobias writes the draft within `[Tobias to set: e.g. one working week]`.
-3. Ines checks the draft against her test, mainly the numbers, and approves.
-4. Tobias uploads and links the article from the product page.
-
-No article is started until Ines has finished the test. Nothing goes live without her sign-off.
-
-**Photos:** Tobias or Ines photographs the test tiles. The freelance photographer is not used for how-to articles.
-
-**Staleness:** Re-check an article when the glaze is reformulated or discontinued, when Ines retests and gets a different result, or when a customer reports a result that contradicts it. If a glaze is discontinued, Ines decides whether to retire the article or add a note.
+Copy a brief for each new piece and fill the [brackets]. *(Proposed)* marks a rule I've suggested that you haven't confirmed.
 
 ## Who owns what
 
-| Item | Owner | Final say |
-|---|---|---|
-| Product page wording and upload | Tobias | Tobias |
-| Temperatures and safety lines | Ines | Ines |
-| What we stock and supplier notes | Ines | Ines |
-| Glaze testing | Ines | Ines |
-| Article draft and upload | Tobias | Tobias (Ines approves facts) |
-| Booking the photographer | Ines | Ines |
+| Item | Writes or does | Checks | Final say |
+|---|---|---|---|
+| Product pages | Tobias | Ines: temperatures, safety | Ines |
+| Glaze how-tos | Tobias | Ines: test results, temperatures, safety *(proposed)* | Ines |
+| Glaze testing, material facts, stock | Ines | | Ines |
+| Product photos | Freelance photographer; Tobias uploads | Tobias: right product, right page | Ines *(proposed)* |
 
-**Out of scope:** the four class pages.
+## Brief 1: Product page
 
-*Assumptions:* Ines books the photographer, and she can review within the turnaround she sets above. Change either if that's wrong.
+**Product:** [name, supplier code] · **Due:** [date]
 
-*Not included:* Success measures and review-based copy. You have no analytics or customer reviews yet, so add those once they exist.
+**Job:** help a potter decide whether this suits their work, and buy it.
+**Reader:** *(proposed)* a hobby or studio potter who knows the basics but not this product.
+
+**Page order**
+1. What it is and what it's for
+2. What decides fit: firing range and compatibility (clay, glazes), or size and kiln fit (tools, accessories)
+3. Size or weight options
+4. Safety and handling, where relevant
+5. Related items or how-to article
+
+**Sources**
+- Supplier spec sheet: [file, date]
+- Ines's notes: [link or paste]
+- Photos: [photographer's shot, or "needed"]
+
+**Rules**
+- Take facts only from the spec sheet or Ines's notes. If they disagree or something is missing, ask Ines.
+- Never write "food safe", "lead free" or "non-toxic" unless Ines confirms it for this product and use.
+- Write in your own words. Say what Ines noticed, if Ines has used it.
+
+**Before publishing:** Ines approves anything on firing temperatures or safety, aiming to reply within two of Tobias's working days *(proposed)*. No reply means it waits.
+
+**Update when:** the spec sheet, supplier formula, price, sizes or stock status changes. Ines tells Tobias; Tobias edits.
+
+## Brief 2: Glaze how-to article
+
+**Glaze:** [name, code] · **Due:** [date]
+
+**Job:** help the reader get a predictable result with this glaze and know what can go wrong.
+**Reader:** *(proposed)* someone who has glazed before but not with this one.
+
+**Don't start writing until Ines has tested it in the shop kiln and filled in:**
+- Clay body: [ ]
+- Application method and coats: [ ]
+- Cone and firing schedule: [ ]
+- Kiln atmosphere: [ ]
+- Result, including faults: [ ]
+- Test tile photo: [ ]
+- Safety notes (from safety data sheet): [ ]
+
+**Page order**
+1. What the finished surface looks like
+2. What you need, linked to product pages
+3. Steps: prepare, apply, fire
+4. What we got, and on which clay
+5. Problems to watch for
+6. Safety
+
+**Rules**
+- Report what was tested. Label anything from the supplier as "supplier says".
+- Say that results can differ in another kiln or on another clay, and suggest a test tile.
+- Food-safety wording needs Ines's explicit approval.
+
+**Before publishing:** Ines reads the whole draft against the test notes.
+
+**Update when:** the glaze is reformulated or discontinued, our kiln or schedule changes, or customers report different results. Ines decides whether to retest; Tobias updates or takes down the article.
+
+## Keeping it going
+
+*(Proposed)* Once a month, Tobias lists pages affected by supplier or stock changes, and Ines picks what gets fixed first. Add "Last checked: [date]" to a shared list of pages as you go.
+
+---
+
+**To decide:** what Tobias should do when a new product has no photo yet; I'd publish with your own phone photo rather than wait for the next shoot.

@@ -1,79 +1,86 @@
-# Moss Hollow Ceramics Supply: content briefs
+# Moss Hollow content briefs
 
 ## Who owns what
 
-| | Product page | Glaze how-to |
-|---|---|---|
-| **Owner (decides it's ready)** | Tobias | Ines |
-| **Facts from** | Supplier spec sheet, Ines's notes | Ines's kiln test results and notes |
-| **Writes and uploads** | Tobias | Tobias |
-| **Checks** | Ines: firing temperatures and safety only | Ines: everything about firing, results and safety |
-| **Photos** | Freelance photographer for new products. Otherwise `[who]` | Test tiles: `[Ines or Tobias]` |
+"Owner" means the person who keeps it right after it's published. Items marked * are my suggestions, so change any that don't fit.
 
-Ines's check has a scope. For a product page, she looks only at temperature and safety statements, and Tobias publishes the rest without waiting. Any page with a temperature or safety claim waits for her, and silence does not count as yes. A glaze article does not start until Ines has tested the glaze.
+| Content | Owner | Facts from | Writes and uploads | Checks before publishing |
+|---|---|---|---|---|
+| Product pages | Tobias* | Supplier spec sheet, Ines's notes | Tobias | Ines: firing temperatures and safety |
+| Glaze how-tos | Ines* | Ines's kiln test | Tobias | Ines: temperatures, safety, test results* |
+| Product photos | Ines* books; Tobias lists shots* | Freelance photographer | Tobias | Tobias: image matches the item* |
+
+**For both briefs:** anything about temperature or safety stays unpublished until Ines says yes. Silence isn't approval. If something is missing, Tobias asks Ines rather than guessing.
 
 ---
 
 ## Brief 1: Product page
 
-**Job.** A buyer can tell whether this is the right clay, glaze, tool or kiln accessory for their work, and then buy it. The shop needs pages that are correct, because buyers fire what they buy.
+**Product:** ______ **Supplier and code:** ______ **Due:** ______
 
-**Reader.** A hobbyist or studio potter who knows their own kiln and clay body but not necessarily this product. Write for someone who will compare it with something they already use.
+**Job:** Help a customer decide whether this item suits their work, then buy it online or in the shop.
 
-**Order.**
-1. What it is and what it's for.
-2. Key specs: size, weight, type, and firing range if it applies.
-3. How to use it, plus safety notes.
-4. Details on request: full spec table, supplier code.
+**Reader:** A potter who needs to know it will work with their clay, kiln and method. Explain trade terms briefly for beginners.*
 
-**Facts that must appear.**
-- Name, size or weight, and price. Source: supplier sheet, confirmed by Ines.
-- Firing temperature or cone, if relevant. Source: supplier sheet. **Ines confirms.**
-- Safety or handling notes, such as dust or food-safe status. Source: supplier sheet. **Ines confirms.**
-- Stock status and shipping: Ines.
+**Order on the page**
+1. Name, what it is, what it's for
+2. Price and size or pack options
+3. Compatibility and firing range
+4. Ines's practical note: when to choose it, what to watch for
+5. Safety information and full specs
 
-**Source material.** Supplier spec sheet, Ines's notes, and photos from the photographer. If a spec sheet and Ines's notes disagree, ask Ines. Don't pick one.
+**Must include** (write "not applicable" where it doesn't fit)
 
-**Don't include.** Reviews or ratings, since we have none. Claims such as "best-selling" or "popular". Anything the spec sheet doesn't support. If you are unsure whether something is food-safe or what temperature it handles, leave it out and ask Ines.
+| Fact | Source |
+|---|---|
+| Name, size, weight or volume | Spec sheet |
+| Price | Ines* |
+| Firing range or maximum temperature | Spec sheet, **Ines checks** |
+| Safety warnings and any food-safety wording | Spec sheet, **Ines checks** |
+| Compatibility and practical tips | Ines's notes |
 
-**Before launch.** Replace any placeholder text. The page needs a real photo or an agreed stand-in. Tobias lists the temperature and safety lines he used for Ines to check.
+**Rules**
+- Use supplier facts, but write the description in our own words.
+- Don't say "food safe", "non-toxic" or "lead-free" unless Ines has confirmed the basis for that exact claim.
+- If the spec sheet and Ines's notes disagree, hold the page and ask.
+- Use a photo of the actual item. If there isn't one yet, ask Ines what to use.
 
-**Goes stale when.** A supplier changes a spec, price or packaging, or Ines discontinues or swaps the product. Ines tells Tobias when she changes a supplier. Tobias updates the page within his next working days.
-
----
-
-## Brief 2: Glaze how-to article
-
-**Job.** A reader can reproduce the result we got, or decide the glaze isn't for them. The article should also send readers to the glaze on our product pages.
-
-**Reader.** A potter who has the glaze or is considering it. They know basic glazing but not how this glaze behaves.
-
-**Order.**
-1. The result: what the fired glaze looks like, with a photo.
-2. What we tested on: clay body, firing temperature, application method.
-3. Step-by-step: application and firing.
-4. Variations or problems we saw, and what to try next.
-5. Safety notes.
-
-**Facts that must appear, all from Ines's test.**
-- Glaze and clay body used.
-- Firing schedule and temperature, from the shop kiln.
-- Number of coats and how applied.
-- What worked, what didn't, and anything unexpected.
-- Safety notes, confirmed by Ines.
-
-**Rules.** Only write what we tested. Say it was "tested in our shop kiln". Don't promise the same result in other kilns. Anything Ines didn't test can't go in the article. If Tobias has a gap, he asks Ines to run another test.
-
-**Links.** Link each glaze mentioned to its product page. Check the link before publishing.
-
-**Don't include.** Reader testimonials, since we have none. Claims about how popular the glaze is.
-
-**Process.** Ines tests and gives Tobias her notes and tile photos. Tobias drafts. Ines checks all firing and safety details. Tobias publishes.
-
-**Goes stale when.** The glaze formula or supplier changes, the product is discontinued, or Ines retests with a different result. Ines flags it. Customers asking the same question repeatedly is a reason to add a section.
+**Update when:** the price, pack, formula, spec sheet or stock status changes. Ines tells Tobias; Tobias updates the page.*
 
 ---
 
-*Assumptions and gaps:*
-- *Photo ownership for test tiles is a placeholder. Name one person.*
-- *There's no analytics yet, so staleness is caught by Ines's changes and customer questions, not traffic. Add review dates once you can see which pages get read.*
+## Brief 2: Glaze how-to
+
+**Glaze:** ______ **Product page link:** ______ **Due:** ______
+
+**Job:** Help a customer get a predictable result with this glaze and know where results may differ.
+
+**Reader:** Someone who has glazed before but hasn't used this one.*
+
+**Before writing:** Ines has tested it in the shop kiln and filled in:
+
+- Clay body: ______
+- Preparation and application method, number of coats: ______
+- Cone and firing schedule: ______
+- Kiln and atmosphere: ______
+- Result, including any faults: ______
+- Safety and food-contact notes: ______
+- Test date and photo of test piece: ______
+
+**Order in the article**
+1. Finished result and who it suits
+2. What you need, including safety precautions
+3. Steps: prepare, apply, fire
+4. What we got, and what can change it
+5. Common problems Ines saw or knows about
+
+**Rules**
+- Report only what was tested. Label supplier claims or Ines's general advice as such.
+- Say that results can vary by kiln and clay, and suggest a test tile.
+- A test firing alone doesn't show that a glaze is food safe.
+
+**Update when:** the glaze is reformulated or discontinued, the supplier changes its guidance, the shop kiln changes in a way that affects firing, or a customer reports a different result. Ines decides whether to retest; Tobias edits.
+
+---
+
+**Keeping track:** For each published page, note its name, last check date and who checked it. Every six months*, Ines scans the glaze articles and Tobias checks product pages against current stock.

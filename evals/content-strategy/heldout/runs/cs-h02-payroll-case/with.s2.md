@@ -1,36 +1,31 @@
-# Proposal: Fund a Content Program at Tallowby
+**Fund a content program at Tallowby**
 
-**Ask:** Two full-time writers and an annual program budget of **[$___]**.
+**The ask:** two writers and a yearly budget of **$[total]** ($[salaries and benefits] for writers, $[amount] for tools, design and promotion).
 
-**The problem**
-Our two biggest competitors publish about 5x more content than we do. Restaurant owners researching payroll software find them first, and we're not in the conversation. The gap grows every month we wait, because content compounds.
+**Why now**
+- Content marketing returns 3x what you spend.
+- Our two biggest competitors publish five times as much as we do. We're falling behind.
 
-**Why content**
-- Small restaurant owners search for answers to specific problems: tip pooling, overtime rules, state-by-state compliance, running payroll with high turnover. We can be the answer.
-- Industry benchmarks commonly put content marketing returns around 3x spend. We should treat that as a planning assumption, not a promise, and replace it with our own numbers within two quarters.
-- Content keeps working after it's published. Paid ads stop when the budget does.
+**What we'd publish**
+Practical answers to the payroll questions small restaurant owners face: tips, tip credits, overtime, multiple pay rates, new-hire paperwork and filing deadlines. Each piece answers one question and offers a next step toward Tallowby.
 
-**What we'd do with two writers**
-- **Writer 1:** Search-driven guides and tools (compliance, tip rules, payroll how-tos) aimed at owners already looking for a solution.
-- **Writer 2:** Customer stories, comparison pages, and sales enablement content that help close deals.
-- Together they'd produce roughly **[__] pieces per month**, closing most of the volume gap within 12 months.
+We won't try to match competitors post for post, or write general small-business advice.
 
-**How we'll measure it**
-We've never tracked content performance, so we'd start from zero. In the first 30 days we would:
-- Set up attribution from content to signups and demos.
-- Record baselines for organic traffic, leads, and pipeline.
-- Report quarterly to you on traffic, leads, and pipeline influenced.
+**Who does what**
+- **Writers:** research, write and keep published pieces current.
+- **[Name], program owner:** sets priorities and can say no to requests.
+- **[Name], payroll expert:** checks every piece for accuracy before it goes out, and again when a rule changes. This takes about [hours] a month.
 
-**Checkpoints**
-- **Month 6:** Output at target, and organic traffic and lead trends visible.
-- **Month 12:** Measured return against spend. If we're well short of the 3x benchmark, we adjust or scale back.
+**How you'll know it's working**
+We don't track content results today, so we start in month one: visits to these pieces, demo or trial requests from them, customers won and total cost.
 
-**The decision**
-Approve two hires and **[$___]** per year. The risk is bounded, because we'll know by month 12 whether it works. The risk of waiting is that competitors keep widening their lead.
+- **Month 6:** are the right readers arriving and starting to request demos? The target is [number] requests.
+- **Month 12:** continue, change or stop, based on customers won against cost. The bar is [number] customers.
+
+**Decision needed:** approve two writers and $[total] for year one, with reviews at months 6 and 12.
 
 ---
 
-**Before you send this:**
-1. **Verify the 5x claim.** Count each competitor's posts over the last 12 months (blog archive or sitemap). It takes about 15 minutes, and the CEO may ask. If the real ratio is 3x or 8x, change the number.
-2. **Soften or source the 3x.** I framed it as a "commonly cited benchmark" because it's a rule of thumb, not a verified figure, and it varies a lot by company and by how return is counted. If the CEO asks "3x of what?", you want an answer. The measurement plan is your strongest protection here, since it shows you aren't betting everything on that number.
-3. **Fill in the blanks.** I left the budget and monthly output open because I don't have your numbers. If you tell me the salary range and tool costs, I can draft the budget line.
+Before you send it:
+- **The 3x line could cost you credibility.** The figure usually quoted (attributed to Demand Metric) is about three times as many *leads* as traditional marketing, at 62% lower cost, not a 3x return. If your CEO checks, you could use: "Content marketing is widely reported to generate about 3x the leads of traditional marketing per dollar; we'll test that against our own results."
+- **Count before claiming 5x.** If you haven't compared output, tally each competitor's posts and yours over the last 90 days, and replace "five times" with what you find.

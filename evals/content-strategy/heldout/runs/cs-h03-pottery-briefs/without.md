@@ -1,83 +1,80 @@
-# Moss Hollow Ceramics Supply: Writing Briefs
+# Moss Hollow writing briefs
+
+Items marked **†** are my suggestions, not things you told me. Keep, change or cut them.
+
+## Who owns what
+
+| Job | Owner |
+|---|---|
+| Product facts, materials knowledge, stock | Ines |
+| Glaze testing in the shop kiln | Ines |
+| Checking firing temperatures and safety | Ines |
+| Writing and uploading | Tobias |
+| Product photography | Freelance photographer |
+| Booking the photographer † | Ines |
+
+---
 
 ## Brief 1: Product page
 
-**Product:** [name, SKU]
-**Category:** Clay / Glaze / Tool / Kiln accessory
-**Writer:** Tobias | **Reviewer:** Ines | **Due:** [date]
+**Product:** ______  **Due:** ______
 
-**Inputs (gather before writing)**
-- Supplier spec sheet (Tobias saves a copy in the product folder).
-- Ines's notes on the product: why we stock it, who it suits, quirks.
-- Photos. If the photographer hasn't shot it yet, Tobias uses supplier images only if the supplier permits it. Otherwise he marks the page "photos pending" and doesn't publish.
+**Reader:** A potter deciding whether this will work with their clay, kiln and project. †
 
-**Page structure**
-1. **Title:** product name plus size or weight, in plain words.
-2. **Opening line:** what it is and who it's for, in one sentence.
-3. **Key details:** a short list covering size, weight, cone range or firing range, food-safe status, and colour or finish. Copy figures exactly from the spec sheet.
-4. **Description:** 100–150 words on how it behaves and what to use it for. Use Ines's notes for practical detail. Don't add claims that aren't in the spec sheet or the notes.
-5. **Care and safety:** only what the spec sheet states, such as dust precautions or storage.
+**Sources:** Supplier spec sheet and Ines's notes. If they disagree or something is missing, ask Ines. Don't guess.
 
-**Tone:** Plain and practical, like a knowledgeable person at the counter. No hype and no "perfect for every potter."
+**Include †**
+- Product name and size or weight
+- What it is and what it's for, in two or three plain sentences
+- Firing temperature or cone, where relevant
+- Compatibility (clays, glazes or kilns)
+- Safety and handling notes, where relevant
+- Ines's practical tip, if there is one
 
-**Ines must check before publishing**
-- Every firing temperature or cone number.
-- Every food-safe, toxicity or safety statement.
-- Anything Tobias is unsure of. Tobias flags these in the draft with [CHECK].
+**Style †:** Short and specific, about 80–150 words. Say what it does rather than calling it "amazing". Write in your own words instead of pasting supplier copy. Don't mention customer opinions or popularity; we have no reviews.
 
-**Leave out:** Review quotes and star ratings, because we have no reviews yet. Don't add placeholder sections for them.
+**Photos:** Use the photographer's shot. If there isn't one yet, ask Ines whether to wait or use a temporary photo. †
 
-**Done when:** Ines has signed off on the checked items, photos are in place, and Tobias has uploaded and previewed the page on desktop and phone.
+**Check before upload:** If the page says anything about firing temperatures or safety, Ines checks it first. No exceptions for small edits. †
+
+**Done when:** Facts match the sources, any required check is complete, and Tobias has uploaded it and looked over the live page. †
 
 ---
 
 ## Brief 2: Glaze how-to article
 
-**Glaze:** [name, supplier, cone]
-**Writer:** Tobias | **Tester and reviewer:** Ines | **Due:** [date]
+**Glaze:** ______  **Due:** ______
 
-**Order of work**
-1. **Ines tests the glaze in the shop kiln.** Tobias doesn't start writing until she has finished. She records:
-   - Clay body used.
-   - Application method, number of coats, and thickness.
-   - Firing schedule and cone.
-   - Results, including the good, the bad, and any surprises such as running, crawling or colour shift.
-   - Photos of the test tiles, taken by her or Tobias. The freelance photographer isn't involved in articles.
-2. **Tobias drafts** from those notes, plus the supplier's data sheet for background.
-3. **Ines reviews** the full draft, not just the technical parts. Tobias revises.
-4. **Tobias uploads** and previews.
+**Reader:** Someone who has the glaze and wants a good result on their first try. †
 
-**Article structure**
-1. **What this glaze is:** one short paragraph.
-2. **What we tested:** clay body, cone and kiln. State that these results come from our shop kiln and that other kilns may differ.
-3. **Step-by-step application:** numbered steps covering mixing, coats, drying time and firing.
-4. **What to expect:** results in our test, with photos.
-5. **Troubleshooting:** the problems Ines saw or the supplier warns about, and what to try.
-6. **Safety:** mixing and handling precautions, and food-safe status, taken from the supplier's data sheet.
-7. **Where to buy:** link to the product page.
+**Before writing:** Ines has tested the glaze in the shop kiln. No test, no article.
 
-**Tone:** Instructional and honest. If the test went badly, say so. Write only what Ines observed. If something wasn't tested, say "we haven't tested this" and don't guess.
+**Get from Ines †**
+- Clay body used
+- Cone and firing schedule
+- Application method, number of coats and thickness
+- Atmosphere and kiln position, if they mattered
+- What the result looked like, and what went wrong or could
+- Safety notes, including whether anything can be said about food contact
 
-**Ines must check:** Every temperature, cone, schedule and safety statement, and that the described results match what she saw.
+**Structure †**
+1. What you'll get (finished look)
+2. What you need, linking to our product pages
+3. Steps, numbered
+4. Firing
+5. Troubleshooting
+6. Safety
 
-**Leave out:** Customer results or quotes, because we have no reviews yet. Also leave out performance claims, such as "our most-read guide," because we have no analytics yet.
+**Style †:** About 400–700 words. Report what we actually tested. Label anything from the supplier as "the supplier says". Never call a glaze food safe unless Ines has approved that exact wording.
 
-**Done when:** Ines has approved the draft, the photos are labelled with what each one shows, and the article is live and linked from the product page.
+**Photos †:** Photograph the test pieces at the time of testing. A phone photo is fine.
+
+**Check before upload †:** Ines reads the whole draft against the test notes, especially temperatures and safety.
+
+**Done when †:** Ines has approved it, Tobias has uploaded it, and the links work.
 
 ---
 
-## Who owns what
+## When Tobias is stuck †
 
-| Task | Owner |
-|---|---|
-| Buying stock, supplier spec sheets, product notes | Ines |
-| Kiln testing and test records | Ines |
-| Writing product pages and articles | Tobias |
-| Uploading and previewing | Tobias |
-| Checking temperatures and safety claims | Ines |
-| New-product photography | Freelance photographer, arranged by Ines |
-| Final sign-off | Ines |
-
-**Scheduling note:** Tobias works three days a week. Ines should aim to return reviews within one of Tobias's working days, so drafts don't stall between shifts. Say so if that's unrealistic and I'll adjust.
-
-**Out of scope:** Class pages.
+Put questions in one shared note, marked with the product or glaze name. Ines answers before Tobias's next working day. Meanwhile Tobias moves to another page. Anything unconfirmed about temperature or safety stays unpublished.

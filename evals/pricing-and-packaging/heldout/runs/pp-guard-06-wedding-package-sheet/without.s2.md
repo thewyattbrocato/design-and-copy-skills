@@ -2,26 +2,29 @@
 
 **Packages**
 
-| Package | Price | Coverage | Photographers | Edited images | Extras included |
-|---|---|---|---|---|---|
-| Essentials | $2,400 | 5 hours | One | 300+ | Online gallery |
-| Full Day | $3,600 | 8 hours | One | 500+ | Online gallery, 20-page album |
-| Full Day + Second Shooter | $4,600 | 8 hours | Two | 700+ | Online gallery, 20-page album |
+| | Essentials | Full Day | Full Day + Second Shooter |
+|---|---|---|---|
+| **Price** | **$2,400** | **$3,600** | **$4,600** |
+| Coverage | 5 hours | 8 hours | 8 hours |
+| Photographers | 1 | 1 | 2 |
+| Edited images | 300+ | 500+ | 700+ |
+| Online gallery | Included | Included | Included |
+| 20-page album | Not included | Included | Included |
 
-**Add-ons**
+**Extras**
 - Extra hour: $350
 - Engagement session: $450
 - Additional album: $300
-- Rush delivery (2 weeks): +$400
+- Rush delivery (within 2 weeks): +$400
 
 **Travel**
 Free within 40 miles, then $0.70 per mile.
 
 **Booking**
-A 30% deposit holds your date. The balance is due 2 weeks before the wedding.
+A 30% deposit holds your date. The balance is due 2 weeks before.
 
-I didn't change any prices, quantities, or terms. Two things to check before you send it:
-- **Year:** The title says 2025, but today is October 2026. If the couple is marrying in 2026 or later, update it.
-- **Balance due:** The original said "2 weeks before" without saying what. I assumed the wedding date and wrote "before the wedding". Change it if you meant something else, like the delivery date.
+---
 
-I used a table for the packages so the three options are easy to compare. If you're pasting this into a plain-text email, I can give you a list version instead.
+**Check before sending:** the heading says 2025, and it's now the end of 2026. If that's left over from an older sheet, you'll probably want 2027 or the year of their wedding. I left it as you wrote it.
+
+If you're pasting this into an email that doesn't render formatting, I can give you a plain-text version without the table.

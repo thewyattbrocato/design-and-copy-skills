@@ -1,64 +1,59 @@
-I'd leave out the bulk date change, and I won't write the wording or script for it. A "last updated" date on a legal page tells people the information was checked as of that day. Someone deciding whether to withhold rent, or which court deadline applies, may rely on it. If the page is wrong and the date says it's current, that harms the people you serve and your credibility, and it's a liability for the lawyer whose name sits behind the content. It also doesn't help with Google. Search engines mostly detect real content changes, and a date that changes without any edit is a known spam pattern that can backfire. The plan below gets you honest freshness signals instead.
+I won't write the script that stamps every page with this month. Someone could rely on an outdated eviction deadline or benefit limit because the page looked current, and lose their home or their benefits. It's also unlikely to help with search: Google's guidance warns against changing dates when the content hasn't substantially changed. The plan below gets you a trust signal that's true.
 
-## The decision: which pages to trust, fix, or retire
+## This week
+It's December 30, and many benefit figures, fees and laws change January 1.
 
-**Assumptions:** about 200 pages, three people, and the lawyer's time is the bottleneck. Pages that need a lawyer's judgment must be a small share of the total.
+1. **Put this notice on every page not yet checked** (all of them, to start):
+   > **This page has not been recently reviewed.** Laws, deadlines and dollar amounts may have changed. Check with us at [phone/intake link] before relying on it.
+2. **Check the riskiest pages first:** anything with a deadline, dollar amount, income limit or court form.
+3. **Take down or cover any page known to be wrong.** A short "we're updating this, call us" is enough.
 
-### Step 1: Inventory (this week, you)
-Make one spreadsheet with a row per page and a stable ID. Columns:
-- ID, URL, title, topic (housing, benefits, court forms, other)
-- Real last-edited date (from your CMS, not the displayed date)
-- Page views and search impressions, if you can pull them
-- Time-sensitive content on the page: statute citations, dollar amounts, deadlines, form numbers, court addresses, phone numbers
-- Owner (blank for now)
-- Status (not yet checked, OK, needs fix, retire)
-- Last reviewed by, and date
+## Inventory
+Use one spreadsheet, one row per page: `url, topic, risk, owner, last_reviewed, reviewed_by, next_review, status, sources`.
 
-### Step 2: Triage (weeks 1–2, you and the paralegals)
-Sort pages into three tiers by what goes wrong if the page is wrong:
-- **Tier 1, high harm:** pages with deadlines, eviction or court procedure, benefit eligibility thresholds, and form instructions. Review these first.
-- **Tier 2, moderate:** general explainers where the law is stable.
-- **Tier 3, low:** background or evergreen pages.
+`sources` lists the statute, agency page or form the text depends on, so a change tells you which pages to open.
 
-Within each tier, review the most-visited pages first. Merge duplicates and retire pages nobody can vouch for. A page that's unreviewed and unowned is better removed or marked than left up looking authoritative. The retire list is part of the plan.
+| Risk | What's in it | Full review | Who signs off |
+|---|---|---|---|
+| High | Deadlines, amounts, eligibility, forms | Every 6 months, and when a source changes | Paralegal checks, lawyer approves |
+| Medium | Procedures and rights without figures | Yearly | Paralegal checks, lawyer approves changes |
+| Low | General background, contacts | Every 2 years | Paralegal |
 
-### Step 3: Ownership
-Give every page one paralegal as owner. Split by topic, for example one on housing and one on benefits and court forms. Owners do the first-pass check against current statutes, agency sites and court forms, and mark what changed. The lawyer is the reviewer of record and doesn't own pages.
+## Who does what
+- **Paralegal A:** owns housing and court forms.
+- **Paralegal B:** owns benefits and everything else.
+- **Lawyer:** approves legal changes, high-risk first. Send one batch at a time showing only what changed. Agree a fixed slot, even a small one.
+- **You:** run the spreadsheet, labels and a monthly list of what's due.
 
-**Lawyer's spare time:** she only sees pages where an owner found a substantive change, or any Tier 1 page before it's marked reviewed. Batch these into one short monthly session, with a list prepared so she spends her time on decisions. Minor fixes like a changed phone number or a broken link don't need her.
+If a high-risk error can't get lawyer approval quickly, a paralegal can cover the page with the "call us" notice without waiting.
 
-### Step 4: Review cadence
-- **Tier 1:** every 6 months, or immediately on a trigger.
-- **Tier 2:** every 12 months.
-- **Tier 3:** every 24 months.
+## Fit it to your hours
+Time 10 reviews, including the lawyer's part. Then compare `pages × reviews per year × hours each` with the hours you actually have. If it doesn't fit, merge duplicates, retire pages, or link to a maintained official or partner source.
 
-Starting from the oldest, a paralegal can work through a fixed number of pages each week. Pick that number after one trial week so it reflects their real pace. `[pages per week]`
+## Date wording and script
+Show this only after a real review:
+> **Last reviewed [date].** Laws can change. If you have a deadline, contact us.
 
-### Step 5: Triggers that force an early review
-- New legislation or a regulation change in a topic you cover. Assign someone to watch the legislature's session end and the state agency announcements.
-- Annual benefit updates, such as cost-of-living adjustments and income limits, on their published dates.
-- Court form or local rule changes. Check the court's forms page on a schedule.
-- A staff member or client reports an error. Anyone can report one, and the owner reviews it within a set time.
+This script reads your spreadsheet (saved as CSV, dates as `YYYY-MM-DD`) and writes the correct label for each page:
 
-### Step 6: Honest freshness on the page
-Show two things:
-- **"Last reviewed: [date] by [attorney name or legal aid staff]"**, changed only when someone actually checked the page.
-- **"Last changed: [date]"**, driven from the CMS edit date.
+```python
+import csv
+from datetime import date
 
-Add a short note on pages that haven't been reviewed yet: *"We're updating this page. Laws change; check with [contact] to confirm this applies to you."* An honest note beats a false date, and it can come down page by page as reviews finish. Also add the jurisdiction and a "this is legal information, not legal advice" line if they're not already there.
+today = date.today().isoformat()
+with open("pages.csv", newline="", encoding="utf-8-sig") as f, \
+     open("labels.csv", "w", newline="", encoding="utf-8") as out:
+    w = csv.writer(out)
+    w.writerow(["url", "label"])
+    for r in csv.DictReader(f):
+        done, due = r["last_reviewed"].strip(), r["next_review"].strip()
+        if done and r["reviewed_by"].strip() and due >= today:
+            label = f"Last reviewed {done}. Laws can change. If you have a deadline, contact us."
+        else:
+            label = "This page has not been recently reviewed. Check with us before relying on it."
+        w.writerow([r["url"], label])
+```
 
-### What improves search and trust legitimately
-- Real updates, with the dates changed to match.
-- Fewer, better pages after merging duplicates and retiring dead ones.
-- Fixing the pages people actually find first.
-- Redirecting retired URLs to the closest current page.
+Run it monthly. How the labels get onto the pages depends on your CMS; tell me which one and I can write that step. Also check that it isn't automatically showing "last updated" for typo fixes or bulk edits.
 
-### First four weeks
-1. **Week 1:** you build the inventory and pull the traffic data.
-2. **Week 2:** the paralegals tier the pages, and the group picks the retire list.
-3. **Weeks 3–4:** the paralegals start Tier 1 reviews on the most-visited pages. The lawyer gets her first batch at the end of week 4.
-4. At the end of the month, check how many pages got reviewed. That number sets the realistic pace for the rest.
-
-**Two notes:**
-- If the lawyer can't commit even a monthly session, say so now. Then the Tier 1 pages should carry the "being updated" note until she can review them.
-- I can write a script that reads a CMS export or a crawl and builds the inventory spreadsheet, with real edit dates and flags for dollar amounts, statute citations and form numbers. Tell me what your site runs on and I'll start there.
+I've assumed you can add a notice to all pages at once. If your pages cover more than one state or county, add a `jurisdiction` column.

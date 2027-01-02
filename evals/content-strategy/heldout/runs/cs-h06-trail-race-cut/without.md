@@ -1,55 +1,35 @@
-Your guess is probably right: runners matter most, because entry fees pay for everything else. But the audiences don't need equal prominence, and they don't need equal amounts of your time.
+**Runners should come first on the site, but landowners and permit people matter most if something goes wrong.** Runners are probably most of your visitors and pay for the races. Landowners and permit officials are likely few, but losing one could cancel a race. So give runners the front page, and give the land people one accurate, easy-to-find page.
 
-## What each audience needs
+## What to have
 
-| Audience | What the site must do | Weight |
+| Content | Main audience | What to do |
 |---|---|---|
-| Runners | Get them to a race page and register with no questions left | Most of the site |
-| Mailing list | Turns one-time visitors into repeat entrants | Prominent signup on every page |
-| Volunteers | Show the dates, roles and a signup link | One page, linked from each race page |
-| Sponsors | Show who you are, your reach and how to contact you | One page, in the footer or nav |
-| Landowners and permit people | Show you're responsible, careful and legitimate | Low traffic, high stakes |
+| Home | Runners | Next race, dates for all three, register buttons, mailing list signup. Small links for everything else. |
+| One page per race (3) | Runners | **Keep and make excellent.** Date, place, distances, course map, elevation, cutoffs, price, registration, parking, aid stations, refund and weather policy, last year's results. |
+| Volunteer | Volunteers | **One page:** roles, shifts, what you get, signup. Race pages link to it. |
+| Sponsors | Sponsors | **Fold into one page:** current sponsor logos, what sponsorship includes, a contact. Drop individual sponsor pages unless you've promised them. |
+| Land and permits | Landowners, officials, runners | **Keep, tighten:** where you run, who gives permission, trail rules, how you care for the land, a named contact. |
+| Training blog | Runners | **Cut back hard.** Keep a few useful evergreen posts, ideally linked from the race they help with. Stop regular posting. |
+| About and contact | Everyone | A short page, or a footer. |
 
-Landowners and permit officials rarely browse the site. They will Google you, though, so the land and permits page works as a credibility page. Rename it something like "Land, trails & stewardship" and move it under About. Runners will also read it as a sign you're well run. Keep it short and current: who you work with, leave-no-trace practices, trail work days, and a contact for land managers. Don't let it grow.
+For the main menu: **Races, Volunteer, Land & Trails, Sponsor**. The blog moves to the footer or sits under Races.
 
-## Proposed structure
+## What to do first
 
-1. **Home page:** the next race, with date, a register button and the mailing list signup. Other races sit below it.
-2. **Races:** one page per race, all built from the same template (see below).
-3. **Volunteer:** one page with a general signup. Each race page links to it with that race's roles.
-4. **Sponsors:** one page, plus a downloadable one-pager.
-5. **About:** your story, the land and stewardship section, and contact.
-6. **Training blog:** much smaller (see below).
+1. **Fix the three race pages**, starting with the next race. It's the end of December, so look for last year's dates, prices and dead registration links.
+2. **Rework the home page and menu** around those races.
+3. **Update the land and permits page.** Check promises and rules against your actual permits, and ask before naming any landowner.
+4. **Merge the volunteer and sponsor pages.**
+5. **Prune the blog last.** It's the biggest job and the least urgent. Check traffic first, keep what people still read, and redirect removed posts to a related page.
 
-## Race page template
+## Your five hours a week
 
-Each race page should have these, in this order:
-- Date, location, distances, price and a register button
-- Course map and elevation
-- Cutoffs and aid stations
-- Parking and logistics
-- Refund and transfer policy
-- Last year's results
-- FAQ
-- Volunteer link
+I'd assume steps 1–4 take most of them for about four to six weeks, though that depends on your site's software. After that, try roughly 2 hours on the next race, 1 on the mailing list, 1 on volunteers, sponsors and land, and 1 spare. Put timely news in the mailing list instead of the blog.
 
-Most of your support emails probably come from missing items on this list.
+## Checking the runner guess
 
-## The blog
+- **Traffic:** look at the last 12 months of page views. If some blog posts draw many visitors, see whether those visitors go on to a race page before you cut them.
+- **Inbox:** list the questions people emailed about your last few races. Those answers belong on the race pages.
+- **Land contacts:** ask one or two landowners or permit staff whether they ever look at the site, and what they'd want to find there.
 
-A big training-tips blog is the most likely place to be wasting time. Check your analytics before deciding anything:
-- Keep and refresh the 10–15 posts that get real search traffic. Put a mailing list signup and a "see our races" link on each.
-- Merge overlapping posts, and delete or redirect the ones nobody reads.
-- Stop publishing generic training tips. Generic advice competes with huge running sites. Write about things only you can: course previews, race recaps, volunteer stories, trail conditions. Those sell entries.
-
-## What to do first (about 5 hours a week)
-
-1. **Week 1:** Look at your analytics and registration data. See which pages get traffic, where entrants come from, and whether the blog brings in any registrations or list signups. This is also how you'll find out whether runners are really your top audience.
-2. **Week 2:** Rebuild the home page and navigation around the next race. Add the list signup.
-3. **Weeks 3–4:** Bring all three race pages up to the template.
-4. **Weeks 5–6:** Do the blog audit. Cut, merge and redirect.
-5. **Later:** Tighten the sponsor and volunteer pages and trim the land page.
-
-It's October, so you're likely in the off-season. That's the best time to do this, before registration opens for next year.
-
-If you can share your analytics or a list of the site's pages, I can make the blog keep/merge/drop list more specific.
+If a permit renewal or landowner concern is coming up soon, move step 3 to the top.

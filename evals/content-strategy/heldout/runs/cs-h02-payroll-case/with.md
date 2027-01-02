@@ -1,42 +1,27 @@
-# Proposal: Fund a Content Program at Tallowby
+**Fund a content program at Tallowby**
 
-**Ask:** Two full-time writers plus a yearly program budget of **$[X]**, for a 12-month program with a review at month 6.
+**The ask:** two writers and a yearly budget of **$[total]** (salaries and benefits $[ ], freelance design, tools and promotion $[ ]).
 
-## Why now
-Small restaurant owners search for answers on payroll, tip reporting, overtime, and compliance before they pick software. Right now our two biggest competitors, **[Competitor A]** and **[Competitor B]**, show up for those searches and we mostly don't. By our count they publish about **[5x] as much as we do**. Each month we wait, they build more search authority and more of the audience.
+**Why now:** Our two biggest competitors publish five times as much as we do. We're falling behind in the places where restaurant owners look for payroll answers.
 
-## What we'd do
-- Publish guides and tools for restaurant owners and managers: tip pooling, scheduling and overtime rules by state, onboarding seasonal staff, payroll mistakes to avoid.
-- Build a library that ranks, and use it to feed email and sales conversations.
-- Writer 1 owns search-driven guides. Writer 2 owns customer stories, comparisons, and sales enablement.
+**The return:** The commonly cited figure is that content marketing returns 3x what you spend. That is an industry rule of thumb, not a Tallowby forecast. We will measure our own.
 
-## Expected return
-Industry benchmarks commonly put content marketing returns at around **3x spend**. We'd treat that as a planning assumption, not a promise, because we haven't measured our own results yet. Setting up tracking in the first 60 days is part of the plan.
+**What the writers will do**
+- Answer the payroll questions small restaurant owners actually have, such as tips, overtime, tipped minimum wage and first hires.
+- Start with questions our sales and support teams hear most.
+- Keep published pieces accurate when payroll rules change. A wrong answer costs us trust.
 
-## Cost
-| Item | Annual |
-|---|---|
-| Two writers (salary and benefits) | $[ ] |
-| Tools, editing, design | $[ ] |
-| Distribution and promotion | $[ ] |
-| **Total** | **$[X]** |
+**How we'll know it's working**
+- Month 1: record our starting point for site visits from search, demo requests from content and signups that read it first.
+- Month 6: check that publishing is on schedule and search visits are rising.
+- Month 12: compare revenue traced to content with what we spent. Expand, adjust or stop.
 
-At a 3x return, this spend would generate roughly **$[3X]** in attributable revenue.
+**Owner:** [name] sets priorities, approves pieces and reports at months 6 and 12.
 
-## How we'll know it's working
-- **Day 60:** Tracking live for traffic, signups, demo requests, and pipeline sourced by content.
-- **Month 6:** Review of output, rankings, and leads against targets. We'd continue, adjust, or stop based on the results.
-- **Month 12:** Measured return on our own numbers, replacing the benchmark.
-
-## Decision needed
-Approve two headcount and a $[X] budget so we can start hiring in **[month]**.
+**Decision needed:** approve two hires and $[total] for 12 months, by [date].
 
 ---
 
-**Before this goes to the CEO:**
-
-1. **The 5x claim needs a quick check.** You don't have numbers on it, and it's the sort of line a CEO might ask about. Counting each competitor's posts over the last 6 to 12 months takes about 30 minutes. If it's really 3x or 8x, the pitch is just as strong with the true figure, and you won't get caught out. I wrote it as "by our count" on the assumption you'll do that count.
-2. **The 3x figure is a generic benchmark.** Returns vary a lot by industry and by how they're measured, and "everybody uses it" isn't a source. I framed it as a planning assumption with a measurement plan. If you can cite a specific study, add it. If the CEO pushes on it, "we'll measure our own return by month 6" is a stronger answer than defending 3x.
-3. **The budget is blank.** Fill in $[X] with real salary and tooling numbers. The "$[3X]" line only works once you have a figure.
-
-I can tighten this further or draft the 30-minute competitor audit if you'd like.
+**Before you send it**
+- **The two claims could cost you the room.** I know of no solid source for 3x, and you haven't tracked the competitor gap. If the CEO asks "says who?", you won't have an answer. Count both competitors' posts and yours over the last 90 days, then use the real ratio. A safer return line is: "We don't know our return yet; month 12 will tell us."
+- **Fill in the blanks.** I left the costs empty rather than guess. Finance or whoever handles hiring can give you loaded salary figures.

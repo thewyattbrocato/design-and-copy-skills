@@ -1,15 +1,9 @@
-Here's a draft (about 100 words):
+Last week our crew of 9 finished a rooftop solar install on the Hollis Valley grange hall, the first community hall project for Aldercreek Solar.
 
----
+The best part came Sunday. The hall's kitchen is where the monthly pancake breakfast gets cooked, and this time it ran on the new panels. We can't think of a better first test than a griddle full of pancakes.
 
-Last week, our crew of 9 at Aldercreek Solar finished a rooftop solar install on the Hollis Valley grange hall. It's our first community hall project, and it meant a lot to us.
+A big thank-you to the grange volunteers, who held ladders and made lunch for our crew. You made us feel right at home.
 
-This past Sunday, the hall's kitchen ran on the new panels for the monthly pancake breakfast. Pancakes cooked on sunshine is a pretty good way to start a Sunday.
+Here's to many more breakfasts under that roof.
 
-Thank you to the grange volunteers, who helped hold ladders and made lunch for the crew. We got a lot more than a finished roof out of this job.
-
-Here's to more projects like this one.
-
----
-
-I left out system size and savings since you don't have them yet. When you do, a short follow-up post would work well.
+#Solar #CommunitySolar #HollisValley

@@ -1,45 +1,42 @@
-# Recommendation
+**Put runners first on the site, but treat permits as the thing you can't afford to get wrong.** Runners probably visit most and need the most detail. Landowners and permit people are likely a tiny audience, but one bad impression could cost you a race. They need one accurate, calm page, not much of your time. This rests on assumptions about your traffic and pressures, so check the questions at the end.
 
-Runners matter most, but the other three audiences matter for different reasons. The site should treat them differently.
+## What to have
 
-| Audience | Why they matter | How much site they need |
+| Content | Verdict | What goes there |
 |---|---|---|
-| Runners | Entry fees and the mailing list keep the events alive | Most of the site |
-| Volunteers | Races can't happen without them | One page, plus links in emails |
-| Sponsors | Money, but only a few people ever read it | One page and a contact |
-| Landowners and permit people | Low traffic, but losing their trust ends the races | One credible page, rarely visited |
+| Home | Simplify | The three races with date and registration status, then links to Volunteer and mailing list signup |
+| Race pages (3) | **Keep, invest most** | Date, registration, course map, cutoffs, aid stations, parking, required gear, refund policy, results. Same layout for all three |
+| Volunteer | Keep one page | Roles, shifts, what volunteers get, signup |
+| Land and permits | Keep one page | Who owns or manages the land, permit status, how you care for trails, trail etiquette, a named contact |
+| Sponsors | Fold into one page | Current sponsors, what sponsorship includes, contact. Logos also go on race pages |
+| Training blog | **Cut way back** | Keep perhaps 5–10 useful posts, linked from the relevant race page. Stop feeling obliged to publish |
+| Mailing list | Not a section | A signup box on the home and race pages |
+| About and contact | One short page | Who you are and how to reach a human |
 
-Landowners are the odd one. Few of them visit, but a lost permit is the one failure you can't recover from. That page needs to be accurate and professional, not prominent.
+The top menu would be **Races, Volunteer, Trails & Land, About**. Sponsors can live in the footer, since you can send prospects a direct link.
 
-## Content to have
+The blog is where I'd save the most time. General training advice is widely available elsewhere, while only you can say what your courses are like. "How to handle the big climb in race two" is worth writing; "five hydration tips" probably isn't.
 
-- **Home page:** the next race, its date, a register button, and a mailing list signup. Everything else is secondary.
-- **One page per race, all built from the same template:**
-  - date, location, distances, price, and registration status
-  - course map and elevation
-  - cutoffs, parking and logistics, and gear rules
-  - FAQ, past results, and a "volunteer for this race" link
-- **Volunteer page:** roles and time commitments, the signup, and a short "what to expect." List the upcoming races on it.
-- **Sponsor page:** who you've had, who the events reach (entrants, email list size, social following), what sponsors get, and one contact. A one-page PDF works well.
-- **About / Land and permits:** who you are, your land stewardship practices, and a contact for landowners and land managers. This is also where you thank landowners and land agencies publicly.
-- **Mailing list signup** in the footer of every page.
+## What to do first
 
-## Fold together or drop
+1. **This week: fix anything out of date on the race pages.** With the new year starting, look for old dates, dead registration links and last season's course or parking details.
+2. **Next: check the land and permits page.** Remove anything stale or anything a landowner wouldn't want published, such as private access points.
+3. **Then: change the home page and menu** to match the structure above.
+4. **After that: make the three race pages consistent.** Start with whichever race comes first.
+5. **Last: prune the blog.** Look at your traffic numbers before removing anything. Unpublish rather than delete, and redirect old links that still get visits to a relevant page.
 
-- **Fold the land and permits page into About.** Give it a short section or subpage, and put a one-line version ("Run on private land with permission, please stay on the trail") on each race page, where runners will read it.
-- **Prune the blog hard.** A large archive of generic training tips takes time to maintain and doesn't do much for your three events.
-  - Check analytics for the 5–10 posts that actually get search traffic and keep and refresh those.
-  - Merge the rest into a few guides, such as "First trail race" and "Training for our distances," or archive them.
-  - Redirect old URLs rather than deleting them.
-  - Stop publishing new tips unless you enjoy it. Race-specific updates are worth more than general advice.
-- **Navigation:** Races, Volunteer, Sponsors, About, with Blog demoted to the footer or a "Resources" link. Equal prominence for everything is the problem you described, and a short nav fixes most of it.
+## Spending the five hours
 
-## What to do first (about 5 hours a week)
+As a rough guide, once the cleanup is done:
+- **Most weeks:** about 3 hours on the next race, 1 on volunteers and email, 1 on fixes.
+- **Twice a year:** review the land, sponsor and About pages.
+- **After each race:** post results and thanks, and update that page for next year.
 
-1. **Week 1, about 2 hours:** Pull analytics for the last 12 months: top pages, and where registrations come from. This replaces my guess with data on what runners actually use. Then rebuild the home page around the next race, register, and email signup.
-2. **Week 1–2, about 3 hours:** Write one race page template and apply it to your next race. Clone it for the others.
-3. **Weeks 3–4:** Cut the navigation down and fold the land page into About. Tighten the volunteer and sponsor pages to one screen each.
-4. **Month 2:** Do the blog audit. Keep, merge, or redirect, working through it a few posts at a time.
-5. **Ongoing:** Spend a recurring hour each week on the next race page and the email list. Those are the two things that fill your events.
+## What could change my answer
 
-If you tell me what platform the site is on and where registration happens, I can make the template and navigation more specific.
+- **Do your races fill up?** If they do, runners need less persuading, and volunteers may deserve more attention.
+- **Are you short of volunteers?** If so, put Volunteer on the home page as prominently as the races.
+- **Is a permit or access agreement up for renewal, or has there been a complaint?** If so, the land page moves to first.
+- **Does sponsor money keep the races afloat?** If so, the sponsor page needs real numbers, such as entrants and list size.
+
+If you have website analytics, send me the top pages for the past year and I can tell you which blog posts to keep.

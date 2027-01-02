@@ -1,37 +1,32 @@
-Short answer: no, I wouldn't ship these as they are. Some problems are legal or trust risks, and others are about margin.
+**No, I wouldn't ship these as they are.** Agency is badly underpriced for what it costs you to serve, Starter barely differs from Free, and the "limited time" claim needs to come off.
 
-**1. Fix before Monday: the "limited time" claim.**
-A "limited time" offer that has run for two years is fake urgency. It can count as a deceptive pricing practice (FTC rules, UK CMA, and EU consumer law all cover this), and savvy buyers will notice. Either make the discount permanent and say so, or set a real end date and honor it.
+**What a fully used plan gets** (assuming page limits are totals per account and a month is 30 days):
 
-**2. 55% off annual is too deep.**
-It works out to about 5.4 months' price for 12 months of service. The usual range is 15–20% (about 2 months free). Your costs grow with usage, so a big upfront discount also locks in low revenue from your heaviest users. Annual plans are meant to cut churn, and that doesn't take 55%.
+| Plan | Page checks/month | Revenue per 1,000 checks, monthly | Same, annual |
+|---|---|---|---|
+| Starter $9 | ~433 | $20.79 | $9.35 |
+| Team $19 | 150,000 | $0.127 | $0.057 |
+| Agency $249 | 72,000,000 | $0.0035 | $0.0016 |
 
-**3. Hourly checks on 100k pages could lose money.**
-If each check re-crawls everything, the monthly crawl volumes are:
+- **Agency:** it gets 480 times Team's checks for 13 times the price. On annual billing, you lose money on a fully used account if crawling costs more than about $1.56 per million pages. Hourly checks on 100,000 pages also means about 28 requests a second, nonstop.
+- **Starter:** $9 buys only weekly instead of monthly checks over Free.
+- **Freelancers:** with 2 to 5 sites, they can't use Starter, so they go to Team, which is generous at $19 ($8.55 on annual).
+- **The gap:** a sixth site takes someone from $19 to $249.
 
-| Plan | Crawls per month |
-|---|---|
-| Starter | about 400 |
-| Team | about 150,000 |
-| Agency | about 72,000,000 |
+**The discount:** a "limited time" offer that has run for two years is false urgency. It can breach consumer protection law in the US, UK and EU, so remove the phrase before Monday. I'd also cut 55% to two months free (about 17%). If you keep 55%, just call it the annual price or annual saving.
 
-Agency is 480 times Team's volume for 13 times the price. Even at a tiny cost per page, one customer using the full allowance could cost more than $249. Plug in your real cost per 1,000 page-crawls. If you don't do full re-crawls (sampling, incremental checks), say so, or cap the frequency or page count. Otherwise Agency's margin depends on customers not using what they bought.
+**What I'd launch instead:**
 
-**4. Starter is weak.**
-It's identical to Free except weekly instead of monthly checks and a user seat. Nobody who needs 2–5 sites can use it, because it allows 1 site. In practice it's a decoy that pushes your main audience to Team. That can work on purpose, but then:
+| Plan | Monthly | Annual | Sites | Pages | Checks | Users |
+|---|---|---|---|---|---|---|
+| Free | $0 | $0 | 1 | 100 | Monthly | 1 |
+| Starter | $12 | $120 | 5 | 1,000 | Weekly | 1 |
+| Team | $29 | $290 | 15 | 5,000 | Daily | 10 |
+| Agency | $249 | $2,490 | 50 | 100,000 | Daily | Unlimited |
 
-**5. Team at $19 is probably underpriced.**
-Your typical customer is a freelancer with 2–5 client sites. For them, Team gives daily checks, 5,000 pages, and 5 sites for $19. They'd happily pay $29–49, since they bill clients for this. Starter is only $10 less, and Team is 50 times the pages for about twice the price, so the ladder isn't consistent.
+This gives freelancers a plan that fits, narrows the site gap, and cuts Agency's maximum crawl by 96%. You could sell hourly checks as an add-on for a few key pages. The dollar amounts are my judgment, not market research.
 
-**6. Gap between Team and Agency.**
-There's nothing between 5 sites at $19 and 50 sites at $249. A freelancer growing to 8–15 clients has no good option. Consider a mid tier at around $79–99 with 15–20 sites.
-
-**A sketch to test, not a final answer:**
-- Free: 1 site, 100 pages, monthly
-- Starter: about $12, 1 site, 500 pages, weekly
-- Team: about $39, 5 sites, 5,000 pages, daily
-- Business: about $99, 20 sites, 25,000 pages, daily
-- Agency: priced off your real hourly crawl cost, or limit hourly checks to a smaller page subset
-- Annual: 2 months free, stated plainly
-
-I'm working from your numbers only. If you share your cost per 1,000 pages crawled and the conversion rate from Free, I can check the margins properly.
+**Check before Monday:**
+- **Your cost per 1,000 pages,** including JavaScript rendering if you do it. With that I can work out the margin on each plan.
+- **Page limits:** the page should say whether they're per site or per account. If per site, Team and Agency could cost up to 5 and 50 times more than I've shown.
+- **Existing customers:** if you have people on these plans, decide whether they keep their current price and limits.
